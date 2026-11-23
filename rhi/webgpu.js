@@ -88,6 +88,8 @@
   // Producer allowlist only — host scene/solver/camera and viewReliefSchema are not RHI-owned.
   // reliefPublication = getReliefSourceStatus().publication at submit; actualSceneDraw =
   // completed canonical scene draw in this encoder (see resolveActualSceneDrawWitness).
+  // atmosphereAssembledWgslSha256 = exact assembled atmosphere WGSL SHA-256 for the
+  // active ready bank at submit (QA); pending/missing stay null — never another bank.
   // Missing/unknown stay null (fail closed).
   // True only after at least one drawView on a core-ready frame that was not skipped.
   // Excludes no-view, progressive preview, hold/framegen skip, and aborted encoders
@@ -116,6 +118,11 @@
       : null;
     context.actualSceneDraw = typeof input.actualSceneDraw === 'boolean'
       ? input.actualSceneDraw
+      : null;
+    // Assembled WGSL source digest only (not GPU binary); invalid/pending → null.
+    context.atmosphereAssembledWgslSha256 = typeof input.atmosphereAssembledWgslSha256 === 'string'
+      && /^[0-9a-f]{64}$/.test(input.atmosphereAssembledWgslSha256)
+      ? input.atmosphereAssembledWgslSha256
       : null;
     return Object.freeze(context);
   }
@@ -638,6 +645,8 @@ async function createWebGPURHI(canvas, {
       sunLensTransmission: staticSunShadows, atmosphereQueryBudget,
       rocketDirectMethod3,
       rocketDirectMethod3InitialMethod,
+      // QA-only: async assembled atmosphere WGSL SHA-256 for correlation submit context.
+      qaAtmosphereAssembledWgslDigest: gpuTimingCorrelationRequested(location.search || ''),
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.
@@ -1873,6 +1882,9 @@ async function createWebGPURHI(canvas, {
               atmosphereReady: typeof reflection?.atmosphereReady === 'boolean'
                 ? reflection.atmosphereReady : null,
               reflectionBase: typeof reflection?.base === 'string' ? reflection.base : null,
+              // Active ready-bank assembled WGSL only; pending/missing stay null.
+              atmosphereAssembledWgslSha256:
+                proPipelines.getAtmosphereAssembledWgslSha256?.() ?? null,
             };
           }
           gpuTimer.afterSubmit(timingSlot, submitContext);

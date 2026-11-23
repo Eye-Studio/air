@@ -38,6 +38,21 @@ function loadActualSceneDrawWitness() {
   return context.resolve;
 }
 
+function loadSnapshotGpuTimingSubmitContext() {
+  const start = rhiSource.indexOf('function snapshotGpuTimingSubmitContext');
+  const end = rhiSource.indexOf('function framePerfPassLimit', start);
+  assert.ok(start > 0 && end > start);
+  const context = {};
+  vm.runInNewContext(
+    `${rhiSource.slice(start, end)}\nthis.snapshot = snapshotGpuTimingSubmitContext;`,
+    context,
+  );
+  return context.snapshot;
+}
+
+const DIGEST_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const DIGEST_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+
 test('default session allocates no correlation ring and preserves independent pass stats API', () => {
   const api = load();
   const session = api.createFramePerfSession({ capacity: 8 });
@@ -220,6 +235,7 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
     actualSceneDraw: true,
     atmosphereReady: true,
     reflectionBase: 'ready',
+    atmosphereAssembledWgslSha256: DIGEST_A,
     viewReliefSchema: 4,
     unknown: 'drop-me',
   });
@@ -229,11 +245,19 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
   assert.equal(owned.viewReliefSchema, 4);
   assert.equal(owned.reliefPublication, 7);
   assert.equal(owned.actualSceneDraw, true);
+  assert.equal(owned.atmosphereAssembledWgslSha256, DIGEST_A);
   assert.equal(owned.scene, null);
   assert.equal(owned.unknown, undefined);
   assert.ok(Object.isFrozen(owned));
   assert.equal(api.ownGpuTimingSubmitContext({ reliefPublication: 1.5 }).reliefPublication, null);
   assert.equal(api.ownGpuTimingSubmitContext({ actualSceneDraw: 'yes' }).actualSceneDraw, null);
+  // Pending/invalid assembled-WGSL digests stay unknown; never coerce.
+  assert.equal(api.ownGpuTimingSubmitContext({ atmosphereAssembledWgslSha256: null })
+    .atmosphereAssembledWgslSha256, null);
+  assert.equal(api.ownGpuTimingSubmitContext({ atmosphereAssembledWgslSha256: 'pending' })
+    .atmosphereAssembledWgslSha256, null);
+  assert.equal(api.ownGpuTimingSubmitContext({ atmosphereAssembledWgslSha256: DIGEST_A.toUpperCase() })
+    .atmosphereAssembledWgslSha256, null);
 
   const session = api.createFramePerfSession({ capacity: 2 });
   session.noteCpuFrame({
@@ -251,6 +275,7 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
       actualSceneDraw: true,
       atmosphereReady: false,
       reflectionBase: 'compiling',
+      atmosphereAssembledWgslSha256: DIGEST_A,
     },
   });
   const sample = session.snapshot().gpuTimingCorrelation.samples[0];
@@ -259,6 +284,7 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
   assert.equal(sample.context.reflectionBase, 'compiling');
   assert.equal(sample.context.reliefPublication, 7);
   assert.equal(sample.context.actualSceneDraw, true);
+  assert.equal(sample.context.atmosphereAssembledWgslSha256, DIGEST_A);
   assert.equal(sample.context.scene, null);
   assert.equal(sample.phases, null);
   assert.equal(session.snapshot().context.scene, 'rocket');
@@ -266,13 +292,14 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
   session.dispose();
 });
 
-test('async snapshot preserves stamped reliefPublication and actualSceneDraw', () => {
+test('async snapshot preserves stamped reliefPublication, actualSceneDraw, and atmosphere digest', () => {
   const api = load('?gpuTimingCorrelation=1');
   const session = api.createFramePerfSession({ capacity: 4, correlateGpuTimings: true });
   const mutable = {
     reliefCurrent: 'single-point-v3',
     reliefPublication: 11,
     actualSceneDraw: true,
+    atmosphereAssembledWgslSha256: DIGEST_A,
     renderWidth: 788,
     renderHeight: 559,
   };
@@ -281,19 +308,44 @@ test('async snapshot preserves stamped reliefPublication and actualSceneDraw', (
     gpuPassMs: { 'pro-atmosphere': 3 },
     context: mutable,
   });
+  // Stale publication / bank digest must not rewrite the owned sample.
   mutable.reliefPublication = 99;
   mutable.actualSceneDraw = false;
   mutable.reliefCurrent = 'regional-v1';
+  mutable.atmosphereAssembledWgslSha256 = DIGEST_B;
   const live = session.snapshot().gpuTimingCorrelation.samples[0];
   assert.equal(live.context.reliefPublication, 11);
   assert.equal(live.context.actualSceneDraw, true);
   assert.equal(live.context.reliefCurrent, 'single-point-v3');
+  assert.equal(live.context.atmosphereAssembledWgslSha256, DIGEST_A);
   assert.ok(Object.isFrozen(live.context));
   session.dispose();
   const frozen = session.snapshot().gpuTimingCorrelation.samples[0];
   assert.equal(frozen.context.reliefPublication, 11);
   assert.equal(frozen.context.actualSceneDraw, true);
+  assert.equal(frozen.context.atmosphereAssembledWgslSha256, DIGEST_A);
   assert.equal(frozen.gpuFrameMs, 8.25);
+});
+
+test('producer snapshot allowlists atmosphereAssembledWgslSha256 and drops foreign banks', () => {
+  const snapshot = loadSnapshotGpuTimingSubmitContext();
+  assert.equal(snapshot(null), null);
+  const owned = snapshot({
+    reliefCurrent: 'single-point-v3',
+    reliefPublication: 3,
+    actualSceneDraw: true,
+    atmosphereReady: true,
+    atmosphereAssembledWgslSha256: DIGEST_A,
+    otherBankDigest: DIGEST_B,
+  });
+  assert.equal(owned.atmosphereAssembledWgslSha256, DIGEST_A);
+  assert.equal(owned.otherBankDigest, undefined);
+  assert.equal(snapshot({ atmosphereAssembledWgslSha256: 'not-a-digest' })
+    .atmosphereAssembledWgslSha256, null);
+  assert.equal(snapshot({ atmosphereAssembledWgslSha256: DIGEST_B }).atmosphereAssembledWgslSha256, DIGEST_B);
+  assert.match(rhiSource, /getAtmosphereAssembledWgslSha256/);
+  assert.match(rhiSource, /qaAtmosphereAssembledWgslDigest/);
+  assert.match(rhiSource, /atmosphereAssembledWgslSha256/);
 });
 
 test('actualSceneDraw witness requires completed canonical drawView, not !skip alone', () => {

@@ -303,6 +303,31 @@ Default path unchanged (no correlation allocation / no submit context stamp
 unless `gpuTimingCorrelation=1`). Browser/GPU/build/deploy and matched A/B
 remain OPEN / not run in this isolate.
 
+### Atmosphere assembled-WGSL SHA-256 (QA submit ownership)
+
+Concrete seam from offline `d335c6ba`: presenter `ownGpuTimingSubmitContext`
+must allowlist any new digest field or the ring drops it. With presenter in
+scope, opt-in `gpuTimingCorrelation=1` now records SHA-256 of the **exact
+assembled atmosphere WGSL** passed to `pipelineCache.getCompute` /
+`createShaderModule` (`passId==='atmosphere'` only).
+
+- Capture in `rhi/webgpu-pro-pipelines.js` at the module/cache boundary;
+  `crypto.subtle.digest('SHA-256')` is fire-and-forget (outside compile/render
+  awaits). Default path (`qaAtmosphereAssembledWgslDigest` false) does nothing.
+- Identity is bank-scoped; dispose/stop retires witnesses. Late digests never
+  re-associate to a newer witness or another bank.
+- Submit stamp (`rhi/webgpu.js`) binds `getAtmosphereAssembledWgslSha256()` for
+  the **active drawn ready** bank only. Pending/missing → `null` (unknown);
+  never substitute another bank's hash. Labeled assembled WGSL source — **not**
+  GPU binary.
+- Presenter preserves `atmosphereAssembledWgslSha256` through owned/frozen
+  correlation context. Focused CPU:
+  `tests/gpu-timing-correlation.test.mjs` (ownership, invalid→null, stale
+  publication mutate-after-stamp).
+
+Open: live browser/GPU Rocket A/B with digest on both arms, visual/FPS, native
+parity. Assembly/Naga ≠ GPU/visual.
+
 ## Isolated cohort QA stager (`tools/stage-rocket-cohort-qa.mjs`)
 
 Isolated packaging helper only (reference pattern: TEMP

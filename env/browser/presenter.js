@@ -151,6 +151,8 @@
 
   // Correlation submit context owns the CPU frame whitelist plus RHI-authoritative
   // reflection/atmosphere/relief-publication cohort fields. Missing keys stay null.
+  // atmosphereAssembledWgslSha256 is assembled WGSL source identity (not GPU binary);
+  // pending/invalid digests stay null and must never be replaced by another bank.
   function ownGpuTimingSubmitContext(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
     const context = { ...ownFrameContext(input) };
@@ -163,6 +165,10 @@
       : null;
     context.actualSceneDraw = typeof input.actualSceneDraw === 'boolean'
       ? input.actualSceneDraw
+      : null;
+    context.atmosphereAssembledWgslSha256 = typeof input.atmosphereAssembledWgslSha256 === 'string'
+      && /^[0-9a-f]{64}$/.test(input.atmosphereAssembledWgslSha256)
+      ? input.atmosphereAssembledWgslSha256
       : null;
     return Object.freeze(context);
   }

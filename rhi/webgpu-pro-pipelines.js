@@ -398,7 +398,9 @@
     const bankKey = (capability, enabled) => `${capability}/${enabled ? 'clouds' : 'clear'}`;
     const makeBank = (enabled, capability = reliefSourceCapability) => ({ reliefSourceCapability: capability,
       cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, compilePriorities: new Map(),
-      preparationRecords: new Map(), preparationSnapshot: Object.freeze([]), paused: false });
+      preparationRecords: new Map(), preparationSnapshot: Object.freeze([]), paused: false,
+      // QA assembled-WGSL identity only; never a GPU binary digest.
+      atmosphereAssembledWgsl: null });
     const banks = new Map();
     const bankFor = (capability, enabled) => {
       const key = bankKey(capability, enabled);
@@ -407,6 +409,44 @@
     };
     let activeBank = bankFor(reliefSourceCapability, cloudTransport);
     let { pipelines, transportGraphs } = activeBank;
+    // Opt-in QA only (`gpuTimingCorrelation=1` via RHI). Async SHA-256 of exact
+    // atmosphere WGSL at module/cache boundary; never blocks compile/render.
+    const qaAtmosphereAssembledWgslDigest = options.qaAtmosphereAssembledWgslDigest === true;
+    const retireAtmosphereAssembledWgsl = (bank) => {
+      const prior = bank?.atmosphereAssembledWgsl;
+      if (prior) prior.retired = true;
+      if (bank) bank.atmosphereAssembledWgsl = null;
+    };
+    const scheduleAtmosphereAssembledWgslDigest = (bank, code) => {
+      if (!qaAtmosphereAssembledWgslDigest || typeof code !== 'string' || !code) return;
+      retireAtmosphereAssembledWgsl(bank);
+      const witness = { sha256: null, bytes: 0, retired: false };
+      bank.atmosphereAssembledWgsl = witness;
+      try {
+        const subtle = globalThis.crypto?.subtle;
+        if (!subtle || typeof TextEncoder !== 'function') return;
+        const encoded = new TextEncoder().encode(code);
+        witness.bytes = encoded.byteLength;
+        Promise.resolve(subtle.digest('SHA-256', encoded)).then((buf) => {
+          // Bank-scoped: late completion must not attach to a newer witness/bank.
+          if (witness.retired || bank.atmosphereAssembledWgsl !== witness) return;
+          const bytes = new Uint8Array(buf);
+          let hex = '';
+          for (let i = 0; i < bytes.length; i++) hex += bytes[i].toString(16).padStart(2, '0');
+          witness.sha256 = hex;
+        }).catch(() => { /* pending stays unknown */ });
+      } catch (_) { /* missing WebCrypto → digest remains unknown */ }
+    };
+    const getAtmosphereAssembledWgslSha256 = () => {
+      if (!qaAtmosphereAssembledWgslDigest) return null;
+      // Only the active drawn ready bank; never substitute another bank's digest.
+      if (!activeBank.pipelines.atmosphere) return null;
+      const witness = activeBank.atmosphereAssembledWgsl;
+      if (!witness || witness.retired) return null;
+      return typeof witness.sha256 === 'string' && /^[0-9a-f]{64}$/.test(witness.sha256)
+        ? witness.sha256
+        : null;
+    };
     let compilationStopped = false;
     const foregroundPreparations = new Set();
     let transmissionObserved = !lazyPrimaryTransmission;
@@ -773,6 +813,8 @@
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
+        // Exact assembled atmosphere source at module/cache submit; async hash only.
+        if (passId === 'atmosphere') scheduleAtmosphereAssembledWgslDigest(bank, code);
         let pipeline;
         if (pipelineCache) {
           // Cache owns module diagnostics and pipeline creation; hits do neither again.
@@ -1623,6 +1665,7 @@
       stopCompilation() {
         compilationStopped = true;
         method3Owner?.dispose();
+        for (const bank of banks.values()) retireAtmosphereAssembledWgsl(bank);
         signal?.removeEventListener('abort', onCompilerAbort);
         compilerAdmission.stop();
         corePreparation?.stop();
@@ -1630,6 +1673,7 @@
           cloudUpgrade, method3GenericJob, ...reliefUpgrades.values(), compilerAdmission.whenIdle(),
           ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
+      getAtmosphereAssembledWgslSha256,
       requestTransmission(reason) {
         const result = transmissionPreparation?.request(reason) ?? Promise.resolve();
         retainForeground(result); transmissionObserved = true; compilerAdmission.notify(); return result;
