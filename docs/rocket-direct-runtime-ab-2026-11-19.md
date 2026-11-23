@@ -302,3 +302,40 @@ QA tree surfaces:
 Default path unchanged (no correlation allocation / no submit context stamp
 unless `gpuTimingCorrelation=1`). Browser/GPU/build/deploy and matched A/B
 remain OPEN / not run in this isolate.
+
+## Isolated cohort QA stager (`tools/stage-rocket-cohort-qa.mjs`)
+
+Isolated packaging helper only (reference pattern: TEMP
+`rocket-prelude-stage-tools/rebuild-candidate-correlation.mjs`). Reuses
+production `tools/build-info.mjs` (`createBuildInfo` / `readBuildRevision` /
+`readUIAssetManifest`) and the same prelude/app/character/css algorithm as
+`tools/build.mjs`. Resolves existing `esbuild` / `javascript-obfuscator` from
+an explicit deps root (default forest candidate sandbox); no install.
+
+Contract:
+
+- Required `--source` + `--expected-revision` (clean git tree; full SHA or
+  unique prefix). Refuses dirty source and refuses any `AIR_BUILD_REVISION`.
+- New output only under `D:/Air-QA-Temp-20261120` (`rocket-cohort-qa-<rev9>-<stamp>/`);
+  never deletes or overwrites an existing stage path.
+- Readonly junctions for `assets` / `pkg` / `shaders` / `vendor` from the
+  existing candidate dist
+  `D:/Air-QA-Temp-20261120/forest-wasm-built-candidate-a51ecd85/sandbox/dist`.
+  Asset input provenance is recorded separately from source/output bundle
+  hashes in `stage-meta.json`.
+- Reports source file SHA-256 and output bundle SHA-256; not browser, GPU,
+  visual, FPS, production, or deploy acceptance.
+
+One completed run (exit 0): clean `D:/AirCohortQA` exact
+`b98663aa84fe8c7d155d571f634c3dbcf85fa13b` (dirty false); deps from forest
+sandbox `node_modules` only (no install); assets junctioned from
+`…/forest-wasm-built-candidate-a51ecd85/sandbox/dist` (asset build-info
+revision `685c6c5070…`, scoped separately). Output:
+`D:/Air-QA-Temp-20261120/rocket-cohort-qa-b98663aa8-2026-11-23T12-13-08-680Z`
+(`stage-meta.json` + `dist/`). Output bundles: `prelude.a4b561a31a.js`
+(`a4b561a31aad…`), `app.52e81e6668.js` (`52e81e6668bc…`),
+`character.3ab67b6d17.js` (`3ab67b6d17e0…`), `styles.be87a848e6.css`
+(`be87a848e690…`). No `AIR_BUILD_REVISION`. A prior incomplete stamp
+`…T12-12-27-802Z` was left untouched (no delete). Open runtime gates
+unchanged: matched browser Rocket startup, live relief-bank handover,
+GPU/visual/FPS, native parity.
