@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Planet photo worker-readback QA (standalone)</title>
+<style>
+  body { background: #171b20; color: #ddd; font: 14px/1.4 ui-monospace, Consolas, monospace; margin: 24px; }
+  h1 { font: 600 18px/1.3 system-ui, sans-serif; color: #f2f4f7; }
+  pre { white-space: pre-wrap; word-break: break-word; }
+  .meta { color: #9aa3ad; margin-bottom: 12px; max-width: 52rem; }
+  .pass { color: #7dcea0; }
+  .fail { color: #f1948a; }
+  .open { color: #f0c674; }
+</style>
+<h1>Planet photo worker-readback — standalone browser QA</h1>
+<p class="meta">
+  Compares actual <code>composePlanetDetail</code> original path vs
+  <code>{ workerPixelReadback: true }</code> on the same 512-tile sRGB alpha/opaque
+  fixtures (4 parents + 8 details) plus cancel. Real ImageBitmap / OffscreenCanvas /
+  module Worker. Exact pixel diff. Compose <code>performance.now</code> elapsed is
+  reported separately from RAF/main gaps. No production wiring. Not a GPU or FPS claim.
+</p>
+<pre id="result" class="open">Running… open this page from the local static host (same origin as <code>env/browser</code> modules).</pre>
+<script type="module">
+import { runPlanetPhotoReadbackQa, resolveCompositorWorkerUrl } from './planet-photo-readback-qa.mjs';
+
+const out = document.querySelector('#result');
+out.textContent = `Worker URL convention: ${resolveCompositorWorkerUrl()}\nRunning cases…`;
+
+try {
+  const report = await runPlanetPhotoReadbackQa();
+  out.className = report.pass ? 'pass' : 'fail';
+  out.textContent = JSON.stringify(report, null, 2);
+  console.info('[planet-photo-readback-qa]', report);
+} catch (error) {
+  out.className = 'fail';
+  const message = error?.stack || String(error?.message || error);
+  out.textContent = `FAIL (runtime)\n${message}`;
+  console.error('[planet-photo-readback-qa]', error);
+}
+</script>
