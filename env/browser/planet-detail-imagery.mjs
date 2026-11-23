@@ -3,41 +3,92 @@ import { WORLDCOVER_SOURCE } from '../../engine/world/worldcover-source.mjs';
 import { planPlanetDetail as planDetail, createPlanetDetailPlanner } from '../../engine/world/detail-imagery-plan.mjs';
 import { composeGeographicImagery } from '../../engine/world/imagery-composite.mjs';
 import { composeDetailInWorker } from './planet-detail-compositor-port.mjs';
+import { extractImageBitmapPixels } from './planet-detail-compositor-worker.mjs';
 
 const ROOT = '/assets/world/imagery/esa-worldcover-2021/annual-v3';
+const BITMAP_CLONE_OPTIONS = Object.freeze({
+  colorSpaceConversion: 'none',
+  premultiplyAlpha: 'none',
+});
 
 export function planPlanetDetail(parentPlan, view, catalog = preparation) {
   if (view.allowDetail === false) return null;
   return planDetail(parentPlan, view, catalog);
 }
 
-async function imagePixels(image) {
-  const canvas = new OffscreenCanvas(image.width, image.height);
-  const context = canvas.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
-  if (!context) throw Error('Detailed imagery pixel reader unavailable');
-  context.drawImage(image, 0, 0);
-  return context.getImageData(0, 0, image.width, image.height).data;
+function closeLease(images) {
+  for (const image of images) {
+    try { image?.close?.(); } catch { /* Detached transfer targets must not replace the failure. */ }
+  }
 }
 
-export async function composePlanetDetail(plan, parents, details, signal) {
+/** Clone cache residents for transfer; never close or transfer the originals. */
+async function cloneTransferableBitmaps(images, signal) {
+  const clones = [];
+  try {
+    for (const image of images) {
+      signal?.throwIfAborted();
+      if (typeof createImageBitmap !== 'function') {
+        throw TypeError('createImageBitmap required for worker pixel readback');
+      }
+      clones.push(await createImageBitmap(image, BITMAP_CLONE_OPTIONS));
+    }
+    return clones;
+  } catch (error) {
+    closeLease(clones);
+    throw error;
+  }
+}
+
+export async function composePlanetDetail(plan, parents, details, signal, options = {}) {
+  const workerPixelReadback = options?.workerPixelReadback === true;
+  if (workerPixelReadback) {
+    if (typeof Worker !== 'function') {
+      throw TypeError('Worker pixel readback requires a Worker constructor');
+    }
+    const residents = [...parents, ...details.map(detail => detail.image)];
+    const clones = await cloneTransferableBitmaps(residents, signal);
+    try {
+      signal?.throwIfAborted();
+      const parentClones = clones.slice(0, parents.length);
+      const detailClones = clones.slice(parents.length);
+      const layers = parentClones.map((image, i) => ({
+        width: 512, height: 512, bounds: plan.parentPlan.tiles[i].tile.bounds, image,
+      }));
+      const children = detailClones.map((image, i) => ({
+        width: 512, height: 512, bounds: details[i].tile.bounds, image,
+      }));
+      // Admission transfers the clone lease; admitted failures never fall back.
+      const data = await composeDetailInWorker({
+        width: plan.width, height: plan.height, bounds: plan.bounds,
+        parents: layers, details: children,
+      }, { signal, pixelReadback: true });
+      signal?.throwIfAborted();
+      return createImageBitmap(new ImageData(data, plan.width, plan.height), BITMAP_CLONE_OPTIONS);
+    } catch (error) {
+      // Successful transfer neuters clones; close is still safe for partial leases.
+      closeLease(clones);
+      throw error;
+    }
+  }
+
   const layers = [];
   for (let i = 0; i < parents.length; i++) {
     signal?.throwIfAborted();
     layers.push({ width: 512, height: 512,
-      bounds: plan.parentPlan.tiles[i].tile.bounds, data: await imagePixels(parents[i]) });
+      bounds: plan.parentPlan.tiles[i].tile.bounds, data: extractImageBitmapPixels(parents[i]) });
   }
   const children = [];
   for (const detail of details) {
     signal?.throwIfAborted();
     children.push({ width: 512, height: 512,
-      bounds: detail.tile.bounds, data: await imagePixels(detail.image) });
+      bounds: detail.tile.bounds, data: extractImageBitmapPixels(detail.image) });
   }
   if (typeof Worker === 'function') {
     const data = await composeDetailInWorker({ width: plan.width, height: plan.height,
       bounds: plan.bounds, parents: layers, details: children }, { signal });
     signal?.throwIfAborted();
-    return createImageBitmap(new ImageData(data, plan.width, plan.height),
-      { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    return createImageBitmap(new ImageData(data, plan.width, plan.height), BITMAP_CLONE_OPTIONS);
   }
   const data = new Uint8ClampedArray(plan.width * plan.height * 4);
   const latStep = (plan.bounds.latMax - plan.bounds.latMin) / plan.height;
@@ -54,12 +105,11 @@ export async function composePlanetDetail(plan, parents, details, signal) {
       ?? new Promise(resolve => setTimeout(resolve, 0)));
   }
   signal?.throwIfAborted();
-  return createImageBitmap(new ImageData(data, plan.width, plan.height),
-    { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  return createImageBitmap(new ImageData(data, plan.width, plan.height), BITMAP_CLONE_OPTIONS);
 }
 
 export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
-  decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
+  decode = blob => createImageBitmap(blob, BITMAP_CLONE_OPTIONS),
   catalog = preparation, crypto = globalThis.crypto, root = ROOT, residentCache = new Map(),
   source = { ...WORLDCOVER_SOURCE, label: 'ESA WorldCover', years: [2021, 2020],
     attribution: catalog.attribution ?? preparation.attribution } } = {}) {

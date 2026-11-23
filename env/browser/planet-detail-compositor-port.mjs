@@ -16,28 +16,47 @@ function bounds(value) {
   return { latMin, latMax, lonMin, lonMax };
 }
 
+function layerGeometry(layer, label) {
+  if (!layer || typeof layer !== 'object') throw TypeError(`${label} layer`);
+  return {
+    width: edge(layer.width, 512, 'Layer width must be 1..512'),
+    height: edge(layer.height, 512, 'Layer height must be 1..512'),
+    bounds: bounds(layer.bounds),
+  };
+}
+
 /** Accept only fresh, whole, distinct RGBA snapshots; the caller relinquishes them. */
-export function validateCompositeInput(input) {
+export function validateCompositeInput(input, { pixelReadback = false } = {}) {
   if (!input || typeof input !== 'object') throw TypeError('Composite input required');
   const width = edge(input.width, 1024, 'Atlas width must be 1..1024');
   const height = edge(input.height, 1024, 'Atlas height must be 1..1024');
   const targetBounds = bounds(input.bounds);
   const buffers = new Set();
+  const images = new Set();
+  const ImageBitmapCtor = globalThis.ImageBitmap;
   function layers(list, min, max, label) {
     if (!Array.isArray(list) || list.length < min || list.length > max) throw RangeError(`${label} count`);
     return Array.from(list, layer => {
-      if (!layer || typeof layer !== 'object') throw TypeError(`${label} layer`);
-      const w = edge(layer.width, 512, 'Layer width must be 1..512');
-      const h = edge(layer.height, 512, 'Layer height must be 1..512');
+      const geometry = layerGeometry(layer, label);
+      if (pixelReadback) {
+        const image = layer.image;
+        if (!ImageBitmapCtor || !(image instanceof ImageBitmapCtor)
+          || image.width !== geometry.width || image.height !== geometry.height
+          || images.has(image)) {
+          throw TypeError('Layers require distinct transferable ImageBitmap clones');
+        }
+        images.add(image);
+        return { ...geometry, image };
+      }
       const data = layer.data;
       if (!(data instanceof Uint8Array || data instanceof Uint8ClampedArray)
         || !(data.buffer instanceof ArrayBuffer) || data.buffer.resizable
-        || data.byteOffset !== 0 || data.byteLength !== w * h * 4
+        || data.byteOffset !== 0 || data.byteLength !== geometry.width * geometry.height * 4
         || data.buffer.byteLength !== data.byteLength || buffers.has(data.buffer)) {
         throw TypeError('Layers require distinct whole transferable RGBA8 buffers');
       }
       buffers.add(data.buffer);
-      return { width: w, height: h, bounds: bounds(layer.bounds), data };
+      return { ...geometry, data };
     });
   }
   const parents = layers(input.parents, 1, 4, 'Parent');
@@ -45,8 +64,11 @@ export function validateCompositeInput(input) {
   const edgeFeatherTexels = input.edgeFeatherTexels === undefined ? 16 : input.edgeFeatherTexels;
   if (typeof edgeFeatherTexels !== 'number' || !Number.isFinite(edgeFeatherTexels)
     || edgeFeatherTexels < 0 || edgeFeatherTexels > 512) throw RangeError('Invalid edge feather');
-  return { input: { width, height, bounds: targetBounds, parents, details, edgeFeatherTexels },
-    transfer: [...buffers] };
+  return {
+    input: { width, height, bounds: targetBounds, parents, details, edgeFeatherTexels },
+    transfer: pixelReadback ? [...images] : [...buffers],
+    pixelReadback: pixelReadback === true,
+  };
 }
 
 function browserWorker() {
@@ -56,8 +78,10 @@ function browserWorker() {
   return new Worker(url, { type: 'module' });
 }
 
-/** One worker per publication, no retries or main-thread fallback. Never owns bitmaps. */
-export function composeDetailInWorker(input, { signal, createWorker = browserWorker } = {}) {
+/** One worker per publication, no retries or main-thread fallback. Never owns cache originals. */
+export function composeDetailInWorker(input, {
+  signal, createWorker = browserWorker, pixelReadback = false,
+} = {}) {
   return new Promise((resolve, reject) => {
     let worker, timer, settled = false;
     const listeners = [];
@@ -81,7 +105,7 @@ export function composeDetailInWorker(input, { signal, createWorker = browserWor
         throw TypeError('Invalid abort signal');
       }
       if (signal?.aborted) { reject(signal.reason); return; }
-      const validated = validateCompositeInput(input);
+      const validated = validateCompositeInput(input, { pixelReadback: pixelReadback === true });
       if (typeof createWorker !== 'function') throw TypeError('createWorker must be a function');
       worker = createWorker();
       if (!worker || typeof worker.postMessage !== 'function' || typeof worker.terminate !== 'function'
@@ -124,7 +148,11 @@ export function composeDetailInWorker(input, { signal, createWorker = browserWor
       }, DEADLINE_MS);
       // Factory construction may synchronously abort the caller's signal.
       if (signal?.aborted) { onAbort(); return; }
-      worker.postMessage({ type: 'compose', input: validated.input }, validated.transfer);
+      worker.postMessage({
+        type: 'compose',
+        input: validated.input,
+        pixelReadback: validated.pixelReadback,
+      }, validated.transfer);
     } catch (error) { finish(error); }
   });
 }

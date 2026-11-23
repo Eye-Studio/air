@@ -2,8 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Worker as ThreadWorker } from 'node:worker_threads';
 import { composeGeographicImagery } from '../engine/world/imagery-composite.mjs';
-import { composeDetailInWorker } from '../env/browser/planet-detail-compositor-port.mjs';
-import { executeDetailComposite } from '../env/browser/planet-detail-compositor-worker.mjs';
+import { composeDetailInWorker, validateCompositeInput } from '../env/browser/planet-detail-compositor-port.mjs';
+import {
+  executeDetailComposite,
+  executeDetailCompositeFromBitmaps,
+  extractImageBitmapPixels,
+} from '../env/browser/planet-detail-compositor-worker.mjs';
 
 function fixture() {
   const tile = (bounds, index, detail = false) => {
@@ -53,6 +57,57 @@ class FakeWorker {
 function clean(worker) {
   assert.equal(worker.terminated, 1);
   assert.equal(worker.listeners.size, 0);
+}
+
+function installImageBitmap(t) {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'ImageBitmap');
+  class ImageBitmap {
+    constructor(width, height, data) {
+      this.width = width;
+      this.height = height;
+      this.data = data;
+      this.closed = false;
+    }
+    close() { this.closed = true; }
+  }
+  Object.defineProperty(globalThis, 'ImageBitmap', {
+    configurable: true, writable: true, value: ImageBitmap,
+  });
+  const canvas = Object.getOwnPropertyDescriptor(globalThis, 'OffscreenCanvas');
+  Object.defineProperty(globalThis, 'OffscreenCanvas', {
+    configurable: true, writable: true, value: class {
+      getContext() {
+        return {
+          drawImage(image) { this.image = image; },
+          getImageData() { return { data: new Uint8ClampedArray(this.image.data) }; },
+        };
+      }
+    },
+  });
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, 'ImageBitmap', saved);
+    else delete globalThis.ImageBitmap;
+    if (canvas) Object.defineProperty(globalThis, 'OffscreenCanvas', canvas);
+    else delete globalThis.OffscreenCanvas;
+  });
+  return ImageBitmap;
+}
+
+function bitmapFixture(ImageBitmap) {
+  const input = fixture();
+  return {
+    width: input.width,
+    height: input.height,
+    bounds: input.bounds,
+    parents: input.parents.map(layer => ({
+      width: layer.width, height: layer.height, bounds: layer.bounds,
+      image: new ImageBitmap(layer.width, layer.height, layer.data),
+    })),
+    details: input.details.map(layer => ({
+      width: layer.width, height: layer.height, bounds: layer.bounds,
+      image: new ImageBitmap(layer.width, layer.height, layer.data),
+    })),
+  };
 }
 
 test('actual worker thread matches exact host 16-row pixels and transfers snapshots', async () => {
@@ -183,4 +238,79 @@ test('finite deadline rejects and cleans the worker without waiting 30 seconds',
   const rejected = assert.rejects(pending, { name: 'TimeoutError' });
   t.mock.timers.tick(30000);
   await rejected; clean(worker);
+});
+
+test('pixel-readback validation bounds 4+8, transfers distinct clones, matches shared compose', async t => {
+  const ImageBitmap = installImageBitmap(t);
+  const bitmaps = bitmapFixture(ImageBitmap);
+  const expected = hostRows(fixture());
+  const validated = validateCompositeInput(bitmaps, { pixelReadback: true });
+  assert.equal(validated.transfer.length, 6);
+  assert.equal(validated.pixelReadback, true);
+  assert.deepEqual(await executeDetailCompositeFromBitmaps(bitmaps), expected);
+  assert.ok(validated.transfer.every(image => image.closed));
+
+  const overDetails = bitmapFixture(ImageBitmap);
+  overDetails.details = Array.from({ length: 9 }, () => overDetails.details[0]);
+  assert.throws(() => validateCompositeInput(overDetails, { pixelReadback: true }), /Detail count/);
+  const overParents = bitmapFixture(ImageBitmap);
+  overParents.parents = Array.from({ length: 5 }, () => overParents.parents[0]);
+  assert.throws(() => validateCompositeInput(overParents, { pixelReadback: true }), /Parent count/);
+  const dup = bitmapFixture(ImageBitmap);
+  dup.details[0].image = dup.parents[0].image;
+  assert.throws(() => validateCompositeInput(dup, { pixelReadback: true }), /distinct transferable ImageBitmap/);
+});
+
+test('pixel-readback port transfers ImageBitmap lease and cancels without main fallback', async t => {
+  const ImageBitmap = installImageBitmap(t);
+  const worker = new FakeWorker();
+  const input = bitmapFixture(ImageBitmap);
+  const pending = composeDetailInWorker(input, { createWorker: () => worker, pixelReadback: true });
+  const post = worker.posts[0];
+  assert.equal(post.message.pixelReadback, true);
+  assert.equal(post.transfer.length, 6);
+  assert.deepEqual(post.transfer, [...input.parents, ...input.details].map(layer => layer.image));
+  const data = hostRows(fixture());
+  worker.emit('message', { data: { type: 'result', width: input.width, height: input.height, data } });
+  assert.equal(await pending, data);
+  clean(worker);
+
+  const failing = new FakeWorker();
+  const boom = bitmapFixture(ImageBitmap);
+  const rejected = composeDetailInWorker(boom, { createWorker: () => failing, pixelReadback: true });
+  failing.emit('message', { data: { type: 'error', name: 'Error', message: 'bitmap extract failed' } });
+  await assert.rejects(rejected, { message: 'bitmap extract failed' });
+  clean(failing);
+
+  const reason = { why: 'cancel bitmap lease' };
+  const controller = new AbortController();
+  const cancelled = new FakeWorker();
+  const lease = composeDetailInWorker(bitmapFixture(ImageBitmap), {
+    signal: controller.signal, createWorker: () => cancelled, pixelReadback: true,
+  });
+  controller.abort(reason);
+  await assert.rejects(lease, error => error === reason);
+  clean(cancelled);
+});
+
+test('partial bitmap extract closes remaining transferred clones', async t => {
+  const ImageBitmap = installImageBitmap(t);
+  const input = bitmapFixture(ImageBitmap);
+  let draws = 0;
+  Object.defineProperty(globalThis, 'OffscreenCanvas', {
+    configurable: true, writable: true, value: class {
+      getContext() {
+        return {
+          drawImage(image) {
+            if (++draws === 2) throw Error('extract boom');
+            this.image = image;
+          },
+          getImageData() { return { data: new Uint8ClampedArray(this.image.data) }; },
+        };
+      }
+    },
+  });
+  await assert.rejects(executeDetailCompositeFromBitmaps(input), /extract boom/);
+  assert.ok(input.parents.every(layer => layer.image.closed));
+  assert.ok(input.details.every(layer => layer.image.closed));
 });
