@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
+import { imageryWindowAt, imageryWindowCovers } from '../engine/world/planet-imagery-window.mjs';
 import { imageryTileAt } from '../engine/world/planet-surface-source.mjs';
 
 const mod = (value, divisor) => ((value % divisor) + divisor) % divisor;
@@ -145,4 +145,27 @@ test('the entire plan and all nested source records are immutable', () => {
   assert.throws(() => { window.tiles[0].tile.x = 0; }, TypeError);
   assert.throws(() => { window.tiles[0].tile.bounds.lonMin = 0; }, TypeError);
   assert.deepEqual(window, imageryWindowAt(0, 180, 7));
+});
+
+test('spatial hysteresis retains prior only with coverage and same LOD; wrap-safe leave', () => {
+  const step = 180 / 128;
+  const boundary = -180 + (128 + 0.5) * step;
+  const west = imageryWindowAt(23, boundary - 1e-4, 7);
+  const eastPoseLon = boundary + 1e-4;
+  assert.notEqual(imageryWindowAt(23, eastPoseLon, 7).key, west.key);
+  assert.equal(imageryWindowAt(23, eastPoseLon, 7, west), west);
+  assert.ok(imageryWindowCovers(west.bounds, 23, eastPoseLon));
+
+  const outsideLon = west.bounds.lonMax + 1e-4;
+  assert.equal(
+    imageryWindowAt(23, outsideLon, 7, west).key,
+    imageryWindowAt(23, outsideLon, 7).key,
+  );
+  assert.notEqual(imageryWindowAt(23, outsideLon, 7, west), west);
+  assert.notEqual(imageryWindowAt(23, eastPoseLon, 6, west).key, west.key);
+
+  const dateline = imageryWindowAt(0, 179.999, 7);
+  assert.equal(imageryWindowAt(0, -179.999, 7, dateline), dateline);
+  assert.ok(imageryWindowCovers(dateline.bounds, 0, -179.999));
+  assert.equal(imageryWindowAt(0, 540 - 0.001, 7, dateline), dateline);
 });
