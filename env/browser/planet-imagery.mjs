@@ -24,6 +24,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   const resident = new Map(), failures = new Map();
   const lifetime = new AbortController();
   let desired = null, activeKey = '', pending = null, pendingKey = '', pendingAbort = null, disposed = false;
+  let stickyWindow = null;
   let activeMask = 0;
   let refreshRequested = false;
   let installedStatus = '', lastStatus = '';
@@ -250,6 +251,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     const { latitude, longitude, height } = view;
     if (disposed) return;
     if (height > (indexedPack?.maximumHeight ?? 1000000)) {
+      stickyWindow = null;
       desired = null;
       pendingAbort?.abort(Error('Imagery overview selected'));
       if (activeKey && !pending) {
@@ -257,8 +259,12 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       }
       return;
     }
-    const parentPlan = imageryWindowAt(latitude, longitude, indexedPack
-      ? (indexedPack.zoomForHeight?.(height) ?? 7) : Math.max(1, imageryZoomForHeight(height)));
+    const zoom = indexedPack
+      ? (indexedPack.zoomForHeight?.(height) ?? 7)
+      : Math.max(1, imageryZoomForHeight(height));
+    // Retain prior parent only while coverage+LOD still match; teleport/LOD/out-of-span switch now.
+    const parentPlan = imageryWindowAt(latitude, longitude, zoom, stickyWindow);
+    stickyWindow = parentPlan;
     const candidate = detailPack?.plan(parentPlan, view);
     // After a detailed-source failure, use the real parent instead of retrying each frame.
     const plan = candidate && !failures.has(candidate.key) ? candidate : parentPlan;
@@ -286,7 +292,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   }
   function dispose() {
     if (disposed) return;
-    disposed = true; lifetime.abort(); pendingAbort?.abort(); signal?.removeEventListener('abort', abort);
+    disposed = true; stickyWindow = null; lifetime.abort(); pendingAbort?.abort();
+    signal?.removeEventListener('abort', abort);
     for (const image of resident.values()) image.close?.();
     resident.clear();
     indexedPack?.clear?.();
