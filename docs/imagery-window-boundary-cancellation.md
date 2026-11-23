@@ -418,3 +418,49 @@ Scoped sources (CPU-host retention only): `engine/world/planet-imagery-window.mj
 coverage+same LOD only; no timer deferral; leave/overview/dispose/provider/LOD/
 refresh/failure/partial/explicit disable invalidate immediately; aborted jobs
 cannot late-publish. Not browser texture, GPU, image, or FPS acceptance.
+
+## Clean packaging (D:/AirImClean, 2026-11-23)
+
+Distinct from prior dirty worker builds. Owned empty Git worktree
+`D:/AirImClean` at HEAD `d7cd7acb9d419fef29c306e9d528a74738010547`
+(gitdir `…/worktrees/AirImClean/HEAD`). No tracked edits there; no
+Cursor/settings/origin/verifier changes; no install / browser / CI / deploy.
+`AIR_BUILD_REVISION` unset. Porcelain empty before and after ignored staging.
+
+Reuse of reviewed sandbox
+`D:/Air-QA-Temp-20261120/forest-wasm-built-candidate-a51ecd85/sandbox`:
+copied ignored `pkg/physics_wasm.{js,wasm}` (14066 / 58202); junctions
+`node_modules` → `D:\Air-QA-20261120\node_modules`, ETOPO
+`assets/world/terrain/global/tiles-60s`, BMNG `tiles` + `tiles-lod`.
+
+| Pack | Manifest |
+| --- | --- |
+| ETOPO `tiles-60s/manifest.json` | 433973 B, SHA `d226a282…a1b844`, complete |
+| BMNG `tiles/manifest.json` | 42055 B, SHA `6a3081af…93800f`, complete |
+| BMNG `tiles-lod/manifest.json` | 1735 B, SHA `6c8df016…cb07e7`, complete |
+
+```text
+assertWebRuntimeInputs / assertTerrainReleaseAssets /
+verifyBmngReleasePack / verifyBmngPyramidPack → PASS
+node tools/build.mjs → exit 0, 45.2s; Reusing complete SHA-verified BMNG pyramid
+```
+
+`D:/AirImClean/dist/build-info.json` (builder provenance; no override):
+
+| Field | Value |
+| --- | --- |
+| revision | `d7cd7acb9d419fef29c306e9d528a74738010547` |
+| dirty | **false** (required clean) |
+| builtAt | `2026-11-23T14:31:26.901Z` |
+| prelude | `prelude.bcdfc32635.js` SHA256 `bcdfc326354322aee16ab3bb8cbd09ca40dc81506461aa74cf59871d30495e55` |
+| app | `app.c7ae07ebca.js` SHA256 `c7ae07ebcaea0c5e2ab06e804662b76d14ea43df8056ecf7cebcca063fd39105` |
+| character | `character.cd768805fe.js` SHA256 `cd768805fe2879ac9230b22b4ba69bb40bbdb38197d43c975a509d9bfade5653` |
+| css | `styles.be87a848e6.css` SHA256 `be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917` |
+| planetDetail | `planet-detail-worker.a5ff1d0fe8.js` SHA256 `a5ff1d0fe878127753311311ee706061e9e3903abf0cb8ef33c6c75ad98a1f0b` |
+
+| Gate | Result |
+| --- | --- |
+| Clean HEAD + porcelain empty | PASS |
+| Pack verify + one `node tools/build.mjs` | PASS (`dirty=false`) |
+| Browser / GPU / visual / FPS | not run — OPEN |
+| CI / deploy / install | not run — OPEN |
