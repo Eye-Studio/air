@@ -277,3 +277,53 @@ node --test --test-timeout=5000 \
 | Compile / GPU / visual / FPS | not run — OPEN |
 | Browser / build / CI / deploy | not run — OPEN |
 | Git HEAD vs `78bad9f11` ancestry | unresolved (CLI denied) |
+
+## Combined basic+detail release candidate build (220736c98, 2026-11-23)
+
+Exact worktree HEAD (gitdir `HEAD` file; `Shell(git)` denied by
+`.cursor/cli.json`): `220736c98ddd864a49c241546bab1ff170047ea4`.
+Allowed edit: this doc only. No install / root / CI / browser / GPU / deploy.
+
+Same reviewed sandbox as 0410cd3b (read-only source):
+`D:/Air-QA-Temp-20261120/forest-wasm-built-candidate-a51ecd85/sandbox`.
+
+Staged into this worker only (missing generated inputs; no npm install):
+
+- copied `pkg/physics_wasm.js` (14066) + `pkg/physics_wasm_bg.wasm` (58202)
+- junction `node_modules` → sandbox `node_modules` (`jsdom@26.1.0`)
+- junctions `tiles-60s`, `tiles`, `tiles-lod` → sandbox `dist/assets/...` packs
+
+| Pack | Manifest check |
+| --- | --- |
+| ETOPO `tiles-60s/manifest.json` | 433973 B, SHA `d226a282…a1b844`, status complete — matches 0410cd3b |
+| BMNG `tiles/manifest.json` | 42055 B, SHA `6a3081af…93800f`, status complete — matches 0410cd3b |
+| BMNG `tiles-lod/manifest.json` | 1735 B, SHA `6c8df016…cb07e7`, status complete — matches 0410cd3b |
+
+```text
+node --test tests/public-docs.test.mjs
+→ 6 pass / 0 fail / duration_ms 437.0286
+
+node tools/build.mjs
+→ exit 0, 48.2s; Reusing complete SHA-verified BMNG level pyramid
+```
+
+`dist/build-info.json` (no `AIR_BUILD_REVISION` override):
+
+| Field | Value |
+| --- | --- |
+| revision | `220736c98ddd864a49c241546bab1ff170047ea4` |
+| dirty | **true** (honest; staged prereqs / `.cursor/cli.json` / this doc) |
+| builtAt | `2026-11-23T14:14:06.767Z` |
+| prelude | `prelude.7485244193.js` SHA256 `748524419321f629b1a97ee10864fd9adf6f3d0db2e422dfb2aa325564e4b631` |
+| app | `app.70befea495.js` SHA256 `70befea495a71e3af7bbb93beb051a89743ba3ee9c51ccf32be937dbc0c20f2b` |
+| character | `character.67333106de.js` SHA256 `67333106de45ca46a59d81ca9c6093c00dde8a66bec36a2c009a071125545738` |
+| css | `styles.be87a848e6.css` SHA256 `be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917` |
+| planetDetail | `planet-detail-worker.a5ff1d0fe8.js` SHA256 `a5ff1d0fe878127753311311ee706061e9e3903abf0cb8ef33c6c75ad98a1f0b` |
+
+| Gate | Result |
+| --- | --- |
+| Public docs link test | PASS (6) |
+| Pack verify vs 0410cd3b inputs | PASS |
+| `node tools/build.mjs` once | PASS (dirty retained) |
+| Browser / GPU / visual / FPS | not run — OPEN |
+| CI / deploy / install | not run — OPEN |
