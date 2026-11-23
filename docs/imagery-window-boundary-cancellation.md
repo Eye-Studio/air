@@ -359,3 +359,62 @@ node --test --test-timeout=5000 tests/imagery-detail-boundary-cancellation.test.
 | Source / host Node (disable clear + cancel + re-enable) | PASS |
 | Compile / GPU / visual / FPS | not run — OPEN |
 | Browser / build / CI / deploy | not run — OPEN |
+
+## Final offline release evidence (d4d85b214, 2026-11-23)
+
+Method: same as f0f1d363 / 0410cd3b prepared-archive staging in this isolated D
+worker. HEAD (gitdir file; `Shell(git)` denied):
+`d4d85b2142bd9b8702fc39469ab015afdfe26c63`. Sandbox read-only:
+`D:/Air-QA-Temp-20261120/forest-wasm-built-candidate-a51ecd85/sandbox`.
+Staged only: copied `pkg/physics_wasm.{js,wasm}`; junctions `node_modules`,
+`tiles-60s`, `tiles`, `tiles-lod`. No install / browser / CI / deploy / retry.
+
+| Pack | Manifest |
+| --- | --- |
+| ETOPO `tiles-60s/manifest.json` | 433973 B, SHA `d226a282…da1b844`, status complete |
+| BMNG `tiles/manifest.json` | 42055 B, SHA `6a3081af…93800f`, status complete |
+| BMNG `tiles-lod/manifest.json` | 1735 B, SHA `6c8df016…cb07e7`, status complete |
+
+```text
+node --test --test-timeout=5000 \
+  tests/imagery-window-boundary-cancellation.test.mjs \
+  tests/imagery-detail-boundary-cancellation.test.mjs \
+  tests/planet-imagery-window.test.mjs \
+  tests/planet-imagery-view-host.test.mjs \
+  tests/imagery-publication-errors.test.mjs \
+  tests/detail-imagery-demand.test.mjs \
+  tests/detail-imagery-plan.test.mjs \
+  tests/public-docs.test.mjs
+→ 64 pass / 0 fail / duration_ms 569.5134
+
+assertWebRuntimeInputs / assertTerrainReleaseAssets / verifyBmng* → PASS
+node tools/build.mjs → exit 0, 62.1s; Reusing complete SHA-verified BMNG pyramid
+```
+
+`dist/build-info.json` (no `AIR_BUILD_REVISION` override):
+
+| Field | Value |
+| --- | --- |
+| revision | `d4d85b2142bd9b8702fc39469ab015afdfe26c63` |
+| dirty | **true** (honest; staged prereqs / `.cursor/cli.json` / evidence docs) |
+| builtAt | `2026-11-23T14:23:22.527Z` |
+| prelude | `prelude.89c36a675c.js` SHA256 `89c36a675ced32ebece0afb4c5258f1ecb3a281b68c3034cab2e5ed94a2f0f76` |
+| app | `app.221b26d24c.js` SHA256 `221b26d24c0009ca018995d128886719f23957bdbfca08320eb94c6926bf2b36` |
+| character | `character.cd768805fe.js` SHA256 `cd768805fe2879ac9230b22b4ba69bb40bbdb38197d43c975a509d9bfade5653` |
+| css | `styles.be87a848e6.css` SHA256 `be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917` |
+| planetDetail | `planet-detail-worker.a5ff1d0fe8.js` SHA256 `a5ff1d0fe878127753311311ee706061e9e3903abf0cb8ef33c6c75ad98a1f0b` |
+
+| Gate | Result |
+| --- | --- |
+| Combined imagery + public-docs Node | PASS (64) |
+| Pack verify + `node tools/build.mjs` once | PASS (dirty retained) |
+| Runtime UI / browser / GPU / visual / FPS | not run — OPEN |
+| CI / deploy / install | not run — OPEN |
+
+Scoped sources (CPU-host retention only): `engine/world/planet-imagery-window.mjs`,
+`engine/world/detail-imagery-plan.mjs` (`retainPlanetDetailPlan` /
+`allowDetail===false`), `env/browser/planet-imagery.mjs` (`stickyWindow` /
+`stickyDetail`), `env/browser/streamed-detail-imagery.mjs`. Invariants: geographic
+coverage+same LOD only; no timer deferral; leave/overview/dispose/provider/LOD/
+refresh/failure/partial/explicit disable invalidate immediately; aborted jobs
+cannot late-publish. Not browser texture, GPU, image, or FPS acceptance.

@@ -4,6 +4,18 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Imagery window boundary cancellation (CPU-host, 2026-11-23):
+../../docs/imagery-window-boundary-cancellation.md. Sources:
+`engine/world/planet-imagery-window.mjs`, `engine/world/detail-imagery-plan.mjs`
+(`retainPlanetDetailPlan`, explicit `view.allowDetail===false` → null),
+`env/browser/planet-imagery.mjs` (`stickyWindow`/`stickyDetail`),
+`env/browser/streamed-detail-imagery.mjs`. Invariants: retain only same LOD +
+geographic coverage (lon wrap-safe); no timer deferral; leave/overview/dispose/
+provider/LOD/refresh/failure/partial/disable clear immediately; no late publish
+after abort. Offline evidence at `d4d85b214` (f0f1d363 prepared-archive method):
+64 combined imagery+public-docs PASS; pack manifests+`tools/build.mjs` PASS
+(dirty true); runtime UI/browser/GPU/FPS OPEN — not a release claim.
+
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
 generation; browser prepared packs reuse it. Dynamic view/source readiness is

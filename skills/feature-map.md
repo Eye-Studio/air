@@ -906,6 +906,15 @@ docs/planet-camera-relief-2026-10-27.md. Shared v2 field, exact protected actor
 support, camera IO owner, GPU transaction and actual48site overlap/far checks.
 1685NodePASS15skip/Naga/build; ordinary image/FPS/defaults/native still open.
 
+Imagery window/detail boundary retention (CPU-host):
+docs/imagery-window-boundary-cancellation.md. Sources:
+engine/world/planet-imagery-window.mjs, engine/world/detail-imagery-plan.mjs,
+env/browser/planet-imagery.mjs, env/browser/streamed-detail-imagery.mjs.
+Invariants: sticky parent/detail only under same LOD + coverage; allowDetail===false
+clears sticky detail; abort cannot late-publish. Offline `d4d85b214` evidence
+(f0f1d363 prepared-archive): 64 Node PASS, production build+manifests PASS dirty;
+runtime UI/browser/FPS OPEN — not public release.
+
 Current photo delivery: docs/imagery-distribution-2026-10-27.md.75e6 PUBLIC/
 CI40433355654 SUCCESS, v3 factory/child stage/deduplicated v2 compatibility/
 dual public probes delivered. Actual terrain/base/pyramid Docker cache reuse
