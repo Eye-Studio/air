@@ -10,6 +10,27 @@ are diagnostic only, not part of normal rendering. The page reports normalized
 shader hashes, checkpoints and rejected feedback. Unit interpolation/trajectory
 checks: `node --test tests/glass-pour-diagnostic.test.mjs`.
 
+## Floor-Connected Film Diagnostic (readback only)
+
+`measureFloorConnectedFilm` on dense checkpoint fields reports:
+
+- face-connected occupied components and floor contact footprint (XZ node area);
+- directed lower/upper occupied volume of the single floor-connected component,
+  or a labeled `converged-interval-midpoint` estimate with uncertainty when the
+  enclosure converges;
+- `connectedPuddleAccepted` only when connectivity is a single floor film and
+  volume evidence includes both bounds (never an upper bound alone);
+- `fragmented-drops` when multiple occupied or floor-contacting components exist;
+- `out-of-domain` / `unmeasurable` when the floor misses the published lattice or
+  enclosure fails — gaps are not filled.
+
+Analytic Node cases cover a connected slab, two disconnected floor pillars, an
+airborne fragment beside a floor blob, floor outside the field, and a thin film
+whose small upper bound cannot pass a mass window alone. Authored 483-particle
+`pourIntent` trajectory and existing field readbacks are unchanged; checkpoints
+may attach `floorConnectedFilm`. This does not alter renderer/solver/defaults
+and does not claim the invisible puddle is fixed.
+
 ## Actual Browser Evidence (2026-10-04)
 
 RTX3060Ti browser WebGPU, repeat run saved in
@@ -46,3 +67,9 @@ Independent Cursor review glass-pour-root-cause-20261004-b845f7ec completed
 70.039s with no edits/violations. It confirms the grow rejection and compression
 clamp paths by static inspection, not GPU acceptance. Enabling artificial
 pressure alone does not supply physical surface tension or visible mass proof.
+
+## Unresolved Runtime Gates
+
+Browser GPU pour + sparseVolume readback of `floorConnectedFilm` on the authored
+483-particle trajectory remains OPEN (Node analytic gates only in this batch).
+No Cargo/native/GPU/deploy claim.

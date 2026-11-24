@@ -10,6 +10,7 @@ import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geometric-source.mjs';
 import { createSparseGeometricGpu } from '../rhi/liquid-sparse-geometric-gpu.mjs';
 import { encloseSparseLiquidVisibleVolume } from '../engine/water/sparse-surface-volume.mjs';
+import { encloseLiquidVisibleVolume } from '../engine/water/surface-volume.mjs';
 import { glassDomainFromPose } from '../engine/water/glass-pose-domain.mjs';
 import { packSparseOracle } from './liquid-sparse-oracle.mjs';
 
@@ -33,6 +34,221 @@ export function fieldAt(field, point) {
     value += weight * field[32 + index * 4];
   }
   return value;
+}
+
+function rejectFilm(reason, extras = {}) {
+  return Object.freeze({
+    measurable: false,
+    reason,
+    connectedPuddleAccepted: false,
+    contactFootprint: null,
+    occupiedVolume: null,
+    components: null,
+    scope: 'Diagnostic floor-connected film readback only; not renderer/solver acceptance',
+    ...extras,
+  });
+}
+
+/** Dense-field diagnostic: floor-connected film footprint + occupied volume bounds.
+ * Rejects fragmented drops as a connected puddle. Never accepts an upper bound alone.
+ * Reports unmeasurable/out-of-domain instead of inventing filled gaps.
+ */
+export function measureFloorConnectedFilm(field, {
+  floorY,
+  contactToleranceM,
+  absoluteToleranceM3 = 1e-9,
+  maxRefinements = 100000,
+  maxFrontier = 250000,
+  targetVolumeM3 = null,
+  massWindowFraction = .02,
+} = {}) {
+  if (!(field instanceof Float32Array) || field.length < 32 || (field[0] !== 1 && field[0] !== 2)
+    || field[1] !== 1 || !field.every(Number.isFinite)) {
+    return rejectFilm('field-invalid');
+  }
+  if (!Number.isFinite(floorY) || Math.fround(floorY) !== floorY) return rejectFilm('floor-invalid');
+  const dims = [field[2], field[3], field[4]].map(n => n | 0);
+  const nodeCount = dims.reduce((a, b) => a * b, 1);
+  if (dims.some(n => !Number.isInteger(n) || n < 2 || n > 1024) || nodeCount > 1048576
+    || field.length < 32 + nodeCount * 4) {
+    return rejectFilm('out-of-domain', { detail: 'field-capacity' });
+  }
+  const origin = [field[8], field[9], field[10]], step = [field[12], field[13], field[14]];
+  if (step.some(s => !(s > 0))) return rejectFilm('out-of-domain', { detail: 'collapsed-lattice' });
+  const axes = dims.map((n, k) => {
+    const coords = Array.from({ length: n }, (_, i) => Math.fround(origin[k] + Math.fround(step[k] * i)));
+    if (!coords.every(Number.isFinite) || coords.some((v, i) => i && !(v > coords[i - 1]))) return null;
+    return coords;
+  });
+  if (axes.some(a => !a)) return rejectFilm('out-of-domain', { detail: 'collapsed-lattice' });
+  const iso = field[5];
+  if (!Number.isFinite(iso) || Math.fround(iso) !== iso) return rejectFilm('field-invalid', { detail: 'iso' });
+  const yMin = axes[1][0], yMax = axes[1][axes[1].length - 1];
+  const contactTol = contactToleranceM === undefined || contactToleranceM === null
+    ? Math.fround(step[1] * .5)
+    : contactToleranceM;
+  if (!Number.isFinite(contactTol) || !(contactTol >= 0) || Math.fround(contactTol) !== contactTol) {
+    return rejectFilm('floor-invalid', { detail: 'contact-tolerance' });
+  }
+  // Floor must intersect the published lattice; do not invent exterior film.
+  if (floorY < yMin - contactTol || floorY > yMax + contactTol) {
+    return rejectFilm('out-of-domain', { detail: 'floor-outside-field', yMin, yMax, floorY });
+  }
+  const [nx, ny, nz] = dims;
+  const occupied = new Uint8Array(nodeCount);
+  const touchesFloor = new Uint8Array(nodeCount);
+  let occupiedCount = 0;
+  for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const index = (z * ny + y) * nx + x;
+    const value = field[32 + index * 4];
+    if (!(value >= iso)) continue;
+    occupied[index] = 1;
+    occupiedCount++;
+    if (axes[1][y] <= floorY + contactTol) touchesFloor[index] = 1;
+  }
+  if (!occupiedCount) return rejectFilm('no-occupied-nodes', { components: Object.freeze({
+    occupiedCount: 0, floorContactingCount: 0, floorConnectedNodeCount: 0 }) });
+
+  const labels = new Int32Array(nodeCount).fill(-1);
+  const componentFloor = [];
+  const componentSize = [];
+  let componentCount = 0;
+  const stack = [];
+  const neighbors = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  for (let seed = 0; seed < nodeCount; seed++) {
+    if (!occupied[seed] || labels[seed] >= 0) continue;
+    const id = componentCount++;
+    componentFloor[id] = 0;
+    componentSize[id] = 0;
+    stack.length = 0;
+    stack.push(seed);
+    labels[seed] = id;
+    while (stack.length) {
+      const index = stack.pop();
+      componentSize[id]++;
+      if (touchesFloor[index]) componentFloor[id] = 1;
+      const x = index % nx, y = ((index / nx) | 0) % ny, z = (index / (nx * ny)) | 0;
+      for (const [dx, dy, dz] of neighbors) {
+        const nx_ = x + dx, ny_ = y + dy, nz_ = z + dz;
+        if (nx_ < 0 || ny_ < 0 || nz_ < 0 || nx_ >= nx || ny_ >= ny || nz_ >= nz) continue;
+        const ni = (nz_ * ny + ny_) * nx + nx_;
+        if (!occupied[ni] || labels[ni] >= 0) continue;
+        labels[ni] = id;
+        stack.push(ni);
+      }
+    }
+  }
+  const floorContactingCount = componentFloor.reduce((a, v) => a + v, 0);
+  if (floorContactingCount === 0) {
+    return rejectFilm('no-floor-contact', { components: Object.freeze({
+      occupiedCount: componentCount, floorContactingCount, floorConnectedNodeCount: 0 }) });
+  }
+  // Fragmented drops (multiple occupied components, or multiple floor contacts)
+  // are never a connected puddle; leave volume unclaimed.
+  if (componentCount !== 1 || floorContactingCount !== 1) {
+    return Object.freeze({
+      measurable: false,
+      reason: 'fragmented-drops',
+      connectedPuddleAccepted: false,
+      contactFootprint: null,
+      occupiedVolume: null,
+      components: Object.freeze({
+        occupiedCount: componentCount,
+        floorContactingCount,
+        floorConnectedNodeCount: componentSize.reduce((a, n, i) => a + (componentFloor[i] ? n : 0), 0),
+      }),
+      scope: 'Diagnostic floor-connected film readback only; not renderer/solver acceptance',
+    });
+  }
+  const filmId = componentFloor.findIndex(v => v);
+  const components = Object.freeze({
+    occupiedCount: componentCount,
+    floorContactingCount,
+    floorConnectedNodeCount: componentSize[filmId],
+  });
+
+  // Footprint: unique XZ cells of floor-touching film nodes × lattice face area.
+  const faceArea = step[0] * step[2];
+  const seenXZ = new Set();
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) {
+    const index = (z * ny + y) * nx + x;
+    if (labels[index] !== filmId || !touchesFloor[index]) continue;
+    seenXZ.add(x + ',' + z);
+    minX = Math.min(minX, axes[0][x]);
+    maxX = Math.max(maxX, axes[0][x]);
+    minZ = Math.min(minZ, axes[2][z]);
+    maxZ = Math.max(maxZ, axes[2][z]);
+  }
+  const contactFootprint = Object.freeze({
+    areaM2: seenXZ.size * faceArea,
+    nodeCount: seenXZ.size,
+    boundsXZ: Object.freeze({ minX, maxX, minZ, maxZ }),
+  });
+
+  const masked = new Float32Array(field);
+  for (let i = 0; i < nodeCount; i++) {
+    // Iso-equal plateau is empty in the shared enclosure; clear non-film mass.
+    if (labels[i] !== filmId && masked[32 + i * 4] >= iso) masked[32 + i * 4] = iso;
+  }
+  let bounds;
+  try {
+    bounds = encloseLiquidVisibleVolume(masked, {
+      absoluteToleranceM3, maxRefinements, maxFrontier,
+      clipPlanes: [[0, 1, 0, Math.fround(-floorY)]],
+    });
+  } catch (error) {
+    return Object.freeze({
+      measurable: false,
+      reason: 'unmeasurable',
+      detail: String(error?.message || error),
+      connectedPuddleAccepted: false,
+      contactFootprint,
+      occupiedVolume: null,
+      components: Object.freeze({ ...components }),
+      scope: 'Diagnostic floor-connected film readback only; not renderer/solver acceptance',
+    });
+  }
+  const lower = bounds.lowerVolumeM3, upper = bounds.upperVolumeM3;
+  const hasBothBounds = Number.isFinite(lower) && Number.isFinite(upper) && upper >= lower;
+  // Never accept upper alone; mass window needs certified lower AND upper.
+  let massWindowAccepted = false;
+  if (hasBothBounds && bounds.converged && targetVolumeM3 != null) {
+    if (!Number.isFinite(targetVolumeM3) || !(targetVolumeM3 > 0)
+      || !Number.isFinite(massWindowFraction) || !(massWindowFraction > 0 && massWindowFraction < 1)) {
+      return rejectFilm('target-invalid', { contactFootprint, components: Object.freeze({ ...components }) });
+    }
+    const loTarget = targetVolumeM3 * (1 - massWindowFraction);
+    const hiTarget = targetVolumeM3 * (1 + massWindowFraction);
+    massWindowAccepted = lower >= loTarget && upper <= hiTarget;
+  }
+  const occupiedVolume = Object.freeze({
+    lowerVolumeM3: lower,
+    upperVolumeM3: upper,
+    uncertaintyM3: bounds.uncertaintyM3,
+    converged: bounds.converged,
+    limitedReason: bounds.limitedReason,
+    estimateM3: bounds.converged && hasBothBounds ? .5 * (lower + upper) : null,
+    estimateUncertaintyM3: bounds.converged && hasBothBounds ? .5 * (upper - lower) : null,
+    estimateLabel: bounds.converged && hasBothBounds ? 'converged-interval-midpoint' : null,
+    targetVolumeM3: targetVolumeM3 == null ? null : targetVolumeM3,
+    massWindowAccepted,
+    // Upper-only checks are explicitly rejected even when upper looks small.
+    upperBoundAloneAccepted: false,
+    refinements: bounds.refinements,
+    scope: 'Directed occupied-volume enclosure of floor-connected component; not mass conservation',
+  });
+  const connectedPuddleAccepted = hasBothBounds && bounds.converged
+    && (targetVolumeM3 == null ? true : massWindowAccepted);
+  return Object.freeze({
+    measurable: true,
+    reason: connectedPuddleAccepted ? null : (bounds.converged ? 'mass-window-rejected' : 'volume-unresolved'),
+    connectedPuddleAccepted,
+    contactFootprint,
+    occupiedVolume,
+    components: Object.freeze({ ...components }),
+    scope: 'Diagnostic floor-connected film readback only; not renderer/solver acceptance',
+  });
 }
 
 async function run() {
@@ -211,9 +427,15 @@ async function run() {
         if (fieldAt(field, p) < field[5]) centersUnderIso++;
       }
       for (let i = 0; i < feedback.nodeCount; i++) if (field[32 + i * 4] >= field[5]) occupiedNodes++;
+      const floorConnectedFilm = measureFloorConnectedFilm(field, {
+        floorY: Math.fround(scene.floorY),
+        targetVolumeM3: report.authoredVolumeM3,
+        absoluteToleranceM3: report.authoredVolumeM3 * .0025,
+      });
       report.checkpoints.push({ clock: feedback.clock, nodeCount: feedback.nodeCount, onFloor, inVessel,
         centersUnderIso, occupiedNodes, pose: scene.vessel.pose, sparseSupport: sparseWitness(particles),
-        sparseGpuSupport: await sparseGpuWitness(result.simulation.positions, particles, result.simulation.vessel) });
+        sparseGpuSupport: await sparseGpuWitness(result.simulation.positions, particles, result.simulation.vessel),
+        floorConnectedFilm });
       show();
     }
     for (let frame = 0; frame < 240; frame++) {
