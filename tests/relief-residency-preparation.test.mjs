@@ -166,6 +166,55 @@ test('sync publication remains immediate; rollback failure stays observable and 
   assert.equal(y.initial.stream.disposed, 0); y.owner.dispose();
 });
 
+test('synchronous publish failure rolls back once, latches failedKey, and needs explicit retry', async () => {
+  const x = setup(); await acquire(x.owner); let commits = 0;
+  const failing = {
+    ...x.args(1),
+    prepareGpu(packet) {
+      x.calls.push('gpu.prepare');
+      return x.gpu(packet, { commit() { commits++; throw Error('sync commit failed'); } });
+    },
+  };
+  assert.equal(x.owner.publish(failing), false);
+  assert.equal(commits, 1);
+  assert.equal(x.state.visible.patch, x.initial.patch); assert.equal(x.state.physics, x.initial.patch);
+  assert.equal(x.state.gpu, x.initial.payload.packet); assert.equal(x.initial.stream.disposed, 0);
+  assert.ok(x.calls.includes('gpu.rollback') && x.calls.includes('world.rollback'));
+  assert.match(x.owner.stats().error, /sync commit failed/);
+  assert.equal(x.owner.request({ lat: 0, lon: 1 }), 'failed');
+  assert.equal(x.owner.publish(x.args(2)), false);
+  assert.equal(x.owner.publish(failing), false);
+  assert.equal(commits, 1);
+  assert.equal(x.calls.filter(c => c === 'gpu.prepare').length, 1);
+  x.owner.retry();
+  assert.equal(x.owner.publish(x.args(3)), true);
+  assert.equal(x.state.visible.payload, x.built[0].payload);
+  x.owner.dispose();
+});
+
+test('late first-point migration preflight allocates GPU only after the host supplies prepareActivation', async () => {
+  const x = setup(true); await acquire(x.owner);
+  const early = x.args(1);
+  assert.equal(x.owner.publish(early), false);
+  assert.equal(x.owner.stats().error, null);
+  assert.equal(x.owner.request({ lat: 0, lon: 1 }), 'ready');
+  assert.equal(x.state.visible, x.initial);
+  assert.ok(!x.calls.includes('gpu.prepare'));
+  assert.ok(!x.calls.some(c => Array.isArray(c) && c[0] === 'world.prepare'));
+  const latest = x.args(4);
+  latest.prepareActivation = (candidate, previous) => {
+    x.calls.push(['activation.prepare', latest.physicsArgs.player.pos.x]);
+    assert.equal(previous.patch, latest.physicsArgs.terrainPatch);
+    assert.equal(candidate.payload, x.built[0].payload);
+    return { commit() { x.calls.push('activation.commit'); }, rollback() {}, dispose() {} };
+  };
+  assert.equal(x.owner.publish(latest), true);
+  assert.equal(x.calls.filter(c => c === 'gpu.prepare').length, 1);
+  assert.ok(x.calls.includes('activation.commit'));
+  assert.ok(!x.calls.some(c => Array.isArray(c) && c[0] === 'world.prepare'));
+  x.owner.dispose();
+});
+
 test('invalid async transaction retires without physics; cleanup failure is observable on drain', async () => {
   const x = setup(); await acquire(x.owner); let retired = 0;
   x.owner.publish({ ...x.args(1), prepareGpu: () => Promise.resolve({ dispose() { retired++; } }) });

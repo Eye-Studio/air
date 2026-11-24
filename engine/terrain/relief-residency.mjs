@@ -111,8 +111,12 @@ export function createReliefResidency({ initial, load, build, disposeLoader, ret
       }
       if (preparing?.stage === 'preparing') return false;
       const previous = { ...current, patch: physicsArgs.terrainPatch };
+      // Missing migration callback is host preflight, not a transactional failure:
+      // keep ready, skip GPU allocate, and publish once the host supplies it.
+      const firstPoint = !previous.payload.relief.pointField && candidate.payload.relief.pointField;
+      if (firstPoint && typeof prepareActivation !== 'function') return false;
       const job = preparing ?? { candidate, previous: current,
-        controller: new AbortController(), transaction: null, stage: 'preparing', async: false };
+        controller: new AbortController(), transaction: null, stage: 'preparing' };
       let gpu = null, physics = null, committed = false;
       try {
         validatePatch(candidate.patch, renderOrigin);
@@ -122,7 +126,6 @@ export function createReliefResidency({ initial, load, build, disposeLoader, ret
           preparing = job;
           gpu = prepareGpu(candidate.payload.packet, { signal: job.controller.signal });
           if (gpu && typeof gpu.then === 'function') {
-            job.async = true;
             track(Promise.resolve(gpu).then(transaction => {
               job.transaction = transaction;
               if (preparing !== job || !isCurrent(job)) return release(job);
@@ -148,8 +151,6 @@ export function createReliefResidency({ initial, load, build, disposeLoader, ret
         }
         // Never capture a physics world / activation from an earlier frame:
         // the current invocation alone prepares and commits these transactions.
-        const firstPoint = !previous.payload.relief.pointField && candidate.payload.relief.pointField;
-        if (firstPoint && typeof prepareActivation !== 'function') throw Error('First point relief requires live surface migration');
         physics = firstPoint ? prepareActivation(candidate, previous)
           : adapter.prepareTerrainPatch({ ...physicsArgs, terrainPatch: candidate.patch });
         physics.commit();
@@ -165,7 +166,9 @@ export function createReliefResidency({ initial, load, build, disposeLoader, ret
           try { restore(); } catch (restoreFailure) { failures.push(restoreFailure); }
         }
         error = String(failure?.message || failure);
-        if (job.async) failedKey = candidate.key;
+        // Latch sync and async transactional failures: a successful rollback keeps
+        // the ready candidate; without failedKey the host would republish every frame.
+        failedKey = candidate.key;
         if (failures.length > 1) throw new AggregateError(failures, 'Relief publication rollback failed');
       } finally {
         try { physics?.dispose(); }
