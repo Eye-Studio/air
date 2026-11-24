@@ -27,15 +27,266 @@ import {
   FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
   FLOOR_FILM_DEPOSIT_FIELD_STATUS_FAIL,
   FLOOR_FILM_DEPOSIT_FIELD_STATUS_CELL_COUNT,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_REVISION,
   FLOOR_FILM_DEPOSIT_FIELD_STATUS_SAMPLE_COUNT,
   FLOOR_FILM_DEPOSIT_FIELD_STATUS_CURRENT,
   FLOOR_FILM_PACKET_BYTES,
+  FLOOR_FILM_PACKET_HEADER_BYTES,
+  FLOOR_FILM_PACKET_MAX_CELLS,
+  packFloorFilmThicknessPacket,
 } from '../rhi/liquid-floor-film-publication-gpu.mjs';
 import {
   floorFilmAcceptedVolumeM3,
   FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION,
 } from '../rhi/liquid-fluid-gpu.mjs';
 import { packSparseOracle } from './liquid-sparse-oracle.mjs';
+
+/** Same floor-grid limits the optic thickness packet / ray reader enforce. */
+export const FLOOR_FILM_FOOTPRINT_GRID_LIMITS = Object.freeze({
+  packetMaxCells: FLOOR_FILM_PACKET_MAX_CELLS,
+  maxLocalM: 4096,
+  headerBytes: FLOOR_FILM_PACKET_HEADER_BYTES,
+  cellBytes: 32,
+  connectivity: '4-neighbor-(ix,iz)',
+});
+
+const FOOTPRINT_HEADER_WORDS = FLOOR_FILM_PACKET_HEADER_BYTES / 4;
+const FOOTPRINT_NEIGHBORS = Object.freeze([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+
+function unmeasurableFootprint(reason, extra = {}) {
+  return Object.freeze({
+    measurable: false,
+    reason: String(reason),
+    componentCount: null,
+    largestComponentCells: null,
+    contactEdgeCount: null,
+    geometricVolumeM3: null,
+    cellCount: null,
+    cellSizeM: null,
+    floorY: null,
+    maxCells: null,
+    gridLimits: FLOOR_FILM_FOOTPRINT_GRID_LIMITS,
+    scope: 'Admitted scene film field unreadable; not acceptedCount*volume and not a synthetic sample',
+    ...extra,
+  });
+}
+
+/**
+ * 4-connected floor footprint contacts + geometric volume from already-decoded
+ * occupied cells (ix,iz,volumeM3). Pure CPU; not spreading / puddle imagery.
+ */
+export function analyzeFloorFilmFootprintCells(cells) {
+  if (!Array.isArray(cells)) {
+    return unmeasurableFootprint('invalid-cells');
+  }
+  if (cells.length > FLOOR_FILM_PACKET_MAX_CELLS) {
+    return unmeasurableFootprint('cell-capacity', { cellCount: cells.length });
+  }
+  const key = (ix, iz) => `${ix},${iz}`;
+  const byKey = new Map();
+  let geometricVolumeM3 = 0;
+  for (const cell of cells) {
+    if (cell == null || typeof cell !== 'object') {
+      return unmeasurableFootprint('invalid-cell');
+    }
+    if (!Number.isInteger(cell.ix) || !Number.isInteger(cell.iz)
+      || !Number.isFinite(cell.volumeM3) || !(cell.volumeM3 > 0)) {
+      return unmeasurableFootprint('invalid-cell-lanes');
+    }
+    const k = key(cell.ix, cell.iz);
+    if (byKey.has(k)) return unmeasurableFootprint('duplicate-cell');
+    byKey.set(k, cell);
+    geometricVolumeM3 += cell.volumeM3;
+  }
+
+  let contactEdgeCount = 0;
+  for (const cell of byKey.values()) {
+    for (const [dx, dz] of FOOTPRINT_NEIGHBORS) {
+      if (dx < 0 || (dx === 0 && dz < 0)) continue; // undirected once
+      if (byKey.has(key(cell.ix + dx, cell.iz + dz))) contactEdgeCount++;
+    }
+  }
+
+  const visited = new Set();
+  let componentCount = 0;
+  let largestComponentCells = 0;
+  for (const cell of byKey.values()) {
+    const start = key(cell.ix, cell.iz);
+    if (visited.has(start)) continue;
+    componentCount++;
+    let size = 0;
+    const stack = [cell];
+    visited.add(start);
+    while (stack.length) {
+      const cur = stack.pop();
+      size++;
+      for (const [dx, dz] of FOOTPRINT_NEIGHBORS) {
+        const nk = key(cur.ix + dx, cur.iz + dz);
+        if (!byKey.has(nk) || visited.has(nk)) continue;
+        visited.add(nk);
+        stack.push(byKey.get(nk));
+      }
+    }
+    if (size > largestComponentCells) largestComponentCells = size;
+  }
+
+  return Object.freeze({
+    measurable: true,
+    reason: null,
+    componentCount,
+    largestComponentCells,
+    contactEdgeCount,
+    geometricVolumeM3,
+    cellCount: cells.length,
+    cells: Object.freeze(cells.map(c => Object.freeze({
+      ix: c.ix, iz: c.iz, volumeM3: c.volumeM3,
+      thicknessM: c.thicknessM ?? null, areaM2: c.areaM2 ?? null,
+    }))),
+    gridLimits: FLOOR_FILM_FOOTPRINT_GRID_LIMITS,
+    scope: '4-neighbor floor footprint on admitted thickness cells; geometric volume = sum(cell.volumeM3)',
+  });
+}
+
+/**
+ * Decode the same authenticated thickness packet the scene optic binds, then
+ * report footprint components / contacts / geometric volume with grid limits.
+ * CURRENT!=1, auth failure, or status/packet disagreement → unmeasurable.
+ */
+export function measureAdmittedSceneFilmFootprint({
+  packetWords,
+  statusWords,
+  sceneId = 'glass-liquid',
+  maxCells = null,
+} = {}) {
+  if (!(statusWords instanceof Uint32Array) && !Array.isArray(statusWords)) {
+    return unmeasurableFootprint('invalid-field-status');
+  }
+  const status = statusWords instanceof Uint32Array
+    ? statusWords
+    : Uint32Array.from(statusWords);
+  if (status.length < FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES / 4) {
+    return unmeasurableFootprint('field-status-truncated');
+  }
+  const fail = status[FLOOR_FILM_DEPOSIT_FIELD_STATUS_FAIL] >>> 0;
+  const current = status[FLOOR_FILM_DEPOSIT_FIELD_STATUS_CURRENT] >>> 0;
+  const statusCellCount = status[FLOOR_FILM_DEPOSIT_FIELD_STATUS_CELL_COUNT] >>> 0;
+  if (fail !== 0) return unmeasurableFootprint('field-status-fail', { fail, current });
+  // Scene optic admits empty when CURRENT=0 — do not treat live packet as rendered field.
+  if (current !== 1) {
+    return unmeasurableFootprint('field-not-current', { fail, current, statusCellCount });
+  }
+  if (!(packetWords instanceof Uint32Array) && !ArrayBuffer.isView(packetWords)) {
+    return unmeasurableFootprint('invalid-packet-view');
+  }
+  const words = packetWords instanceof Uint32Array
+    ? packetWords
+    : new Uint32Array(packetWords.buffer, packetWords.byteOffset ?? 0,
+      Math.floor((packetWords.byteLength ?? 0) / 4));
+  const auth = authenticateFloorFilmThicknessPacketWords(words, { sceneId, maxCells });
+  if (!auth.ok) {
+    return unmeasurableFootprint(auth.reason ?? 'packet-auth-failed', {
+      fail, current, statusCellCount,
+    });
+  }
+  if (auth.cellCount !== statusCellCount) {
+    return unmeasurableFootprint('status-packet-cell-mismatch', {
+      fail, current, statusCellCount, packetCellCount: auth.cellCount,
+    });
+  }
+  const floats = new Float32Array(words.buffer, words.byteOffset, words.length);
+  const cellSizeM = floats[11];
+  const floorY = floats[12];
+  const headerMaxCells = words[13] >>> 0;
+  const cells = [];
+  for (let i = 0; i < auth.cellCount; i++) {
+    const base = FOOTPRINT_HEADER_WORDS + i * 8;
+    cells.push({
+      ix: words[base] | 0,
+      iz: words[base + 1] | 0,
+      volumeM3: floats[base + 2],
+      thicknessM: floats[base + 3],
+      areaM2: floats[base + 4],
+    });
+  }
+  const analysis = analyzeFloorFilmFootprintCells(cells);
+  if (!analysis.measurable) return analysis;
+  return Object.freeze({
+    ...analysis,
+    cellSizeM,
+    floorY,
+    maxCells: headerMaxCells,
+    fail,
+    current,
+    statusCellCount,
+    packetCellCount: auth.cellCount,
+    gridLimits: Object.freeze({
+      ...FLOOR_FILM_FOOTPRINT_GRID_LIMITS,
+      cellSizeM,
+      floorY,
+      headerMaxCells,
+    }),
+    scope: 'Same CURRENT-admitted scene thickness packet the optic binds; footprint 4-neighbor + sum(volumeM3); not acceptedCount*particleVolume',
+  });
+}
+
+/** Checkpoint metric: omit full cell array (QA summary only). */
+export function conciseAdmittedFilmFootprint(footprint) {
+  if (footprint == null || typeof footprint !== 'object') return null;
+  const { cells: _cells, ...metric } = footprint;
+  return Object.freeze({ ...metric });
+}
+
+/** Node/fixture helper: pack thickness cells with identity for footprint measure tests. */
+export function packDiagnosticFilmPacketWords(cells, identity = {}) {
+  const cellSizeM = Math.fround(identity.cellSizeM ?? 0.008);
+  const areaM2 = Math.fround(cellSizeM * cellSizeM);
+  const sorted = [...cells].sort((a, b) => (a.iz - b.iz) || (a.ix - b.ix));
+  const packedCells = sorted.map((c, i) => {
+    const volumeM3 = Math.fround(c.volumeM3);
+    return Object.freeze({
+      ix: c.ix | 0,
+      iz: c.iz | 0,
+      volumeM3,
+      thicknessM: Math.fround(c.thicknessM ?? (volumeM3 / areaM2)),
+      areaM2: Math.fround(c.areaM2 ?? areaM2),
+      sampleIds: Object.freeze([c.id ?? `s${i}`]),
+      owner: c.owner ?? 'coarse',
+    });
+  });
+  const admittedVolumeM3 = Math.fround(
+    packedCells.reduce((sum, c) => sum + c.volumeM3, 0),
+  );
+  return packFloorFilmThicknessPacket(
+    Object.freeze({
+      cells: Object.freeze(packedCells),
+      cellCount: packedCells.length,
+      cellSizeM,
+      floorY: Math.fround(identity.floorY ?? -0.01),
+      maxCells: identity.maxCells ?? Math.max(packedCells.length, 1),
+      admittedVolumeM3,
+      areaM2,
+    }),
+    {
+      revision: identity.revision ?? 1,
+      sceneId: identity.sceneId ?? 'glass-liquid',
+      pose: identity.pose ?? Object.freeze({
+        x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1,
+      }),
+    },
+  );
+}
+
+export function admittedFilmFieldStatusWords({
+  cellCount = 0, sampleCount = 0, current = 1, fail = 0, revision = 1,
+} = {}) {
+  const words = new Uint32Array(FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES / 4);
+  words[FLOOR_FILM_DEPOSIT_FIELD_STATUS_FAIL] = fail >>> 0;
+  words[FLOOR_FILM_DEPOSIT_FIELD_STATUS_CELL_COUNT] = cellCount >>> 0;
+  words[FLOOR_FILM_DEPOSIT_FIELD_STATUS_REVISION] = revision >>> 0;
+  words[FLOOR_FILM_DEPOSIT_FIELD_STATUS_SAMPLE_COUNT] = sampleCount >>> 0;
+  words[FLOOR_FILM_DEPOSIT_FIELD_STATUS_CURRENT] = current >>> 0;
+  return words;
+}
 
 export function pourIntent(time) {
   if (time < .75) return { linearVelocity: { x: 0, y: .12, z: 0 } };
@@ -508,14 +759,22 @@ async function readFilmAccounting(device, runtime, result, scene, owned) {
   const cellCount = statusWords[FLOOR_FILM_DEPOSIT_FIELD_STATUS_CELL_COUNT] >>> 0;
   const current = statusWords[FLOOR_FILM_DEPOSIT_FIELD_STATUS_CURRENT] >>> 0;
   const fail = statusWords[FLOOR_FILM_DEPOSIT_FIELD_STATUS_FAIL] >>> 0;
+  const sceneId = scene.id ?? 'glass-liquid';
   const auth = authenticateFloorFilmThicknessPacketWords(packetWords, {
-    sceneId: scene.id ?? 'glass-liquid',
+    sceneId,
     maxCells: scene.count,
   });
   const packetCellCount = auth.ok ? auth.cellCount : null;
   const acceptedVolumeM3 = sampleCount > 0
     ? floorFilmAcceptedVolumeM3(sampleCount, scene.surface.particleVolume)
     : 0;
+  // Reuse already-mapped packet/status words; no extra GPU copy for footprint.
+  const footprint = conciseAdmittedFilmFootprint(measureAdmittedSceneFilmFootprint({
+    packetWords,
+    statusWords,
+    sceneId,
+    maxCells: scene.count,
+  }));
   return {
     inactiveSlots, liveSlots, onFloor, inVessel,
     film: {
@@ -524,6 +783,7 @@ async function readFilmAccounting(device, runtime, result, scene, owned) {
       acceptedVolumeM3,
       authoredParticleVolumeM3: scene.surface.particleVolume,
       gameplayRetentionFlagBit: FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION,
+      footprint,
       scope: 'QA readback of deposit-field status + live packet + inactive w==0 slots; not fixture deposits',
     },
   };

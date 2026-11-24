@@ -1,10 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  admittedFilmFieldStatusWords,
+  analyzeFloorFilmFootprintCells,
+  conciseAdmittedFilmFootprint,
   countDifferingRgbPixels,
   evaluateGameplayRetentionPour,
   evaluateOpticsFilmEvidence,
   fieldAt,
+  measureAdmittedSceneFilmFootprint,
+  packDiagnosticFilmPacketWords,
   pourIntent,
 } from './glass-pour-gpu.mjs';
 
@@ -140,4 +145,89 @@ test('countDifferingRgbPixels ignores alpha and requires equal RGBA lengths', ()
   const b = new Uint8ClampedArray([10, 20, 30, 0, 9, 2, 3, 255]);
   assert.equal(countDifferingRgbPixels(a, b), 1);
   assert.throws(() => countDifferingRgbPixels(a, new Uint8Array(4)), /equal-length/);
+});
+
+const FOOTPRINT_VOL = Math.fround(1e-6);
+
+test('admitted film footprint: current packet measurable; stale and count mismatch unmeasurable', () => {
+  const cells = [
+    { ix: 0, iz: 0, volumeM3: FOOTPRINT_VOL },
+    { ix: 1, iz: 0, volumeM3: FOOTPRINT_VOL },
+  ];
+  const packetWords = packDiagnosticFilmPacketWords(cells, { maxCells: 4, revision: 1 });
+  const current = measureAdmittedSceneFilmFootprint({
+    packetWords,
+    statusWords: admittedFilmFieldStatusWords({ cellCount: 2, sampleCount: 2, current: 1 }),
+    sceneId: 'glass-liquid',
+    maxCells: 4,
+  });
+  assert.equal(current.measurable, true);
+  assert.equal(current.componentCount, 1);
+  assert.equal(current.contactEdgeCount, 1);
+  assert.equal(current.cellCount, 2);
+
+  const stale = measureAdmittedSceneFilmFootprint({
+    packetWords,
+    statusWords: admittedFilmFieldStatusWords({ cellCount: 2, sampleCount: 2, current: 0 }),
+    sceneId: 'glass-liquid',
+    maxCells: 4,
+  });
+  assert.equal(stale.measurable, false);
+  assert.equal(stale.reason, 'field-not-current');
+
+  const mismatch = measureAdmittedSceneFilmFootprint({
+    packetWords,
+    statusWords: admittedFilmFieldStatusWords({ cellCount: 1, sampleCount: 2, current: 1 }),
+    sceneId: 'glass-liquid',
+    maxCells: 4,
+  });
+  assert.equal(mismatch.measurable, false);
+  assert.equal(mismatch.reason, 'status-packet-cell-mismatch');
+  assert.equal(mismatch.statusCellCount, 1);
+  assert.equal(mismatch.packetCellCount, 2);
+
+  const metric = conciseAdmittedFilmFootprint(current);
+  assert.equal(metric.measurable, true);
+  assert.equal('cells' in metric, false);
+});
+
+test('admitted film footprint: connected vs split share equal geometric volume', () => {
+  const half = Math.fround(FOOTPRINT_VOL);
+  const connectedCells = [
+    { ix: 0, iz: 0, volumeM3: half },
+    { ix: 1, iz: 0, volumeM3: half },
+  ];
+  const splitCells = [
+    { ix: 0, iz: 0, volumeM3: half },
+    { ix: 3, iz: 0, volumeM3: half },
+  ];
+  const connectedAnalysis = analyzeFloorFilmFootprintCells(connectedCells);
+  const splitAnalysis = analyzeFloorFilmFootprintCells(splitCells);
+  assert.equal(connectedAnalysis.measurable, true);
+  assert.equal(splitAnalysis.measurable, true);
+  assert.equal(connectedAnalysis.componentCount, 1);
+  assert.equal(connectedAnalysis.contactEdgeCount, 1);
+  assert.equal(connectedAnalysis.largestComponentCells, 2);
+  assert.equal(splitAnalysis.componentCount, 2);
+  assert.equal(splitAnalysis.contactEdgeCount, 0);
+  assert.equal(splitAnalysis.largestComponentCells, 1);
+  assert.equal(connectedAnalysis.geometricVolumeM3, splitAnalysis.geometricVolumeM3);
+  assert.equal(connectedAnalysis.geometricVolumeM3, Math.fround(half + half));
+
+  const identity = { maxCells: 4, revision: 1, sceneId: 'glass-liquid' };
+  const connected = measureAdmittedSceneFilmFootprint({
+    packetWords: packDiagnosticFilmPacketWords(connectedCells, identity),
+    statusWords: admittedFilmFieldStatusWords({ cellCount: 2, sampleCount: 2, current: 1 }),
+    ...identity,
+  });
+  const split = measureAdmittedSceneFilmFootprint({
+    packetWords: packDiagnosticFilmPacketWords(splitCells, identity),
+    statusWords: admittedFilmFieldStatusWords({ cellCount: 2, sampleCount: 2, current: 1 }),
+    ...identity,
+  });
+  assert.equal(connected.measurable, true);
+  assert.equal(split.measurable, true);
+  assert.equal(connected.componentCount, 1);
+  assert.equal(split.componentCount, 2);
+  assert.equal(connected.geometricVolumeM3, split.geometricVolumeM3);
 });
