@@ -10,6 +10,50 @@ export const UI_ASSET_LIMITS = Object.freeze({
   'assets/ui/ground/oswald.ttf': 2 * 1024 * 1024,
 });
 
+/** Fixed same-origin artifact path for ordinary packaged astronaut LOD. */
+export const CHARACTER_LOD_PACKAGE_ARTIFACT_REL = 'assets/character/lod-package';
+
+/**
+ * Default-off build marker: emitted only after a successful validated
+ * post-build stage. `activated:false` keeps ordinary runtime admission
+ * explicit via the marker's presence, not a product default claim.
+ */
+export function createCharacterLodPackageBuildMarker() {
+  return Object.freeze({
+    present: true,
+    optional: true,
+    activated: false,
+    artifactRel: CHARACTER_LOD_PACKAGE_ARTIFACT_REL,
+  });
+}
+
+export function validateCharacterLodPackageBuildMarker(marker) {
+  if (!marker || typeof marker !== 'object' || Array.isArray(marker)) {
+    throw new Error('Invalid character LOD package build marker');
+  }
+  if (marker.present !== true || marker.optional !== true || marker.activated !== false
+    || marker.artifactRel !== CHARACTER_LOD_PACKAGE_ARTIFACT_REL
+    || Object.keys(marker).length !== 4) {
+    throw new Error('Invalid character LOD package build marker');
+  }
+  return createCharacterLodPackageBuildMarker();
+}
+
+/**
+ * Inject marker into packaged game HTML only. Landing/menu pages stay unmarked
+ * so unpackaged or menu surfaces never gain an extra LOD config request.
+ */
+export function injectCharacterLodPackageConfig(html, marker) {
+  if (marker == null) return html;
+  const validated = validateCharacterLodPackageBuildMarker(marker);
+  if (typeof html !== 'string' || !html.includes('</head>')) {
+    throw new Error('Game HTML with </head> required for LOD package config inject');
+  }
+  if (html.includes('__AIR_CHARACTER_LOD_PACKAGE__')) return html;
+  const script = `  <script>window.__AIR_CHARACTER_LOD_PACKAGE__=${JSON.stringify(validated)};</script>\n`;
+  return html.replace('</head>', `${script}</head>`);
+}
+
 function validateUIAssets(assets) {
   const paths = Object.keys(UI_ASSET_LIMITS);
   if (!assets || typeof assets !== 'object' || Array.isArray(assets)
@@ -41,7 +85,10 @@ export async function readUIAssetManifest(packageRoot) {
   return validateUIAssets(assets);
 }
 
-export function createBuildInfo({ revision, dirty, builtAt, app, character, css, prelude, landing, uiAssets, workers }) {
+export function createBuildInfo({
+  revision, dirty, builtAt, app, character, css, prelude, landing, uiAssets, workers,
+  characterLodPackage,
+} = {}) {
   if (!/^[0-9a-f]{40}$/i.test(revision)) throw new Error('Build revision must be a full Git SHA');
   if (typeof dirty !== 'boolean' || !Number.isFinite(Date.parse(builtAt))) {
     throw new Error('Invalid build provenance');
@@ -84,6 +131,10 @@ export function createBuildInfo({ revision, dirty, builtAt, app, character, css,
     info.entrypoints = { landing: '/', game: '/ground/' };
   }
   if (landing !== undefined || uiAssets !== undefined) info.uiAssets = validateUIAssets(uiAssets);
+  // Omit by default: unpackaged builds must not advertise a LOD package.
+  if (characterLodPackage !== undefined) {
+    info.characterLodPackage = validateCharacterLodPackageBuildMarker(characterLodPackage);
+  }
   return info;
 }
 
