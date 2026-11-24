@@ -5,9 +5,8 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 # Air Geospatial World
 
 Imagery window / streamed partial recovery (CPU-host candidate, not published;
-49ce49cec / a82e6a763 / 512034452):
-../../docs/imagery-window-boundary-cancellation.md,
-../../docs/imagery-seam-qa-stage.md. Sources:
+release membership 79f5ef79f + a5ad03c93 runtime/tests):
+../../docs/imagery-window-boundary-cancellation.md. Sources:
 `engine/world/planet-imagery-window.mjs`, `engine/world/detail-imagery-plan.mjs`
 (`retainPlanetDetailPlan`, explicit `view.allowDetail===false` → null/cancel),
 `env/browser/planet-imagery.mjs` (`stickyWindow`/`stickyDetail`, atlas-window
@@ -21,14 +20,18 @@ fetched; promote to `stream/…` when `source.has`); existing request/residency
 budgets unchanged (16-bitmap residency preserved). Ordinary host: `/partial`
 adoption is same-window key refresh, not automatic per-frame IO; stable 404
 unavailable probes once then stays quiet; recovery only via explicit `retry()`.
-Not a public release / shipped claim. Source tests: 50 Node host cases
-(streamed/regional/progressive/plan/detail-boundary). Seam QA same isolated
-family: `?seam=1`/`--seam` CPU pins; exact Dawn variant
-`createStreamedDetailPack` (`tools/imagery-seam-dawn-gpu.mjs`) —
-file-only z13 404 → covering `/await-stream`, coverageMask 15, 64
-`sampleGroundTexture` pts via `writeTexture` mip0 substitute; Node lacks
-ImageBitmap/OffscreenCanvas/ImageData so production
-`copyExternalImageToTexture` remains OPEN. Browser visual/FPS OPEN.
+Same atlas-window identity (key before `/layers/`) still refreshes when membership
+moves `…/await-stream`→`stream/…` or footprint widens — adopt fresh plan so
+layer/`fallbackPlan` tiles track ready data; geographic hysteresis otherwise
+unchanged. Not a public release / shipped claim. Source tests present in the
+Earth release candidate: `tests/streamed-detail-imagery.test.mjs`,
+`tests/regional-detail-imagery.test.mjs` (incl. camera cancel),
+`tests/imagery-detail-boundary-cancellation.test.mjs` (static `/partial`),
+`tests/detail-imagery-plan.test.mjs`, `tests/global-detail-progressive.test.mjs`
+(no suite-total claim without same-revision proof). Do not link
+`tools/imagery-seam-dawn-gpu.mjs` or `docs/imagery-sparse-acceptance.md` (absent
+from the release tree); seam/Dawn QA is not a release dependency.
+Browser / visual / FPS OPEN (not proven).
 
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog

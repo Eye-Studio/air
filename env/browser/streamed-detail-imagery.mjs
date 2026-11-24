@@ -205,7 +205,11 @@ export function createStreamedDetailPack(options = {}) {
           ({ key: tile.key, latitude, longitude, zoom, file: `tiles/${zoom}/${tile.x}/${tile.y}.png` })) };
         const fine = planPlanetDetail(parent, view, catalog);
         if (!fine) continue;
-        const key = `${provider.id}/${fine.key}`;
+        // Fold lower WorldCover membership into the regional key (via /layers/) so
+        // same fine-window identity can still publish when base await-stream→ready.
+        const fineRoot = `${provider.id}/${fine.key}`;
+        const baseRef = base?.key ? String(base.key).replace(/\/partial$/, '') : '';
+        const key = baseRef ? `${fineRoot}/layers/${baseRef}` : fineRoot;
         const parents = [...(base?.tiles || [])].filter(item =>
           item.tile.bounds.latMin < fine.bounds.latMax && item.tile.bounds.latMax > fine.bounds.latMin
           && item.tile.bounds.lonMin < fine.bounds.lonMax && item.tile.bounds.lonMax > fine.bounds.lonMin)
@@ -231,8 +235,14 @@ export function createStreamedDetailPack(options = {}) {
         fresh,
         failed: !!(regionalFailKey && source.blocked(regionalFailKey)),
       });
-      stickyRegional = retained || (fresh?.regional ? fresh : null);
-      return retained || fresh;
+      // Geographic hysteresis retains the fine window; same identity must still
+      // refresh identity-compatible WorldCover fallback when its key/membership moves.
+      stickyRegional = retained && fresh?.regional
+        && detailWindowIdentity(retained) === detailWindowIdentity(fresh)
+        && retained.key !== fresh.key
+        ? fresh
+        : (retained || (fresh?.regional ? fresh : null));
+      return stickyRegional || fresh;
     },
     async load(plan, signal, publishPartial) {
       if (!plan.regional) return fallback.load(plan, signal, publishPartial);

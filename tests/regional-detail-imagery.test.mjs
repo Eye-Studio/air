@@ -1,16 +1,64 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import { SWISSIMAGE_SOURCE } from '../engine/world/swissimage-source.mjs';
 
 const ROOT = '/world-data/imagery-detail/swissimage-v1';
+const ROOT_WC = '/world-data/imagery-detail/worldcover-annual-v3';
+const PREPARED_ROOT = '/assets/world/imagery/esa-worldcover-2021/annual-v3/';
 const bytes = Buffer.from('regional-photo-test');
 const sha256 = createHash('sha256').update(bytes).digest('hex');
 const view = { latitude: 46.502, longitude: 9.5, height: 300, metresPerPixel: 1.3 };
 const parent = imageryWindowAt(view.latitude, view.longitude, 7);
+const SEAM = { latitude: 46.5, longitude: 9.0, height: 3000 };
+const seamRegional = { ...SEAM, metresPerPixel: 1.3 };
+const seamParent = imageryWindowAt(SEAM.latitude, SEAM.longitude, 7);
 const json = state => new Response(JSON.stringify(state), { headers: { 'Content-Type': 'application/json' } });
+const metadataKey = url => {
+  const [, z, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
+  return `imagery/${z}/${x}/${y}`;
+};
+
+function seamRegionalPack({ allowStreamRef }) {
+  return createStreamedDetailPack({
+    fetch: async url => {
+      if (url.startsWith(ROOT)) {
+        if (!url.endsWith('.json')) return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+        const key = metadataKey(url);
+        return json({
+          status: 'ready', root: ROOT, key,
+          entry: {
+            key, file: url.slice(ROOT.length + 1).replace(/\.json$/, '.png'),
+            bytes: bytes.length, sha256, coveredPixels: 512 ** 2, source: { ...SWISSIMAGE_SOURCE },
+          },
+        });
+      }
+      if (url.startsWith(ROOT_WC)) {
+        if (!allowStreamRef.allow) return new Response('', { status: 404 });
+        if (url.endsWith('.json')) {
+          const key = metadataKey(url);
+          return json({
+            status: 'ready', root: ROOT_WC, key,
+            entry: { key, file: url.slice(ROOT_WC.length + 1).replace(/\.json$/, '.png'),
+              bytes: bytes.length, sha256 },
+          });
+        }
+        return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+      }
+      if (url.startsWith(PREPARED_ROOT)) {
+        const file = url.slice(PREPARED_ROOT.length).split('?')[0];
+        const body = readFileSync(new URL('../assets/world/imagery/esa-worldcover-2021/annual-v3/' + file,
+          import.meta.url));
+        return new Response(body, { headers: { 'Content-Type': 'image/png' } });
+      }
+      return new Response('', { status: 404 });
+    },
+    decode: async () => ({ width: 512, height: 512, close() {} }),
+  });
+}
 
 function fixture({ fail = false, corruptSource = false, busy = false, failRegionalAt = Infinity } = {}) {
   const calls = [], delays = [];
@@ -167,4 +215,64 @@ test('one slow/failed neighbor cannot hide a verified fine photo or cause recook
   assert.equal(reloaded.filter(image => image.source.id === 'swissimage').length, 1);
   f.pack.retry(); assert.notEqual(f.pack.plan(parent, v).blocked, true);
   f.pack.dispose();
+});
+
+test('stable regional identity refreshes WorldCover fallback when base await-stream becomes ready', async () => {
+  const allowStreamRef = { allow: false };
+  const pack = seamRegionalPack({ allowStreamRef });
+  const cold = pack.plan(seamParent, seamRegional);
+  assert.equal(cold.regional, true);
+  assert.equal(cold.fallbackPlan?.awaitStream, true);
+  assert.match(cold.fallbackPlan.key, /\/await-stream$/);
+  const coldKey = cold.key;
+  const coldFbKey = cold.fallbackPlan.key;
+
+  // Same pose / unchanged base: sticky keeps identity and fallback membership.
+  const same = pack.plan(seamParent, seamRegional);
+  assert.equal(same, cold);
+  assert.equal(same.key, coldKey);
+  assert.equal(same.fallbackPlan.key, coldFbKey);
+
+  allowStreamRef.allow = true;
+  // Warm remotes under the sticky regional epoch without clearing regional identity.
+  await pack.load({ ...cold.fallbackPlan, regional: undefined }, new AbortController().signal);
+  assert.ok(pack.stats().ready > 0);
+
+  const promoted = pack.plan(seamParent, seamRegional);
+  assert.equal(promoted.regional, true);
+  assert.notEqual(promoted, cold);
+  assert.notEqual(promoted.key, coldKey, 'fallback membership must change publication key');
+  assert.notEqual(promoted.fallbackPlan?.awaitStream, true);
+  assert.ok(promoted.fallbackPlan?.key.startsWith('stream/'), 'fallback tracks ready WorldCover stream');
+  assert.notEqual(promoted.fallbackPlan.key, coldFbKey);
+  assert.deepEqual(
+    promoted.tiles.filter(item => item.fallback).map(item => item.tile.key),
+    promoted.fallbackPlan.tiles.map(item => item.tile.key),
+  );
+
+  // Unchanged ready base: sticky retains without churn.
+  const again = pack.plan(seamParent, seamRegional);
+  assert.equal(again, promoted);
+  pack.dispose();
+});
+
+test('regional fallback refresh still honors camera cancellation', async () => {
+  const allowStreamRef = { allow: false };
+  const pack = seamRegionalPack({ allowStreamRef });
+  const cold = pack.plan(seamParent, seamRegional);
+  assert.equal(cold.fallbackPlan?.awaitStream, true);
+  const abort = new AbortController();
+  abort.abort(new Error('camera moved'));
+  await assert.rejects(pack.load(cold, abort.signal), /camera moved/);
+  assert.equal(pack.stats().regionalFailures, 0);
+
+  allowStreamRef.allow = true;
+  await pack.load({ ...cold.fallbackPlan, regional: undefined }, new AbortController().signal);
+  const promoted = pack.plan(seamParent, seamRegional);
+  assert.ok(promoted.fallbackPlan?.key.startsWith('stream/'));
+  const moved = new AbortController();
+  moved.abort(new Error('camera moved'));
+  await assert.rejects(pack.load(promoted, moved.signal), /camera moved/);
+  assert.equal(pack.stats().regionalFailures, 0);
+  pack.dispose();
 });
