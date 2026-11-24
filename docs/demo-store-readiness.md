@@ -37,6 +37,16 @@ The native host uses wgpu24; Cargo descriptions alone are not support evidence.
 - [ ] Record artifact hash, OS/GPU/driver, settings, resolution, screenshots and error logs.
 - [ ] Measure frame-time percentiles, startup, memory and sustained play on declared minimum hardware.
 - [ ] Test upgrade, uninstall and save retention; record failures and retest the exact corrected artifact.
+- [x] Offline clean-host smoke **plan** CLI exists for an exact
+  `verifyNativeDemoPackage` inventory: `tools/plan-native-demo-host-smoke.mjs`.
+  It binds `GROUND.exe` SHA-256, lists needed VC imports (PE bytes or manifest
+  audit), separates Vulkan vs DX12/DXC vs FXC evidence lanes, and encodes
+  no-developer-cache, unsigned/quarantined MotW, non-admin, arbitrary-cwd and
+  frame/lifecycle checks. Output JSON stays `publicationReady:false` /
+  `cleanMachineAccepted:false`; the planner never launches the binary, installs,
+  supplies DLLs, clears quarantine, runs SteamCMD/CI/upload or claims clean-host
+  results. Fixture tests: `tests/plan-native-demo-host-smoke.test.mjs`.
+  Clean-machine execution gates above remain OPEN.
 
 ## Gate 2: Steam Demo And SteamPipe
 
