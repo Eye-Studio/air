@@ -313,6 +313,17 @@
         "inputSha256": "8e458a8a457ad9f449d1874c8b98301b80a23b4d0fa619d44ec22edba886f610",
         "inputRgbaSha256": "1ccb3b4075564fe309d395eb2e1186cfa7d23e0d1329ab0157a1224810863e27"
       }
+    },
+    {
+      "latitude": 55.74462890625,
+      "longitude": 37.63916015625,
+      "zoom": 12,
+      "key": "imagery/12/4952/779",
+      "file": "tiles/12/4952/779.png",
+      "bytes": 473992,
+      "sha256": "1e026c98d78066d8c354ccadf4c2a9c410535ea482a62bda5ae73a933f6c9e97",
+      "rgbaSha256": "1297666b6bc3c939968ca994f5686e85a1483e01bcf4295de47c71eebaff7f5a",
+      "nodataPixels": 0
     }
   ],
   "source": {
