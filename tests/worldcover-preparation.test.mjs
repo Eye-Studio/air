@@ -7,13 +7,28 @@ import { createHash } from 'node:crypto';
 import { PNG } from 'pngjs';
 import { prepareWorldcoverDetail, validateDetailPreparation } from '../tools/prepare-worldcover-detail.mjs';
 import { RECIPE, ANNUAL_RECIPE } from '../tools/cook-worldcover-tile.mjs';
+import { includeReleaseAsset } from '../tools/terrain-release-assets.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const pinned = JSON.parse(await readFile(new URL('../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json', import.meta.url), 'utf8'));
+const MOSCOW = {
+  key: 'imagery/12/4952/779',
+  file: 'tiles/12/4952/779.png',
+  bytes: 473992,
+  sha256: '1e026c98d78066d8c354ccadf4c2a9c410535ea482a62bda5ae73a933f6c9e97',
+  rgbaSha256: '1297666b6bc3c939968ca994f5686e85a1483e01bcf4295de47c71eebaff7f5a',
+  nodataPixels: 0,
+  latitude: 55.74462890625,
+  longitude: 37.63916015625,
+  zoom: 12,
+};
 test('tracked preparation identifies real tiles but never claims a whole 10m planet', () => {
   validateDetailPreparation(pinned);
-  assert.equal(pinned.tiles.length, 14);
+  assert.equal(pinned.tiles.length, 15);
   assert.match(pinned.coverageClaim, /not whole-world/);
+  const moscow = pinned.tiles.find(tile => tile.key === MOSCOW.key);
+  assert.deepEqual(moscow, MOSCOW);
+  assert.equal(includeReleaseAsset(`assets/world/imagery/esa-worldcover-2021/annual-v3/${MOSCOW.file}`), true);
   for (const alter of [m => m.tiles.push(m.tiles[0]), m => m.tiles[0].file = '../foreign.png',
     m => m.tiles[0].key = 'imagery/12/0/0', m => m.tiles[0].rgbaSha256 = 'bad',
     m => m.status = 'complete', m => m.tiles[0].zoom = 7]) {
@@ -31,9 +46,12 @@ test('preparation accepts only corrected detail and annual recipe versions', () 
     assert.throws(() => validateDetailPreparation({ ...pinned, recipe }), /manifest/);
 });
 
-test('default annual-v3 pack verifies all 14 migrated tiles without cooking', async () => {
+test('default annual-v3 pack verifies all 15 migrated tiles without cooking', async () => {
   const result = await prepareWorldcoverDetail(undefined, { cook: () => assert.fail('complete pack must not recook') });
-  assert.equal(result.tiles.length, 14);
+  assert.equal(result.tiles.length, 15);
+  assert.deepEqual(result.tiles.find(tile => tile.key === MOSCOW.key), {
+    key: MOSCOW.key, bytes: MOSCOW.bytes, rgbaSha256: MOSCOW.rgbaSha256,
+  });
 });
 
 async function fixture(t) {
