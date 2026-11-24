@@ -4,6 +4,13 @@ import { prepareCharacterModel } from './prepare-model.mjs';
 import { prepareBindSkinData, skinVertices } from './skinning.mjs';
 import { createCharacterShadowBvh } from './shadow-bvh.mjs';
 import { createCharacterShadowGpuPlan } from './shadow-gpu-plan.mjs';
+import {
+  createCharacterLodRenderState,
+  createOptionalRasterLodAttachOwner,
+  estimateProjectedCharacterHeightPx,
+  loadRasterLodPackage,
+  resolveCharacterRasterLodAdmission,
+} from './lod-render-state.mjs';
 import materialTextures from './material-textures.json' with { type: 'json' };
 import {browserStaticAssets} from '../assets/browser-static-assets.mjs';
 
@@ -461,14 +468,86 @@ async function createCharacterSystem() {
     return out;
   }
 
+  const meshTextures = {
+    color: SUIT_COLOR_MAP,
+    normal: SUIT_NORMAL_MAP,
+    metallic: SUIT_MATERIAL_MASK,
+    roughness: SUIT_ROUGHNESS_MAP,
+  };
+  let rasterLodEnabled = false;
+  let rasterLodState = null;
+  let rasterDrawPacket = null;
+  let rasterSelectionPacket = null;
+  const optionalLodAttach = createOptionalRasterLodAttachOwner();
+
+  function clearRasterLodOwner() {
+    rasterLodEnabled = false;
+    rasterLodState = null;
+    rasterDrawPacket = null;
+    rasterSelectionPacket = null;
+  }
+
+  function resolveRasterLodAdmission(options = {}) {
+    return resolveCharacterRasterLodAdmission({
+      hostname: options.hostname ?? globalThis.location?.hostname,
+      search: options.search ?? globalThis.location?.search,
+      packageMarker: options.packageMarker,
+      globalObject: options.globalObject ?? globalThis,
+    });
+  }
+
+  function liveRigIdentity() {
+    return {
+      boneCount: skeletonBones.length,
+      vertexCount,
+      triangleCount: Math.floor(indices.length / 3),
+      bindMatrix: skinnedMesh.bindMatrix.elements,
+      bindMatrixInverse: skinnedMesh.bindMatrixInverse.elements,
+    };
+  }
+
+  function activeRasterStreams() {
+    if (rasterDrawPacket?.skipDraw) {
+      return {
+        positions,
+        prevPositions,
+        normals,
+        uvs,
+        indexCount: 0,
+        skipDraw: true,
+        lodLevel: rasterDrawPacket.level,
+      };
+    }
+    if (rasterDrawPacket && rasterDrawPacket.level !== 'full') {
+      return {
+        positions: rasterDrawPacket.positions,
+        prevPositions: rasterDrawPacket.prevPositions,
+        normals: rasterDrawPacket.normals,
+        uvs: rasterDrawPacket.uvs,
+        indexCount: rasterDrawPacket.indexCount,
+        skipDraw: false,
+        lodLevel: rasterDrawPacket.level,
+      };
+    }
+    return {
+      positions,
+      prevPositions,
+      normals,
+      uvs,
+      indexCount: indices.length,
+      skipDraw: false,
+      lodLevel: 'full',
+    };
+  }
+
   // Shared production helper (also covered by motion-view-rendering tests).
   const viewMotionApi = window.EngineMotionHistory.createCharacterViewMotion({
     getModelMatrix: () => modelMatrix,
-    getPositions: () => positions,
-    getPrevPositions: () => prevPositions,
-    getNormals: () => normals,
-    getUvs: () => uvs,
-    getIndexCount: () => indices.length,
+    getPositions: () => activeRasterStreams().positions,
+    getPrevPositions: () => activeRasterStreams().prevPositions,
+    getNormals: () => activeRasterStreams().normals,
+    getUvs: () => activeRasterStreams().uvs,
+    getIndexCount: () => activeRasterStreams().indexCount,
     getBounds: () => rasterBounds,
     buildViewProj: buildViewProjForView,
   });
@@ -493,18 +572,188 @@ async function createCharacterSystem() {
   return {
     ready: true,
     hidePlayerSphere: true,
-    meshUpload: {
-      indices,
-      indexCount: indices.length,
-      vertexCount,
-      uvs,
-      staticUvs: true,
-      textures: {
-        color: SUIT_COLOR_MAP,
-        normal: SUIT_NORMAL_MAP,
-        metallic: SUIT_MATERIAL_MASK,
-        roughness: SUIT_ROUGHNESS_MAP,
-      },
+    get meshUpload() {
+      if (rasterLodState?.enabled) {
+        return rasterLodState.getRasterMeshUpload(meshTextures);
+      }
+      return {
+        indices,
+        indexCount: indices.length,
+        vertexCount,
+        uvs,
+        staticUvs: true,
+        textures: meshTextures,
+        lodLevel: 'full',
+      };
+    },
+    get rasterLodEnabled() {
+      return rasterLodEnabled;
+    },
+    getRasterLodStatus() {
+      if (!rasterLodState) {
+        return { enabled: false, selectedLevel: 'full', uploadedLevel: 'full', meshUploadDirty: false };
+      }
+      return {
+        enabled: rasterLodState.enabled,
+        selectedLevel: rasterLodState.selectedLevel,
+        uploadedLevel: rasterLodState.uploadedLevel,
+        meshUploadDirty: rasterLodState.meshUploadDirty,
+        readiness: rasterLodState.readiness,
+      };
+    },
+    /** Shared admission (ordinary packaged vs loopback QA); app must not mirror rules. */
+    resolveRasterLodAdmission,
+    /**
+     * Cancel owned optional-package IO. Prevents stale commits after scene exit
+     * or a superseded attach. Does not tear down an already-committed package.
+     */
+    cancelOptionalRasterLodPackage() {
+      optionalLodAttach.cancel('scene-exit');
+    },
+    /**
+     * Optional sidecar via loader + FBX rig identity gate.
+     * Ordinary packaged hosts schedule after first scene present; loopback QA
+     * may await for deterministic setup. Missing/mismatch/stale stays full.
+     */
+    async attachOptionalRasterLodPackage(options = {}) {
+      const admission = resolveRasterLodAdmission(options);
+      if (!admission.admitted) {
+        clearRasterLodOwner();
+        return { ok: false, issues: Object.freeze(['not-admitted']), mode: admission.mode };
+      }
+      const baseUrl = options.baseUrl !== undefined ? options.baseUrl : admission.baseUrl;
+      const packageUrl = options.packageUrl !== undefined ? options.packageUrl : admission.packageUrl;
+      const externalSignal = options.signal;
+      const gate = await optionalLodAttach.run(async ({ signal, isLive }) => {
+        const onExternalAbort = () => {
+          try { optionalLodAttach.cancel('external-abort'); } catch { /* ignore */ }
+        };
+        if (externalSignal) {
+          if (externalSignal.aborted) onExternalAbort();
+          else externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+        }
+        try {
+          const loaded = await loadRasterLodPackage({
+            ...options,
+            baseUrl,
+            packageUrl,
+            signal,
+          });
+          if (!isLive()) {
+            const err = new Error('stale-or-cancelled');
+            err.name = 'AbortError';
+            throw err;
+          }
+          // Commit only while this attach epoch is live (no stale enable).
+          rasterLodEnabled = true;
+          rasterLodState = createCharacterLodRenderState({
+            full: {
+              vertexCount,
+              indices,
+              uvs,
+              skinData,
+              positions,
+              normals,
+              prevPositions,
+            },
+            bindMatrix: skinnedMesh.bindMatrix.elements,
+            bindMatrixInverse: skinnedMesh.bindMatrixInverse.elements,
+            enabled: true,
+          });
+          const attached = rasterLodState.attachPackage(loaded, liveRigIdentity());
+          if (!isLive()) {
+            clearRasterLodOwner();
+            const err = new Error('stale-or-cancelled');
+            err.name = 'AbortError';
+            throw err;
+          }
+          if (!attached.ok) {
+            rasterSelectionPacket = rasterLodState.select({ projectedPixelSize: 1e9 });
+            rasterDrawPacket = rasterLodState.packetForDraw(rasterSelectionPacket);
+            return { ...attached, mode: admission.mode };
+          }
+          rasterLodState.markUploaded('full');
+          return { ...attached, mode: admission.mode };
+        } finally {
+          if (externalSignal) {
+            externalSignal.removeEventListener?.('abort', onExternalAbort);
+          }
+        }
+      });
+      if (!gate.ok) {
+        return {
+          ok: false,
+          issues: gate.issues,
+          mode: admission.mode,
+          stale: !!gate.stale,
+          aborted: !!gate.aborted,
+        };
+      }
+      return gate.result;
+    },
+    /**
+     * Select raster LOD by projected height; skin the draw topology (selected
+     * when uploaded matches, else held resident compact) with the current FBX
+     * skeleton pose. Shadows/optical keep full mesh.
+     */
+    selectRasterLod({ projectedPixelSize, camPos = null, fov = 60, width = 1, height = 1 } = {}) {
+      if (!rasterLodState?.enabled) {
+        rasterSelectionPacket = null;
+        rasterDrawPacket = null;
+        return null;
+      }
+      let px = projectedPixelSize;
+      if (!Number.isFinite(px)) {
+        const dx = modelMatrix[12] - (camPos?.x || 0);
+        const dy = modelMatrix[13] - (camPos?.y || 0);
+        const dz = modelMatrix[14] - (camPos?.z || 0);
+        px = estimateProjectedCharacterHeightPx({
+          heightM: physicsProfile.height,
+          distM: Math.hypot(dx, dy, dz),
+          fovDeg: fov,
+          renderHeight: height,
+        });
+      }
+      const selected = rasterLodState.select({ projectedPixelSize: px });
+      // Always route through skinSelected so pending resident-hold can pose the
+      // uploaded compact topology (including when policy selected full).
+      rasterSelectionPacket = rasterLodState.skinSelected(
+        selected,
+        skinnedMesh.skeleton.boneMatrices,
+        skinnedMesh.matrixWorld.elements,
+      );
+      rasterDrawPacket = rasterLodState.packetForDraw(rasterSelectionPacket);
+      return {
+        selection: rasterSelectionPacket,
+        draw: rasterDrawPacket,
+        meshUploadDirty: rasterLodState.meshUploadDirty,
+        projectedPixelSize: px,
+      };
+    },
+    markRasterLodUploaded(level) {
+      const result = rasterLodState?.markUploaded(level) ?? null;
+      if (result?.invalidateMotion) {
+        // Topology change: seed prev=current (compact seeded in markUploaded) and
+        // drop incompatible eye/matrix motion history for the next presented frame.
+        if ((level || 'full') === 'full') prevPositions.set(positions);
+        viewMotionApi.resetMotionCorrespondence();
+      }
+      if (rasterLodState) {
+        // Re-skin now-resident (or still-held) topology so the next draw is posed.
+        const refreshLevel = rasterLodState.selectedLevel;
+        rasterSelectionPacket = rasterLodState.skinSelected(
+          {
+            level: refreshLevel,
+            desired: refreshLevel,
+            fallback: false,
+            reason: 'post-upload-refresh',
+          },
+          skinnedMesh.skeleton.boneMatrices,
+          skinnedMesh.matrixWorld.elements,
+        );
+        rasterDrawPacket = rasterLodState.packetForDraw(rasterSelectionPacket);
+      }
+      return result;
     },
     getPhysicsProfile() {
       return { ...physicsProfile };
@@ -680,18 +929,21 @@ async function createCharacterSystem() {
     },
     buildDrawState(view) {
       buildViewProjForView(viewProjMatrix, view);
+      const streams = activeRasterStreams();
       return {
         modelMatrix,
         viewProjMatrix,
         prevModelMatrix,
         prevViewProjMatrix,
-        motionValid: viewMotionApi.motionPoseValid,
+        motionValid: streams.skipDraw ? false : viewMotionApi.motionPoseValid,
         screenYBias: 0,
-        positions,
-        prevPositions,
-        normals,
-        uvs,
-        indexCount: indices.length,
+        positions: streams.positions,
+        prevPositions: streams.prevPositions,
+        normals: streams.normals,
+        uvs: streams.uvs,
+        indexCount: streams.indexCount,
+        skipDraw: streams.skipDraw === true,
+        lodLevel: streams.lodLevel ?? 'full',
       };
     },
     /**
@@ -699,8 +951,15 @@ async function createCharacterSystem() {
      * snapshots so stereo/compare do not share one previous matrix.
      */
     createViewDrawState(view) {
+      const streams = activeRasterStreams();
       const state = viewMotionApi.createViewDrawState(view);
       viewProjMatrix.set(state.viewProjMatrix);
+      state.lodLevel = streams.lodLevel ?? 'full';
+      state.skipDraw = streams.skipDraw === true;
+      if (streams.skipDraw) {
+        state.indexCount = 0;
+        state.motionValid = false;
+      }
       return state;
     },
     /** Queue per-view matrix commit; skin/positions advance only in commitPresentedPose. */
@@ -712,6 +971,10 @@ async function createCharacterSystem() {
     },
     commitPresentedPose() {
       prevPositions.set(positions);
+      // Do not advance compact prev correspondence for frames that skipped raster draw.
+      if (rasterLodState && rasterSelectionPacket && rasterDrawPacket?.skipDraw !== true) {
+        rasterLodState.commitRasterPrev(rasterSelectionPacket);
+      }
       const last = viewMotionApi.commitPresentedViews();
       if (last) {
         prevViewProjMatrix.set(last.viewProj);

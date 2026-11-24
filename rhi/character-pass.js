@@ -31,6 +31,21 @@
     return texture;
   }
 
+  /**
+   * Identity for owned character materials: texture channel sources plus the
+   * exact load options uploadMesh applies (color sRGB+flipY; others linear+flipY).
+   * Opt-in LOD topology swaps reuse resident GPU textures when this matches.
+   */
+  function materialIdentityKey(textures) {
+    const t = textures || {};
+    return [
+      'color', String(t.color ?? ''), 'srgb', '1', 'flipY', '1',
+      'normal', String(t.normal ?? ''), 'srgb', '0', 'flipY', '1',
+      'metallic', String(t.metallic ?? ''), 'srgb', '0', 'flipY', '1',
+      'roughness', String(t.roughness ?? ''), 'srgb', '0', 'flipY', '1',
+    ].join('\0');
+  }
+
   async function createWebGPUPass(device, format, { mappedUploads = false, proOnly = false } = {}) {
     if (typeof mappedUploads !== 'boolean') throw new TypeError('mappedUploads must be boolean');
     if (typeof proOnly !== 'boolean') throw new TypeError('proOnly must be boolean');
@@ -92,14 +107,19 @@
     let indexFormat = 'uint16';
     let vertexCount = 0;
     let sourceVertexCount = 0;
+    /** Resident uploadMesh topology id; default full. Opt-in LOD only. */
+    let residentLodLevel = 'full';
     let gpuRemap = null;
     let staticUvs = null, staticUvRemap = null, staticUvCount = 0, staticUvReady = false;
     const vertexScratch = vertexComponents.map(() => new Float32Array(0));
     let ready = false;
+    let passClosed = false;
     let colorTexture = null;
     let normalTexture = null;
     let metallicTexture = null;
     let roughnessTexture = null;
+    /** Owned material identity after commit; null when external views or unset. */
+    let residentMaterialKey = null;
     let sceneTextureView = null;
     let focusTextureView = null;
     let fallbackSceneTexture = null;
@@ -108,6 +128,31 @@
     let externalNormalView = null;
     let externalMetallicView = null;
     let externalRoughnessView = null;
+
+    function destroyGpuList(buffers) {
+      for (const buffer of buffers) buffer?.destroy?.();
+    }
+    function destroyOwnedTextures(textures) {
+      textures?.color?.destroy?.();
+      textures?.normal?.destroy?.();
+      textures?.metallic?.destroy?.();
+      textures?.roughness?.destroy?.();
+    }
+    function packStreamToScratch(slot, input, remap, count) {
+      const components = vertexComponents[slot];
+      const length = count * components;
+      if (vertexScratch[slot].length !== length) vertexScratch[slot] = new Float32Array(length);
+      const data = vertexScratch[slot];
+      if (!remap && Object.prototype.toString.call(input) === '[object Float32Array]') {
+        data.set(input.subarray(0, length));
+        return data;
+      }
+      for (let i = 0; i < count; i++) {
+        const src = (remap ? remap[i] : i) * components, dst = i * components;
+        for (let component = 0; component < components; component++) data[dst + component] = input[src + component];
+      }
+      return data;
+    }
     async function ensurePipeline() {
       if ((!proOnly && !pipeline) || !proPipeline) {
         const module = device.createShaderModule({ code: VS_WGSL, label: 'character-pass' });
@@ -308,69 +353,147 @@
       forestLightingReady() { return !forestClosed&&!!forestProPipeline&&(proOnly||!!forestPipeline); },
       async uploadMesh(mesh) {
         await ensurePipeline();
-        gpuRemap = mesh.gpuRemap || null;
-        sourceVertexCount = mesh.sourceVertexCount || mesh.vertexCount;
-        vertexCount = mesh.vertexCount;
-        for (const buffer of vertexBuffers) buffer.destroy();
-        vertexBuffers = [];
-        if (indexBuffer) indexBuffer.destroy();
+        if (passClosed) throw new Error('Character pass closed');
+        // Stage new buffers/textures; keep current resident renderable until commit.
+        const nextRemap = mesh.gpuRemap || null;
+        const nextSourceVertexCount = mesh.sourceVertexCount || mesh.vertexCount;
+        const nextVertexCount = mesh.vertexCount;
+        const nextLodLevel = mesh.lodLevel === 'medium' || mesh.lodLevel === 'distant'
+          ? mesh.lodLevel
+          : 'full';
+        const stagedBuffers = [];
+        let stagedIndex = null;
+        let stagedColor = null;
+        let stagedNormal = null;
+        let stagedMetallic = null;
+        let stagedRoughness = null;
+        let stagedStaticUvs = null;
+        let stagedStaticUvReady = false;
+        let reusedMaterials = false;
+        const nextMaterialKey = externalColorView ? null : materialIdentityKey(mesh.textures);
+        // Bind reused resident maps before buffer staging so buffer rollback
+        // cannot destroy identical materials that remain renderable.
         if (!externalColorView) {
-          if (colorTexture) colorTexture.destroy();
-          if (normalTexture) normalTexture.destroy();
-          if (metallicTexture) metallicTexture.destroy();
-          if (roughnessTexture) roughnessTexture.destroy();
+          const canReuse = ready
+            && residentMaterialKey != null
+            && nextMaterialKey === residentMaterialKey
+            && colorTexture && normalTexture && metallicTexture && roughnessTexture;
+          if (canReuse) {
+            stagedColor = colorTexture;
+            stagedNormal = normalTexture;
+            stagedMetallic = metallicTexture;
+            stagedRoughness = roughnessTexture;
+            reusedMaterials = true;
+          }
         }
+        const disposeStaged = () => {
+          destroyGpuList(stagedBuffers);
+          stagedBuffers.length = 0;
+          stagedIndex?.destroy?.();
+          stagedIndex = null;
+          // Reused resident textures must survive rollback / mid-flight close.
+          if (!reusedMaterials) {
+            destroyOwnedTextures({
+              color: stagedColor, normal: stagedNormal,
+              metallic: stagedMetallic, roughness: stagedRoughness,
+            });
+          }
+          stagedColor = stagedNormal = stagedMetallic = stagedRoughness = null;
+        };
         try {
-          for (const components of vertexComponents) vertexBuffers.push(device.createBuffer({
-            size: Math.max(1, (gpuRemap ? vertexCount : sourceVertexCount)) * components * 4,
-            usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-          }));
+          for (const components of vertexComponents) {
+            stagedBuffers.push(device.createBuffer({
+              size: Math.max(1, (nextRemap ? nextVertexCount : nextSourceVertexCount)) * components * 4,
+              usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+            }));
+          }
+          stagedIndex = device.createBuffer({
+            size: mesh.indices.byteLength,
+            usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
+          });
+          device.queue.writeBuffer(stagedIndex, 0, mesh.indices);
+          stagedStaticUvs = mesh.staticUvs === true ? mesh.uvs : null;
+          if (stagedStaticUvs) {
+            const count = nextRemap ? nextVertexCount : nextSourceVertexCount;
+            const packed = packStreamToScratch(2, stagedStaticUvs, nextRemap, count);
+            device.queue.writeBuffer(stagedBuffers[2], 0, packed, 0, packed.length);
+            stagedStaticUvReady = true;
+          }
+          if (!externalColorView && !reusedMaterials) {
+            const t = mesh.textures || {};
+            stagedColor = await loadGPUTexture(device, t.color, true, true);
+            if (passClosed) throw new Error('Character pass closed');
+            stagedNormal = await loadGPUTexture(device, t.normal, false, true);
+            if (passClosed) throw new Error('Character pass closed');
+            stagedMetallic = await loadGPUTexture(device, t.metallic, false, true);
+            if (passClosed) throw new Error('Character pass closed');
+            stagedRoughness = await loadGPUTexture(device, t.roughness, false, true);
+            if (passClosed) throw new Error('Character pass closed');
+          }
+          if (!sceneTextureView) {
+            fallbackSceneTexture ||= device.createTexture({
+              label: 'character-fallback-scene',
+              size: [1, 1],
+              format: 'rgba16float',
+              usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
+            });
+            sceneTextureView = fallbackSceneTexture.createView();
+          }
+          if (!focusTextureView) {
+            fallbackFocusTexture ||= device.createTexture({
+              label: 'character-fallback-focus',
+              size: [1, 1],
+              format: 'rgba16float',
+              usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
+            });
+            focusTextureView = fallbackFocusTexture.createView();
+          }
         } catch (error) {
-          for (const buffer of vertexBuffers) buffer.destroy();
-          vertexBuffers = [];
+          disposeStaged();
           throw error;
         }
-        indexBuffer = device.createBuffer({
-          size: mesh.indices.byteLength,
-          usage: GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
-        });
-        device.queue.writeBuffer(indexBuffer, 0, mesh.indices);
-        staticUvs = mesh.staticUvs === true ? mesh.uvs : null;
-        staticUvRemap = gpuRemap;
-        staticUvCount = vertexCount;
-        staticUvReady = false;
-        if (staticUvs) {
-          uploadVertexStream(2, staticUvs, staticUvRemap, staticUvCount);
-          staticUvReady = true;
+        if (passClosed) {
+          disposeStaged();
+          throw new Error('Character pass closed');
         }
+        // Atomic resident commit: swap metadata, then dispose previous GPU objects.
+        const prevBuffers = vertexBuffers;
+        const prevIndex = indexBuffer;
+        const prevColor = colorTexture;
+        const prevNormal = normalTexture;
+        const prevMetallic = metallicTexture;
+        const prevRoughness = roughnessTexture;
+        vertexBuffers = stagedBuffers;
+        indexBuffer = stagedIndex;
+        gpuRemap = nextRemap;
+        sourceVertexCount = nextSourceVertexCount;
+        vertexCount = nextVertexCount;
+        staticUvs = stagedStaticUvs;
+        staticUvRemap = nextRemap;
+        staticUvCount = nextVertexCount;
+        staticUvReady = stagedStaticUvReady;
         indexCount = mesh.indexCount;
         indexFormat = mesh.indices instanceof Uint32Array ? 'uint32' : 'uint16';
+        residentLodLevel = nextLodLevel;
         if (!externalColorView) {
-          const t = mesh.textures || {};
-          colorTexture = await loadGPUTexture(device, t.color, true, true);
-          normalTexture = await loadGPUTexture(device, t.normal, false, true);
-          metallicTexture = await loadGPUTexture(device, t.metallic, false, true);
-          roughnessTexture = await loadGPUTexture(device, t.roughness, false, true);
-        }
-        if (!sceneTextureView) {
-          fallbackSceneTexture ||= device.createTexture({
-            label: 'character-fallback-scene',
-            size: [1, 1],
-            format: 'rgba16float',
-            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
-          });
-          sceneTextureView = fallbackSceneTexture.createView();
-        }
-        if (!focusTextureView) {
-          fallbackFocusTexture ||= device.createTexture({
-            label: 'character-fallback-focus',
-            size: [1, 1],
-            format: 'rgba16float',
-            usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
-          });
-          focusTextureView = fallbackFocusTexture.createView();
+          colorTexture = stagedColor;
+          normalTexture = stagedNormal;
+          metallicTexture = stagedMetallic;
+          roughnessTexture = stagedRoughness;
+          residentMaterialKey = nextMaterialKey;
+        } else {
+          residentMaterialKey = null;
         }
         ready = true;
+        destroyGpuList(prevBuffers);
+        prevIndex?.destroy?.();
+        // Identical material reuse: prev === staged; destroy exactly once later (dispose).
+        if (!externalColorView && !reusedMaterials) {
+          destroyOwnedTextures({
+            color: prevColor, normal: prevNormal,
+            metallic: prevMetallic, roughness: prevRoughness,
+          });
+        }
       },
       setSceneReflectionView(view) {
         sceneTextureView = view;
@@ -380,6 +503,16 @@
       },
       draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView, timings = null, forestLighting = null) {
         if (!ready || !indexCount || !(proOnly || proTargets ? proPipeline : pipeline) || !lighting) return;
+        // Opt-in LOD: never bind mismatched vertex streams to resident topology.
+        // Default full draws omit skipDraw/lodLevel checks when those fields are unset.
+        if (drawState?.skipDraw === true) return;
+        if (drawState?.lodLevel != null && drawState.lodLevel !== residentLodLevel) return;
+        const streamVerts = drawState?.positions?.length;
+        if (Number.isFinite(streamVerts)
+          && streamVerts !== vertexCount * 3
+          && streamVerts !== sourceVertexCount * 3) {
+          return;
+        }
         if (proOnly && !proTargets) throw new Error('Pro-only character surface requires proTargets');
         if (!characterDepthView) throw new Error('Character surface requires its own depth attachment');
         let forestGroup=null;
@@ -557,6 +690,8 @@
         pass.end();
       },
       dispose() {
+        passClosed = true;
+        ready = false;
         fallbackSceneTexture?.destroy();
         fallbackFocusTexture?.destroy();
         fallbackSceneTexture = null;
@@ -573,11 +708,21 @@
         for (const buffer of vertexBuffers) buffer.destroy();
         vertexBuffers = [];
         if (indexBuffer) indexBuffer.destroy();
+        indexBuffer = null;
+        indexCount = 0;
         if (colorTexture) colorTexture.destroy();
         if (normalTexture) normalTexture.destroy();
         if (metallicTexture) metallicTexture.destroy();
         if (roughnessTexture) roughnessTexture.destroy();
+        colorTexture = normalTexture = metallicTexture = roughnessTexture = null;
+        residentMaterialKey = null;
       },
+      /** Test/diagnostic: resident topology id after atomic commit only. */
+      getResidentLodLevel() { return residentLodLevel; },
+      /** Test/diagnostic: owned material identity key after commit; null if external/unset. */
+      getResidentMaterialKey() { return residentMaterialKey; },
+      get ready() { return ready; },
+      get closed() { return passClosed; },
     };
   }
 

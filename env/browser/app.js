@@ -22,6 +22,89 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
     && params.getAll('lazyPrimaryTransmission').length === 1
     && params.get('lazyPrimaryTransmission') === '1';
 }
+/**
+ * Extracted opt-in LOD upload scheduler (mirrors engine/character/lod-upload-owner.mjs).
+ * Classic app.js cannot import that ESM; keep behavior identical for Node tests.
+ * Packaged LOD admission lives on the character owner (no mirrored rules here).
+ */
+function createCharacterLodUploadOwner({ isClosed, getLayer, getRhi, onError = null } = {}) {
+  if (typeof isClosed !== 'function') throw new TypeError('isClosed required');
+  if (typeof getLayer !== 'function') throw new TypeError('getLayer required');
+  if (typeof getRhi !== 'function') throw new TypeError('getRhi required');
+  let inflight = null;
+  let epoch = 0;
+  let rejectedKey = null;
+  let lastOutcome = 'idle';
+  function uploadKey(lodLevel) {
+    return lodLevel === 'medium' || lodLevel === 'distant' ? lodLevel : 'full';
+  }
+  function identityAlive(ownerLayer, ownerRhi, ownerEpoch) {
+    return !isClosed()
+      && epoch === ownerEpoch
+      && getLayer() === ownerLayer
+      && getRhi() === ownerRhi
+      && typeof ownerRhi?.uploadCharacterMesh === 'function';
+  }
+  function cancel() {
+    epoch += 1;
+    rejectedKey = null;
+    lastOutcome = 'cancelled';
+  }
+  function schedule() {
+    if (isClosed()) return false;
+    if (inflight) return false;
+    const layer = getLayer();
+    const rhiRef = getRhi();
+    if (!layer?.rasterLodEnabled) return false;
+    if (!layer.getRasterLodStatus?.()?.meshUploadDirty) return false;
+    if (typeof rhiRef?.uploadCharacterMesh !== 'function') return false;
+    const upload = layer.meshUpload;
+    if (!upload) return false;
+    const lod = uploadKey(upload.lodLevel);
+    if (rejectedKey === lod) return false;
+    const ownerLayer = layer;
+    const ownerRhi = rhiRef;
+    const ownerEpoch = epoch;
+    const uploadedLod = lod;
+    let chainSupersession = false;
+    inflight = (async () => {
+      try {
+        if (!identityAlive(ownerLayer, ownerRhi, ownerEpoch)) {
+          lastOutcome = 'stale';
+          return lastOutcome;
+        }
+        await ownerRhi.uploadCharacterMesh(upload);
+        if (!identityAlive(ownerLayer, ownerRhi, ownerEpoch)) {
+          lastOutcome = 'stale';
+          return lastOutcome;
+        }
+        ownerLayer.markRasterLodUploaded?.(uploadedLod);
+        rejectedKey = null;
+        lastOutcome = 'ok';
+        chainSupersession = identityAlive(ownerLayer, ownerRhi, ownerEpoch)
+          && !!ownerLayer.getRasterLodStatus?.()?.meshUploadDirty;
+        return lastOutcome;
+      } catch (error) {
+        rejectedKey = uploadedLod;
+        lastOutcome = 'rejected';
+        if (typeof onError === 'function') onError(error);
+        return lastOutcome;
+      } finally {
+        inflight = null;
+        if (chainSupersession) schedule();
+      }
+    })();
+    return true;
+  }
+  function clearRejection() { rejectedKey = null; }
+  return {
+    schedule, cancel, clearRejection,
+    get pending() { return inflight; },
+    get epoch() { return epoch; },
+    get rejectedKey() { return rejectedKey; },
+    get lastOutcome() { return lastOutcome; },
+  };
+}
 
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
@@ -138,6 +221,9 @@ let forestWorld = null, forestSpec = null;
 let sceneSettingOverrides = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
+let characterLodUploadOwner = null;
+/** Ordinary packaged LOD: attach only after first presented scene frame (non-blocking boot). */
+let pendingOrdinaryRasterLodAttach = null;
 let bootPromise = null;
 const sceneLifetime = new AbortController();
 let exposureDecisionSource = 'uninitialized', exposureDecisionLuma = null;
@@ -265,6 +351,9 @@ listenScene(window, 'air:return-to-menu', () => {
   updateRHIStatus('Inactive: scene closed');
   const previousRhi = rhi;
   rhi = null;
+  pendingOrdinaryRasterLodAttach = null;
+  characterLodUploadOwner?.cancel();
+  playerCtrl?.characterLayer?.cancelOptionalRasterLodPackage?.();
   updateCharacterShadowBackendStatus();
   window.EngineSceneMenu?.trackTeardown(disposeSceneRhi(previousRhi));
   if (rhiCreationPromise) {
@@ -1924,12 +2013,29 @@ listenScene(document.getElementById('controls'), 'air:settings-language', update
 
 async function syncCharacterMeshToRHI() {
   const layer = playerCtrl.characterLayer;
-  if (!layer?.meshUpload || !rhi?.uploadCharacterMesh) return;
+  if (sceneClosed || !layer?.meshUpload || !rhi?.uploadCharacterMesh) return;
   try {
-    await rhi.uploadCharacterMesh(layer.meshUpload);
+    // Snapshot topology + owner identity; selection/teardown may race.
+    const upload = layer.meshUpload;
+    const uploadedLod = upload.lodLevel || 'full';
+    const ownerLayer = layer;
+    const ownerRhi = rhi;
+    await ownerRhi.uploadCharacterMesh(upload);
+    if (sceneClosed || playerCtrl.characterLayer !== ownerLayer || rhi !== ownerRhi) return;
+    // markRasterLodUploaded seeds prev=current and invalidates incompatible motion.
+    ownerLayer.markRasterLodUploaded?.(uploadedLod);
   } catch (error) {
     console.error('Character mesh upload failed:', error);
   }
+}
+characterLodUploadOwner = createCharacterLodUploadOwner({
+  isClosed: () => sceneClosed,
+  getLayer: () => playerCtrl.characterLayer,
+  getRhi: () => rhi,
+  onError: (error) => console.error('Character mesh upload failed:', error),
+});
+function scheduleCharacterRasterLodUpload() {
+  characterLodUploadOwner.schedule();
 }
 function estimateViewPeakLuminance(camPos, forward, sunDir, fovDeg) {
   const localUp = getBodyUp(camPos);
@@ -3153,6 +3259,20 @@ function render(timeMs) {
     if (precisionQA && precisionQAView === 'lab-visor-mask') lighting.materialDebug = 'visor-mask';
     if (precisionQA && precisionQAView === 'lab-normal-view') lighting.materialDebug = 'normal-view';
     if (precisionQA && precisionQAMaterialDebug !== undefined) lighting.materialDebug = precisionQAMaterialDebug;
+    if (characterLayer.rasterLodEnabled) {
+      const camRel = {
+        x: viewCamPos.x - renderOrigin.x,
+        y: viewCamPos.y - renderOrigin.y,
+        z: viewCamPos.z - renderOrigin.z,
+      };
+      characterLayer.selectRasterLod({
+        camPos: camRel,
+        fov: effectiveFov,
+        width: charW,
+        height: charH,
+      });
+      scheduleCharacterRasterLodUpload();
+    }
     characterDraw = {
       state: characterLayer.buildDrawState({
         fov: effectiveFov,
@@ -3630,6 +3750,27 @@ function render(timeMs) {
     characterLayer.commitPresentedPose();
   }
 
+  // Ordinary packaged LOD: start owned IO only after the scene has presented once.
+  if (!skipSceneRender && pendingOrdinaryRasterLodAttach) {
+    const req = pendingOrdinaryRasterLodAttach;
+    pendingOrdinaryRasterLodAttach = null;
+    const ownerLayer = req.layer;
+    if (!sceneClosed && playerCtrl.characterLayer === ownerLayer
+      && typeof ownerLayer.attachOptionalRasterLodPackage === 'function') {
+      void ownerLayer.attachOptionalRasterLodPackage(req.opts).then((attached) => {
+        if (sceneClosed || playerCtrl.characterLayer !== ownerLayer) return;
+        if (attached?.ok) {
+          console.info('Character raster LOD packaged package attached', ownerLayer.getRasterLodStatus?.());
+          scheduleCharacterRasterLodUpload();
+        } else if (!attached?.stale && !attached?.aborted) {
+          console.info('Character raster LOD packaged stays full', attached?.issues);
+        }
+      }).catch((error) => {
+        if (!sceneClosed) console.info('Character raster LOD packaged stays full', error?.message || error);
+      });
+    }
+  }
+
   // Commit presented motion state only after an actual scene render submission.
   // Frame-gen skips must not advance camera/sphere/pose correspondence.
   if (!skipSceneRender) {
@@ -4022,6 +4163,40 @@ async function boot() {
           });
         }
         await syncCharacterMeshToRHI();
+        {
+          // Admission owned by character layer (no mirrored app rules / no menu fetch).
+          const lodAdmission = typeof characterLayer.resolveRasterLodAdmission === 'function'
+            ? characterLayer.resolveRasterLodAdmission({
+              hostname: location.hostname,
+              search: location.search,
+            })
+            : { admitted: false, mode: 'off' };
+          if (lodAdmission.admitted
+            && typeof characterLayer.attachOptionalRasterLodPackage === 'function') {
+            const attachOpts = {
+              hostname: location.hostname,
+              search: location.search,
+              baseUrl: lodAdmission.baseUrl,
+              packageUrl: lodAdmission.packageUrl,
+              signal: sceneLifetime.signal,
+            };
+            if (lodAdmission.mode === 'loopback-qa') {
+              // Deterministic QA setup before first interactive frame.
+              const attached = await characterLayer.attachOptionalRasterLodPackage(attachOpts);
+              if (attached?.ok) {
+                console.info('Character raster LOD QA package attached', characterLayer.getRasterLodStatus?.());
+              } else {
+                console.info('Character raster LOD QA stays full', attached?.issues);
+              }
+            } else if (lodAdmission.mode === 'ordinary-packaged') {
+              // Do not block first full-quality interactive frame on package IO.
+              pendingOrdinaryRasterLodAttach = {
+                layer: characterLayer,
+                opts: attachOpts,
+              };
+            }
+          }
+        }
         if (characterLayer.ready) {
           thirdPerson = true;
           if (thirdPersonCheckbox) thirdPersonCheckbox.checked = true;
