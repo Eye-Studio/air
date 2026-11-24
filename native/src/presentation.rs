@@ -74,10 +74,7 @@ impl EyeProjection {
     /// Column-major wgpu clip transform: +Y up and depth in [0,1].
     /// Backend clip conversion belongs to wgpu, not a second raw-Vulkan Y flip.
     pub fn matrix(self, near: f64, far: Option<f64>) -> Result<[[f64; 4]; 4], ProjectionError> {
-        if !near.is_finite()
-            || near <= 0.0
-            || far.is_some_and(|f| !f.is_finite() || f <= near)
-        {
+        if !near.is_finite() || near <= 0.0 || far.is_some_and(|f| !f.is_finite() || f <= near) {
             return Err(ProjectionError::InvalidClipPlanes);
         }
         let [left, right, down, up] = self.tangents;
@@ -174,7 +171,11 @@ mod tests {
                 ProjectionError::InvalidAngles
             );
         }
-        for a in [[0.5, -0.5, -0.5, 0.5], [-0.5, 0.5, 0.5, 0.5], [0.0, 1e-12, -0.5, 0.5]] {
+        for a in [
+            [0.5, -0.5, -0.5, 0.5],
+            [-0.5, 0.5, 0.5, 0.5],
+            [0.0, 1e-12, -0.5, 0.5],
+        ] {
             assert!(EyeProjection::from_angles(a[0], a[1], a[2], a[3]).is_err());
         }
         let p = asymmetric();
