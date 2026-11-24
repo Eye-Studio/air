@@ -18,11 +18,32 @@ Exact runtime leaves (13): `lod-package.json` +
 Cook-only extras (`validation.json`, per-level `manifest.json`) are never
 staged.
 
+## Explicit bounded local QA web bundle (not production / not a release)
+
+`tools/build.mjs --qa-out <absolute-external-dir>` compiles the same JS/CSS/HTML
+surface helpers as production into a **new** absolute directory outside the
+source tree. Default `node tools/build.mjs` → `dist/` and provenance tests stay
+unchanged. QA mode refuses relative/in-tree/`AIR_BUILD_REVISION`/dirty trees and
+preexisting targets; it does **not** copy large static donors.
+
+Writes only: hashed prelude/app/character/css (+ planet-detail worker),
+`ground/index.html`, and schemaVersion 1 `build-info.json` (exact clean Git
+revision, `dirty:false`). Missing donors (document, do not invent): `assets/`,
+`shaders/compute/`, `pkg/`, `vendor/jolt-physics/`, `dzin.mp3`, landing `/`,
+public `/docs/`, BMNG compatibility copies. Candidate host for
+`stage-character-lod-web` only — not deployable release input.
+
+```text
+node tools/build.mjs --qa-out <absolute-new-dir-outside-repo>
+node tools/stage-character-lod-web.mjs --artifact <that-dir> --package <cooked-dir>
+```
+
 ## Explicit post-build web staging (not production build input)
 
 `tools/stage-character-lod-web.mjs` stages a **supplied** cooked package into an
-**already-built** web QA `dist`. It is separate from `tools/build.mjs` and must
-not be wired into the ordinary production import/build closure.
+**already-built** web QA artifact (production `dist` or `--qa-out` bundle). It
+is separate from ordinary production build wiring and must not be imported into
+the production build/CI closure.
 
 ```text
 node tools/stage-character-lod-web.mjs --artifact <already-built-dist> --package <cooked-dir>
@@ -78,16 +99,18 @@ node --test tests/native-runtime-assets-package.test.mjs
 
 Covers unpackaged/absent no-change, packaged 13-leaf stage + revision preserve +
 marker/inject-once, corrupt reject-before-write, native default/strict JSON shape,
-and native/Android optional LOD append with no mutation on corrupt input. No full
-web build, APK, Cargo, GPU, mount, deploy, or real donor mutation required.
+native/Android optional LOD append with no mutation on corrupt input, and
+`--qa-out` path/provenance gates (absolute/outside/no-overwrite/no-fake-revision).
+No full web build, APK, Cargo, GPU, mount, deploy, or real donor mutation required.
 
 ## Claim boundary
 
-**In scope (candidate):** explicit post-build web artifact packaging for QA;
-optional explicit native/Android inventory packaging; fixed marker semantics;
-policy/loader leaf validation; synthetic fixture tests.
+**In scope (candidate):** explicit bounded QA web bundle output; explicit
+post-build web artifact packaging for QA; optional explicit native/Android
+inventory packaging; fixed marker semantics; policy/loader leaf validation;
+synthetic fixture tests.
 
 **Not claimed:** production build/CI wiring, offline cook emit in this batch,
 browser/GPU/window visual acceptance, APK/Cargo/GPU runtime, deploy, FPS,
-MetalFX, native runtime attach parity from compilation, or treating staged
-presence as activated LOD.
+MetalFX, native runtime attach parity from compilation, treating staged
+presence as activated LOD, or QA bundles as complete releases (donors missing).

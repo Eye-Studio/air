@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile, cp, rm, access } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
@@ -18,6 +19,18 @@ import { buildPublicDocs } from './build-public-docs.mjs';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const dist = join(root, 'dist');
+
+/** Static donors omitted from bounded QA bundles (not a release). */
+export const QA_BUNDLE_MISSING_STATIC_DONORS = Object.freeze([
+  'assets/',
+  'shaders/compute/',
+  'pkg/',
+  'vendor/jolt-physics/',
+  'dzin.mp3',
+  'landing entrypoint (/)',
+  'public docs (/docs/)',
+  'BMNG compatibility copies',
+]);
 
 // Preserve index.html document order: classics before the module entry must
 // evaluate before the ESM facade so EngineGlobalRelief exists for app boot.
@@ -166,6 +179,201 @@ export function buildHtml(html, { cssHref, preludeSrc, appSrc, characterSrc }) {
   return out.replace(/\n{3,}/g, '\n\n');
 }
 
+/** True when candidate resolves inside root (worktree/repo), including root itself. */
+export function isPathInsideRoot(candidate, repoRoot) {
+  const absCandidate = resolve(candidate);
+  const absRoot = resolve(repoRoot);
+  const rel = relative(absRoot, absCandidate);
+  if (!rel) return true;
+  if (isAbsolute(rel)) return false;
+  const normalized = rel.replace(/\\/g, '/');
+  return normalized !== '..' && !normalized.startsWith('../');
+}
+
+/**
+ * Explicit external QA bundle root. Requires an absolute path outside the
+ * repository, refuses preexisting destinations, and requires the parent to exist.
+ */
+export function resolveQaBundleOutputRoot(outPath, { repoRoot = root } = {}) {
+  if (outPath == null || typeof outPath !== 'string' || !outPath.trim()) {
+    throw new Error('QA --qa-out requires an absolute path outside the repository');
+  }
+  const trimmed = outPath.trim();
+  if (!isAbsolute(trimmed)) {
+    throw new Error(`QA --qa-out requires an absolute path; got: ${trimmed}`);
+  }
+  const abs = resolve(trimmed);
+  if (isPathInsideRoot(abs, repoRoot)) {
+    throw new Error(
+      `QA --qa-out must be outside the repository worktree; rejected inside-repo path: ${abs}`,
+    );
+  }
+  if (existsSync(abs)) {
+    throw new Error(`QA --qa-out refuses preexisting target: ${abs}`);
+  }
+  const parent = dirname(abs);
+  if (!existsSync(parent)) {
+    throw new Error(`QA --qa-out parent directory missing: ${parent}`);
+  }
+  return abs;
+}
+
+/** CLI: production default; optional explicit `--qa-out <abs-dir>` for bounded QA. */
+export function parseBuildCliArgs(argv) {
+  let qaOut = null;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--qa-out') {
+      const value = argv[++i];
+      if (!value || value.startsWith('-')) {
+        throw new Error('--qa-out requires an absolute path');
+      }
+      qaOut = value;
+      continue;
+    }
+    if (arg.startsWith('--qa-out=')) {
+      qaOut = arg.slice('--qa-out='.length);
+      if (!qaOut) throw new Error('--qa-out requires an absolute path');
+      continue;
+    }
+    throw new Error(`Unknown argument: ${arg}`);
+  }
+  return { qaOut };
+}
+
+/**
+ * Exact local Git provenance for QA bundles. Ignores AIR_BUILD_REVISION and
+ * refuses dirty trees so QA artifacts never carry fake/dirty revision claims.
+ */
+export function readExactCleanBuildRevision(repoRoot = root, environment = process.env) {
+  if (environment.AIR_BUILD_REVISION) {
+    throw new Error(
+      'QA bundle refuses AIR_BUILD_REVISION override; use exact local Git HEAD only',
+    );
+  }
+  const provenance = readBuildRevision(repoRoot, {});
+  if (provenance.dirty) {
+    throw new Error('QA bundle refuses dirty worktree; clean or commit before --qa-out');
+  }
+  if (!/^[0-9a-f]{40}$/i.test(provenance.revision)) {
+    throw new Error('QA bundle requires a full 40-hex Git revision');
+  }
+  return provenance;
+}
+
+function assertPackagedScriptLayout({ classicBefore, classicAfter, classic, modules }) {
+  if (classic.length === 0) throw new Error('No classic scripts found in index.html');
+  if (classicBefore.length === 0) {
+    throw new Error('No classic scripts before the module entry in index.html');
+  }
+  if (classicAfter.length === 0) {
+    throw new Error('No classic scripts after the module entry in index.html');
+  }
+  if (!classicBefore.includes('env/browser/module-ready.js')) {
+    throw new Error('module-ready.js must precede the module entry for packaged boot');
+  }
+  if (!classicAfter.some((src) => src === 'env/browser/app.js')) {
+    throw new Error('app.js must follow the module entry for packaged boot');
+  }
+  if (modules.length !== 1) {
+    throw new Error(`Expected exactly one module script, found ${modules.length}`);
+  }
+}
+
+/**
+ * Bounded local QA web surface for explicit post-build LOD staging.
+ * Reuses production JS/CSS/HTML helpers; writes only compile outputs +
+ * build-info + /ground. No large static donor copies; not a release.
+ */
+export async function buildBoundedQaWebBundle({
+  outDir,
+  repoRoot = root,
+  environment = process.env,
+} = {}) {
+  const started = Date.now();
+  if (resolve(repoRoot) !== resolve(root)) {
+    throw new Error('QA bundle compile helpers are bound to the build.mjs repository root');
+  }
+  const destination = resolveQaBundleOutputRoot(outDir, { repoRoot });
+  const provenance = readExactCleanBuildRevision(repoRoot, environment);
+
+  const html = await readFile(join(repoRoot, 'index.html'), 'utf8');
+  const layout = extractScripts(html);
+  assertPackagedScriptLayout(layout);
+  const { classicBefore, classicAfter, modules } = layout;
+
+  await mkdir(destination, { recursive: true });
+
+  async function writeClassicBundle(scripts, { filePrefix, banner }) {
+    const source = await concatenateClassic(scripts);
+    const min = await minifyJs(source, { format: 'iife', banner });
+    const out = obfuscate(min, { sourceType: 'script' });
+    const name = `${filePrefix}.${contentHash(out)}.js`;
+    await writeFile(join(destination, name), out);
+    return name;
+  }
+
+  const preludeName = await writeClassicBundle(classicBefore, {
+    filePrefix: 'prelude',
+    banner: '/* project-air-prelude */',
+  });
+  const appName = await writeClassicBundle(classicAfter, {
+    filePrefix: 'app',
+    banner: '/* project-air */',
+  });
+
+  const detailWorker = await bundlePlanetDetailWorker(repoRoot);
+  await writeFile(join(destination, detailWorker.name), detailWorker.source);
+  const characterMin = await bundleCharacter(modules[0], {
+    __AIR_PLANET_COMPOSITOR_WORKER_URL__: JSON.stringify('/' + detailWorker.name),
+  });
+  const characterName = `character.${contentHash(characterMin)}.js`;
+  await writeFile(join(destination, characterName), characterMin);
+
+  const cssSource = await readFile(join(repoRoot, 'styles.css'), 'utf8');
+  const cssOut = await minifyCss(cssSource);
+  const cssName = `styles.${contentHash(cssOut)}.css`;
+  await writeFile(join(destination, cssName), cssOut);
+
+  const prodHtml = buildHtml(html, {
+    cssHref: cssName,
+    preludeSrc: preludeName,
+    appSrc: appName,
+    characterSrc: characterName,
+  });
+  await mkdir(join(destination, 'ground'), { recursive: true });
+  await writeFile(
+    join(destination, 'ground', 'index.html'),
+    prodHtml.replace('<head>', '<head>\n  <base href="/" />'),
+  );
+
+  const buildInfo = createBuildInfo({
+    ...provenance,
+    builtAt: new Date().toISOString(),
+    prelude: preludeName,
+    app: appName,
+    character: characterName,
+    css: cssName,
+    workers: { planetDetail: detailWorker.name },
+  });
+  await writeFile(join(destination, 'build-info.json'), `${JSON.stringify(buildInfo, null, 2)}\n`);
+
+  const elapsed = ((Date.now() - started) / 1000).toFixed(1);
+  console.log(`[QA] Bounded local bundle → ${destination} (${elapsed}s)`);
+  console.log(`  ${preludeName}`);
+  console.log(`  ${characterName}`);
+  console.log(`  ${appName}`);
+  console.log(`  ${cssName}`);
+  console.log(`  revision ${buildInfo.revision} (clean; not a release)`);
+  console.log(`  missing donors: ${QA_BUNDLE_MISSING_STATIC_DONORS.join(', ')}`);
+  console.log('  stage with: node tools/stage-character-lod-web.mjs --artifact <out> --package <cooked>');
+  return {
+    destination,
+    buildInfo,
+    missingDonors: QA_BUNDLE_MISSING_STATIC_DONORS,
+  };
+}
+
 async function copyIfExists(from, to, required = false) {
   return copyWebRuntimeInput(from, to, { required,
     filter: source => includeReleaseAsset(relative(root, source)),
@@ -176,7 +384,13 @@ async function copyIfExists(from, to, required = false) {
   });
 }
 
-async function main() {
+async function main(argv = process.argv.slice(2)) {
+  const { qaOut } = parseBuildCliArgs(argv);
+  if (qaOut) {
+    await buildBoundedQaWebBundle({ outDir: qaOut });
+    return;
+  }
+
   const started = Date.now();
   const provenance = readBuildRevision(root);
   const steps = [
@@ -205,24 +419,9 @@ async function main() {
   report('Read index.html');
   const htmlPath = join(root, 'index.html');
   const html = await readFile(htmlPath, 'utf8');
-  const { classicBefore, classicAfter, classic, modules } = extractScripts(html);
-
-  if (classic.length === 0) throw new Error('No classic scripts found in index.html');
-  if (classicBefore.length === 0) {
-    throw new Error('No classic scripts before the module entry in index.html');
-  }
-  if (classicAfter.length === 0) {
-    throw new Error('No classic scripts after the module entry in index.html');
-  }
-  if (!classicBefore.includes('env/browser/module-ready.js')) {
-    throw new Error('module-ready.js must precede the module entry for packaged boot');
-  }
-  if (!classicAfter.some((src) => src === 'env/browser/app.js')) {
-    throw new Error('app.js must follow the module entry for packaged boot');
-  }
-  if (modules.length !== 1) {
-    throw new Error(`Expected exactly one module script, found ${modules.length}`);
-  }
+  const layout = extractScripts(html);
+  assertPackagedScriptLayout(layout);
+  const { classicBefore, classicAfter, modules } = layout;
 
   // Reject incomplete physics packages before deleting the currently served build.
   await assertWebRuntimeInputs(root);
@@ -353,7 +552,7 @@ async function main() {
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  main().catch((error) => {
+  main(process.argv.slice(2)).catch((error) => {
     console.error(error);
     process.exit(1);
   });

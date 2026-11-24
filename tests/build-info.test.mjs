@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   CHARACTER_LOD_PACKAGE_ARTIFACT_REL,
   createBuildInfo,
@@ -7,6 +10,9 @@ import {
   injectCharacterLodPackageConfig,
   validateCharacterLodPackageBuildMarker,
 } from '../tools/build-info.mjs';
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const buildSource = readFileSync(join(repoRoot, 'tools/build.mjs'), 'utf8');
 
 const fixture = {
   revision: 'a'.repeat(40),
@@ -81,4 +87,41 @@ test('LOD marker injects into game HTML only once and leaves unpackaged HTML unt
   assert.match(injected, /"artifactRel":"assets\/character\/lod-package"/);
   assert.equal(injectCharacterLodPackageConfig(injected, marker), injected);
   assert.throws(() => injectCharacterLodPackageConfig('no-head', marker), /Game HTML/);
+});
+
+test('QA --qa-out is explicit, external, non-overwriting, and omits large donors', () => {
+  // Source contract only: importing tools/build.mjs needs esbuild; this worktree
+  // may lack node_modules. Production default path string stays `dist`.
+  assert.match(buildSource, /const dist = join\(root, 'dist'\)/);
+  assert.match(buildSource, /--qa-out/);
+  assert.match(buildSource, /export async function buildBoundedQaWebBundle/);
+  assert.match(buildSource, /resolveQaBundleOutputRoot/);
+  assert.match(buildSource, /refuses preexisting target/);
+  assert.match(buildSource, /must be outside the repository worktree/);
+  assert.match(buildSource, /requires an absolute path/);
+  assert.match(buildSource, /QA_BUNDLE_MISSING_STATIC_DONORS/);
+  assert.match(buildSource, /'assets\/'/);
+  assert.match(buildSource, /'pkg\/'/);
+  assert.match(buildSource, /'vendor\/jolt-physics\/'/);
+  assert.match(buildSource, /join\(destination, 'ground'/);
+  assert.match(buildSource, /build-info\.json/);
+  assert.doesNotMatch(buildSource, /from '\.\/character-lod-cook\.mjs'/);
+  assert.doesNotMatch(buildSource, /from '\.\/stage-character-lod-web\.mjs'/);
+  assert.match(buildSource, /if \(qaOut\) \{\s*await buildBoundedQaWebBundle/s);
+});
+
+test('QA provenance refuses fake revision override; stage-ready build-info omits LOD/landing', () => {
+  assert.match(buildSource, /readExactCleanBuildRevision/);
+  assert.match(buildSource, /QA bundle refuses AIR_BUILD_REVISION override/);
+  assert.match(buildSource, /QA bundle refuses dirty worktree/);
+  const info = createBuildInfo({
+    ...fixture,
+    dirty: false,
+    prelude: 'prelude.0123456789.js',
+    workers: { planetDetail: 'planet-detail-worker.0123456789.js' },
+  });
+  assert.equal(info.dirty, false);
+  assert.equal(Object.hasOwn(info, 'characterLodPackage'), false);
+  assert.equal(Object.hasOwn(info, 'landing'), false);
+  assert.ok(info.bundles.prelude && info.bundles.app && info.bundles.character && info.bundles.css);
 });
