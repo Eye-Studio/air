@@ -5,19 +5,23 @@
  * Dual-root, loopback-capable: staged out supplies /ground/, build-info.json,
  * hashed prelude/app/character/css/worker, and the exact 13 LOD leaves under
  * assets/character/lod-package. Explicit donor supplies read-only mounts
- * assets/pkg/vendor/shaders/audio with realpath containment. No stage-meta,
- * no imagery metadata spoof, no donor JS/HTML fallback for the app surface,
- * no recursive copies. HTTP listen is opt-in (--listen); default CLI verifies
- * only and does not listen / launch browser / touch GPU.
+ * assets/pkg/vendor/shaders plus constrained audio (audio/ dir or root
+ * dzin.mp3 file only — never the whole donor root). Realpath containment.
+ * No stage-meta, no imagery metadata spoof, no donor JS/HTML fallback for the
+ * app surface, no recursive copies. HTTP listen is opt-in (--listen); default
+ * CLI verifies only and does not listen / launch browser / touch GPU.
  *
  * Usage:
  *   node tools/serve-character-lod-qa.mjs --out <abs-staged> --donor <abs-donor>
  *   node tools/serve-character-lod-qa.mjs --out <abs> --donor <abs> --listen [--port N] [--timeout-ms N]
+ *   # donor audio: <donor>/audio/dzin.mp3  OR  <donor>/dzin.mp3 (single-file layout)
+ *   # harness: node --test tests/character-lod-qa-serve.test.mjs
  */
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { lstat, readFile, realpath, stat } from 'node:fs/promises';
 import {
+  basename,
   extname,
   isAbsolute,
   join,
@@ -44,6 +48,8 @@ export const DONOR_MOUNT_NAMES = Object.freeze([
   'shaders',
   'audio',
 ]);
+/** Only leaf served under /audio/ (dir mount or explicit root-file layout). */
+export const DONOR_AUDIO_LEAF = 'dzin.mp3';
 export const ENTRY_PATH = '/ground/';
 export const ACTUAL_STAGED_OUT = 'D:/AirLodRunQA/web-573dc7453';
 export const ACTUAL_STAGED_REVISION =
@@ -208,6 +214,46 @@ async function verifyBundleContentHash(outReal, fileName) {
   return { fileName, bytes: bytes.length, sha256: sha256Hex(bytes), contentHash: actual };
 }
 
+async function assertDonorMountAwayFromOut(mountReal, outReal, name) {
+  if (isInside(mountReal, outReal) || isInside(outReal, mountReal)) {
+    fail(`Donor mount overlaps staged out after realpath (${name})`);
+  }
+}
+
+/**
+ * Audio mount is either a directory (synthetic audio/dzin.mp3) or the absolute
+ * path of root dzin.mp3. Never accept the whole donor root as the audio mount.
+ */
+async function resolveAudioMountPath(rawPath, outReal, label) {
+  let mountReal;
+  try {
+    mountReal = await realpath(resolve(rawPath));
+  } catch (error) {
+    fail(`Donor mount realpath failed: audio (${label}): ${error.message}`);
+  }
+  let info;
+  try {
+    info = await stat(mountReal);
+  } catch (error) {
+    fail(`Donor mount missing: audio (${label}): ${error.message}`);
+  }
+  if (info.isDirectory()) {
+    await assertDonorMountAwayFromOut(mountReal, outReal, 'audio');
+    return mountReal;
+  }
+  if (info.isFile()) {
+    if (basename(mountReal) !== DONOR_AUDIO_LEAF) {
+      fail(`Donor audio file mount must be named ${DONOR_AUDIO_LEAF} (got ${basename(mountReal)})`);
+    }
+    // File path only — parent donor root is intentionally not mounted.
+    if (isInside(mountReal, outReal)) {
+      fail('Donor audio file overlaps staged out after realpath');
+    }
+    return mountReal;
+  }
+  fail(`Donor audio mount is neither directory nor ${DONOR_AUDIO_LEAF} file`);
+}
+
 async function resolveDonorMountsFromRoot(donorDir, outReal) {
   if (!donorDir || !isAbsolute(donorDir)) {
     fail('Donor root must be an absolute directory');
@@ -231,6 +277,25 @@ async function resolveDonorMountsFromRoot(donorDir, outReal) {
 
   const mounts = Object.create(null);
   for (const name of DONOR_MOUNT_NAMES) {
+    if (name === 'audio') {
+      const audioDir = join(donorReal, 'audio');
+      const rootDzin = join(donorReal, DONOR_AUDIO_LEAF);
+      let audioDirOk = false;
+      try {
+        const audioDirReal = await realpath(audioDir);
+        const dirInfo = await stat(audioDirReal);
+        if (dirInfo.isDirectory()) {
+          mounts.audio = await resolveAudioMountPath(audioDirReal, outReal, 'audio/');
+          audioDirOk = true;
+        }
+      } catch {
+        audioDirOk = false;
+      }
+      if (!audioDirOk) {
+        mounts.audio = await resolveAudioMountPath(rootDzin, outReal, `root ${DONOR_AUDIO_LEAF}`);
+      }
+      continue;
+    }
     const mountPath = join(donorReal, name);
     let mountReal;
     try {
@@ -245,9 +310,7 @@ async function resolveDonorMountsFromRoot(donorDir, outReal) {
       fail(`Donor mount missing: ${name}: ${error.message}`);
     }
     if (!info.isDirectory()) fail(`Donor mount is not a directory: ${name}`);
-    if (isInside(mountReal, outReal) || isInside(outReal, mountReal)) {
-      fail(`Donor mount overlaps staged out after realpath (${name})`);
-    }
+    await assertDonorMountAwayFromOut(mountReal, outReal, name);
     mounts[name] = mountReal;
   }
   return { donorReal, mounts };
@@ -263,6 +326,10 @@ async function resolveExplicitDonorMounts(explicitMounts, outReal) {
     if (!raw || typeof raw !== 'string' || !isAbsolute(raw)) {
       fail(`Donor mount ${name} must be an absolute path`);
     }
+    if (name === 'audio') {
+      mounts.audio = await resolveAudioMountPath(raw, outReal, 'explicit');
+      continue;
+    }
     let mountReal;
     try {
       mountReal = await realpath(resolve(raw));
@@ -276,12 +343,35 @@ async function resolveExplicitDonorMounts(explicitMounts, outReal) {
       fail(`Donor mount missing: ${name}: ${error.message}`);
     }
     if (!info.isDirectory()) fail(`Donor mount is not a directory: ${name}`);
-    if (isInside(mountReal, outReal) || isInside(outReal, mountReal)) {
-      fail(`Donor mount overlaps staged out after realpath (${name})`);
-    }
+    await assertDonorMountAwayFromOut(mountReal, outReal, name);
     mounts[name] = mountReal;
   }
   return { donorReal: null, mounts };
+}
+
+/** Resolve /audio/dzin.mp3 only from dir mount or explicit root-file mount. */
+async function resolveDonorAudioFile(audioMount) {
+  if (!audioMount) return null;
+  let info;
+  try {
+    info = await lstat(audioMount);
+  } catch (error) {
+    if (error && (error.code === 'ENOENT' || error.code === 'ENOTDIR')) return null;
+    throw error;
+  }
+  if (info.isFile()) {
+    if (basename(audioMount) !== DONOR_AUDIO_LEAF) return null;
+    try {
+      return await realpath(audioMount);
+    } catch (error) {
+      if (error && (error.code === 'ENOENT' || error.code === 'ENOTDIR')) return null;
+      throw error;
+    }
+  }
+  if (info.isDirectory()) {
+    return resolveContainedPath(audioMount, `/${DONOR_AUDIO_LEAF}`, { directoryIndex: false });
+  }
+  return null;
 }
 
 /**
@@ -505,6 +595,24 @@ export async function resolveCharacterLodQaTarget(pathname, {
 
   const mount = selectDonorMount(pathname, mounts || {});
   if (mount) {
+    // Constrained audio: only /audio/dzin.mp3 from dir or root-file mount.
+    if (mount.name === 'audio') {
+      const audioRest = mount.rest.replace(/^\/+/, '');
+      if (audioRest !== DONOR_AUDIO_LEAF) {
+        return { kind: 'error', status: 404, body: 'Not found' };
+      }
+      const filePath = await resolveDonorAudioFile(mount.root);
+      if (!filePath) {
+        return { kind: 'error', status: 404, body: 'Not found' };
+      }
+      return {
+        kind: 'file',
+        status: 200,
+        filePath,
+        contentType: MIME_TYPES.get('.mp3'),
+        source: 'donor-audio',
+      };
+    }
     // LOD package under /assets is staged-only (already handled).
     if (mount.name === 'assets') {
       const assetRest = mount.rest.replace(/^\/+/, '');
@@ -809,7 +917,7 @@ export async function main(argv = process.argv.slice(2)) {
     fail('Supply --out with an absolute staged QA directory.');
   }
   if (!args.donor || !isAbsolute(args.donor)) {
-    fail('Supply --donor with an absolute donor directory (assets/pkg/vendor/shaders/audio).');
+    fail('Supply --donor with an absolute donor directory (assets/pkg/vendor/shaders + audio/ or root dzin.mp3).');
   }
 
   if (!args.listen) {

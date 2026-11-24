@@ -24,6 +24,7 @@ import {
 import {
   ACTUAL_STAGED_OUT,
   ACTUAL_STAGED_REVISION,
+  DONOR_AUDIO_LEAF,
   DONOR_MOUNT_NAMES,
   LOOPBACK_HOST,
   createCharacterLodQaInProcessContext,
@@ -36,6 +37,9 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BAKED_V5 = join(root, 'assets/character/baked-v5');
 const REAL_DONOR_DIST = 'D:/AirImClean/dist';
+const REAL_DONOR_DIR_MOUNTS = Object.freeze(['assets', 'pkg', 'vendor', 'shaders']);
+const REAL_DONOR_DZIN = join(REAL_DONOR_DIST, DONOR_AUDIO_LEAF);
+const REAL_DONOR_WASM = join(REAL_DONOR_DIST, 'pkg', 'physics_wasm_bg.wasm');
 
 function digest(buf) {
   return createHash('sha256').update(buf).digest('hex');
@@ -178,6 +182,7 @@ test('CLI default is no-run and loopback host stays pinned', async () => {
   assert.equal(result.listen, 'not-run');
   assert.equal(LOOPBACK_HOST, '127.0.0.1');
   assert.deepEqual([...DONOR_MOUNT_NAMES], ['assets', 'pkg', 'vendor', 'shaders', 'audio']);
+  assert.equal(DONOR_AUDIO_LEAF, 'dzin.mp3');
 });
 
 test('synthetic in-process: ground/manifest/bundles/LOD from staged; donor RO mounts; no JS/HTML fallback', async (t) => {
@@ -227,6 +232,7 @@ test('synthetic in-process: ground/manifest/bundles/LOD from staged; donor RO mo
   const audio = await runCharacterLodQaFixture(qa.ctx, '/audio/dzin.mp3');
   assert.equal(audio.status, 200);
   assert.equal(audio.source, 'donor-audio');
+  assert.equal((await runCharacterLodQaFixture(qa.ctx, '/audio/other.mp3')).status, 404);
 
   // No donor JS/HTML fallback for app surface / landing / spoofed LOD.
   assert.equal((await runCharacterLodQaFixture(qa.ctx, '/')).status, 404);
@@ -268,26 +274,23 @@ test('actual staged artifact in-process when readable (no listen/browser/GPU)', 
   const parent = await mkdtemp(join(tmpdir(), 'air-lod-qa-actual-'));
   t.after(() => rm(parent, { recursive: true, force: true }));
 
+  // Explicit real layout: dir mounts + root dzin.mp3 (not audio/). Never treat
+  // missing root audio as ok, and never silently pass synthetic as real data.
+  const realDonorOk = REAL_DONOR_DIR_MOUNTS.every((name) => (
+    existsSync(join(REAL_DONOR_DIST, name))
+  )) && existsSync(REAL_DONOR_DZIN);
+
   let donorMounts = null;
-  const realDonorOk = DONOR_MOUNT_NAMES.every((name) => {
-    if (name === 'audio') return false;
-    return existsSync(join(REAL_DONOR_DIST, name));
-  });
+  let usedRealDonor = false;
   if (realDonorOk) {
-    const audioDir = join(parent, 'audio');
-    await mkdir(audioDir, { recursive: true });
-    const dzinSrc = join(REAL_DONOR_DIST, 'dzin.mp3');
-    if (existsSync(dzinSrc)) {
-      await writeFile(join(audioDir, 'dzin.mp3'), await readFile(dzinSrc));
-    } else {
-      await writeFile(join(audioDir, 'dzin.mp3'), Buffer.from('ID3'));
-    }
+    usedRealDonor = true;
     donorMounts = {
       assets: join(REAL_DONOR_DIST, 'assets'),
       pkg: join(REAL_DONOR_DIST, 'pkg'),
       vendor: join(REAL_DONOR_DIST, 'vendor'),
       shaders: join(REAL_DONOR_DIST, 'shaders'),
-      audio: audioDir,
+      // Single-file audio mount — not the donor root (would expose old JS/HTML).
+      audio: REAL_DONOR_DZIN,
     };
   } else {
     const donor = await buildSyntheticDonor(parent);
@@ -327,12 +330,33 @@ test('actual staged artifact in-process when readable (no listen/browser/GPU)', 
   assert.equal(lod.source, 'staged-lod');
   assert.equal(lod.sha256, qa.lodInventory.find((e) => e.leaf === 'medium/position.bin').sha256);
 
-  const wasm = await runCharacterLodQaFixture(qa.ctx, '/pkg/physics_wasm_bg.wasm');
-  if (wasm.status === 200) {
+  // Old donor JS/HTML must never surface on the app path.
+  assert.equal((await runCharacterLodQaFixture(qa.ctx, '/')).status, 404);
+  assert.equal((await runCharacterLodQaFixture(qa.ctx, '/index.html')).status, 404);
+  assert.equal((await runCharacterLodQaFixture(qa.ctx, '/assets/app.deadbeef01.js')).status, 404);
+  assert.equal((await runCharacterLodQaFixture(qa.ctx, '/assets/trap.html')).status, 404);
+
+  if (usedRealDonor) {
+    const expectedWasm = await readFile(REAL_DONOR_WASM);
+    const wasm = await runCharacterLodQaFixture(qa.ctx, '/pkg/physics_wasm_bg.wasm');
+    assert.equal(wasm.status, 200);
     assert.equal(wasm.source, 'donor-pkg');
     assert.equal(wasm.contentType, 'application/wasm');
+    assert.equal(wasm.sha256, digest(expectedWasm));
+    assert.deepEqual(wasm.body, expectedWasm);
+
+    const expectedAudio = await readFile(REAL_DONOR_DZIN);
+    const audio = await runCharacterLodQaFixture(qa.ctx, `/audio/${DONOR_AUDIO_LEAF}`);
+    assert.equal(audio.status, 200);
+    assert.equal(audio.source, 'donor-audio');
+    assert.equal(audio.contentType, 'audio/mpeg');
+    assert.equal(audio.sha256, digest(expectedAudio));
+    assert.deepEqual(audio.body, expectedAudio);
+    // Constrained audio: no other leaf under /audio from root-file mount.
+    assert.equal((await runCharacterLodQaFixture(qa.ctx, '/audio/other.mp3')).status, 404);
   } else {
-    unresolved.push('actual-wasm-unresolved');
+    // Synthetic donor fallback is compatibility only — not a real-data pass.
+    unresolved.push('actual-real-donor-bodies-not-asserted');
   }
 
   // Still no listen in this batch.

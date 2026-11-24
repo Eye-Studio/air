@@ -103,6 +103,21 @@ native/Android optional LOD append with no mutation on corrupt input, and
 `--qa-out` path/provenance gates (absolute/outside/no-overwrite/no-fake-revision).
 No full web build, APK, Cargo, GPU, mount, deploy, or real donor mutation required.
 
+## Character LOD QA serve / harness (dual-root, no listen by default)
+
+```text
+node tools/serve-character-lod-qa.mjs --out <abs-staged> --donor <abs-donor>
+node tools/serve-character-lod-qa.mjs --out <abs-staged> --donor <abs-donor> --listen
+node --test tests/character-lod-qa-serve.test.mjs
+```
+
+Staged out owns `/ground/`, `build-info.json`, hashed bundles, and the 13 LOD
+leaves. Donor supplies RO `assets/` `pkg/` `vendor/` `shaders/` plus audio via
+either `<donor>/audio/dzin.mp3` (synthetic dir) or `<donor>/dzin.mp3` (root-file
+layout). Audio routing is constrained to `/audio/dzin.mp3` only — never mount
+the whole donor root as `/audio` (that would expose old JS/HTML). Default CLI
+verifies only (`listen: not-run`); `--listen` binds `127.0.0.1`. No browser/GPU.
+
 ## Claim boundary
 
 **In scope (candidate):** explicit bounded QA web bundle output; explicit
