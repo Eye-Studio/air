@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { loadGlobalRelief, createPlanetReliefStream } from '../env/browser/global-relief.mjs';
+import { resolveFineReliefTestAssets } from './helpers/fine-relief-test-assets.mjs';
 
-const pack = new URL('../assets/world/terrain/global/tiles-60s/manifest.json', import.meta.url);
+const assets = resolveFineReliefTestAssets();
 test('actual60s window changes publish to real Jolt at a translated planetary boundary',
-  { skip: !existsSync(pack) && 'Permanent60s assets absent' }, async () => {
+  { skip: !assets.available && 'Permanent60s assets absent' }, async () => {
     const scope = vm.createContext({ window: {}, console, Math, AbortController, setTimeout, clearTimeout });
     for (const path of ['engine/world.js', 'engine/world/terrain-cell.js',
       'engine/terrain/height-grid.js', 'engine/terrain/runtime-patch.js',
@@ -17,7 +18,7 @@ test('actual60s window changes publish to real Jolt at a translated planetary bo
     }
     const apis = scope.window, h = apis.EngineTerrainHeightGrid;
     const body = { radius: 6371000, center: { x: 1e12, y: 0, z: -1e12 } };
-    const fetch = async url => new Response(readFileSync(new URL(`..${url}`, import.meta.url)));
+    const fetch = assets.fetch;
     const lat = 46.5, startLon = 12.4999;
     let payload = await loadGlobalRelief({ radius: body.radius, detail: { lat, lon: startLon }, fetch });
     const factory = await h.createGeographicPatchAsync({ body, world: apis.EngineWorld,

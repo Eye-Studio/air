@@ -1,20 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
 import { createFineReliefLoader } from '../env/browser/fine-relief.mjs';
 import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
+import { resolveFineReliefTestAssets } from './helpers/fine-relief-test-assets.mjs';
 
-const root = new URL('../assets/world/terrain/global/', import.meta.url);
-const available = existsSync(new URL('tiles-60s/manifest.json', root));
-const base = () => decodeGlobalRelief(readFileSync(new URL('relief-10min.airdem', root)));
-const read = url => readFileSync(new URL(`..${url}`, import.meta.url));
+const assets = resolveFineReliefTestAssets();
+const available = assets.available;
+const base = () => decodeGlobalRelief(assets.readOverview());
 const location = (lon = 9.5) => ({ lat: 46.5, lon, radius: 6371000 });
 
 test('moving fine residency reuses verified shared tiles and bounds retained memory',
   { skip: !available && 'Permanent global60s pack absent' }, async () => {
     const requests = [];
-    const loader = createFineReliefLoader({ fetch: async url => {
-      requests.push(url); return new Response(read(url));
+    const loader = createFineReliefLoader({ fetch: async (url, init) => {
+      requests.push(url); return assets.fetch(url, init);
     } });
     const parent = base();
     const first = await loader.load(parent, location());
@@ -39,12 +38,12 @@ test('moving fine residency reuses verified shared tiles and bounds retained mem
 test('failed integrity is never retained and a later explicit retry can succeed',
   { skip: !available && 'Permanent global60s pack absent' }, async () => {
     let corrupt = true, reads = 0;
-    const loader = createFineReliefLoader({ fetch: async url => {
-      const bytes = read(url);
-      if (url.endsWith('.airtile')) {
-        reads++;
-        if (corrupt) bytes[bytes.length - 1] ^= 1;
-      }
+    const loader = createFineReliefLoader({ fetch: async (url, init) => {
+      const response = await assets.fetch(url, init);
+      if (!url.endsWith('.airtile')) return response;
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      reads++;
+      if (corrupt) bytes[bytes.length - 1] ^= 1;
       return new Response(bytes);
     } });
     await assert.rejects(loader.load(base(), location()), /integrity/);
