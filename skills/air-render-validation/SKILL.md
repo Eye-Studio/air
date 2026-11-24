@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Rocket ascent glass prefetch A/B (internal QA protocol only):
+../../docs/rocket-prefetch-ab.md. Feature source e65f92638; measure both arms
+on exact same 409815f2b bundle with framePerf/gpuPassPerf/lazyPrimaryTransmission=1;
+candidate adds qaRocketAscentGlassPrefetch=1. Record first image, Jolt
+true→false latch, requestedBy, fallback duration, frame P50/P95 around liftoff.
+Separate ordinary lazy-OFF baseline. No image/FPS claim; not new defaults or
+3FPS fix. Runtime/browser gates remain OPEN until executed.
+
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
 are not free work and all-zero totals reject. Compact720p receipts retain
