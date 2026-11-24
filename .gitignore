@@ -11,6 +11,9 @@ platform/android/app/build/
 platform/android/local.properties
 platform/android/*.jks
 platform/android/*.keystore
+platform/ios/build/
+platform/ios/DerivedData/
+platform/ios/Ground.xcodeproj/xcuserdata/
 assets/world/terrain/
 assets/world/imagery/nasa-bmng-august/source/
 assets/world/imagery/nasa-bmng-august/tiles/

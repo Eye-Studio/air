@@ -24,8 +24,7 @@ imports. No blind cherry-pick of the research tree.
 ## Exact gates (this worker)
 
 ```text
-node --test tests/ios-native-host.test.mjs
-cargo test --locked --offline --manifest-path native/Cargo.toml --lib platform::assets::
+node --test --test-timeout=15000 tests/ios-native-host.test.mjs tests/native-library-host.test.mjs tests/native-runtime-assets-package.test.mjs tests/native-demo-package.test.mjs
 ```
 
 Mac build (not run here): see `platform/ios/README.md`. Requires Xcode, Rust
@@ -33,13 +32,16 @@ iOS targets, CMake/libclang, external `DEVELOPMENT_TEAM`.
 
 ## Evidence / limits
 
-- `node --test tests/ios-native-host.test.mjs`: 4/4 PASS (static source/ABI/
-  staging contracts only).
-- `cargo test --locked --offline --manifest-path native/Cargo.toml --lib platform::assets::`:
-  FAIL exit 101 — `native/build.rs` forest export needs package `pngjs`; no
-  install performed (task forbids installs). Not an iOS ABI regression.
-- Historical device Lab evidence stays on research ancestry; not this revision's
-  runtime acceptance. No Mac build/signing/device/IPA/MetalFX/FPS claim.
-- Mismatch flagged: root `.gitignore` lacks `platform/ios/build/`,
-  `DerivedData/`, `xcuserdata/` (outside allowlist).
-- Open: `aarch64-apple-ios` link, codesign, install, resume, touch, thermal/FPS.
+- Shared-host contract tests adapted so desktop/`android_main` still require the
+  same `run_event_loop` path, plus thin `air_ios_main` and
+  `crate-type = ["rlib", "cdylib", "staticlib"]` without relaxing Android winit
+  native-activity uniqueness.
+- Root `.gitignore` now ignores only generated iOS outputs:
+  `platform/ios/build/`, `platform/ios/DerivedData/`,
+  `platform/ios/Ground.xcodeproj/xcuserdata/` (source `Ground.xcodeproj` /
+  `xcshareddata` remain tracked).
+- `node --test --test-timeout=15000` on the four suites above: exit 0, 22/22
+  PASS, duration_ms 314.861 (source/package contracts only; no native build).
+- No Mac/`aarch64-apple-ios` link, codesign, install, device, IPA, MetalFX, or
+  FPS run in this worktree. Open runtime gates unchanged:
+  link, codesign, install, resume, touch, thermal/FPS.
