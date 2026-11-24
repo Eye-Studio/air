@@ -19,19 +19,33 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const now = () => new Date().toISOString();
 const json = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 const alive = pid => { try { if (!pid) return false; process.kill(pid, 0); return true; } catch { return false; } };
+/** Default Cursor snapshots omit this tree (~2.89GiB measured); opt in with snapshot:'full'. */
+export const SNAPSHOT_EVIDENCE_PREFIX = 'docs/evidence';
+export const SNAPSHOT_MODES = new Set(['default', 'full']);
+export const SNAPSHOT_SPARSE_PATTERNS = ['/*', '!/docs/evidence/'];
+export function isEvidencePath(relative) {
+  return relative === SNAPSHOT_EVIDENCE_PREFIX || relative.startsWith(`${SNAPSHOT_EVIDENCE_PREFIX}/`);
+}
+export function snapshotIncludesPath(snapshotMode, relative) {
+  return snapshotMode === 'full' || !isEvidencePath(relative);
+}
 
 export function validateRequest(input) {
   if (!input || typeof input !== 'object') throw new Error('Request must be an object');
-  const { key, role, task, mode = 'review', allowedFiles = [], timeoutSeconds = 600 } = input;
+  const { key, role, task, mode = 'review', allowedFiles = [], timeoutSeconds = 600, snapshot = 'default' } = input;
   if (typeof key !== 'string' || !/^[a-z0-9][a-z0-9-]{2,79}$/.test(key)) throw new Error('Invalid task key');
   if (!roles.includes(role)) throw new Error('Unknown role');
   if (typeof task !== 'string' || !task.trim() || task.length > 16000) throw new Error('Invalid task');
   if (!['review', 'edit'].includes(mode)) throw new Error('Invalid mode');
+  if (!SNAPSHOT_MODES.has(snapshot)) throw new Error("snapshot must be 'default' or 'full'");
   if (!Number.isInteger(timeoutSeconds) || timeoutSeconds < 30 || timeoutSeconds > 900) throw new Error('Invalid timeout');
   if (!Array.isArray(allowedFiles) || allowedFiles.some(p => typeof p !== 'string' || !p ||
       p.includes('\\') || p.includes(':') || p.startsWith('/') || p.split('/').some(s => !s || s === '.' || s === '..') ||
       /(^|\/)\.git(\/|$)|(^|\/)\.air-agents(\/|$)/.test(p))) throw new Error('Allowed files must be exact repository-relative paths');
   if (mode === 'edit' && !allowedFiles.length) throw new Error('Edit requires allowedFiles');
+  if (snapshot !== 'full' && allowedFiles.some(isEvidencePath)) {
+    throw new Error("docs/evidence paths require snapshot:'full'; default snapshot omits that tree");
+  }
   const { expectedRoot, expectedHead } = input;
   if (expectedRoot !== undefined || expectedHead !== undefined) {
     if (typeof expectedRoot !== 'string' || !path.isAbsolute(expectedRoot)
@@ -39,7 +53,7 @@ export function validateRequest(input) {
       throw new Error('Explicit absolute expectedRoot and full expectedHead required together');
     }
   }
-  return { key, role, task, mode, allowedFiles: [...new Set(allowedFiles)].sort(), timeoutSeconds,
+  return { key, role, task, mode, allowedFiles: [...new Set(allowedFiles)].sort(), timeoutSeconds, snapshot,
     ...(expectedRoot === undefined ? {} : { expectedRoot, expectedHead }) };
 }
 
@@ -100,10 +114,10 @@ async function git(cwd, ...args) {
 async function files(cwd) {
   return [...new Set((await git(cwd, 'ls-files', '-co', '--exclude-standard', '-z')).split('\0').filter(Boolean))].sort();
 }
-export async function baseline(cwd, expectedPaths = []) {
+export async function baseline(cwd, expectedPaths = [], { includePath = () => true } = {}) {
   const result = {};
   // A copied source-index file may be ignored and not yet tracked here.
-  const paths = [...new Set([...await files(cwd), ...expectedPaths])].sort();
+  const paths = [...new Set([...await files(cwd), ...expectedPaths])].filter(includePath).sort();
   for (const relative of paths) {
     const file = path.join(cwd, relative);
     try {
@@ -127,15 +141,42 @@ export async function pruneSnapshotFiles(workspace, before) {
     await fs.rm(target, { force: true });
   }
 }
+export async function dirtyPaths(cwd) {
+  const fromHead = (await git(cwd, 'diff', '--name-only', '-z', 'HEAD')).split('\0').filter(Boolean);
+  const untracked = (await git(cwd, 'ls-files', '--others', '--exclude-standard', '-z')).split('\0').filter(Boolean);
+  return [...new Set([...fromHead, ...untracked])].sort();
+}
+export async function assertCleanExcludedSnapshotPaths(cwd, snapshotMode) {
+  if (snapshotMode === 'full') return;
+  const dirtyExcluded = (await dirtyPaths(cwd)).filter(isEvidencePath);
+  if (dirtyExcluded.length) {
+    throw new Error(`Excluded snapshot paths changed (${dirtyExcluded.length} under docs/evidence); ` +
+      "use snapshot:'full' or revert those paths; no worker launched");
+  }
+}
+/** Proven sparse materialization: worktree --no-checkout, non-cone /* !/docs/evidence/, read-tree -mu HEAD. */
+export async function materializeSnapshotWorktree(sourceRoot, workspace, head, snapshotMode = 'default') {
+  await fs.mkdir(path.dirname(workspace), { recursive: true });
+  await git(sourceRoot, 'worktree', 'add', '--detach', '--no-checkout', workspace, head);
+  if (snapshotMode !== 'full') {
+    await git(workspace, 'sparse-checkout', 'init', '--no-cone');
+    await git(workspace, 'sparse-checkout', 'set', '--no-cone', '--', ...SNAPSHOT_SPARSE_PATTERNS);
+  }
+  await git(workspace, 'read-tree', '-mu', 'HEAD');
+}
 async function snapshot(job) {
   await assertDelegationContext(job.request);
   const head = (await git(root, 'rev-parse', 'HEAD')).trim();
-  const before = await baseline(root);
+  const snapshotMode = job.request.snapshot || 'default';
+  await assertCleanExcludedSnapshotPaths(root, snapshotMode);
+  const includePath = relative => snapshotIncludesPath(snapshotMode, relative);
+  // Never hash omitted evidence content into the worker baseline.
+  const before = await baseline(root, [], { includePath });
   const workspace = path.join(stateRoot, 'worktrees', job.id);
-  await fs.mkdir(path.dirname(workspace), { recursive: true });
-  await git(root, 'worktree', 'add', '--detach', workspace, head);
+  await materializeSnapshotWorktree(root, workspace, head, snapshotMode);
   // Copy current content rather than relying on HEAD, which excludes uncommitted work.
   for (const relative of await files(root)) {
+    if (!includePath(relative)) continue;
     const source = path.join(root, relative);
     const target = path.join(workspace, relative);
     if (!target.startsWith(workspace + path.sep)) throw new Error('Snapshot path escapes worktree');
@@ -145,8 +186,9 @@ async function snapshot(job) {
   }
   // A nested snapshot index may already record deletions absent from HEAD.
   await pruneSnapshotFiles(workspace, before);
-  const copied = await baseline(workspace, Object.keys(before));
-  if (changedFiles(before, copied).length || changedFiles(before, await baseline(root)).length) {
+  const copied = await baseline(workspace, Object.keys(before), { includePath });
+  if (changedFiles(before, copied).length ||
+      changedFiles(before, await baseline(root, [], { includePath })).length) {
     throw new Error('Source changed during snapshot; no worker launched');
   }
   await assertDelegationContext(job.request);
@@ -159,7 +201,7 @@ async function snapshot(job) {
   for (let i = 0; i < sourcePaths.length; i += 20) {
     await git(workspace, 'add', '-f', '--', ...sourcePaths.slice(i, i + 20));
   }
-  return { workspace, head };
+  return { workspace, head, snapshot: snapshotMode };
 }
 function cursorCommand(args) {
   if (process.platform !== 'win32') return { command: 'agent', args };
@@ -295,6 +337,7 @@ const toolDefinitions = [
   { name: 'cursor_start', description: 'Delegate a bounded Air task to Cursor in an isolated current-source worktree. Returns a persistent job id; poll status. No automatic integration.',
     inputSchema: { type: 'object', properties: { key: { type: 'string' }, role: { type: 'string', enum: roles }, task: { type: 'string' },
       mode: { type: 'string', enum: ['review', 'edit'] }, allowedFiles: { type: 'array', items: { type: 'string' } }, timeoutSeconds: { type: 'integer' },
+      snapshot: { type: 'string', enum: ['default', 'full'], description: "default omits docs/evidence (~2.89GiB); full includes it. Dirty excluded paths reject unless full." },
       expectedRoot: { type: 'string', description: 'Absolute source worktree path; mismatch rejects before creating a job.' },
       expectedHead: { type: 'string', description: 'Full source HEAD SHA; rechecked before executor launch.' } }, required: ['key', 'role', 'task', 'expectedRoot', 'expectedHead'] } },
   { name: 'cursor_status', description: 'Inspect job liveness, outcome and bounded report. Completed means worker finished, not goal accepted.',
