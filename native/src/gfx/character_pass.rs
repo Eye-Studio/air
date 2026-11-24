@@ -1,7 +1,9 @@
 //! Shared browser character surface, composed into linear Pro MRTs before optics.
+//! Raster topology may switch under diagnostic LOD opt-in; GPU bind layout stays fixed.
 use wgpu::util::DeviceExt;
 
 pub struct CharacterPass {
+    device: wgpu::Device,
     pipeline: wgpu::RenderPipeline,
     layout: wgpu::BindGroupLayout,
     streams: [wgpu::Buffer; 4],
@@ -150,6 +152,7 @@ impl CharacterPass {
             ..Default::default()
         });
         Ok(Self {
+            device: device.clone(),
             pipeline,
             layout,
             streams,
@@ -159,6 +162,76 @@ impl CharacterPass {
             material_sampler,
             scene_sampler,
         })
+    }
+
+    pub fn raster_vertex_count(&self) -> usize {
+        self.vertex_count
+    }
+
+    pub fn raster_index_count(&self) -> u32 {
+        self.index_count
+    }
+
+    /// Replace raster vertex/index buffers together. Bind group / pipeline layout
+    /// unchanged. Caller must upload a matching pose before draw.
+    pub fn replace_raster_topology(
+        &mut self,
+        uvs: &[f32],
+        indices: &[u32],
+        vertex_count: usize,
+    ) -> Result<(), String> {
+        if vertex_count == 0 || vertex_count > 2_000_000 {
+            return Err("Invalid raster LOD vertex count".into());
+        }
+        if uvs.len() != vertex_count * 2 || uvs.iter().any(|v| !v.is_finite()) {
+            return Err("Raster LOD UVs must be finite and match vertex count".into());
+        }
+        if indices.is_empty() || indices.len() % 3 != 0 || indices.len() > 12_000_000 {
+            return Err("Raster LOD indices must be non-empty triangles".into());
+        }
+        if indices.iter().any(|&i| i as usize >= vertex_count) {
+            return Err("Raster LOD index outside vertex count".into());
+        }
+        let pos_bytes = (vertex_count * 3 * std::mem::size_of::<f32>()) as u64;
+        let uv_bytes = (vertex_count * 2 * std::mem::size_of::<f32>()) as u64;
+        let streams = [
+            self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("character-lod-position"),
+                size: pos_bytes,
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            }),
+            self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("character-lod-normal"),
+                size: pos_bytes,
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            }),
+            self.device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("character-lod-uv"),
+                contents: bytemuck::cast_slice(uvs),
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+            }),
+            self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("character-lod-previous"),
+                size: pos_bytes,
+                usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            }),
+        ];
+        debug_assert_eq!(uv_bytes, (vertex_count * 2 * std::mem::size_of::<f32>()) as u64);
+        let index_buffer = self
+            .device
+            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: Some("character-lod-indices"),
+                contents: bytemuck::cast_slice(indices),
+                usage: wgpu::BufferUsages::INDEX,
+            });
+        self.streams = streams;
+        self.indices = index_buffer;
+        self.vertex_count = vertex_count;
+        self.index_count = indices.len() as u32;
+        Ok(())
     }
 
     pub fn upload_pose(
