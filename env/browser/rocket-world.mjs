@@ -111,6 +111,11 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
     document.addEventListener('visibilitychange',()=>{if(document.hidden)inactive();},events);
     panel.append(label,run,engineToggle,throttleLabel,steeringLabel,follow,distanceLabel,step,coast,refuel,stages,stageHelp,output);document.body.append(panel);update();
     return {capturesInput,isFollowing:()=>following,setFollowing,cameraDefaults:Object.freeze({...mission.camera}),
+      // Accepted Jolt pad true→false latch from flight runtime; never throttle/altitude.
+      hasConfirmedPadSeparation:()=>{
+        if(disposed)throw Error('Rocket world disposed');
+        return session.snapshot().frame.confirmedPadSeparation===true;
+      },
       followView:basis=>following?rocketFollowCameraView(session.snapshot().frame.vehicle.snapshot,body.center,basis,Number(distance.value)):null,
       captureFrame:()=>layer.captureFrame(),advance(nowMs){
       if(disposed)throw Error('Rocket world disposed');

@@ -205,6 +205,28 @@ test('capability, cache requirements and observer preparation failures are expli
   await api.stopCompilation();
 });
 
+test('ascent-prefetch uses existing owner; first positive requestedBy wins; teardown drains', async () => {
+  const f = fixture(), api = await f.create({ lazyPrimaryTransmission: true });
+  await api.compileReflectionPasses(baseOptions);
+  assert.equal(api.getTransmissionStatus().state, 'unrequested');
+  await api.requestTransmission('ascent-prefetch');
+  await api.requestTransmission('primary-view-demand');
+  assert.equal(api.getTransmissionStatus().requestedBy, 'ascent-prefetch',
+    'owner keeps first latch; view demand must not overwrite');
+  assert.equal(glassCalls(f).length, f.stages.glass.length);
+  assert.equal(api.getTransmissionStatus().state, 'prepared');
+  const g = fixture(), second = await g.create({ lazyPrimaryTransmission: true });
+  await second.compileReflectionPasses(baseOptions);
+  await second.requestTransmission('primary-view-demand');
+  await second.requestTransmission('ascent-prefetch');
+  assert.equal(second.getTransmissionStatus().requestedBy, 'primary-view-demand',
+    'first positive view demand preserved when ascent arrives later');
+  await api.stopCompilation();
+  await second.stopCompilation();
+  assert.equal(api.publishTransmission(true), false);
+  assert.equal(second.publishTransmission(true), false);
+});
+
 test('shutdown drains active Glass and observer compiler jobs and prevents late publication', async () => {
   const { createPrimaryTransmissionObservationClassifierWGSL } = await import('../shaders/webgpu/primary-glass-demand.mjs');
   for (const kind of ['glass', 'observer']) {

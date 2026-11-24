@@ -23,6 +23,47 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
     && params.get('lazyPrimaryTransmission') === '1';
 }
 
+/**
+ * Opt-in only: loopback exact qaRocketAscentGlassPrefetch=1 with lazy Rocket glass.
+ * Default off. Does not invent altitude/throttle/flame/safeOrbit thresholds.
+ */
+function shouldUseQaRocketAscentGlassPrefetch({
+  hostname, search, rocketMission, lazyPrimaryTransmission,
+}) {
+  const params = new URLSearchParams(search);
+  return rocketMission === true
+    && lazyPrimaryTransmission === true
+    && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    && params.getAll('qaRocketAscentGlassPrefetch').length === 1
+    && params.get('qaRocketAscentGlassPrefetch') === '1';
+}
+
+/**
+ * Host gate for QA ascent glass prefetch. Requires confirmed pad separation
+ * (contiguous accepted Jolt true → false). Missing/false predicate → false.
+ */
+function rocketAscentGlassPrefetchShouldRequest({
+  enabled, coreReady, realSceneFrame, ascent, transmissionState,
+}) {
+  if (enabled !== true || coreReady !== true || realSceneFrame !== true) return false;
+  if (ascent !== true) return false;
+  if (transmissionState !== 'unrequested' && transmissionState != null) return false;
+  return true;
+}
+
+/**
+ * Proven runtime latch: EngineRocketWorld.hasConfirmedPadSeparation from Jolt
+ * padContactTouching true → false. No world/API → null; not yet latched → false.
+ */
+function readRocketGameplayAscent(rocketWorld) {
+  if (!rocketWorld || typeof rocketWorld.hasConfirmedPadSeparation !== 'function') return null;
+  try {
+    return rocketWorld.hasConfirmedPadSeparation() === true;
+  } catch {
+    return null;
+  }
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -57,6 +98,8 @@ const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
+// Armed in initRHI once lazy Rocket glass policy is known; default remains off.
+let qaRocketAscentGlassPrefetch = false;
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
@@ -1764,6 +1807,12 @@ async function initRHI() {
     precisionQA, hostname: location.hostname, search: location.search,
     capable: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     water: waterBodies.length > 0, stereo: enableStereo, compare: graphicsCompare.state.enabled });
+  qaRocketAscentGlassPrefetch = shouldUseQaRocketAscentGlassPrefetch({
+    hostname: location.hostname,
+    search: location.search,
+    rocketMission,
+    lazyPrimaryTransmission,
+  });
   const initialReliefSourcePolicy = window.EngineReliefSourcePolicy.choose({
     precisionQA, globalRelief: planetReliefPolicy.global,
     packet: globalReliefPayload?.packet, location,
@@ -1772,6 +1821,7 @@ async function initRHI() {
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
+    qaRocketAscentGlassPrefetch,
     atmosphereQueryBudget: ACTIVE_SCENE === 'earth' && planetReliefPolicy.global
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'
@@ -3430,6 +3480,8 @@ function render(timeMs) {
     orbitalGeometry: Boolean(orbitalRing),
     useLabMaterials: sceneMode === 'lab-room',
     lineLightDrawGeometry: false,
+    // Confirmed Jolt pad true→false latch when QA flag armed; else omit.
+    rocketAscent: qaRocketAscentGlassPrefetch ? readRocketGameplayAscent(rocketWorld) : undefined,
   };
   framePacket.render.baseFrame = baseFrame;
   framePacket.render.characterInRayScene = characterInRayScene;
