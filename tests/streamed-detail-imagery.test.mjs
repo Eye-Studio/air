@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createStreamedDetailPack } from '../env/browser/streamed-detail-imagery.mjs';
+import { createPlanetDetailPack } from '../env/browser/planet-detail-imagery.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
 
@@ -15,6 +17,135 @@ const metadataKey = url => {
   const [, z, x, y] = url.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.json$/);
   return `imagery/${z}/${x}/${y}`;
 };
+const SEAM = { latitude: 46.5, longitude: 9.0, height: 3000 };
+const seamParent = imageryWindowAt(SEAM.latitude, SEAM.longitude, 7);
+const seamCatalogKey = createPlanetDetailPack({
+  fetch: () => assert.fail('catalog key probe must stay offline'),
+}).plan(seamParent, SEAM).key;
+
+test('seam covering prepared catalog stays admitted while required z13 stream is cold; promotes when ready', async () => {
+  const calls = [];
+  let allowStream = false;
+  const preparedRoot = '/assets/world/imagery/esa-worldcover-2021/annual-v3/';
+  const pack = createStreamedDetailPack({
+    fetch: async url => {
+      calls.push(url);
+      if (url.startsWith(ROOT)) {
+        if (!allowStream) return new Response('', { status: 404 });
+        if (url.endsWith('.json')) {
+          const key = metadataKey(url);
+          return json({ status: 'ready', root: ROOT, key,
+            entry: { key, file: url.slice(ROOT.length + 1).replace(/\.json$/, '.png'),
+              bytes: bytes.length, sha256 } });
+        }
+        return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+      }
+      if (url.startsWith(preparedRoot)) {
+        const file = url.slice(preparedRoot.length).split('?')[0];
+        const body = readFileSync(new URL('../assets/world/imagery/esa-worldcover-2021/annual-v3/' + file,
+          import.meta.url));
+        return new Response(body, { headers: { 'Content-Type': 'image/png' } });
+      }
+      return new Response('', { status: 404 });
+    },
+    decode: async () => ({ width: 512, height: 512, close() {} }),
+  });
+
+  const cold = pack.plan(seamParent, SEAM);
+  assert.equal(cold.awaitStream, true, 'cold finer stream must not replace covering catalog identity');
+  assert.equal(cold.key, `${seamCatalogKey}/await-stream`);
+  assert.ok(cold.key.startsWith(seamCatalogKey));
+  assert.notEqual(cold.zoom, 13, 'must not admit cold z13 stream window as the published plan');
+  assert.equal(cold.tiles.every(item => item.prepared), true);
+
+  // Before fix: plan() preferred stream/… z13 immediately while remotes were cold.
+  assert.equal(calls.length, 0, 'planning alone must not hit the stream host');
+
+  const published = [];
+  const images = await pack.load(cold, new AbortController().signal, layers => published.push(layers.length));
+  assert.ok(images.length > 0, 'covering prepared layers still load');
+  assert.ok(published[0] > 0, 'covering prepared publishes before/without stream readiness');
+  assert.ok(calls.some(url => url.includes('esa-worldcover')), 'prepared catalog path used');
+  assert.ok(calls.some(url => url.startsWith(ROOT)), 'finer stream admission is not starved under covering prepared');
+
+  // Cold host 404 disables stream; covering prepared plan remains after unavailable.
+  const afterColdMiss = pack.plan(seamParent, SEAM);
+  assert.ok(afterColdMiss);
+  assert.notEqual(afterColdMiss.streamed, true);
+  assert.equal(afterColdMiss.key, seamCatalogKey);
+
+  pack.retry();
+  allowStream = true;
+  calls.length = 0;
+  const warming = pack.plan(seamParent, SEAM);
+  assert.equal(warming.awaitStream, true);
+  await pack.load(warming, new AbortController().signal);
+  assert.ok(calls.some(url => url.startsWith(ROOT)));
+  assert.ok(pack.stats().ready > 0, 'stream remotes become ready after successful fetch');
+
+  const promoted = pack.plan(seamParent, SEAM);
+  assert.equal(promoted.streamed, true);
+  assert.notEqual(promoted.awaitStream, true);
+  assert.ok(promoted.key.startsWith('stream/'), 'ready remotes promote to the streamed plan');
+  assert.equal(promoted.zoom, 13);
+  pack.dispose();
+});
+
+test('uncovered movement, disable, cancel and same-zoom partial stream stay intact near the seam catalog', async () => {
+  const pack = createStreamedDetailPack({
+    fetch: async url => {
+      if (url.endsWith('.json')) {
+        const key = metadataKey(url);
+        return json({ status: 'ready', root: ROOT, key,
+          entry: { key, file: url.slice(ROOT.length + 1).replace(/\.json$/, '.png'),
+            bytes: bytes.length, sha256 } });
+      }
+      return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+    },
+    decode: async () => ({ width: 512, height: 512, close() {} }),
+  });
+
+  assert.equal(pack.plan(seamParent, { ...SEAM, allowDetail: false }), null);
+
+  const tokyo = pack.plan(parent, view);
+  assert.equal(tokyo.streamed, true);
+  assert.notEqual(tokyo.awaitStream, true, 'views without covering prepared still stream');
+
+  const controller = new AbortController();
+  controller.abort(Error('camera moved'));
+  const seamAwait = pack.plan(seamParent, SEAM);
+  assert.equal(seamAwait.awaitStream, true);
+  await assert.rejects(pack.load(seamAwait, controller.signal), /camera moved/);
+
+  // Same-zoom missing neighbors must still stream (not await covering-only).
+  const tile = worldcoverOutputTileAt(46.5, 9.5, 12);
+  const entry = { latitude: 46.5, longitude: 9.5, zoom: 12, key: tile.key,
+    file: `tiles/12/${tile.x}/${tile.y}.png`, bytes: bytes.length, sha256 };
+  const partial = createStreamedDetailPack({
+    catalog: { version: 1, status: 'partial-source-integration', tiles: [entry] },
+    fetch: async url => {
+      if (url.endsWith('.json')) {
+        const key = metadataKey(url);
+        return json({ status: 'ready', root: ROOT, key,
+          entry: { key, file: url.slice(ROOT.length + 1).replace(/\.json$/, '.png'),
+            bytes: bytes.length, sha256 } });
+      }
+      return new Response(bytes, { headers: { 'Content-Type': 'image/png' } });
+    },
+    decode: async () => ({ width: 512, height: 512, close() {} }),
+  });
+  const span = tile.bounds.lonMax - tile.bounds.lonMin;
+  const latitude = (tile.bounds.latMin + tile.bounds.latMax) / 2;
+  const edge = { latitude, longitude: tile.bounds.lonMax, height: 4500,
+    footprintBounds: { latMin: latitude - span / 4, latMax: latitude + span / 4,
+      lonMin: tile.bounds.lonMax - span / 4, lonMax: tile.bounds.lonMax + span / 4 } };
+  const edgePlan = partial.plan(imageryWindowAt(edge.latitude, edge.longitude, 7), edge);
+  assert.equal(edgePlan.streamed, true);
+  assert.notEqual(edgePlan.awaitStream, true);
+  assert.ok(edgePlan.tiles.some(item => !item.prepared));
+  partial.dispose();
+  pack.dispose();
+});
 
 test('ordinary planetary detail can request arbitrary coordinates beyond the fixture catalog', async () => {
   const calls = [];
@@ -110,6 +241,13 @@ test('failed neighboring service keeps prepared detail but cancellation never pu
   const controller = new AbortController(); controller.abort(Error('camera moved'));
   await assert.rejects(pack.load(plan, controller.signal), /camera moved/);
   assert.equal(decodeCount, images.length);
+  // After failure, same static view must surface the blocked /partial plan (readiness gate).
+  const partial = pack.plan(imageryWindowAt(v.latitude, v.longitude, 7), v);
+  assert.equal(partial.streamed, true);
+  assert.ok(partial.blocked);
+  assert.ok(String(partial.key).endsWith('/partial'));
+  assert.ok(partial.tiles.length < plan.tiles.length);
+  assert.ok(partial.tiles.every(item => item.prepared));
   pack.dispose();
 });
 

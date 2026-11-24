@@ -1,11 +1,19 @@
 import { createPlanetDetailPack } from './planet-detail-imagery.mjs';
-import { planPlanetDetail } from '../../engine/world/detail-imagery-plan.mjs';
+import { planPlanetDetail, retainPlanetDetailPlan } from '../../engine/world/detail-imagery-plan.mjs';
 import { planDetailImageryDemand, planDetailImageryParents } from '../../engine/world/detail-imagery-demand.mjs';
 import { selectImageryProvider, SWISSIMAGE } from '../../engine/world/imagery-provider-policy.mjs';
 import { SWISSIMAGE_SOURCE } from '../../engine/world/swissimage-source.mjs';
 import { createProgressivePhotoSource } from './progressive-photo-source.mjs';
 
 const ROOT = '/world-data/imagery-detail/worldcover-annual-v3';
+
+/** Atlas window identity without progressive layer membership / await-stream suffixes. */
+function detailWindowIdentity(plan) {
+  if (!plan?.key) return '';
+  const key = String(plan.key).replace(/\/await-stream$/, '').replace(/\/partial$/, '');
+  const layers = key.indexOf('/layers/');
+  return layers >= 0 ? key.slice(0, layers) : key;
+}
 
 /** Same planetary atlas/material, but geographic demand is not limited to the fixture catalog. */
 function createWorldcoverDetailPack(options = {}) {
@@ -16,19 +24,30 @@ function createWorldcoverDetailPack(options = {}) {
   const lifetime = new AbortController();
   const source = createProgressivePhotoSource({ root: ROOT, pack: streamed, fetch: fetchPort,
     waitForRetry: options.waitForRetry || undefined, signal: lifetime.signal });
+  let stickyPlan = null;
   return {
     plan(parent, view) {
       const local = prepared.plan(parent, view);
-      if (source.stats().unavailable && !source.stats().ready || view.allowDetail === false) return local;
+      if (source.stats().unavailable && !source.stats().ready || view.allowDetail === false) {
+        stickyPlan = local || null;
+        return local;
+      }
       const localTiles = new Map(local?.tiles.map(item => [item.tile.key, item]) || []);
+      let fresh = null;
       for (let maximumZoom = 14; maximumZoom >= 8; maximumZoom--) {
         const demand = planDetailImageryDemand({ ...view, maximumZoom });
-        if (!demand) return null;
+        if (!demand) {
+          stickyPlan = null;
+          return null;
+        }
         const catalog = { tiles: demand.tiles.map(({ tile, latitude, longitude, zoom }) =>
           ({ key: tile.key, latitude, longitude, zoom, file: `tiles/${zoom}/${tile.x}/${tile.y}.png` })) };
         const plan = planPlanetDetail(parent, view, catalog);
         if (plan) {
-          if (plan.tiles.every(item => localTiles.has(item.tile.key))) return local;
+          if (plan.tiles.every(item => localTiles.has(item.tile.key))) {
+            fresh = local;
+            break;
+          }
           const children = plan.tiles.map(item => localTiles.has(item.tile.key)
             ? { ...localTiles.get(item.tile.key), prepared: true } : item);
           // Retain genuine prepared detail/parents for source nodata within eight layers.
@@ -47,17 +66,65 @@ function createWorldcoverDetailPack(options = {}) {
             || a.tile.y - b.tile.y || a.tile.x - b.tile.x);
           const key = `stream/${plan.key}/layers/${tiles.map(item => item.tile.key).join(';')}`;
           const blocked = source.blocked(key);
-          const retained = blocked ? tiles.filter(item => item.prepared || source.has(item.tile.key)) : tiles;
-          if (!retained.length) return local;
-          return { ...plan, key: blocked ? `${key}/partial` : key, streamed: true, blocked,
-            expectedLayerCount: tiles.length, tiles: retained };
+          const remotes = tiles.filter(item => !item.prepared);
+          // Covering prepared catalog (coarser LOD) must stay admitted while a finer
+          // stream (e.g. seam z13 at h3000) is still cold/missing. Same-zoom gaps
+          // still stream neighbors; promotion happens once remotes are ready.
+          if (local && remotes.length && plan.zoom > local.zoom
+            && !remotes.every(item => source.has(item.tile.key))) {
+            fresh = {
+              ...local,
+              key: `${local.key}/await-stream`,
+              streamed: true,
+              awaitStream: true,
+              blocked,
+              pendingStreamKey: key,
+              streamTiles: remotes,
+              expectedLayerCount: local.tiles.length,
+              tiles: local.tiles.map(item => ({ ...item, prepared: true })),
+            };
+            break;
+          }
+          const kept = blocked ? tiles.filter(item => item.prepared || source.has(item.tile.key)) : tiles;
+          if (!kept.length) {
+            fresh = local;
+            break;
+          }
+          fresh = { ...plan, key: blocked ? `${key}/partial` : key, streamed: true, blocked,
+            expectedLayerCount: tiles.length, tiles: kept };
+          break;
         }
       }
-      return null;
+      const streamFailKey = stickyPlan
+        ? String(stickyPlan.pendingStreamKey || stickyPlan.key || '')
+          .replace(/\/await-stream$/, '').replace(/\/partial$/, '')
+        : '';
+      const retained = retainPlanetDetailPlan(stickyPlan, parent, view, {
+        fresh,
+        failed: !!(streamFailKey && source.blocked(streamFailKey)),
+      });
+      // Covering retention is geographic; same atlas window must still refresh layer membership.
+      stickyPlan = retained && fresh && detailWindowIdentity(retained) === detailWindowIdentity(fresh)
+        && retained.key !== fresh.key
+        ? fresh
+        : (retained || fresh);
+      return stickyPlan;
     },
     async load(plan, signal, publishPartial) {
       if (!plan.streamed) return prepared.load(plan, signal);
       const job = AbortSignal.any([signal, lifetime.signal, AbortSignal.timeout(210000)]);
+      if (plan.awaitStream) {
+        const localImages = await prepared.load({ tiles: plan.tiles.filter(item => item.prepared) }, job);
+        if (localImages.length && publishPartial) await publishPartial(localImages);
+        // Do not starve finer stream admission under a covering prepared plan.
+        if (!plan.blocked && plan.streamTiles?.length && plan.pendingStreamKey) {
+          await source.load({
+            key: plan.pendingStreamKey, signal: job, cancelSignal: signal,
+            tiles: [...plan.streamTiles].sort((a, b) => b.tile.zoom - a.tile.zoom),
+          }).catch(() => {});
+        }
+        return localImages;
+      }
       const localImages = await prepared.load({ tiles: plan.tiles.filter(item => item.prepared) }, job);
       const ordered = remote => {
         const images = new Map([...localImages, ...remote].map(item => [item.tile.key, item]));
@@ -75,9 +142,13 @@ function createWorldcoverDetailPack(options = {}) {
     source: prepared.source,
     retry() {
       lifetime.signal.throwIfAborted();
+      stickyPlan = null;
       source.retry();
     },
-    dispose() { lifetime.abort(); prepared.dispose(); streamed.dispose(); source.clear(); },
+    dispose() {
+      stickyPlan = null;
+      lifetime.abort(); prepared.dispose(); streamed.dispose(); source.clear();
+    },
     stats: () => {
       const state = source.stats(), preparedState = prepared.stats(), streamedState = streamed.stats();
       return { unavailable: state.unavailable, failedWindows: state.failed, ready: state.ready,
@@ -114,12 +185,18 @@ export function createStreamedDetailPack(options = {}) {
       atlasMetresPerPixel: (plan.bounds.latMax - plan.bounds.latMin) * Math.PI / 180 * 6371000 / plan.height };
   }
 
+  let stickyRegional = null;
   return {
     source: fallback.source, sourceFor,
     plan(parent, view) {
       const base = fallback.plan(parent, view);
       if (source.stats().unavailable && !source.stats().ready || view.allowDetail === false || !Number.isFinite(view.metresPerPixel)
-        || selectImageryProvider(view)?.id !== provider.id) return base;
+        || selectImageryProvider(view)?.id !== provider.id) {
+        // Provider / regional gate miss: drop regional sticky immediately.
+        stickyRegional = null;
+        return base;
+      }
+      let fresh = null;
       // Reserve four of eight compositor layers for genuine coarse photo parents.
       for (let maximumZoom = provider.maxZoom; maximumZoom >= provider.minZoom; maximumZoom--) {
         const demand = planDetailImageryDemand({ ...view, provider, maximumZoom, maxTiles: 4 });
@@ -136,13 +213,26 @@ export function createStreamedDetailPack(options = {}) {
           .sort((a, b) => a.tile.zoom - b.tile.zoom);
         const blocked = source.blocked(key);
         const children = blocked ? fine.tiles.filter(item => source.has(item.tile.key)) : fine.tiles;
-        if (blocked && !children.length) return base;
-        return { ...fine, key: blocked ? `${key}/partial` : key, regional: true, blocked,
+        if (blocked && !children.length) {
+          fresh = base;
+          break;
+        }
+        fresh = { ...fine, key: blocked ? `${key}/partial` : key, regional: true, blocked,
           source: regional.source, expectedLayerCount: parents.length + fine.tiles.length,
           fallbackPlan: base && { ...base, tiles: parents },
           tiles: [...parents.map(item => ({ ...item, fallback: true })), ...children] };
+        break;
       }
-      return base;
+      if (!fresh) fresh = base;
+      const regionalFailKey = stickyRegional
+        ? String(stickyRegional.key || '').replace(/\/partial$/, '')
+        : '';
+      const retained = retainPlanetDetailPlan(stickyRegional, parent, view, {
+        fresh,
+        failed: !!(regionalFailKey && source.blocked(regionalFailKey)),
+      });
+      stickyRegional = retained || (fresh?.regional ? fresh : null);
+      return retained || fresh;
     },
     async load(plan, signal, publishPartial) {
       if (!plan.regional) return fallback.load(plan, signal, publishPartial);
@@ -160,8 +250,16 @@ export function createStreamedDetailPack(options = {}) {
       if (result.error && !parents.length && !result.images.length) throw result.error;
       return [...parents, ...result.images];
     },
-    retry() { lifetime.signal.throwIfAborted(); source.retry(); fallback.retry(); },
-    dispose() { lifetime.abort(); fallback.dispose(); regional.dispose(); source.clear(); },
+    retry() {
+      lifetime.signal.throwIfAborted();
+      stickyRegional = null;
+      source.retry();
+      fallback.retry();
+    },
+    dispose() {
+      stickyRegional = null;
+      lifetime.abort(); fallback.dispose(); regional.dispose(); source.clear();
+    },
     stats: () => {
       const state = source.stats(), fallbackState = fallback.stats(), regionalState = regional.stats();
       return { ...fallbackState, regionalUnavailable: state.unavailable,

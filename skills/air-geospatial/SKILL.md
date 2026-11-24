@@ -4,6 +4,32 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Imagery window / streamed partial recovery (CPU-host candidate, not published;
+49ce49cec / a82e6a763 / 512034452):
+../../docs/imagery-window-boundary-cancellation.md,
+../../docs/imagery-seam-qa-stage.md. Sources:
+`engine/world/planet-imagery-window.mjs`, `engine/world/detail-imagery-plan.mjs`
+(`retainPlanetDetailPlan`, explicit `view.allowDetail===false` → null/cancel),
+`env/browser/planet-imagery.mjs` (`stickyWindow`/`stickyDetail`, atlas-window
+identity prefers fresh `/partial`/`/await-stream` under static pose),
+`env/browser/streamed-detail-imagery.mjs` (`createStreamedDetailPack`).
+Invariants: retain only same LOD + geographic coverage (lon wrap-safe); no timer
+deferral; leave/overview/dispose/provider/LOD/refresh/failure/partial/disable
+clear immediately; no late publish after abort. Cold demanded z13 keeps covering
+prepared catalog as `…/await-stream` (prepared layers published; remotes still
+fetched; promote to `stream/…` when `source.has`); existing request/residency
+budgets unchanged (16-bitmap residency preserved). Ordinary host: `/partial`
+adoption is same-window key refresh, not automatic per-frame IO; stable 404
+unavailable probes once then stays quiet; recovery only via explicit `retry()`.
+Not a public release / shipped claim. Source tests: 50 Node host cases
+(streamed/regional/progressive/plan/detail-boundary). Seam QA same isolated
+family: `?seam=1`/`--seam` CPU pins; exact Dawn variant
+`createStreamedDetailPack` (`tools/imagery-seam-dawn-gpu.mjs`) —
+file-only z13 404 → covering `/await-stream`, coverageMask 15, 64
+`sampleGroundTexture` pts via `writeTexture` mip0 substitute; Node lacks
+ImageBitmap/OffscreenCanvas/ImageData so production
+`copyExternalImageToTexture` remains OPEN. Browser visual/FPS OPEN.
+
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
 generation; browser prepared packs reuse it. Dynamic view/source readiness is
