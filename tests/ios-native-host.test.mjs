@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  assertCanonicalIosBuildOutput,
+  stageIosBuildAssets,
+} from '../platform/ios/stage-assets.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = relative => readFileSync(path.join(root, relative), 'utf8');
@@ -62,6 +66,8 @@ test('Xcode project links staticlib, stages shared inventory, and omits signing 
   assert.match(stage, /stageNativeRuntimeAssets/);
   assert.match(stage, /native-runtime-assets-package\.mjs/);
   assert.match(stage, /platform\/ios\/build/);
+  assert.match(stage, /payload-backup|backedUp/);
+  assert.match(stage, /build root alias rejected|Linked\/non-directory iOS build path/);
   assert.match(inventory, /Shared Windows\/Android\/iOS runtime inventory/);
 });
 
@@ -71,4 +77,206 @@ test('desktop and Android callers stay on the shared App path without iOS-only r
   assert.match(rust, /#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main/);
   assert.match(rust, /platform::android_assets::prepare/);
   assert.match(rust, /run_event_loop\(event_loop\)/);
+});
+
+/** Small injected path store: dirs/files/symlinks without touching the real tree. */
+function createFsFixture(buildRoot) {
+  const nodes = new Map();
+  const norm = value => path.resolve(value);
+  const enoent = p => Object.assign(new Error(`ENOENT: ${p}`), { code: 'ENOENT' });
+  const ensure = (p, kind, extra = {}) => {
+    nodes.set(norm(p), { kind, ...extra });
+  };
+  ensure(buildRoot, 'dir');
+  let tempSerial = 0;
+
+  const lstat = async p => {
+    const node = nodes.get(norm(p));
+    if (!node) throw enoent(p);
+    return {
+      isDirectory: () => node.kind === 'dir' || (node.kind === 'symlink' && node.dir),
+      isFile: () => node.kind === 'file',
+      isSymbolicLink: () => node.kind === 'symlink',
+    };
+  };
+
+  const realpath = async p => {
+    let cursor = norm(p);
+    for (let i = 0; i < 8; i++) {
+      const node = nodes.get(cursor);
+      if (!node) throw enoent(cursor);
+      if (node.kind !== 'symlink') return cursor;
+      cursor = norm(node.target);
+    }
+    throw Error('Symlink loop');
+  };
+
+  const readFile = async p => {
+    const node = nodes.get(norm(p));
+    if (!node || node.kind !== 'file') throw enoent(p);
+    return node.body;
+  };
+
+  const rename = async (from, to) => {
+    from = norm(from); to = norm(to);
+    const node = nodes.get(from);
+    if (!node) throw enoent(from);
+    if (nodes.has(to)) throw Object.assign(new Error(`EEXIST: ${to}`), { code: 'EEXIST' });
+    if (typeof rename.failFrom === 'function' && rename.failFrom(from, to)) {
+      throw Object.assign(new Error('injected rename failure'), { code: 'EPERM' });
+    }
+    const prefix = from + path.sep;
+    const moving = [...nodes.entries()].filter(([key]) => key === from || key.startsWith(prefix));
+    for (const [key] of moving) nodes.delete(key);
+    for (const [key, value] of moving) {
+      const next = key === from ? to : path.join(to, key.slice(prefix.length));
+      nodes.set(next, value);
+    }
+  };
+
+  const rm = async (target, { recursive = false } = {}) => {
+    target = norm(target);
+    const node = nodes.get(target);
+    if (!node) return;
+    if (node.kind === 'dir' && !recursive) throw Error('rmdir non-empty');
+    const prefix = target + path.sep;
+    for (const key of [...nodes.keys()]) {
+      if (key === target || key.startsWith(prefix)) nodes.delete(key);
+    }
+  };
+
+  const mkdtemp = async prefix => {
+    const dir = norm(`${prefix}${tempSerial++}`);
+    ensure(dir, 'dir');
+    return dir;
+  };
+
+  return {
+    buildRoot: norm(buildRoot),
+    nodes,
+    ensure,
+    lstat,
+    realpath,
+    readFile,
+    rename,
+    rm,
+    mkdtemp,
+    seedPlatform(platform) {
+      const out = path.join(buildRoot, platform);
+      ensure(out, 'dir');
+      ensure(path.join(out, 'rocket-mission.json'), 'file', {
+        body: JSON.stringify({ fixture: platform }),
+      });
+      return out;
+    },
+  };
+}
+
+test('iOS payload publish succeeds with owned staging cleanup', async () => {
+  const buildRoot = path.resolve('/air-fixture/platform/ios/build');
+  const fs = createFsFixture(buildRoot);
+  const output = fs.seedPlatform('iphoneos');
+  const prior = path.join(output, 'payload');
+  fs.ensure(prior, 'dir');
+  fs.ensure(path.join(prior, 'old.txt'), 'file', { body: 'old' });
+
+  const result = await stageIosBuildAssets(output, {
+    buildRoot,
+    stageAssets: async ({ destination }) => {
+      fs.ensure(destination, 'dir');
+      fs.ensure(path.join(destination, 'air-runtime'), 'dir');
+      fs.ensure(path.join(destination, 'air-runtime', 'marker'), 'file', { body: 'new' });
+    },
+    readFile: fs.readFile,
+    rename: fs.rename,
+    rm: fs.rm,
+    mkdtemp: fs.mkdtemp,
+    lstat: fs.lstat,
+    realpath: fs.realpath,
+  });
+
+  assert.equal(result.payload, prior);
+  assert.equal(fs.nodes.get(path.join(prior, 'air-runtime', 'marker'))?.body, 'new');
+  assert.equal(fs.nodes.has(path.join(prior, 'old.txt')), false);
+  assert.equal([...fs.nodes.keys()].some(key => key.includes('.assets-')), false);
+});
+
+test('failed stage preserves prior payload and cleans owned staging only', async () => {
+  const buildRoot = path.resolve('/air-fixture/platform/ios/build');
+  const fs = createFsFixture(buildRoot);
+  const output = fs.seedPlatform('iphonesimulator');
+  const prior = path.join(output, 'payload');
+  fs.ensure(prior, 'dir');
+  fs.ensure(path.join(prior, 'keep.txt'), 'file', { body: 'keep' });
+
+  await assert.rejects(() => stageIosBuildAssets(output, {
+    buildRoot,
+    stageAssets: async () => { throw Error('injected stage failure'); },
+    readFile: fs.readFile,
+    rename: fs.rename,
+    rm: fs.rm,
+    mkdtemp: fs.mkdtemp,
+    lstat: fs.lstat,
+    realpath: fs.realpath,
+  }), /injected stage failure/);
+
+  assert.equal(fs.nodes.get(path.join(prior, 'keep.txt'))?.body, 'keep');
+  assert.equal([...fs.nodes.keys()].some(key => key.includes('.assets-')), false);
+});
+
+test('failed promotion restores backup payload', async () => {
+  const buildRoot = path.resolve('/air-fixture/platform/ios/build');
+  const fs = createFsFixture(buildRoot);
+  const output = fs.seedPlatform('iphoneos');
+  const prior = path.join(output, 'payload');
+  fs.ensure(prior, 'dir');
+  fs.ensure(path.join(prior, 'keep.txt'), 'file', { body: 'keep' });
+
+  fs.rename.failFrom = (from, to) => path.basename(to) === 'payload' && path.basename(from) === 'payload';
+
+  await assert.rejects(() => stageIosBuildAssets(output, {
+    buildRoot,
+    stageAssets: async ({ destination }) => {
+      fs.ensure(destination, 'dir');
+      fs.ensure(path.join(destination, 'fresh'), 'file', { body: 'fresh' });
+    },
+    readFile: fs.readFile,
+    rename: fs.rename,
+    rm: fs.rm,
+    mkdtemp: fs.mkdtemp,
+    lstat: fs.lstat,
+    realpath: fs.realpath,
+  }), /injected rename failure/);
+
+  assert.equal(fs.nodes.get(path.join(prior, 'keep.txt'))?.body, 'keep');
+  assert.equal(fs.nodes.has(path.join(prior, 'fresh')), false);
+  assert.equal([...fs.nodes.keys()].some(key => key.includes('.assets-')), false);
+});
+
+test('canonical isolation rejects symlink escapes and build-root aliases', async () => {
+  const buildRoot = path.resolve('/air-fixture/platform/ios/build');
+  const fs = createFsFixture(buildRoot);
+  const linked = path.join(buildRoot, 'alias-platform');
+  fs.ensure(linked, 'symlink', { target: '/outside/escape', dir: true });
+
+  await assert.rejects(() => assertCanonicalIosBuildOutput(linked, {
+    buildRoot, lstat: fs.lstat, realpath: fs.realpath,
+  }), /Linked\/non-directory iOS build path/);
+
+  const aliasedRoot = path.resolve('/air-fixture/platform/ios/build-alias');
+  const aliasFs = createFsFixture(path.dirname(aliasedRoot));
+  aliasFs.ensure(aliasedRoot, 'symlink', { target: buildRoot, dir: true });
+  const nested = path.join(aliasedRoot, 'iphoneos');
+  // Lexical path is not under canonical buildRoot.
+  await assert.rejects(() => assertCanonicalIosBuildOutput(nested, {
+    buildRoot, lstat: aliasFs.lstat, realpath: aliasFs.realpath,
+  }), /Expected generated iOS build directory/);
+
+  // Build root itself as a junction/symlink alias.
+  const junctionRoot = path.resolve('/air-fixture/platform/ios/build');
+  const junctionFs = createFsFixture(path.dirname(junctionRoot));
+  junctionFs.nodes.set(junctionRoot, { kind: 'symlink', target: '/elsewhere', dir: true });
+  await assert.rejects(() => assertCanonicalIosBuildOutput(path.join(junctionRoot, 'iphoneos'), {
+    buildRoot: junctionRoot, lstat: junctionFs.lstat, realpath: junctionFs.realpath,
+  }), /iOS build root alias rejected/);
 });

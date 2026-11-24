@@ -10,7 +10,10 @@ imports. No blind cherry-pick of the research tree.
 
 - `platform/ios/`: ObjC `main` + `GroundSceneDelegate`, Info.plist scene
   manifesto, checked-in `Ground.xcodeproj`, `build-rust.sh`, shared
-  `stage-assets.mjs`, optional `generate-project.rb`, ABI header.
+  `stage-assets.mjs` (canonical build-root isolation, owned staging/backup
+  rollback, confined cleanup), optional `generate-project.rb`, ABI header.
+  CLI remains `node platform/ios/stage-assets.mjs <platform/ios/build/...>`;
+  still calls shared `stageNativeRuntimeAssets` only.
 - `native/Cargo.toml`: `staticlib` crate type for the iOS archive link.
 - `native/src/lib.rs`: `air_ios_main(resource_root, attach_view)` installs the
   packaged root, stores the host attach callback, enters the shared App loop;
@@ -24,7 +27,7 @@ imports. No blind cherry-pick of the research tree.
 ## Exact gates (this worker)
 
 ```text
-node --test --test-timeout=15000 tests/ios-native-host.test.mjs tests/native-library-host.test.mjs tests/native-runtime-assets-package.test.mjs tests/native-demo-package.test.mjs
+node --test --test-timeout=15000 tests/ios-native-host.test.mjs
 ```
 
 Mac build (not run here): see `platform/ios/README.md`. Requires Xcode, Rust
@@ -32,16 +35,18 @@ iOS targets, CMake/libclang, external `DEVELOPMENT_TEAM`.
 
 ## Evidence / limits
 
-- Shared-host contract tests adapted so desktop/`android_main` still require the
-  same `run_event_loop` path, plus thin `air_ios_main` and
-  `crate-type = ["rlib", "cdylib", "staticlib"]` without relaxing Android winit
-  native-activity uniqueness.
-- Root `.gitignore` now ignores only generated iOS outputs:
-  `platform/ios/build/`, `platform/ios/DerivedData/`,
-  `platform/ios/Ground.xcodeproj/xcuserdata/` (source `Ground.xcodeproj` /
-  `xcshareddata` remain tracked).
-- `node --test --test-timeout=15000` on the four suites above: exit 0, 22/22
-  PASS, duration_ms 314.861 (source/package contracts only; no native build).
-- No Mac/`aarch64-apple-ios` link, codesign, install, device, IPA, MetalFX, or
-  FPS run in this worktree. Open runtime gates unchanged:
-  link, codesign, install, resume, touch, thermal/FPS.
+- Local payload publication: `stageIosBuildAssets` rejects symlink/junction
+  escapes and build-root aliases, stages into an owned temp dir, renames the
+  prior `payload` aside before promotion, restores it if rename fails, and
+  deletes only owned canonically confined staging/backup directories.
+  Injected Node filesystem fixtures cover success, failing stage, failing
+  promotion, and alias rejection (no OS symlink privilege required).
+- `node --test --test-timeout=15000 tests/ios-native-host.test.mjs`: exit 0,
+  8/8 PASS, duration_ms 64.8811 (source + injected FS fixtures; no native
+  build).
+- Remaining boundary: Xcode still dittos `platform/ios/build/<platform>/payload`
+  into app Resources after this script; that copy/signing/device path is
+  unchanged and unverified here. No accidental codesign, install, device, IPA,
+  MetalFX, or FPS claim.
+- Open runtime gates unchanged: link, codesign, install, resume, touch,
+  thermal/FPS.
