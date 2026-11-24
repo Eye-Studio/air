@@ -1,3 +1,4 @@
+/** Shared Windows/Android/iOS runtime inventory identifiers; hosts stage via the package helper. */
 export function assetId(value) {
   if (typeof value !== 'string' || !value.startsWith('assets/') || /[\\:\0]/.test(value)
     || value.split('/').some(part => !part || part === '.' || part === '..')) throw Error('Invalid runtime asset identifier');

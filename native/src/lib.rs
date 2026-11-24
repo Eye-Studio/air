@@ -31,6 +31,10 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, DeviceEvents, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
 
+#[cfg(target_os = "ios")]
+static IOS_ATTACH_VIEW: std::sync::OnceLock<unsafe extern "C" fn(*mut std::ffi::c_void)> =
+    std::sync::OnceLock::new();
+
 use camera::Camera;
 use cli::parse_native_launch_args;
 use input::InputState;
@@ -431,6 +435,8 @@ impl App {
         }
 
         // Keep event loop alive during compile — main thread never blocks.
+        // iOS uses WaitUntil in about_to_wait so UIKit can present between ticks.
+        #[cfg(not(target_os = "ios"))]
         event_loop.set_control_flow(ControlFlow::Poll);
     }
 
@@ -775,6 +781,18 @@ impl ApplicationHandler for App {
                 .expect("failed to create window"),
         );
 
+        #[cfg(target_os = "ios")]
+        {
+            use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+            if let RawWindowHandle::UiKit(handle) =
+                window.window_handle().expect("iOS view").as_raw()
+            {
+                unsafe {
+                    IOS_ATTACH_VIEW.get().expect("iOS host attachment")(handle.ui_view.as_ptr())
+                };
+            }
+        }
+
         let (gpu, ui) = pollster::block_on(gfx::GpuRenderer::new(window.clone()))
             .expect("failed to initialize GPU");
 
@@ -892,6 +910,8 @@ impl ApplicationHandler for App {
                 self.input.reset_touch();
             }
             WindowEvent::RedrawRequested => {
+                #[cfg(target_os = "ios")]
+                self.update_frame(event_loop);
                 self.render_frame(event_loop);
             }
             _ => {}
@@ -901,6 +921,25 @@ impl ApplicationHandler for App {
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_none() {
             event_loop.set_control_flow(ControlFlow::Wait);
+            return;
+        }
+        #[cfg(target_os = "ios")]
+        {
+            // UIKit can pump many events between presented frames. Advance the
+            // simulation only at redraw and use a bounded wake-up for animation.
+            let deadline = self.last_frame + std::time::Duration::from_nanos(16_666_667);
+            let now = Instant::now();
+            let wake = if now >= deadline {
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+                // Metal redraws are queued for the next UIKit turn. An expired
+                // WaitUntil would restart winit's polling timer until delivery.
+                now + std::time::Duration::from_millis(1)
+            } else {
+                deadline
+            };
+            event_loop.set_control_flow(ControlFlow::WaitUntil(wake));
             return;
         }
         self.update_frame(event_loop);
@@ -940,6 +979,32 @@ pub fn run() {
         EventLoop::new().expect("failed to create event loop"),
         launch.scene,
     );
+}
+
+/// Called by the iOS executable on the main thread before winit enters UIKit.
+/// The host passes its signed bundle's air-runtime directory, never a checkout.
+#[cfg(target_os = "ios")]
+#[no_mangle]
+pub unsafe extern "C" fn air_ios_main(
+    resource_root: *const std::ffi::c_char,
+    attach_view: unsafe extern "C" fn(*mut std::ffi::c_void),
+) -> i32 {
+    if resource_root.is_null() {
+        return 1;
+    }
+    if IOS_ATTACH_VIEW.set(attach_view).is_err() {
+        return 4;
+    }
+    let Ok(root) = std::ffi::CStr::from_ptr(resource_root).to_str() else {
+        return 2;
+    };
+    if let Err(error) = platform::assets::install_packaged_root(std::path::PathBuf::from(root)) {
+        eprintln!("iOS packaged assets: {error}");
+        return 3;
+    }
+    let event_loop = EventLoop::new().expect("failed to create iOS event loop");
+    run_event_loop(event_loop);
+    0
 }
 
 #[cfg(target_os = "android")]

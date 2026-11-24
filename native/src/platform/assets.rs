@@ -1,4 +1,5 @@
-//! Shared filesystem resource mount; Android archive extraction remains host-owned.
+//! Shared filesystem resource mount; Android archive extraction and iOS bundle
+//! staging remain host-owned. Mobile discover never borrows developer checkouts.
 use std::path::{Component, Path, PathBuf};
 
 #[cfg(any(target_os = "android", target_os = "ios"))]
