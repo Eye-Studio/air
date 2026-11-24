@@ -13,13 +13,19 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
   let main=new RocketFlight(new Float64Array(body),new Float64Array(state),
     new Float64Array(components),new Float64Array(aerodynamics));
   const children=new Map(); let accumulator=0,ticks=0,disposed=false,fault=null;
+  // Accepted primary-vehicle pad observation: null unknown/off-volume, false separation, true contact.
+  // Only committed 120Hz ticks may update; control-only / publish paths leave it unchanged.
+  let padContactTouching=null;
+  // Once-per-mission latch: contiguous accepted true → false across fixed steps only.
+  // null/off-volume never arms; initial false or throttle alone never counts.
+  let confirmedPadSeparation=false;
   function alive(){if(disposed)throw Error('Rocket runtime disposed');if(fault)throw Error(`Rocket runtime faulted: ${fault.message}`);}
   function frame(){
     const snapshot=main.snapshot();
     if(['x','y','z'].some((axis,i)=>Math.abs(snapshot[7+i]-attitude.forward[axis])>1e-8)){
       throw Error('Rocket control and physics direction mismatch');
     }
-    return {timeSeconds:ticks*step,attitude,
+    return {timeSeconds:ticks*step,attitude,padContactTouching,confirmedPadSeparation,
       vehicle:{id:'vehicle',snapshot,components:main.components()},
       detached:[...children].map(([id,child])=>({id,attitude:child.attitude,
         snapshot:child.flight.snapshot(),components:child.flight.components()}))};
@@ -36,7 +42,19 @@ export function createRocketFlightRuntime({RocketFlight,body,state,components,ae
     if(!contacts)return;
     const correction=contacts.resolve({id,dt:step,before,
       predicted:flight.snapshot(),attitude:structuredClone(next)});
-    if(correction===null)return;
+    if(id==='vehicle'){
+      let nextTouching;
+      if(correction===null)nextTouching=null;
+      else if(typeof correction.touching==='boolean')nextTouching=correction.touching;
+      else nextTouching=true; // legacy {displacement,deltaVelocity} implies contact
+      // Contiguous in-volume true → false only; null never participates in the edge.
+      if(!confirmedPadSeparation && padContactTouching===true && nextTouching===false){
+        confirmedPadSeparation=true;
+      }
+      padContactTouching=nextTouching;
+    }
+    // Separation / unknown: observe only; do not call apply_contact_correction.
+    if(correction===null||correction.touching===false)return;
     for(const name of ['displacement','deltaVelocity']){
       const values=correction?.[name];
       if(!values || values.length!==3 || !Array.from(values).every(Number.isFinite)){

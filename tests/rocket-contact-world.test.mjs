@@ -303,3 +303,50 @@ test('actual WASM: floor allocation failure releases owned shape reference once'
   const healthy=createRocketContactWorld({...config,Jolt});
   healthy.dispose();
 });
+
+test('pad resolve: null unknown/off-volume differs from solved separation false and contact true', async () => {
+  const { createRocketPadContacts } = await import('../engine/physics/rocket-pad-contacts.mjs');
+  const Jolt = await loadJolt();
+  const parts = [boxCloud(1, 1, 1)];
+  const pad = createRocketPadContacts({
+    Jolt, parts, massKg: 1000, origin: [0, 0, 0], right: [1, 0, 0], up: [0, 1, 0],
+  });
+  const attitude = {
+    right: { x: 1, y: 0, z: 0 },
+    forward: { x: 0, y: 1, z: 0 },
+    up: { x: 0, y: 0, z: -1 },
+  };
+  const dt = 1 / 120;
+  try {
+    const high = pad.resolve({
+      id: 'vehicle', dt,
+      before: [1, 0, 50, 0, 0, 0, 0, 0, 1, 0, 1000],
+      predicted: [1, 0, 50, 0, 0, 0, 0, 0, 1, 0, 1000],
+      attitude,
+    });
+    assert.equal(high, null, 'off-volume must be null unknown');
+
+    // reach≈√3 for unit box; stay ≤reach+0.1 so Jolt runs, but clear of the floor.
+    const hover = pad.resolve({
+      id: 'vehicle', dt,
+      before: [1, 0, 1.6, 0, 0, 0, 0, 0, 1, 0, 1000],
+      predicted: [1, 0, 1.6, 0, 0, 0, 0, 0, 1, 0, 1000],
+      attitude,
+    });
+    assert.deepEqual(hover, { touching: false }, 'in-volume separation is false, not null');
+
+    const rest = pad.resolve({
+      id: 'vehicle', dt,
+      before: [1, 0, 1, 0, 0, -1, 0, 0, 1, 0, 1000],
+      predicted: [1, 0, 1 - dt, 0, 0, -1, 0, 0, 1, 0, 1000],
+      attitude,
+    });
+    assert.equal(rest.touching, true);
+    assert.equal(rest.displacement.length, 3);
+    assert.equal(rest.deltaVelocity.length, 3);
+    assert.ok(rest.displacement.every(Number.isFinite));
+    assert.ok(rest.deltaVelocity.every(Number.isFinite));
+  } finally {
+    pad.dispose();
+  }
+});
