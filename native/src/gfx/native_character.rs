@@ -7,6 +7,14 @@ use crate::{
     scene::ActiveScene,
 };
 
+/// Shared `air.character.lod-package` v1 reader + raster LOD owner.
+/// Ordinary packaged admission: one inventory-owned read per fixed leaf under
+/// installed `air-runtime` (`assets/character/lod-package/`). Diagnostic env
+/// opt-in stays separate. Admit only from `NativeCharacter::new` (character
+/// init), never the launcher.
+#[path = "native_character_lod.rs"]
+pub mod native_character_lod;
+
 pub struct NativeCharacter {
     pub pass: CharacterPass,
     mesh: Character,
@@ -17,9 +25,15 @@ pub struct NativeCharacter {
     previous_positions: Vec<[f32; 3]>,
     previous_uniforms: Option<[f32; 128]>,
     rest_anchor: [f32; 3],
+    mesh_height_m: f64,
     feet: Vec3,
     up: Vec3,
     forward: Vec3,
+    raster_lod: Option<native_character_lod::NativeRasterLodState>,
+    lod_positions: Vec<[f32; 3]>,
+    lod_normals: Vec<[f32; 3]>,
+    lod_previous_positions: Vec<[f32; 3]>,
+    lod_prev_level: Option<native_character_lod::LodLevelId>,
 }
 
 impl NativeCharacter {
@@ -43,8 +57,11 @@ impl NativeCharacter {
             lo[1] + crate::character::FOOT_GROUND_SINK,
             (lo[2] + hi[2]) * 0.5,
         ];
+        let mesh_height_m = (hi[1] - lo[1]) as f64;
         let pass = CharacterPass::new(device, &mesh).await?;
         let shadow = Bvh::new(&mesh.positions, &mesh.indices);
+        // Character-init only: diagnostic env OR ordinary installed inventory.
+        let raster_lod = admit_raster_lod_at_character_init(assets.root(), &mesh);
         Ok(Self {
             pass,
             mesh,
@@ -55,9 +72,15 @@ impl NativeCharacter {
             normals,
             previous_uniforms: None,
             rest_anchor,
+            mesh_height_m,
             feet: Vec3::ZERO,
             up: Vec3::new(0., 1., 0.),
             forward: Vec3::new(0., 0., -1.),
+            raster_lod,
+            lod_positions: Vec::new(),
+            lod_normals: Vec::new(),
+            lod_previous_positions: Vec::new(),
+            lod_prev_level: None,
         })
     }
 
@@ -96,6 +119,62 @@ impl NativeCharacter {
         self.previous_uniforms = None;
     }
 
+    pub fn raster_lod_enabled(&self) -> bool {
+        self.raster_lod.is_some()
+    }
+
+    pub fn raster_lod_status(&self) -> Option<native_character_lod::RasterLodStatus> {
+        self.raster_lod.as_ref().map(|s| s.status())
+    }
+
+    /// Authored full-mesh height used by projected-pixel LOD selection.
+    pub fn mesh_height_m(&self) -> f64 {
+        self.mesh_height_m
+    }
+
+    /// Rest-pose ground anchor (model subtract); paired MRT framing may reuse it.
+    pub fn rest_anchor(&self) -> [f32; 3] {
+        self.rest_anchor
+    }
+
+    /// Owned full-mesh vertex/index counts (shadow/optical contract; never LOD).
+    pub fn full_mesh_counts(&self) -> (usize, usize) {
+        (self.mesh.positions.len() / 3, self.mesh.indices.len())
+    }
+
+    /// Encoded CharacterPass topology after `prepare` (what `draw_indexed` uses).
+    pub fn encoded_raster_counts(&self) -> (usize, u32) {
+        (
+            self.pass.raster_vertex_count(),
+            self.pass.raster_index_count(),
+        )
+    }
+
+    /// Local-space AABB of the pose last uploaded to the raster pass.
+    pub fn raster_pose_bounds(&self) -> Option<([f32; 3], [f32; 3])> {
+        let positions = match self.lod_prev_level {
+            Some(native_character_lod::LodLevelId::Medium)
+            | Some(native_character_lod::LodLevelId::Distant)
+                if !self.lod_positions.is_empty() =>
+            {
+                &self.lod_positions
+            }
+            _ => &self.positions,
+        };
+        if positions.is_empty() {
+            return None;
+        }
+        let lo: [f32; 3] =
+            std::array::from_fn(|k| positions.iter().map(|p| p[k]).fold(f32::INFINITY, f32::min));
+        let hi: [f32; 3] = std::array::from_fn(|k| {
+            positions
+                .iter()
+                .map(|p| p[k])
+                .fold(f32::NEG_INFINITY, f32::max)
+        });
+        Some((lo, hi))
+    }
+
     pub fn prepare(
         &mut self,
         queue: &wgpu::Queue,
@@ -117,18 +196,16 @@ impl NativeCharacter {
         } else {
             self.pose.sample(&self.mesh, "idle", time, true)?;
         }
+        // Full mesh always: shadow BVH + optical consumers stay full topology.
         self.pose
             .positions_and_normals(&self.mesh, &mut self.positions, &mut self.normals);
         if reset {
             self.previous_uniforms = None;
+            self.lod_prev_level = None;
         }
-        let previous = if self.previous_uniforms.is_some() {
-            &self.previous_positions
-        } else {
-            &self.positions
-        };
-        self.pass
-            .upload_pose(queue, &self.positions, &self.normals, previous)?;
+
+        self.upload_raster_pose(queue, camera, settings, height, reset)?;
+
         let mut u = [0.; 128];
         u[..16].copy_from_slice(&frame::projection(
             camera.basis_for_scene(scene),
@@ -211,19 +288,304 @@ impl NativeCharacter {
             u.copy_within(..16, 80);
             u[96..112].copy_from_slice(&model);
         }
+        // Shadow optical input: always full posed mesh + indices.
         self.shadow.refit(&self.positions, &self.mesh.uvs, &model);
         Ok(u)
     }
 
+    fn upload_raster_pose(
+        &mut self,
+        queue: &wgpu::Queue,
+        camera: &Camera,
+        settings: &FrameState,
+        height: u32,
+        reset: bool,
+    ) -> Result<(), String> {
+        let Some(_) = self.raster_lod.as_ref() else {
+            let previous = if self.previous_uniforms.is_some() && !reset {
+                &self.previous_positions
+            } else {
+                &self.positions
+            };
+            return self
+                .pass
+                .upload_pose(queue, &self.positions, &self.normals, previous);
+        };
+
+        let dist = camera.pos.sub(self.feet).length();
+        let px = native_character_lod::estimate_projected_character_height_px(
+            self.mesh_height_m,
+            dist,
+            settings.fov as f64,
+            height as f64,
+        )?;
+        let status = {
+            let lod = self.raster_lod.as_mut().unwrap();
+            lod.select(px)
+        };
+        // Safe fallback: missing runtime / count mismatch → full.
+        let use_full = status.selected == native_character_lod::LodLevelId::Full
+            || self
+                .raster_lod
+                .as_ref()
+                .and_then(|s| s.level_streams(status.selected))
+                .map(|b| !b.counts_consistent())
+                .unwrap_or(true);
+
+        if use_full {
+            self.ensure_full_raster_topology()?;
+            let previous = if self.previous_uniforms.is_some() && !reset {
+                &self.previous_positions
+            } else {
+                &self.positions
+            };
+            self.pass
+                .upload_pose(queue, &self.positions, &self.normals, previous)?;
+            if let Some(lod) = self.raster_lod.as_mut() {
+                lod.mark_uploaded(native_character_lod::LodLevelId::Full);
+            }
+            self.lod_prev_level = Some(native_character_lod::LodLevelId::Full);
+            return Ok(());
+        }
+
+        let level = status.selected;
+        let dirty = status.mesh_upload_dirty
+            || self.pass.raster_vertex_count() != status.vertex_count
+            || self.pass.raster_index_count() as usize != status.index_count;
+        if dirty {
+            let (uvs, indices, vertex_count, index_count) = {
+                let bind = self
+                    .raster_lod
+                    .as_ref()
+                    .and_then(|s| s.level_streams(level))
+                    .ok_or_else(|| "LOD level runtime missing".to_string())?;
+                if bind.vertex_count != status.vertex_count
+                    || bind.index_count != status.index_count
+                {
+                    return Err("LOD vertex/index counts diverged".into());
+                }
+                (
+                    bind.uvs.clone(),
+                    bind.indices.clone(),
+                    bind.vertex_count,
+                    bind.index_count,
+                )
+            };
+            self.pass
+                .replace_raster_topology(&uvs, &indices, vertex_count)?;
+            if self.pass.raster_vertex_count() != vertex_count
+                || self.pass.raster_index_count() as usize != index_count
+            {
+                // Roll back to full on inconsistent GPU counts.
+                self.ensure_full_raster_topology()?;
+                let previous = &self.positions;
+                self.pass
+                    .upload_pose(queue, &self.positions, &self.normals, previous)?;
+                if let Some(lod) = self.raster_lod.as_mut() {
+                    lod.mark_uploaded(native_character_lod::LodLevelId::Full);
+                }
+                return Ok(());
+            }
+            if let Some(lod) = self.raster_lod.as_mut() {
+                lod.mark_uploaded(level);
+            }
+            self.lod_prev_level = None;
+        }
+
+        {
+            let bind = self
+                .raster_lod
+                .as_mut()
+                .and_then(|s| s.level_streams_mut(level))
+                .ok_or_else(|| "LOD level runtime missing".to_string())?;
+            native_character_lod::skin_lod_with_pose(
+                &self.pose,
+                &mut self.mesh,
+                bind,
+                &mut self.lod_positions,
+                &mut self.lod_normals,
+            );
+        }
+        let reuse_prev = !reset
+            && self.lod_prev_level == Some(level)
+            && self.lod_previous_positions.len() == self.lod_positions.len();
+        if !reuse_prev {
+            self.lod_previous_positions.clone_from(&self.lod_positions);
+        }
+        self.pass.upload_pose(
+            queue,
+            &self.lod_positions,
+            &self.lod_normals,
+            &self.lod_previous_positions,
+        )?;
+        self.lod_prev_level = Some(level);
+        Ok(())
+    }
+
+    fn ensure_full_raster_topology(&mut self) -> Result<(), String> {
+        let full_vc = self.mesh.positions.len() / 3;
+        let full_ic = self.mesh.indices.len();
+        if self.pass.raster_vertex_count() == full_vc
+            && self.pass.raster_index_count() as usize == full_ic
+        {
+            return Ok(());
+        }
+        self.pass.replace_raster_topology(
+            &self.mesh.uvs,
+            &self.mesh.indices,
+            full_vc,
+        )?;
+        Ok(())
+    }
+
     pub fn commit(&mut self, uniforms: [f32; 128]) {
         self.previous_positions.clone_from(&self.positions);
+        if self.lod_prev_level.is_some()
+            && self.lod_prev_level != Some(native_character_lod::LodLevelId::Full)
+            && !self.lod_positions.is_empty()
+        {
+            self.lod_previous_positions.clone_from(&self.lod_positions);
+        }
         self.previous_uniforms = Some(uniforms);
     }
+
+    /// Opt-in LOD package admission against this actor's bind identity.
+    /// Diagnostic absolute-dir helper; ordinary init uses installed inventory.
+    pub fn admit_optional_lod_package(
+        &self,
+        package_dir: &std::path::Path,
+        load_streams: bool,
+    ) -> native_character_lod::LodPackageAdmission {
+        let bind = native_character_lod::bind_identity_from_character(&self.mesh);
+        native_character_lod::load_optional_lod_package_dir(
+            package_dir,
+            Some(&bind),
+            load_streams,
+            native_character_lod::DEFAULT_MAX_SIDECAR_BYTES,
+            native_character_lod::DEFAULT_MAX_STREAM_BYTES,
+            None,
+        )
+    }
+}
+
+fn state_from_admission(
+    mesh: &Character,
+    admitted: &native_character_lod::LodPackageAdmission,
+) -> Option<native_character_lod::NativeRasterLodState> {
+    if !admitted.ok || !admitted.ready {
+        return None;
+    }
+    let full_vc = mesh.positions.len() / 3;
+    let full_ic = mesh.indices.len();
+    native_character_lod::NativeRasterLodState::from_admission(admitted, full_vc, full_ic).ok()
+}
+
+/// Explicit diagnostic absolute package path (QA). Unchanged separate route.
+fn admit_diagnostic_raster_lod(
+    mesh: &Character,
+) -> Option<native_character_lod::NativeRasterLodState> {
+    if !native_character_lod::diagnostic_raster_lod_opt_in() {
+        return None;
+    }
+    let package_dir = native_character_lod::diagnostic_lod_package_dir()?;
+    let bind = native_character_lod::bind_identity_from_character(mesh);
+    let admitted = native_character_lod::load_optional_lod_package_dir(
+        &package_dir,
+        Some(&bind),
+        true,
+        native_character_lod::DEFAULT_MAX_SIDECAR_BYTES,
+        native_character_lod::DEFAULT_MAX_STREAM_BYTES,
+        None,
+    );
+    state_from_admission(mesh, &admitted)
+}
+
+/// Ordinary packaged: only the fixed relative package listed in the installed
+/// air-runtime manifest. Single owner/read per leaf (sidecar+12 streams);
+/// missing inventory → full (no package reads).
+fn admit_ordinary_packaged_raster_lod(
+    asset_root: &std::path::Path,
+    mesh: &Character,
+) -> Option<native_character_lod::NativeRasterLodState> {
+    let bind = native_character_lod::bind_identity_from_character(mesh);
+    let admitted = native_character_lod::load_ordinary_packaged_lod_from_inventory(
+        asset_root,
+        Some(&bind),
+        native_character_lod::DEFAULT_MAX_SIDECAR_BYTES,
+        native_character_lod::DEFAULT_MAX_STREAM_BYTES,
+    );
+    state_from_admission(mesh, &admitted)
+}
+
+/// Character-initialization admission only (not launcher / menu boot).
+fn admit_raster_lod_at_character_init(
+    asset_root: &std::path::Path,
+    mesh: &Character,
+) -> Option<native_character_lod::NativeRasterLodState> {
+    if native_character_lod::diagnostic_raster_lod_opt_in() {
+        return admit_diagnostic_raster_lod(mesh);
+    }
+    admit_ordinary_packaged_raster_lod(asset_root, mesh)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn diagnostic_raster_lod_defaults_off_without_env() {
+        assert!(!native_character_lod::diagnostic_raster_lod_opt_in());
+        assert!(admit_diagnostic_raster_lod_probe_disabled());
+    }
+
+    fn admit_diagnostic_raster_lod_probe_disabled() -> bool {
+        // Without opt-in env, diagnostic helper must not attach.
+        !native_character_lod::diagnostic_raster_lod_opt_in()
+    }
+
+    #[test]
+    fn ordinary_packaged_absent_inventory_stays_full_without_package_probe() {
+        let dir = std::env::temp_dir().join(format!(
+            "air-lod-ord-absent-{}-{}",
+            std::process::id(),
+            native_character_lod::sha256_hex(b"absent")
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        // Manifest without LOD ids — must not require/read lod-package/.
+        let manifest = serde_json::json!({
+            "schemaVersion": 1,
+            "files": [{
+                "path": "assets/character/baked-v5/manifest.json",
+                "bytes": 2,
+                "sha256": native_character_lod::sha256_hex(b"{}")
+            }]
+        });
+        std::fs::write(
+            dir.join("manifest.json"),
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        std::fs::create_dir_all(dir.join("assets/character/baked-v5")).unwrap();
+        std::fs::write(dir.join("assets/character/baked-v5/manifest.json"), b"{}").unwrap();
+        let inspect = native_character_lod::inspect_ordinary_packaged_lod_inventory(&dir);
+        assert!(!inspect.admitted);
+        assert!(!inspect.present);
+        assert_eq!(inspect.mode, "off");
+        assert!(inspect.issues.is_empty());
+        assert!(inspect.package_dir.is_none());
+        assert!(admit_ordinary_packaged_raster_lod(&dir, &dummy_mesh_for_admit_tests()).is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn dummy_mesh_for_admit_tests() -> Character {
+        // Ordinary absent path never reaches bind validation; keep a tiny stub
+        // unavailable — use real baked-v5 when present for corrupt/hash tests.
+        Character::load(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/character/baked-v5"),
+        )
+        .expect("baked-v5 available for admission unit tests")
+    }
 
     #[test]
     #[ignore = "requires actual GPU and cooked character; select WGPU_BACKEND"]
@@ -262,6 +624,10 @@ mod tests {
         frame.sun_intensity = 36.;
         frame.enable_sun = 1.;
         let mut character = pollster::block_on(NativeCharacter::new(&device)).unwrap();
+        assert!(
+            !character.raster_lod_enabled(),
+            "default native path must not activate raster LOD"
+        );
         let camera = scene.default_camera();
         let mut sphere_positions: Vec<_> = p
             .spheres
