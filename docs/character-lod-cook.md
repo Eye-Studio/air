@@ -1,7 +1,7 @@
-# Character LOD Cook + Explicit Web Artifact Staging (Candidate)
+# Character LOD Cook + Explicit Web/Native Artifact Staging (Candidate)
 
-Offline medium/distant astronaut LOD candidates and an **explicit post-build**
-web staging path for already-built QA artifacts. Candidate-only: not a
+Offline medium/distant astronaut LOD candidates and **explicit** staging paths
+for already-built QA artifacts / native runtime packages. Candidate-only: not a
 production default, not CI/CD, not MetalFX/native runtime acceptance.
 
 ## Shared policy / loader
@@ -42,21 +42,52 @@ Shared contract helpers: `tools/character-lod-runtime-assets.mjs`
 Marker helpers: `createCharacterLodPackageBuildMarker` /
 `injectCharacterLodPackageConfig` in `tools/build-info.mjs`.
 
+## Explicit native / Android runtime packaging (optional input)
+
+`tools/native-runtime-assets-package.mjs` (`stageNativeRuntimeAssets`) and the
+Android wrapper accept an optional explicit cooked package directory. Default
+output stays the ordinary schemaVersion 1 inventory (no LOD entries). When the
+option is set, the shared validator appends exactly 13 `{path,bytes,sha256}`
+entries under `assets/character/lod-package/`; no new manifest fields (Android
+Rust `deny_unknown_fields`).
+
+```text
+# optional API
+stageNativeRuntimeAssets({ destination, rocket, characterLodPackageDir })
+
+# Android CLI (old two-arg form preserved)
+node tools/android-assets-package.mjs <rocket-mission.json> <new-output-directory>
+node tools/android-assets-package.mjs <rocket-mission.json> <new-output-directory> \
+  --character-lod-package <cooked-dir>
+```
+
+| Rule | Behavior |
+| --- | --- |
+| Unset / blank `characterLodPackageDir` | Default inventory unchanged |
+| Absent / corrupt package | Reject **before** creating the destination |
+| Valid package | Append exactly 13 verified leaves; casefold uniqueness + size budgets apply to the combined inventory |
+| Manifest | schemaVersion 1 `{files:[{path,bytes,sha256}]}` only; written **last** after copied SHA checks |
+| Cook-only extras | Never staged |
+
 ## Verification (bounded synthetic)
 
 ```text
 node --test tests/build-info.test.mjs tests/character-lod-web-stage.test.mjs
+node --test tests/native-runtime-assets-package.test.mjs
 ```
 
 Covers unpackaged/absent no-change, packaged 13-leaf stage + revision preserve +
-marker/inject-once, and corrupt reject-before-write. No full web build, mount,
-deploy, or real donor mutation required.
+marker/inject-once, corrupt reject-before-write, native default/strict JSON shape,
+and native/Android optional LOD append with no mutation on corrupt input. No full
+web build, APK, Cargo, GPU, mount, deploy, or real donor mutation required.
 
 ## Claim boundary
 
 **In scope (candidate):** explicit post-build web artifact packaging for QA;
-fixed marker semantics; policy/loader leaf validation; synthetic fixture tests.
+optional explicit native/Android inventory packaging; fixed marker semantics;
+policy/loader leaf validation; synthetic fixture tests.
 
 **Not claimed:** production build/CI wiring, offline cook emit in this batch,
-browser/GPU/window visual acceptance, deploy, FPS, MetalFX, native runtime
-attach parity from compilation, or treating staged presence as activated LOD.
+browser/GPU/window visual acceptance, APK/Cargo/GPU runtime, deploy, FPS,
+MetalFX, native runtime attach parity from compilation, or treating staged
+presence as activated LOD.
