@@ -2,9 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
+import { includeReleaseAsset } from '../tools/terrain-release-assets.mjs';
 
 const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+const MOSCOW = {
+  key: 'imagery/12/4952/779',
+  file: 'tiles/12/4952/779.png',
+  bytes: 473992,
+  sha256: '1e026c98d78066d8c354ccadf4c2a9c410535ea482a62bda5ae73a933f6c9e97',
+  rgbaSha256: '1297666b6bc3c939968ca994f5686e85a1483e01bcf4295de47c71eebaff7f5a',
+  nodataPixels: 0,
+  latitude: 55.74462890625,
+  longitude: 37.63916015625,
+  zoom: 12,
+};
 
 // These deliberately small data stages use literal, same-directory COPY inputs.
 // Package imports come from node-deps; every relative runtime import must be copied.
@@ -74,7 +86,10 @@ test('detail Docker stage copies the full migrated v3 pack before verification',
   assert.ok(docker.includes(`COPY --from=imagery-detail /app/${root}/ ./${root}/`));
   assert.ok(!read('.dockerignore').includes('annual-v3'));
   const preparation = JSON.parse(read(`${root}/preparation.json`));
-  assert.equal(preparation.tiles.length, 14);
+  assert.equal(preparation.tiles.length, 15);
+  assert.match(preparation.coverageClaim, /not whole-world/);
+  assert.deepEqual(preparation.tiles.find(tile => tile.key === MOSCOW.key), MOSCOW);
+  assert.equal(includeReleaseAsset(`${root}/${MOSCOW.file}`), true);
   for (const tile of preparation.tiles) assert.equal(readFileSync(new URL(`../${root}/${tile.file}`, import.meta.url)).length, tile.bytes);
 });
 

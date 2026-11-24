@@ -30,11 +30,14 @@
 - Default `planPlanetDetail` / `createPlanetDetailPack().plan` at
   55.74462890625, 37.63916015625, height 3000 selects
   `imagery/12/4952/779` from embedded annual-v3 catalog; no QA env flag.
+- Regression pins updated: `tests/worldcover-preparation.test.mjs` and
+  `tests/geographic-docker-inputs.test.mjs` assert exact catalog length 15,
+  Moscow entry digests above, prior `/not whole-world/` coverage claim, and
+  the same `includeReleaseAsset` allowlist witness for the Moscow PNG.
 
 ## Unresolved runtime gates
 
 - No browser/server/deploy/image/FPS/native acceptance in this job.
 - Sidecar `tiles/12/4952/779.json` not written (out of allowed edit set);
   streaming world-data path may still need it separately.
-- `tests/worldcover-preparation.test.mjs` still asserts `tiles.length === 14`;
-  coordinator must update pins after integration. Not a visual/runtime proof.
+- Node pin updates are not a visual/runtime proof.
