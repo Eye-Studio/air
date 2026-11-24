@@ -53,11 +53,13 @@ test('Xcode project links staticlib, stages shared inventory, and omits signing 
   const build = source('platform/ios/build-rust.sh');
   const stage = source('platform/ios/stage-assets.mjs');
   const inventory = source('tools/native-runtime-asset-inventory.mjs');
+  const generator = source('platform/ios/generate-project.rb');
   assert.match(project, /PRODUCT_BUNDLE_IDENTIFIER = "ru\.eye-studio\.ground"/);
   assert.match(project, /-lair_native/);
-  assert.match(project, /build-rust\.sh/);
+  assert.match(project, /\/bin\/sh \\"\$\{PROJECT_DIR\}\/build-rust\.sh\\"/);
   assert.match(project, /payload\/air-runtime/);
   assert.doesNotMatch(project, /DEVELOPMENT_TEAM|PROVISIONING_PROFILE/);
+  assert.match(generator, /\/bin\/sh "\$\{PROJECT_DIR\}\/build-rust\.sh"/);
   assert.match(scheme, /BlueprintName = "Ground"/);
   assert.match(build, /--features native-jolt/);
   assert.match(build, /aarch64-apple-ios/);

@@ -168,7 +168,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PROJECT_DIR}/build-rust.sh\"";
+			shellScript = "/bin/sh \"${PROJECT_DIR}/build-rust.sh\"";
 		};
 		1D1F0CC6D433567D8CB5A926 /* Bundle verified runtime assets */ = {
 			isa = PBXShellScriptBuildPhase;
