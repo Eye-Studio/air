@@ -4,6 +4,26 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Candidate cdeedc6e0 (codex/rocket-residency-release-qa; port of d2e154925
+subset): stop repeated terrain publication after rollback. In
+engine/terrain/relief-residency.mjs, publish() catch always sets
+failedKey=candidate.key after gpu/physics/host rollback (not only former
+job.async path); publish/request stay blocked for that key until retry()
+clears failedKey/error and calls retryLoader. First-point preflight: when
+previous lacks pointField and candidate has it, missing prepareActivation
+returns false early with no error and no GPU allocate; ready candidate kept
+until host supplies the callback. Call sites unchanged by the candidate:
+planet-relief-stream retryLoader -> pointLoader.retry(); app.js
+#terrainRetryBtn -> planetReliefStream.retry() (+ imagery/camera/regional);
+Earth publish passes prepareActivation only when colliderOwnership is
+jolt-geographic-terrain-mesh (EngineGlobalRelief.prepareMigration). Source
+gate: 21 focused Node tests across relief-residency.test.mjs +
+relief-residency-preparation.test.mjs (two new latch/preflight cases;
+first-point test expects defer-without-error then publish). Live scene FPS
+and ordinary image/runtime acceptance remain UNMEASURED/OPEN; do not treat
+as shipped until coordinator integrates. Docs batch updates public terrain
+section in website/docs/mechanisms.md for same-batch wording.
+
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
 generation; browser prepared packs reuse it. Dynamic view/source readiness is
