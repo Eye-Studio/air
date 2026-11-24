@@ -8,6 +8,9 @@ mod math;
 pub mod physics;
 mod platform;
 mod player;
+/// Backend-neutral XR pose / asymmetric projection / controller ABI (CPU only).
+/// Mono desktop path unchanged; no gfx or OpenXR host wiring in this milestone.
+pub mod presentation;
 mod rocket;
 mod scene;
 mod settings;
