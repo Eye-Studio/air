@@ -12,6 +12,8 @@ imports. No blind cherry-pick of the research tree.
   manifesto, checked-in `Ground.xcodeproj`, `build-rust.sh`, shared
   `stage-assets.mjs` (canonical build-root isolation, owned staging/backup
   rollback, confined cleanup), optional `generate-project.rb`, ABI header.
+  Rust build phase uses `/bin/sh "${PROJECT_DIR}/build-rust.sh"` in both the
+  checked-in project and generator (avoids exec-bit failure on 100644 clones).
   CLI remains `node platform/ios/stage-assets.mjs <platform/ios/build/...>`;
   still calls shared `stageNativeRuntimeAssets` only.
 - `native/Cargo.toml`: `staticlib` crate type for the iOS archive link.
@@ -42,11 +44,12 @@ iOS targets, CMake/libclang, external `DEVELOPMENT_TEAM`.
   Injected Node filesystem fixtures cover success, failing stage, failing
   promotion, and alias rejection (no OS symlink privilege required).
 - `node --test --test-timeout=15000 tests/ios-native-host.test.mjs`: exit 0,
-  8/8 PASS, duration_ms 64.8811 (source + injected FS fixtures; no native
-  build).
+  8/8 PASS, duration_ms 64.8018 (source + injected FS fixtures; no native
+  build). Asserts checked-in project and generator both use
+  `/bin/sh "${PROJECT_DIR}/build-rust.sh"`.
 - Remaining boundary: Xcode still dittos `platform/ios/build/<platform>/payload`
   into app Resources after this script; that copy/signing/device path is
   unchanged and unverified here. No accidental codesign, install, device, IPA,
   MetalFX, or FPS claim.
 - Open runtime gates unchanged: link, codesign, install, resume, touch,
-  thermal/FPS.
+  thermal/FPS. No Mac/Xcode/runtime executed in this worker.

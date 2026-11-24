@@ -38,6 +38,8 @@ that window to the connected `UIWindowScene` before GPU init. Do not add another
 `UIApplicationMain`, renderer, or physics world.
 
 Signing keys and provisioning stay outside Git. Supply the team through Xcode or
-`DEVELOPMENT_TEAM`; it is deliberately not hardcoded. Ignore generated
-`platform/ios/build/`, `DerivedData/`, and `xcuserdata/` locally (root `.gitignore`
-does not yet list them on this baseline — flag for coordinator).
+`DEVELOPMENT_TEAM`; it is deliberately not hardcoded. Root `.gitignore` already
+ignores generated `platform/ios/build/`, `platform/ios/DerivedData/`, and
+`platform/ios/Ground.xcodeproj/xcuserdata/`. The Rust build phase invokes
+`/bin/sh "${PROJECT_DIR}/build-rust.sh"` so non-executable (100644) clones still
+run.

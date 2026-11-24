@@ -22,7 +22,7 @@ target.build_configurations.each do |configuration|
   settings['ASSETCATALOG_COMPILER_APPICON_NAME'] = ''
 end
 prepare = target.new_shell_script_build_phase('Build shared Rust engine')
-prepare.shell_script = '"${PROJECT_DIR}/build-rust.sh"'
+prepare.shell_script = '/bin/sh "${PROJECT_DIR}/build-rust.sh"'
 target.build_phases.delete(prepare)
 target.build_phases.unshift(prepare)
 resources = target.new_shell_script_build_phase('Bundle verified runtime assets')
