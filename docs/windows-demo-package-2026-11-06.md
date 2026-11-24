@@ -70,3 +70,28 @@ staged assets, not the release game's image or GPU acceptance.
 
 No browser/shader/default change; this native tooling does not match the web
 deployment path filter. Published web runtime remains7f84e1b8.
+
+## Installed Directory Integrity Verifier
+
+`tools/verify-native-demo-package.mjs` is a read-only checker for an already
+staged `ground-windows-demo-staging` directory. It reuses
+`native-runtime-asset-inventory.mjs::assetId` for asset path grammar, requires
+`GROUND.exe` / `notices/<assets/...>` kinds, and refuses absolute, `..`,
+backslash and reserved `package-manifest.json` entry paths before any payload
+read. The complete allowlist is parsed under a1MiB manifest budget; linked or
+reparse path components, inventory extras/omissions and size/SHA mismatches
+fail closed. Reports keep `publicationReady:false`, retain staging
+`sourceIdentity` (not binary attestation) and do not claim runtime, rights,
+launch, install or store acceptance.
+
+```powershell
+node --test tests/verify-native-demo-package.test.mjs
+node tools/verify-native-demo-package.mjs <staged-package-directory>
+```
+
+Synthetic Node checks cover exact inventory PASS, extras/omissions/hash FAIL,
+symlink escape FAIL, escaping/oversized/`publicationReady:true` manifests FAIL
+without reading sibling secrets. Retained package path
+`.air-agents/release-validation/windows-demo-main-20261106-v1` is probed
+read-only when present; this worktree host lacked that directory, so real
+package re-verification remains an open environment gate (no launch attempted).
