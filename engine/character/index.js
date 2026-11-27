@@ -132,6 +132,102 @@ async function loadFbx(loader, url, signal) {
   } finally { loader.manager.itemEnd(requestURL); }
 }
 
+/** Per createCharacterSystem attempt: CPU Three objects only (not static cache bytes or GPU). */
+function createCharacterAttemptResources(signal) {
+  let released = false;
+  let abortHandler = null;
+  const textures = new Set();
+  const materials = new Set();
+  const geometries = new Set();
+  const roots = new Set();
+  let mixer = null;
+  let mixerRoot = null;
+  function collectObject3DResources(root, geoOut, matOut, texOut) {
+    root.traverse((node) => {
+      if (node.geometry) geoOut.add(node.geometry);
+      const nodeMats = Array.isArray(node.material) ? node.material : node.material ? [node.material] : [];
+      for (const mat of nodeMats) {
+        if (!mat) continue;
+        matOut.add(mat);
+        for (const slot of ['map', 'normalMap', 'metalnessMap', 'roughnessMap', 'alphaMap', 'aoMap', 'emissiveMap']) {
+          if (mat[slot]) texOut.add(mat[slot]);
+        }
+      }
+    });
+  }
+  function trackObject3D(root) {
+    if (!root) return;
+    if (released) {
+      const lateGeometries = new Set();
+      const lateMaterials = new Set();
+      const lateTextures = new Set();
+      collectObject3DResources(root, lateGeometries, lateMaterials, lateTextures);
+      for (const mat of lateMaterials) mat.dispose?.();
+      for (const tex of lateTextures) tex.dispose?.();
+      for (const geo of lateGeometries) geo.dispose?.();
+      return;
+    }
+    roots.add(root);
+    collectObject3DResources(root, geometries, materials, textures);
+  }
+  function noteTexture(tex) {
+    if (tex && !released) textures.add(tex);
+    return tex;
+  }
+  function noteLateTexture(tex) {
+    if (!tex) return tex;
+    if (released) {
+      tex.dispose?.();
+      return null;
+    }
+    textures.add(tex);
+    return tex;
+  }
+  function setMixer(nextMixer, root) {
+    mixer = nextMixer;
+    mixerRoot = root;
+  }
+  function releaseThreeCpuResources() {
+    if (released) return;
+    released = true;
+    if (signal && abortHandler) {
+      signal.removeEventListener('abort', abortHandler);
+      abortHandler = null;
+    }
+    if (mixer) {
+      mixer.stopAllAction();
+      if (mixerRoot) mixer.uncacheRoot(mixerRoot);
+    }
+    for (const mat of materials) mat.dispose?.();
+    for (const tex of textures) tex.dispose?.();
+    for (const geo of geometries) geo.dispose?.();
+    materials.clear();
+    textures.clear();
+    geometries.clear();
+    roots.clear();
+    mixer = null;
+    mixerRoot = null;
+  }
+  function bindSceneAbortAfterPublish() {
+    if (!signal || abortHandler) return;
+    if (signal.aborted) {
+      releaseThreeCpuResources();
+      return;
+    }
+    abortHandler = () => releaseThreeCpuResources();
+    signal.addEventListener('abort', abortHandler, { once: true });
+  }
+  return {
+    trackObject3D,
+    noteTexture,
+    noteLateTexture,
+    setMixer,
+    releaseThreeCpuResources,
+    bindSceneAbortAfterPublish,
+    get released() { return released; },
+  };
+}
+
 let locomotionMode = 'idle';
 
 function resolveAnimState({
@@ -284,8 +380,7 @@ function measureMeshProfile(positions, vertexCount) {
 }
 
 async function createCharacterSystem({signal}={}) {
-  const ownedTextures=[];
-  const disposeOwnedTextures=()=>{for(const tex of ownedTextures)tex?.dispose?.();ownedTextures.length=0;};
+  const attempt = createCharacterAttemptResources(signal);
   try {
   const {
     createMat4Identity,
@@ -306,9 +401,11 @@ async function createCharacterSystem({signal}={}) {
     return url;
   });
   const meshObject = await loadFbx(loader, MESH_FILE, signal);
+  attempt.trackObject3D(meshObject);
   signal?.throwIfAborted();
   const modelRoot = meshObject;
   const skinnedMesh = prepareCharacterModel(modelRoot, TARGET_HEIGHT);
+  attempt.trackObject3D(modelRoot);
 
   const texLoader = new THREE.TextureLoader();
   const suitTexture=async url=>{
@@ -317,8 +414,7 @@ async function createCharacterSystem({signal}={}) {
     const local=URL.createObjectURL(blob);
     try{
       const tex=await texLoader.loadAsync(local);
-      ownedTextures.push(tex);
-      return tex;
+      return attempt.noteLateTexture(tex);
     }finally{URL.revokeObjectURL(local);}
   };
   const [colorMap, normalMap, metallicMap, roughnessMap] = await Promise.all([
@@ -342,6 +438,8 @@ async function createCharacterSystem({signal}={}) {
     mat.metalnessMap = metallicMap;
     mat.roughnessMap = roughnessMap;
   }
+  for (const tex of [colorMap, normalMap, metallicMap, roughnessMap]) attempt.noteTexture(tex);
+  attempt.trackObject3D(modelRoot);
 
   const vertexCount = skinnedMesh.geometry.attributes.position.count;
   const positions = new Float32Array(vertexCount * 3);
@@ -374,6 +472,7 @@ async function createCharacterSystem({signal}={}) {
   });
 
   const mixer = new THREE.AnimationMixer(modelRoot);
+  attempt.setMixer(mixer, modelRoot);
   const actions = {};
   const clipEntries = [
     ['idle', ANIM_FILES.idle, ['idle', 'breath']],
@@ -387,6 +486,7 @@ async function createCharacterSystem({signal}={}) {
   for (const [key, url, names] of clipEntries) {
   signal?.throwIfAborted();
     const object = url === MESH_FILE ? meshObject : await loadFbx(loader, url, signal);
+    if (object !== meshObject) attempt.trackObject3D(object);
     const clip = pickClip(object, names);
     if (!clip) {
       console.warn(`Character: no animation clip in ${url}`);
@@ -510,9 +610,12 @@ async function createCharacterSystem({signal}={}) {
     currentState = nextState;
   }
 
-  ownedTextures.length=0;
+  attempt.bindSceneAbortAfterPublish();
   return {
     ready: true,
+    releaseThreeCpuResources() {
+      attempt.releaseThreeCpuResources();
+    },
     hidePlayerSphere: true,
     meshUpload: {
       indices,
@@ -803,7 +906,7 @@ async function createCharacterSystem({signal}={}) {
     },
   };
   } catch (error) {
-    if (error?.name==='AbortError'||signal?.aborted) disposeOwnedTextures();
+    attempt.releaseThreeCpuResources();
     throw error;
   }
 }

@@ -1,0 +1,92 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Character resource lifetime · loopback QA</title>
+<style>
+  body { background: #14171c; color: #d8dde6; font: 13px/1.45 ui-monospace, monospace; margin: 20px; max-width: 880px; }
+  h1 { font: 600 16px system-ui, sans-serif; margin: 0 0 12px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+  .pass { color: #9fd4a8; }
+  .fail { color: #f4a9a0; }
+  .idle { color: #8b93a7; }
+</style>
+<h1>createCharacterAttemptResources · loopback</h1>
+<dl aria-live="polite" id="rows"></dl>
+<script type="module">
+if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+
+const indexSource = await (await fetch('../engine/character/index.js')).text();
+const begin = indexSource.indexOf('function createCharacterAttemptResources(');
+const end = indexSource.indexOf('\nasync function createCharacterSystem', begin);
+if (begin < 0 || end < begin) throw Error('helper slice failed');
+const helperSource = indexSource.slice(begin, end);
+const api = (0, eval)(`${helperSource}; createCharacterAttemptResources;`);
+
+const rows = document.getElementById('rows');
+const results = [];
+function setRow(id, pass, detail = '') {
+  const dt = document.createElement('dt');
+  dt.textContent = id;
+  const dd = document.createElement('dd');
+  dd.className = pass ? 'pass' : 'fail';
+  dd.textContent = pass ? `PASS${detail ? ` · ${detail}` : ''}` : `FAIL · ${detail}`;
+  rows.append(dt, dd);
+  results.push(pass);
+}
+
+function makeAttempt(aborted = false) {
+  const controller = new AbortController();
+  if (aborted) controller.abort();
+  const attempt = api(controller.signal);
+  return { attempt, controller };
+}
+
+{
+  const { attempt } = makeAttempt(true);
+  const geo = { d: 0, dispose() { this.d++; } };
+  const root = { traverse(fn) { fn({ geometry: geo, material: null }); } };
+  attempt.trackObject3D(root);
+  attempt.releaseThreeCpuResources();
+  setRow('aborted-before-track', geo.d === 1);
+}
+
+{
+  const { attempt, controller } = makeAttempt();
+  const order = [];
+  const geo = { dispose() { order.push('geo'); } };
+  controller.abort();
+  attempt.trackObject3D({ traverse(fn) { fn({ geometry: geo, material: null }); } });
+  attempt.releaseThreeCpuResources();
+  setRow('post-parse abort unified release', order.join(',') === 'geo');
+}
+
+{
+  const { attempt } = makeAttempt(true);
+  const tex = { d: 0, dispose() { this.d++; } };
+  attempt.noteTexture(tex);
+  attempt.bindSceneAbortAfterPublish();
+  setRow('bindSceneAbort already aborted', tex.d === 1 && attempt.released);
+}
+
+{
+  const { attempt } = makeAttempt();
+  const g = { d: 0, dispose() { this.d++; } };
+  const root = { traverse(fn) { fn({ geometry: g, material: null }); fn({ geometry: g, material: null }); } };
+  attempt.releaseThreeCpuResources();
+  attempt.trackObject3D(root);
+  setRow('late track after release dedupes', g.d === 1);
+}
+
+{
+  const { attempt, controller } = makeAttempt();
+  controller.abort();
+  const late = { d: 0, dispose() { this.d++; } };
+  const kept = attempt.noteLateTexture(late);
+  attempt.releaseThreeCpuResources();
+  setRow('noteLateTexture abort-before-release', kept === late && late.d === 1);
+}
+
+const overall = document.createElement('p');
+overall.className = results.every(Boolean) ? 'pass' : 'fail';
+overall.textContent = results.every(Boolean) ? 'OVERALL PASS' : 'OVERALL FAIL';
+document.body.append(overall);
+</script>
