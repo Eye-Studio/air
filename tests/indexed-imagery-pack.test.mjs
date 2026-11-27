@@ -84,6 +84,98 @@ test('metadata budgets, cancellation and unsupported zoom never start unbounded 
   await assert.rejects(h.pack.entry(imageryTileAt(0, 0, 7)), /budget/);
 });
 
+test('failed index fetch reports relative path, status and cache mode without host or query', async () => {
+  const h = fixture(), tile = imageryTileAt(46.5, 9.5, 7);
+  const columnPath = `columns/7/${tile.x}.json`;
+  const pack = createIndexedImageryPack({ root, fetch: async url => {
+    if (url.split('?')[0].endsWith(columnPath)) return new Response('', { status: 404 });
+    const file = h.files.get(url.split('?')[0]);
+    if (!file) throw Error('Unexpected external request');
+    return new Response(file);
+  } });
+  await assert.rejects(pack.entry(tile), error => {
+    assert.match(error.message, /Imagery index HTTP 404 · columns\/7\/\d+\.json · cache reload/);
+    assert.doesNotMatch(error.message, /https?:\/\/|sha256=|localhost/i);
+    return true;
+  });
+});
+
+test('pinned hash index retries stale HTTP-cache 404 once with reload then validates', async () => {
+  const h = fixture(), bytes = h.files.get(`${root}/manifest.json`), requests = [];
+  const expectedManifest = { bytes: bytes.length, sha256: hash(bytes) };
+  let manifestAttempts = 0;
+  const pack = createIndexedImageryPack({ root, expectedManifest, fetch: async (url, init) => {
+    requests.push({ url, init });
+    if (!url.split('?')[0].endsWith('manifest.json')) {
+      const file = h.files.get(url.split('?')[0]);
+      if (!file) throw Error('Unexpected external request');
+      return new Response(file);
+    }
+    manifestAttempts += 1;
+    if (init.cache === 'force-cache') return new Response('', { status: 404 });
+    return new Response(bytes);
+  } });
+  await pack.entry(imageryTileAt(0, 0, 7));
+  assert.equal(manifestAttempts, 2);
+  assert.deepEqual(requests.slice(0, 2).map(r => r.init.cache), ['force-cache', 'reload']);
+  assert.match(requests[0].url, /manifest\.json\?sha256=/);
+  assert.equal(requests[1].url, requests[0].url, 'reload keeps the signed URL unchanged');
+});
+
+test('pinned hash index treats reload 404 as terminal without further IO', async () => {
+  const h = fixture(), bytes = h.files.get(`${root}/manifest.json`), requests = [];
+  const expectedManifest = { bytes: bytes.length, sha256: hash(bytes) };
+  const pack = createIndexedImageryPack({ root, expectedManifest, fetch: async (url, init) => {
+    requests.push({ url, init });
+    if (url.split('?')[0].endsWith('manifest.json')) return new Response('', { status: 404 });
+    const file = h.files.get(url.split('?')[0]);
+    if (!file) throw Error('Unexpected external request');
+    return new Response(file);
+  } });
+  await assert.rejects(pack.entry(imageryTileAt(0, 0, 7)), /Imagery index HTTP 404 · manifest\.json · cache reload/);
+  assert.equal(requests.filter(r => r.url.includes('manifest.json')).length, 2);
+  assert.equal(requests.filter(r => r.init.cache === 'reload').length, 1);
+});
+
+test('pinned hash index recovery honors abort before reload fetch', async () => {
+  const h = fixture(), bytes = h.files.get(`${root}/manifest.json`), requests = [];
+  const expectedManifest = { bytes: bytes.length, sha256: hash(bytes) };
+  const abort = new AbortController();
+  const pack = createIndexedImageryPack({ root, expectedManifest, fetch: async (url, init) => {
+    requests.push({ url, init });
+    if (url.split('?')[0].endsWith('manifest.json')) {
+      if (init.cache === 'force-cache') {
+        abort.abort(Error('cancelled'));
+        return new Response('', { status: 404 });
+      }
+    }
+    const file = h.files.get(url.split('?')[0]);
+    if (!file) throw Error('Unexpected external request');
+    return new Response(file);
+  } });
+  await assert.rejects(pack.entry(imageryTileAt(0, 0, 7), abort.signal), /cancelled/);
+  assert.equal(requests.filter(r => r.url.includes('manifest.json')).length, 1);
+  assert.equal(requests[0].init.cache, 'force-cache');
+});
+
+test('pinned hash index rejects corrupt reload bytes without another fetch', async () => {
+  const h = fixture(), bytes = h.files.get(`${root}/manifest.json`), requests = [];
+  const expectedManifest = { bytes: bytes.length, sha256: hash(bytes) };
+  const corrupt = Buffer.from(bytes); corrupt[0] ^= 1;
+  const pack = createIndexedImageryPack({ root, expectedManifest, fetch: async (url, init) => {
+    requests.push({ url, init });
+    if (!url.split('?')[0].endsWith('manifest.json')) {
+      const file = h.files.get(url.split('?')[0]);
+      if (!file) throw Error('Unexpected external request');
+      return new Response(file);
+    }
+    if (init.cache === 'force-cache') return new Response('', { status: 404 });
+    return new Response(corrupt);
+  } });
+  await assert.rejects(pack.entry(imageryTileAt(0, 0, 7)), /Imagery index integrity/);
+  assert.equal(requests.filter(r => r.url.includes('manifest.json')).length, 2);
+});
+
 test('pinned release roots use hash-addressed URLs and reject stale HTTP cache bytes', async () => {
   const h = fixture(), bytes = h.files.get(`${root}/manifest.json`), requests = [];
   const expectedManifest = { bytes: bytes.length, sha256: hash(bytes) };

@@ -92,6 +92,12 @@ capped at entry to both; v4/dual-fine need explicit handling, not geometry loss.
 
 ## Implementation Routes
 
+Pinned NASA BMNG index JSON: a 404 under `force-cache` triggers one same-URL
+`reload`; size, SHA-256 and cancellation checks still apply. See [public
+mechanism](../../website/docs/mechanisms.md#nasa-index-json-retry) and
+[`readJson`](../../env/browser/indexed-imagery-pack.mjs). This is not the
+manual geo retry or a JPEG retry.
+
 | Task | Read First |
 | --- | --- |
 | Shared data acquisition/residency and host ports | [Host boundary](../../docs/planet-relief-host-ports-2026-10-28.md) |
