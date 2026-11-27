@@ -46,6 +46,35 @@ Hard проверяет видимость выбранного направле
 
 Когда данных треугольников и капсул персонажа нет, [`rhi/webgpu-scene-buffers.js`](rhi/webgpu-scene-buffers.js) не заполняет и не загружает уже пустой блок повторно. Начальное нулевое состояние обеспечивает WebGPU; после удаления персонажа блок очищается один раз. Активные данные и отдельные диапазоны CPU BVH / GPU-refit обновляются как прежде. Это сокращает загрузки данных, но само по себе не доказывает прирост FPS.
 
+### Кэш байтов модели персонажа {#character-model-byte-cache}
+
+Опционально декодированные байты same-origin FBX и анимаций космонавта могут
+храниться в CacheStorage и повторно запрашиваться с условной проверкой
+(`engine/assets/static-byte-loader.mjs`, загрузка в
+[`engine/character/index.js`](engine/character/index.js)). Это кэш сетевых
+байтов до `FBXLoader.parse`, а не готовой модели на GPU и не замена повторного
+разбора или загрузки текстур. Квоты, устаревание и отказ хранилища — как в
+внутренней спецификации; опциональный кэш байтов уже есть в основной ветке.
+
+**Candidate (English, not shipped):** A per-scene attempt helper in the character
+loader may release Three.js CPU resources and cancel in-flight mesh fetches when
+leaving a scene. Loopback QA `8fc1808d3` logged held→aborted on a late
+`running.fbx` animation fetch after the primary mesh had parsed and the mixer was
+created but before the layer published; menu exit and lab re-entry then logged
+body-complete on the next animation request. Earlier revision `8762c7774` logged
+held→aborted on the primary `breathing-idle-mesh.fbx` fetch. The held static host
+sends only a 128-byte prefix on deliberate holds—no evidence that aborted partial
+transfers cached body bytes. Suit color PNG may still be requested on the WebGPU
+path before FBX parse finishes; that parallel texture work is not evidence of
+broken late-loader cancellation. Reload checks matched digests for `running.fbx`
+animation (402640 bytes) and suit `Color.png` (1694224 bytes) across initial load,
+cache, and reload; identical SHA does not guarantee the network body was fetched
+again. The browser loopback harness exercises exactly five dispose/abort orderings
+(`aborted-before-track`, post-parse unified release, bindSceneAbort when already
+aborted, late track dedupe after release, noteLateTexture before release)—not
+measured heap retention. Mac, mobile, deploy, and production acceptance are not
+claimed for the lifecycle helper.
+
 ## Отражения и стекло {#reflections-glass}
 
 Назначение: зеркальные/glossy отражения и стеклянный transport в цепочке Pro Render.
