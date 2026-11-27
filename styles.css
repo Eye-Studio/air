@@ -172,7 +172,7 @@ canvas {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.72);
-  z-index: 11;
+  z-index: 92;
 }
 .hidden {
   display: none !important;
@@ -321,7 +321,7 @@ body.menu-mode #controls input { accent-color: #bc964c; }
 #controls {
   font-family: 'Ground Inter', sans-serif;
   position: fixed;
-  z-index: 12;
+  z-index: 93;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);

@@ -1,0 +1,170 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rocket / telemetry modal layering · CSS QA</title>
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body.qa-host { overflow: auto; min-height: 100vh; }
+  body.qa-host #glcanvas { display: none; }
+  #qaReport {
+    position: fixed;
+    left: 8px;
+    top: 8px;
+    z-index: 200;
+    max-width: min(420px, calc(100vw - 16px));
+    margin: 0;
+    padding: 10px 12px;
+    background: #0c0e12ee;
+    border: 1px solid #2a3040;
+    font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #d8dde6;
+    pointer-events: none;
+  }
+  #qaReport .pass { color: #9fd4a8; }
+  #qaReport .fail { color: #f4a9a0; }
+  .hit-probe { position: absolute; width: 1px; height: 1px; pointer-events: none; opacity: 0; }
+</style>
+<pre id="qaReport" aria-live="polite">RUNNING…</pre>
+
+<canvas id="glcanvas"></canvas>
+<div id="hudTop">
+  <button id="settingsBtnProbe" type="button">Settings</button>
+</div>
+<div id="settingsOverlay" class="hidden"></div>
+<div id="controls" class="hidden" role="dialog" aria-modal="true">
+  <div class="settingsHeader">
+    <h2>Settings</h2>
+    <button id="closeSettingsBtn" type="button">Close</button>
+  </div>
+  <div class="settingsTabs" role="tablist">
+    <button type="button" class="active" data-settings-tab="system" id="systemTabBtn">System</button>
+    <button type="button" data-settings-tab="render">Render</button>
+  </div>
+  <div class="settingsGrid">
+    <fieldset data-tab="system">
+      <legend>System</legend>
+      <label>Probe<input type="text" id="systemTabField" value="layer-qa" /></label>
+    </fieldset>
+  </div>
+</div>
+<pre id="framePerfPanel" style="position:fixed;right:8px;bottom:8px;z-index:40;margin:0;padding:8px 10px;max-width:min(42rem,92vw);pointer-events:auto;background:rgba(6,14,12,0.82);border:1px solid rgba(120,200,160,0.35);font:12px monospace;color:#d7ffe4">framePerf</pre>
+<div id="rocketTelemetryOverlay" style="position:fixed;right:12px;bottom:115px;z-index:20;max-width:min(700px,calc(100vw - 24px));padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none">rocket telemetry</div>
+
+<span id="probeSystemTab" class="hit-probe"></span>
+<span id="probeSystemField" class="hit-probe"></span>
+<span id="probeBackdrop" class="hit-probe"></span>
+<span id="probePerf" class="hit-probe"></span>
+<span id="probeHud" class="hit-probe"></span>
+
+<script>
+(function () {
+  const REGRESSION_BLOB = '09001fe4026da2353ce1b3f30d2b0f690585004b';
+  const report = document.getElementById('qaReport');
+  const lines = [];
+  let failed = false;
+
+  function pass(label, detail) {
+    lines.push(`PASS · ${label}${detail ? ' · ' + detail : ''}`);
+  }
+  function fail(label, detail) {
+    failed = true;
+    lines.push(`FAIL · ${label}${detail ? ' · ' + detail : ''}`);
+  }
+
+  document.body.classList.add('qa-host');
+
+  const overlay = document.getElementById('settingsOverlay');
+  const controls = document.getElementById('controls');
+  const systemTab = document.getElementById('systemTabBtn');
+  const systemField = document.getElementById('systemTabField');
+  const perf = document.getElementById('framePerfPanel');
+  const hudBtn = document.getElementById('settingsBtnProbe');
+
+  function zIndex(el) {
+    return Number.parseInt(getComputedStyle(el).zIndex, 10);
+  }
+
+  const oz = zIndex(overlay);
+  const cz = zIndex(controls);
+  if (oz === 92) pass('settingsOverlay z-index', String(oz));
+  else fail('settingsOverlay z-index', `expected 92, got ${oz}`);
+  if (cz === 93) pass('controls z-index', String(cz));
+  else fail('controls z-index', `expected 93, got ${cz}`);
+  if (oz > 51 && cz > 51) pass('modal stack above ordinary inline telemetry (≤51)');
+  else fail('modal stack above ordinary inline telemetry (≤51)', `overlay=${oz} controls=${cz}`);
+  if (oz < 100 && cz < 100) pass('modal stack below boot loader (100)');
+  else fail('modal stack below boot loader (100)', `overlay=${oz} controls=${cz}`);
+
+  lines.push(`INFO · regression baseline blob ${REGRESSION_BLOB} (pre-fix overlay 11 / #controls 12)`);
+
+  function placeProbe(probe, target) {
+    const r = target.getBoundingClientRect();
+    probe.style.left = `${Math.round(r.left + r.width / 2)}px`;
+    probe.style.top = `${Math.round(r.top + r.height / 2)}px`;
+    return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+  }
+
+  function hitTarget(x, y) {
+    return document.elementFromPoint(x, y);
+  }
+
+  function ancestorHasId(node, id) {
+    for (let el = node; el; el = el.parentElement) {
+      if (el.id === id) return true;
+    }
+    return false;
+  }
+
+  overlay.classList.remove('hidden');
+  controls.classList.remove('hidden');
+
+  const systemPt = placeProbe(document.getElementById('probeSystemTab'), systemTab);
+  const systemHit = hitTarget(systemPt.x, systemPt.y);
+  if (systemHit === systemTab || ancestorHasId(systemHit, 'controls')) {
+    pass('System tab hit-test (modal open)', systemHit?.id || systemHit?.tagName);
+  } else {
+    fail('System tab hit-test (modal open)', `got ${systemHit?.id || systemHit?.tagName}`);
+  }
+
+  const fieldPt = placeProbe(document.getElementById('probeSystemField'), systemField);
+  const fieldHit = hitTarget(fieldPt.x, fieldPt.y);
+  if (ancestorHasId(fieldHit, 'controls')) {
+    pass('System tab field hit-test (modal open)');
+  } else {
+    fail('System tab field hit-test (modal open)', `got ${fieldHit?.id || fieldHit?.tagName}`);
+  }
+
+  const backdropPt = { x: 24, y: 24 };
+  const backdropHit = hitTarget(backdropPt.x, backdropPt.y);
+  if (backdropHit === overlay) pass('backdrop hit-test (modal open)');
+  else fail('backdrop hit-test (modal open)', `expected #settingsOverlay, got ${backdropHit?.id || backdropHit?.tagName}`);
+
+  const rocketTel = document.getElementById('rocketTelemetryOverlay');
+  const pz = zIndex(perf);
+  const rz = zIndex(rocketTel);
+  if (pz === 40 && rz === 20) pass('fixture Rocket/telemetry inline z', `framePerf=${pz} status=${rz}`);
+  else fail('fixture Rocket/telemetry inline z', `framePerf=${pz} status=${rz}`);
+  if (pz < cz && rz < oz) pass('inline telemetry z below in-game modal stack');
+  else fail('inline telemetry z below in-game modal stack', `perf=${pz} rocket=${rz} overlay=${oz} controls=${cz}`);
+
+  overlay.classList.add('hidden');
+  controls.classList.add('hidden');
+
+  const hudPt = placeProbe(document.getElementById('probeHud'), hudBtn);
+  const hudHit = hitTarget(hudPt.x, hudPt.y);
+  if (hudHit === hudBtn || ancestorHasId(hudHit, 'hudTop')) {
+    pass('HUD interactive after modal dismissed', hudHit?.id || hudHit?.tagName);
+  } else {
+    fail('HUD interactive after modal dismissed', `got ${hudHit?.id || hudHit?.tagName}`);
+  }
+
+  lines.push(`viewport ${Math.round(window.innerWidth)}×${Math.round(window.innerHeight)}`);
+  report.innerHTML = lines.map((line) => {
+    const cls = line.startsWith('FAIL') ? 'fail' : line.startsWith('PASS') ? 'pass' : '';
+    return cls ? `<span class="${cls}">${line}</span>` : line;
+  }).join('\n');
+  if (failed) report.classList.add('fail');
+  else report.classList.add('pass');
+  document.title = failed ? 'FAIL · modal layering QA' : 'PASS · modal layering QA';
+})();
+</script>
