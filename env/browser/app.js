@@ -23,6 +23,21 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
     && params.get('lazyPrimaryTransmission') === '1';
 }
 
+/** Opt-in loopback QA: orbitGlassEarlyPreview=1 — minimal glass graph while specular compiles. */
+function shouldUseOrbitGlassEarlyPreview({
+  hostname, search, scene, water, forcePrimaryTransmission, precisionQA,
+  enableStereo, compareEnabled, forceGlossy, forceIndirect,
+}) {
+  const params = new URLSearchParams(search);
+  if (params.getAll('orbitGlassEarlyPreview').length !== 1
+      || params.get('orbitGlassEarlyPreview') !== '1') return false;
+  if (scene !== 'orbit') return false;
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(hostname)) return false;
+  if (water || forcePrimaryTransmission || precisionQA) return false;
+  if (enableStereo || compareEnabled || forceGlossy || forceIndirect) return false;
+  return true;
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -50,6 +65,7 @@ const followCameraQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hos
 let followCameraQASample = null, followCameraQAFrames = 0;
 let updateCorePreparation = null;
 let updateTransmissionPreparation = null;
+let updateOrbitGlassEarlyPreview = null;
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
@@ -1769,6 +1785,18 @@ async function initRHI() {
     packet: globalReliefPayload?.packet, location,
     ordinaryAdaptive: ACTIVE_SCENE === 'earth' && waterBodies.length === 0,
   });
+  const orbitGlassEarlyPreview = shouldUseOrbitGlassEarlyPreview({
+    hostname: location.hostname,
+    search: location.search,
+    scene: ACTIVE_SCENE,
+    water: waterBodies.length > 0,
+    forcePrimaryTransmission,
+    precisionQA,
+    enableStereo,
+    compareEnabled: graphicsCompare.state.enabled,
+    forceGlossy: forceGlossyPass,
+    forceIndirect: forceIndirectPass,
+  });
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
@@ -1783,6 +1811,7 @@ async function initRHI() {
     lazyPrimaryTransmission,
     reliefSourcePolicy: initialReliefSourcePolicy.mode,
     reliefSourceCapability: initialReliefSourcePolicy.capability,
+    orbitGlassEarlyPreview,
     proPrimarySkyMiss: precisionQA && framePerfEnabled
       && ['0', '1'].includes(new URLSearchParams(location.search).get('proPrimarySkyMiss'))
       ? new URLSearchParams(location.search).get('proPrimarySkyMiss') === '1' : undefined,
@@ -1846,6 +1875,24 @@ async function initRHI() {
     compact: !framePerfEnabled, language: document.documentElement.lang || 'en' });
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
     language: document.documentElement.lang || 'en' });
+  if (orbitGlassEarlyPreview) {
+    const orbitGlassEarlyPanel = document.createElement('div');
+    orbitGlassEarlyPanel.setAttribute('role', 'status');
+    orbitGlassEarlyPanel.style.cssText = 'position:fixed;left:12px;top:160px;max-width:520px;padding:8px;background:#10281cee;color:#b1e1ff;z-index:49;font:12px monospace';
+    orbitGlassEarlyPanel.hidden = true;
+    document.body.append(orbitGlassEarlyPanel);
+    sceneLifetime.signal.addEventListener('abort', () => orbitGlassEarlyPanel.remove(), { once: true });
+    updateOrbitGlassEarlyPreview = () => {
+      if (sceneClosed) return;
+      const status = rhi.getOrbitGlassEarlyPreviewStatus?.();
+      orbitGlassEarlyPanel.hidden = status?.active !== true;
+      if (status?.active === true) {
+        orbitGlassEarlyPanel.textContent = status.label
+          ?? 'Loopback QA: early glass dispatch active; specular still compiling (not final).';
+      }
+    };
+    updateOrbitGlassEarlyPreview();
+  }
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
     signal: sceneLifetime.signal, getContext: () => {
       const local = terrainPatch?.worldToLocal(viewCamPos);
@@ -2069,6 +2116,7 @@ function render(timeMs) {
   initialReliefPublication?.publish();
   updateCorePreparation?.();
   updateTransmissionPreparation?.();
+  updateOrbitGlassEarlyPreview?.();
   let gpuBurstSubmitted = false;
   if (gpuBurstQA && !gpuBurstStopped) {
     // Run only one submitted frame at a time. The microtask waits until this

@@ -75,6 +75,106 @@
    * Captures scene/character/post/blit work recorded on the same encoder.
    * Readback is async after submit; never awaits GPU in the render path.
    */
+  const ORBIT_GLASS_EARLY_FROZEN_DISPATCH = Object.freeze({
+    skipGlossy: true,
+    skipIndirect: true,
+    skipSpecular: true,
+  });
+  const ORBIT_GLASS_EARLY_PENDING_LABEL =
+    'Loopback QA: early glass dispatch active; specular still compiling (not final).';
+  const ORBIT_GLASS_EARLY_PREVIEW_OFF = Object.freeze({
+    active: false, failClosed: false, label: null, reason: 'off',
+  });
+  const ORBIT_GLASS_EARLY_PREVIEW_ACTIVE = Object.freeze({
+    active: true,
+    failClosed: false,
+    frozen: ORBIT_GLASS_EARLY_FROZEN_DISPATCH,
+    label: ORBIT_GLASS_EARLY_PENDING_LABEL,
+    reason: 'active',
+  });
+
+  function orbitGlassEarlyInactive(reason, failClosed = false) {
+    if (reason === 'off') return ORBIT_GLASS_EARLY_PREVIEW_OFF;
+    return Object.freeze({ active: false, failClosed, label: null, reason });
+  }
+
+  function reflectionBaseGraphReady(proPipelines, specularRequested) {
+    return proPipelines.hasReflectionPasses({
+      skipGlossy: true,
+      skipIndirect: true,
+      skipSpecular: !specularRequested,
+    });
+  }
+
+  function specularReflectionPending(proPipelines, specularRequested, reflectionCompilePending) {
+    return reflectionCompilePending === true
+      && specularRequested === true
+      && !reflectionBaseGraphReady(proPipelines, specularRequested);
+  }
+
+  /** Pure contract for loopback Orbit early-glass dispatch; no GPU I/O. */
+  function resolveOrbitGlassEarlyPreviewDispatch(readers) {
+    const {
+      enabled, frame, proPipelines, proBufferBindGroups, reflectionFailure,
+      primaryWater, specularRequested, glossyRequested, indirectRequested,
+      reflectionCompilePending, optionalReflection,
+    } = readers;
+    if (enabled !== true) return ORBIT_GLASS_EARLY_PREVIEW_OFF;
+    if (primaryWater) return orbitGlassEarlyInactive('wet', true);
+    if (frame?.skipSceneRender) return orbitGlassEarlyInactive('skip-scene-render');
+    if (reflectionFailure) return orbitGlassEarlyInactive('specular-failed');
+    if (!proPipelines.isCoreReady()) return orbitGlassEarlyInactive('core-pending');
+    if (!proPipelines.isTransmissionReady()) return orbitGlassEarlyInactive('transmission-pending');
+    if (frame?.primaryViewCount !== 1) {
+      return orbitGlassEarlyInactive(
+        frame?.primaryViewCount > 1 ? 'multi-view' : 'non-mono-frame',
+        frame?.primaryViewCount > 1,
+      );
+    }
+    // Rigid or rigid+actor deferral is a different partial frame (deferOutput / no outputOnly).
+    // Actor-only pending is ordinary Orbit: preliminary trace→glass→atmosphere→output, then outputOnly.
+    if (frame?.rasterRigidPending) {
+      return orbitGlassEarlyInactive('partial-frame');
+    }
+    if (proPipelines.needsReliefRealFrame?.()) {
+      return orbitGlassEarlyInactive('stale-relief-history');
+    }
+    if (glossyRequested === true || indirectRequested === true) {
+      return orbitGlassEarlyInactive('optional-reflection-busy');
+    }
+    const specularPending = specularReflectionPending(
+      proPipelines, specularRequested, reflectionCompilePending);
+    if (reflectionBaseGraphReady(proPipelines, specularRequested)) {
+      return orbitGlassEarlyInactive('final-graph');
+    }
+    if (!specularPending) return orbitGlassEarlyInactive('specular-not-requested');
+    if (!proPipelines.hasReflectionPasses(ORBIT_GLASS_EARLY_FROZEN_DISPATCH)) {
+      return orbitGlassEarlyInactive('minimal-graph-pending');
+    }
+    if (!proBufferBindGroups?.atmosphereGlass || !proBufferBindGroups?.glass) {
+      return orbitGlassEarlyInactive('missing-binding');
+    }
+    return ORBIT_GLASS_EARLY_PREVIEW_ACTIVE;
+  }
+
+  /** CPU-only: actor-pending early glass matches skipSpecular fxScratch plan and output-only re-entry. */
+  function orbitGlassEarlyCharacterPendingOutputContract(primaryTransmission = true) {
+    return Object.freeze({
+      preliminaryOutputPassId: 'output',
+      preliminaryDeferOutput: false,
+      frozenDispatch: ORBIT_GLASS_EARLY_FROZEN_DISPATCH,
+      skipSpecularPlan: Object.freeze({
+        passes: Object.freeze(
+          primaryTransmission
+            ? ['trace', 'direct', 'glass', 'atmosphere', 'output']
+            : ['trace', 'direct', 'atmosphere', 'output'],
+        ),
+        atmosphereInput: primaryTransmission ? 'fxScratch' : 'litColor',
+      }),
+      reentryOutputOnly: Object.freeze({ passes: Object.freeze(['output']), atmosphereInput: null }),
+    });
+  }
+
   function createGpuFrameTimer({
     device,
     queue,
@@ -274,6 +374,7 @@
 
 async function createWebGPURHI(canvas, {
     maxSpheres, maxBoxes = 32, maxLineLights = 8,
+    orbitGlassEarlyPreview = false,
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0,
@@ -299,6 +400,10 @@ async function createWebGPURHI(canvas, {
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
         || reliefSourcePolicy !== 'legacy' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source policy');
+    if (typeof orbitGlassEarlyPreview !== 'boolean') throw TypeError('orbitGlassEarlyPreview must be boolean');
+    if (orbitGlassEarlyPreview && (primaryWater || !primaryTransmission || !orbitalGeometry)) {
+      throw TypeError('Orbit glass early preview requires dry orbital primary transmission');
+    }
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
@@ -524,6 +629,7 @@ async function createWebGPURHI(canvas, {
     let glossyRequested = initialGlossy || forceGlossy;
     let indirectRequested = initialIndirect || forceIndirect;
     let specularRequested = initialSpecular || primaryWater || glossyRequested || indirectRequested;
+    let orbitGlassEarlyPreviewStatus = null;
     let reflectionFailure = null;
     const reportedReflectionFailures = new WeakSet();
     let disposePromise = null;
@@ -878,6 +984,9 @@ async function createWebGPURHI(canvas, {
       getTransmissionObservationStatus() { return transmissionObserver?.getStatus() ?? null; },
       needsTransmissionRealFrame() { return proPipelines.needsTransmissionRealFrame() || Boolean(needsTransmissionObservation()); },
       retryTransmissionPreparation() { return proPipelines.retryTransmission(); },
+      getOrbitGlassEarlyPreviewStatus() {
+        return orbitGlassEarlyPreviewStatus;
+      },
       setPrimaryGlassDemandEnabled(enabled) { proPipelines.setPrimaryGlassDemandEnabled(enabled); },
       getReflectionCompilationStatus() {
         const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
@@ -1197,6 +1306,31 @@ async function createWebGPURHI(canvas, {
           adaptiveAerialOwner.observeEligibleView(wantsAerial && monoAerial && worldGeometry && !cooperativeAtmosphere
             && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
+          let earlyActive = false;
+          if (orbitGlassEarlyPreview) {
+            const earlyGlass = resolveOrbitGlassEarlyPreviewDispatch({
+              enabled: true,
+              frame,
+              proPipelines,
+              proBufferBindGroups,
+              reflectionFailure,
+              primaryWater,
+              specularRequested,
+              glossyRequested,
+              indirectRequested,
+              reflectionCompilePending: Boolean(reflectionCompilePromise),
+              optionalReflection: {
+                glossyPending: Boolean(optionalJobs.glossy.promise),
+                glossyFailed: Boolean(optionalJobs.glossy.failure),
+                indirectPending: Boolean(optionalJobs.indirect.promise),
+                indirectFailed: Boolean(optionalJobs.indirect.failure),
+              },
+            });
+            orbitGlassEarlyPreviewStatus = earlyGlass;
+            earlyActive = earlyGlass.active === true;
+          } else {
+            orbitGlassEarlyPreviewStatus = null;
+          }
           const proDispatch = {
             sunLensBindGroup:sunLensOwner?.prepare(viewSlot,{view,frame,volume:staticSunCaster?.volume??null}),
             clouds: frame.cloudLayer?.enabled === true,
@@ -1208,9 +1342,9 @@ async function createWebGPURHI(canvas, {
             viewWidth,
             viewHeight,
             viewOffsetX: Math.trunc(Math.fround(view.eyeOffsetX)),
-            skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
-            skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
-            skipSpecular: !specularRequested,
+            skipGlossy: earlyActive ? true : !glossyRequested || !proPipelines.hasGlossyPass(),
+            skipIndirect: earlyActive ? true : !indirectRequested || !proPipelines.hasIndirectPass(),
+            skipSpecular: earlyActive ? true : !specularRequested,
             afterPrimaryTrace: transmissionSampleEncoder === encoder ? dimensions => {
               try { transmissionObserver.encodeView({ slot: viewSlot, ...dimensions, waterEnabled: primaryWater }); }
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
@@ -1649,5 +1783,14 @@ async function createWebGPURHI(canvas, {
     }
   }
 
-  window.EngineWebGPURHI = { createWebGPURHI };
+  window.EngineWebGPURHI = {
+    createWebGPURHI,
+    resolveOrbitGlassEarlyPreviewDispatch,
+    orbitGlassEarlyCharacterPendingOutputContract,
+    reflectionBaseGraphReady,
+    specularReflectionPending,
+    ORBIT_GLASS_EARLY_FROZEN_DISPATCH,
+    ORBIT_GLASS_EARLY_PREVIEW_OFF,
+    ORBIT_GLASS_EARLY_PREVIEW_ACTIVE,
+  };
 })();
