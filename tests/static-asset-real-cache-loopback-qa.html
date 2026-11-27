@@ -1,0 +1,445 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Static asset · real CacheStorage loopback QA</title>
+<style>
+  body { background: #14171c; color: #d8dde6; font: 13px/1.45 ui-monospace, monospace; margin: 20px; max-width: 1040px; }
+  h1 { font: 600 16px system-ui, sans-serif; margin: 0 0 8px; }
+  h2 { font: 600 14px system-ui, sans-serif; margin: 20px 0 8px; }
+  #meta, #sw-note, #steps { color: #8b93a7; margin: 0 0 12px; line-height: 1.45; }
+  #sw-note.warn { color: #e8c27a; }
+  #phase-banner { margin: 0 0 12px; padding: 10px 12px; border-radius: 4px; border: 1px solid #3a4458; background: #1a1f28; }
+  #phase-banner.warn { border-color: #6a5840; color: #e8c27a; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  button {
+    font: 12px system-ui, sans-serif;
+    background: #1e2430;
+    color: #d8dde6;
+    border: 1px solid #3a4458;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #5a6a88; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 16px; }
+  dt { opacity: 0.85; }
+  dd { margin: 0; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #0c0e12; border: 1px solid #2a3040; padding: 12px; border-radius: 4px; }
+  .pass { color: #9fd4a8; }
+  .fail { color: #f4a9a0; }
+  .idle { color: #8b93a7; }
+  .info { color: #a8c4e8; }
+  code { font-size: 12px; }
+</style>
+<h1>Static bytes · engine/assets loader loopback QA</h1>
+<p id="meta"></p>
+<p id="sw-note" class="idle">(service worker check…)</p>
+<div id="phase-banner" class="idle" role="status">(phase…)</div>
+<ol id="steps">
+  <li>Open this page on loopback HTTPS (e.g. <code>https://127.0.0.1:4204/tests/static-asset-real-cache-loopback-qa.html</code>).</li>
+  <li>Press <strong>① Warm cache</strong> — cold loads via <code>browserStaticAssets</code>; populates <code>air-static-bytes-v1</code> if the browser allows CacheStorage.</li>
+  <li>Perform a <strong>full tab reload</strong> (same URL). Do not clear site data.</li>
+  <li>After reload, press <strong>② Verify cache + reload bytes</strong> — inspect existing CacheStorage keys (read-only) and load again through the same modules.</li>
+</ol>
+<div class="actions">
+  <button type="button" id="btn-warm">① Warm cache</button>
+  <button type="button" id="btn-verify" disabled>② Verify cache + reload bytes</button>
+  <button type="button" id="btn-clear-session" title="Removes only this page's sessionStorage handoff marker; does not touch CacheStorage">Clear QA session marker only</button>
+</div>
+<dl aria-live="polite">
+  <dt>Overall</dt><dd id="overall" class="idle">IDLE · run step ①</dd>
+  <dt>Loopback + HTTPS</dt><dd id="u-host" class="idle">—</dd>
+  <dt>Service worker</dt><dd id="u-sw" class="idle">—</dd>
+  <dt>Loader modules (no injected fetch)</dt><dd id="u-import" class="idle">—</dd>
+  <dt>FBX warm load</dt><dd id="u-warm-fbx" class="idle">—</dd>
+  <dt>PNG warm load</dt><dd id="u-warm-png" class="idle">—</dd>
+  <dt>Cache namespace</dt><dd id="u-cache-name" class="idle">—</dd>
+  <dt>Cache key format (FBX)</dt><dd id="u-key-fbx" class="idle">—</dd>
+  <dt>Cache key format (PNG)</dt><dd id="u-key-png" class="idle">—</dd>
+  <dt>Full reload after warm</dt><dd id="u-reload" class="idle">—</dd>
+  <dt>Pre-existing entries untouched</dt><dd id="u-no-clear" class="idle">—</dd>
+  <dt>FBX bytes/hash after reload</dt><dd id="u-verify-fbx" class="idle">—</dd>
+  <dt>PNG bytes/hash/MIME/dimensions</dt><dd id="u-verify-png" class="idle">—</dd>
+</dl>
+<pre id="cache-keys">(CacheStorage key listing appears after step ②)</pre>
+<pre id="evidence">(evidence journal…)</pre>
+<script type="module">
+if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+  throw Error('Loopback QA only · open from localhost HTTPS static server');
+}
+if (location.protocol !== 'https:') {
+  throw Error('Loopback HTTPS only · expected https: origin');
+}
+
+/** Fixed query tag isolates new CacheStorage rows from unrelated /assets/ URLs. */
+const QA_TAG = 'static-cache-qa-2026-11-27';
+const SESSION_KEY = 'static-asset-real-cache-loopback-qa-v1';
+/** Must match `CACHE_NAME` in engine/assets/static-byte-loader.mjs (not exported). */
+const CACHE_NAME = 'air-static-bytes-v1';
+const STORED_AT = 'x-air-static-stored-at';
+const RAW_LENGTH = 'x-air-raw-content-length';
+
+const FBX_PATH = `/assets/character/running.fbx?${QA_TAG}`;
+const PNG_PATH = `/assets/character/textures/Color.png?${QA_TAG}`;
+const FBX_URL = new URL(FBX_PATH, location.href).href;
+const PNG_URL = new URL(PNG_PATH, location.href).href;
+
+const meta = document.getElementById('meta');
+const swNote = document.getElementById('sw-note');
+const phaseBanner = document.getElementById('phase-banner');
+const overall = document.getElementById('overall');
+const cacheKeysEl = document.getElementById('cache-keys');
+const evidence = document.getElementById('evidence');
+const btnWarm = document.getElementById('btn-warm');
+const btnVerify = document.getElementById('btn-verify');
+const btnClearSession = document.getElementById('btn-clear-session');
+
+const unitEls = {
+  host: document.getElementById('u-host'),
+  sw: document.getElementById('u-sw'),
+  import: document.getElementById('u-import'),
+  warmFbx: document.getElementById('u-warm-fbx'),
+  warmPng: document.getElementById('u-warm-png'),
+  cacheName: document.getElementById('u-cache-name'),
+  keyFbx: document.getElementById('u-key-fbx'),
+  keyPng: document.getElementById('u-key-png'),
+  reload: document.getElementById('u-reload'),
+  noClear: document.getElementById('u-no-clear'),
+  verifyFbx: document.getElementById('u-verify-fbx'),
+  verifyPng: document.getElementById('u-verify-png'),
+};
+
+const journal = [];
+
+meta.textContent = [
+  'imports ../engine/assets/browser-static-assets.mjs → createStaticByteLoader in static-byte-loader.mjs',
+  'real fetch + real CacheStorage · no mocked caches · no fetch injection · no service worker from this page',
+  'same-origin only: running.fbx + Color.png with fixed QA query tag · does not delete or clear any CacheStorage namespace',
+].join(' · ');
+
+function log(line) {
+  journal.push(line);
+  evidence.textContent = journal.join('\n');
+}
+
+function setUnit(el, pass, detail) {
+  el.textContent = `${pass ? 'PASS' : 'FAIL'} · ${detail}`;
+  el.className = pass ? 'pass' : 'fail';
+}
+
+function setIdle(el, text) {
+  el.textContent = text;
+  el.className = 'idle';
+}
+
+async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function decodePngDimensions(blob) {
+  const bmp = await createImageBitmap(blob);
+  try {
+    return { width: bmp.width, height: bmp.height };
+  } finally {
+    bmp.close?.();
+  }
+}
+
+async function inspectServiceWorker() {
+  let controlling = false;
+  let count = 0;
+  try {
+    controlling = Boolean(navigator.serviceWorker?.controller);
+    const regs = await navigator.serviceWorker?.getRegistrations?.() ?? [];
+    count = regs.length;
+  } catch (err) {
+    return { pass: false, detail: `SW API error · ${err}` };
+  }
+  if (controlling) {
+    swNote.textContent = 'Warning: a service worker currently controls this page; CacheStorage behavior may differ from a bare tab.';
+    swNote.className = 'warn';
+    return { pass: false, detail: `controller present · registrations=${count}` };
+  }
+  swNote.textContent = `No service worker controller · registrations=${count} (this page does not register one).`;
+  swNote.className = 'idle';
+  return { pass: true, detail: `no controller · registrations=${count}` };
+}
+
+function readSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function writeSession(payload) {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+}
+
+function clearSessionOnly() {
+  sessionStorage.removeItem(SESSION_KEY);
+  btnVerify.disabled = true;
+  phaseBanner.textContent = 'QA session marker cleared · CacheStorage was not modified · run ① again';
+  phaseBanner.className = 'idle';
+  setIdle(overall, 'IDLE · run step ①');
+  log('Operator cleared sessionStorage QA marker only (CacheStorage untouched).');
+}
+
+let browserStaticAssets;
+let importPass = false;
+
+try {
+  ({ browserStaticAssets } = await import('../engine/assets/browser-static-assets.mjs'));
+  importPass = typeof browserStaticAssets?.load === 'function' && typeof browserStaticAssets?.loadBlob === 'function';
+} catch (err) {
+  importPass = false;
+  log(`Import failed: ${err}`);
+}
+
+setUnit(unitEls.import, importPass, importPass
+  ? 'browser-static-assets.mjs · load + loadBlob'
+  : 'failed to import production module');
+
+const hostPass = location.protocol === 'https:' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+setUnit(unitEls.host, hostPass, `${location.protocol}//${location.host}`);
+
+const swResult = await inspectServiceWorker();
+setUnit(unitEls.sw, swResult.pass, swResult.detail);
+
+setUnit(unitEls.cacheName, true, `read-only open('${CACHE_NAME}') · key = absolute request URL (resolved .href, hash stripped on resolve)`);
+setUnit(unitEls.noClear, true, 'this page never calls caches.delete/cache.clear/storage.clear · trim/evict only inside loader after load');
+
+const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+const navigationType = navEntry?.type ?? '(unknown)';
+
+const prior = readSession();
+if (prior?.phase === 'warmed') {
+  const sawReload = navigationType === 'reload';
+  setUnit(unitEls.reload, sawReload, sawReload
+    ? `performance navigation type=${navigationType}`
+    : `expected type=reload after step ① · observed type=${navigationType}`);
+  phaseBanner.textContent = sawReload
+    ? `Warm handoff + reload detected · warmedAt=${prior.warmedAt ?? '?'} · run step ②`
+    : `Warm handoff present · perform full tab reload before ② · warmedAt=${prior.warmedAt ?? '?'}`;
+  phaseBanner.className = sawReload ? 'info' : 'warn';
+  btnVerify.disabled = !importPass;
+  setIdle(overall, sawReload ? 'READY · run step ②' : 'RELOAD REQUIRED before step ②');
+  log(`Resumed · navigation type=${navigationType} · warm FBX sha256=${prior.fbx?.sha256?.slice(0, 16)}…`);
+} else {
+  setIdle(unitEls.reload, '— · after ① warm, full reload, then ②');
+  phaseBanner.textContent = 'Phase: cold · press ① Warm cache';
+  phaseBanner.className = 'idle';
+}
+
+btnClearSession.addEventListener('click', clearSessionOnly);
+
+btnWarm.addEventListener('click', async () => {
+  if (!importPass) return;
+  btnWarm.disabled = true;
+  overall.textContent = 'RUNNING warm…';
+  overall.className = 'idle';
+  log(`--- warm phase ${new Date().toISOString()} ---`);
+  log(`FBX URL ${FBX_URL}`);
+  log(`PNG URL ${PNG_URL}`);
+
+  let fbxPass = false;
+  let pngPass = false;
+  let fbxRecord;
+  let pngRecord;
+
+  try {
+    const fbxBuf = await browserStaticAssets.load(FBX_PATH);
+    const fbxBytes = fbxBuf.byteLength;
+    const fbxSha = await sha256Hex(fbxBuf);
+    const fbxHead = new TextDecoder().decode(new Uint8Array(fbxBuf).slice(0, Math.min(24, fbxBytes)));
+    fbxPass = fbxBytes > 0 && (fbxHead.includes('Kaydara') || fbxBytes > 1024);
+    fbxRecord = { url: FBX_URL, bytes: fbxBytes, sha256: fbxSha, head: fbxHead.slice(0, 24) };
+    setUnit(unitEls.warmFbx, fbxPass, `${fbxBytes} bytes · sha256 ${fbxSha.slice(0, 16)}… · head "${fbxRecord.head}"`);
+    log(`Warm FBX: ${fbxBytes} bytes sha256=${fbxSha}`);
+  } catch (err) {
+    setUnit(unitEls.warmFbx, false, String(err));
+    log(`Warm FBX error: ${err}`);
+  }
+
+  try {
+    const pngBuf = await browserStaticAssets.load(PNG_PATH);
+    const pngBytes = pngBuf.byteLength;
+    const pngSha = await sha256Hex(pngBuf);
+    const blob = await browserStaticAssets.loadBlob(PNG_PATH);
+    const mime = blob.type;
+    const { width, height } = await decodePngDimensions(blob);
+    pngPass = pngBytes > 0 && mime === 'image/png' && width > 0 && height > 0;
+    pngRecord = { url: PNG_URL, bytes: pngBytes, sha256: pngSha, mime, width, height };
+    setUnit(unitEls.warmPng, pngPass, `${pngBytes} bytes · ${mime} · ${width}×${height} · sha256 ${pngSha.slice(0, 16)}…`);
+    log(`Warm PNG: ${pngBytes} bytes mime=${mime} ${width}x${height} sha256=${pngSha}`);
+  } catch (err) {
+    setUnit(unitEls.warmPng, false, String(err));
+    log(`Warm PNG error: ${err}`);
+  }
+
+  if (fbxRecord && pngRecord) {
+    writeSession({
+      phase: 'warmed',
+      tag: QA_TAG,
+      warmedAt: new Date().toISOString(),
+      fbx: fbxRecord,
+      png: pngRecord,
+    });
+    phaseBanner.textContent = 'Warm complete · perform a full tab reload (F5 / Ctrl+R), then press ②';
+    phaseBanner.className = 'info';
+    btnVerify.disabled = false;
+  }
+
+  const warmOk = fbxPass && pngPass;
+  setUnit(overall, warmOk, warmOk ? 'WARM OK · reload tab before ②' : 'WARM incomplete');
+  btnWarm.disabled = false;
+});
+
+async function findCacheResponse(cache, absoluteUrl) {
+  const direct = await cache.match(absoluteUrl);
+  if (direct) return { match: direct, keyReported: absoluteUrl, via: 'cache.match(absoluteHref)' };
+  const keys = await cache.keys();
+  for (const req of keys) {
+    if (req.url === absoluteUrl) {
+      const matched = await cache.match(req);
+      if (matched) return { match: matched, keyReported: req.url, via: 'cache.keys() Request.url' };
+    }
+  }
+  return null;
+}
+
+btnVerify.addEventListener('click', async () => {
+  if (!importPass) return;
+  const warm = readSession();
+  if (warm?.phase !== 'warmed') {
+    setUnit(overall, false, 'no warm session · run ① first');
+    return;
+  }
+
+  btnVerify.disabled = true;
+  overall.textContent = 'RUNNING verify…';
+  overall.className = 'idle';
+  log(`--- verify phase ${new Date().toISOString()} ---`);
+
+  let cacheOpen = false;
+  let totalKeys = 0;
+  let keyLines = [];
+  let fbxCached = null;
+  let pngCached = null;
+
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    cacheOpen = true;
+    const keys = await cache.keys();
+    totalKeys = keys.length;
+    keyLines = keys.map((req, i) => {
+      const mark = (req.url === FBX_URL || req.url === PNG_URL) ? ' ← QA fixture' : '';
+      return `${i + 1}. ${req.url}${mark}`;
+    });
+    cacheKeysEl.textContent = [
+      `namespace: ${CACHE_NAME}`,
+      `total keys (read-only listing): ${totalKeys}`,
+      '',
+      ...keyLines,
+      '',
+      'Loader contract: cache.put(target, …) where target is resolved URL .href (hash cleared);',
+      'match/delete use the same absolute string; keys() yields Request objects whose .url is that string.',
+    ].join('\n');
+
+    fbxCached = await findCacheResponse(cache, FBX_URL);
+    pngCached = await findCacheResponse(cache, PNG_URL);
+  } catch (err) {
+    cacheKeysEl.textContent = `CacheStorage open/list failed: ${err}`;
+    log(`CacheStorage: ${err}`);
+  }
+
+  const fbxKeyFound = Boolean(fbxCached);
+  const pngKeyFound = Boolean(pngCached);
+  setUnit(unitEls.keyFbx, fbxKeyFound, fbxKeyFound
+    ? `${fbxCached.keyReported} · via ${fbxCached.via}`
+    : cacheOpen ? 'no entry for QA FBX URL (loader may have bypassed cache or storage blocked)' : 'cache unavailable');
+  setUnit(unitEls.keyPng, pngKeyFound, pngKeyFound
+    ? `${pngCached.keyReported} · via ${pngCached.via}`
+    : cacheOpen ? 'no entry for QA PNG URL' : 'cache unavailable');
+
+  if (fbxCached?.match) {
+    const h = fbxCached.match.headers;
+    log(`Cached FBX headers: status=${fbxCached.match.status} content-length=${h.get('content-length')} ${STORED_AT}=${h.get(STORED_AT)} ${RAW_LENGTH}=${h.get(RAW_LENGTH)} etag=${h.get('etag')}`);
+  }
+  if (pngCached?.match) {
+    const h = pngCached.match.headers;
+    log(`Cached PNG headers: status=${pngCached.match.status} content-length=${h.get('content-length')} ${STORED_AT}=${h.get(STORED_AT)} content-type=${h.get('content-type')}`);
+  }
+  log(`Cache listing: ${totalKeys} total keys (none removed by this page)`);
+
+  let fbxVerifyPass = false;
+  let pngVerifyPass = false;
+
+  try {
+    const fbxBuf = await browserStaticAssets.load(FBX_PATH);
+    const sha = await sha256Hex(fbxBuf);
+    const bytes = fbxBuf.byteLength;
+    fbxVerifyPass = sha === warm.fbx.sha256 && bytes === warm.fbx.bytes;
+    setUnit(unitEls.verifyFbx, fbxVerifyPass, `reload ${bytes} bytes · sha256 match warm=${fbxVerifyPass}`);
+    log(`Verify FBX: bytes=${bytes} sha256=${sha} matchWarm=${fbxVerifyPass}`);
+    if (fbxCached?.match) {
+      const body = await fbxCached.match.clone().arrayBuffer();
+      const cacheSha = await sha256Hex(body);
+      log(`Verify FBX CacheStorage body sha256=${cacheSha} matchesReload=${cacheSha === sha}`);
+    }
+  } catch (err) {
+    setUnit(unitEls.verifyFbx, false, String(err));
+    log(`Verify FBX error: ${err}`);
+  }
+
+  try {
+    const pngBuf = await browserStaticAssets.load(PNG_PATH);
+    const sha = await sha256Hex(pngBuf);
+    const bytes = pngBuf.byteLength;
+    const blob = await browserStaticAssets.loadBlob(PNG_PATH);
+    const mime = blob.type;
+    const { width, height } = await decodePngDimensions(blob);
+    const shaOk = sha === warm.png.sha256 && bytes === warm.png.bytes;
+    const metaOk = mime === 'image/png' && mime === warm.png.mime && width === warm.png.width && height === warm.png.height;
+    pngVerifyPass = shaOk && metaOk;
+    setUnit(unitEls.verifyPng, pngVerifyPass,
+      `reload ${bytes} bytes · ${mime} · ${width}×${height} · hash=${shaOk} meta=${metaOk}`);
+    log(`Verify PNG: bytes=${bytes} mime=${mime} ${width}x${height} sha256=${sha} matchWarm=${shaOk} meta=${metaOk}`);
+    if (pngCached?.match) {
+      const body = await pngCached.match.clone().arrayBuffer();
+      const cacheSha = await sha256Hex(body);
+      log(`Verify PNG CacheStorage body sha256=${cacheSha} matchesReload=${cacheSha === sha}`);
+    }
+  } catch (err) {
+    setUnit(unitEls.verifyPng, false, String(err));
+    log(`Verify PNG error: ${err}`);
+  }
+
+  const swNow = await inspectServiceWorker();
+  setUnit(unitEls.sw, swNow.pass, swNow.detail);
+
+  const navNow = performance.getEntriesByType?.('navigation')?.[0]?.type ?? '(unknown)';
+  const reloadObserved = navNow === 'reload';
+  setUnit(unitEls.reload, reloadObserved, reloadObserved
+    ? `navigation type=${navNow} (session survived warm handoff)`
+    : `expected reload between ① and ② · type=${navNow}`);
+
+  const allPass = hostPass && importPass && swNow.pass && reloadObserved
+    && fbxKeyFound && pngKeyFound
+    && fbxVerifyPass && pngVerifyPass;
+
+  setUnit(overall, allPass, allPass
+    ? 'VERIFY OK · bytes/hash/MIME/dimensions stable · CacheStorage keys inspected'
+    : 'VERIFY incomplete · see rows and journal (missing cache rows may mean private mode or loader bypass)');
+
+  phaseBanner.textContent = allPass ? 'Verify complete' : 'Verify finished with failures or missing cache rows';
+  phaseBanner.className = allPass ? 'pass' : 'fail';
+  btnVerify.disabled = false;
+});
+
+log('Ready · production browserStaticAssets · no performance measurement');
+</script>
