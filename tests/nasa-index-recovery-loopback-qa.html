@@ -1,0 +1,429 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>NASA pinned index · cache recovery loopback QA</title>
+<style>
+  body { background: #14171c; color: #d8dde6; font: 13px/1.45 ui-monospace, monospace; margin: 20px; max-width: 1040px; }
+  h1 { font: 600 16px system-ui, sans-serif; margin: 0 0 8px; }
+  #meta { color: #8b93a7; margin: 0 0 16px; line-height: 1.45; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 16px; }
+  dt { opacity: 0.85; }
+  dd { margin: 0; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #0c0e12; border: 1px solid #2a3040; padding: 12px; border-radius: 4px; }
+  .pass { color: #9fd4a8; }
+  .fail { color: #f4a9a0; }
+  .idle { color: #8b93a7; }
+</style>
+<h1>NASA BMNG pinned index JSON · readJson cache recovery</h1>
+<p id="meta"></p>
+<dl aria-live="polite">
+  <dt>Overall</dt><dd id="overall" class="idle">RUNNING…</dd>
+  <dt>Stale 404 → reload → tile entry</dt><dd id="u-recovery" class="idle">—</dd>
+  <dt>First attempt (no manifest retry)</dt><dd id="u-first" class="idle">—</dd>
+  <dt>Reload 404 terminal</dt><dd id="u-reload-terminal" class="idle">—</dd>
+  <dt>Abort before reload</dt><dd id="u-abort" class="idle">—</dd>
+  <dt>Corrupt reload bytes</dt><dd id="u-corrupt" class="idle">—</dd>
+  <dt>Column 404 + cache report</dt><dd id="u-column-404" class="idle">—</dd>
+  <dt>Column integrity (no cache retry)</dt><dd id="u-column-integrity" class="idle">—</dd>
+</dl>
+<pre id="cache-modes">(observed cache modes per case…)</pre>
+<pre id="evidence">(running…)</pre>
+<script type="module">
+if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) throw Error('Loopback QA only');
+
+import { createIndexedImageryPack } from '../env/browser/indexed-imagery-pack.mjs';
+import { imageryTileAt } from '../engine/world/planet-surface-source.mjs';
+
+const meta = document.getElementById('meta');
+const overall = document.getElementById('overall');
+const cacheModesEl = document.getElementById('cache-modes');
+const evidence = document.getElementById('evidence');
+const unitEls = {
+  recovery: document.getElementById('u-recovery'),
+  first: document.getElementById('u-first'),
+  reloadTerminal: document.getElementById('u-reload-terminal'),
+  abort: document.getElementById('u-abort'),
+  corrupt: document.getElementById('u-corrupt'),
+  column404: document.getElementById('u-column-404'),
+  columnIntegrity: document.getElementById('u-column-integrity'),
+};
+
+const root = '/assets/world/imagery/nasa-bmng-august/tiles';
+/** Known signed fixture tile at lat/lon 0,0 zoom 7 → ERP 7/128/64.jpg (not 7/0/0). */
+const signedFixtureTile = imageryTileAt(0, 0, 7);
+const signedFixtureEntryFile = `7/${signedFixtureTile.x}/${signedFixtureTile.y}.jpg`;
+meta.textContent = [
+  'injected fetch only · imports env/browser/indexed-imagery-pack.mjs (candidate) · no GPU · no network',
+  `fixture root ${root} · patterns from tests/indexed-imagery-pack.test.mjs`,
+].join(' · ');
+
+async function sha256Hex(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function setUnit(el, pass, detail) {
+  el.textContent = `${pass ? 'PASS' : 'FAIL'} · ${detail}`;
+  el.className = pass ? 'pass' : 'fail';
+}
+
+function cacheTrail(requests) {
+  return requests.map((r, i) => `${i + 1}:${r.init?.cache ?? 'default'}`).join(' → ') || '(none)';
+}
+
+function pathSuffix(url) {
+  const bare = String(url).split('?')[0];
+  if (bare.endsWith('manifest.json')) return 'manifest.json';
+  const col = bare.match(/columns\/7\/\d+\.json$/);
+  if (col) return col[0];
+  return bare.slice(bare.lastIndexOf('/') + 1);
+}
+
+async function buildFixture(options = {}) {
+  const files = new Map();
+  const columns = {};
+  const enc = new TextEncoder();
+  for (let x = 0; x < 256; x++) {
+    const tiles = {};
+    for (let y = 0; y < 128; y++) {
+      tiles[`imagery/7/${x}/${y}`] = {
+        file: `7/${x}/${y}.jpg`,
+        bytes: 4,
+        sha256: 'a'.repeat(64),
+      };
+    }
+    const file = `columns/7/${x}.json`;
+    const bytes = enc.encode(`${JSON.stringify({ version: 1, tiles }, null, 2)}\n`);
+    if (bytes.length > 65536) throw Error('column budget');
+    files.set(`${root}/${file}`, bytes);
+    columns[`7/${x}`] = { file, bytes: bytes.length, sha256: await sha256Hex(bytes) };
+  }
+  const manifest = {
+    version: 2,
+    status: 'complete',
+    zoom: 7,
+    tileSize: 512,
+    recipe: 'bmng-erp7-linear-bilinear-v1',
+    sourceSha256: 'b'.repeat(64),
+    columns,
+  };
+  const manifestBytes = enc.encode(`${JSON.stringify(manifest, null, 2)}\n`);
+  if (manifestBytes.length > 65536) throw Error('manifest budget');
+  files.set(`${root}/manifest.json`, manifestBytes);
+  const requests = [];
+  const pack = createIndexedImageryPack({
+    root,
+    maxColumns: 2,
+    fetch: async (url, init) => {
+      requests.push({ url, init: { ...init } });
+      const file = files.get(String(url).split('?')[0]);
+      if (!file) throw Error('Unexpected external request');
+      return new Response(file);
+    },
+    ...options,
+  });
+  return { pack, files, requests, manifest, manifestBytes };
+}
+
+async function caseRecoveryReloadSuccess() {
+  const { files, manifestBytes } = await buildFixture();
+  const expectedManifest = { bytes: manifestBytes.length, sha256: await sha256Hex(manifestBytes) };
+  const requests = [];
+  let manifestAttempts = 0;
+  const pack = createIndexedImageryPack({
+    root,
+    maxColumns: 2,
+    expectedManifest,
+    fetch: async (url, init) => {
+      requests.push({ url, init: { ...init } });
+      if (!String(url).split('?')[0].endsWith('manifest.json')) {
+        const file = files.get(String(url).split('?')[0]);
+        if (!file) throw Error('Unexpected external request');
+        return new Response(file);
+      }
+      manifestAttempts += 1;
+      if (init.cache === 'force-cache') return new Response('', { status: 404 });
+      return new Response(manifestBytes);
+    },
+  });
+  const tile = signedFixtureTile;
+  const entry = await pack.entry(tile);
+  const manifestReq = requests.filter((r) => String(r.url).includes('manifest.json'));
+  const modes = manifestReq.map((r) => r.init.cache);
+  const pass = entry?.file === signedFixtureEntryFile
+    && manifestAttempts === 2
+    && modes.length === 2
+    && modes[0] === 'force-cache'
+    && modes[1] === 'reload'
+    && manifestReq[0].url === manifestReq[1].url;
+  return {
+    pass,
+    detail: pass
+      ? `entry ${entry.file} · manifest caches ${cacheTrail(manifestReq)} · signed URL unchanged`
+      : `manifestAttempts=${manifestAttempts} modes=${modes.join(',')} entry=${entry?.file ?? 'null'}`,
+    requests: manifestReq,
+    entry: entry?.file,
+  };
+}
+
+async function caseFirstAttemptNoRetry() {
+  const { files, manifestBytes } = await buildFixture();
+  const expectedManifest = { bytes: manifestBytes.length, sha256: await sha256Hex(manifestBytes) };
+  const requests = [];
+  let manifestAttempts = 0;
+  const pack = createIndexedImageryPack({
+    root,
+    maxColumns: 2,
+    expectedManifest,
+    fetch: async (url, init) => {
+      requests.push({ url, init: { ...init } });
+      if (String(url).split('?')[0].endsWith('manifest.json')) manifestAttempts += 1;
+      const file = files.get(String(url).split('?')[0]);
+      if (!file) throw Error('Unexpected external request');
+      return new Response(file);
+    },
+  });
+  const entry = await pack.entry(signedFixtureTile);
+  const manifestReq = requests.filter((r) => String(r.url).includes('manifest.json'));
+  const reloadCount = manifestReq.filter((r) => r.init.cache === 'reload').length;
+  const pass = entry?.file === signedFixtureEntryFile
+    && manifestAttempts === 1
+    && manifestReq[0]?.init.cache === 'force-cache'
+    && reloadCount === 0;
+  return {
+    pass,
+    detail: pass
+      ? `entry ${entry.file} · single manifest fetch cache ${manifestReq[0].init.cache}`
+      : `attempts=${manifestAttempts} reloads=${reloadCount}`,
+    requests: manifestReq,
+  };
+}
+
+async function caseReload404Terminal() {
+  const { files, manifestBytes } = await buildFixture();
+  const expectedManifest = { bytes: manifestBytes.length, sha256: await sha256Hex(manifestBytes) };
+  const requests = [];
+  const pack = createIndexedImageryPack({
+    root,
+    maxColumns: 2,
+    expectedManifest,
+    fetch: async (url, init) => {
+      requests.push({ url, init: { ...init } });
+      if (String(url).split('?')[0].endsWith('manifest.json')) return new Response('', { status: 404 });
+      const file = files.get(String(url).split('?')[0]);
+      if (!file) throw Error('Unexpected external request');
+      return new Response(file);
+    },
+  });
+  let message = '';
+  try {
+    await pack.entry(imageryTileAt(0, 0, 7));
+  } catch (error) {
+    message = error.message;
+  }
+  const manifestReq = requests.filter((r) => String(r.url).includes('manifest.json'));
+  const reloadCount = manifestReq.filter((r) => r.init.cache === 'reload').length;
+  const pass = /Imagery index HTTP 404 · manifest\.json · cache reload/.test(message)
+    && manifestReq.length === 2
+    && reloadCount === 1;
+  return {
+    pass,
+    detail: pass
+      ? `terminal after ${cacheTrail(manifestReq)} · no third IO`
+      : `message=${message || '(no throw)'} manifest fetches=${manifestReq.length}`,
+    requests: manifestReq,
+  };
+}
+
+async function caseAbortBeforeReload() {
+  const { files, manifestBytes } = await buildFixture();
+  const expectedManifest = { bytes: manifestBytes.length, sha256: await sha256Hex(manifestBytes) };
+  const requests = [];
+  const abort = new AbortController();
+  const pack = createIndexedImageryPack({
+    root,
+    maxColumns: 2,
+    expectedManifest,
+    fetch: async (url, init) => {
+      requests.push({ url, init: { ...init } });
+      if (String(url).split('?')[0].endsWith('manifest.json') && init.cache === 'force-cache') {
+        abort.abort(new Error('cancelled'));
+        return new Response('', { status: 404 });
+      }
+      const file = files.get(String(url).split('?')[0]);
+      if (!file) throw Error('Unexpected external request');
+      return new Response(file);
+    },
+  });
+  let message = '';
+  try {
+    await pack.entry(imageryTileAt(0, 0, 7), abort.signal);
+  } catch (error) {
+    message = error.message;
+  }
+  const manifestReq = requests.filter((r) => String(r.url).includes('manifest.json'));
+  const pass = /cancelled/i.test(message)
+    && manifestReq.length === 1
+    && manifestReq[0].init.cache === 'force-cache';
+  return {
+    pass,
+    detail: pass
+      ? `aborted before reload · only cache ${manifestReq[0].init.cache}`
+      : `fetches=${manifestReq.length} message=${message || '(no throw)'}`,
+    requests: manifestReq,
+  };
+}
+
+async function caseCorruptReloadBytes() {
+  const { files, manifestBytes } = await buildFixture();
+  const expectedManifest = { bytes: manifestBytes.length, sha256: await sha256Hex(manifestBytes) };
+  const corrupt = new Uint8Array(manifestBytes);
+  corrupt[0] ^= 1;
+  const requests = [];
+  const pack = createIndexedImageryPack({
+    root,
+    maxColumns: 2,
+    expectedManifest,
+    fetch: async (url, init) => {
+      requests.push({ url, init: { ...init } });
+      if (!String(url).split('?')[0].endsWith('manifest.json')) {
+        const file = files.get(String(url).split('?')[0]);
+        if (!file) throw Error('Unexpected external request');
+        return new Response(file);
+      }
+      if (init.cache === 'force-cache') return new Response('', { status: 404 });
+      return new Response(corrupt);
+    },
+  });
+  let message = '';
+  try {
+    await pack.entry(imageryTileAt(0, 0, 7));
+  } catch (error) {
+    message = error.message;
+  }
+  const manifestReq = requests.filter((r) => String(r.url).includes('manifest.json'));
+  const pass = /Imagery index integrity/.test(message) && manifestReq.length === 2;
+  return {
+    pass,
+    detail: pass
+      ? `integrity after reload · caches ${cacheTrail(manifestReq)} · no third fetch`
+      : `message=${message || '(no throw)'} fetches=${manifestReq.length}`,
+    requests: manifestReq,
+  };
+}
+
+async function caseColumn404Report() {
+  const h = await buildFixture();
+  const tile = imageryTileAt(46.5, 9.5, 7);
+  const columnPath = `columns/7/${tile.x}.json`;
+  const requests = [];
+  const pack = createIndexedImageryPack({
+    root,
+    maxColumns: 2,
+    fetch: async (url, init) => {
+      requests.push({ url, init: { ...init } });
+      if (String(url).split('?')[0].endsWith(columnPath)) return new Response('', { status: 404 });
+      const file = h.files.get(String(url).split('?')[0]);
+      if (!file) throw Error('Unexpected external request');
+      return new Response(file);
+    },
+  });
+  let message = '';
+  try {
+    await pack.entry(tile);
+  } catch (error) {
+    message = error.message;
+  }
+  const colReq = requests.filter((r) => String(r.url).split('?')[0].endsWith(columnPath));
+  const pass = /Imagery index HTTP 404 · columns\/7\/\d+\.json · cache reload/.test(message)
+    && !/https?:\/\/|sha256=|localhost/i.test(message)
+    && colReq.length >= 1;
+  return {
+    pass,
+    detail: pass
+      ? `relative path only · column caches ${cacheTrail(colReq)}`
+      : `message=${message || '(no throw)'}`,
+    requests: colReq,
+  };
+}
+
+async function caseColumnIntegrityNoRetry() {
+  const h = await buildFixture();
+  const tile = imageryTileAt(0, 0, 7);
+  const path = `${root}/columns/7/${tile.x}.json`;
+  h.files.set(path, new TextEncoder().encode('{}'));
+  const requests = [];
+  const pack = createIndexedImageryPack({
+    root,
+    maxColumns: 2,
+    fetch: async (url, init) => {
+      requests.push({ url, init: { ...init } });
+      const file = h.files.get(String(url).split('?')[0]);
+      if (!file) throw Error('Unexpected external request');
+      return new Response(file);
+    },
+  });
+  let message = '';
+  try {
+    await pack.entry(tile);
+  } catch (error) {
+    message = error.message;
+  }
+  const stats = pack.stats();
+  const colReq = requests.filter((r) => String(r.url).split('?')[0].endsWith(`columns/7/${tile.x}.json`));
+  const ok = /integrity/.test(message) && stats.columns === 0;
+  return {
+    pass: ok,
+    detail: ok
+      ? `reject corrupt column · columns resident=${stats.columns} · no reload path`
+      : `message=${message || '(no throw)'} columns=${stats.columns}`,
+    requests: colReq,
+  };
+}
+
+const journal = [];
+
+try {
+  const results = {
+    recovery: await caseRecoveryReloadSuccess(),
+    first: await caseFirstAttemptNoRetry(),
+    reloadTerminal: await caseReload404Terminal(),
+    abort: await caseAbortBeforeReload(),
+    corrupt: await caseCorruptReloadBytes(),
+    column404: await caseColumn404Report(),
+    columnIntegrity: await caseColumnIntegrityNoRetry(),
+  };
+
+  const elKey = {
+    recovery: 'recovery',
+    first: 'first',
+    reloadTerminal: 'reloadTerminal',
+    abort: 'abort',
+    corrupt: 'corrupt',
+    column404: 'column404',
+    columnIntegrity: 'columnIntegrity',
+  };
+
+  const cacheLines = [];
+  for (const [key, row] of Object.entries(results)) {
+    setUnit(unitEls[elKey[key]], row.pass, row.detail);
+    journal.push({ case: key, pass: row.pass, detail: row.detail, entry: row.entry ?? null });
+    const reqs = row.requests ?? [];
+    cacheLines.push(
+      `${key}: ${reqs.length ? reqs.map((r) => `${pathSuffix(r.url)}[${r.init?.cache ?? 'default'}]`).join(' · ') : '(no index fetches recorded)'}`,
+    );
+  }
+
+  const allPass = Object.values(results).every((r) => r.pass);
+  overall.textContent = allPass
+    ? 'PASS · pinned index cache recovery contract'
+    : 'FAIL · see units';
+  overall.className = allPass ? 'pass' : 'fail';
+  cacheModesEl.textContent = cacheLines.join('\n');
+  evidence.textContent = JSON.stringify({ root, units: journal }, null, 2);
+} catch (error) {
+  overall.textContent = 'FAIL · runner error';
+  overall.className = 'fail';
+  evidence.textContent = error?.stack || String(error);
+  console.error(error);
+}
+</script>
