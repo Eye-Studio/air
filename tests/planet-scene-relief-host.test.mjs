@@ -7,7 +7,7 @@ import {createInitialReliefPublication} from '../engine/terrain/initial-relief-p
 const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 const boot = source.slice(source.indexOf('async function boot()'));
 const start = boot.indexOf('    if (planetReliefPolicy.global) {');
-const end = boot.indexOf('    if (window.EngineCharacterReady) {', start);
+const end = boot.indexOf('    if (window.EngineCharacter?.create) {', start);
 assert.ok(start >= 0 && end > start);
 const initialization = boot.slice(start, end);
 const actorStart = source.indexOf('function ensurePlanetReliefStreams() {');

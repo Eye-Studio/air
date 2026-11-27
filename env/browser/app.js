@@ -4008,8 +4008,14 @@ async function boot() {
         },
       });
     }
-    if (window.EngineCharacterReady) {
-      const characterLayer = await bootRunStep('Boot · loading character', () => window.EngineCharacterReady);
+    if (window.EngineCharacter?.create) {
+      let characterLayer = null;
+      try {
+        characterLayer = await bootRunStep('Boot · loading character', () =>
+          window.EngineCharacter.create({ signal: sceneLifetime.signal }));
+      } catch (error) {
+        if (error?.name !== 'AbortError') throw error;
+      }
       if (sceneClosed) return;
       playerCtrl.setCharacterLayer(characterLayer);
       if (characterLayer) {

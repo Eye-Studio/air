@@ -114,14 +114,21 @@ function pickClip(object, preferredNames = []) {
 }
 
 const modelBytes=browserStaticAssets;
-async function loadFbx(loader, url) {
+async function loadFbx(loader, url, signal) {
   const requestURL=loader.manager.resolveURL((loader.path||'')+url);
   loader.manager.itemStart(requestURL);
   try {
-    const bytes=await modelBytes.load(requestURL,{headers:loader.requestHeader,credentials:loader.withCredentials?'include':undefined});
+    signal?.throwIfAborted();
+    const bytes=await modelBytes.load(requestURL,{
+      headers:loader.requestHeader,
+      credentials:loader.withCredentials?'include':undefined,
+      ...(signal?{signal}:{}),
+    });
+    signal?.throwIfAborted();
     return loader.parse(bytes,loader.resourcePath||loader.path||THREE.LoaderUtils.extractUrlBase(url));
   } catch(error) {
-    loader.manager.itemError(requestURL);throw error;
+    if (error?.name!=='AbortError') loader.manager.itemError(requestURL);
+    throw error;
   } finally { loader.manager.itemEnd(requestURL); }
 }
 
@@ -276,7 +283,10 @@ function measureMeshProfile(positions, vertexCount) {
   return { height, collisionRadius: height * 0.5, modelCenterBaked, minY, maxY };
 }
 
-async function createCharacterSystem() {
+async function createCharacterSystem({signal}={}) {
+  const ownedTextures=[];
+  const disposeOwnedTextures=()=>{for(const tex of ownedTextures)tex?.dispose?.();ownedTextures.length=0;};
+  try {
   const {
     createMat4Identity,
     mat4FromBasisTranslation,
@@ -287,6 +297,7 @@ async function createCharacterSystem() {
 
   console.info(`Character build ${CHARACTER_BUILD}`);
 
+  signal?.throwIfAborted();
   const loader = new FBXLoader();
   loader.setResourcePath(TEXTURE_DIR);
   loader.manager.setURLModifier((url) => {
@@ -294,15 +305,21 @@ async function createCharacterSystem() {
     if (/\.(png|jpg|jpeg)$/i.test(file)) return `${TEXTURE_DIR}${file}`;
     return url;
   });
-  const meshObject = await loadFbx(loader, MESH_FILE);
+  const meshObject = await loadFbx(loader, MESH_FILE, signal);
+  signal?.throwIfAborted();
   const modelRoot = meshObject;
   const skinnedMesh = prepareCharacterModel(modelRoot, TARGET_HEIGHT);
 
   const texLoader = new THREE.TextureLoader();
   const suitTexture=async url=>{
-    const blob=await browserStaticAssets.loadBlob(url);
+    const blob=await browserStaticAssets.loadBlob(url,signal?{signal}:undefined);
+    signal?.throwIfAborted();
     const local=URL.createObjectURL(blob);
-    try{return await texLoader.loadAsync(local);}finally{URL.revokeObjectURL(local);}
+    try{
+      const tex=await texLoader.loadAsync(local);
+      ownedTextures.push(tex);
+      return tex;
+    }finally{URL.revokeObjectURL(local);}
   };
   const [colorMap, normalMap, metallicMap, roughnessMap] = await Promise.all([
     suitTexture(SUIT_COLOR_MAP),
@@ -310,6 +327,7 @@ async function createCharacterSystem() {
     suitTexture(SUIT_MATERIAL_MASK),
     suitTexture(SUIT_ROUGHNESS_MAP),
   ]);
+  signal?.throwIfAborted();
   colorMap.colorSpace = THREE.SRGBColorSpace;
   colorMap.flipY = materialTextures.flipY;
   for (const tex of [normalMap, metallicMap, roughnessMap]) {
@@ -367,7 +385,8 @@ async function createCharacterSystem() {
   ];
 
   for (const [key, url, names] of clipEntries) {
-    const object = url === MESH_FILE ? meshObject : await loadFbx(loader, url);
+  signal?.throwIfAborted();
+    const object = url === MESH_FILE ? meshObject : await loadFbx(loader, url, signal);
     const clip = pickClip(object, names);
     if (!clip) {
       console.warn(`Character: no animation clip in ${url}`);
@@ -380,6 +399,7 @@ async function createCharacterSystem() {
     console.info(`Character clip ${key}: ${clip.name} (${clip.duration.toFixed(2)}s)`);
   }
 
+  signal?.throwIfAborted();
   let currentState = 'idle';
   let currentAction = actions.idle || null;
   let visualForward = null;
@@ -490,6 +510,7 @@ async function createCharacterSystem() {
     currentState = nextState;
   }
 
+  ownedTextures.length=0;
   return {
     ready: true,
     hidePlayerSphere: true,
@@ -781,9 +802,18 @@ async function createCharacterSystem() {
       });
     },
   };
+  } catch (error) {
+    if (error?.name==='AbortError'||signal?.aborted) disposeOwnedTextures();
+    throw error;
+  }
 }
 
-window.EngineCharacterReady = createCharacterSystem().catch((error) => {
-  console.error('EngineCharacter failed:', error);
-  return null;
+window.EngineCharacter = Object.freeze({
+  create({signal}={}) {
+    return createCharacterSystem({signal}).catch((error) => {
+      if (error?.name==='AbortError') throw error;
+      console.error('EngineCharacter failed:', error);
+      return null;
+    });
+  },
 });
