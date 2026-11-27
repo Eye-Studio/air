@@ -1,0 +1,253 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>NASA HTTP cache-control · loopback operator QA</title>
+<style>
+  body { background: #14171c; color: #d8dde6; font: 13px/1.45 ui-monospace, monospace; margin: 20px; max-width: 1040px; }
+  h1 { font: 600 16px system-ui, sans-serif; margin: 0 0 8px; }
+  #meta, #sw-note { color: #8b93a7; margin: 0 0 12px; line-height: 1.45; }
+  #sw-note.warn { color: #e8c27a; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  button {
+    font: 12px system-ui, sans-serif;
+    background: #1e2430;
+    color: #d8dde6;
+    border: 1px solid #3a4458;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  button:hover { border-color: #5a6a88; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 16px; }
+  dt { opacity: 0.85; }
+  dd { margin: 0; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #0c0e12; border: 1px solid #2a3040; padding: 12px; border-radius: 4px; }
+  .pass { color: #9fd4a8; }
+  .fail { color: #f4a9a0; }
+  .idle { color: #8b93a7; }
+  .info { color: #a8c4e8; }
+</style>
+<h1>NASA marker JSON · same-tab Fetch cache modes (operator)</h1>
+<p id="meta"></p>
+<p id="sw-note" class="idle">(service worker check…)</p>
+<p class="idle">Fixture path (swap on disk only; this page does not write files): <code id="fixture-path"></code></p>
+<div class="actions">
+  <button type="button" id="btn-force-cache">① Fetch · cache: force-cache</button>
+  <button type="button" id="btn-reload">② Fetch · cache: reload · same URL</button>
+  <button type="button" id="btn-force-cache-again">③ Fetch · force-cache again (optional)</button>
+  <button type="button" id="btn-clear">Clear reported rows</button>
+</div>
+<dl aria-live="polite">
+  <dt>Marker URL (fixed)</dt><dd id="url-fixed">—</dd>
+  <dt>Last force-cache</dt><dd id="last-fc" class="idle">—</dd>
+  <dt>Last reload</dt><dd id="last-reload" class="idle">—</dd>
+  <dt>Interpretation (observed, not guaranteed)</dt><dd id="interp" class="idle">Run ① with fixture absent, restore JSON on disk, then ② in this same tab.</dd>
+</dl>
+<pre id="log">(no fetches yet)</pre>
+<script type="module">
+if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+  throw Error('Loopback QA only · open from localhost static server');
+}
+
+/** Single allowed resource; no other network targets from this page. */
+const MARKER_PATH = '/tests/.nasa-http-cache-qa/marker.json';
+const MARKER_URL = new URL(MARKER_PATH, location.origin).href;
+
+const meta = document.getElementById('meta');
+const swNote = document.getElementById('sw-note');
+const fixturePathEl = document.getElementById('fixture-path');
+const urlFixed = document.getElementById('url-fixed');
+const lastFc = document.getElementById('last-fc');
+const lastReload = document.getElementById('last-reload');
+const interp = document.getElementById('interp');
+const logEl = document.getElementById('log');
+const btnFc = document.getElementById('btn-force-cache');
+const btnReload = document.getElementById('btn-reload');
+const btnFcAgain = document.getElementById('btn-force-cache-again');
+const btnClear = document.getElementById('btn-clear');
+
+fixturePathEl.textContent = MARKER_PATH;
+urlFixed.textContent = MARKER_URL;
+
+meta.textContent = [
+  'real same-origin fetch only · no service worker control from this page · no subprocesses',
+  'operator removes marker.json for step ① (expect HTTP 404), restores existing JSON on disk, then ② reload in this tab',
+  'browser cache behavior is reported as observed; this page does not assert cache guarantees',
+].join(' · ');
+
+const journal = [];
+/** @type {{ cache: string, status: number, ok: boolean, bytes: number, sha256: string, at: string } | null} */
+let snapForceCache = null;
+/** @type {{ cache: string, status: number, ok: boolean, bytes: number, sha256: string, at: string } | null} */
+let snapReload = null;
+
+function formatRow(row) {
+  const hash = row.sha256 || '(empty body)';
+  return [
+    row.at,
+    `cache=${row.cache}`,
+    `HTTP ${row.status}`,
+    row.ok ? 'ok' : 'not-ok',
+    `bytes=${row.bytes}`,
+    `sha256=${hash}`,
+  ].join(' · ');
+}
+
+function renderLog() {
+  logEl.textContent = journal.length
+    ? journal.map((row, i) => `${String(i + 1).padStart(2, '0')}. ${formatRow(row)}`).join('\n')
+    : '(no fetches yet)';
+}
+
+function renderSnap(el, snap, label) {
+  if (!snap) {
+    el.textContent = '—';
+    el.className = 'idle';
+    return;
+  }
+  el.textContent = `${label} · HTTP ${snap.status} · bytes ${snap.bytes} · sha256 ${snap.sha256 || '(empty)'}`;
+  el.className = snap.status === 200 ? 'pass' : snap.status === 404 ? 'info' : 'fail';
+}
+
+function updateInterpretation() {
+  if (!snapForceCache) {
+    interp.textContent = 'After ①: note force-cache status and body hash (404 expected when fixture file is absent).';
+    interp.className = 'idle';
+    return;
+  }
+  if (!snapReload) {
+    interp.textContent = snapForceCache.status === 404
+      ? '① saw 404. Restore marker.json on disk, then press ② reload (same URL, same tab).'
+      : `① HTTP ${snapForceCache.status} (fixture may already exist). For the absent-fixture scenario, remove the file and re-run ①.`;
+    interp.className = 'idle';
+    return;
+  }
+  const lines = [];
+  if (snapForceCache.status === 404 && snapReload.status === 200) {
+    lines.push('Observed: reload after force-cache 404 returned 200 — reload did not reuse the 404 body in this run (cache may still differ for force-cache; not guaranteed across browsers).');
+  } else if (snapForceCache.status === 404 && snapReload.status === 404) {
+    lines.push('Observed: reload still 404 — fixture may still be absent, or a cached error response may be visible; compare hashes and disk state; no cache guarantee stated.');
+  } else if (snapForceCache.status === 200 && snapReload.status === 200) {
+    lines.push(snapForceCache.sha256 === snapReload.sha256
+      ? 'Observed: both 200 with matching sha256 — consistent bytes for this pair (does not prove cache hit vs network).'
+      : 'Observed: both 200 but sha256 differs — bytes changed between steps or different representations.');
+  } else {
+    lines.push(`Observed pair: force-cache HTTP ${snapForceCache.status}, reload HTTP ${snapReload.status}. Compare hashes and operator fixture state only.`);
+  }
+  const lastFcAgain = [...journal].reverse().find((r) => r.cache === 'force-cache' && r !== snapForceCache);
+  if (lastFcAgain) {
+    if (snapReload.status === 200 && lastFcAgain.status === 404) {
+      lines.push('Optional ③: force-cache still 404 while reload was 200 — suggests error or stale entry may remain for force-cache in this browser (observation only).');
+    } else if (lastFcAgain.status === 200) {
+      lines.push('Optional ③: force-cache returned 200 after restore — may match reloaded bytes or a cached 200; compare sha256.');
+    }
+  }
+  interp.textContent = lines.join('\n');
+  interp.className = 'info';
+}
+
+function assertAllowedFetchUrl(url) {
+  const resolved = new URL(String(url), location.origin);
+  if (resolved.origin !== location.origin) throw Error(`Blocked non-loopback origin: ${resolved.origin}`);
+  if (resolved.pathname !== MARKER_PATH) throw Error(`Blocked path outside fixture: ${resolved.pathname}`);
+  if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') throw Error(`Blocked protocol: ${resolved.protocol}`);
+}
+
+async function sha256Hex(buffer) {
+  if (!buffer || buffer.byteLength === 0) return '';
+  const digest = await crypto.subtle.digest('SHA-256', buffer);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function runFetch(cacheMode, { recordAsForceCache, recordAsReload } = {}) {
+  assertAllowedFetchUrl(MARKER_URL);
+  const started = performance.now();
+  let response;
+  try {
+    response = await fetch(MARKER_URL, { cache: cacheMode });
+  } catch (error) {
+    const row = {
+      at: new Date().toISOString(),
+      cache: cacheMode,
+      status: 0,
+      ok: false,
+      bytes: 0,
+      sha256: '',
+      error: error?.message || String(error),
+      ms: Math.round(performance.now() - started),
+    };
+    journal.push(row);
+    renderLog();
+    throw error;
+  }
+  const body = await response.arrayBuffer();
+  const sha256 = await sha256Hex(body);
+  const row = {
+    at: new Date().toISOString(),
+    cache: cacheMode,
+    status: response.status,
+    ok: response.ok,
+    bytes: body.byteLength,
+    sha256,
+    ms: Math.round(performance.now() - started),
+  };
+  journal.push(row);
+  renderLog();
+  if (recordAsForceCache) snapForceCache = row;
+  if (recordAsReload) snapReload = row;
+  renderSnap(lastFc, snapForceCache, 'force-cache');
+  renderSnap(lastReload, snapReload, 'reload');
+  updateInterpretation();
+  return row;
+}
+
+function setBusy(busy) {
+  for (const b of [btnFc, btnReload, btnFcAgain, btnClear]) b.disabled = busy;
+}
+
+async function onClick(handler) {
+  setBusy(true);
+  try {
+    await handler();
+  } catch (error) {
+    console.error(error);
+    interp.textContent = `Fetch error: ${error?.message || error}`;
+    interp.className = 'fail';
+  } finally {
+    setBusy(false);
+  }
+}
+
+btnFc.addEventListener('click', () => onClick(() => runFetch('force-cache', { recordAsForceCache: true })));
+btnReload.addEventListener('click', () => onClick(() => runFetch('reload', { recordAsReload: true })));
+btnFcAgain.addEventListener('click', () => onClick(() => runFetch('force-cache', {})));
+btnClear.addEventListener('click', () => {
+  journal.length = 0;
+  snapForceCache = null;
+  snapReload = null;
+  renderLog();
+  renderSnap(lastFc, null);
+  renderSnap(lastReload, null);
+  interp.textContent = 'Cleared. Operator: ensure marker absent for ①, then restore JSON before ②.';
+  interp.className = 'idle';
+});
+
+if ('serviceWorker' in navigator) {
+  const controlled = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.getRegistrations().then((regs) => {
+    if (regs.length || controlled) {
+      swNote.textContent = `Warning: ${regs.length} service worker registration(s)${controlled ? ' · this tab is controlled' : ''}. Unregister SW for this origin manually; this QA page does not register or mutate workers.`;
+      swNote.className = 'warn';
+    } else {
+      swNote.textContent = 'No active service worker controller for this origin (observed at load).';
+      swNote.className = 'pass';
+    }
+  }).catch((error) => {
+    swNote.textContent = `Service worker check failed: ${error?.message || error}`;
+    swNote.className = 'fail';
+  });
+} else {
+  swNote.textContent = 'Service workers not available in this browser.';
+  swNote.className = 'idle';
+}
+</script>
