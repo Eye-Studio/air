@@ -60,3 +60,72 @@ test('application paint helper delegates to a task yield rather than RAF',()=>{
   assert.match(helper,/EngineBootProgress\?\.yieldTask\?\.\(\)/);
   assert.doesNotMatch(helper,/requestAnimationFrame/);
 });
+
+test('boot history log updates only on phase open and close',async()=>{
+  let now=1000,historyWrites=0,intervalCb=null;
+  const perf={now(){return now;}};
+  const historyEl={hidden:true,_v:'',
+    set textContent(v){historyWrites++;this._v=v;},
+    get textContent(){return this._v;}};
+  const boot=fixture({performance:perf,scheduler:{yield:()=>Promise.resolve()},
+    setInterval(cb){intervalCb=cb;return 1;},clearInterval:()=>{},
+    document:{getElementById(id){if(id==='bootLoaderHistory')return historyEl;return null;}}});
+  const run=boot.createBootReporter();
+  run.setPlan(1);
+  let resolveWork;
+  const work=new Promise((resolve)=>{resolveWork=resolve;});
+  const phaseP=run.runPhase('',1,1,'Hang',()=>work);
+  await Promise.resolve();
+  const afterOpen=historyWrites;
+  for(let i=0;i<12;i++){now+=100;intervalCb?.();}
+  assert.equal(historyWrites,afterOpen);
+  resolveWork();
+  await phaseP;
+  assert.equal(historyWrites,afterOpen+1);
+  historyWrites=0;
+  run.reset();
+  assert.equal(historyWrites,1);
+  assert.equal(historyEl.textContent,'');
+  assert.equal(historyEl.hidden,true);
+});
+
+test('boot stage history records only observed phase boundaries',async()=>{
+  let now=1000;
+  const perf={now(){return now;}};
+  const historyEl={hidden:true,textContent:''};
+  const boot=fixture({performance:perf,document:{getElementById(id){
+    if(id==='bootLoaderHistory')return historyEl;
+    return null;
+  }}});
+  const run=boot.createBootReporter();
+  run.setPlan(2);
+  await run('WebGPU · init',async()=>{now+=250;});
+  now+=50;
+  await assert.rejects(run('Post · compile shader',async()=>{now+=40;throw new Error('shader failed');}));
+  assert.match(historyEl.textContent,/done: WebGPU · init \(250 ms\)/);
+  assert.match(historyEl.textContent,/failed: Post · compile shader \(40 ms\) — shader failed/);
+  run.reset();
+  assert.equal(historyEl.textContent,'');
+  assert.equal(historyEl.hidden,true);
+});
+
+test('boot history formatter labels in-flight work without inferring completion',()=>{
+  const boot=fixture();
+  assert.equal(
+    boot.formatBootStageHistoryRow({label:'Compiling shaders',startedAt:0},500),
+    'active: Compiling shaders (500 ms)',
+  );
+  assert.equal(
+    boot.formatBootStageHistoryRow({label:'Boot · ready',startedAt:0,endedAt:1200,ok:true},0),
+    'done: Boot · ready (1.2 s)',
+  );
+});
+
+test('shader checklist attaches only after RHI create resolves',()=>{
+  const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
+  const init=app.slice(app.indexOf('async function initRHI()'),app.indexOf('function updateCharacterShadowBackendStatus()'));
+  const createIdx=init.indexOf('await rhiCreationPromise');
+  const attachIdx=init.indexOf('EngineProgressiveCoreStatus.attach');
+  assert.ok(createIdx>=0 && attachIdx>createIdx);
+  assert.match(init,/rhi = createdRhi[\s\S]*resolveAttach/);
+});

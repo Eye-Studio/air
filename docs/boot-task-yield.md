@@ -15,6 +15,21 @@ the helper as a GPU fence, screenshot-ready promise or readback barrier.
 Rendering remains RAF-driven; this change does not alter frame rate, GPU
 quality, shader source, cold compiler cost, native execution or scene physics.
 
+## Boot loader history vs post-boot shader checklist
+
+During cold start, `#bootLoaderProcess` updates about every 100 ms with the
+active boot phase label and live elapsed seconds. `#bootLoaderHistory`
+(`role="log"`) appends or finalizes rows only when a boot reporter phase starts
+or ends (`createBootReporter` in `env/browser/boot-progress.js`). That keeps
+scroll position stable and avoids repeating assistive-tech log announcements
+while work is in flight. Terminal rows keep measured ms, `done` / `failed`, and
+failure text; `runStep.reset()` and `resetBootProgress()` clear the log.
+
+After RHI create resolves, the optional progressive shader checklist in
+settings/HUD (`EngineProgressiveCoreStatus`, relief/pipeline preparation) is a
+separate post-boot diagnostic. It polls RHI preparation snapshots, not the boot
+reporter history, and may stay collapsed until the core is ready.
+
 ## Scoped Release Evidence
 
 Base:5bec32e7640bd99c05d063e8b762a11e143a16d8. Selected changes are ONLY

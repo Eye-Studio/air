@@ -155,7 +155,7 @@ Hard проверяет видимость выбранного направле
 
 Назначение: текущий браузерный хост и заготовки стерео; VR не завершён.
 
-- Браузер: WebGPU, canvas `#glcanvas`, boot `#bootLoader*`.
+- Браузер: WebGPU, canvas `#glcanvas`, boot `#bootLoader*`. История `#bootLoaderHistory` пишется только при старте/завершении фазы репортера; текущая строка `#bootLoaderProcess` показывает live elapsed. Post-boot shader checklist (progressive core / relief preparation) — отдельная HUD-диагностика после create RHI; см. [boot progress](docs/boot-task-yield.md).
 - Стерео UI: `#stereo3d`, `#stereoSep` — side-by-side / immersive flag в пакете кадра, не SteamVR/WebXR-сессия.
 - RHI status: `#rhiBackendStatus` (метка WebGPU в HTML).
 

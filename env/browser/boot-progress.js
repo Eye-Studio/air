@@ -23,13 +23,51 @@
   let textEl = null;
   let stageEl = null;
   let processEl = null;
+  let historyEl = null;
   let currentPercent = 0;
+  let bootStageHistory = [];
+  let activeHistoryIndex = -1;
+
+  function sanitizeBootLabel(value) {
+    return typeof value === 'string' ? value.replace(/[\r\n\t]/g, ' ').slice(0, 96) : '?';
+  }
+
+  /**
+   * @param {{ label: string, startedAt: number, endedAt?: number, ok?: boolean, failure?: string }} entry
+   * @param {number} nowMs
+   */
+  function formatBootStageHistoryRow(entry, nowMs) {
+    if (!entry || typeof entry.label !== 'string') return null;
+    const terminal = Number.isFinite(entry.endedAt);
+    const state = terminal ? (entry.ok === false ? 'failed' : 'done') : 'active';
+    const anchor = terminal ? (entry.endedAt - entry.startedAt) : (nowMs - entry.startedAt);
+    const elapsed = Number.isFinite(anchor) && anchor >= 0
+      ? (anchor >= 1000 ? `${(anchor / 1000).toFixed(1)} s` : `${anchor.toFixed(0)} ms`)
+      : '';
+    const timing = elapsed ? ` (${elapsed})` : '';
+    const fail = terminal && entry.ok === false && entry.failure ? ` — ${entry.failure}` : '';
+    return `${state}: ${sanitizeBootLabel(entry.label)}${timing}${fail}`;
+  }
+
+  function formatBootStageHistory(entries, nowMs) {
+    if (!Array.isArray(entries) || !entries.length) return [];
+    return entries.map(entry => formatBootStageHistoryRow(entry, nowMs)).filter(Boolean);
+  }
+
+  function renderBootHistory(nowMs) {
+    ensureElements();
+    if (!historyEl) return;
+    const lines = formatBootStageHistory(bootStageHistory, nowMs);
+    historyEl.hidden = lines.length === 0;
+    historyEl.textContent = lines.join('\n');
+  }
 
   function ensureElements() {
     if (!pieEl) pieEl = document.getElementById('bootLoaderPie');
     if (!textEl) textEl = document.getElementById('bootLoaderText');
     if (!stageEl) stageEl = document.getElementById('bootLoaderStage');
     if (!processEl) processEl = document.getElementById('bootLoaderProcess');
+    if (!historyEl) historyEl = document.getElementById('bootLoaderHistory');
   }
 
   function forcePaint() {
@@ -62,7 +100,10 @@
 
   function resetBootProgress() {
     currentPercent = 0;
+    bootStageHistory = [];
+    activeHistoryIndex = -1;
     setBootProgress(0, 'Boot', '');
+    renderBootHistory(performance.now());
   }
 
   /**
@@ -125,6 +166,32 @@
       activePhaseLabel = '';
       activePhaseIndex = 0;
       activePhaseTotal = 0;
+      bootStageHistory = [];
+      activeHistoryIndex = -1;
+      renderBootHistory(performance.now());
+    }
+
+    function openHistoryPhase(phaseLabel) {
+      const startedAt = performance.now();
+      const label = sanitizeBootLabel(phaseLabel);
+      activeHistoryIndex = bootStageHistory.push({ label, startedAt }) - 1;
+      renderBootHistory(startedAt);
+    }
+
+    function closeHistoryPhase(ok, failure) {
+      const index = activeHistoryIndex;
+      activeHistoryIndex = -1;
+      if (index < 0 || !bootStageHistory[index]) return;
+      const endedAt = performance.now();
+      const entry = bootStageHistory[index];
+      bootStageHistory[index] = {
+        label: entry.label,
+        startedAt: entry.startedAt,
+        endedAt,
+        ok: ok !== false,
+        failure: ok === false && failure ? String(failure).replace(/[\r\n\t]/g, ' ').slice(0, 120) : undefined,
+      };
+      renderBootHistory(endedAt);
     }
 
     async function beginPhase(processName, phaseNum, phaseTotal, phaseLabel) {
@@ -134,9 +201,12 @@
       activePhaseTotal = phaseTotal;
       activePhaseLabel = phaseLabel;
       phaseStart = performance.now();
+      openHistoryPhase(phaseLabel);
       stopTimer();
       await paint();
-      timer = setInterval(() => renderActive(''), 100);
+      timer = setInterval(() => {
+        renderActive('');
+      }, 100);
     }
 
     async function endPhase(suffix) {
@@ -155,9 +225,11 @@
             result = await result;
           }
         }
+        closeHistoryPhase(true);
         await endPhase(' ✓');
         return result;
       } catch (error) {
+        closeHistoryPhase(false, error?.message || String(error));
         await endPhase(' ✗');
         throw error;
       }
@@ -192,6 +264,8 @@
     setBootProgress,
     resetBootProgress,
     createBootReporter,
+    formatBootStageHistoryRow,
+    formatBootStageHistory,
     /** @deprecated */ createBootStepRunner: createBootReporter,
   };
 })();
