@@ -66,7 +66,24 @@ impl SceneRequirements {
 }
 
 impl ShaderProfile {
+    /// Opt-in QA admission for ordinary native Planet only; never default gameplay.
+    pub fn planet_global_relief_qa_enabled() -> bool {
+        std::env::var("AIR_PLANET_GLOBAL_RELIEF").as_deref() == Ok("1")
+    }
+
     pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
+        Self::for_scene_with_planet_relief_qa(
+            scene,
+            line_light_count,
+            Self::planet_global_relief_qa_enabled(),
+        )
+    }
+
+    pub(crate) fn for_scene_with_planet_relief_qa(
+        scene: &ActiveScene,
+        line_light_count: u32,
+        planet_relief_qa: bool,
+    ) -> Self {
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
@@ -80,6 +97,11 @@ impl ShaderProfile {
         } else if scene.use_lab_materials() {
             Self::Lab
         } else if scene.kind() == GameSceneKind::Orbit {
+            Self::WorldDryRelief
+        } else if scene.kind() == GameSceneKind::Planet
+            && planet_relief_qa
+            && line_light_count == 0
+        {
             Self::WorldDryRelief
         } else if line_light_count == 0 {
             Self::WorldDry
@@ -288,6 +310,47 @@ mod tests {
         assert_eq!(ShaderProfile::for_scene(&scene, 0), ShaderProfile::WorldDry);
         for count in [1, u32::MAX] {
             assert_eq!(ShaderProfile::for_scene(&scene, count), ShaderProfile::Full);
+        }
+    }
+
+    #[test]
+    fn planet_global_relief_qa_reuses_shared_overview_profile_without_changing_defaults() {
+        let planet = ActiveScene::new(GameSceneKind::Planet);
+        assert_eq!(planet.kind(), GameSceneKind::Planet);
+        assert_eq!(
+            ShaderProfile::for_scene_with_planet_relief_qa(&planet, 0, false),
+            ShaderProfile::WorldDry,
+        );
+        assert_eq!(
+            ShaderProfile::for_scene_with_planet_relief_qa(&planet, 0, true),
+            ShaderProfile::WorldDryRelief,
+        );
+        for count in [1, u32::MAX] {
+            assert_eq!(
+                ShaderProfile::for_scene_with_planet_relief_qa(&planet, count, true),
+                ShaderProfile::Full,
+            );
+        }
+        let relief = ShaderProfile::WorldDryRelief.metadata().unwrap()["params"].clone();
+        assert_eq!(relief["globalRelief"], true);
+        assert_eq!(relief["reliefSourceCapability"], "overview-v1");
+    }
+
+    #[test]
+    fn planet_global_relief_qa_does_not_apply_to_other_scene_kinds() {
+        for (kind, profile) in [
+            (GameSceneKind::Lake, ShaderProfile::WorldWater),
+            (GameSceneKind::Forest, ShaderProfile::Forest),
+            (GameSceneKind::Rocket, ShaderProfile::WorldDry),
+            (GameSceneKind::Orbit, ShaderProfile::WorldDryRelief),
+            (GameSceneKind::LabRoom, ShaderProfile::Lab),
+        ] {
+            let scene = ActiveScene::new(kind);
+            assert_eq!(
+                ShaderProfile::for_scene_with_planet_relief_qa(&scene, 0, true),
+                profile,
+                "{kind:?}",
+            );
         }
     }
 

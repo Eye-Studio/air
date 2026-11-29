@@ -119,6 +119,10 @@ Use [native transfer](../../docs/global-relief-native-transfer-2026-11-06.md),
 [embedded loader](../../docs/native-default-relief-loader-2026-11-06.md),
 [GPU storage](../../docs/native-global-relief-storage-2026-11-06.md) and
 [Orbit integration](../../docs/native-orbit-global-relief-2026-11-06.md).
+Ordinary native Planet global overview is QA-only (`AIR_PLANET_GLOBAL_RELIEF=1`);
+default Planet stays `WorldDry` with authored local DEM. On that QA path only,
+embedded packet read/validation failure downgrades to `WorldDry` and keeps local
+terrain upload; Orbit remains fail-closed and GPU buffer admission errors are not masked.
 Transfer retains source identity, trusted outer authority and declared bounds;
 base-only admission must reject fine/point packets, not silently strip detail.
 

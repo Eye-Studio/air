@@ -463,14 +463,12 @@ impl GpuRenderer {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
         };
-        let profile = ShaderProfile::for_scene(scene, scene_gpu_base.line_light_count);
+        let (profile, relief) = resolve_warmup_profile_and_relief(
+            scene,
+            scene_gpu_base.line_light_count,
+            ShaderProfile::planet_global_relief_qa_enabled(),
+        )?;
         let request = WarmupRequest { profile, actors };
-        // Admit the body-scoped packet before changing the active renderer cohort.
-        let relief = if profile.capabilities().global_relief {
-            Some(crate::world::default_relief::load_default_relief(scene.gravity_body_radius_f64())?)
-        } else {
-            None
-        };
         let replacement_buffers = if request != self.requested_warmup {
             Some(if let Some(packet) = relief {
                 SceneBuffers::new_with_global_relief(&self.device, packet)?
@@ -1001,5 +999,110 @@ impl GpuRenderer {
         ));
 
         Ok(())
+    }
+}
+
+/// Pick warmup profile and optional embedded overview together; Orbit keeps hard errors.
+fn resolve_warmup_profile_and_relief(
+    scene: &ActiveScene,
+    line_light_count: u32,
+    planet_relief_qa: bool,
+) -> Result<(ShaderProfile, Option<Arc<crate::world::relief_packet::GlobalReliefPacket>>), String> {
+    resolve_warmup_profile_and_relief_with_loader(
+        scene,
+        line_light_count,
+        planet_relief_qa,
+        crate::world::default_relief::load_default_relief,
+    )
+}
+
+fn resolve_warmup_profile_and_relief_with_loader(
+    scene: &ActiveScene,
+    line_light_count: u32,
+    planet_relief_qa: bool,
+    mut load_default_relief: impl FnMut(f64) -> Result<
+        Arc<crate::world::relief_packet::GlobalReliefPacket>,
+        String,
+    >,
+) -> Result<(ShaderProfile, Option<Arc<crate::world::relief_packet::GlobalReliefPacket>>), String> {
+    let mut profile =
+        ShaderProfile::for_scene_with_planet_relief_qa(scene, line_light_count, planet_relief_qa);
+    let relief = if profile.capabilities().global_relief {
+        let expected_radius = scene.gravity_body_radius_f64();
+        match load_default_relief(expected_radius) {
+            Ok(packet) => Some(packet),
+            Err(error)
+                if scene.kind() == crate::scene::GameSceneKind::Planet && planet_relief_qa =>
+            {
+                profile = ShaderProfile::WorldDry;
+                None
+            }
+            Err(error) => return Err(error),
+        }
+    } else {
+        None
+    };
+    Ok((profile, relief))
+}
+
+#[cfg(test)]
+mod relief_admission_tests {
+    use super::*;
+    use crate::scene::{ActiveScene, GameSceneKind};
+
+    #[test]
+    fn orbit_relief_packet_failure_stays_fatal() {
+        let mut planet = crate::scene::PlanetScene::orbit_spawn();
+        planet.body_radius += 1.0;
+        let scene = ActiveScene::Planet(planet);
+        assert_eq!(scene.kind(), GameSceneKind::Orbit);
+        let mut seen_radius = None;
+        let err = resolve_warmup_profile_and_relief_with_loader(&scene, 0, false, |radius| {
+            seen_radius = Some(radius);
+            Err("default relief body radius does not match expected radius".into())
+        })
+        .err()
+        .expect("orbit relief failure should stay fatal");
+        assert_eq!(seen_radius, Some(scene.gravity_body_radius_f64()));
+        assert!(err.contains("default relief body radius") || err.contains("invalid default relief"));
+    }
+
+    #[test]
+    fn qa_planet_relief_packet_failure_falls_back_to_world_dry() {
+        let mut planet = crate::scene::PlanetScene::default_spawn();
+        planet.body_radius += 1.0;
+        let scene = ActiveScene::Planet(planet);
+        let mut seen_radius = None;
+        let (profile, relief) = resolve_warmup_profile_and_relief_with_loader(&scene, 0, true, |radius| {
+            seen_radius = Some(radius);
+            Err("default relief body radius does not match expected radius".into())
+        })
+        .expect("QA planet packet failure is recoverable");
+        assert_eq!(seen_radius, Some(scene.gravity_body_radius_f64()));
+        assert_eq!(profile, ShaderProfile::WorldDry);
+        assert!(relief.is_none());
+    }
+
+    #[test]
+    fn ordinary_planet_skips_relief_load_without_qa_profile() {
+        let scene = ActiveScene::Planet(crate::scene::PlanetScene::default_spawn());
+        let mut loader_called = false;
+        let (profile, relief) =
+            resolve_warmup_profile_and_relief_with_loader(&scene, 0, false, |_| {
+                loader_called = true;
+                Err("loader should not run".into())
+            })
+            .expect("ordinary planet warmup");
+        assert_eq!(profile, ShaderProfile::WorldDry);
+        assert!(relief.is_none());
+        assert!(!loader_called);
+    }
+
+    #[test]
+    fn qa_planet_admits_embedded_relief_with_matching_body_radius() {
+        let scene = ActiveScene::Planet(crate::scene::PlanetScene::default_spawn());
+        let (profile, relief) = resolve_warmup_profile_and_relief(&scene, 0, true).expect("QA relief admit");
+        assert_eq!(profile, ShaderProfile::WorldDryRelief);
+        assert!(relief.is_some());
     }
 }
