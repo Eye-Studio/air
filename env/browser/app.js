@@ -4092,6 +4092,7 @@ async function boot() {
     });
     await bootRunStep('Boot · ready');
     if (sceneClosed) return;
+    if (bootRunStep.publishSuccess) await bootRunStep.publishSuccess();
     setBootLoaderVisible(false);
     scheduleSceneFrame();
   } catch (error) {

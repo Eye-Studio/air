@@ -25,6 +25,13 @@ scroll position stable and avoids repeating assistive-tech log announcements
 while work is in flight. Terminal rows keep measured ms, `done` / `failed`, and
 failure text; `runStep.reset()` and `resetBootProgress()` clear the log.
 
+The WebGPU boot plan (`BOOT_PLAN_WEBGPU`, 24) is an upper bound for optional
+RHI compilation phases. Ordinary lab scenes may execute fewer reporter steps;
+after `Boot · ready` succeeds the host calls `runStep.publishSuccess()` once
+(scene still open) to show `100%` / `Boot complete` before hiding `#bootLoader`.
+That call only updates the pie and stage labels via `setBootProgress`; it does
+not append a history row, bump `phaseIndex`, or run on boot failure/abort.
+
 After RHI create resolves, the optional progressive shader checklist in
 settings/HUD (`EngineProgressiveCoreStatus`, relief/pipeline preparation) is a
 separate post-boot diagnostic. It polls RHI preparation snapshots, not the boot

@@ -121,6 +121,55 @@ test('boot history formatter labels in-flight work without inferring completion'
   );
 });
 
+function bootUiFixture(extra={}){
+  let percentText='Boot',stageText='';
+  const pieEl={style:{setProperty(){}},dataset:{},setAttribute(){}};
+  const els={
+    bootLoaderText:{get textContent(){return percentText;},set textContent(v){percentText=v;}},
+    bootLoaderStage:{get textContent(){return stageText;},set textContent(v){stageText=v;}},
+    bootLoaderPie:pieEl,bootLoaderProcess:{textContent:''},bootLoaderHistory:{hidden:true,textContent:''},
+  };
+  const boot=fixture({performance:{now:()=>0},scheduler:{yield:()=>Promise.resolve()},
+    document:{getElementById(id){
+      if(id==='bootLoaderHistory'&&extra.historyEl)return extra.historyEl;
+      return els[id]??null;
+    }},...extra});
+  return {boot,percent:()=>percentText,stage:()=>stageText};
+}
+
+test('publishSuccess shows 100% on shorter plan without new history rows',async()=>{
+  let historyWrites=0;
+  const historyEl={hidden:true,_v:'',set textContent(v){historyWrites++;this._v=v;},get textContent(){return this._v;}};
+  const {boot,percent,stage}=bootUiFixture({historyEl});
+  const run=boot.createBootReporter();
+  run.setPlan(24);
+  for(let i=0;i<5;i++)await run(`Step ${i}`);
+  const writesAfter=historyWrites;
+  assert.equal(percent(),'21%');
+  assert.equal(run.getStep(),5);
+  await run.publishSuccess();
+  assert.equal(percent(),'100%');
+  assert.equal(stage(),'Boot complete');
+  assert.equal(historyWrites,writesAfter);
+  assert.equal(run.getStep(),5);
+});
+
+test('failed boot phase does not reach 100% until explicit publishSuccess',async()=>{
+  const {boot,percent}=bootUiFixture();
+  const run=boot.createBootReporter();
+  run.setPlan(24);
+  await run('WebGPU · init');
+  await assert.rejects(run('Post · compile shader',()=>{throw new Error('shader failed');}));
+  assert.equal(percent(),'8%');
+  assert.notEqual(percent(),'100%');
+});
+
+test('application boot publishes terminal success before hiding loader',()=>{
+  const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
+  assert.match(app,/await bootRunStep\('Boot · ready'\);\s*if \(sceneClosed\) return;\s*if \(bootRunStep\.publishSuccess\) await bootRunStep\.publishSuccess\(\);\s*setBootLoaderVisible\(false\)/);
+  assert.match(app,/setBootProgress\(0, 'Boot failed'/);
+});
+
 test('shader checklist attaches only after RHI create resolves',()=>{
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
   const init=app.slice(app.indexOf('async function initRHI()'),app.indexOf('function updateCharacterShadowBackendStatus()'));

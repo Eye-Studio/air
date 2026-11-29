@@ -247,10 +247,22 @@
       return runPhase('', 1, 1, label, work);
     }
 
+    async function publishSuccess() {
+      stopTimer();
+      setBootProgress(100, 'Boot complete', '');
+      forcePaint();
+      if (typeof awaitPaint === 'function') {
+        await awaitPaint();
+      } else {
+        await yieldTask();
+      }
+    }
+
     runStep.setPlan = setPlan;
     runStep.reset = reset;
     runStep.runProcess = runProcess;
     runStep.runPhase = runPhase;
+    runStep.publishSuccess = publishSuccess;
     runStep.getStep = () => phaseIndex;
     runStep.getTotal = () => totalPhases;
     return runStep;
