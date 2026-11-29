@@ -68,6 +68,15 @@ impl SceneBuffers {
         self.global_relief.as_ref().map(|snapshot| &snapshot.buffer)
     }
 
+    pub(crate) fn global_relief_snapshot(&self) -> Option<&ReliefSnapshot> {
+        self.global_relief.as_ref()
+    }
+
+    /// Apply a frame-boundary relief publication without changing other scene buffers.
+    pub(crate) fn apply_global_relief_publication(&mut self, snapshot: ReliefSnapshot) {
+        self.global_relief = Some(snapshot);
+    }
+
     pub fn global_relief_enabled(&self) -> bool {
         self.global_relief
             .as_ref()
