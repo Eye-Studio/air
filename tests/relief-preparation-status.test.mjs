@@ -1,6 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatReliefPreparation as format, attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';
+import { formatReliefPreparation as format, formatReflectionPreparation, formatPreparationChecklistRow, formatPreparationChecklist, attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';
+
+test('reflection preparation distinguishes pending, failed and inactive subsystems', () => {
+  assert.equal(formatReflectionPreparation(null), null);
+  assert.equal(formatReflectionPreparation({base:'ready',glossy:'idle',indirect:'idle'}), null);
+  assert.equal(formatReflectionPreparation({base:'compiling',glossy:'error'}), 'Reflections: preparing / Glossy reflections: failed');
+  assert.match(formatReflectionPreparation({indirect:'compiling'}, 'ru'), /\u041d\u0435\u043f\u0440\u044f\u043c\u043e\u0439/);
+});
+
+test('queued terrain never masks active reflection preparation or its failure', () => {
+  const signal = new AbortController(); let now=0, state='compiling', label, terrain=true;
+  const doc={createElement:()=>({style:{},setAttribute(){},remove(){}}),body:{append:x=>{label=x;}}};
+  const update=attach({document:doc,signal:signal.signal,compact:true,clock:()=>now,rhi:{
+    getCoreCompilationStatus:()=>({state:'ready'}),
+    getReliefSourceStatus:()=>terrain ? ({preparation:[{id:'trace',state:'queued',queuedAt:0}]}) : null,
+    getReflectionCompilationStatus:()=>({base:state}),
+  }});
+  assert.equal(label.hidden,false);
+  assert.equal(label.textContent,'Reflections: preparing \u00b7 Terrain: Shader queued: trace (0.0 s)');
+  state='error';now=200;update();assert.match(label.textContent,/Reflections: failed/);
+  terrain=false;now=400;update();assert.equal(label.hidden,false);
+  assert.equal(label.textContent,'Reflections: failed');
+  state='ready';now=600;update();assert.equal(label.hidden,true);
+  signal.abort();
+});
 
 test('waiting, active work, failure and publication have distinct localized labels', () => {
   const status = { current: 'single-point-v3', requested: 'point-pair-v3-v4', state: 'compiling', preparation: [
@@ -18,20 +42,168 @@ test('waiting, active work, failure and publication have distinct localized labe
   assert.equal(status.preparation[0].preparationMs, 25);
 });
 
+test('preparation checklist lists tracked snapshot rows with live elapsed or retained ms', () => {
+  const prep = [
+    { id: 'trace', state: 'ready', queueMs: 12, preparationMs: 840 },
+    { id: 'directLighting', state: 'preparing', startedAt: 1000 },
+    { id: 'glass', state: 'error', queueMs: 3, preparationMs: 11 },
+    { id: 'atmosphere', state: 'queued', queuedAt: 500 },
+    { id: 'specular', state: 'cancelled', queueMs: 1, durationMs: 9 },
+  ];
+  assert.equal(formatPreparationChecklistRow(prep[0], 0), 'ready: trace (queue 12 ms, 840 ms)');
+  assert.equal(formatPreparationChecklistRow(prep[1], 3500), 'preparing: directLighting (2.5 s)');
+  assert.equal(formatPreparationChecklistRow(prep[3], 1200), 'queued: atmosphere (0.7 s)');
+  assert.deepEqual(formatPreparationChecklist([], 0), []);
+  assert.equal(formatPreparationChecklist(prep, 1200).length, 5);
+  assert.match(formatPreparationChecklistRow(prep[0], 0, 'ru'), /\u0433\u043e\u0442\u043e\u0432: trace/);
+});
+
+test('compact ready hides panel only when no source text and no tracked checklist rows', () => {
+  const signal = new AbortController();
+  const nodes = [];
+  const doc = {
+    createElement() {
+      return { style: {}, hidden: false, textContent: '', setAttribute() {}, remove() {}, children: [],
+        append(...kids) { this.children.push(...kids); } };
+    },
+    body: { append(node) { nodes.push(node); } },
+  };
+  let now = 0;
+  let status = {
+    current: 'point-pair-v3-v4', requested: 'point-pair-v3-v4', state: 'ready',
+    preparation: [{ id: 'trace', state: 'ready', queueMs: 4, preparationMs: 90 }],
+  };
+  const update = attach({
+    document: doc, signal: signal.signal, compact: true, clock: () => now, rhi: {
+      getCoreCompilationStatus: () => ({ state: 'ready' }),
+      getReliefSourceStatus: () => status,
+    },
+  });
+  const panel = nodes[0];
+  const toggle = panel.children[1];
+  assert.equal(panel.hidden, false);
+  assert.equal(toggle.hidden, false);
+  assert.equal(panel.textContent, '');
+  status = { ...status, preparation: [] };
+  now = 400;
+  update();
+  assert.equal(panel.hidden, true);
+  signal.abort();
+});
+
+test('shader checklist refresh keeps expansion and panel keydown stays scoped', () => {
+  const signal = new AbortController();
+  const listeners = new WeakMap();
+  const nodes = [];
+  let stopCount = 0;
+  const doc = {
+    createElement() {
+      const el = { style: {}, hidden: false, textContent: '', id: '', attrs: {},
+        setAttribute(name, value) { el.attrs[name] = value; }, children: [],
+        append(...kids) { el.children.push(...kids); for (const c of kids) c.parent = el; },
+        addEventListener(type, fn) {
+          const bag = listeners.get(el) ?? {};
+          bag[type] = fn;
+          listeners.set(el, bag);
+        },
+        remove() { nodes.splice(nodes.indexOf(el), 1); } };
+      return el;
+    },
+    body: {
+      append(node) { nodes.push(node); },
+      addEventListener(type, fn) { listeners.set(doc.body, { ...(listeners.get(doc.body) ?? {}), [type]: fn }); },
+    },
+  };
+  const status = {
+    preparation: [{ id: 'trace', state: 'ready', queueMs: 2, preparationMs: 40 }],
+  };
+  const update = attach({
+    document: doc, signal: signal.signal, compact: true, clock: () => 0, rhi: {
+      getCoreCompilationStatus: () => ({ state: 'ready' }),
+      getReliefSourceStatus: () => status,
+    },
+  });
+  const panel = nodes[0];
+  const toggle = panel.children[1];
+  const list = panel.children[2];
+  listeners.get(toggle).click();
+  assert.equal(list.hidden, false);
+  update();
+  assert.equal(list.hidden, false);
+  const panelEvent = { key: 'a', stopPropagation() { stopCount++; } };
+  listeners.get(panel).keydown(panelEvent);
+  assert.equal(stopCount, 1);
+  const bodyEvent = { key: 'a', stopPropagation() { stopCount++; } };
+  listeners.get(doc.body)?.keydown?.(bodyEvent);
+  assert.equal(stopCount, 1);
+  signal.abort();
+});
+
+test('shader checklist stays collapsed by default and expands from panel input only', () => {
+  const signal = new AbortController();
+  const listeners = new WeakMap();
+  const nodes = [];
+  const doc = {
+    createElement() {
+      const el = { style: {}, hidden: false, textContent: '', id: '', attrs: {},
+        setAttribute(name, value) { el.attrs[name] = value; }, children: [],
+        append(...kids) { el.children.push(...kids); for (const c of kids) c.parent = el; },
+        addEventListener(type, fn) {
+          const bag = listeners.get(el) ?? {};
+          bag[type] = fn;
+          listeners.set(el, bag);
+        },
+        remove() { nodes.splice(nodes.indexOf(el), 1); } };
+      return el;
+    },
+    body: { append(node) { nodes.push(node); } },
+  };
+  attach({
+    document: doc, signal: signal.signal, compact: true, clock: () => 0, rhi: {
+      getCoreCompilationStatus: () => ({ state: 'ready' }),
+      getReliefSourceStatus: () => ({
+        preparation: [
+          { id: 'trace', state: 'ready', queueMs: 4, preparationMs: 90 },
+          { id: 'directLighting', state: 'preparing', startedAt: 0 },
+        ],
+      }),
+    },
+  });
+  const panel = nodes[0];
+  const toggle = panel.children[1];
+  const list = panel.children[2];
+  assert.equal(toggle.hidden, false);
+  assert.equal(list.hidden, true);
+  assert.match(list.textContent, /ready: trace/);
+  listeners.get(toggle).click();
+  assert.equal(list.hidden, false);
+  assert.equal(toggle.attrs['aria-expanded'], 'true');
+  listeners.get(toggle).keydown({ key: ' ', preventDefault() {} });
+  assert.equal(list.hidden, true);
+  assert.equal(toggle.attrs['aria-expanded'], 'false');
+  signal.abort();
+});
+
 test('compact status stays visible for source work after core readiness and releases on abort', () => {
-  const signal = new AbortController(); let reads = 0, sourceReads = 0, removed = false, now = 0;
-  const label = { style: {}, setAttribute() {}, remove() { removed = true; }, textContent: '' };
-  const doc = { createElement() { return label; }, body: { append(value) { assert.equal(value, label); } } };
+  const signal = new AbortController(); let reads = 0, sourceReads = 0, removed = false, now = 0, panel;
+  const doc = {
+    createElement() {
+      return { style: {}, hidden: false, textContent: '', setAttribute() {}, addEventListener() {},
+        remove() { removed = true; }, children: [],
+        append(...kids) { this.children.push(...kids); } };
+    },
+    body: { append(value) { panel = value; } },
+  };
   let status = { current: 'single-point-v3', requested: 'point-pair-v3-v4', state: 'compiling',
     preparation: [{ id: 'atmosphere', state: 'preparing', startedAt: 0 }] };
   const update = attach({ document: doc, signal: signal.signal, compact: true, language: 'ru', clock: () => now, rhi: {
     getCoreCompilationStatus() { reads++; return { state: 'ready' }; },
     getReliefSourceStatus() { sourceReads++; return status; },
   } });
-  assert.equal(label.hidden, false); assert.match(label.textContent, /atmosphere/);
+  assert.equal(panel.hidden, false); assert.match(panel.textContent, /atmosphere/);
   now = 100; update(); assert.equal(sourceReads, 1);
   status = { ...status, current: status.requested, state: 'ready', preparation: [] };
   now = 200;
-  update(); assert.equal(label.hidden, true);
+  update(); assert.equal(panel.hidden, true);
   const before = reads; signal.abort(); update(); assert.equal(reads, before); assert.equal(removed, true);
 });
