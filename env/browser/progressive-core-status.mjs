@@ -144,7 +144,33 @@ export function mergeShaderChecklistRows(reliefRows, pipelineRows) {
   return merged;
 }
 
-export function attachProgressiveCoreStatus({rhi,signal,document:doc=document,language='en',compact=false,clock=()=>performance.now()}) {
+/** Authoritative WebGPU pro-pipeline hooks; not a substitute for non-empty preparation records. */
+export function shaderChecklistTelemetryAvailable(rhi) {
+  if (!rhi || typeof rhi !== 'object') return false;
+  return typeof rhi.getReliefSourceStatus === 'function'
+    || typeof rhi.getActivePipelinePreparationStatus === 'function';
+}
+
+/** When ordinary scenes lack RHI preparation telemetry, the checklist host must not attach. */
+export function ordinaryShaderChecklistSeam(rhi) {
+  return shaderChecklistTelemetryAvailable(rhi) ? null
+    : 'ordinary-rhi:shader-checklist-telemetry-unavailable';
+}
+
+export function resolveShaderPreparationStatusAttach({ progressiveCore, rhi, framePerfEnabled }) {
+  if (progressiveCore) {
+    return Object.freeze({ attach: true, compact: !framePerfEnabled, shaderChecklistOnly: false, seam: null });
+  }
+  if (shaderChecklistTelemetryAvailable(rhi)) {
+    return Object.freeze({ attach: true, compact: true, shaderChecklistOnly: true, seam: null });
+  }
+  return Object.freeze({
+    attach: false, compact: false, shaderChecklistOnly: false,
+    seam: ordinaryShaderChecklistSeam(rhi),
+  });
+}
+
+export function attachProgressiveCoreStatus({rhi,signal,document:doc=document,language='en',compact=false,shaderChecklistOnly=false,clock=()=>performance.now()}) {
   if(signal.aborted)return ()=>{};
   const ru = language.startsWith('ru');
   const panel=doc.createElement('div');
@@ -213,6 +239,10 @@ export function attachProgressiveCoreStatus({rhi,signal,document:doc=document,la
     } else {
       setExpanded(false);
       list.textContent='';
+    }
+    if(shaderChecklistOnly) {
+      summary.textContent=sourceText || '';
+      return;
     }
     if(core.state==='ready' && sourceText) { summary.textContent=sourceText; return; }
     if(compact && core.state==='ready' && !sourceText && hasChecklist) {

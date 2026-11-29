@@ -1,7 +1,73 @@
 // Headless layout/CSS acceptance: tests/web-shader-checklist-layout-qa.html (Chromium; narrow ~500px width).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatReliefPreparation as format, formatReflectionPreparation, formatPreparationChecklistRow, formatPreparationChecklist, flattenActivePipelinePreparation, selectPipelineCompileChecklistRows, mergeShaderChecklistRows, attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';
+import { formatReliefPreparation as format, formatReflectionPreparation, formatPreparationChecklistRow, formatPreparationChecklist, flattenActivePipelinePreparation, selectPipelineCompileChecklistRows, mergeShaderChecklistRows, attachProgressiveCoreStatus as attach, shaderChecklistTelemetryAvailable, ordinaryShaderChecklistSeam, resolveShaderPreparationStatusAttach } from '../env/browser/progressive-core-status.mjs';
+
+test('ordinary shader checklist attach follows RHI telemetry, not progressive core', () => {
+  const rhi = {
+    getCoreCompilationStatus: () => ({ state: 'ready' }),
+    getReliefSourceStatus: () => ({ preparation: [{ id: 'trace', state: 'ready', queueMs: 1, preparationMs: 3 }] }),
+  };
+  assert.equal(shaderChecklistTelemetryAvailable(rhi), true);
+  assert.equal(ordinaryShaderChecklistSeam(rhi), null);
+  const resolved = resolveShaderPreparationStatusAttach({ progressiveCore: false, rhi, framePerfEnabled: true });
+  assert.equal(resolved.attach, true);
+  assert.equal(resolved.compact, true);
+  assert.equal(resolved.shaderChecklistOnly, true);
+  assert.equal(resolveShaderPreparationStatusAttach({ progressiveCore: true, rhi, framePerfEnabled: false }).shaderChecklistOnly, false);
+  assert.equal(ordinaryShaderChecklistSeam(null), 'ordinary-rhi:shader-checklist-telemetry-unavailable');
+  assert.equal(resolveShaderPreparationStatusAttach({ progressiveCore: false, rhi: null, framePerfEnabled: false }).seam,
+    'ordinary-rhi:shader-checklist-telemetry-unavailable');
+});
+
+test('shaderChecklistOnly never shows progressive core preview or canonical summary', () => {
+  const signal = new AbortController();
+  let label;
+  const doc = {
+    body: { append(node) { label = node; } },
+    createElement() {
+      return { style: {}, hidden: false, textContent: '', setAttribute() {}, remove() {}, children: [],
+        append(...kids) { this.children.push(...kids); } };
+    },
+  };
+  const update = attach({
+    document: doc, signal: signal.signal, compact: false, shaderChecklistOnly: true, clock: () => 0,
+    rhi: {
+      getCoreCompilationStatus: () => ({ state: 'preview' }),
+      getReliefSourceStatus: () => null,
+      getActivePipelinePreparationStatus: () => null,
+    },
+  });
+  update();
+  assert.equal(label.textContent, '');
+  assert.doesNotMatch(label.textContent, /PREVIEW|Canonical|Preview|\u041f\u0440\u0435\u0434\u043f\u0440\u043e\u0441\u043c\u043e\u0442\u0440/);
+  signal.abort();
+});
+
+test('ordinary checklist HUD stays hidden with telemetry but no preparation records', () => {
+  const signal = new AbortController();
+  const nodes = [];
+  const doc = {
+    createElement() {
+      return { style: {}, hidden: false, textContent: '', setAttribute() {}, remove() {}, children: [],
+        append(...kids) { this.children.push(...kids); } };
+    },
+    body: { append(node) { nodes.push(node); } },
+  };
+  attach({
+    document: doc, signal: signal.signal, compact: true, shaderChecklistOnly: true, clock: () => 0,
+    rhi: {
+      getCoreCompilationStatus: () => ({ state: 'ready' }),
+      getReliefSourceStatus: () => ({ current: 'full', preparation: [] }),
+      getActivePipelinePreparationStatus: () => ({
+        format: 'air-active-pipeline-preparation/v1', queued: [], preparing: [], terminal: [],
+      }),
+    },
+  });
+  assert.equal(nodes[0].hidden, true);
+  assert.equal(nodes[0].children[1].hidden, true);
+  signal.abort();
+});
 
 const activePipelineSnapshot = rows => Object.freeze({
   format: 'air-active-pipeline-preparation/v1',

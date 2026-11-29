@@ -50,7 +50,7 @@ import {attachPrimaryGlassDemandQA} from './primary-glass-demand-qa.mjs';
 import {createProgressiveCore} from '../../rhi/progressive-core.mjs';
 import {createTransmissionPreparation} from '../../rhi/transmission-preparation.mjs';
 import {prepareTransmissionDemandObserver,createTransmissionDemandObserver} from '../../rhi/transmission-demand-observer.mjs';
-import {attachProgressiveCoreStatus} from './progressive-core-status.mjs';
+import {attachProgressiveCoreStatus, resolveShaderPreparationStatusAttach, shaderChecklistTelemetryAvailable, ordinaryShaderChecklistSeam} from './progressive-core-status.mjs';
 import {attachTransmissionStatus} from './transmission-status.mjs';
 import './rocket-world.mjs';
 import './forest-world.mjs';
@@ -88,6 +88,11 @@ window.EnginePrimaryGlassDemandQA=Object.freeze({attach:attachPrimaryGlassDemand
 window.EngineProgressiveCore=Object.freeze({create:createProgressiveCore});
 window.EngineTransmissionPreparation=Object.freeze({create:createTransmissionPreparation});
 window.EngineTransmissionDemandObserver=Object.freeze({prepare:prepareTransmissionDemandObserver,create:createTransmissionDemandObserver});
-window.EngineProgressiveCoreStatus=Object.freeze({attach:attachProgressiveCoreStatus});
+window.EngineProgressiveCoreStatus=Object.freeze({
+  attach: attachProgressiveCoreStatus,
+  resolveAttach: resolveShaderPreparationStatusAttach,
+  shaderChecklistTelemetryAvailable,
+  ordinaryShaderChecklistSeam,
+});
 window.EngineTransmissionStatus=Object.freeze({attach:attachTransmissionStatus});
 window.EngineBrowserModules.ready();

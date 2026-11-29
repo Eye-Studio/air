@@ -1842,8 +1842,16 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
-  if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
-    compact: !framePerfEnabled, language: document.documentElement.lang || 'en' });
+  const shaderStatusAttach = window.EngineProgressiveCoreStatus.resolveAttach({
+    progressiveCore, rhi, framePerfEnabled,
+  });
+  if (shaderStatusAttach.attach) {
+    updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
+      compact: shaderStatusAttach.compact, shaderChecklistOnly: shaderStatusAttach.shaderChecklistOnly,
+      language: document.documentElement.lang || 'en' });
+  } else if (shaderStatusAttach.seam) {
+    window.__engineShaderChecklistSeam = shaderStatusAttach.seam;
+  }
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
     language: document.documentElement.lang || 'en' });
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
