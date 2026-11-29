@@ -77,6 +77,73 @@ export function formatPreparationChecklist(rows, nowMs, language='en') {
   return rows.map(row => formatPreparationChecklistRow(row, nowMs, language)).filter(Boolean);
 }
 
+const REFLECTION_TRANSPORT_OWNERS = new Set(['glass', 'specular', 'glossy', 'indirect']);
+
+export function flattenActivePipelinePreparation(snapshot) {
+  if (!snapshot || snapshot.format !== 'air-active-pipeline-preparation/v1') return [];
+  return [...snapshot.queued, ...snapshot.preparing, ...snapshot.terminal];
+}
+
+export function reflectionPipelineOwners(reflectionStatus) {
+  const owners = new Set();
+  if (!reflectionStatus) return owners;
+  const track = key => {
+    const phase = reflectionStatus[key];
+    if (phase === 'compiling' || phase === 'error') {
+      if (key === 'base') { owners.add('glass'); owners.add('specular'); owners.add('direct'); }
+      else owners.add(key);
+    }
+  };
+  track('base'); track('glossy'); track('indirect');
+  return owners;
+}
+
+export function reflectionPipelinePhaseActive(reflectionStatus) {
+  if (!reflectionStatus) return false;
+  return ['base', 'glossy', 'indirect'].some(key => {
+    const phase = reflectionStatus[key];
+    return phase === 'compiling' || phase === 'error';
+  });
+}
+
+const PIPELINE_TERMINAL = new Set(['ready', 'error', 'cancelled']);
+
+function filterInFlightPipelineRows(rows, { coreActive, reflectionActive, reflectionOwners }) {
+  return rows.filter(row => {
+    const owner = row.owner;
+    if (reflectionActive && owner && reflectionOwners.has(owner)) return true;
+    if (reflectionActive && reflectionOwners.has('direct') && !owner
+        && (row.id === 'atmosphere' || row.id === 'atmosphereClouds')) return true;
+    if (!coreActive) return false;
+    if (owner && REFLECTION_TRANSPORT_OWNERS.has(owner)) return reflectionOwners.has(owner);
+    return true;
+  });
+}
+
+/** Active-bank leaf rows: in-flight core or reflection work, or terminal rows with retained ms when idle. */
+export function selectPipelineCompileChecklistRows(snapshot, { coreState, reflectionStatus }) {
+  const rows = flattenActivePipelinePreparation(snapshot);
+  const coreActive = coreState !== 'ready' && coreState !== 'closed';
+  const reflectionOwners = reflectionPipelineOwners(reflectionStatus);
+  const reflectionActive = reflectionPipelinePhaseActive(reflectionStatus);
+  if (coreActive || reflectionActive) {
+    return filterInFlightPipelineRows(rows, { coreActive, reflectionActive, reflectionOwners });
+  }
+  return rows.filter(row => PIPELINE_TERMINAL.has(row.state));
+}
+
+export function mergeShaderChecklistRows(reliefRows, pipelineRows) {
+  const seen = new Set();
+  const merged = [];
+  for (const row of [...reliefRows, ...pipelineRows]) {
+    const id = row?.id;
+    if (typeof id !== 'string' || seen.has(id)) continue;
+    seen.add(id);
+    merged.push(row);
+  }
+  return merged;
+}
+
 export function attachProgressiveCoreStatus({rhi,signal,document:doc=document,language='en',compact=false,clock=()=>performance.now()}) {
   if(signal.aborted)return ()=>{};
   const ru = language.startsWith('ru');
@@ -93,7 +160,7 @@ export function attachProgressiveCoreStatus({rhi,signal,document:doc=document,la
   const list=doc.createElement('div');
   list.hidden=true;
   list.setAttribute('role','region');
-  list.setAttribute('aria-label',ru?'\u0421\u043f\u0438\u0441\u043e\u043a \u043f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0438 \u0448\u0435\u0439\u0434\u0435\u0440\u043e\u0432 \u0440\u0435\u043b\u044c\u0435\u0444\u0430': 'Relief shader preparation checklist');
+  list.setAttribute('aria-label',ru?'\u0421\u043f\u0438\u0441\u043e\u043a \u043f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0438 \u0448\u0435\u0439\u0434\u0435\u0440\u043e\u0432 \u043f\u0430\u0439\u043f\u043b\u0430\u0439\u043d\u0430': 'Pipeline shader preparation checklist');
   list.style.cssText='margin:4px 0 0;max-height:160px;overflow:auto;white-space:pre-wrap;line-height:1.35';
   const appendChildren=(parent,...kids)=>{
     if(typeof parent.append==='function') parent.append(...kids);
@@ -121,7 +188,7 @@ export function attachProgressiveCoreStatus({rhi,signal,document:doc=document,la
     setExpanded(!expanded);
   });
   bind(panel,'keydown',event=>event.stopPropagation());
-  let sourceStatus=null,reflectionStatus=null,lastSourceRead=-Infinity;
+  let sourceStatus=null,reflectionStatus=null,pipelineStatus=null,lastSourceRead=-Infinity;
   const update=()=>{
     if(signal.aborted)return;
     const core=rhi.getCoreCompilationStatus();
@@ -129,13 +196,15 @@ export function attachProgressiveCoreStatus({rhi,signal,document:doc=document,la
     if(now-lastSourceRead>=200) {
       sourceStatus=rhi.getReliefSourceStatus?.();
       reflectionStatus=rhi.getReflectionCompilationStatus?.();
+      pipelineStatus=rhi.getActivePipelinePreparationStatus?.() ?? null;
       lastSourceRead=now;
     }
     const reliefText=formatReliefPreparation(sourceStatus,now,language);
     const sourceText=[formatReflectionPreparation(reflectionStatus,language),
       reliefText ? `${language.startsWith('ru')?'\u0420\u0435\u043b\u044c\u0435\u0444':'Terrain'}: ${reliefText}` : null].filter(Boolean).join(' \u00b7 ');
-    const prepRows=Array.isArray(sourceStatus?.preparation)?sourceStatus.preparation:[];
-    const checklist=formatPreparationChecklist(prepRows,now,language);
+    const reliefRows=Array.isArray(sourceStatus?.preparation)?sourceStatus.preparation:[];
+    const pipelineRows=selectPipelineCompileChecklistRows(pipelineStatus,{coreState:core.state,reflectionStatus});
+    const checklist=formatPreparationChecklist(mergeShaderChecklistRows(reliefRows,pipelineRows),now,language);
     const hasChecklist=checklist.length>0;
     panel.hidden=compact && core.state==='ready' && !sourceText && !hasChecklist;
     toggle.hidden=!hasChecklist;

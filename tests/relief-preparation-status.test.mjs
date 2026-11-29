@@ -1,7 +1,19 @@
 // Headless layout/CSS acceptance: tests/web-shader-checklist-layout-qa.html (Chromium; narrow ~500px width).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatReliefPreparation as format, formatReflectionPreparation, formatPreparationChecklistRow, formatPreparationChecklist, attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';
+import { formatReliefPreparation as format, formatReflectionPreparation, formatPreparationChecklistRow, formatPreparationChecklist, flattenActivePipelinePreparation, selectPipelineCompileChecklistRows, mergeShaderChecklistRows, attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';
+
+const activePipelineSnapshot = rows => Object.freeze({
+  format: 'air-active-pipeline-preparation/v1',
+  scope: 'active bank leaf preparation only; not getReliefSourceStatus target preparation',
+  stageDistinction: 'combined-cache',
+  capturedAtMs: 0,
+  activeLeafId: null,
+  activeLeafOwner: null,
+  queued: [],
+  preparing: [],
+  terminal: rows,
+});
 
 test('reflection preparation distinguishes pending, failed and inactive subsystems', () => {
   assert.equal(formatReflectionPreparation(null), null);
@@ -41,6 +53,132 @@ test('waiting, active work, failure and publication have distinct localized labe
   assert.equal(format({ ...status, current: status.requested, state: 'ready', preparation: [] }, 0), null);
   assert.equal(format(null, 0), null);
   assert.equal(status.preparation[0].preparationMs, 25);
+});
+
+test('active pipeline checklist rows appear only for in-flight core or optional reflection', () => {
+  const snap = activePipelineSnapshot([
+    { id: 'trace', label: 'Trace · pipeline', state: 'ready', owner: null, queueMs: 1, preparationMs: 8 },
+    { id: 'directLighting', label: 'Direct · pipeline', state: 'preparing', owner: 'direct', startedAt: 0, queuedAt: 0 },
+    { id: 'glossyResolve', label: 'Glossy · pipeline', state: 'queued', owner: 'glossy', queuedAt: 0 },
+    { id: 'glassHit', label: 'Glass · pipeline', state: 'ready', owner: 'glass', queueMs: 2, preparationMs: 4 },
+  ]);
+  const readyIdle = selectPipelineCompileChecklistRows(snap, { coreState: 'ready', reflectionStatus: null });
+  assert.deepEqual(readyIdle.map(row => row.id).sort(), ['glassHit', 'trace']);
+  const coreRows = selectPipelineCompileChecklistRows(snap, { coreState: 'compiling', reflectionStatus: null });
+  assert.equal(coreRows.length, 2);
+  assert.ok(coreRows.every(row => row.owner !== 'glossy' && row.owner !== 'glass'));
+  const glossyRows = selectPipelineCompileChecklistRows(snap, {
+    coreState: 'ready',
+    reflectionStatus: { base: 'ready', glossy: 'compiling', indirect: 'idle' },
+  });
+  assert.deepEqual(glossyRows.map(row => row.id), ['glossyResolve']);
+  const merged = mergeShaderChecklistRows(
+    [{ id: 'trace', state: 'ready' }],
+    [{ id: 'directLighting', state: 'preparing', startedAt: 0 }],
+  );
+  assert.deepEqual(merged.map(row => row.id), ['trace', 'directLighting']);
+  assert.equal(mergeShaderChecklistRows([{ id: 'trace' }], [{ id: 'trace', state: 'queued' }]).length, 1);
+  assert.equal(flattenActivePipelinePreparation(null).length, 0);
+});
+
+test('pipeline checklist retains terminal rows after core becomes ready for the same bank', () => {
+  const signal = new AbortController();
+  const nodes = [];
+  const doc = {
+    createElement() {
+      return { style: {}, hidden: false, textContent: '', setAttribute() {}, remove() {}, children: [],
+        append(...kids) { this.children.push(...kids); } };
+    },
+    body: { append(node) { nodes.push(node); } },
+  };
+  let now = 0;
+  let coreState = 'compiling';
+  const active = {
+    format: 'air-active-pipeline-preparation/v1',
+    queued: [],
+    preparing: [],
+    terminal: [{ id: 'trace', label: 'Trace · pipeline', state: 'ready', owner: null, queueMs: 2, preparationMs: 40 }],
+  };
+  const update = attach({
+    document: doc, signal: signal.signal, compact: true, clock: () => now,
+    rhi: {
+      getCoreCompilationStatus: () => ({ state: coreState }),
+      getReliefSourceStatus: () => ({ current: 'full', preparation: [] }),
+      getActivePipelinePreparationStatus: () => active,
+    },
+  });
+  const list = nodes[0].children[2];
+  assert.match(list.textContent, /ready: Trace.*40 ms/);
+  coreState = 'ready';
+  now = 200;
+  update();
+  assert.match(list.textContent, /ready: Trace.*40 ms/);
+  signal.abort();
+});
+
+test('pipeline checklist clears pipeline rows when authoritative snapshot is empty', () => {
+  const signal = new AbortController();
+  const nodes = [];
+  const doc = {
+    createElement() {
+      return { style: {}, hidden: false, textContent: '', setAttribute() {}, remove() {}, children: [],
+        append(...kids) { this.children.push(...kids); } };
+    },
+    body: { append(node) { nodes.push(node); } },
+  };
+  const fullBankTerminal = {
+    format: 'air-active-pipeline-preparation/v1',
+    queued: [], preparing: [],
+    terminal: [{ id: 'trace', state: 'ready', owner: null, queueMs: 1, preparationMs: 9 }],
+  };
+  const emptyPipeline = { format: 'air-active-pipeline-preparation/v1', queued: [], preparing: [], terminal: [] };
+  let now = 0;
+  let pipelineSnap = fullBankTerminal;
+  const update = attach({
+    document: doc, signal: signal.signal, compact: true, clock: () => now,
+    rhi: {
+      getCoreCompilationStatus: () => ({ state: 'ready' }),
+      getReliefSourceStatus: () => ({ current: 'full', preparation: [] }),
+      getActivePipelinePreparationStatus: () => pipelineSnap,
+    },
+  });
+  const list = nodes[0].children[2];
+  assert.match(list.textContent, /ready: trace/);
+  pipelineSnap = emptyPipeline;
+  now = 200;
+  update();
+  assert.equal(list.textContent, '');
+  signal.abort();
+});
+
+test('core compile telemetry merges into checklist until canonical core is ready', () => {
+  const signal = new AbortController();
+  const nodes = [];
+  const doc = {
+    createElement() {
+      return { style: {}, hidden: false, textContent: '', setAttribute() {}, remove() {}, children: [],
+        append(...kids) { this.children.push(...kids); } };
+    },
+    body: { append(node) { nodes.push(node); } },
+  };
+  const active = {
+    format: 'air-active-pipeline-preparation/v1',
+    queued: [],
+    preparing: [{ id: 'atmosphere', label: 'Atmosphere · pipeline', state: 'preparing', owner: null, startedAt: 0, queuedAt: 0 }],
+    terminal: [{ id: 'trace', label: 'Trace · pipeline', state: 'ready', owner: null, queueMs: 1, preparationMs: 12 }],
+  };
+  attach({
+    document: doc, signal: signal.signal, compact: true, clock: () => 500,
+    rhi: {
+      getCoreCompilationStatus: () => ({ state: 'compiling' }),
+      getReliefSourceStatus: () => null,
+      getActivePipelinePreparationStatus: () => active,
+    },
+  });
+  const list = nodes[0].children[2];
+  assert.match(list.textContent, /ready: Trace/);
+  assert.match(list.textContent, /preparing: Atmosphere/);
+  signal.abort();
 });
 
 test('preparation checklist lists tracked snapshot rows with live elapsed or retained ms', () => {
