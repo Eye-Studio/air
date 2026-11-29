@@ -5,7 +5,14 @@ import { execFileSync } from 'node:child_process';
 import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { PNG } from 'pngjs';
 import { stageNativeDemo } from '../tools/native-demo-package.mjs';
+import {
+  ORBIT_WORLD_TEXTURE_MANIFEST_PURPOSE,
+  ORBIT_WORLD_TEXTURE_PACKAGE_REL,
+  pixelSha256,
+} from '../tools/helpers/orbit-world-texture-derivative-package.mjs';
+import { ORBIT_WORLD_TEXTURE_SOURCES } from '../tools/helpers/orbit-world-texture-prebake-contract.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const notices = [
@@ -213,6 +220,74 @@ test('rejects incomplete, failed, foreign and non-release Cargo reports without 
   await writeFile(f.cargoReport, '{malformed JSON}\n');
   await assert.rejects(stageNativeDemo(f), SyntaxError);
   await assertAbsent(f.destination);
+});
+
+async function orbitDerivativeExport(directory, sourceRoot) {
+  const exportDir = path.join(directory, 'orbit-derivatives-export');
+  await mkdir(exportDir, { recursive: true });
+  const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+  const textures = [];
+  for (const [slot, sourceRel] of Object.entries(ORBIT_WORLD_TEXTURE_SOURCES)) {
+    const sourcePath = path.join(sourceRoot, sourceRel);
+    const sourceBody = await readFile(sourcePath);
+    const png = new PNG({ width: 2, height: 2 });
+    for (let i = 0; i < 4; i++) {
+      for (let c = 0; c < 3; c++) png.data[i * 4 + c] = 40;
+      png.data[i * 4 + 3] = 255;
+    }
+    const pngFile = `${slot}.prebaked.png`;
+    const pngBytes = PNG.sync.write(png);
+    await writeFile(path.join(exportDir, pngFile), pngBytes);
+    textures.push({
+      slot,
+      source: sourceRel,
+      sourceBytes: sourceBody.length,
+      sourceSha256: digest(sourceBody),
+      cap: 4096,
+      width: 2,
+      height: 2,
+      pixelSha256: pixelSha256(2, 2, png.data),
+      rgbaBytes: png.data.length,
+      rgbaFile: `${slot}.rgba.bin`,
+      pngFile,
+      rgbaSha256: digest(Buffer.alloc(16)),
+      pngSha256: digest(pngBytes),
+      timingMs: { jpegDecodeResizeRgba: 1, pngWrite: 1, pngDecodeRgba: 1 },
+    });
+  }
+  await writeFile(path.join(exportDir, 'manifest.json'), JSON.stringify({
+    schema: 1,
+    purpose: ORBIT_WORLD_TEXTURE_MANIFEST_PURPOSE,
+    defaultIntegration: false,
+    noJpegReencode: true,
+    textures,
+  }, null, 2) + '\n');
+  return exportDir;
+}
+
+test('optional orbit derivatives add manifest and png pins without default staging change', async t => {
+  const f = await fixture(t);
+  const exportDir = await orbitDerivativeExport(f.directory, f.sourceRoot);
+  const manifest = await stageNativeDemo({ ...f, orbitDerivativesDir: exportDir });
+  assert.ok(manifest.orbitWorldTextureDerivatives);
+  assert.equal(manifest.orbitWorldTextureDerivatives.delivery, 'png-only');
+  const derivativePaths = manifest.entries
+    .filter(entry => entry.kind === 'orbit-world-texture-derivative')
+    .map(entry => entry.path)
+    .sort();
+  assert.deepEqual(derivativePaths, [
+    `${ORBIT_WORLD_TEXTURE_PACKAGE_REL}/ground.prebaked.png`,
+    `${ORBIT_WORLD_TEXTURE_PACKAGE_REL}/manifest.json`,
+    `${ORBIT_WORLD_TEXTURE_PACKAGE_REL}/night.prebaked.png`,
+  ]);
+  const baselineEntries = manifest.entries.filter(entry => entry.kind !== 'orbit-world-texture-derivative').length;
+  const without = await stageNativeDemo({ ...f, destination: path.join(f.directory, 'package-default') });
+  assert.equal(without.orbitWorldTextureDerivatives, null);
+  assert.equal(
+    without.entries.length,
+    baselineEntries,
+    'default staging must not pick up optional derivatives implicitly',
+  );
 });
 
 test('static CRT requirement rejects normal and delay VC imports before creating output', async t => {

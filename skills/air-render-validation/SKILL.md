@@ -159,6 +159,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Optional Windows Orbit PNG demo packaging (2026-11-29, **unshipped**, **opt-in only**):
+../../docs/orbit-windows-demo-png-package-2026-11-29.md.
+`--orbit-derivatives-dir` on `tools/native-demo-package.mjs` stages `png-only` pins;
+default demo omits it. Not runtime env, not ABBA overlap acceptance.
+Experiment branch is not merged into this integration base.
+
 Explicit local report: ../../docs/scene-diagnostics-export-2026-11-11.md.
 Settings/System/Backend download is click-only, no network/profiling startup.
 Unsigned CPU view words preserve exact staging bits, NOT GPU completion or
