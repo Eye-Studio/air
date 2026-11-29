@@ -1,3 +1,4 @@
+// Headless layout/CSS acceptance: tests/web-shader-checklist-layout-qa.html (Chromium; narrow ~500px width).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formatReliefPreparation as format, formatReflectionPreparation, formatPreparationChecklistRow, formatPreparationChecklist, attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web shader checklist layout · CSS QA</title>
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body.qa-host { margin: 0; min-height: 100vh; overflow: auto; }
+  body.qa-host #glcanvas { display: none; }
+  #qaReport {
+    position: fixed;
+    left: 8px;
+    top: 8px;
+    z-index: 200;
+    max-width: min(440px, calc(100vw - 16px));
+    margin: 0;
+    padding: 10px 12px;
+    background: #0c0e12ee;
+    border: 1px solid #2a3040;
+    font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #d8dde6;
+    white-space: pre-wrap;
+    pointer-events: none;
+  }
+  #qaReport .pass { color: #9fd4a8; }
+  #qaReport .fail { color: #f4a9a0; }
+</style>
+</head>
+<body>
+<pre id="qaReport" aria-live="polite">RUNNING…</pre>
+<canvas id="glcanvas"></canvas>
+<div id="settingsOverlay" class="hidden"></div>
+<div id="controls" class="hidden" role="dialog" aria-modal="true">
+  <div class="settingsHeader"><h2>Settings</h2></div>
+</div>
+<script type="module">
+import { attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';
+
+const report = document.getElementById('qaReport');
+const lines = [];
+let failed = false;
+const pass = (label, detail) => lines.push(`PASS · ${label}${detail ? ' · ' + detail : ''}`);
+const fail = (label, detail) => { failed = true; lines.push(`FAIL · ${label}${detail ? ' · ' + detail : ''}`); };
+
+document.body.classList.add('qa-host');
+const signal = new AbortController();
+const prep = [];
+for (let i = 0; i < 24; i++) {
+  prep.push({
+    id: 'stage-' + i,
+    label: 'stage-' + i,
+    state: i < 20 ? 'ready' : 'preparing',
+    queueMs: 10 + i,
+    preparationMs: 50 + i * 3,
+    startedAt: 0,
+  });
+}
+prep.push({ id: 'trace', state: 'ready', queueMs: 12, preparationMs: 840 });
+attach({
+  signal: signal.signal,
+  compact: true,
+  clock: () => 2500,
+  rhi: {
+    getCoreCompilationStatus: () => ({ state: 'ready' }),
+    getReliefSourceStatus: () => ({ state: 'compiling', preparation: prep }),
+    getReflectionCompilationStatus: () => null,
+  },
+});
+
+const panel = [...document.body.children].find((n) => n.getAttribute?.('role') === 'status');
+if (!panel) fail('progressive panel mounted');
+else pass('progressive panel mounted');
+
+const toggle = panel?.children?.[1];
+const list = panel?.children?.[2];
+const pz = Number.parseInt(getComputedStyle(panel).zIndex, 10);
+if (pz === 49) pass('panel z-index', String(pz));
+else fail('panel z-index', `expected 49 got ${pz}`);
+
+const overlay = document.getElementById('settingsOverlay');
+const controls = document.getElementById('controls');
+const oz = Number.parseInt(getComputedStyle(overlay).zIndex, 10);
+const cz = Number.parseInt(getComputedStyle(controls).zIndex, 10);
+if (oz === 92 && cz === 93) pass('settings css z-index', `overlay=${oz} controls=${cz}`);
+else fail('settings css z-index', `overlay=${oz} controls=${cz}`);
+if (pz < oz && pz < cz) pass('panel below settings stack');
+else fail('panel below settings stack', `panel=${pz}`);
+
+if (list?.hidden === true) pass('checklist collapsed default');
+else fail('checklist collapsed default', String(list?.hidden));
+
+const retained = list?.textContent || '';
+if (retained.includes('queue 12 ms') && retained.includes('840 ms')) pass('retained ready ms text');
+else fail('retained ready ms text', retained.slice(0, 80));
+
+overlay.classList.remove('hidden');
+controls.classList.remove('hidden');
+const pr = panel.getBoundingClientRect();
+const hitOpen = document.elementFromPoint(Math.round(pr.left + 40), Math.round(pr.top + 20));
+if (hitOpen && (hitOpen === overlay || hitOpen.closest?.('#controls'))) {
+  pass('settings above panel hit-test (modal open)');
+} else {
+  fail('settings above panel hit-test (modal open)', hitOpen?.id || hitOpen?.tagName);
+}
+overlay.classList.add('hidden');
+controls.classList.add('hidden');
+
+let synthTrusted;
+toggle?.click();
+if (list?.hidden === false) pass('pointer expand');
+else fail('pointer expand');
+
+const kd = new KeyboardEvent('keydown', { key: ' ', bubbles: true });
+toggle?.dispatchEvent(kd);
+synthTrusted = kd.isTrusted;
+if (list?.hidden === true) pass('synthetic Space collapse');
+else fail('synthetic Space collapse');
+if (synthTrusted === false) pass('synthetic keyboard not trusted');
+else fail('synthetic keyboard not trusted', String(synthTrusted));
+
+toggle?.click();
+const sh = list.scrollHeight;
+const ch = list.clientHeight;
+const maxH = Number.parseInt(getComputedStyle(list).maxHeight, 10);
+if (sh > ch && ch <= maxH + 2) {
+  pass('checklist scroll metrics', `scrollHeight=${sh} clientHeight=${ch} maxHeight=${maxH}`);
+} else {
+  fail('checklist scroll metrics', `scrollHeight=${sh} clientHeight=${ch} maxHeight=${maxH}`);
+}
+
+lines.push(`INFO · body scrollHeight=${document.body.scrollHeight} clientHeight=${document.documentElement.clientHeight}`);
+lines.push(`INFO · viewport ${Math.round(innerWidth)}×${Math.round(innerHeight)}`);
+lines.push('INFO · narrow headless acceptance width 500px (not 390)');
+lines.push('INFO · profile layout-only QA synthetic-events-not-trusted-keyboard-proof');
+
+report.innerHTML = lines.map((line) => {
+  const cls = line.startsWith('FAIL') ? 'fail' : line.startsWith('PASS') ? 'pass' : '';
+  return cls ? `<span class="${cls}">${line}</span>` : line;
+}).join('\n');
+if (failed) report.classList.add('fail');
+else report.classList.add('pass');
+document.title = (failed ? 'FAIL' : 'PASS') + ' · web shader checklist layout QA';
+</script>
+</body>
+</html>
