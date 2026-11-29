@@ -6,6 +6,8 @@ use image::GenericImageView;
 mod gpu_tests;
 #[path = "mipmap.rs"]
 pub mod mipmap;
+#[path = "orbit_world_texture_derivative.rs"]
+pub(crate) mod orbit_world_texture_derivative;
 
 pub struct DecodedImage {
     pub pixels: Vec<u8>,
@@ -138,6 +140,24 @@ impl DecodedSceneTextures {
         max_texture_dim: u32,
         requirements: SceneTextureRequirements,
     ) -> Result<Self, String> {
+        Self::load_for_scene_inner(project_root, max_texture_dim, requirements, false)
+    }
+
+    /// Native Orbit practical warmup only; ignored when the env directory is unset or pins fail.
+    pub(crate) fn load_for_scene_orbit_derivative_ab(
+        project_root: &Path,
+        max_texture_dim: u32,
+        requirements: SceneTextureRequirements,
+    ) -> Result<Self, String> {
+        Self::load_for_scene_inner(project_root, max_texture_dim, requirements, true)
+    }
+
+    fn load_for_scene_inner(
+        project_root: &Path,
+        max_texture_dim: u32,
+        requirements: SceneTextureRequirements,
+        orbit_derivative_ab: bool,
+    ) -> Result<Self, String> {
         let assets = project_root.join("assets");
         let SceneTextureRequirements {
             world,
@@ -155,10 +175,17 @@ impl DecodedSceneTextures {
                 solid_image([200, 200, 200, 255]),
             ]
         };
+        let derivative_dir = if orbit_derivative_ab && world {
+            orbit_world_texture_derivative::resolve_derivative_dir(project_root)
+        } else {
+            None
+        };
         Ok(Self {
             ground: if world {
-                decode_image_path(
-                    &assets.join("earth_bmng_august_16384.jpg"),
+                load_orbit_world_ground(
+                    project_root,
+                    &assets,
+                    derivative_dir.as_deref(),
                     max_texture_dim,
                     [92, 88, 82, 255],
                 )?
@@ -166,8 +193,10 @@ impl DecodedSceneTextures {
                 solid_image([0, 0, 0, 255])
             },
             night: if world {
-                decode_image_path(
-                    &assets.join("earth_black_marble_8192.jpg"),
+                load_orbit_world_night(
+                    project_root,
+                    &assets,
+                    derivative_dir.as_deref(),
                     max_texture_dim,
                     [0, 0, 0, 255],
                 )?
@@ -333,8 +362,82 @@ fn solid_image(color: [u8; 4]) -> DecodedImage {
     }
 }
 
-fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<DecodedImage, String> {
+pub(crate) fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<DecodedImage, String> {
     decode_image_path_impl(path, max_dim, fallback, true)
+}
+
+#[cfg(test)]
+pub(crate) fn decode_image_path_for_tests(
+    path: &Path,
+    max_dim: u32,
+    fallback: [u8; 4],
+) -> Result<DecodedImage, String> {
+    decode_image_path(path, max_dim, fallback)
+}
+
+fn load_orbit_world_ground(
+    project_root: &Path,
+    assets: &Path,
+    derivative_dir: Option<&Path>,
+    max_texture_dim: u32,
+    fallback: [u8; 4],
+) -> Result<DecodedImage, String> {
+    load_orbit_world_slot(
+        project_root,
+        assets,
+        derivative_dir,
+        "ground",
+        orbit_world_texture_derivative::ORBIT_WORLD_GROUND_SOURCE,
+        "earth_bmng_august_16384.jpg",
+        max_texture_dim,
+        fallback,
+    )
+}
+
+fn load_orbit_world_night(
+    project_root: &Path,
+    assets: &Path,
+    derivative_dir: Option<&Path>,
+    max_texture_dim: u32,
+    fallback: [u8; 4],
+) -> Result<DecodedImage, String> {
+    load_orbit_world_slot(
+        project_root,
+        assets,
+        derivative_dir,
+        "night",
+        orbit_world_texture_derivative::ORBIT_WORLD_NIGHT_SOURCE,
+        "earth_black_marble_8192.jpg",
+        max_texture_dim,
+        fallback,
+    )
+}
+
+fn load_orbit_world_slot(
+    project_root: &Path,
+    assets: &Path,
+    derivative_dir: Option<&Path>,
+    slot: &str,
+    source_rel: &str,
+    jpeg_name: &str,
+    max_texture_dim: u32,
+    fallback: [u8; 4],
+) -> Result<DecodedImage, String> {
+    if let Some(dir) = derivative_dir {
+        match orbit_world_texture_derivative::try_load_slot_from_derivative(
+            dir,
+            project_root,
+            slot,
+            source_rel,
+            max_texture_dim,
+        ) {
+            orbit_world_texture_derivative::DerivativeLoadOutcome::Hit(image) => return Ok(image),
+            orbit_world_texture_derivative::DerivativeLoadOutcome::Miss(reason) => {
+                log::warn!("orbit derivative {slot} fallback to JPEG: {reason}");
+            }
+        }
+    }
+    decode_image_path(&assets.join(jpeg_name), max_texture_dim, fallback)
 }
 
 fn decode_image_path_impl(

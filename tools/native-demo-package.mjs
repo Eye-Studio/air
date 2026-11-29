@@ -6,8 +6,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inspectWindowsImports } from './windows-pe-dependencies.mjs';
 import { classifyWindowsImports } from './windows-runtime-policy.mjs';
 import { assetId, nativeRuntimeAssets } from './native-runtime-asset-inventory.mjs';
+import { stageOrbitWorldTextureDerivatives } from './helpers/orbit-world-texture-derivative-package.mjs';
 
 export { assetId, nativeRuntimeAssets };
+export { stageOrbitWorldTextureDerivatives } from './helpers/orbit-world-texture-derivative-package.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function nativeReleaseArtifact(messages, manifestPath) {
@@ -36,8 +38,18 @@ export function assertWindowsX64(bytes) {
   }
 }
 
-export async function stageNativeDemo({ cargoReport, destination, sourceRoot = root, requireStaticCrt = false }) {
-  if(typeof requireStaticCrt!=='boolean') throw Error('Static CRT requirement must be boolean');
+export async function stageNativeDemo({
+  cargoReport,
+  destination,
+  sourceRoot = root,
+  requireStaticCrt = false,
+  orbitDerivativesDir = undefined,
+}) {
+  if (typeof requireStaticCrt !== 'boolean') throw Error('Static CRT requirement must be boolean');
+  if (orbitDerivativesDir !== undefined
+    && (typeof orbitDerivativesDir !== 'string' || !path.isAbsolute(orbitDerivativesDir))) {
+    throw Error('orbitDerivativesDir must be an absolute path when provided');
+  }
   sourceRoot = await realpath(sourceRoot);
   const messages = (await readFile(cargoReport, 'utf8')).trim().split(/\r?\n/).map(line => JSON.parse(line));
   const { artifact, generated } = nativeReleaseArtifact(messages, path.join(sourceRoot, 'native/Cargo.toml'));
@@ -70,6 +82,13 @@ export async function stageNativeDemo({ cargoReport, destination, sourceRoot = r
   }
   destination = path.resolve(destination);
   await mkdir(destination); // Existing destinations fail; no merge, overwrite or recursive deletion.
+  const orbitWorldTextureDerivatives = orbitDerivativesDir === undefined
+    ? undefined
+    : await stageOrbitWorldTextureDerivatives({
+      exportDir: await realpath(orbitDerivativesDir),
+      sourceRoot,
+      destination,
+    });
   const entries = [];
   for (const entry of sourceFiles) {
     const target = path.join(destination, entry.target);
@@ -83,6 +102,16 @@ export async function stageNativeDemo({ cargoReport, destination, sourceRoot = r
     entries.push({ path: entry.target, kind: entry.kind, bytes: bytes.length,
       sha256 });
   }
+  if (orbitWorldTextureDerivatives) {
+    for (const file of orbitWorldTextureDerivatives.files) {
+      entries.push({
+        path: file.path,
+        kind: 'orbit-world-texture-derivative',
+        bytes: file.bytes,
+        sha256: file.sha256,
+      });
+    }
+  }
   const manifest = { schemaVersion: 1, kind: 'ground-windows-demo-staging', publicationReady: false,
     dependencyAudit:{...dependencyAudit,normalImports:imports.imports,delayImports:imports.delayImports},
     stagingRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8' }).trim(),
@@ -92,14 +121,45 @@ export async function stageNativeDemo({ cargoReport, destination, sourceRoot = r
     artifact: { target: artifact.target.name, features: artifact.features, profile: artifact.profile },
     openGates: ['Third-party and asset redistribution rights', 'DXC/VC runtime dependency closure',
       'Relocated release game image, input and lifecycle', 'Clean-machine install and sustained performance',
-      'Store owner approval and platform delivery'], entries };
+      'Store owner approval and platform delivery'],
+    orbitWorldTextureDerivatives: orbitWorldTextureDerivatives ?? null,
+    entries };
   await writeFile(path.join(destination, 'package-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }
 
+function parseNativeDemoCli(argv) {
+  let requireStaticCrt = false;
+  let orbitDerivativesDir;
+  const positional = [];
+  for (let i = 2; i < argv.length; i++) {
+    const token = argv[i];
+    if (token === '--require-static-crt') requireStaticCrt = true;
+    else if (token === '--orbit-derivatives-dir') {
+      if (i + 1 >= argv.length) throw Error('Missing value for --orbit-derivatives-dir');
+      orbitDerivativesDir = path.resolve(argv[++i]);
+    } else if (token.startsWith('--')) throw Error(`Unknown CLI flag: ${token}`);
+    else positional.push(token);
+  }
+  if (positional.length !== 2) {
+    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-derivatives-dir <absolute-export-dir>]');
+  }
+  return {
+    cargoReport: positional[0],
+    destination: positional[1],
+    requireStaticCrt,
+    orbitDerivativesDir,
+  };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.length !== 4 && !(process.argv.length===5 && process.argv[4]==='--require-static-crt')) throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt]');
-  const manifest = await stageNativeDemo({ cargoReport: process.argv[2], destination: process.argv[3],requireStaticCrt:process.argv[4]==='--require-static-crt' });
-  console.log(JSON.stringify({ files: manifest.entries.length, bytes: manifest.entries.reduce((n, e) => n + e.bytes, 0),
-    publicationReady: manifest.publicationReady, openGates: manifest.openGates }, null, 2));
+  const cli = parseNativeDemoCli(process.argv);
+  const manifest = await stageNativeDemo(cli);
+  console.log(JSON.stringify({
+    files: manifest.entries.length,
+    bytes: manifest.entries.reduce((n, e) => n + e.bytes, 0),
+    publicationReady: manifest.publicationReady,
+    openGates: manifest.openGates,
+    orbitWorldTextureDerivatives: manifest.orbitWorldTextureDerivatives,
+  }, null, 2));
 }
