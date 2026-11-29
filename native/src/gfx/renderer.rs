@@ -14,10 +14,14 @@ use super::pro_frame::{
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
 use super::shader_progress::{ShaderLine, ShaderProgress};
+use crate::gfx::global_relief_transaction::{
+    NativeReliefGenerationTransaction, ReliefGenerationRequest, ReliefLiveContext,
+};
 use crate::gfx::ray_init::{
     poll_ray_warmup, spawn_ray_warmup, RayWarmupState, SceneActors, WarmupRequest,
 };
 use crate::gfx::scene_buffers::SceneBuffers;
+use crate::world::relief_packet::GlobalReliefPacket;
 use crate::gfx::textures::SceneTextures;
 use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
 use crate::scene::{ActiveScene, SceneGpuData};
@@ -66,6 +70,8 @@ pub struct GpuRenderer {
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
+    relief_generation: Option<NativeReliefGenerationTransaction>,
+    scene_activation: u64,
 }
 
 impl GpuRenderer {
@@ -229,6 +235,8 @@ impl GpuRenderer {
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
+            relief_generation: None,
+            scene_activation: 0,
         };
 
         Ok((renderer, ui))
@@ -463,18 +471,27 @@ impl GpuRenderer {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
         };
+        let planet_relief_qa = ShaderProfile::planet_global_relief_qa_enabled();
         let (profile, relief) = resolve_warmup_profile_and_relief(
             scene,
             scene_gpu_base.line_light_count,
-            ShaderProfile::planet_global_relief_qa_enabled(),
+            planet_relief_qa,
         )?;
         let request = WarmupRequest { profile, actors };
+        let staged_planet_relief = prepare_planet_relief_frame_transaction(
+            &self.device,
+            scene,
+            self.scene_activation,
+            relief.as_ref(),
+            planet_relief_qa,
+        )?;
         let replacement_buffers = if request != self.requested_warmup {
-            Some(if let Some(packet) = relief {
-                SceneBuffers::new_with_global_relief(&self.device, packet)?
-            } else {
-                SceneBuffers::new_with_water_capability(&self.device, profile.capabilities().primary_water)
-            })
+            Some(prepare_replacement_scene_buffers(
+                &self.device,
+                profile,
+                relief.as_ref(),
+                scene,
+            )?)
         } else {
             None
         };
@@ -493,6 +510,15 @@ impl GpuRenderer {
             self.progress = ShaderProgress::default();
             self.scene_buffers = replacement_buffers.expect("Changed warmup has prepared scene buffers");
         }
+        commit_scene_global_relief(
+            &mut self.scene_buffers,
+            &mut self.relief_generation,
+            &mut self.scene_activation,
+            scene,
+            relief.as_ref(),
+            planet_relief_qa,
+            staged_planet_relief,
+        )?;
         let terrain=match scene { ActiveScene::Planet(p)=>p.terrain_packet(),_=>None };
         if let Some(terrain)=terrain {
             self.scene_buffers
@@ -764,6 +790,10 @@ impl GpuRenderer {
         }
 
         if draw_scene && ray_ready {
+            if let Err(error) = self.publish_staged_relief_at_frame_boundary(scene) {
+                log::error!("Global relief publication: {error}");
+                return Err(wgpu::SurfaceError::Other);
+            }
             // Advance once before view capture, never on menu/preparation frames.
             self.stochastic_sample_tick = if self.stochastic_sample_tick < 0x00ff_ffff {
                 self.stochastic_sample_tick + 1
@@ -1000,6 +1030,103 @@ impl GpuRenderer {
 
         Ok(())
     }
+
+    fn publish_staged_relief_at_frame_boundary(
+        &mut self,
+        scene: &ActiveScene,
+    ) -> Result<(), String> {
+        let Some(tx) = self.relief_generation.as_mut() else {
+            return Ok(());
+        };
+        if !tx.has_staged_request() {
+            return Ok(());
+        }
+        let publication = tx.publish_frame_boundary(ReliefLiveContext {
+            scene: scene.kind(),
+            body_radius: scene.gravity_body_radius_f64(),
+            scene_activation: self.scene_activation,
+        })?;
+        self.scene_buffers
+            .apply_global_relief_publication(publication.snapshot);
+        Ok(())
+    }
+}
+
+fn prepare_replacement_scene_buffers(
+    device: &wgpu::Device,
+    profile: ShaderProfile,
+    relief: Option<&Arc<GlobalReliefPacket>>,
+    scene: &ActiveScene,
+) -> Result<SceneBuffers, String> {
+    use crate::scene::GameSceneKind;
+    if scene.kind() == GameSceneKind::Orbit {
+        if let Some(packet) = relief {
+            return SceneBuffers::new_with_global_relief(device, packet.clone());
+        }
+    }
+    SceneBuffers::new_with_water_capability(device, profile.capabilities().primary_water)
+}
+
+/// Stages Planet QA relief before scene-buffer / graph mutation; Orbit never uses this path.
+fn prepare_planet_relief_frame_transaction(
+    device: &wgpu::Device,
+    scene: &ActiveScene,
+    scene_activation: u64,
+    relief: Option<&Arc<GlobalReliefPacket>>,
+    planet_relief_qa: bool,
+) -> Result<Option<(NativeReliefGenerationTransaction, u64)>, String> {
+    use crate::scene::GameSceneKind;
+    if scene.kind() != GameSceneKind::Planet || !planet_relief_qa {
+        return Ok(None);
+    }
+    let Some(packet) = relief else {
+        return Ok(None);
+    };
+    let scene_activation = scene_activation
+        .checked_add(1)
+        .ok_or("Scene activation exhausted")?;
+    let mut tx =
+        NativeReliefGenerationTransaction::new(device, scene.gravity_body_radius_f64())?;
+    tx.stage(
+        device,
+        ReliefGenerationRequest {
+            generation: 1,
+            scene: scene.kind(),
+            body_radius: scene.gravity_body_radius_f64(),
+            scene_activation,
+            packet: Some(packet.clone()),
+        },
+    )?;
+    Ok(Some((tx, scene_activation)))
+}
+
+fn commit_scene_global_relief(
+    scene_buffers: &mut SceneBuffers,
+    relief_generation: &mut Option<NativeReliefGenerationTransaction>,
+    scene_activation: &mut u64,
+    scene: &ActiveScene,
+    relief: Option<&Arc<GlobalReliefPacket>>,
+    planet_relief_qa: bool,
+    staged_planet_relief: Option<(NativeReliefGenerationTransaction, u64)>,
+) -> Result<(), String> {
+    use crate::scene::GameSceneKind;
+    *relief_generation = None;
+    if let Some((tx, activation)) = staged_planet_relief {
+        *scene_activation = activation;
+        scene_buffers.apply_global_relief_publication(tx.snapshot());
+        *relief_generation = Some(tx);
+        return Ok(());
+    }
+    match scene.kind() {
+        GameSceneKind::Orbit if relief.is_some() => {}
+        GameSceneKind::Planet if planet_relief_qa && relief.is_none() => {
+            scene_buffers.clear_global_relief();
+        }
+        _ => {
+            scene_buffers.clear_global_relief();
+        }
+    }
+    Ok(())
 }
 
 /// Pick warmup profile and optional embedded overview together; Orbit keeps hard errors.

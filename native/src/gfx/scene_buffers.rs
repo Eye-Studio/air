@@ -77,6 +77,10 @@ impl SceneBuffers {
         self.global_relief = Some(snapshot);
     }
 
+    pub(crate) fn clear_global_relief(&mut self) {
+        self.global_relief = None;
+    }
+
     pub fn global_relief_enabled(&self) -> bool {
         self.global_relief
             .as_ref()

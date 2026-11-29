@@ -123,8 +123,18 @@ Ordinary native Planet global overview is QA-only (`AIR_PLANET_GLOBAL_RELIEF=1`)
 default Planet stays `WorldDry` with authored local DEM. On that QA path only,
 embedded packet read/validation failure downgrades to `WorldDry` and keeps local
 terrain upload; Orbit remains fail-closed and GPU buffer admission errors are not masked.
+Orbit admission is unchanged: warmup replacement uses
+`SceneBuffers::new_with_global_relief` after embedded packet resolve. QA Planet
+only (`AIR_PLANET_GLOBAL_RELIEF=1`, successful packet) uses
+`prepare_planet_relief_frame_transaction` before warmup/graph mutation,
+`commit_scene_global_relief` for the disabled storage snapshot, and
+`publish_staged_relief_at_frame_boundary` at the first `draw_scene && ray_ready`
+frame before `ProTracePass::capture_view`. Local terrain still uses `upload_terrain`
+on the scene-buffer owner. Dispatch bind groups are rebuilt each view and do not
+use relief dispatch-slot bookkeeping.
 Transfer retains source identity, trusted outer authority and declared bounds;
 base-only admission must reject fine/point packets, not silently strip detail.
+See [native planet relief frame transaction](references/native-planet-relief-frame-transaction.md).
 
 ## Assets And Acceptance
 

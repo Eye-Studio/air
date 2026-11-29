@@ -22,15 +22,38 @@ test('QA Planet reuses the same shared overview specialization as Orbit', () => 
   assert.match(profileRs, /assert_eq!\(relief\["reliefSourceCapability"\], "overview-v1"\)/);
 });
 
-test('renderer admits embedded global relief from profile capability while preserving local terrain upload', () => {
+test('Orbit keeps load-time new_with_global_relief; QA Planet uses frame transaction', () => {
+  assert.match(rendererRs, /prepare_replacement_scene_buffers/);
+  assert.match(rendererRs, /GameSceneKind::Orbit[\s\S]*SceneBuffers::new_with_global_relief/);
+  assert.match(rendererRs, /prepare_planet_relief_frame_transaction/);
+  assert.match(rendererRs, /NativeReliefGenerationTransaction/);
+  assert.match(rendererRs, /publish_staged_relief_at_frame_boundary/);
+  assert.match(rendererRs, /apply_global_relief_publication/);
+  assert.doesNotMatch(
+    rendererRs,
+    /prepare_planet_relief_frame_transaction[\s\S]*SceneBuffers::new_with_global_relief/,
+  );
+});
+
+test('QA Planet frame transaction stages before scene mutation and preserves local terrain upload', () => {
+  const preparePlanet = rendererRs.indexOf('prepare_planet_relief_frame_transaction');
+  const warmupSwap = rendererRs.indexOf('if request != self.requested_warmup');
+  assert.ok(preparePlanet >= 0 && warmupSwap > preparePlanet);
   const reliefLoad = rendererRs.indexOf('if profile.capabilities().global_relief');
   const terrainUpload = rendererRs.indexOf('p.terrain_packet()');
   assert.ok(reliefLoad >= 0 && terrainUpload > reliefLoad);
   assert.match(rendererRs, /load_default_relief\(scene\.gravity_body_radius_f64\(\)\)/);
-  assert.match(rendererRs, /SceneBuffers::new_with_global_relief/);
   assert.match(rendererRs, /upload_terrain\([\s\S]*terrain::HEADER_FLOATS/s);
   assert.match(sceneBuffersRs, /upload_terrain/);
   assert.match(sceneBuffersRs, /global_relief: Option<ReliefSnapshot>/);
+  assert.match(sceneBuffersRs, /apply_global_relief_publication/);
+});
+
+test('frame-boundary relief commit is not gated on global_relief_enabled', () => {
+  const publishStart = rendererRs.indexOf('fn publish_staged_relief_at_frame_boundary');
+  assert.ok(publishStart >= 0);
+  const publish = rendererRs.slice(publishStart, publishStart + 600);
+  assert.doesNotMatch(publish, /global_relief_enabled/);
 });
 
 test('absent local terrain still uses the disabled terrain header contract', () => {
