@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Optional Windows Orbit PNG demo packaging (2026-11-29, **unshipped**):
+../../docs/orbit-windows-demo-png-package-2026-11-29.md.
+`--orbit-derivatives-dir` on `tools/native-demo-package.mjs` stages `png-only` pins;
+default demo omits it. Not runtime env, not ABBA overlap acceptance.
+
+
+
 Actual fullRHI exactcache: ../../docs/exact-terrain-cache-full-rhi-2026-11-16.md.
 All163840completed,3tails1989->473->2->0;6LDRimages+changedSunpair bitexact.
 GPU19.464192->8.454144ms vsEXTENDED32768ref, NOToldprod1024gain. Cold105.42ms
