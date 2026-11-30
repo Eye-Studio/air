@@ -15,6 +15,12 @@ Rocket earlypreview: app shouldUseProgressiveCore, existing specialized/adaptive
 RHI. Pairpreference rejected beforepublication. Implementation, actualGPU scope,
 selectedchecks and public/LAN receipts: docs/rocket-preview-release-2026-11-11.md.
 
+Native desktop `--scene <id>`: cli.rs parse + GameSceneKind stable IDs, applied
+once via existing begin_scene_load after first GPU surface; menu default and
+Android untouched. Skill/public manual:
+skills/air-world-scenes/SKILL.md, website/docs/mechanisms.md. Parse/host unit
+tests only; not launch/visual/FPS acceptance.
+
 Explicit local scene report: env/browser/scene-diagnostics.js, app capture and
 rhi/webgpu.js::getEncodedViewUniforms. Last CPU staging bits, existing statuses
 and perf only; no automatic export/GPU readback/profiling. Three focused test
@@ -191,6 +197,9 @@ pro_frame test owner; actual authored world/Jolt player/followcamera/character/
 relief/textures. Shared settings packing now uniforms.rs::apply_scene_settings.
 Every timed draw primary/HDR poison+identity checks; raw Vulkan/DX12 evidence and
 clean-cost limitations: docs/native-orbit-fixed-frame-2026-11-06.md.
+Opt-in sibling `native_orbit_png_jpeg_fixed_frame_gpu` compares packaged PNG
+require-hits vs authored JPEG through production upload on the same fixed Orbit
+graph; Miss rejects fallback. Run command in air-render-validation skill.
 
 Native Orbit Glass stage cost: existing frame_profile.rs/pro_transport.rs
 inside-pass timestamps, actual8x120 windows after optional-ready, raw log and
@@ -276,11 +285,16 @@ Host API/startup wiring and APK/IPA/device gates remain open; no web/FPS claim.
 
 Windows demo staging: tools/native-demo-package.mjs + native-runtime-asset-
 inventory.mjs select actual optimized native-Jolt artifact, cooked character/
-material/rocket closure and existing notices. windows-pe-dependencies.mjs bounds
-normal/delay import parsing; windows-runtime-policy.mjs distinguishes VC/system/
-unknown names without claiming dynamic-loader closure. Receipt/method/limits:
-docs/windows-demo-package-2026-11-06.md. No source/cache distribution, no overwrite,
-publicationReady remains false; not store, clean-machine or FPS acceptance.
+material/rocket closure and existing notices. Default Orbit PNG pins come from
+native/release-assets/orbit-world-texture-derivatives/ into package
+assets/orbit-world-texture-derivatives/; --orbit-jpeg-only and
+--orbit-derivatives-dir remain. windows-pe-dependencies.mjs bounds normal/delay
+import parsing; windows-runtime-policy.mjs distinguishes VC/system/unknown names
+without claiming dynamic-loader closure. Receipt/method/limits:
+docs/windows-demo-package-2026-11-06.md and
+docs/orbit-windows-demo-png-package-2026-11-29.md. No source/cache distribution,
+no overwrite, publicationReady remains false; not store, clean-machine or FPS
+acceptance. Pin tree is native-only, not a web runtime input.
 
 Desktop resource loading: native/src/platform/assets.rs owns explicit/package/
 macOS/debug-only discovery. gfx/ray_init.rs, native_character.rs, native_rigid.rs
