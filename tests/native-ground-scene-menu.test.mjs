@@ -7,8 +7,28 @@ const read = rel => readFileSync(new URL(rel, root), 'utf8');
 
 const WEB_SCENES = [...read('index.html').matchAll(/data-scene-id="([^"]+)"/g)].map(m => m[1]);
 const nativeRs = read('native/src/ui/ground_scene_menu.rs');
-const nativeIds = [...nativeRs.matchAll(/web_id: "([^"]+)"/g)].map(m => m[1]);
-const playable = [...nativeRs.matchAll(/web_id: "([^"]+)"[\s\S]*?kind: Some\(GameSceneKind::/g)].map(m => m[1]);
+
+const GROUND_CARD_BLOCK =
+  /    GroundSceneCard \{[\s\S]*?\n    \},/g;
+
+function parseGroundSceneCard(block) {
+  const webId = block.match(/web_id: "([^"]+)"/)?.[1];
+  assert.ok(webId, 'card block missing web_id');
+  if (/kind: None/.test(block)) {
+    return { webId, playable: false, disabled: true };
+  }
+  const kindMatch = block.match(/kind: Some\(GameSceneKind::([A-Za-z]+)\)/);
+  assert.ok(kindMatch, `card ${webId} must declare kind: None or kind: Some(GameSceneKind::...)`);
+  return { webId, playable: true, kind: kindMatch[1], disabled: false };
+}
+
+const groundCardBlocks = [...nativeRs.matchAll(GROUND_CARD_BLOCK)].map(m => m[0]);
+assert.equal(groundCardBlocks.length, 7, 'GROUND_SCENE_CARDS should declare seven card records');
+const groundCards = groundCardBlocks.map(parseGroundSceneCard);
+const nativeIds = groundCards.map(c => c.webId);
+const playable = groundCards.filter(c => c.playable).map(c => c.webId);
+const glassLiquidBlock = groundCardBlocks.find(b => /web_id: "glass-liquid"/.test(b));
+const glassNoneCards = groundCards.filter(c => c.webId === 'glass-liquid' && c.disabled);
 
 test('native GROUND menu card inventory tracks web /ground/ sceneMenu (not landing)', () => {
   const webMenuScenes = WEB_SCENES.filter((id, idx, all) => all.indexOf(id) === idx);
@@ -48,7 +68,10 @@ test('native menu scrolls card column like web overflow-y auto', () => {
 });
 
 test('disabled scenes stay hover-only; playable set maps GameSceneKind', () => {
-  assert.match(nativeRs, /glass-liquid[\s\S]*kind:\s*None/);
+  assert.equal(glassNoneCards.length, 1);
+  assert.equal(groundCards.filter(c => c.disabled).length, 1);
+  assert.match(glassLiquidBlock ?? '', /kind:\s*None/);
+  assert.doesNotMatch(glassLiquidBlock ?? '', /kind: Some\(GameSceneKind::/);
   assert.match(nativeRs, /card\.kind\.is_some\(\)/);
   assert.match(nativeRs, /Sense::hover\(\)/);
   assert.match(nativeRs, /allocate_ui_at_rect/);
@@ -56,7 +79,9 @@ test('disabled scenes stay hover-only; playable set maps GameSceneKind', () => {
 
 test('native menu documents explicit non-parity items', () => {
   assert.match(nativeRs, /glass-liquid/);
-  assert.doesNotMatch(nativeRs, /kind: Some\(GameSceneKind::[A-Za-z]+\)[\s\S]*glass-liquid/);
+  assert.equal(glassNoneCards.length, 1);
+  assert.ok(glassNoneCards[0].disabled);
+  assert.ok(!groundCards.some(c => c.webId === 'glass-liquid' && c.playable));
   assert.doesNotMatch(nativeRs, /Настройки/);
   assert.match(nativeRs, /ВЫХОД|actions\.quit/);
 });
