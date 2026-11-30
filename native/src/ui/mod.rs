@@ -2,7 +2,9 @@ use egui_wgpu::ScreenDescriptor;
 mod ground_scene_menu;
 mod shader_checklist;
 pub use ground_scene_menu::draw_scene_menu;
-pub use ground_scene_menu::{GroundSceneCard, GROUND_GOLD, GROUND_SCENE_CARDS};
+pub use ground_scene_menu::{
+    prepare_theme, prepare_theme_with_root, GroundSceneCard, GROUND_GOLD, GROUND_SCENE_CARDS,
+};
 pub use shader_checklist::draw_shader_checklist;
 use crate::touch::{TouchAffordances, TouchLayout, TouchZone};
 use winit::event::WindowEvent;
@@ -104,6 +106,8 @@ impl UiLayer {
         surface_format: wgpu::TextureFormat,
     ) -> Self {
         let ctx = egui::Context::default();
+        // Fonts must be queued before the first begin_pass; egui activates set_fonts next pass.
+        ground_scene_menu::prepare_theme(&ctx);
         let viewport_id = egui::ViewportId::ROOT;
         let winit_state = egui_winit::State::new(
             ctx.clone(),
@@ -119,6 +123,11 @@ impl UiLayer {
             winit_state,
             renderer,
         }
+    }
+
+    /// Per-context theme/fonts before `Context::run` / `begin_pass` (idempotent).
+    fn prepass(&self) {
+        ground_scene_menu::prepare_theme(&self.ctx);
     }
 
     pub fn on_window_event(
@@ -140,6 +149,7 @@ impl UiLayer {
         height: u32,
         build_ui: impl FnMut(&egui::Context),
     ) {
+        self.prepass();
         let raw_input = self.winit_state.take_egui_input(window);
         let full_output = self.ctx.run(raw_input, build_ui);
         self.winit_state

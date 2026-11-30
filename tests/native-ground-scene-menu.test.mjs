@@ -56,7 +56,16 @@ test('native menu theme lifecycle is per egui Context', () => {
   assert.match(nativeRs, /THEME_STORAGE|ground_menu_theme/);
   assert.match(nativeRs, /insert_temp/);
   assert.match(nativeRs, /load_ground_theme/);
+  assert.match(nativeRs, /prepare_theme/);
+  assert.match(nativeRs, /prepare_theme_with_root/);
   assert.doesNotMatch(nativeRs, /get_or_init/);
+  const uiLayer = read('native/src/ui/mod.rs');
+  assert.match(uiLayer, /fn prepass\(/);
+  assert.match(uiLayer, /prepare_theme\(&ctx\)/);
+  assert.match(uiLayer, /self\.prepass\(\)/);
+  assert.match(nativeRs, /first_frame_with_source_fonts_binds_named_families/);
+  assert.match(nativeRs, /first_frame_with_missing_fonts_falls_back_without_panic/);
+  assert.match(nativeRs, /font_bytes_look_valid/);
 });
 
 test('native menu scrolls card column like web overflow-y auto', () => {

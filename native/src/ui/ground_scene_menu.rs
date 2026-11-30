@@ -2,9 +2,13 @@
 //! native-only warmup/quit wiring. Not shipped parity; see `skills/air-world-scenes/SKILL.md`.
 //!
 //! ## Theme lifecycle (per [`egui::Context`])
-//! - One [`GroundTheme`] per context: temp slot `theme_storage()` / `ground_menu_theme`, lazy on first draw.
+//! - One [`GroundTheme`] per context: temp slot `theme_storage()` / `ground_menu_theme`.
+//! - [`prepare_theme`] / [`prepare_theme_with_root`] must run **before** `Context::run` /
+//!   `begin_pass` (egui activates `set_fonts` only at the next pass start). [`super::UiLayer`]
+//!   wires this from its constructor and prepass seam.
 //! - Load fonts/background **outside** `Context::data_mut` so `set_fonts` never nests the data lock.
-//! - Missing assets: named families stay registered or fall back to egui defaults; gradient backdrop still paints.
+//! - Missing/corrupt font files: named families stay registered against egui proportional defaults;
+//!   gradient backdrop still paints. Not process-global.
 //! - Ownership follows [`super::UiLayer::ctx`]; each isolated `Context::default()` (tests) gets its own theme.
 
 use super::UiActions;
@@ -98,6 +102,17 @@ fn font_family(name: &'static str) -> FontFamily {
     FontFamily::Name(name.into())
 }
 
+/// Reject empty/garbage bytes before egui's TTF parse panics at pass start.
+fn font_bytes_look_valid(bytes: &[u8]) -> bool {
+    if bytes.len() < 16 {
+        return false;
+    }
+    matches!(
+        &bytes[..4],
+        [0x00, 0x01, 0x00, 0x00] | b"OTTO" | b"true" | b"typ1" | b"ttcf"
+    )
+}
+
 fn install_ground_fonts(ctx: &Context, root: Option<&Path>) {
     let mut fonts = FontDefinitions::default();
     let proportional = fonts
@@ -107,7 +122,9 @@ fn install_ground_fonts(ctx: &Context, root: Option<&Path>) {
         .unwrap_or_default();
 
     let mut register = |key: &'static str, relative: &str| {
-        let bytes = root.and_then(|root| std::fs::read(root.join(relative)).ok());
+        let bytes = root
+            .and_then(|root| std::fs::read(root.join(relative)).ok())
+            .filter(|bytes| font_bytes_look_valid(bytes));
         if let Some(bytes) = bytes {
             fonts
                 .font_data
@@ -140,27 +157,48 @@ fn load_background(ctx: &Context, root: &Path) -> Option<egui::TextureHandle> {
     ))
 }
 
-fn load_ground_theme(ctx: &Context) -> GroundTheme {
-    let root = crate::platform::assets::discover()
-        .ok()
-        .map(|assets| assets.root().to_path_buf());
-    install_ground_fonts(ctx, root.as_deref());
+fn load_ground_theme(ctx: &Context, root: Option<&Path>) -> GroundTheme {
+    install_ground_fonts(ctx, root);
     GroundTheme {
         heading: font_family(FONT_HEADING),
         body: font_family(FONT_BODY),
-        background: root.as_deref().and_then(|root| load_background(ctx, root)),
+        background: root.and_then(|root| load_background(ctx, root)),
     }
 }
 
+/// Bind ground named font families on this context before any egui pass.
+/// Idempotent per [`Context`]; discovers the packaged/dev asset root.
+pub fn prepare_theme(ctx: &Context) {
+    let slot = theme_storage();
+    if ctx.data(|d| d.get_temp::<GroundTheme>(slot)).is_some() {
+        return;
+    }
+    let root = crate::platform::assets::discover()
+        .ok()
+        .map(|assets| assets.root().to_path_buf());
+    prepare_theme_with_root(ctx, root.as_deref());
+}
+
+/// Same as [`prepare_theme`], with an explicit asset root (tests / missing fixtures).
+pub fn prepare_theme_with_root(ctx: &Context, root: Option<&Path>) {
+    let slot = theme_storage();
+    if ctx.data(|d| d.get_temp::<GroundTheme>(slot)).is_some() {
+        return;
+    }
+    let loaded = load_ground_theme(ctx, root);
+    ctx.data_mut(|d| d.insert_temp(slot, loaded));
+}
+
 fn theme(ctx: &Context) -> GroundTheme {
+    // Prefer the UiLayer prepass; if a test drew without prepare, still attempt once.
+    // Mid-pass `set_fonts` only takes effect next pass — callers must prepare first.
     let slot = theme_storage();
     if ctx.data(|d| d.get_temp::<GroundTheme>(slot)).is_none() {
-        let loaded = load_ground_theme(ctx);
-        ctx.data_mut(|d| d.insert_temp(slot, loaded));
+        prepare_theme(ctx);
     }
     ctx.data(|d| {
         d.get_temp::<GroundTheme>(slot)
-            .expect("ground theme inserted above")
+            .expect("ground theme inserted by prepare_theme")
             .clone()
     })
 }
@@ -369,6 +407,30 @@ pub fn draw_scene_menu(ctx: &Context, actions: &mut UiActions, ray_ready: bool, 
 #[cfg(test)]
 mod contract {
     use super::*;
+    use std::path::PathBuf;
+
+    fn source_asset_root() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
+    }
+
+    fn first_menu_frame(ctx: &Context) {
+        let mut actions = UiActions {
+            lake_weather: None,
+            pick_scene: None,
+            back_to_menu: false,
+            quit: false,
+        };
+        let _ = ctx.run(
+            egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1280.0, 800.0),
+                )),
+                ..Default::default()
+            },
+            |ctx| draw_scene_menu(ctx, &mut actions, false, false),
+        );
+    }
 
     #[test]
     fn theme_slot_is_per_egui_context() {
@@ -376,10 +438,64 @@ mod contract {
         let second = Context::default();
         let slot = super::theme_storage();
         assert!(first.data(|d| d.get_temp::<GroundTheme>(slot)).is_none());
-        let _ = super::theme(&first);
-        let _ = super::theme(&second);
+        prepare_theme_with_root(&first, None);
+        prepare_theme_with_root(&second, None);
         assert!(first.data(|d| d.get_temp::<GroundTheme>(slot)).is_some());
         assert!(second.data(|d| d.get_temp::<GroundTheme>(slot)).is_some());
+    }
+
+    #[test]
+    fn first_frame_with_source_fonts_binds_named_families() {
+        let root = source_asset_root();
+        assert!(
+            root.join("assets/ui/ground/inter.ttf").is_file(),
+            "source fixture assets/ui/ground/inter.ttf missing"
+        );
+        assert!(
+            root.join("assets/ui/ground/oswald.ttf").is_file(),
+            "source fixture assets/ui/ground/oswald.ttf missing"
+        );
+        let ctx = Context::default();
+        prepare_theme_with_root(&ctx, Some(&root));
+        first_menu_frame(&ctx);
+        let theme = ctx.data(|d| d.get_temp::<GroundTheme>(theme_storage()).unwrap());
+        assert_eq!(theme.body, font_family(FONT_BODY));
+        assert_eq!(theme.heading, font_family(FONT_HEADING));
+    }
+
+    #[test]
+    fn first_frame_with_missing_fonts_falls_back_without_panic() {
+        let missing = source_asset_root().join("assets/ui/ground-missing-fixture");
+        assert!(!missing.exists());
+        let ctx = Context::default();
+        prepare_theme_with_root(&ctx, Some(&missing));
+        first_menu_frame(&ctx);
+        let theme = ctx.data(|d| d.get_temp::<GroundTheme>(theme_storage()).unwrap());
+        assert_eq!(theme.body, font_family(FONT_BODY));
+        assert!(theme.background.is_none());
+    }
+
+    #[test]
+    fn first_frame_with_corrupt_fonts_falls_back_without_panic() {
+        let dir = std::env::temp_dir().join(format!(
+            "air-ground-corrupt-fonts-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        let font_dir = dir.join("assets/ui/ground");
+        std::fs::create_dir_all(&font_dir).expect("corrupt fixture dir");
+        std::fs::write(font_dir.join("inter.ttf"), b"not-a-font").expect("corrupt inter");
+        std::fs::write(font_dir.join("oswald.ttf"), b"also-bad").expect("corrupt oswald");
+        let ctx = Context::default();
+        prepare_theme_with_root(&ctx, Some(&dir));
+        first_menu_frame(&ctx);
+        let _ = std::fs::remove_dir_all(&dir);
+        let theme = ctx.data(|d| d.get_temp::<GroundTheme>(theme_storage()).unwrap());
+        assert_eq!(theme.heading, font_family(FONT_HEADING));
+        assert!(theme.background.is_none());
     }
 
     #[test]
