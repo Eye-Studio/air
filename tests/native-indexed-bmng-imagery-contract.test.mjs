@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BMNG_PACK } from '../engine/world/bmng-source.mjs';
 import { BMNG_PYRAMID, BMNG_PYRAMID_RECIPE } from '../engine/world/bmng-pyramid-source.mjs';
+import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 import {
   INDEXED_BMNG_CONTRACT,
   INDEXED_BMNG_METADATA_BYTE_LIMIT,
@@ -11,7 +12,9 @@ import {
   INDEXED_BMNG_TILE_SIZE,
   indexedBmngColumnKey,
   indexedBmngTileJpegRelFromKey,
+  indexedBmngZ7WindowPlan,
 } from '../tools/helpers/indexed-bmng-imagery-contract.mjs';
+import { indexedBmngQaFixtureEastWindow } from '../tools/helpers/indexed-bmng-qa-fixture-contract.mjs';
 
 test('shared indexed BMNG contract mirrors pinned pyramid and base pack sources', () => {
   assert.equal(INDEXED_BMNG_PACK_ROOT, BMNG_PYRAMID.root);
@@ -32,4 +35,27 @@ test('tile and column path helpers match indexed imagery key layout', () => {
   assert.equal(indexedBmngTileJpegRelFromKey('imagery/7/127/47'), '7/127/47.jpg');
   assert.throws(() => indexedBmngTileJpegRelFromKey('terrain/7/0/0'), /invalid tile key/);
   assert.equal(indexedBmngColumnKey(7, 128), '7/128');
+});
+
+test('indexed z7 window plan matches imageryWindowAt tile order and terrain_tile ABI', () => {
+  const window = imageryWindowAt(23, 0, 7);
+  const plan = indexedBmngZ7WindowPlan(127, 47);
+  assert.equal(plan.key, window.key);
+  assert.deepEqual(plan.bounds, window.bounds);
+  assert.deepEqual(plan.terrainTile, [
+    window.bounds.latMax,
+    window.bounds.lonMin,
+    window.bounds.lonMax,
+    window.bounds.latMin,
+  ]);
+  assert.equal(plan.tiles.length, 4);
+  for (let i = 0; i < 4; i++) {
+    assert.equal(plan.tiles[i].key, window.tiles[i].tile.key);
+    assert.equal(plan.tiles[i].offsetX, window.tiles[i].offsetX);
+    assert.equal(plan.tiles[i].offsetY, window.tiles[i].offsetY);
+  }
+  const east = indexedBmngQaFixtureEastWindow();
+  const eastPlan = indexedBmngZ7WindowPlan(128, 47);
+  assert.equal(eastPlan.key, east.key);
+  assert.deepEqual(eastPlan.tiles.map(t => t.key), east.tiles.map(e => e.tile.key));
 });

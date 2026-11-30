@@ -31,14 +31,18 @@ Date: 2026-11-30. Source-only milestone; no renderer wiring and no runtime GPU p
 ## Implementation
 
 - `native/src/world/indexed_bmng_imagery.rs` — `resolve_z7_tile_metadata`,
-  `load_verified_z7_tile_jpeg`.
+  `load_verified_z7_tile_jpeg`, `admit_indexed_bmng_z7_window_atlas` (one manifest +
+  `levels/7.json` read per call; only window columns/rows + four JPEGs verified; CPU
+  1024² RGBA via shared `stitch_tile_rgba8_into_atlas`).
+- `tools/helpers/indexed-bmng-imagery-contract.mjs` — `indexedBmngZ7WindowPlan(x0, y0)`
+  mirrors `imageryWindowAt` tile order and `terrain_tile` ABI for tests.
 - Contract tests: `native/src/world/indexed_bmng_imagery.rs` (`#[cfg(test)]`, labeled
   temp fixtures) and `tests/native-indexed-bmng-imagery-contract.test.mjs`.
 
 ## Limits
 
-- Single z7 tile admission per call; no LRU metadata cache, no z1–z6 tile IO, no
-  Orbit/Lab integration.
+- Single z7 tile or one 2×2 window atlas per call; no LRU metadata cache, no z1–z6
+  tile IO, no Orbit/Lab integration, no gfx residency.
 - This worktree does **not** ship the full `tiles-lod` tree; optional installed-pack
   test skips when `manifest.json` is absent.
 - Not browser parity for streaming residency or GPU planet imagery.
@@ -63,3 +67,8 @@ node tools/prepare-indexed-bmng-qa-fixture.mjs <absolute-tiles-lod-destination>
 
 Optional `[https://airengine.tech/]` site override. Tests:
 `tests/indexed-bmng-qa-fixture-contract.test.mjs` (geometry/pins only, no network).
+
+Rust QA opt-in (no runtime wiring): set `AIR_INDEXED_BMNG_QA_FIXTURE` to the
+parent directory that contains the staged `tiles-lod` tree, then run the ignored
+`qa_fixture_admits_west_and_east_windows_from_env` test in
+`native/src/world/indexed_bmng_imagery.rs`.

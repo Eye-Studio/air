@@ -189,6 +189,11 @@ the same v3 manifest/level/column/tile metadata rules as
 paths, pinned root manifest bytes/SHA on every resolve regardless of install rel).
 Single-open bounded reads (`limit + 1`) only:
 `manifest.json`, `levels/7.json`, `columns/7/{x}.json`; optional single JPEG load.
+`admit_indexed_bmng_z7_window_atlas` reuses one root/level validation per call,
+checks only the two window columns + four JPEG members, stitches 1024² CPU RGBA +
+`terrain_tile` (shared stitch helper with spawn imagery; no gfx). Window grid plan
+matches `indexedBmngZ7WindowPlan` / `imageryWindowAt`. QA: staged 11-file chain +
+`AIR_INDEXED_BMNG_QA_FIXTURE` ignored Rust test (west/east windows).
 Pins via `tools/helpers/indexed-bmng-imagery-contract.mjs` →
 `native/tools/export-indexed-bmng-contract.mjs`. No renderer wiring in this batch.
 This worktree usually lacks the full pyramid on disk; contract tests use labeled

@@ -1,14 +1,16 @@
 //! Local indexed NASA BMNG pyramid (`tiles-lod`) metadata admission for world layer.
 //! Matches `env/browser/indexed-imagery-pack.mjs` v3 manifest/level/column contracts.
-//! No renderer wiring; one requested z7 tile per call, bounded filesystem reads only.
+//! No renderer wiring; metadata per tile or full z7 2×2 window CPU atlas per call.
 
 use std::collections::BTreeMap;
-use std::fs::{self, File};
+use std::fs::File;
 use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
+
+use super::earth_spawn_imagery::{stitch_tile_rgba8_into_atlas, CpuRgbaAtlas};
 
 mod contract {
     include!(concat!(env!("OUT_DIR"), "/indexed-bmng-contract.rs"));
@@ -27,7 +29,44 @@ pub struct IndexedBmngZ7Tile {
     pub pack_rel: String,
 }
 
-#[derive(Deserialize)]
+/// Geographic bounds for one admitted z7 2×2 window (`imageryWindowAt` grid anchor).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct IndexedBmngZ7WindowBounds {
+    pub lat_min: f64,
+    pub lat_max: f64,
+    pub lon_min: f64,
+    pub lon_max: f64,
+}
+
+/// Verified CPU RGBA8 atlas plus `terrain_tile` ABI for one indexed BMNG window.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct IndexedBmngZ7WindowAtlas {
+    pub rgba: CpuRgbaAtlas,
+    pub terrain_tile: [f32; 4],
+    pub window_key: String,
+    pub bounds: IndexedBmngZ7WindowBounds,
+    pub pack_rel: String,
+}
+
+#[derive(Clone, Debug)]
+struct Z7WindowPlacement {
+    tile_key: String,
+    jpeg_rel: String,
+    offset_x: u32,
+    offset_y: u32,
+}
+
+#[derive(Clone, Debug)]
+struct Z7WindowPlan {
+    window_key: String,
+    bounds: IndexedBmngZ7WindowBounds,
+    terrain_tile: [f32; 4],
+    columns: [u32; 2],
+    rows: [u32; 2],
+    placements: [Z7WindowPlacement; 4],
+}
+
+#[derive(Clone, Deserialize)]
 struct FileEntry {
     file: String,
     bytes: u64,
@@ -134,12 +173,17 @@ fn read_bounded(
     Ok(bytes)
 }
 
-fn validate_level_columns(value: &LevelIndex, zoom: u32) -> Result<(), String> {
-    let count = 1u32 << zoom;
-    let expected_columns = (count * 2) as usize;
+fn validate_level_shell(value: &LevelIndex, zoom: u32) -> Result<(), String> {
     if value.version != 1 || value.zoom != zoom {
         return Err("indexed BMNG invalid imagery level".into());
     }
+    Ok(())
+}
+
+fn validate_level_columns(value: &LevelIndex, zoom: u32) -> Result<(), String> {
+    let count = 1u32 << zoom;
+    let expected_columns = (count * 2) as usize;
+    validate_level_shell(value, zoom)?;
     if value.columns.len() != expected_columns {
         return Err("indexed BMNG incomplete imagery level".into());
     }
@@ -155,6 +199,147 @@ fn validate_level_columns(value: &LevelIndex, zoom: u32) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+fn validate_level_column_index(
+    level: &LevelIndex,
+    zoom: u32,
+    x: u32,
+) -> Result<&FileEntry, String> {
+    let rows = 1u32 << zoom;
+    if x >= rows * 2 {
+        return Err("indexed BMNG imagery index coordinates".into());
+    }
+    let key = format!("{zoom}/{x}");
+    let file = format!("columns/{zoom}/{x}.json");
+    let entry = level
+        .columns
+        .get(&key)
+        .ok_or_else(|| "indexed BMNG missing column".to_string())?;
+    if !entry_valid(entry, &file, METADATA_BYTE_LIMIT) {
+        return Err("indexed BMNG invalid imagery column entry".into());
+    }
+    Ok(entry)
+}
+
+fn validate_column_tile_entries(
+    column: &ColumnIndex,
+    zoom: u32,
+    x: u32,
+    ys: &[u32],
+) -> Result<(), String> {
+    if column.version != 1 {
+        return Err("indexed BMNG invalid imagery column".into());
+    }
+    let rows = 1u32 << zoom;
+    for &y in ys {
+        if y >= rows {
+            return Err("indexed BMNG imagery index coordinates".into());
+        }
+        let key = format!("imagery/{zoom}/{x}/{y}");
+        let file = format!("{zoom}/{x}/{y}.jpg");
+        let entry = column
+            .tiles
+            .get(&key)
+            .ok_or_else(|| "indexed BMNG tile missing from column".to_string())?;
+        if !entry_valid(entry, &file, TILE_BYTE_LIMIT) {
+            return Err("indexed BMNG invalid imagery tile entry".into());
+        }
+        if entry.file != jpeg_rel_from_tile_key(&key)? {
+            return Err("indexed BMNG tile file path contract".into());
+        }
+    }
+    Ok(())
+}
+
+fn load_level7_index(
+    pack: &Path,
+    manifest: &PyramidManifest,
+) -> Result<LevelIndex, String> {
+    let level_entry = manifest
+        .levels
+        .get("7")
+        .ok_or_else(|| "indexed BMNG missing level 7".to_string())?;
+    let level_bytes =
+        read_bounded(pack, &level_entry.file, METADATA_BYTE_LIMIT, Some(level_entry))?;
+    let level: LevelIndex = serde_json::from_slice(&level_bytes)
+        .map_err(|e| format!("indexed BMNG level schema: {e}"))?;
+    Ok(level)
+}
+
+fn load_manifest_v3(
+    pack: &Path,
+    enforce_manifest_identity: bool,
+) -> Result<(Vec<u8>, PyramidManifest), String> {
+    let manifest_bytes = read_bounded(pack, "manifest.json", METADATA_BYTE_LIMIT, None)?;
+    let manifest: PyramidManifest = serde_json::from_slice(&manifest_bytes)
+        .map_err(|e| format!("indexed BMNG manifest schema: {e}"))?;
+    validate_manifest_v3(&manifest_bytes, &manifest, enforce_manifest_identity)?;
+    Ok((manifest_bytes, manifest))
+}
+
+fn z7_window_plan(x0: u32, y0: u32) -> Result<Z7WindowPlan, String> {
+    const ZOOM: u32 = 7;
+    let rows = 1u32 << ZOOM;
+    if x0 + 1 >= rows * 2 || y0 + 1 >= rows {
+        return Err("indexed BMNG imagery window coordinates".into());
+    }
+    let step = 180.0 / rows as f64;
+    let lon_min = -180.0 + x0 as f64 * step;
+    let lat_max = 90.0 - y0 as f64 * step;
+    let bounds = IndexedBmngZ7WindowBounds {
+        lat_min: lat_max - 2.0 * step,
+        lat_max,
+        lon_min,
+        lon_max: lon_min + 2.0 * step,
+    };
+    let terrain_tile = [
+        bounds.lat_max as f32,
+        bounds.lon_min as f32,
+        bounds.lon_max as f32,
+        bounds.lat_min as f32,
+    ];
+    let columns = [x0, x0 + 1];
+    let tile_rows = [y0, y0 + 1];
+    let mut placements = Vec::with_capacity(4);
+    for (grid_y, &tile_y) in tile_rows.iter().enumerate() {
+        for (grid_x, &column_x) in columns.iter().enumerate() {
+            let tile_key = format!("imagery/{ZOOM}/{column_x}/{tile_y}");
+            let jpeg_rel = jpeg_rel_from_tile_key(&tile_key)?;
+            placements.push(Z7WindowPlacement {
+                tile_key,
+                jpeg_rel,
+                offset_x: (grid_x as u32) * TILE_SIZE,
+                offset_y: (grid_y as u32) * TILE_SIZE,
+            });
+        }
+    }
+    Ok(Z7WindowPlan {
+        window_key: format!("imagery-window/{ZOOM}/{x0}/{y0}"),
+        bounds,
+        terrain_tile,
+        columns,
+        rows: tile_rows,
+        placements: placements
+            .try_into()
+            .map_err(|_| "indexed BMNG window placement".to_string())?,
+    })
+}
+
+fn load_verified_column_for_rows(
+    pack: &Path,
+    level: &LevelIndex,
+    zoom: u32,
+    x: u32,
+    ys: &[u32],
+) -> Result<ColumnIndex, String> {
+    let column_entry = validate_level_column_index(level, zoom, x)?;
+    let column_bytes =
+        read_bounded(pack, &column_entry.file, METADATA_BYTE_LIMIT, Some(column_entry))?;
+    let column: ColumnIndex = serde_json::from_slice(&column_bytes)
+        .map_err(|e| format!("indexed BMNG column schema: {e}"))?;
+    validate_column_tile_entries(&column, zoom, x, ys)?;
+    Ok(column)
 }
 
 fn validate_manifest_v3(
@@ -245,18 +430,8 @@ fn resolve_z7_tile_metadata_impl(
     let jpeg_rel = jpeg_rel_from_tile_key(&tile_key)?;
     let pack = pack_dir(project_root, pack_rel)?;
 
-    let manifest_bytes = read_bounded(&pack, "manifest.json", METADATA_BYTE_LIMIT, None)?;
-    let manifest: PyramidManifest = serde_json::from_slice(&manifest_bytes)
-        .map_err(|e| format!("indexed BMNG manifest schema: {e}"))?;
-    validate_manifest_v3(&manifest_bytes, &manifest, enforce_manifest_identity)?;
-
-    let level_entry = manifest
-        .levels
-        .get("7")
-        .ok_or_else(|| "indexed BMNG missing level 7".to_string())?;
-    let level_bytes = read_bounded(&pack, &level_entry.file, METADATA_BYTE_LIMIT, Some(level_entry))?;
-    let level: LevelIndex = serde_json::from_slice(&level_bytes)
-        .map_err(|e| format!("indexed BMNG level schema: {e}"))?;
+    let (_, manifest) = load_manifest_v3(&pack, enforce_manifest_identity)?;
+    let level = load_level7_index(&pack, &manifest)?;
     validate_level_columns(&level, 7)?;
 
     let column_key = format!("7/{x}");
@@ -327,6 +502,88 @@ pub(crate) fn resolve_z7_tile_metadata_test_seam(
     resolve_z7_tile_metadata_impl(project_root, pack_rel, x, y, enforce_manifest_identity)
 }
 
+fn admit_indexed_bmng_z7_window_atlas_impl(
+    project_root: &Path,
+    pack_rel: &str,
+    x0: u32,
+    y0: u32,
+    enforce_manifest_identity: bool,
+) -> Result<IndexedBmngZ7WindowAtlas, String> {
+    let plan = z7_window_plan(x0, y0)?;
+    let pack = pack_dir(project_root, pack_rel)?;
+    let (_, manifest) = load_manifest_v3(&pack, enforce_manifest_identity)?;
+    let level = load_level7_index(&pack, &manifest)?;
+    validate_level_shell(&level, 7)?;
+
+    let mut tile_entries: BTreeMap<String, FileEntry> = BTreeMap::new();
+    for &column_x in &plan.columns {
+        let column = load_verified_column_for_rows(&pack, &level, 7, column_x, &plan.rows)?;
+        for &tile_y in &plan.rows {
+            let key = format!("imagery/7/{column_x}/{tile_y}");
+            let entry = column
+                .tiles
+                .get(&key)
+                .ok_or_else(|| "indexed BMNG tile missing from column".to_string())?
+                .clone();
+            tile_entries.insert(key, entry);
+        }
+    }
+
+    let atlas_size = TILE_SIZE * 2;
+    let mut rgba = vec![0u8; (atlas_size * atlas_size * 4) as usize];
+    for placement in &plan.placements {
+        let entry = tile_entries
+            .get(&placement.tile_key)
+            .ok_or_else(|| format!("indexed BMNG window missing tile: {}", placement.tile_key))?;
+        let jpeg = read_bounded(&pack, &placement.jpeg_rel, TILE_BYTE_LIMIT, Some(entry))?;
+        if jpeg.len() < 2 || jpeg[0] != 0xff || jpeg[1] != 0xd8 {
+            return Err(format!("indexed BMNG not jpeg: {}", placement.tile_key));
+        }
+        stitch_tile_rgba8_into_atlas(
+            &mut rgba,
+            atlas_size,
+            &jpeg,
+            placement.offset_x,
+            placement.offset_y,
+            TILE_SIZE,
+            &format!("indexed BMNG {}", placement.tile_key),
+        )?;
+    }
+
+    Ok(IndexedBmngZ7WindowAtlas {
+        rgba: CpuRgbaAtlas {
+            pixels: rgba,
+            width: atlas_size,
+            height: atlas_size,
+        },
+        terrain_tile: plan.terrain_tile,
+        window_key: plan.window_key,
+        bounds: plan.bounds,
+        pack_rel: pack_rel.to_string(),
+    })
+}
+
+/// Load, verify, and stitch one pinned z7 2×2 window from indexed `tiles-lod` members only.
+pub fn admit_indexed_bmng_z7_window_atlas(
+    project_root: &Path,
+    pack_rel: &str,
+    x0: u32,
+    y0: u32,
+) -> Result<IndexedBmngZ7WindowAtlas, String> {
+    admit_indexed_bmng_z7_window_atlas_impl(project_root, pack_rel, x0, y0, true)
+}
+
+#[cfg(test)]
+pub(crate) fn admit_indexed_bmng_z7_window_atlas_test_seam(
+    project_root: &Path,
+    pack_rel: &str,
+    x0: u32,
+    y0: u32,
+    enforce_manifest_identity: bool,
+) -> Result<IndexedBmngZ7WindowAtlas, String> {
+    admit_indexed_bmng_z7_window_atlas_impl(project_root, pack_rel, x0, y0, enforce_manifest_identity)
+}
+
 /// Optional JPEG load after metadata resolution; verifies size, SHA, and JPEG magic.
 pub fn load_verified_z7_tile_jpeg(
     project_root: &Path,
@@ -378,6 +635,32 @@ mod tests {
         }
     }
 
+    fn write_column_with_rows(pack: &Path, z: u32, x: u32, rows: &[u32]) {
+        let full_rows = 1usize << z;
+        let mut tiles = serde_json::Map::new();
+        for y in 0..full_rows {
+            let sha = if rows.contains(&(y as u32)) {
+                "b".repeat(64)
+            } else {
+                "c".repeat(64)
+            };
+            let bytes = if rows.contains(&(y as u32)) { 4 } else { 8 };
+            tiles.insert(
+                format!("imagery/{z}/{x}/{y}"),
+                serde_json::json!({
+                    "file": format!("{z}/{x}/{y}.jpg"),
+                    "bytes": bytes,
+                    "sha256": sha,
+                }),
+            );
+        }
+        put_json(
+            pack,
+            &format!("columns/{z}/{x}.json"),
+            &serde_json::json!({ "version": 1, "tiles": tiles }),
+        );
+    }
+
     /// **Labeled test fixture** — not the installed `tiles-lod` pack; pins match export contract.
     fn write_v3_z7_fixture(pack: &Path, mutate: impl FnOnce(&mut serde_json::Value)) {
         let mut levels = serde_json::Map::new();
@@ -406,25 +689,7 @@ mod tests {
             }));
         }
 
-        let z = 7;
-        let x = 0;
-        let rows = 1usize << z;
-        let mut tiles = serde_json::Map::new();
-        for y in 0..rows {
-            tiles.insert(
-                format!("imagery/{z}/{x}/{y}"),
-                serde_json::json!({
-                    "file": format!("{z}/{x}/{y}.jpg"),
-                    "bytes": 4,
-                    "sha256": "b".repeat(64),
-                }),
-            );
-        }
-        put_json(
-            pack,
-            &format!("columns/{z}/{x}.json"),
-            &serde_json::json!({ "version": 1, "tiles": tiles }),
-        );
+        write_column_with_rows(pack, 7, 0, &[0, 1]);
 
         let mut manifest = serde_json::json!({
             "version": 3,
@@ -563,6 +828,117 @@ mod tests {
         let err = resolve_z7_tile_metadata(&root, pack_rel, 0, 0).expect_err("alt rel still pins");
         assert!(err.contains("pinned manifest identity"));
         remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn z7_window_plan_matches_spawn_terrain_tile_abi() {
+        use super::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
+        let plan = z7_window_plan(127, 47).expect("spawn window grid");
+        assert_eq!(plan.window_key, "imagery-window/7/127/47");
+        assert_eq!(plan.terrain_tile, SPAWN_TERRAIN_TILE);
+        assert_eq!(plan.placements.len(), 4);
+        assert_eq!(plan.placements[0].tile_key, "imagery/7/127/47");
+        assert_eq!(plan.placements[3].tile_key, "imagery/7/128/48");
+    }
+
+    fn labeled_z7_jpeg_512() -> Vec<u8> {
+        let img = image::ImageBuffer::from_fn(512, 512, |x, y| {
+            image::Rgba([(x % 256) as u8, (y % 256) as u8, 40, 255])
+        });
+        let mut jpeg = Vec::new();
+        let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg, 85);
+        encoder.encode_image(&img).expect("labeled fixture jpeg encode");
+        jpeg
+    }
+
+    fn patch_column_row_metadata(pack: &Path, z: u32, x: u32, y: u32, bytes: u64, sha256: &str) {
+        let column_path = pack.join(format!("columns/{z}/{x}.json"));
+        let mut column: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&column_path).unwrap()).unwrap();
+        let key = format!("imagery/{z}/{x}/{y}");
+        column["tiles"][&key]["bytes"] = serde_json::json!(bytes);
+        column["tiles"][&key]["sha256"] = serde_json::Value::String(sha256.into());
+        std::fs::write(column_path, serde_json::to_vec(&column).unwrap()).unwrap();
+    }
+
+    #[test]
+    fn fixture_window_atlas_stitches_four_jpegs() {
+        let root = temp_fixture_dir("window-atlas");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        write_column_with_rows(pack, 7, 1, &[0, 1]);
+        let jpeg = labeled_z7_jpeg_512();
+        let digest = sha256_hex(&jpeg);
+        for rel in ["7/0/0", "7/1/0", "7/0/1", "7/1/1"] {
+            let path = pack.join(format!("{rel}.jpg"));
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, &jpeg).unwrap();
+            let parts: Vec<_> = rel.split('/').collect();
+            patch_column_row_metadata(
+                &pack,
+                parts[0].parse().unwrap(),
+                parts[1].parse().unwrap(),
+                parts[2].parse().unwrap(),
+                jpeg.len() as u64,
+                &digest,
+            );
+        }
+        let atlas =
+            admit_indexed_bmng_z7_window_atlas_test_seam(&root, pack_rel, 0, 0, false)
+                .expect("window atlas from fixture");
+        assert_eq!(atlas.window_key, "imagery-window/7/0/0");
+        assert_eq!(atlas.rgba.width, TILE_SIZE * 2);
+        assert_eq!(atlas.rgba.height, TILE_SIZE * 2);
+        assert_eq!(atlas.rgba.pixels.len(), (TILE_SIZE * 2 * TILE_SIZE * 2 * 4) as usize);
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn fixture_window_fails_closed_on_missing_quartet_member() {
+        let root = temp_fixture_dir("window-missing");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        write_column_with_rows(pack, 7, 1, &[0, 1]);
+        let jpeg = [0xff, 0xd8, 0xff, 0xd9];
+        std::fs::write(pack.join("7/0/0.jpg"), &jpeg).unwrap();
+        let err = admit_indexed_bmng_z7_window_atlas_test_seam(&root, pack_rel, 0, 0, false)
+            .expect_err("missing jpeg must fail closed");
+        assert!(err.contains("missing") || err.contains("mismatch") || err.contains("sha"));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn production_window_entry_rejects_unpinned_synthetic_manifest() {
+        let root = temp_fixture_dir("window-pinned");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        write_column_with_rows(pack, 7, 1, &[0, 1]);
+        let err = admit_indexed_bmng_z7_window_atlas(&root, pack_rel, 0, 0)
+            .expect_err("synthetic manifest");
+        assert!(err.contains("pinned manifest identity"));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    #[ignore = "AIR_INDEXED_BMNG_QA_FIXTURE must point at staged 11-file adjacent-z7 chain"]
+    fn qa_fixture_admits_west_and_east_windows_from_env() {
+        use super::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
+        let qa_root = std::env::var("AIR_INDEXED_BMNG_QA_FIXTURE").expect("explicit QA fixture root");
+        let project_root = PathBuf::from(qa_root);
+        let pack_rel = PACK_ROOT_REL;
+        let west =
+            admit_indexed_bmng_z7_window_atlas(&project_root, pack_rel, 127, 47).expect("west QA window");
+        assert_eq!(west.terrain_tile, SPAWN_TERRAIN_TILE);
+        assert_eq!(west.rgba.width, TILE_SIZE * 2);
+        let east = admit_indexed_bmng_z7_window_atlas(&project_root, pack_rel, 128, 47).expect("east QA window");
+        assert_eq!(east.window_key, "imagery-window/7/128/47");
+        assert_ne!(east.bounds.lon_min, west.bounds.lon_min);
     }
 
     #[test]

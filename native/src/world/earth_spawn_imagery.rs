@@ -79,6 +79,34 @@ fn jpeg_rel_from_tile_key(key: &str) -> Result<String, String> {
     Ok(format!("{z}/{x}/{y}.jpg"))
 }
 
+/// Paste one decoded 512² tile into a 1024² RGBA8 buffer at `(offset_x, offset_y)`.
+pub fn stitch_tile_rgba8_into_atlas(
+    rgba: &mut [u8],
+    atlas_width: u32,
+    jpeg_bytes: &[u8],
+    offset_x: u32,
+    offset_y: u32,
+    tile_size: u32,
+    context: &str,
+) -> Result<(), String> {
+    let decoded = image::load_from_memory(jpeg_bytes)
+        .map_err(|e| format!("{context} jpeg decode: {e}"))?;
+    if decoded.width() != tile_size || decoded.height() != tile_size {
+        return Err(format!("{context} jpeg dimensions"));
+    }
+    let tile_rgba = decoded.to_rgba8();
+    for ty in 0..tile_size {
+        for tx in 0..tile_size {
+            let src = tile_rgba.get_pixel(tx, ty);
+            let x = offset_x + tx;
+            let y = offset_y + ty;
+            let idx = ((y * atlas_width + x) * 4) as usize;
+            rgba[idx..idx + 4].copy_from_slice(&src.0);
+        }
+    }
+    Ok(())
+}
+
 fn load_jpeg_tile(pack: &Path, entry: &ManifestTile, key: &str) -> Result<Vec<u8>, String> {
     if entry.derivation.is_some() {
         return Err(format!("spawn imagery rejects derived tile: {key}"));
@@ -133,21 +161,15 @@ fn try_load_inner(project_root: &Path) -> Result<SpawnImageryAtlas, String> {
             .get(key)
             .ok_or_else(|| format!("spawn window missing tile: {key}"))?;
         let jpeg = load_jpeg_tile(&pack, entry, key)?;
-        let decoded =
-            image::load_from_memory(&jpeg).map_err(|e| format!("spawn jpeg decode {key}: {e}"))?;
-        if decoded.width() != TILE_SIZE || decoded.height() != TILE_SIZE {
-            return Err(format!("spawn jpeg dimensions {key}"));
-        }
-        let tile_rgba = decoded.to_rgba8();
-        for ty in 0..TILE_SIZE {
-            for tx in 0..TILE_SIZE {
-                let src = tile_rgba.get_pixel(tx, ty);
-                let x = offset_x + tx;
-                let y = offset_y + ty;
-                let idx = ((y * ATLAS_SIZE + x) * 4) as usize;
-                rgba[idx..idx + 4].copy_from_slice(&src.0);
-            }
-        }
+        stitch_tile_rgba8_into_atlas(
+            &mut rgba,
+            ATLAS_SIZE,
+            &jpeg,
+            offset_x,
+            offset_y,
+            TILE_SIZE,
+            &format!("spawn {key}"),
+        )?;
     }
     Ok(SpawnImageryAtlas {
         rgba: CpuRgbaAtlas {
