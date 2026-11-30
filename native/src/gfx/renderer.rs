@@ -290,7 +290,7 @@ impl GpuRenderer {
                     if let Some(mips) = ready.spawn_terrain_mipmap_pass {
                         self.spawn_terrain_mipmap_pass = Some(mips);
                     }
-                    if self.spawn_imagery_residency.owner().enabled() {
+                    if self.spawn_imagery_residency.env_session_active() {
                         self.spawn_imagery_residency
                             .adopt_warmup_terrain_mips(self.spawn_terrain_mipmap_pass.take());
                     }
@@ -491,13 +491,21 @@ impl GpuRenderer {
             scene_gpu_base.line_light_count,
             planet_relief_qa,
         )?;
-        let spawn_imagery_opt_in = scene.kind() == crate::scene::GameSceneKind::Planet
-            && ShaderProfile::native_earth_satellite_imagery_enabled();
+        let spawn_imagery_env = ShaderProfile::native_earth_satellite_imagery_enabled();
+        let spawn_imagery_opt_in = spawn_imagery_env
+            && scene.kind() == crate::scene::GameSceneKind::Planet;
+        if spawn_imagery_env {
+            if !self.spawn_imagery_residency.env_session_active() {
+                self.spawn_imagery_residency.begin_env_session();
+            }
+            self.spawn_imagery_residency
+                .set_planet_demand_enabled(spawn_imagery_opt_in);
+        } else if self.spawn_imagery_residency.env_session_active() {
+            self.spawn_imagery_residency.set_planet_demand_enabled(false);
+        }
         if !spawn_imagery_opt_in {
             self.spawn_terrain_mipmap_pass = None;
         }
-        self.spawn_imagery_residency =
-            NativeEarthSpawnImageryResidencyHost::new(spawn_imagery_opt_in);
         let request = WarmupRequest {
             profile,
             actors,
@@ -828,23 +836,27 @@ impl GpuRenderer {
                 log::error!("Global relief publication: {error}");
                 return Err(wgpu::SurfaceError::Other);
             }
-            self.spawn_imagery_residency.poll_admission();
-            self.spawn_imagery_residency.observe_camera(
-                camera_pos.as_f32(),
-                scene.body_center_world().as_f32(),
-                project_root(),
-            );
-            if let Err(error) = self.spawn_imagery_residency.publish_frame_boundary(
-                &self.device,
-                &self.queue,
-                &self.scene_textures,
-                &mut self.frame_state,
-                EarthSpawnImageryLiveContext {
-                    scene_activation: self.scene_activation,
-                },
-            ) {
-                log::error!("Earth spawn imagery publication: {error}");
-                return Err(wgpu::SurfaceError::Other);
+            if self.spawn_imagery_residency.env_session_active() {
+                self.spawn_imagery_residency.poll_admission();
+                if self.spawn_imagery_residency.owner().enabled() {
+                    self.spawn_imagery_residency.observe_camera(
+                        camera_pos.as_f32(),
+                        scene.body_center_world().as_f32(),
+                        project_root(),
+                    );
+                    if let Err(error) = self.spawn_imagery_residency.publish_frame_boundary(
+                        &self.device,
+                        &self.queue,
+                        &self.scene_textures,
+                        &mut self.frame_state,
+                        EarthSpawnImageryLiveContext {
+                            scene_activation: self.scene_activation,
+                        },
+                    ) {
+                        log::error!("Earth spawn imagery publication: {error}");
+                        return Err(wgpu::SurfaceError::Other);
+                    }
+                }
             }
             // Advance once before view capture, never on menu/preparation frames.
             self.stochastic_sample_tick = if self.stochastic_sample_tick < 0x00ff_ffff {

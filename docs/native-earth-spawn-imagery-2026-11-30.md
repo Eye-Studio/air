@@ -32,12 +32,20 @@ Date: 2026-11-30. Source-only milestone; no runtime GPU proof in this batch.
   the fixed `imageryWindowAt(23, 0, 7)` bounds, one inflight admission, scene-activation
   stale discard, frame-boundary publish snapshot (`terrain_tile` + optional atlas).
 - `native/src/gfx/earth_spawn_imagery_residency_host.rs` — off-frame `try_load` on
-  demand; frame-boundary publish uploads atlas mips and `FrameState.terrain_tile`
-  only (no render-thread shader compile / `block_on`); transient GPU upload failure rolls
-  back owner state so demand can re-admit; missing optional warmup terrain mips or a
-  blocked publish path call `block_satellite_gpu_publish` instead (coarse owner, no
-  satellite `terrain_tile`, no automatic per-frame retries). Stale scene activation still
-  discards admission.
+  demand; camera demand updates even while one transport slot is busy (`preserve_inflight`
+  keeps owner inflight aligned); new admission begins only when transport is free; thread
+  spawn failure and channel disconnect call `fail_admission` on the tagged generation
+  (no render-thread panic); `TryRecvError::Empty` vs `Disconnected` distinguished.
+  Frame-boundary publish uploads atlas mips and `FrameState.terrain_tile` only (no
+  render-thread shader compile / `block_on`); transient GPU upload failure rolls back
+  owner state so demand can re-admit; missing optional warmup terrain mips or a blocked
+  publish path call `block_satellite_gpu_publish` instead (coarse owner, no satellite
+  `terrain_tile`, no automatic per-frame retries). Stale scene activation discards
+  completed admission via owner generation match; scene bind retains transport until
+  terminal `poll_admission` (no render-thread join). Env opt-in keeps one host session
+  across Planet↔other hops: `set_planet_demand_enabled` gates camera/publish in place
+  while `poll_admission` still drains inflight decode (no replacement host, no join).
+  Planet reload re-binds scene activation on the same host when demand is re-enabled.
 - `native/src/gfx/ray_init.rs` — when opt-in, `ray-warmup` compiles `MipmapPass`,
   reserves 1024² terrain+mips, and transfers the pass through `RayWarmupResult` into
   the residency host (`terrain_tile = 0` until publish). On **Planet** profiles

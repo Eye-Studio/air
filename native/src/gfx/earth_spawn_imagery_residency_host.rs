@@ -28,7 +28,10 @@ struct AdmissionComplete {
 pub struct NativeEarthSpawnImageryResidencyHost {
     owner: EarthSpawnImageryResidencyOwner,
     admission_rx: Option<mpsc::Receiver<AdmissionComplete>>,
+    admission_transport: Option<EarthSpawnImageryAdmissionStart>,
     terrain_mips: Option<MipmapPass>,
+    /// Env opt-in session: retain one host (and inflight transport) across Planet↔other hops.
+    env_session: bool,
 }
 
 impl NativeEarthSpawnImageryResidencyHost {
@@ -36,8 +39,33 @@ impl NativeEarthSpawnImageryResidencyHost {
         Self {
             owner: EarthSpawnImageryResidencyOwner::new(enabled),
             admission_rx: None,
+            admission_transport: None,
             terrain_mips: None,
+            env_session: enabled,
         }
+    }
+
+    pub fn env_session_active(&self) -> bool {
+        self.env_session
+    }
+
+    pub fn has_admission_transport(&self) -> bool {
+        self.admission_transport.is_some()
+    }
+
+    pub fn begin_env_session(&mut self) {
+        if self.env_session {
+            return;
+        }
+        self.owner = EarthSpawnImageryResidencyOwner::new(true);
+        self.env_session = true;
+    }
+
+    pub fn set_planet_demand_enabled(&mut self, enabled: bool) {
+        if !self.env_session {
+            return;
+        }
+        self.owner.set_planet_demand_enabled(enabled);
     }
 
     pub fn owner(&self) -> &EarthSpawnImageryResidencyOwner {
@@ -48,6 +76,11 @@ impl NativeEarthSpawnImageryResidencyHost {
         if self.owner.enabled() {
             self.owner.bind_scene(scene_activation);
         }
+    }
+
+    fn drop_admission_transport(&mut self) {
+        self.admission_rx = None;
+        self.admission_transport = None;
     }
 
     /// Takes ownership of the mip pass compiled on the `ray-warmup` worker for reserved spawn terrain.
@@ -63,11 +96,13 @@ impl NativeEarthSpawnImageryResidencyHost {
         if !self.owner.enabled() {
             return;
         }
-        let start = self.owner.observe_camera_demand(cam_pos, body_center);
-        if self.admission_rx.is_some() {
+        let transport_busy = self.admission_transport.is_some();
+        self.owner
+            .update_camera_demand(cam_pos, body_center, transport_busy);
+        if transport_busy {
             return;
         }
-        let Some(start) = start else {
+        let Some(start) = self.owner.try_begin_admission() else {
             return;
         };
         self.spawn_admission(start, project_root);
@@ -75,13 +110,12 @@ impl NativeEarthSpawnImageryResidencyHost {
 
     fn spawn_admission(&mut self, start: EarthSpawnImageryAdmissionStart, project_root: PathBuf) {
         let (tx, rx) = mpsc::channel();
-        self.admission_rx = Some(rx);
         let job = AdmissionJob {
             admission_generation: start.admission_generation,
             scene_activation: start.scene_activation,
             project_root,
         };
-        thread::Builder::new()
+        match thread::Builder::new()
             .name("earth-spawn-imagery-admit".into())
             .spawn(move || {
                 let result = crate::world::earth_spawn_imagery::try_load(&job.project_root)
@@ -91,34 +125,58 @@ impl NativeEarthSpawnImageryResidencyHost {
                     scene_activation: job.scene_activation,
                     result,
                 });
-            })
-            .expect("earth-spawn-imagery admission thread");
+            }) {
+            Ok(_) => {
+                self.admission_rx = Some(rx);
+                self.admission_transport = Some(start);
+            }
+            Err(error) => {
+                log::info!("Spawn imagery admission thread unavailable: {error}");
+                let _ = self.owner.fail_admission(
+                    start.admission_generation,
+                    start.scene_activation,
+                );
+            }
+        }
     }
 
     pub fn poll_admission(&mut self) {
         let Some(rx) = &self.admission_rx else {
             return;
         };
-        let Ok(complete) = rx.try_recv() else {
-            return;
-        };
-        self.admission_rx = None;
-        match complete.result {
-            Ok(atlas) => {
-                if let Err(error) = self.owner.complete_admission(
-                    complete.admission_generation,
-                    complete.scene_activation,
-                    atlas,
-                ) {
-                    log::info!("Spawn imagery admission discarded: {error}");
+        match rx.try_recv() {
+            Ok(complete) => {
+                self.drop_admission_transport();
+                match complete.result {
+                    Ok(atlas) => {
+                        if let Err(error) = self.owner.complete_admission(
+                            complete.admission_generation,
+                            complete.scene_activation,
+                            atlas,
+                        ) {
+                            log::info!("Spawn imagery admission discarded: {error}");
+                        }
+                    }
+                    Err(error) => {
+                        log::info!("Spawn imagery admission failed: {error}");
+                        let _ = self.owner.fail_admission(
+                            complete.admission_generation,
+                            complete.scene_activation,
+                        );
+                    }
                 }
             }
-            Err(error) => {
-                log::info!("Spawn imagery admission failed: {error}");
-                let _ = self.owner.fail_admission(
-                    complete.admission_generation,
-                    complete.scene_activation,
-                );
+            Err(mpsc::TryRecvError::Empty) => {}
+            Err(mpsc::TryRecvError::Disconnected) => {
+                let Some(tag) = self.admission_transport.take() else {
+                    self.admission_rx = None;
+                    return;
+                };
+                self.admission_rx = None;
+                log::info!("Spawn imagery admission transport disconnected");
+                let _ = self
+                    .owner
+                    .fail_admission(tag.admission_generation, tag.scene_activation);
             }
         }
     }
