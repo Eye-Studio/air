@@ -1,0 +1,582 @@
+//! Local indexed NASA BMNG pyramid (`tiles-lod`) metadata admission for world layer.
+//! Matches `env/browser/indexed-imagery-pack.mjs` v3 manifest/level/column contracts.
+//! No renderer wiring; one requested z7 tile per call, bounded filesystem reads only.
+
+use std::collections::BTreeMap;
+use std::fs::{self, File};
+use std::io::Read;
+use std::path::{Component, Path, PathBuf};
+
+use serde::Deserialize;
+use sha2::{Digest, Sha256};
+
+mod contract {
+    include!(concat!(env!("OUT_DIR"), "/indexed-bmng-contract.rs"));
+}
+use contract::{
+    BASE_MANIFEST_SHA256, MANIFEST_BYTES, MANIFEST_SHA256, MAX_ZOOM, METADATA_BYTE_LIMIT,
+    MIN_ZOOM, PACK_ROOT_REL, RECIPE, SOURCE_SHA256, TILE_BYTE_LIMIT, TILE_SIZE,
+};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct IndexedBmngZ7Tile {
+    pub tile_key: String,
+    pub jpeg_rel: String,
+    pub bytes: u64,
+    pub sha256: String,
+    pub pack_rel: String,
+}
+
+#[derive(Deserialize)]
+struct FileEntry {
+    file: String,
+    bytes: u64,
+    sha256: String,
+}
+
+#[derive(Deserialize)]
+struct PyramidManifest {
+    version: u32,
+    status: String,
+    recipe: String,
+    #[serde(rename = "baseManifestSha256")]
+    base_manifest_sha256: String,
+    #[serde(rename = "sourceSha256")]
+    source_sha256: String,
+    #[serde(rename = "minZoom")]
+    min_zoom: u32,
+    #[serde(rename = "maxZoom")]
+    max_zoom: u32,
+    #[serde(rename = "tileSize")]
+    tile_size: u32,
+    levels: BTreeMap<String, FileEntry>,
+}
+
+#[derive(Deserialize)]
+struct LevelIndex {
+    version: u32,
+    zoom: u32,
+    columns: BTreeMap<String, FileEntry>,
+}
+
+#[derive(Deserialize)]
+struct ColumnIndex {
+    version: u32,
+    tiles: BTreeMap<String, FileEntry>,
+}
+
+fn is_lower_hex_sha256(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+}
+
+fn pack_rel_valid(pack_rel: &str) -> bool {
+    pack_rel.starts_with("assets/world/")
+        && !pack_rel.contains('\\')
+        && !pack_rel.contains("..")
+        && pack_rel
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'-' | b'_'))
+}
+
+fn canonical_rel_path(rel: &str) -> Result<&str, String> {
+    if rel.is_empty()
+        || rel.starts_with('/')
+        || rel.contains('\\')
+        || rel.contains("..")
+        || rel.contains(':')
+    {
+        return Err("indexed BMNG non-canonical relative path".into());
+    }
+    for component in Path::new(rel).components() {
+        if !matches!(component, Component::Normal(_)) {
+            return Err("indexed BMNG non-canonical relative path".into());
+        }
+    }
+    Ok(rel)
+}
+
+fn entry_valid(entry: &FileEntry, expected_file: &str, byte_limit: usize) -> bool {
+    entry.file == expected_file
+        && entry.bytes > 0
+        && entry.bytes <= byte_limit as u64
+        && is_lower_hex_sha256(&entry.sha256)
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
+
+fn read_bounded(
+    pack: &Path,
+    rel: &str,
+    limit: usize,
+    expected: Option<&FileEntry>,
+) -> Result<Vec<u8>, String> {
+    let rel = canonical_rel_path(rel)?;
+    let path = pack.join(rel);
+    let mut file =
+        File::open(&path).map_err(|e| format!("indexed BMNG missing {path:?}: {e}"))?;
+    let mut bytes = Vec::new();
+    file.take(limit as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("indexed BMNG read {path:?}: {e}"))?;
+    if bytes.is_empty() || bytes.len() > limit {
+        return Err(format!("indexed BMNG byte budget: {rel}"));
+    }
+    if let Some(entry) = expected {
+        if bytes.len() as u64 != entry.bytes {
+            return Err(format!("indexed BMNG size mismatch: {rel}"));
+        }
+        if sha256_hex(&bytes) != entry.sha256 {
+            return Err(format!("indexed BMNG sha mismatch: {rel}"));
+        }
+    }
+    Ok(bytes)
+}
+
+fn validate_level_columns(value: &LevelIndex, zoom: u32) -> Result<(), String> {
+    let count = 1u32 << zoom;
+    let expected_columns = (count * 2) as usize;
+    if value.version != 1 || value.zoom != zoom {
+        return Err("indexed BMNG invalid imagery level".into());
+    }
+    if value.columns.len() != expected_columns {
+        return Err("indexed BMNG incomplete imagery level".into());
+    }
+    for x in 0..count * 2 {
+        let key = format!("{zoom}/{x}");
+        let file = format!("columns/{zoom}/{x}.json");
+        let entry = value
+            .columns
+            .get(&key)
+            .ok_or_else(|| "indexed BMNG incomplete imagery level".to_string())?;
+        if !entry_valid(entry, &file, METADATA_BYTE_LIMIT) {
+            return Err("indexed BMNG invalid imagery column entry".into());
+        }
+    }
+    Ok(())
+}
+
+fn validate_manifest_v3(
+    bytes: &[u8],
+    manifest: &PyramidManifest,
+    enforce_manifest_identity: bool,
+) -> Result<(), String> {
+    if enforce_manifest_identity
+        && (bytes.len() != MANIFEST_BYTES || sha256_hex(bytes) != MANIFEST_SHA256)
+    {
+        return Err("indexed BMNG pinned manifest identity".into());
+    }
+    if manifest.version != 3
+        || manifest.status != "complete"
+        || manifest.tile_size != TILE_SIZE
+        || manifest.recipe != RECIPE
+        || manifest.base_manifest_sha256 != BASE_MANIFEST_SHA256
+        || manifest.source_sha256 != SOURCE_SHA256
+        || manifest.min_zoom != MIN_ZOOM
+        || manifest.max_zoom != MAX_ZOOM
+        || !is_lower_hex_sha256(&manifest.source_sha256)
+    {
+        return Err("indexed BMNG incomplete global imagery index".into());
+    }
+    if manifest.levels.len() != 7 {
+        return Err("indexed BMNG incomplete imagery pyramid".into());
+    }
+    for z in MIN_ZOOM..=MAX_ZOOM {
+        let key = z.to_string();
+        let file = format!("levels/{z}.json");
+        let entry = manifest
+            .levels
+            .get(&key)
+            .ok_or_else(|| "indexed BMNG incomplete imagery pyramid".to_string())?;
+        if !entry_valid(entry, &file, METADATA_BYTE_LIMIT) {
+            return Err("indexed BMNG invalid imagery level entry".into());
+        }
+    }
+    Ok(())
+}
+
+fn z7_tile_key(x: u32, y: u32) -> Result<String, String> {
+    const ZOOM: u32 = 7;
+    let rows = 1u32 << ZOOM;
+    if x >= rows * 2 || y >= rows {
+        return Err("indexed BMNG imagery index coordinates".into());
+    }
+    Ok(format!("imagery/{ZOOM}/{x}/{y}"))
+}
+
+fn jpeg_rel_from_tile_key(key: &str) -> Result<String, String> {
+    const PREFIX: &str = "imagery/";
+    if !key.starts_with(PREFIX) {
+        return Err(format!("indexed BMNG invalid tile key: {key}"));
+    }
+    let rest = &key[PREFIX.len()..];
+    let (z, x, y) = match rest.split('/').collect::<Vec<_>>().as_slice() {
+        [z, x, y] => (*z, *x, *y),
+        _ => return Err(format!("indexed BMNG invalid tile key: {key}")),
+    };
+    for part in [z, x, y] {
+        if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(format!("indexed BMNG invalid tile key: {key}"));
+        }
+    }
+    Ok(format!("{z}/{x}/{y}.jpg"))
+}
+
+fn pack_dir(project_root: &Path, pack_rel: &str) -> Result<PathBuf, String> {
+    if !pack_rel_valid(pack_rel) {
+        return Err("indexed BMNG pack root".into());
+    }
+    let pack = project_root.join(pack_rel);
+    if !pack.is_dir() {
+        return Err(format!("indexed BMNG pack not installed: {pack_rel}"));
+    }
+    Ok(pack)
+}
+
+fn resolve_z7_tile_metadata_impl(
+    project_root: &Path,
+    pack_rel: &str,
+    x: u32,
+    y: u32,
+    enforce_manifest_identity: bool,
+) -> Result<IndexedBmngZ7Tile, String> {
+    let tile_key = z7_tile_key(x, y)?;
+    let jpeg_rel = jpeg_rel_from_tile_key(&tile_key)?;
+    let pack = pack_dir(project_root, pack_rel)?;
+
+    let manifest_bytes = read_bounded(&pack, "manifest.json", METADATA_BYTE_LIMIT, None)?;
+    let manifest: PyramidManifest = serde_json::from_slice(&manifest_bytes)
+        .map_err(|e| format!("indexed BMNG manifest schema: {e}"))?;
+    validate_manifest_v3(&manifest_bytes, &manifest, enforce_manifest_identity)?;
+
+    let level_entry = manifest
+        .levels
+        .get("7")
+        .ok_or_else(|| "indexed BMNG missing level 7".to_string())?;
+    let level_bytes = read_bounded(&pack, &level_entry.file, METADATA_BYTE_LIMIT, Some(level_entry))?;
+    let level: LevelIndex = serde_json::from_slice(&level_bytes)
+        .map_err(|e| format!("indexed BMNG level schema: {e}"))?;
+    validate_level_columns(&level, 7)?;
+
+    let column_key = format!("7/{x}");
+    let column_entry = level
+        .columns
+        .get(&column_key)
+        .ok_or_else(|| "indexed BMNG missing column".to_string())?;
+    let column_bytes =
+        read_bounded(&pack, &column_entry.file, METADATA_BYTE_LIMIT, Some(column_entry))?;
+    let column: ColumnIndex = serde_json::from_slice(&column_bytes)
+        .map_err(|e| format!("indexed BMNG column schema: {e}"))?;
+    if column.version != 1 {
+        return Err("indexed BMNG invalid imagery column".into());
+    }
+    let rows = 1u32 << 7;
+    if column.tiles.len() != rows as usize {
+        return Err("indexed BMNG invalid imagery column".into());
+    }
+    for row in 0..rows {
+        let key = format!("imagery/7/{x}/{row}");
+        let file = format!("7/{x}/{row}.jpg");
+        let entry = column
+            .tiles
+            .get(&key)
+            .ok_or_else(|| "indexed BMNG invalid imagery column".to_string())?;
+        if !entry_valid(entry, &file, TILE_BYTE_LIMIT) {
+            return Err("indexed BMNG invalid imagery tile entry".into());
+        }
+    }
+
+    let tile_entry = column
+        .tiles
+        .get(&tile_key)
+        .ok_or_else(|| "indexed BMNG tile missing from column".to_string())?;
+    if tile_entry.file != jpeg_rel {
+        return Err("indexed BMNG tile file path contract".into());
+    }
+
+    Ok(IndexedBmngZ7Tile {
+        tile_key,
+        jpeg_rel,
+        bytes: tile_entry.bytes,
+        sha256: tile_entry.sha256.clone(),
+        pack_rel: pack_rel.to_string(),
+    })
+}
+
+/// Resolve verified metadata for one z7 tile under an explicitly installed `tiles-lod` root.
+/// Reads at most manifest, `levels/7.json`, and `columns/7/{x}.json` (no bulk scan, no JPEG I/O).
+/// Root `manifest.json` bytes/SHA are always pinned to the build-exported pyramid identity.
+pub fn resolve_z7_tile_metadata(
+    project_root: &Path,
+    pack_rel: &str,
+    x: u32,
+    y: u32,
+) -> Result<IndexedBmngZ7Tile, String> {
+    resolve_z7_tile_metadata_impl(project_root, pack_rel, x, y, true)
+}
+
+#[cfg(test)]
+pub(crate) fn resolve_z7_tile_metadata_test_seam(
+    project_root: &Path,
+    pack_rel: &str,
+    x: u32,
+    y: u32,
+    enforce_manifest_identity: bool,
+) -> Result<IndexedBmngZ7Tile, String> {
+    resolve_z7_tile_metadata_impl(project_root, pack_rel, x, y, enforce_manifest_identity)
+}
+
+/// Optional JPEG load after metadata resolution; verifies size, SHA, and JPEG magic.
+pub fn load_verified_z7_tile_jpeg(
+    project_root: &Path,
+    tile: &IndexedBmngZ7Tile,
+) -> Result<Vec<u8>, String> {
+    let pack = pack_dir(project_root, &tile.pack_rel)?;
+    let entry = FileEntry {
+        file: tile.jpeg_rel.clone(),
+        bytes: tile.bytes,
+        sha256: tile.sha256.clone(),
+    };
+    let bytes = read_bounded(&pack, &tile.jpeg_rel, TILE_BYTE_LIMIT, Some(&entry))?;
+    if bytes.len() < 2 || bytes[0] != 0xff || bytes[1] != 0xd8 {
+        return Err(format!("indexed BMNG not jpeg: {}", tile.tile_key));
+    }
+    Ok(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn project_root() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
+    }
+
+    fn temp_fixture_dir(label: &str) -> PathBuf {
+        std::env::temp_dir().join(format!(
+            "air-indexed-bmng-{label}-{}",
+            std::process::id()
+        ))
+    }
+
+    fn remove_fixture_dir(dir: &Path) {
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    fn put_json(dir: &Path, rel: &str, value: &serde_json::Value) -> FileEntry {
+        let bytes = serde_json::to_vec(value).unwrap();
+        assert!(bytes.len() <= METADATA_BYTE_LIMIT, "fixture metadata budget");
+        let path = dir.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, &bytes).unwrap();
+        FileEntry {
+            file: rel.to_string(),
+            bytes: bytes.len() as u64,
+            sha256: sha256_hex(&bytes),
+        }
+    }
+
+    /// **Labeled test fixture** — not the installed `tiles-lod` pack; pins match export contract.
+    fn write_v3_z7_fixture(pack: &Path, mutate: impl FnOnce(&mut serde_json::Value)) {
+        let mut levels = serde_json::Map::new();
+        for z in 1..=7 {
+            let mut columns = serde_json::Map::new();
+            let count = 1usize << z;
+            for x in 0..count * 2 {
+                columns.insert(
+                    format!("{z}/{x}"),
+                    serde_json::json!({
+                        "file": format!("columns/{z}/{x}.json"),
+                        "bytes": 4,
+                        "sha256": "a".repeat(64),
+                    }),
+                );
+            }
+            let level_entry = put_json(
+                pack,
+                &format!("levels/{z}.json"),
+                &serde_json::json!({ "version": 1, "zoom": z, "columns": columns }),
+            );
+            levels.insert(z.to_string(), serde_json::json!({
+                "file": level_entry.file,
+                "bytes": level_entry.bytes,
+                "sha256": level_entry.sha256,
+            }));
+        }
+
+        let z = 7;
+        let x = 0;
+        let rows = 1usize << z;
+        let mut tiles = serde_json::Map::new();
+        for y in 0..rows {
+            tiles.insert(
+                format!("imagery/{z}/{x}/{y}"),
+                serde_json::json!({
+                    "file": format!("{z}/{x}/{y}.jpg"),
+                    "bytes": 4,
+                    "sha256": "b".repeat(64),
+                }),
+            );
+        }
+        put_json(
+            pack,
+            &format!("columns/{z}/{x}.json"),
+            &serde_json::json!({ "version": 1, "tiles": tiles }),
+        );
+
+        let mut manifest = serde_json::json!({
+            "version": 3,
+            "status": "complete",
+            "recipe": RECIPE,
+            "baseManifestSha256": BASE_MANIFEST_SHA256,
+            "sourceSha256": SOURCE_SHA256,
+            "minZoom": MIN_ZOOM,
+            "maxZoom": MAX_ZOOM,
+            "tileSize": TILE_SIZE,
+            "levels": levels,
+        });
+        mutate(&mut manifest);
+        put_json(pack, "manifest.json", &manifest);
+    }
+
+    fn resolve_fixture_metadata(
+        root: &Path,
+        pack_rel: &str,
+        x: u32,
+        y: u32,
+    ) -> Result<IndexedBmngZ7Tile, String> {
+        resolve_z7_tile_metadata_test_seam(root, pack_rel, x, y, false)
+    }
+
+    #[test]
+    fn production_entry_rejects_unpinned_synthetic_manifest() {
+        let root = temp_fixture_dir("pinned");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        let err = resolve_z7_tile_metadata(&root, pack_rel, 0, 0).expect_err("synthetic manifest");
+        assert!(err.contains("pinned manifest identity"));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn z7_origin_metadata_matches_browser_index_contract_fixture() {
+        let root = temp_fixture_dir("ok");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        let tile = resolve_fixture_metadata(&root, pack_rel, 0, 0).expect("fixture metadata path");
+        assert_eq!(tile.tile_key, "imagery/7/0/0");
+        assert_eq!(tile.jpeg_rel, "7/0/0.jpg");
+        assert_eq!(tile.bytes, 4);
+        assert_eq!(tile.sha256, "b".repeat(64));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn fixture_jpeg_load_verifies_sha_and_magic() {
+        let root = temp_fixture_dir("jpeg");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        let jpeg = [0xff, 0xd8, 0xff, 0xd9];
+        std::fs::write(pack.join("7/0/0.jpg"), &jpeg).unwrap();
+        let tile = resolve_fixture_metadata(&root, pack_rel, 0, 0).unwrap();
+        let err = load_verified_z7_tile_jpeg(&root, &tile).expect_err("fixture sha still pins placeholder");
+        assert!(err.contains("sha"));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn rejects_invalid_pack_root_and_coordinates() {
+        let root = temp_fixture_dir("reject-root");
+        assert!(resolve_z7_tile_metadata(&root, "https://evil", 0, 0).is_err());
+        assert!(resolve_z7_tile_metadata(&root, "../outside", 0, 0).is_err());
+        assert!(resolve_z7_tile_metadata(&root, PACK_ROOT_REL, 9999, 0).is_err());
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn rejects_foreign_base_manifest_in_fixture() {
+        let root = temp_fixture_dir("foreign-base");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |manifest| {
+            manifest["baseManifestSha256"] = serde_json::Value::String("c".repeat(64));
+        });
+        let err = resolve_fixture_metadata(&root, pack_rel, 0, 0).expect_err("foreign base");
+        assert!(err.contains("incomplete"));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn rejects_path_traversal_column_entry_without_extra_reads() {
+        let root = temp_fixture_dir("traversal");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        let level_path = pack.join("levels/7.json");
+        let mut level: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&level_path).unwrap()).unwrap();
+        level["columns"]["7/0"]["file"] = serde_json::Value::String("../outside.json".into());
+        let level_bytes = serde_json::to_vec(&level).unwrap();
+        std::fs::write(&level_path, &level_bytes).unwrap();
+        let manifest_path = pack.join("manifest.json");
+        let mut manifest: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
+        manifest["levels"]["7"]["bytes"] = serde_json::json!(level_bytes.len());
+        manifest["levels"]["7"]["sha256"] = serde_json::Value::String(sha256_hex(&level_bytes));
+        std::fs::write(manifest_path, serde_json::to_vec(&manifest).unwrap()).unwrap();
+        let err = resolve_fixture_metadata(&root, pack_rel, 0, 0).expect_err("traversal");
+        assert!(err.contains("canonical"));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn read_bounded_rejects_metadata_over_budget_in_one_open() {
+        let root = temp_fixture_dir("over-budget");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        std::fs::create_dir_all(&pack).unwrap();
+        let oversize = vec![b'x'; METADATA_BYTE_LIMIT + 2];
+        std::fs::write(pack.join("manifest.json"), &oversize).unwrap();
+        let err = read_bounded(&pack, "manifest.json", METADATA_BYTE_LIMIT, None).expect_err("over budget");
+        assert!(err.contains("byte budget"));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn pinned_manifest_required_for_non_default_install_rel() {
+        let root = temp_fixture_dir("alt-rel");
+        remove_fixture_dir(&root);
+        let pack_rel = "assets/world/imagery/alt-indexed-bmng-tiles-lod";
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        let err = resolve_z7_tile_metadata(&root, pack_rel, 0, 0).expect_err("alt rel still pins");
+        assert!(err.contains("pinned manifest identity"));
+        remove_fixture_dir(&root);
+    }
+
+    #[test]
+    fn optional_resolve_when_default_pack_installed() {
+        let root = project_root();
+        let manifest = root.join(PACK_ROOT_REL).join("manifest.json");
+        if !manifest.exists() {
+            eprintln!(
+                "labeled skip: `tiles-lod` BMNG pyramid not installed in this worktree ({PACK_ROOT_REL})"
+            );
+            return;
+        }
+        let tile = resolve_z7_tile_metadata(&root, PACK_ROOT_REL, 0, 0)
+            .expect("installed tiles-lod must verify pinned z7 metadata");
+        assert_eq!(tile.jpeg_rel, "7/0/0.jpg");
+    }
+}

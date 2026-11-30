@@ -181,6 +181,20 @@ pins only, `tools/helpers/earth-spawn-imagery-contract.mjs`. Not Orbit, not
 runtime GPU proof. Doc:
 [../../docs/native-earth-spawn-imagery-2026-11-30.md](../../docs/native-earth-spawn-imagery-2026-11-30.md).
 
+Native **indexed BMNG** metadata slice (2026-11-30, source-only):
+`native/src/world/indexed_bmng_imagery.rs` resolves one **z7** tile from an
+explicitly installed `assets/world/imagery/nasa-bmng-august/tiles-lod` root using
+the same v3 manifest/level/column/tile metadata rules as
+`env/browser/indexed-imagery-pack.mjs` (64 KiB JSON budget, canonical relative
+paths, pinned root manifest bytes/SHA on every resolve regardless of install rel).
+Single-open bounded reads (`limit + 1`) only:
+`manifest.json`, `levels/7.json`, `columns/7/{x}.json`; optional single JPEG load.
+Pins via `tools/helpers/indexed-bmng-imagery-contract.mjs` →
+`native/tools/export-indexed-bmng-contract.mjs`. No renderer wiring in this batch.
+This worktree usually lacks the full pyramid on disk; contract tests use labeled
+fixtures. Doc:
+[../../docs/native-indexed-bmng-imagery-2026-11-30.md](../../docs/native-indexed-bmng-imagery-2026-11-30.md).
+
 ## Assets And Acceptance
 
 Predownloaded sources/cooked packs in `assets/world/` are permanent data, not

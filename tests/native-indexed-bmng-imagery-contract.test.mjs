@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BMNG_PACK } from '../engine/world/bmng-source.mjs';
+import { BMNG_PYRAMID, BMNG_PYRAMID_RECIPE } from '../engine/world/bmng-pyramid-source.mjs';
+import {
+  INDEXED_BMNG_CONTRACT,
+  INDEXED_BMNG_METADATA_BYTE_LIMIT,
+  INDEXED_BMNG_PACK_ROOT,
+  INDEXED_BMNG_PACK_ROOT_REL,
+  INDEXED_BMNG_TILE_BYTE_LIMIT,
+  INDEXED_BMNG_TILE_SIZE,
+  indexedBmngColumnKey,
+  indexedBmngTileJpegRelFromKey,
+} from '../tools/helpers/indexed-bmng-imagery-contract.mjs';
+
+test('shared indexed BMNG contract mirrors pinned pyramid and base pack sources', () => {
+  assert.equal(INDEXED_BMNG_PACK_ROOT, BMNG_PYRAMID.root);
+  assert.equal(INDEXED_BMNG_PACK_ROOT_REL, 'assets/world/imagery/nasa-bmng-august/tiles-lod');
+  assert.equal(INDEXED_BMNG_CONTRACT.recipe, BMNG_PYRAMID_RECIPE);
+  assert.equal(INDEXED_BMNG_CONTRACT.manifestSha256, BMNG_PYRAMID.sha256);
+  assert.equal(INDEXED_BMNG_CONTRACT.manifestBytes, BMNG_PYRAMID.bytes);
+  assert.equal(INDEXED_BMNG_CONTRACT.baseManifestSha256, BMNG_PACK.sha256);
+  assert.equal(INDEXED_BMNG_CONTRACT.sourceSha256, BMNG_PACK.sourceSha256);
+  assert.equal(INDEXED_BMNG_CONTRACT.minZoom, 1);
+  assert.equal(INDEXED_BMNG_CONTRACT.maxZoom, 7);
+  assert.equal(INDEXED_BMNG_METADATA_BYTE_LIMIT, 65536);
+  assert.equal(INDEXED_BMNG_TILE_BYTE_LIMIT, 2 * 1024 * 1024);
+  assert.equal(INDEXED_BMNG_TILE_SIZE, 512);
+});
+
+test('tile and column path helpers match indexed imagery key layout', () => {
+  assert.equal(indexedBmngTileJpegRelFromKey('imagery/7/127/47'), '7/127/47.jpg');
+  assert.throws(() => indexedBmngTileJpegRelFromKey('terrain/7/0/0'), /invalid tile key/);
+  assert.equal(indexedBmngColumnKey(7, 128), '7/128');
+});

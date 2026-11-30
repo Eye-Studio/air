@@ -216,6 +216,26 @@ fn main() {
             .success(),
         "Orbital contract export failed"
     );
+    for path in [
+        "tools/export-indexed-bmng-contract.mjs",
+        "../tools/helpers/indexed-bmng-imagery-contract.mjs",
+        "../engine/world/bmng-pyramid-source.mjs",
+        "../engine/world/bmng-source.mjs",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let indexed_bmng_contract = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("indexed-bmng-contract.rs");
+    assert!(
+        Command::new("node")
+            .arg("tools/export-indexed-bmng-contract.mjs")
+            .arg(&indexed_bmng_contract)
+            .current_dir(manifest)
+            .status()
+            .expect("Node indexed BMNG contract exporter")
+            .success(),
+        "Indexed BMNG contract export failed"
+    );
     println!("cargo:rerun-if-changed=../rhi/webgpu-pro-pipelines.js");
     println!("cargo:rerun-if-changed=../shaders/webgpu");
     println!("cargo:rerun-if-changed=../engine/water/wave-model.js");
