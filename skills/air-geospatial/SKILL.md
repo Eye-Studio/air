@@ -143,12 +143,20 @@ Sibling opt-in bench `native_earth_overview_relief_bench_gpu`
 (`AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH=1`) times the same OFF→ON publication
 toggle at fixed `640×400` with existing encoder timestamps; reports med/p95 and
 hit identity. Not FPS/admission. Limits in the frame-transaction reference.
+Full-scene sibling `native_earth_overview_full_scene_ab_gpu`
+(`AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB=1`) reuses the authored Earth fixed-
+frame camera/settings/graph with the same Planet transaction OFF→ON seam,
+requires ON bind evidence, asserts local DEM precedence on ground Ball primaries
+plus high-altitude geodetic overview depth Δ vs ETOPO, and prints FrameProfile
+per-stage GPU median totals (not FPS). Default Planet unchanged.
 ```powershell
 $env:AIR_GPU_BACKEND = 'vulkan'   # or dx12
 $env:AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU = '1'
 cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_earth_overview_relief_readback_gpu -- --ignored --exact --nocapture
 $env:AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH = '1'
 cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_earth_overview_relief_bench_gpu -- --ignored --exact --nocapture
+$env:AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB = '1'
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_earth_overview_full_scene_ab_gpu -- --ignored --exact --nocapture
 ```
 Transfer retains source identity, trusted outer authority and declared bounds;
 base-only admission must reject fine/point packets, not silently strip detail.

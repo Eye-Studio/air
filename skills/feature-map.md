@@ -187,6 +187,12 @@ primary-only Planet frame-transaction OFF/ON depth vs embedded ETOPO; no Glass.
 Sibling bench `native_earth_overview_relief_bench_gpu`
 (`AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH=1`): same OFF/ON publication toggle at
 fixed 640×400 with encoder timestamps; med/p95 + hit identity; not FPS.
+Full-scene sibling `native_earth_overview_full_scene_ab_gpu`
+(`AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB=1`): same Earth fixed camera/settings
+with transaction OFF/ON, bind evidence, local DEM precedence on ground primaries,
+high-altitude geodetic overview depth Δ vs ETOPO, FrameProfile stage medians;
+not FPS. Canonical limits:
+skills/air-geospatial/references/native-planet-relief-frame-transaction.md.
 
 Delivery53394b1bb /app4441f33124: dry Glass indexed storage is public; actual
 CI42144684730SUCCESS +independenttrustedHTTPS release receipt. Source/method/

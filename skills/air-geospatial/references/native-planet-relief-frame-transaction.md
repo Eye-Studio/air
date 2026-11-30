@@ -73,6 +73,61 @@ identity within each arm and center-depth ETOPO invariants. Primary-only
 - Reheat + map gaps can still affect clock stability; retain raw sample vectors.
 - 1×1 readback remains the depth-correctness gate; never use it as a cost proxy.
 
+## Opt-in full-scene Earth A/B (FrameProfile stages)
+
+`native_earth_overview_full_scene_ab_gpu`
+(`AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB=1`) extends the existing
+`native_earth_fixed_frame_gpu` authored Earth fixture (same follow-player camera,
+`Settings::default()`, `640×400`, Reflections + character, local DEM upload) with
+a Planet frame-transaction OFF→ON publication toggle on one `WorldDryRelief`
+graph. Both arms share device/resources/camera/settings; only
+`publish_frame_boundary` + `apply_global_relief_publication` differ.
+
+ON requires bind evidence before timed samples: owned packet `Arc` identity,
+`global_relief_enabled`, and `capture_view` `requirements().global_relief`.
+Reuses existing FrameProfile pass stamps (`trace`…`ui`) with blocking QA
+readback (`FrameProfile::take_submitted_intervals`); reports per-stage median
+GPU totals and arm sums. Never labels headless timings as FPS. No compact frame
+artifact writer exists on this harness, so none is emitted.
+
+### Distinct deterministic assertions (DEM vs overview)
+
+Ground Ball + authored local DEM is **not** an overview pixel-consumption proof.
+In WGSL, `intersectTerrainPatch` still wins when closer and
+`gravityBodySphereRootMasked` drops overview/sphere roots inside the DEM
+footprint (`shaders/webgpu/ray-intersections.js` gravity-body hit + global-relief
+integration). Near-pad Ball primaries therefore stay identical OFF→ON with
+overview bound — asserted as **local DEM precedence** (`terrain_enabled` +
+`assert_eq` primary hashes).
+
+Overview consumption is asserted separately on the **same** Planet transaction
+and `WorldDryRelief` primary graph via an eligible high-altitude geodetic equator
+view (`overview_geodetic_view([0,0,1], 100_000)`, 1×1 primary depth): OFF smooth
+altitude, ON depth vs embedded ETOPO oracle (tolerance 20 m), nontrivial Δ. That
+view sits outside the local DEM footprint; it does not omit `upload_terrain`.
+
+```powershell
+$env:AIR_GPU_BACKEND = 'vulkan'   # or dx12
+$env:AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB = '1'
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_earth_overview_full_scene_ab_gpu -- --ignored --exact --nocapture
+```
+
+### Full-scene A/B limitations
+
+- Default Planet/`native_earth_fixed_frame_gpu` remain unchanged (`WorldDry`, no
+  overview). This gate is ignored + env-gated only.
+- Not ordinary window/HUD FPS, cold compile, browser point-v3/v4, or admission
+  that overview is faster/slower.
+- Ground Ball primary OFF≠ON is **not** required and must not be relaxed into a
+  soft check; DEM precedence equality + high-altitude oracle Δ are the gates.
+- `WorldDryRelief` + Reflections compiles Glass (orbital capability); ground
+  coverage still asserts zero ring pixels. Glass inside-pass detail
+  (`AIR_FRAME_PROFILE_GLASS`) is not required.
+- Timestamps exclude upload/compile/CPU map gaps; reheat + readback can still
+  disturb clocks. Retain stage medians as attribution, not FPS.
+- High-altitude 1×1 depth is the overview consumption oracle inside this harness;
+  the standalone primary-only bench remains the lighter cost proxy.
+
 ## Not in scope
 
 Network acquisition, Jolt migration, photo residency, public docs delivery.

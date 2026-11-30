@@ -6,6 +6,14 @@ const profileRs = readFileSync(new URL('../native/src/gfx/shader_profile.rs', im
 const rendererRs = readFileSync(new URL('../native/src/gfx/renderer.rs', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 const sceneBuffersRs = readFileSync(new URL('../native/src/gfx/scene_buffers.rs', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 
+function fnBody(source, name) {
+  const start = source.indexOf(`fn ${name}`);
+  assert.ok(start >= 0, `missing ${name}`);
+  const next = source.indexOf('\nfn ', start + 1);
+  const end = next >= 0 ? next : source.length;
+  return source.slice(start, end);
+}
+
 test('ordinary Planet stays world-dry unless AIR_PLANET_GLOBAL_RELIEF=1', () => {
   assert.match(profileRs, /AIR_PLANET_GLOBAL_RELIEF/);
   assert.match(profileRs, /fn planet_global_relief_qa_enabled\(\)/);
@@ -21,7 +29,7 @@ test('opt-in Earth overview primary depth readback is gated and primary-only', (
   assert.match(fixed, /publish_frame_boundary/);
   assert.match(fixed, /ProTracePass::new_for_profile/);
   assert.doesNotMatch(
-    fixed.slice(fixed.indexOf('fn native_earth_overview_relief_readback_gpu')),
+    fnBody(fixed, 'native_earth_overview_relief_readback_gpu'),
     /OptionalKind::Reflections/,
   );
 });
@@ -33,10 +41,41 @@ test('opt-in Earth overview primary GPU bench is gated, timestamped, and not 1x1
   assert.match(fixed, /TIMESTAMP_QUERY_INSIDE_ENCODERS/);
   assert.match(fixed, /overview_primary_timed_cohort/);
   assert.match(fixed, /overview_median_p95/);
-  const bench = fixed.slice(fixed.indexOf('fn native_earth_overview_relief_bench_gpu'));
+  const bench = fnBody(fixed, 'native_earth_overview_relief_bench_gpu');
   assert.match(bench, /create_targets\(&device, WIDTH, HEIGHT\)/);
   assert.doesNotMatch(bench, /create_targets\(&device, 1, 1\)/);
   assert.doesNotMatch(bench, /OptionalKind::Reflections/);
+});
+
+test('opt-in full-scene Earth overview A/B reuses fixed fixture, transaction, and FrameProfile stages', () => {
+  const fixed = readFileSync(new URL('../native/src/gfx/orbit_fixed_frame_gpu_tests.rs', import.meta.url), 'utf8');
+  assert.match(fixed, /fn native_earth_overview_full_scene_ab_gpu/);
+  assert.match(fixed, /AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB/);
+  assert.match(fixed, /earth_overview_full_scene_timed_cohort/);
+  assert.match(fixed, /FrameProfile::new_for_opt_in_qa/);
+  assert.match(fixed, /take_submitted_intervals/);
+  assert.match(fixed, /publish_frame_boundary/);
+  assert.match(fixed, /requirements\(\)\.global_relief/);
+  assert.match(fixed, /GPU stage totals \(median ms, not FPS\)/);
+  const ab = fnBody(fixed, 'native_earth_overview_full_scene_ab_gpu');
+  assert.match(ab, /OptionalKind::Reflections/);
+  assert.match(ab, /for_scene_with_planet_relief_qa/);
+  assert.match(ab, /follow_player/);
+  assert.match(ab, /upload_terrain/);
+  assert.match(ab, /local DEM precedence/);
+  assert.match(ab, /assert_eq!\(\s*off_primary, on_primary/);
+  assert.match(ab, /overview_geodetic_view\(\[0\.0, 0\.0, 1\.0\], ALT_E/);
+  assert.match(ab, /ETOPO oracle/);
+  assert.match(ab, /high_delta/);
+  assert.match(ab, /not FPS/);
+  assert.doesNotMatch(ab, /\bFPS\s*=/);
+  assert.doesNotMatch(
+    ab,
+    /publication toggle must change primary G-buffers \(overview bound\)/,
+  );
+  const profile = readFileSync(new URL('../native/src/gfx/frame_profile.rs', import.meta.url), 'utf8');
+  assert.match(profile, /fn new_for_opt_in_qa/);
+  assert.match(profile, /fn take_submitted_intervals/);
 });
 
 test('QA Planet reuses the same shared overview specialization as Orbit', () => {

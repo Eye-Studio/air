@@ -2,6 +2,7 @@
 use super::gpu_tests::{finite_rgba, read_bytes};
 use super::*;
 use crate::gfx::{
+    frame_profile::FrameProfile,
     global_relief_transaction::{
         NativeReliefGenerationTransaction, ReliefGenerationRequest, ReliefLiveContext,
     },
@@ -28,6 +29,20 @@ const HEIGHT: u32 = 400;
 const WARMUP: usize = 4;
 const SAMPLES: usize = 16;
 const REHEAT_FRAMES: usize = 16;
+/// Same labels as ordinary FrameProfile GPU windows (not FPS).
+const FULL_SCENE_STAGE_LABELS: [&str; 11] = [
+    "trace",
+    "direct",
+    "glass",
+    "specular",
+    "glossy",
+    "indirect",
+    "atmosphere",
+    "character",
+    "output",
+    "post",
+    "ui",
+];
 
 fn mapped(device: &wgpu::Device, buffer: &wgpu::Buffer) -> Vec<u8> {
     let (tx, rx) = std::sync::mpsc::channel();
@@ -1386,5 +1401,630 @@ fn native_earth_overview_relief_bench_gpu() {
         on_center[3],
         Sha256::digest(&off_hit),
         Sha256::digest(&on_hit),
+    );
+}
+
+fn full_scene_stage_medians(samples: &[[f64; 11]]) -> [f64; 11] {
+    assert!(!samples.is_empty());
+    std::array::from_fn(|column| {
+        let mut values: Vec<f64> = samples.iter().map(|row| row[column]).collect();
+        values.sort_by(f64::total_cmp);
+        let mid = values.len() / 2;
+        if values.len() % 2 == 0 {
+            (values[mid - 1] + values[mid]) * 0.5
+        } else {
+            values[mid]
+        }
+    })
+}
+
+fn full_scene_poison_graph_targets(
+    queue: &wgpu::Queue,
+    targets: &ProFrameTargets,
+    scene: &wgpu::Texture,
+) {
+    let poison = 0x7e01u16
+        .to_le_bytes()
+        .repeat((WIDTH * HEIGHT * 4) as usize);
+    for texture in targets.primary.textures() {
+        let (bytes, stride) = if texture.format() == wgpu::TextureFormat::Rgba32Float {
+            (
+                0x7fc00001u32
+                    .to_le_bytes()
+                    .repeat((WIDTH * HEIGHT * 4) as usize),
+                16,
+            )
+        } else {
+            (poison.clone(), 8)
+        };
+        queue.write_texture(
+            texture.as_image_copy(),
+            &bytes,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(WIDTH * stride),
+                rows_per_image: Some(HEIGHT),
+            },
+            texture.size(),
+        );
+    }
+    queue.write_texture(
+        scene.as_image_copy(),
+        &poison,
+        wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(WIDTH * 8),
+            rows_per_image: Some(HEIGHT),
+        },
+        scene.size(),
+    );
+}
+
+/// Same authored Earth camera/settings/graph as `run_fixed_frame(Planet)`; only relief
+/// publication toggles between arms. Uses existing FrameProfile pass stamps + sync readback.
+fn earth_overview_full_scene_timed_cohort(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    graph: &mut ProFrameGraph,
+    buffers: &SceneBuffers,
+    frame: &FrameState,
+    view: &ViewState,
+    options: FrameOptions,
+    targets: &mut ProFrameTargets,
+    scene: &wgpu::Texture,
+    textures: &SceneTextures,
+    character: &NativeCharacter,
+    character_uniforms: &[f32; 128],
+    surface_shift: [f64; 3],
+    profile: &mut FrameProfile,
+    expect_global_relief: bool,
+) -> (Vec<[f64; 11]>, Vec<u8>, Vec<String>) {
+    let mut stage_samples = Vec::with_capacity(SAMPLES);
+    let mut hdr_identity: Option<Vec<u8>> = None;
+    let mut primary_identity: Option<Vec<String>> = None;
+    for index in 0..WARMUP + SAMPLES {
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        if index >= WARMUP {
+            let mut reheat = device.create_command_encoder(&Default::default());
+            for _ in 0..REHEAT_FRAMES {
+                buffers
+                    .encode_surface_rebase(device, &mut reheat, surface_shift)
+                    .unwrap();
+                let captured = graph
+                    .trace
+                    .capture_view(device, frame, view, buffers, textures)
+                    .expect("full-scene reheat capture requires owned relief buffer");
+                assert_eq!(
+                    captured.requirements().global_relief,
+                    expect_global_relief,
+                    "reheat capture must reflect publication arm"
+                );
+                graph
+                    .encode_with_character(
+                        device,
+                        &mut reheat,
+                        &captured,
+                        targets,
+                        options,
+                        Some(CharacterComposition {
+                            pass: &character.pass,
+                            uniforms: character_uniforms,
+                            materials: textures,
+                        }),
+                    )
+                    .unwrap();
+            }
+            queue.submit([reheat.finish()]);
+            device.poll(wgpu::Maintain::Wait);
+        }
+        full_scene_poison_graph_targets(queue, targets, scene);
+        let slot = profile
+            .begin(device)
+            .expect("frame-profile slot for full-scene Earth A/B");
+        let captured = graph
+            .trace
+            .capture_view(device, frame, view, buffers, textures)
+            .expect("full-scene timed capture requires owned relief buffer");
+        assert_eq!(
+            captured.requirements().global_relief,
+            expect_global_relief,
+            "timed capture must reflect publication arm"
+        );
+        // Binding 18 is present whenever the WorldDryRelief layout owns a relief buffer.
+        assert!(
+            buffers.global_relief_buffer().is_some(),
+            "full-scene Earth A/B requires owned binding-18 relief buffer"
+        );
+        let mut encoder = device.create_command_encoder(&Default::default());
+        profile.stamp(&mut encoder, 0);
+        buffers
+            .encode_surface_rebase(device, &mut encoder, surface_shift)
+            .unwrap();
+        graph
+            .encode_profiled(
+                device,
+                &mut encoder,
+                &captured,
+                targets,
+                options,
+                Some(CharacterComposition {
+                    pass: &character.pass,
+                    uniforms: character_uniforms,
+                    materials: textures,
+                }),
+                Some(profile),
+            )
+            .unwrap();
+        // No window post/UI in this fixture; close the same 12-query contract as renderer.
+        profile.stamp(&mut encoder, 10);
+        profile.stamp(&mut encoder, 11);
+        profile.resolve(&mut encoder, slot);
+        queue.submit([encoder.finish()]);
+        profile.submitted(slot, if expect_global_relief { "earth-on" } else { "earth-off" });
+        let intervals = profile
+            .take_submitted_intervals(device, slot)
+            .expect("full-scene stage timestamp readback");
+        assert!(
+            pollster::block_on(device.pop_error_scope()).is_none(),
+            "full-scene Earth A/B validation"
+        );
+        let output = read_bytes(device, queue, scene, 8);
+        let pixels = finite_rgba(&output, "full-scene Earth HDR");
+        assert!(pixels.iter().any(|pixel| pixel[0] > 0.01));
+        let mut primary_hashes = Vec::new();
+        for texture in targets.primary.textures() {
+            let stride = if texture.format() == wgpu::TextureFormat::Rgba32Float {
+                16
+            } else {
+                8
+            };
+            let data = read_bytes(device, queue, texture, stride);
+            if stride == 16 {
+                assert!(data
+                    .chunks_exact(4)
+                    .all(|word| f32::from_le_bytes(word.try_into().unwrap()).is_finite()));
+            } else {
+                finite_rgba(&data, "full-scene Earth primary");
+            }
+            primary_hashes.push(format!("{:x}", Sha256::digest(data)));
+        }
+        if let Some(expected) = &hdr_identity {
+            assert_eq!(&output, expected, "HDR drifted at sample {index}");
+        } else {
+            hdr_identity = Some(output);
+        }
+        if let Some(expected) = &primary_identity {
+            assert_eq!(&primary_hashes, expected, "Primary drifted at sample {index}");
+        } else {
+            primary_identity = Some(primary_hashes);
+        }
+        if index >= WARMUP {
+            stage_samples.push(intervals);
+        }
+    }
+    (
+        stage_samples,
+        hdr_identity.expect("full-scene HDR identity"),
+        primary_identity.expect("full-scene primary identity"),
+    )
+}
+
+#[test]
+#[ignore = "Opt-in full-scene Earth overview A/B; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB=1; FrameProfile stage totals; no other GPU workload"]
+fn native_earth_overview_full_scene_ab_gpu() {
+    match std::env::var("AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB").as_deref() {
+        Ok("1") => {}
+        _ => panic!(
+            "Set AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB=1 for this opt-in full-scene Earth A/B"
+        ),
+    }
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    let features = super::ProTransportPass::required_features()
+        | wgpu::Features::TIMESTAMP_QUERY
+        | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS;
+    assert!(
+        adapter.features().contains(features),
+        "full-scene Earth A/B requires transport features plus TIMESTAMP_QUERY(_INSIDE_ENCODERS)"
+    );
+    println!(
+        "Earth overview full-scene A/B adapter: {:?}; compiler={:?}; timestamps=supported",
+        adapter.get_info(),
+        setup.compiler_note
+    );
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: super::ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    // Same authored Earth fixture as native_earth_fixed_frame_gpu (camera/settings/graph).
+    let authored = ActiveScene::new(GameSceneKind::Planet);
+    let player = GamePlayer::new(&authored)
+        .unwrap()
+        .expect("Real authored scene player");
+    let snapshot = player.snapshot();
+    let mut camera = authored.default_camera();
+    camera.mode = CameraMode::Ball;
+    camera.follow_player(player.position, snapshot.character.up, &authored);
+    let basis = camera.basis_for_scene(&authored);
+    let mut frame = FrameState::default();
+    frame.apply_scene_settings(&authored, &Settings::default());
+    frame.time = 12.5;
+    frame.render_width = WIDTH as f32;
+    frame.render_height = HEIGHT as f32;
+    let scene_gpu = authored.to_gpu();
+    frame.sphere_count = scene_gpu.sphere_count as f32;
+    frame.box_count = scene_gpu.box_count as f32;
+    frame.line_light_count = scene_gpu.line_light_count as f32;
+    // Production-equivalent Planet QA profile (not default WorldDry).
+    let profile = ShaderProfile::for_scene_with_planet_relief_qa(&authored, scene_gpu.line_light_count, true);
+    assert_eq!(profile, ShaderProfile::WorldDryRelief);
+    assert!(profile.capabilities().global_relief);
+    let options = FrameOptions::from_frame(&frame);
+    assert!(
+        !options.skip_specular && !options.glossy && !options.indirect && !options.dof,
+        "Fixture must retain the ordinary default reflection demand"
+    );
+    let body_radius = authored.gravity_body_radius_f64();
+    let packet = crate::world::default_relief::load_default_relief(body_radius)
+        .expect("embedded ETOPO overview packet");
+    // Oracle for eligible high-altitude overview consumption (same samples as 1×1 readback).
+    let words = packet.words();
+    let (src_w, src_h) = packet.dimensions();
+    let texel = |x: usize, y: usize| words[BASE_HEADER_FLOATS + y * src_w + x];
+    let equator_height = ((f64::from(texel(src_w / 2 - 1, src_h / 2 - 1))
+        + f64::from(texel(src_w / 2, src_h / 2 - 1)))
+        + (f64::from(texel(src_w / 2 - 1, src_h / 2)) + f64::from(texel(src_w / 2, src_h / 2))))
+        * 0.25;
+    assert!(
+        equator_height.abs() > 1.0,
+        "ETOPO equator oracle must be nontrivial for high-altitude depth delta"
+    );
+    const ALT_E: f32 = 100_000.0;
+    const TOL_M: f32 = 20.0;
+    let scene_activation = 1u64;
+    let mut tx = NativeReliefGenerationTransaction::new(&device, body_radius).unwrap();
+    tx.stage(
+        &device,
+        ReliefGenerationRequest {
+            generation: 1,
+            scene: GameSceneKind::Planet,
+            body_radius,
+            scene_activation,
+            packet: Some(packet.clone()),
+        },
+    )
+    .unwrap();
+    // OFF: staged unpublished disabled header (Planet QA commit seam), same buffers/graph.
+    let mut buffers = SceneBuffers::new_with_water_capability(&device, false);
+    buffers.apply_global_relief_publication(tx.snapshot());
+    assert!(
+        buffers.global_relief_buffer().is_some(),
+        "OFF requires owned relief buffer for WorldDryRelief capture"
+    );
+    assert!(
+        !buffers.global_relief_enabled(),
+        "OFF must not publish packet before frame boundary"
+    );
+    let terrain = match &authored {
+        ActiveScene::Planet(p) => p.terrain_packet(),
+        _ => None,
+    };
+    if let Some(terrain) = terrain {
+        buffers.upload_terrain(&device, &queue, terrain).unwrap();
+    }
+    let shift = authored.render_origin().sub(camera.pos);
+    let surface_shift = [shift.x, shift.y, shift.z];
+    buffers.upload(&queue, &scene_gpu.shifted_by(shift.as_f32()));
+    let assets = crate::gfx::textures::resource_root().unwrap();
+    let decoded = DecodedSceneTextures::load_for_scene(
+        &assets,
+        4096,
+        SceneTextureRequirements {
+            world: true,
+            lab_materials: false,
+            character: true,
+        },
+    )
+    .unwrap();
+    let textures = decoded.upload(&device, &queue, None).unwrap();
+    drop(decoded);
+    let mut character = pollster::block_on(NativeCharacter::new(&device)).unwrap();
+    let character_uniforms = character
+        .prepare(
+            &queue,
+            f64::from(frame.time),
+            &camera,
+            &authored,
+            &frame,
+            WIDTH,
+            HEIGHT,
+            true,
+            Some(&snapshot.character),
+            Some(&snapshot.spheres),
+        )
+        .unwrap();
+    buffers
+        .upload_character(&device, &queue, &character.shadow.data)
+        .unwrap();
+    frame.character_bvh_nodes = character.shadow.node_count() as u32;
+    frame.character_tri_count = 0.;
+    let view = ViewState {
+        orbital_coordinates: Some(OrbitalCoordinates::from_body_relative(
+            camera.pos.sub(authored.body_center_world()),
+            authored.gravity_body_radius_f64(),
+        )),
+        ray_y_sign: -1.,
+        coverage_sample_index: 0,
+        resolution_width: WIDTH as f32,
+        resolution_height: HEIGHT as f32,
+        eye_offset_x: 0.,
+        cam_pos: [0.; 3],
+        cam_yaw: camera.yaw as f32,
+        cam_pitch: camera.pitch as f32,
+        cam_roll: camera.roll as f32,
+        body_center: authored.body_center_at(camera.pos),
+        camera_height: camera.height_above_surface(&authored),
+        render_origin: camera.pos.as_f32(),
+        cam_forward: Some(basis.forward.as_f32()),
+        cam_right: Some(basis.right.as_f32()),
+        cam_up: Some(basis.up.as_f32()),
+    };
+    let progress = ShaderProgress::default();
+    let mut graph = pollster::block_on(ProFrameGraph::new(&device, profile, &progress)).unwrap();
+    graph.attach(
+        pollster::block_on(OptionalPasses::compile(
+            &device,
+            profile,
+            OptionalKind::Reflections,
+            &progress,
+        ))
+        .unwrap(),
+    );
+    assert!(graph.has(OptionalKind::Reflections));
+    assert!(progress.rows().iter().all(|row| row.state == "ready"));
+    let scene = pro_resources::image(
+        &device,
+        "earth-overview-full-scene",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        &device,
+        "earth-overview-full-scene-focus",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let mut targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    let mut frame_profile =
+        FrameProfile::new_for_opt_in_qa(&device, &queue).expect("timestamp FrameProfile for A/B");
+    // Same WorldDryRelief primary graph: 1×1 geodetic equator depth outside local DEM footprint.
+    let depth_targets = graph.trace.create_targets(&device, 1, 1).unwrap();
+    let depth_frame = FrameState {
+        gravity_body_radius: body_radius as f32,
+        render_width: 1.0,
+        render_height: 1.0,
+        aperture: 0.0,
+        enable_aa: 0.0,
+        enable_atmosphere: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+    let high_alt = overview_geodetic_view([0.0, 0.0, 1.0], ALT_E, 1.0, 1.0);
+
+    let (off_stages, off_hdr, off_primary) = earth_overview_full_scene_timed_cohort(
+        &device,
+        &queue,
+        &mut graph,
+        &buffers,
+        &frame,
+        &view,
+        options,
+        &mut targets,
+        &scene,
+        &textures,
+        &character,
+        &character_uniforms,
+        surface_shift,
+        &mut frame_profile,
+        false,
+    );
+    assert_eq!(off_stages.len(), SAMPLES);
+    // OFF high-altitude depth before publication (eligible overview view; DEM still uploaded).
+    let off_high = overview_primary_hit(
+        &device,
+        &queue,
+        &graph.trace,
+        &depth_targets,
+        &depth_frame,
+        &high_alt,
+        &buffers,
+        &textures,
+    );
+    assert!(off_high[3] > 0.0, "OFF high-altitude must hit planet");
+    assert!(
+        (off_high[3] - ALT_E).abs() <= TOL_M,
+        "OFF high-altitude depth {} vs smooth altitude {ALT_E}",
+        off_high[3]
+    );
+
+    // ON: production-equivalent frame-boundary publish before any further capture.
+    let publication = tx
+        .publish_frame_boundary(ReliefLiveContext {
+            scene: GameSceneKind::Planet,
+            body_radius,
+            scene_activation,
+        })
+        .unwrap();
+    assert!(
+        publication.snapshot.packet.is_some(),
+        "publish must retain owned ETOPO packet"
+    );
+    assert!(
+        std::sync::Arc::ptr_eq(publication.snapshot.packet.as_ref().unwrap(), &packet),
+        "published packet must be the staged embedded overview"
+    );
+    let on_epoch = publication.snapshot.binding_epoch;
+    buffers.apply_global_relief_publication(publication.snapshot);
+    assert!(
+        buffers.global_relief_enabled(),
+        "ON must publish packet for binding-18 enabled header"
+    );
+    // Evidence capture_view admits global_relief requirement after publication.
+    let bound_probe = graph
+        .trace
+        .capture_view(&device, &frame, &view, &buffers, &textures)
+        .expect("ON capture_view must bind owned published relief");
+    assert!(
+        bound_probe.requirements().global_relief,
+        "ON capture_view requirements must report global_relief bound"
+    );
+    assert!(
+        buffers.global_relief_buffer().is_some(),
+        "ON must keep owned relief buffer for binding 18"
+    );
+    println!(
+        "Earth overview full-scene bind evidence: enabled={} bindingEpoch={} source={} payload={}",
+        buffers.global_relief_enabled(),
+        on_epoch,
+        packet.source_sha256(),
+        packet.payload_sha256(),
+    );
+
+    let (on_stages, on_hdr, on_primary) = earth_overview_full_scene_timed_cohort(
+        &device,
+        &queue,
+        &mut graph,
+        &buffers,
+        &frame,
+        &view,
+        options,
+        &mut targets,
+        &scene,
+        &textures,
+        &character,
+        &character_uniforms,
+        surface_shift,
+        &mut frame_profile,
+        true,
+    );
+    assert_eq!(on_stages.len(), SAMPLES);
+    // Local DEM precedence: ground Ball footprint masks overview (ray-intersections.js),
+    // so identical primary G-buffers with overview bound is expected — not a binding defect.
+    assert!(
+        buffers.terrain_enabled(),
+        "full-scene Earth A/B retains authored local DEM upload"
+    );
+    assert_eq!(
+        off_primary, on_primary,
+        "local DEM precedence: ground Ball primary G-buffers stay identical with overview bound over DEM footprint"
+    );
+    // Eligible high-altitude overview consumption on the same primary graph + transaction.
+    let on_high = overview_primary_hit(
+        &device,
+        &queue,
+        &graph.trace,
+        &depth_targets,
+        &depth_frame,
+        &high_alt,
+        &buffers,
+        &textures,
+    );
+    let expect_equator = ALT_E - equator_height as f32;
+    assert!(on_high[3] > 0.0, "ON high-altitude must hit overview relief");
+    assert!(
+        (on_high[3] - expect_equator).abs() <= TOL_M,
+        "ON high-altitude GPU {}m vs ETOPO oracle {expect_equator}m",
+        on_high[3]
+    );
+    let high_delta = (off_high[3] - on_high[3]).abs();
+    assert!(
+        high_delta > 1.0,
+        "eligible high-altitude overview toggle must change metric depth (Δ={high_delta})"
+    );
+    assert!(
+        (high_delta - equator_height.abs() as f32).abs() <= TOL_M,
+        "high-altitude depth delta must track ETOPO (Δ={high_delta} hE={equator_height})"
+    );
+
+    // Coverage gates from the ordinary Earth fixed fixture (same camera).
+    let material = finite_rgba(
+        &read_bytes(&device, &queue, &targets.primary.textures()[2], 8),
+        "full-scene Earth material",
+    );
+    let ring_pixels = material
+        .iter()
+        .filter(|pixel| (pixel[2] as u32 & 4) != 0)
+        .count();
+    assert_eq!(ring_pixels, 0, "Ground view must not substitute orbital glass");
+    assert!(buffers.terrain_enabled() && scene_gpu.sphere_count > 0 && scene_gpu.box_count > 0);
+    let sphere_pixels = material.iter().filter(|pixel| pixel[3] >= 0.).count();
+    assert!(
+        sphere_pixels > 100,
+        "Earth fixture must see authored spheres, not only empty ground"
+    );
+    let hit_data = read_bytes(&device, &queue, &targets.primary.textures()[0], 16);
+    let box_pixels = material
+        .iter()
+        .zip(hit_data.chunks_exact(16))
+        .filter(|(pixel, hit)| {
+            pixel[2] == 0.
+                && pixel[3] < 0.
+                && f32::from_le_bytes(hit[12..16].try_into().unwrap()) > 0.
+        })
+        .count();
+    assert!(
+        box_pixels > 100,
+        "Earth fixture must actually see the authored house"
+    );
+
+    let off_med = full_scene_stage_medians(&off_stages);
+    let on_med = full_scene_stage_medians(&on_stages);
+    let off_sum: f64 = off_med.iter().sum();
+    let on_sum: f64 = on_med.iter().sum();
+    let stage_pairs: Vec<_> = FULL_SCENE_STAGE_LABELS
+        .iter()
+        .zip(off_med.iter().zip(on_med.iter()))
+        .map(|(label, (off, on))| format!("{label}:off={off:.6}:on={on:.6}"))
+        .collect();
+    println!(
+        "Earth overview full-scene A/B GPU stage totals (median ms, not FPS): size={}x{} warmup={} reheat={} samples={} offSumMs={off_sum:.6} onSumMs={on_sum:.6} stages=[{}] offHdrSha256={:x} onHdrSha256={:x} demPrimaryEqual=true highOff={} highOn={} hE={equator_height} highΔ={high_delta} spherePixels={sphere_pixels} boxPixels={box_pixels} ringPixels={ring_pixels}",
+        WIDTH,
+        HEIGHT,
+        WARMUP,
+        REHEAT_FRAMES,
+        SAMPLES,
+        stage_pairs.join(", "),
+        Sha256::digest(&off_hdr),
+        Sha256::digest(&on_hdr),
+        off_high[3],
+        on_high[3],
     );
 }

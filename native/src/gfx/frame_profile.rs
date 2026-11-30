@@ -51,7 +51,20 @@ pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
 
 impl FrameProfile {
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
-        if !requested() || !device.features().contains(FEATURES) {
+        if !requested() {
+            return None;
+        }
+        Self::create(device, queue)
+    }
+
+    /// Opt-in QA owner for matched fixed-frame A/B totals. Ignores `AIR_FRAME_PROFILE`;
+    /// ordinary windowed profiling still goes through `new` / `requested`.
+    pub(crate) fn new_for_opt_in_qa(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
+        Self::create(device, queue)
+    }
+
+    fn create(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
+        if !device.features().contains(FEATURES) {
             return None;
         }
         let query = device.create_query_set(&wgpu::QuerySetDescriptor {
@@ -94,6 +107,31 @@ impl FrameProfile {
             details: RefCell::new(Vec::new()),
             detail_samples: Vec::new(),
         })
+    }
+
+    /// Blocking map of one submitted slot for QA A/B stage totals. Ordinary frames keep
+    /// the nonblocking `begin` / WINDOW path and never call this.
+    pub(crate) fn take_submitted_intervals(
+        &mut self,
+        device: &wgpu::Device,
+        slot: usize,
+    ) -> Option<[f64; 11]> {
+        device.poll(wgpu::Maintain::Wait);
+        let slot = self.slots.get_mut(slot)?;
+        let receiver = slot.pending.take()?;
+        receiver
+            .recv_timeout(std::time::Duration::from_secs(30))
+            .ok()?
+            .ok()?;
+        let values: Vec<u64> = slot
+            .readback
+            .slice(..)
+            .get_mapped_range()
+            .chunks_exact(8)
+            .map(|b| u64::from_ne_bytes(b.try_into().unwrap()))
+            .collect();
+        slot.readback.unmap();
+        timestamp_intervals(&values[..QUERIES as usize], self.period)
     }
 
     pub fn begin(&mut self, device: &wgpu::Device) -> Option<usize> {
