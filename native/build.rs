@@ -384,6 +384,45 @@ fn validate_positive_field_interval_qa_wgsl(manifest: &Path) {
     println!(
         "cargo:warning=Validated opt-in global positive field interval QA trace pair (not runtime)"
     );
+    for (label, entry) in [
+        ("direct-prepare", "directMain"),
+        ("atmosphere", "atmosphereMain"),
+    ] {
+        let baseline = std::fs::read_to_string(
+            generated.join(format!("global-positive-field-interval-{label}-baseline.wgsl")),
+        )
+        .unwrap_or_else(|_| panic!("read global positive field interval QA {label} baseline"));
+        let candidate = std::fs::read_to_string(
+            generated.join(format!("global-positive-field-interval-{label}-candidate.wgsl")),
+        )
+        .unwrap_or_else(|_| panic!("read global positive field interval QA {label} candidate"));
+        assert_ne!(baseline, candidate, "QA {label} candidate must rewrite distance roots");
+        assert!(
+            !baseline.contains("var globalSupportReach"),
+            "{label} baseline must remain unfused dry relief distance"
+        );
+        assert!(
+            candidate.contains("var globalSupportReach"),
+            "{label} QA candidate must include shared positive-exterior support step"
+        );
+        for (arm, source) in [("baseline", &baseline), ("candidate", &candidate)] {
+            let module = naga::front::wgsl::parse_str(source)
+                .unwrap_or_else(|_| panic!("parse global positive field interval QA {label} {arm}"));
+            naga::valid::Validator::new(
+                naga::valid::ValidationFlags::all(),
+                naga::valid::Capabilities::default(),
+            )
+            .validate(&module)
+            .unwrap_or_else(|_| panic!("validate global positive field interval QA {label} {arm}"));
+            assert!(
+                module.entry_points.iter().any(|e| e.name == entry),
+                "QA {label} {arm} must keep shared {entry} entry"
+            );
+        }
+        println!(
+            "cargo:warning=Validated opt-in global positive field interval QA {label} pair (not runtime)"
+        );
+    }
 }
 
 fn validate_local_fog_wgsl(manifest: &Path) {

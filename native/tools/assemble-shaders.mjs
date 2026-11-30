@@ -296,6 +296,51 @@ if (positiveFieldBaseline === positiveFieldCandidate) {
 }
 writeWgsl(join(qaDir, 'global-positive-field-interval-baseline.wgsl'), positiveFieldBaseline);
 writeWgsl(join(qaDir, 'global-positive-field-interval-candidate.wgsl'), positiveFieldCandidate);
+const reliefProfileParams = NATIVE_PROFILES.find((profile) => profile.id === 'world-dry-relief').params;
+const intervalShaderQaParams = Object.freeze({
+  ...reliefProfileParams,
+  cloudTransport: false,
+  pointSampleFusion: false,
+  cooperativeAtmosphere: false,
+  reliefDirectionalBounds: true,
+  solarParentDirectionalBounds: true,
+  proPrimarySkyMiss: true,
+});
+const intervalDirectGraph = manifest.buildDirectTransportWGSL(ray, intervalShaderQaParams);
+const intervalDirectBaseline = intervalDirectGraph.files['direct-prepare.wgsl'];
+const intervalDirectCandidate = manifest.buildDirectTransportWGSL(ray, {
+  ...intervalShaderQaParams,
+  globalPositiveFieldInterval: true,
+}).files['direct-prepare.wgsl'];
+let intervalAtmosphereBaseline = manifest.buildRayPassWGSL(ray, 'atmosphere', intervalShaderQaParams);
+let intervalAtmosphereCandidate = manifest.buildRayPassWGSL(ray, 'atmosphere', {
+  ...intervalShaderQaParams,
+  globalPositiveFieldInterval: true,
+});
+if (intervalShaderQaParams.worldGeometry === true && intervalShaderQaParams.globalRelief === true
+    && intervalShaderQaParams.primaryWater === false && intervalShaderQaParams.cloudTransport !== true
+    && intervalShaderQaParams.cooperativeAtmosphere !== true) {
+  const atmosphereEntry = atomicPassEntryPoint('atmosphere');
+  intervalAtmosphereBaseline = ctx.window.EngineAtmosphereQueryBudget.build(
+    intervalAtmosphereBaseline, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+  intervalAtmosphereBaseline = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+    intervalAtmosphereBaseline, atmosphereEntry);
+  intervalAtmosphereCandidate = ctx.window.EngineAtmosphereQueryBudget.build(
+    intervalAtmosphereCandidate, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+  intervalAtmosphereCandidate = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+    intervalAtmosphereCandidate, atmosphereEntry);
+}
+for (const [label, pair] of [
+  ['direct-prepare', [intervalDirectBaseline, intervalDirectCandidate]],
+  ['atmosphere', [intervalAtmosphereBaseline, intervalAtmosphereCandidate]],
+]) {
+  const [baseline, candidate] = pair;
+  if (baseline === candidate) {
+    throw new Error(`Global positive field interval full-scene QA ${label} must differ`);
+  }
+  writeWgsl(join(qaDir, `global-positive-field-interval-${label}-baseline.wgsl`), baseline);
+  writeWgsl(join(qaDir, `global-positive-field-interval-${label}-candidate.wgsl`), candidate);
+}
 writeWgsl(join(outDir, 'atmosphere-segment-cooperative.wgsl'),
   ray.createAtmosphereCooperativeSegmentPassWGSL(
     manifest.buildRayPassWGSL(ray, 'atmosphere', {

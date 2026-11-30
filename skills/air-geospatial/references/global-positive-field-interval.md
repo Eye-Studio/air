@@ -57,3 +57,10 @@ one ETOPO witness is required (`relief_witnesses >= 1`). CPU-only thin-root/bloc
 ```text
 cargo test --offline --release --manifest-path native/Cargo.toml --features native-jolt --lib gfx::orbit_relief_gpu_tests::native_global_positive_field_interval_ab_gpu -- --ignored --exact --nocapture
 ```
+
+Full-scene sibling `native_global_positive_field_interval_full_scene_ab_gpu`
+(`AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1`): fixed Earth Ball view,
+published embedded overview packet on both arms, production trace plus shared ABBA
+harness; only Direct prepare and Atmosphere modules alternate baseline vs candidate.
+Reports stage medians/pair deltas, primary identity (trace unchanged), HDR SHA and
+top/bottom row peaks; not FPS or ordinary runtime.

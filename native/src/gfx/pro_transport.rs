@@ -108,6 +108,34 @@ impl ProTransportPass {
         kind: TransportKind,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
+        Self::new_reporting_with_overrides(device, profile, kind, progress, &[]).await
+    }
+
+    /// Opt-in QA only: production graph with one staged Direct module substituted.
+    #[cfg(test)]
+    pub async fn new_for_qa_direct_prepare_wgsl(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        prepare_source: &'static str,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
+        Self::new_reporting_with_overrides(
+            device,
+            profile,
+            TransportKind::Direct,
+            progress,
+            &[("directPrepare", prepare_source)],
+        )
+        .await
+    }
+
+    async fn new_reporting_with_overrides(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        kind: TransportKind,
+        progress: &ShaderProgress,
+        overrides: &[(&str, &'static str)],
+    ) -> Result<Self, String> {
         if !device.features().contains(Self::required_features()) {
             return Err("Device does not meet shared Direct storage requirements".into());
         }
@@ -143,11 +171,14 @@ impl ProTransportPass {
             .iter()
             .map(|descriptor| {
                 let file = descriptor["file"].as_str().ok_or("Missing Direct source")?;
-                let source = profile.source(file)?;
                 let id = descriptor["id"]
                     .as_str()
                     .ok_or("Missing Direct stage id")?
                     .to_string();
+                let source = match overrides.iter().find(|(stage_id, _)| *stage_id == id) {
+                    Some((_, src)) => *src,
+                    None => profile.source(file)?,
+                };
                 let entry = descriptor["entryPoint"]
                     .as_str()
                     .ok_or("Missing Direct entry")?;

@@ -127,6 +127,38 @@ test('positive exterior march preserves grazing miss, thin-root hit, and all-pos
   assert.ok(actual.t > 0 && Math.abs(actual.t - root) < 3);
 });
 
+test('full-scene interval ABBA emits Direct prepare and Atmosphere QA pairs with distance-root delta only', () => {
+  const qaDir = new URL('../native/shaders/generated/qa/', import.meta.url);
+  const read = name => readFileSync(new URL(name, qaDir), 'utf8');
+  const pairs = [
+    ['direct-prepare', 'directMain'],
+    ['atmosphere', 'atmosphereMain'],
+  ];
+  const reliefProfile = {
+    maxSpheres: 32, worldGeometry: true, globalRelief: true, primaryWater: false,
+    lineLighting: false, orbitalGeometry: true, reliefSourceCapability: 'overview-v1',
+    cloudTransport: false, pointSampleFusion: false, cooperativeAtmosphere: false,
+    reliefDirectionalBounds: true, solarParentDirectionalBounds: true, proPrimarySkyMiss: true,
+  };
+  const directBaseline = h.manifest.buildDirectTransportWGSL(ray, reliefProfile).files['direct-prepare.wgsl'];
+  const directCandidate = h.manifest.buildDirectTransportWGSL(ray, {
+    ...reliefProfile, globalPositiveFieldInterval: true,
+  }).files['direct-prepare.wgsl'];
+  assert.equal(read('global-positive-field-interval-direct-prepare-baseline.wgsl'), directBaseline);
+  assert.equal(read('global-positive-field-interval-direct-prepare-candidate.wgsl'), directCandidate);
+  for (const [label, entry] of pairs) {
+    const baseline = read(`global-positive-field-interval-${label}-baseline.wgsl`);
+    const candidate = read(`global-positive-field-interval-${label}-candidate.wgsl`);
+    assert.notEqual(baseline, candidate, label);
+    assert.ok(!baseline.includes('var globalSupportReach'), label);
+    assert.ok(candidate.includes('var globalSupportReach'), label);
+    assert.ok(baseline.includes(`fn ${entry}(`) || baseline.includes(`@compute fn ${entry}`), label);
+    assert.ok(candidate.includes(`fn ${entry}(`) || candidate.includes(`@compute fn ${entry}`), label);
+    assert.ok(baseline.includes('fn intersectGlobalReliefDistance('), label);
+    assert.ok(candidate.includes('fn intersectGlobalReliefDistance('), label);
+  }
+});
+
 test('opt-in Vulkan A/B reuses ETOPO readback harness and QA-only env gate', () => {
   const relief = readFileSync(new URL('../native/src/gfx/orbit_relief_gpu_tests.rs', import.meta.url), 'utf8');
   const build = readFileSync(new URL('../native/build.rs', import.meta.url), 'utf8');
@@ -146,6 +178,26 @@ test('opt-in Vulkan A/B reuses ETOPO readback harness and QA-only env gate', () 
   assert.match(build, /validate_positive_field_interval_qa_wgsl/);
   const assemble = readFileSync(new URL('../native/tools/assemble-shaders.mjs', import.meta.url), 'utf8');
   assert.match(assemble, /reliefSourceCapability: 'overview-v1'/);
+  assert.match(assemble, /intervalShaderQaParams/);
+  assert.match(assemble, /global-positive-field-interval-\$\{label\}-candidate/);
+});
+
+test('opt-in full-scene interval shader ABBA reuses Earth harness with Direct and Atmosphere substitution', () => {
+  const fixed = readFileSync(new URL('../native/src/gfx/orbit_fixed_frame_gpu_tests.rs', import.meta.url), 'utf8');
+  assert.match(fixed, /fn native_global_positive_field_interval_full_scene_ab_gpu/);
+  assert.match(fixed, /AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB/);
+  assert.match(fixed, /new_for_interval_shader_qa/);
+  assert.match(fixed, /global-positive-field-interval-direct-prepare-baseline/);
+  assert.match(fixed, /global-positive-field-interval-atmosphere-candidate/);
+  assert.match(fixed, /earth_overview_interval_shader_timed_cohort/);
+  assert.match(fixed, /order=ABBA/);
+  assert.match(fixed, /primaryEqual=true/);
+  assert.match(fixed, /horizonBaseTop/);
+  assert.match(fixed, /not FPS/);
+  const transport = readFileSync(new URL('../native/src/gfx/pro_transport.rs', import.meta.url), 'utf8');
+  assert.match(transport, /new_for_qa_direct_prepare_wgsl/);
+  const image = readFileSync(new URL('../native/src/gfx/pro_image_pass.rs', import.meta.url), 'utf8');
+  assert.match(image, /new_for_qa_atmosphere_wgsl/);
 });
 
 test('overview-v1 unfused trace admits the same positive interval transform', () => {

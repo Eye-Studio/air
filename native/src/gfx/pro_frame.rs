@@ -318,6 +318,52 @@ impl ProFrameGraph {
             revision: 0,
         })
     }
+
+    /// Opt-in QA: production trace/output with substituted Direct prepare and Atmosphere only.
+    #[cfg(test)]
+    pub async fn new_for_interval_shader_qa(
+        device: &wgpu::Device,
+        direct_prepare: &'static str,
+        atmosphere: &'static str,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
+        let profile = ShaderProfile::WorldDryRelief;
+        progress.start("trace");
+        let trace = match ProTracePass::new_for_profile(device, profile).await {
+            Ok(p) => {
+                progress.ready("trace");
+                p
+            }
+            Err(e) => {
+                progress.failed("trace");
+                return Err(e);
+            }
+        };
+        let direct = ProTransportPass::new_for_qa_direct_prepare_wgsl(
+            device, profile, direct_prepare, progress,
+        )
+        .await?;
+        let atmosphere = ProImagePass::new_for_qa_atmosphere_wgsl(
+            device, profile, atmosphere, progress,
+        )
+        .await?;
+        let output =
+            ProImagePass::new_reporting(device, profile, ImagePassKind::Output, progress).await?;
+        Ok(Self {
+            owner: std::sync::Arc::new(()),
+            profile,
+            trace,
+            direct,
+            atmosphere,
+            output,
+            reflection: None,
+            glossy: None,
+            indirect: None,
+            dof: None,
+            revision: 0,
+        })
+    }
+
     pub fn queue_progress(
         profile: ShaderProfile,
         kind: Option<OptionalKind>,

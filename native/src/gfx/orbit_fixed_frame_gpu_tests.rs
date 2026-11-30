@@ -2128,3 +2128,497 @@ fn native_earth_overview_full_scene_ab_gpu() {
         on_high[3],
     );
 }
+
+fn hdr_row_peak_luma(pixels: &[[f32; 4]], width: u32, row: u32) -> f32 {
+    let start = row as usize * width as usize;
+    pixels[start..start + width as usize]
+        .iter()
+        .map(|pixel| pixel[0])
+        .fold(0., f32::max)
+}
+
+fn earth_overview_interval_shader_timed_cohort(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    graph_baseline: &mut ProFrameGraph,
+    graph_candidate: &mut ProFrameGraph,
+    buffers: &mut SceneBuffers,
+    frame: &FrameState,
+    view: &ViewState,
+    options: FrameOptions,
+    targets_baseline: &mut ProFrameTargets,
+    targets_candidate: &mut ProFrameTargets,
+    scene: &wgpu::Texture,
+    textures: &SceneTextures,
+    character: &NativeCharacter,
+    character_uniforms: &[f32; 128],
+    surface_shift: [f64; 3],
+    profile: &mut FrameProfile,
+    relief_snapshot: ReliefSnapshot,
+) -> (
+    Vec<[f64; 11]>,
+    Vec<[f64; 11]>,
+    Vec<[[f64; 11]; 4]>,
+    Vec<u8>,
+    Vec<u8>,
+    Vec<String>,
+    Vec<String>,
+    f32,
+    f32,
+    f32,
+    f32,
+) {
+    let mut baseline_stages = Vec::with_capacity(SAMPLES / 2);
+    let mut candidate_stages = Vec::with_capacity(SAMPLES / 2);
+    let mut abba_blocks = Vec::with_capacity(SAMPLES / 4);
+    let mut abba_block: Option<[[f64; 11]; 4]> = None;
+    let mut baseline_hdr: Option<Vec<u8>> = None;
+    let mut candidate_hdr: Option<Vec<u8>> = None;
+    let mut baseline_primary: Option<Vec<String>> = None;
+    let mut candidate_primary: Option<Vec<String>> = None;
+    let mut horizon_baseline = (0f32, 0f32);
+    let mut horizon_candidate = (0f32, 0f32);
+    for index in 0..WARMUP + SAMPLES {
+        let timed = index >= WARMUP;
+        let candidate = timed && FULL_SCENE_ABBA[(index - WARMUP) % FULL_SCENE_ABBA.len()];
+        let graph: &mut ProFrameGraph = if candidate {
+            &mut *graph_candidate
+        } else {
+            &mut *graph_baseline
+        };
+        let targets: &mut ProFrameTargets = if candidate {
+            &mut *targets_candidate
+        } else {
+            &mut *targets_baseline
+        };
+        buffers.apply_global_relief_publication(relief_snapshot.clone());
+        assert!(
+            buffers.global_relief_enabled(),
+            "interval full-scene ABBA requires published overview packet"
+        );
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        if index >= WARMUP {
+            let mut reheat = device.create_command_encoder(&Default::default());
+            for _ in 0..REHEAT_FRAMES {
+                buffers
+                    .encode_surface_rebase(device, &mut reheat, surface_shift)
+                    .unwrap();
+                let captured = graph
+                    .trace
+                    .capture_view(device, frame, view, buffers, textures)
+                    .expect("interval shader reheat capture");
+                assert!(captured.requirements().global_relief);
+                graph
+                    .encode_with_character(
+                        device,
+                        &mut reheat,
+                        &captured,
+                        targets,
+                        options,
+                        Some(CharacterComposition {
+                            pass: &character.pass,
+                            uniforms: character_uniforms,
+                            materials: textures,
+                        }),
+                    )
+                    .unwrap();
+            }
+            queue.submit([reheat.finish()]);
+            device.poll(wgpu::Maintain::Wait);
+        }
+        full_scene_poison_graph_targets(queue, targets, scene);
+        let slot = profile
+            .begin(device)
+            .expect("frame-profile slot for interval shader A/B");
+        let captured = graph
+            .trace
+            .capture_view(device, frame, view, buffers, textures)
+            .expect("interval shader timed capture");
+        assert!(captured.requirements().global_relief);
+        let mut encoder = device.create_command_encoder(&Default::default());
+        profile.stamp(&mut encoder, 0);
+        buffers
+            .encode_surface_rebase(device, &mut encoder, surface_shift)
+            .unwrap();
+        graph
+            .encode_profiled(
+                device,
+                &mut encoder,
+                &captured,
+                targets,
+                options,
+                Some(CharacterComposition {
+                    pass: &character.pass,
+                    uniforms: character_uniforms,
+                    materials: textures,
+                }),
+                Some(profile),
+            )
+            .unwrap();
+        profile.stamp(&mut encoder, 10);
+        profile.stamp(&mut encoder, 11);
+        profile.resolve(&mut encoder, slot);
+        queue.submit([encoder.finish()]);
+        profile.submitted(
+            slot,
+            if candidate {
+                "interval-candidate"
+            } else {
+                "interval-baseline"
+            },
+        );
+        let intervals = profile
+            .take_submitted_intervals(device, slot)
+            .expect("interval shader stage timestamp readback");
+        assert!(
+            pollster::block_on(device.pop_error_scope()).is_none(),
+            "interval shader full-scene validation"
+        );
+        let output = read_bytes(device, queue, scene, 8);
+        let pixels = finite_rgba(&output, "interval shader full-scene HDR");
+        assert!(pixels.iter().any(|pixel| pixel[0] > 0.01));
+        let top = hdr_row_peak_luma(&pixels, WIDTH, 0);
+        let bottom = hdr_row_peak_luma(&pixels, WIDTH, HEIGHT - 1);
+        let mut primary_hashes = Vec::new();
+        for texture in targets.primary.textures() {
+            let stride = if texture.format() == wgpu::TextureFormat::Rgba32Float {
+                16
+            } else {
+                8
+            };
+            let data = read_bytes(device, queue, texture, stride);
+            if stride != 16 {
+                finite_rgba(&data, "interval shader full-scene primary");
+            }
+            primary_hashes.push(format!("{:x}", Sha256::digest(data)));
+        }
+        if candidate {
+            if let Some(expected) = &candidate_hdr {
+                assert_eq!(&output, expected, "candidate HDR drifted at sample {index}");
+            } else {
+                candidate_hdr = Some(output.clone());
+                horizon_candidate = (top, bottom);
+            }
+            if let Some(expected) = &candidate_primary {
+                assert_eq!(&primary_hashes, expected, "candidate primary drifted at {index}");
+            } else {
+                candidate_primary = Some(primary_hashes);
+            }
+        } else if timed {
+            if let Some(expected) = &baseline_hdr {
+                assert_eq!(&output, expected, "baseline HDR drifted at sample {index}");
+            } else {
+                baseline_hdr = Some(output);
+                horizon_baseline = (top, bottom);
+            }
+            if let Some(expected) = &baseline_primary {
+                assert_eq!(&primary_hashes, expected, "baseline primary drifted at {index}");
+            } else {
+                baseline_primary = Some(primary_hashes);
+            }
+        }
+        if timed {
+            if candidate {
+                candidate_stages.push(intervals);
+            } else {
+                baseline_stages.push(intervals);
+            }
+            let slot = (index - WARMUP) % 4;
+            if slot == 0 {
+                abba_block = Some([intervals, [0.; 11], [0.; 11], [0.; 11]]);
+            } else if let Some(block) = &mut abba_block {
+                block[slot] = intervals;
+                if slot == 3 {
+                    abba_blocks.push(block.clone());
+                    abba_block = None;
+                }
+            }
+        }
+    }
+    assert_eq!(baseline_stages.len(), SAMPLES / 2);
+    assert_eq!(candidate_stages.len(), SAMPLES / 2);
+    assert_eq!(abba_blocks.len(), SAMPLES / 4);
+    (
+        baseline_stages,
+        candidate_stages,
+        abba_blocks,
+        baseline_hdr.expect("baseline HDR identity"),
+        candidate_hdr.expect("candidate HDR identity"),
+        baseline_primary.expect("baseline primary identity"),
+        candidate_primary.expect("candidate primary identity"),
+        horizon_baseline.0,
+        horizon_baseline.1,
+        horizon_candidate.0,
+        horizon_candidate.1,
+    )
+}
+
+#[test]
+#[ignore = "Opt-in interval shader full-scene Vulkan ABBA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1; Direct+Atmosphere substitution only; published overview packet; not FPS"]
+fn native_global_positive_field_interval_full_scene_ab_gpu() {
+    match std::env::var("AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB").as_deref() {
+        Ok("1") => {}
+        _ => panic!(
+            "Set AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1 for interval full-scene ABBA"
+        ),
+    }
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    let features = super::ProTransportPass::required_features()
+        | wgpu::Features::TIMESTAMP_QUERY
+        | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS;
+    assert!(adapter.features().contains(features));
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: super::ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let authored = ActiveScene::new(GameSceneKind::Planet);
+    let player = GamePlayer::new(&authored)
+        .unwrap()
+        .expect("Real authored scene player");
+    let snapshot = player.snapshot();
+    let mut camera = authored.default_camera();
+    camera.mode = CameraMode::Ball;
+    camera.follow_player(player.position, snapshot.character.up, &authored);
+    let basis = camera.basis_for_scene(&authored);
+    let mut frame = FrameState::default();
+    frame.apply_scene_settings(&authored, &Settings::default());
+    frame.time = 12.5;
+    frame.render_width = WIDTH as f32;
+    frame.render_height = HEIGHT as f32;
+    let scene_gpu = authored.to_gpu();
+    frame.sphere_count = scene_gpu.sphere_count as f32;
+    frame.box_count = scene_gpu.box_count as f32;
+    frame.line_light_count = scene_gpu.line_light_count as f32;
+    let profile = ShaderProfile::for_scene_with_planet_relief_qa(&authored, scene_gpu.line_light_count, true);
+    assert_eq!(profile, ShaderProfile::WorldDryRelief);
+    let options = FrameOptions::from_frame(&frame);
+    let body_radius = authored.gravity_body_radius_f64();
+    let packet = crate::world::default_relief::load_default_relief(body_radius).unwrap();
+    assert_eq!(packet.words()[0], 1.0, "embedded ETOPO must be overview v1");
+    let scene_activation = 1u64;
+    let mut tx = NativeReliefGenerationTransaction::new(&device, body_radius).unwrap();
+    tx.stage(
+        &device,
+        ReliefGenerationRequest {
+            generation: 1,
+            scene: GameSceneKind::Planet,
+            body_radius,
+            scene_activation,
+            packet: Some(packet.clone()),
+        },
+    )
+    .unwrap();
+    let publication = tx
+        .publish_frame_boundary(ReliefLiveContext {
+            scene: GameSceneKind::Planet,
+            body_radius,
+            scene_activation,
+        })
+        .unwrap();
+    let relief_snapshot = publication.snapshot.clone();
+    let mut buffers = SceneBuffers::new_with_water_capability(&device, false);
+    buffers.apply_global_relief_publication(publication.snapshot);
+    assert!(buffers.global_relief_enabled());
+    if let ActiveScene::Planet(p) = &authored {
+        if let Some(terrain) = p.terrain_packet() {
+            buffers.upload_terrain(&device, &queue, terrain).unwrap();
+        }
+    }
+    let shift = authored.render_origin().sub(camera.pos);
+    let surface_shift = [shift.x, shift.y, shift.z];
+    buffers.upload(&queue, &scene_gpu.shifted_by(shift.as_f32()));
+    let assets = crate::gfx::textures::resource_root().unwrap();
+    let decoded = DecodedSceneTextures::load_for_scene(
+        &assets,
+        4096,
+        SceneTextureRequirements {
+            world: true,
+            lab_materials: false,
+            character: true,
+        },
+    )
+    .unwrap();
+    let textures = decoded.upload(&device, &queue, None).unwrap();
+    drop(decoded);
+    let mut character = pollster::block_on(NativeCharacter::new(&device)).unwrap();
+    let character_uniforms = character
+        .prepare(
+            &queue,
+            f64::from(frame.time),
+            &camera,
+            &authored,
+            &frame,
+            WIDTH,
+            HEIGHT,
+            true,
+            Some(&snapshot.character),
+            Some(&snapshot.spheres),
+        )
+        .unwrap();
+    buffers
+        .upload_character(&device, &queue, &character.shadow.data)
+        .unwrap();
+    frame.character_bvh_nodes = character.shadow.node_count() as u32;
+    frame.character_tri_count = 0.;
+    let view = ViewState {
+        orbital_coordinates: Some(OrbitalCoordinates::from_body_relative(
+            camera.pos.sub(authored.body_center_world()),
+            authored.gravity_body_radius_f64(),
+        )),
+        ray_y_sign: -1.,
+        coverage_sample_index: 0,
+        resolution_width: WIDTH as f32,
+        resolution_height: HEIGHT as f32,
+        eye_offset_x: 0.,
+        cam_pos: [0.; 3],
+        cam_yaw: camera.yaw as f32,
+        cam_pitch: camera.pitch as f32,
+        cam_roll: camera.roll as f32,
+        body_center: authored.body_center_at(camera.pos),
+        camera_height: camera.height_above_surface(&authored),
+        render_origin: camera.pos.as_f32(),
+        cam_forward: Some(basis.forward.as_f32()),
+        cam_right: Some(basis.right.as_f32()),
+        cam_up: Some(basis.up.as_f32()),
+    };
+    let progress = ShaderProgress::default();
+    let mut graph_baseline = pollster::block_on(ProFrameGraph::new_for_interval_shader_qa(
+        &device,
+        include_str!("../../shaders/generated/qa/global-positive-field-interval-direct-prepare-baseline.wgsl"),
+        include_str!("../../shaders/generated/qa/global-positive-field-interval-atmosphere-baseline.wgsl"),
+        &progress,
+    ))
+    .unwrap();
+    let mut graph_candidate = pollster::block_on(ProFrameGraph::new_for_interval_shader_qa(
+        &device,
+        include_str!("../../shaders/generated/qa/global-positive-field-interval-direct-prepare-candidate.wgsl"),
+        include_str!("../../shaders/generated/qa/global-positive-field-interval-atmosphere-candidate.wgsl"),
+        &progress,
+    ))
+    .unwrap();
+    for graph in [&mut graph_baseline, &mut graph_candidate] {
+        graph.attach(
+            pollster::block_on(OptionalPasses::compile(
+                &device,
+                profile,
+                OptionalKind::Reflections,
+                &progress,
+            ))
+            .unwrap(),
+        );
+    }
+    let scene = pro_resources::image(
+        &device,
+        "interval-full-scene",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        &device,
+        "interval-full-scene-focus",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let mut targets_baseline = graph_baseline
+        .create_targets(&device, &scene, &focus)
+        .unwrap();
+    let mut targets_candidate = graph_candidate
+        .create_targets(&device, &scene, &focus)
+        .unwrap();
+    let mut frame_profile =
+        FrameProfile::new_for_opt_in_qa(&device, &queue).expect("timestamp FrameProfile for interval ABBA");
+    let (
+        baseline_stages,
+        candidate_stages,
+        abba_blocks,
+        baseline_hdr,
+        candidate_hdr,
+        baseline_primary,
+        candidate_primary,
+        base_top,
+        base_bottom,
+        cand_top,
+        cand_bottom,
+    ) = earth_overview_interval_shader_timed_cohort(
+        &device,
+        &queue,
+        &mut graph_baseline,
+        &mut graph_candidate,
+        &mut buffers,
+        &frame,
+        &view,
+        options,
+        &mut targets_baseline,
+        &mut targets_candidate,
+        &scene,
+        &textures,
+        &character,
+        &character_uniforms,
+        surface_shift,
+        &mut frame_profile,
+        relief_snapshot,
+    );
+    assert_eq!(
+        baseline_primary, candidate_primary,
+        "shared production trace: primary G-buffers must match across shader arms"
+    );
+    let baseline_med = full_scene_stage_medians(&baseline_stages);
+    let candidate_med = full_scene_stage_medians(&candidate_stages);
+    let paired_med = full_scene_abba_paired_stage_medians(&abba_blocks);
+    let stage_pairs: Vec<_> = FULL_SCENE_STAGE_LABELS
+        .iter()
+        .enumerate()
+        .zip(
+            baseline_med
+                .iter()
+                .zip(candidate_med.iter().zip(paired_med.iter())),
+        )
+        .map(|((index, label), (base, (cand, pair)))| {
+            format!("{label}:base={base:.6}:cand={cand:.6}:pairΔ={pair:.6}:substituted={}",
+                substituted = index == 1 || index == 6)
+        })
+        .collect();
+    let hdr_equal = baseline_hdr == candidate_hdr;
+    println!(
+        "Earth overview interval shader full-scene ABBA (median ms, not FPS): order=ABBA size={}x{} warmup={} reheat={} samples={} pairs={} packet=published overview-v1 primaryEqual=true hdrEqual={} horizonBaseTop={base_top:.4} horizonBaseBottom={base_bottom:.4} horizonCandTop={cand_top:.4} horizonCandBottom={cand_bottom:.4} stages=[{}] baseHdrSha256={:x} candHdrSha256={:x} rawBaseStages={baseline_stages:?} rawCandStages={candidate_stages:?}",
+        WIDTH,
+        HEIGHT,
+        WARMUP,
+        REHEAT_FRAMES,
+        SAMPLES,
+        abba_blocks.len() * 2,
+        hdr_equal,
+        stage_pairs.join(", "),
+        Sha256::digest(&baseline_hdr),
+        Sha256::digest(&candidate_hdr),
+    );
+}
