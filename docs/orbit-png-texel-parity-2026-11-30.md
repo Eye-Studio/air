@@ -58,3 +58,62 @@ runtime-prepared CPU RGBA.
   `assets/orbit-world-texture-derivatives/manifest.json` is already present.
 - This document does not stage `--orbit-derivatives-dir` or claim Windows demo
   publication readiness.
+
+## Successful PNG-only Vulkan A/B (PNG-first, 2026-11-30)
+
+**Qualified only as hidden-process QA.** Preserves a successful PNG-only Vulkan
+pair on pinned HEAD `615f29a57`. Not clean-HEAD binary equivalence, not default
+release packaging, not browser parity, not FPS or visual JPEG/PNG equivalence.
+
+Source summary:
+`D:/AirOrbitB639Run-20261130/orbit-live-pair-pngfirst/pair-summary.log`
+(`timestamp_utc=2026-11-30T14:49:52.5899812Z`).
+
+| Field | Value |
+| --- | --- |
+| Pinned commit | `615f29a57` |
+| GPU / backend | NVIDIA GeForce RTX 3060 Ti, Vulkan |
+| Scene texture cap | 4096px |
+| QA binary | `orbit-texture-qa.exe` |
+| Exe sha256 | `fcd7b8a7d46ec98202507ce15f4208e601d1553f1f3bcafbffc95f3ed2911448` |
+| Binary provenance | built with **existing local timing edits** already present in the worktree; **not** a clean `615f29a57` tree build and **not** the default release `gl-native` artifact |
+| Staging | `stageOrbitWorldTextureDerivatives` → `assets/orbit-world-texture-derivatives` (**png-only**; no `.rgba.bin`); `stage_total_bytes=11379592` |
+| Order | **PNG then JPEG**; derivative env unset both arms; packaged path only for PNG; staged PNG removed before JPEG |
+| Stop policy | hard **25s** wall cap per arm (`STOP_REASON=cap_25000ms`); path-verified owned `orbit-texture-qa` PID only |
+
+### Per-arm startup / reflection timing (ms)
+
+| Milestone | PNG (arm1) | JPEG (arm2) |
+| --- | ---: | ---: |
+| `textures_ready_ms` | 758.493 | 2979.582 |
+| `core_ready_ms` | 848.49 | 3087.572 |
+| `first_orbit_present_ms` | 872.909 | 3113.221 |
+| `reflection_attach_ms` | 14824.68 | 3176.256 |
+| `specularSolarLighting` (all-stage ready) | **13864** (cold) | **8** (warm) |
+| Pass-window atmosphere / glassSolarLighting | 7 / 9 | 6 / 9 |
+
+Both arms: `scene_selection=True`, `warmup_failed=False`, `scene_gate_fail=False`.
+
+### Derivative hits and fallbacks
+
+- PNG arm: `derivative_hits_helper=ground,night`;
+  `derivative_hits_png_package=ground,night`; **two PNG hits**;
+  `derivative_hits_rgba=` empty; `derivative_fallbacks=` empty (**no raw RGBA fallback**);
+  `jpeg_resize_proof_lines=0`.
+- JPEG arm: no derivative hits; `jpeg_resize_proof_lines=2`
+  (`earth_bmng_august_16384.jpg`, `earth_black_marble_8192.jpg` resize proofs).
+
+### Ambient warm-cache limitation
+
+Shared `TEMP`/`TMP` under `orbit-live-pair-pngfirst` for both arms. PNG-first then
+JPEG therefore inherits a **warmed driver/shader cache** from arm1; prior
+machine/driver cache may already warm atmosphere. This is **not** a cold-isolated
+compile comparison. The cold `specularSolarLighting` cost sits on the PNG-first
+arm (13864 ms); JPEG sees 8 ms after that warm.
+
+### Cleanup
+
+Exact export files + empty export dir + `pngjs` junction + empty `node_modules`
+removed after the pair; staged PNG files removed before JPEG; no recursive
+removal. Post-clean: `WORK_TOP_COUNT=0`, `WORK_RECURSIVE_FILE_COUNT=0`.
+PID 1992 and browsers untouched; no builds/edits during the pair run.
