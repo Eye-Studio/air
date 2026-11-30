@@ -76,6 +76,11 @@ impl ShaderProfile {
         std::env::var("AIR_NATIVE_EARTH_SATELLITE_IMAGERY").as_deref() == Ok("1")
     }
 
+    /// Opt-in indexed BMNG `tiles-lod` camera window residency on native Planet only; default OFF.
+    pub fn native_indexed_bmng_imagery_enabled() -> bool {
+        std::env::var("AIR_NATIVE_INDEXED_BMNG_IMAGERY").as_deref() == Ok("1")
+    }
+
     pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
         Self::for_scene_with_planet_relief_qa(
             scene,

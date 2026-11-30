@@ -1,6 +1,7 @@
 # Native local indexed BMNG consumer (world layer, z7 metadata slice)
 
-Date: 2026-11-30. Source-only milestone; no renderer wiring and no runtime GPU proof.
+Date: 2026-11-30 (residency wiring 2026-11-30). Source + bounded native Planet residency;
+no runtime GPU proof in this worktree.
 
 ## Scope
 
@@ -12,7 +13,10 @@ Date: 2026-11-30. Source-only milestone; no renderer wiring and no runtime GPU p
   64 KiB JSON and 2 MiB tile byte budgets and canonical relative paths (no `..`,
   no bulk directory scan, no download).
 - Optional `load_verified_z7_tile_jpeg` performs a single bounded JPEG read after
-  metadata resolution; still no gfx residency or planet renderer hooks in this batch.
+  metadata resolution.
+- Opt-in native Planet camera residency (`AIR_NATIVE_INDEXED_BMNG_IMAGERY=1`, default
+  OFF; separate from `AIR_NATIVE_EARTH_SATELLITE_IMAGERY`) reuses the spawn GPU publish
+  ABI (`terrain_tile` + 1024² RGBA mips) with no WGSL change.
 - Pinned root identity (`manifest.json` bytes/SHA from the build export) is enforced on
   every `resolve_z7_tile_metadata` call regardless of `pack_rel`; install path only
   selects which on-disk tree to open. Labeled `#[cfg(test)]` fixtures opt out via an
@@ -38,11 +42,33 @@ Date: 2026-11-30. Source-only milestone; no renderer wiring and no runtime GPU p
   mirrors `imageryWindowAt` tile order and `terrain_tile` ABI for tests.
 - Contract tests: `native/src/world/indexed_bmng_imagery.rs` (`#[cfg(test)]`, labeled
   temp fixtures) and `tests/native-indexed-bmng-imagery-contract.test.mjs`.
+- `native/src/world/indexed_bmng_imagery_residency.rs` — `imagery_window_at_z7` camera
+  plan (same geometry as `imageryWindowAt`), published-window hysteresis, one inflight
+  admission tagged by scene activation + grid anchor, verified atlas + `terrain_tile`
+  staged for frame boundary, two-strike window failure (no per-frame retry), coarse
+  parent when opt-in off or admission fails.
+- `native/src/gfx/indexed_bmng_imagery_residency_host.rs` — bounded off-frame
+  `admit_indexed_bmng_z7_window_atlas` thread; `publish_spawn_imagery_atlas` upload.
+- `native/src/gfx/renderer.rs` — when both satellite env vars are set, indexed BMNG
+  wins; spawn fixed-window host stays idle.
+- Behavioral tests: `tests/native-indexed-bmng-imagery-residency.test.mjs`, Rust unit
+  tests in residency + `imagery_window_at_z7`.
 
 ## Limits
 
-- Single z7 tile or one 2×2 window atlas per call; no LRU metadata cache, no z1–z6
-  tile IO, no Orbit/Lab integration, no gfx residency.
+- Requires installed pinned `tiles-lod` tree under `INDEXED_BMNG_PACK_ROOT_REL`; QA
+  staging denied in this batch (no fixture download / no GPU deploy proof).
+- Camera picks one z7 2×2 window at a time (not browser multi-window LRU); no z1–z6
+  tile IO, no streamed detail pack, no Orbit/Lab wiring.
+- Same optional warmup terrain `MipmapPass` gate as spawn imagery: `load_scene` clears
+  host mips with pending `adopt_warmup_terrain_mips(None)` before matching warmup ready,
+  then adopts `Some` when ready; warmup completion without mips calls
+  `block_warmup_terrain_mips_unavailable` (definitive coarse session). `poll_admission`
+  drains transport while Planet demand is off so departure cannot retain a completed CPU
+  atlas; only the selected imagery mode observes/publishes per frame.
+- If both `AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1` and
+  `AIR_NATIVE_INDEXED_BMNG_IMAGERY=1`, only indexed BMNG residency runs.
+- Single z7 tile or one 2×2 window atlas per admission call; no metadata LRU.
 - This worktree does **not** ship the full `tiles-lod` tree; optional installed-pack
   test skips when `manifest.json` is absent.
 - Not browser parity for streaming residency or GPU planet imagery.

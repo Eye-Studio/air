@@ -45,6 +45,8 @@ test('native Earth spawn imagery residency keeps camera demand and frame-boundar
   assert.match(host, /TryRecvError::Disconnected/);
   assert.doesNotMatch(host, /\.expect\("earth-spawn-imagery admission thread"\)/);
   assert.match(host, /adopt_warmup_terrain_mips/);
+  assert.match(host, /block_warmup_terrain_mips_unavailable/);
+  assert.match(host, /clear_satellite_gpu_publish_block/);
   assert.doesNotMatch(host, /pollster::block_on/);
   assert.match(host, /rollback_satellite_gpu_publish/);
   assert.match(residency, /rollback_satellite_gpu_publish/);

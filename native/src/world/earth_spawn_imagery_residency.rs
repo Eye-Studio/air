@@ -308,6 +308,11 @@ impl EarthSpawnImageryResidencyOwner {
         self.pending = None;
     }
 
+    /// Warmup delivered a terrain mip pass after a pending clear or coarse block guard.
+    pub fn clear_satellite_gpu_publish_block(&mut self) {
+        self.satellite_gpu_blocked = false;
+    }
+
     pub fn publish_frame_boundary(
         &mut self,
         live: EarthSpawnImageryLiveContext,

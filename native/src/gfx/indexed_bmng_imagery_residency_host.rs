@@ -1,0 +1,282 @@
+//! Off-frame indexed BMNG z7 window admission and frame-boundary GPU publish (spawn ABI).
+use std::path::PathBuf;
+use std::sync::mpsc;
+use std::thread;
+
+use crate::gfx::textures::{
+    mipmap::MipmapPass, publish_spawn_imagery_atlas, SceneTextures,
+};
+use crate::gfx::uniforms::FrameState;
+use crate::world::earth_spawn_imagery::SpawnImageryAtlas;
+use crate::world::indexed_bmng_imagery::{admit_indexed_bmng_z7_window_atlas, indexed_bmng_pack_root_rel};
+use crate::world::indexed_bmng_imagery_residency::{
+    IndexedBmngImageryAdmissionStart, IndexedBmngImageryLiveContext,
+    IndexedBmngImageryResidencyOwner,
+};
+
+struct AdmissionJob {
+    admission_generation: u64,
+    scene_activation: u64,
+    window_x0: u32,
+    window_y0: u32,
+    window_key: String,
+    project_root: PathBuf,
+    pack_rel: String,
+}
+
+struct AdmissionComplete {
+    admission_generation: u64,
+    scene_activation: u64,
+    window_x0: u32,
+    window_y0: u32,
+    window_key: String,
+    result: Result<(SpawnImageryAtlas, crate::world::indexed_bmng_imagery::IndexedBmngZ7WindowBounds), String>,
+}
+
+pub struct NativeIndexedBmngImageryResidencyHost {
+    owner: IndexedBmngImageryResidencyOwner,
+    admission_rx: Option<mpsc::Receiver<AdmissionComplete>>,
+    admission_transport: Option<IndexedBmngImageryAdmissionStart>,
+    terrain_mips: Option<MipmapPass>,
+    env_session: bool,
+    inflight_window_key: Option<String>,
+}
+
+impl NativeIndexedBmngImageryResidencyHost {
+    pub fn new(enabled: bool) -> Self {
+        Self {
+            owner: IndexedBmngImageryResidencyOwner::new(enabled),
+            admission_rx: None,
+            admission_transport: None,
+            terrain_mips: None,
+            env_session: enabled,
+            inflight_window_key: None,
+        }
+    }
+
+    pub fn env_session_active(&self) -> bool {
+        self.env_session
+    }
+
+    pub fn has_admission_transport(&self) -> bool {
+        self.admission_transport.is_some()
+    }
+
+    pub fn begin_env_session(&mut self) {
+        if self.env_session {
+            return;
+        }
+        self.owner = IndexedBmngImageryResidencyOwner::new(true);
+        self.env_session = true;
+    }
+
+    pub fn set_planet_demand_enabled(&mut self, enabled: bool) {
+        if !self.env_session {
+            return;
+        }
+        self.owner.set_planet_demand_enabled(enabled);
+    }
+
+    pub fn owner(&self) -> &IndexedBmngImageryResidencyOwner {
+        &self.owner
+    }
+
+    pub fn bind_planet_scene(&mut self, scene_activation: u64) {
+        if self.owner.enabled() {
+            self.owner.bind_scene(scene_activation);
+        }
+    }
+
+    fn drop_admission_transport(&mut self) {
+        self.admission_rx = None;
+        self.admission_transport = None;
+        self.inflight_window_key = None;
+    }
+
+    /// Pending `None` drops stored mips only; `Some` adopts warmup output and clears a prior block.
+    pub fn adopt_warmup_terrain_mips(&mut self, mips: Option<MipmapPass>) {
+        match mips {
+            Some(mips) => {
+                self.terrain_mips = Some(mips);
+                self.owner.clear_satellite_gpu_publish_block();
+            }
+            None => self.terrain_mips = None,
+        }
+    }
+
+    pub fn block_warmup_terrain_mips_unavailable(&mut self) {
+        self.terrain_mips = None;
+        if self.owner.enabled() {
+            self.owner.block_satellite_gpu_publish();
+        }
+    }
+
+    pub fn observe_camera(&mut self, cam_pos: [f32; 3], body_center: [f32; 3], project_root: PathBuf) {
+        if !self.owner.enabled() {
+            return;
+        }
+        let transport_busy = self.admission_transport.is_some();
+        self.owner
+            .update_camera_demand(cam_pos, body_center, transport_busy);
+        if transport_busy {
+            return;
+        }
+        let Some(start) = self.owner.try_begin_admission() else {
+            return;
+        };
+        let window_key = self
+            .owner
+            .target_window_key()
+            .unwrap_or("imagery-window/7/0/0")
+            .to_string();
+        self.spawn_admission(start, window_key, project_root);
+    }
+
+    fn spawn_admission(
+        &mut self,
+        start: IndexedBmngImageryAdmissionStart,
+        window_key: String,
+        project_root: PathBuf,
+    ) {
+        let pack_rel = indexed_bmng_pack_root_rel().to_string();
+        let (tx, rx) = mpsc::channel();
+        let job = AdmissionJob {
+            admission_generation: start.admission_generation,
+            scene_activation: start.scene_activation,
+            window_x0: start.window_x0,
+            window_y0: start.window_y0,
+            window_key: window_key.clone(),
+            project_root,
+            pack_rel,
+        };
+        match thread::Builder::new()
+            .name("indexed-bmng-imagery-admit".into())
+            .spawn(move || {
+                let result = admit_indexed_bmng_z7_window_atlas(
+                    &job.project_root,
+                    &job.pack_rel,
+                    job.window_x0,
+                    job.window_y0,
+                )
+                .map(|window| {
+                    let atlas = SpawnImageryAtlas {
+                        rgba: window.rgba,
+                        terrain_tile: window.terrain_tile,
+                    };
+                    (atlas, window.bounds)
+                });
+                let _ = tx.send(AdmissionComplete {
+                    admission_generation: job.admission_generation,
+                    scene_activation: job.scene_activation,
+                    window_x0: job.window_x0,
+                    window_y0: job.window_y0,
+                    window_key: job.window_key,
+                    result,
+                });
+            }) {
+            Ok(_) => {
+                self.admission_rx = Some(rx);
+                self.admission_transport = Some(start);
+                self.inflight_window_key = Some(window_key);
+            }
+            Err(error) => {
+                log::info!("Indexed BMNG imagery admission thread unavailable: {error}");
+                let _ = self
+                    .owner
+                    .fail_admission(start.admission_generation, start.scene_activation, &window_key);
+            }
+        }
+    }
+
+    pub fn poll_admission(&mut self) {
+        let Some(rx) = &self.admission_rx else {
+            return;
+        };
+        match rx.try_recv() {
+            Ok(complete) => {
+                let window_key = complete.window_key.clone();
+                self.drop_admission_transport();
+                match complete.result {
+                    Ok((atlas, bounds)) => {
+                        if let Err(error) = self.owner.complete_admission(
+                            complete.admission_generation,
+                            complete.scene_activation,
+                            complete.window_x0,
+                            complete.window_y0,
+                            &window_key,
+                            bounds,
+                            atlas,
+                        ) {
+                            log::info!("Indexed BMNG imagery admission discarded: {error}");
+                        }
+                    }
+                    Err(error) => {
+                        log::info!("Indexed BMNG imagery admission failed: {error}");
+                        let _ = self.owner.fail_admission(
+                            complete.admission_generation,
+                            complete.scene_activation,
+                            &window_key,
+                        );
+                    }
+                }
+            }
+            Err(mpsc::TryRecvError::Empty) => {}
+            Err(mpsc::TryRecvError::Disconnected) => {
+                let Some(tag) = self.admission_transport.take() else {
+                    self.admission_rx = None;
+                    return;
+                };
+                let window_key = self
+                    .inflight_window_key
+                    .take()
+                    .unwrap_or_else(|| "imagery-window/7/0/0".into());
+                self.admission_rx = None;
+                log::info!("Indexed BMNG imagery admission transport disconnected");
+                let _ = self
+                    .owner
+                    .fail_admission(tag.admission_generation, tag.scene_activation, &window_key);
+            }
+        }
+    }
+
+    pub fn publish_frame_boundary(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        scene_textures: &SceneTextures,
+        frame_state: &mut FrameState,
+        live: IndexedBmngImageryLiveContext,
+    ) -> Result<(), String> {
+        if !self.owner.enabled() {
+            return Ok(());
+        }
+        let Some(publication) = self.owner.publish_frame_boundary(live)? else {
+            return Ok(());
+        };
+        match publication.atlas {
+            Some(atlas) => {
+                let Some(mips) = self.terrain_mips.as_ref() else {
+                    log::info!(
+                        "Indexed BMNG atlas decoded but terrain mipmap pass is unavailable; coarse parent retained"
+                    );
+                    self.owner.block_satellite_gpu_publish();
+                    return Ok(());
+                };
+                let spawn = SpawnImageryAtlas {
+                    rgba: atlas,
+                    terrain_tile: publication.terrain_tile,
+                };
+                publish_spawn_imagery_atlas(device, queue, mips, scene_textures.terrain(), &spawn)
+                    .map_err(|error| {
+                        self.owner.rollback_satellite_gpu_publish();
+                        error
+                    })?;
+                frame_state.terrain_tile = publication.terrain_tile;
+            }
+            None => {
+                frame_state.terrain_tile = publication.terrain_tile;
+            }
+        }
+        Ok(())
+    }
+}

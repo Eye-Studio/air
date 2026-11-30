@@ -29,6 +29,21 @@ pub struct IndexedBmngZ7Tile {
     pub pack_rel: String,
 }
 
+/// Default installed `tiles-lod` pack relative to project root (pinned manifest in production).
+pub fn indexed_bmng_pack_root_rel() -> &'static str {
+    PACK_ROOT_REL
+}
+
+/// Camera-snapped z7 2×2 anchor; matches `imageryWindowAt(lat, lon, 7)` in `planet-imagery-window.mjs`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct IndexedBmngImageryWindowAnchor {
+    pub x0: u32,
+    pub y0: u32,
+    pub window_key: String,
+    pub bounds: IndexedBmngZ7WindowBounds,
+    pub terrain_tile: [f32; 4],
+}
+
 /// Geographic bounds for one admitted z7 2×2 window (`imageryWindowAt` grid anchor).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct IndexedBmngZ7WindowBounds {
@@ -276,6 +291,49 @@ fn load_manifest_v3(
         .map_err(|e| format!("indexed BMNG manifest schema: {e}"))?;
     validate_manifest_v3(&manifest_bytes, &manifest, enforce_manifest_identity)?;
     Ok((manifest_bytes, manifest))
+}
+
+pub fn contains_point_in_z7_window(
+    bounds: IndexedBmngZ7WindowBounds,
+    lat: f64,
+    lon: f64,
+) -> bool {
+    if !(lat >= bounds.lat_min && lat <= bounds.lat_max) {
+        return false;
+    }
+    let center = 0.5 * (bounds.lon_min + bounds.lon_max);
+    let mut x = lon - center;
+    x = ((x + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+    let lon_u = center + x;
+    lon_u >= bounds.lon_min && lon_u <= bounds.lon_max
+}
+
+/// Snap camera geodetic degrees to the canonical z7 2×2 grid anchor.
+pub fn imagery_window_at_z7(latitude: f64, longitude: f64) -> Result<IndexedBmngImageryWindowAnchor, String> {
+    const ZOOM: u32 = 7;
+    if !latitude.is_finite() || !longitude.is_finite() {
+        return Err("indexed BMNG view coordinates".into());
+    }
+    if latitude < -90.0 || latitude > 90.0 {
+        return Err("indexed BMNG latitude".into());
+    }
+    let rows = 1u32 << ZOOM;
+    let cols = rows * 2;
+    let step = 180.0 / rows as f64;
+    let wrapped_lon = ((longitude % 360.0) + 540.0) % 360.0 - 180.0;
+    let col = (wrapped_lon + 180.0) / step;
+    let x0 = (col - 0.5).floor().rem_euclid(f64::from(cols)) as u32;
+    let y0 = ((90.0 - latitude) / step - 0.5)
+        .floor()
+        .clamp(0.0, f64::from(rows - 2)) as u32;
+    let plan = z7_window_plan(x0, y0)?;
+    Ok(IndexedBmngImageryWindowAnchor {
+        x0,
+        y0,
+        window_key: plan.window_key,
+        bounds: plan.bounds,
+        terrain_tile: plan.terrain_tile,
+    })
 }
 
 fn z7_window_plan(x0: u32, y0: u32) -> Result<Z7WindowPlan, String> {
@@ -839,6 +897,16 @@ mod tests {
         assert_eq!(plan.placements.len(), 4);
         assert_eq!(plan.placements[0].tile_key, "imagery/7/127/47");
         assert_eq!(plan.placements[3].tile_key, "imagery/7/128/48");
+    }
+
+    #[test]
+    fn imagery_window_at_z7_matches_spawn_anchor() {
+        let anchor = imagery_window_at_z7(23.0, 0.0).expect("spawn geodetic");
+        assert_eq!(anchor.window_key, "imagery-window/7/127/47");
+        assert_eq!(anchor.x0, 127);
+        assert_eq!(anchor.y0, 47);
+        assert!(contains_point_in_z7_window(anchor.bounds, 23.0, 0.0));
+        assert!(!contains_point_in_z7_window(anchor.bounds, 60.0, 0.0));
     }
 
     fn labeled_z7_jpeg_512() -> Vec<u8> {

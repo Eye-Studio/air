@@ -195,7 +195,18 @@ checks only the two window columns + four JPEG members, stitches 1024² CPU RGBA
 matches `indexedBmngZ7WindowPlan` / `imageryWindowAt`. QA: staged 11-file chain +
 `AIR_INDEXED_BMNG_QA_FIXTURE` ignored Rust test (west/east windows).
 Pins via `tools/helpers/indexed-bmng-imagery-contract.mjs` →
-`native/tools/export-indexed-bmng-contract.mjs`. No renderer wiring in this batch.
+`native/tools/export-indexed-bmng-contract.mjs`.
+
+Native indexed BMNG **camera residency** (2026-11-30): `AIR_NATIVE_INDEXED_BMNG_IMAGERY=1`
+on Planet admits the camera-snapped z7 2×2 window from installed `tiles-lod` via
+`imagery_window_at_z7` + hysteresis; one off-frame inflight tagged by scene + anchor;
+frame-boundary `publish_spawn_imagery_atlas` (spawn ABI, no shader change); two failures
+per window suppress re-admission until scene rebind; warmup pending `adopt_warmup(None)` vs
+definitive `block_warmup_terrain_mips_unavailable`; `poll_admission` drains off-demand;
+separate from fixed spawn
+`nasa-blue-marble` (`AIR_NATIVE_EARTH_SATELLITE_IMAGERY` — indexed wins if both set).
+`indexed_bmng_imagery_residency.rs`, `gfx/indexed_bmng_imagery_residency_host.rs`.
+
 This worktree usually lacks the full pyramid on disk; contract tests use labeled
 fixtures. Optional bounded QA install for **two adjacent real z7 windows**
 (columns 127–129, rows 47–48, 232 832 B verified chain):

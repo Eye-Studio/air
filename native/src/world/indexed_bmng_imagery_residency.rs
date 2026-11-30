@@ -1,0 +1,551 @@
+//! Camera-driven z7 window residency for installed indexed BMNG `tiles-lod` (pure world; no IO/GPU).
+use std::collections::BTreeMap;
+
+use super::earth_spawn_imagery::{CpuRgbaAtlas, SpawnImageryAtlas};
+use super::earth_spawn_imagery_residency::{
+    camera_geodetic_degrees, PublishedImageryMode,
+};
+use super::indexed_bmng_imagery::{
+    contains_point_in_z7_window, imagery_window_at_z7, IndexedBmngImageryWindowAnchor,
+    IndexedBmngZ7WindowBounds,
+};
+
+const MAX_FAILED_WINDOWS: usize = 32;
+const MAX_FAILURES_PER_WINDOW: u8 = 2;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct IndexedBmngImageryFramePublication {
+    pub terrain_tile: [f32; 4],
+    pub atlas: Option<CpuRgbaAtlas>,
+    pub mode: PublishedImageryMode,
+    pub window_key: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct IndexedBmngImageryLiveContext {
+    pub scene_activation: u64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct IndexedBmngImageryInflightTag {
+    pub admission_generation: u64,
+    pub scene_activation: u64,
+    pub window_x0: u32,
+    pub window_y0: u32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct IndexedBmngImageryAdmissionStart {
+    pub admission_generation: u64,
+    pub scene_activation: u64,
+    pub window_x0: u32,
+    pub window_y0: u32,
+}
+
+#[derive(Clone, Debug)]
+enum PendingPublication {
+    Satellite {
+        admission_generation: u64,
+        scene_activation: u64,
+        window_key: String,
+        bounds: IndexedBmngZ7WindowBounds,
+        atlas: SpawnImageryAtlas,
+    },
+    Coarse {
+        scene_activation: u64,
+    },
+}
+
+/// Bounded one-inflight demand owner tagged by scene activation and grid anchor.
+#[derive(Clone, Debug)]
+pub struct IndexedBmngImageryResidencyOwner {
+    enabled: bool,
+    bound_scene_activation: u64,
+    target_anchor: Option<IndexedBmngImageryWindowAnchor>,
+    published_bounds: Option<IndexedBmngZ7WindowBounds>,
+    published_window_key: Option<String>,
+    demand_active: bool,
+    published_mode: PublishedImageryMode,
+    admission_generation: u64,
+    inflight: Option<IndexedBmngImageryInflightTag>,
+    pending: Option<PendingPublication>,
+    failed_windows: BTreeMap<String, u8>,
+    satellite_gpu_blocked: bool,
+}
+
+impl IndexedBmngImageryResidencyOwner {
+    pub fn new(enabled: bool) -> Self {
+        Self {
+            enabled,
+            bound_scene_activation: 0,
+            target_anchor: None,
+            published_bounds: None,
+            published_window_key: None,
+            demand_active: false,
+            published_mode: PublishedImageryMode::CoarseParent,
+            admission_generation: 0,
+            inflight: None,
+            pending: None,
+            failed_windows: BTreeMap::new(),
+            satellite_gpu_blocked: false,
+        }
+    }
+
+    pub fn enabled(&self) -> bool {
+        self.enabled
+    }
+
+    pub fn set_planet_demand_enabled(&mut self, enabled: bool) {
+        if enabled == self.enabled {
+            return;
+        }
+        self.enabled = enabled;
+        if !enabled {
+            self.demand_active = false;
+            self.pending = None;
+        }
+    }
+
+    pub fn published_mode(&self) -> PublishedImageryMode {
+        self.published_mode
+    }
+
+    pub fn target_window_key(&self) -> Option<&str> {
+        self.target_anchor.as_ref().map(|a| a.window_key.as_str())
+    }
+
+    pub fn has_inflight_admission(&self) -> bool {
+        self.inflight.is_some()
+    }
+
+    pub fn has_pending_publication(&self) -> bool {
+        self.pending.is_some()
+    }
+
+    pub fn bind_scene(&mut self, scene_activation: u64) {
+        self.bound_scene_activation = scene_activation;
+        self.pending = None;
+        self.demand_active = false;
+        self.target_anchor = None;
+        self.published_bounds = None;
+        self.published_window_key = None;
+        self.published_mode = PublishedImageryMode::CoarseParent;
+        self.satellite_gpu_blocked = false;
+        self.failed_windows.clear();
+    }
+
+    fn window_admission_suppressed(&self, window_key: &str) -> bool {
+        self.failed_windows
+            .get(window_key)
+            .copied()
+            .unwrap_or(0)
+            >= MAX_FAILURES_PER_WINDOW
+    }
+
+    fn record_window_failure(&mut self, window_key: &str) {
+        let count = self.failed_windows.get(window_key).copied().unwrap_or(0) + 1;
+        self.failed_windows.insert(window_key.to_string(), count);
+        while self.failed_windows.len() > MAX_FAILED_WINDOWS {
+            if let Some(oldest) = self.failed_windows.keys().next().cloned() {
+                self.failed_windows.remove(&oldest);
+            } else {
+                break;
+            }
+        }
+    }
+
+    /// Refresh camera-snapped demand with published-window hysteresis.
+    pub fn update_camera_demand(
+        &mut self,
+        cam_pos: [f32; 3],
+        body_center: [f32; 3],
+        preserve_inflight: bool,
+    ) {
+        if !self.enabled || self.bound_scene_activation == 0 || self.satellite_gpu_blocked {
+            return;
+        }
+        let Some((lat, lon)) = camera_geodetic_degrees(cam_pos, body_center) else {
+            if self.demand_active {
+                self.demand_active = false;
+                if self.published_mode == PublishedImageryMode::SpawnSatellite {
+                    self.pending = Some(PendingPublication::Coarse {
+                        scene_activation: self.bound_scene_activation,
+                    });
+                }
+            }
+            self.target_anchor = None;
+            if !preserve_inflight {
+                self.inflight = None;
+            }
+            return;
+        };
+        let anchor = match imagery_window_at_z7(lat, lon) {
+            Ok(anchor) => anchor,
+            Err(_) => {
+                self.target_anchor = None;
+                return;
+            }
+        };
+        self.target_anchor = Some(anchor.clone());
+        let in_target = contains_point_in_z7_window(anchor.bounds, lat, lon);
+        let in_published = self
+            .published_bounds
+            .map(|bounds| contains_point_in_z7_window(bounds, lat, lon))
+            .unwrap_or(false);
+        let wanted_demand = if self.published_mode == PublishedImageryMode::SpawnSatellite
+            && self.published_bounds.is_some()
+        {
+            in_published
+        } else {
+            in_target
+        };
+        if wanted_demand != self.demand_active {
+            self.demand_active = wanted_demand;
+            if !wanted_demand {
+                if !preserve_inflight {
+                    self.inflight = None;
+                }
+                if self.published_mode == PublishedImageryMode::SpawnSatellite {
+                    self.pending = Some(PendingPublication::Coarse {
+                        scene_activation: self.bound_scene_activation,
+                    });
+                }
+            }
+        }
+    }
+
+    pub fn try_begin_admission(&mut self) -> Option<IndexedBmngImageryAdmissionStart> {
+        if !self.enabled || self.bound_scene_activation == 0 || self.satellite_gpu_blocked {
+            return None;
+        }
+        if !self.demand_active {
+            return None;
+        }
+        if self.published_mode == PublishedImageryMode::SpawnSatellite {
+            return None;
+        }
+        if self.inflight.is_some() || self.pending.is_some() {
+            return None;
+        }
+        let target = self.target_anchor.as_ref()?;
+        if self.window_admission_suppressed(&target.window_key) {
+            return None;
+        }
+        let generation = self.admission_generation.saturating_add(1);
+        if generation == self.admission_generation {
+            return None;
+        }
+        self.admission_generation = generation;
+        self.inflight = Some(IndexedBmngImageryInflightTag {
+            admission_generation: generation,
+            scene_activation: self.bound_scene_activation,
+            window_x0: target.x0,
+            window_y0: target.y0,
+        });
+        Some(IndexedBmngImageryAdmissionStart {
+            admission_generation: generation,
+            scene_activation: self.bound_scene_activation,
+            window_x0: target.x0,
+            window_y0: target.y0,
+        })
+    }
+
+    pub fn observe_camera_demand(
+        &mut self,
+        cam_pos: [f32; 3],
+        body_center: [f32; 3],
+    ) -> Option<IndexedBmngImageryAdmissionStart> {
+        self.update_camera_demand(cam_pos, body_center, false);
+        self.try_begin_admission()
+    }
+
+    pub fn complete_admission(
+        &mut self,
+        admission_generation: u64,
+        scene_activation: u64,
+        window_x0: u32,
+        window_y0: u32,
+        window_key: &str,
+        bounds: IndexedBmngZ7WindowBounds,
+        atlas: SpawnImageryAtlas,
+    ) -> Result<(), String> {
+        if scene_activation != self.bound_scene_activation {
+            if self
+                .inflight
+                .is_some_and(|tag| tag.admission_generation == admission_generation)
+            {
+                self.inflight = None;
+            }
+            return Err("indexed BMNG admission scene activation is stale".into());
+        }
+        let Some(inflight) = self.inflight else {
+            return Err("indexed BMNG admission is not inflight".into());
+        };
+        if inflight.admission_generation != admission_generation {
+            return Err("indexed BMNG admission generation is stale".into());
+        }
+        if inflight.window_x0 != window_x0 || inflight.window_y0 != window_y0 {
+            self.inflight = None;
+            return Err("indexed BMNG admission window is stale".into());
+        }
+        let Some(target) = &self.target_anchor else {
+            self.inflight = None;
+            return Err("indexed BMNG admission target is unset".into());
+        };
+        if target.window_key != window_key || target.x0 != window_x0 || target.y0 != window_y0 {
+            self.inflight = None;
+            return Err("indexed BMNG admission window does not match camera plan".into());
+        }
+        if !self.demand_active {
+            self.inflight = None;
+            return Err("indexed BMNG demand ended before admission completed".into());
+        }
+        self.inflight = None;
+        self.pending = Some(PendingPublication::Satellite {
+            admission_generation,
+            scene_activation,
+            window_key: window_key.to_string(),
+            bounds,
+            atlas,
+        });
+        Ok(())
+    }
+
+    pub fn fail_admission(
+        &mut self,
+        admission_generation: u64,
+        scene_activation: u64,
+        window_key: &str,
+    ) -> Result<(), String> {
+        if scene_activation != self.bound_scene_activation {
+            if self
+                .inflight
+                .is_some_and(|tag| tag.admission_generation == admission_generation)
+            {
+                self.inflight = None;
+            }
+            return Err("indexed BMNG admission scene activation is stale".into());
+        }
+        let Some(inflight) = self.inflight else {
+            return Err("indexed BMNG admission generation is stale".into());
+        };
+        if inflight.admission_generation != admission_generation {
+            return Err("indexed BMNG admission generation is stale".into());
+        }
+        self.inflight = None;
+        self.record_window_failure(window_key);
+        Ok(())
+    }
+
+    pub fn rollback_satellite_gpu_publish(&mut self) {
+        if self.published_mode != PublishedImageryMode::SpawnSatellite {
+            return;
+        }
+        self.published_mode = PublishedImageryMode::CoarseParent;
+        self.published_bounds = None;
+        self.published_window_key = None;
+        self.inflight = None;
+        self.pending = None;
+    }
+
+    pub fn block_satellite_gpu_publish(&mut self) {
+        if !self.enabled {
+            return;
+        }
+        self.satellite_gpu_blocked = true;
+        self.published_mode = PublishedImageryMode::CoarseParent;
+        self.published_bounds = None;
+        self.published_window_key = None;
+        self.inflight = None;
+        self.pending = None;
+    }
+
+    /// Warmup delivered a terrain mip pass after a pending clear or coarse block guard.
+    pub fn clear_satellite_gpu_publish_block(&mut self) {
+        self.satellite_gpu_blocked = false;
+    }
+
+    pub fn publish_frame_boundary(
+        &mut self,
+        live: IndexedBmngImageryLiveContext,
+    ) -> Result<Option<IndexedBmngImageryFramePublication>, String> {
+        if !self.enabled {
+            return Ok(None);
+        }
+        let Some(pending) = self.pending.take() else {
+            return Ok(None);
+        };
+        if live.scene_activation == 0 {
+            return Err("indexed BMNG publication scene activation must be positive".into());
+        }
+        match pending {
+            PendingPublication::Coarse { scene_activation } => {
+                if live.scene_activation != scene_activation {
+                    return Err("indexed BMNG publication scene activation mismatch".into());
+                }
+                self.published_mode = PublishedImageryMode::CoarseParent;
+                self.published_bounds = None;
+                self.published_window_key = None;
+                Ok(Some(IndexedBmngImageryFramePublication {
+                    terrain_tile: [0.0; 4],
+                    atlas: None,
+                    mode: PublishedImageryMode::CoarseParent,
+                    window_key: None,
+                }))
+            }
+            PendingPublication::Satellite {
+                scene_activation,
+                window_key,
+                bounds,
+                atlas,
+                ..
+            } => {
+                if live.scene_activation != scene_activation {
+                    return Err("indexed BMNG publication scene activation mismatch".into());
+                }
+                if !self.demand_active {
+                    return Err("indexed BMNG publication demand ended".into());
+                }
+                self.published_mode = PublishedImageryMode::SpawnSatellite;
+                self.published_bounds = Some(bounds);
+                self.published_window_key = Some(window_key.clone());
+                Ok(Some(IndexedBmngImageryFramePublication {
+                    terrain_tile: atlas.terrain_tile,
+                    atlas: Some(atlas.rgba),
+                    mode: PublishedImageryMode::SpawnSatellite,
+                    window_key: Some(window_key),
+                }))
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::world::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
+
+    fn stub_atlas() -> SpawnImageryAtlas {
+        SpawnImageryAtlas {
+            rgba: CpuRgbaAtlas {
+                pixels: vec![1; 16],
+                width: 4,
+                height: 4,
+            },
+            terrain_tile: SPAWN_TERRAIN_TILE,
+        }
+    }
+
+    fn spawn_bounds() -> IndexedBmngZ7WindowBounds {
+        imagery_window_at_z7(23.0, 0.0).unwrap().bounds
+    }
+
+    #[test]
+    fn hysteresis_retains_published_window_until_leave() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(1);
+        let east_anchor = imagery_window_at_z7(23.0, 2.0).expect("east anchor");
+        assert_ne!(east_anchor.window_key, "imagery-window/7/127/47");
+        let start = owner
+            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .expect("admit west");
+        owner
+            .complete_admission(
+                start.admission_generation,
+                1,
+                start.window_x0,
+                start.window_y0,
+                "imagery-window/7/127/47",
+                spawn_bounds(),
+                stub_atlas(),
+            )
+            .unwrap();
+        owner
+            .publish_frame_boundary(IndexedBmngImageryLiveContext {
+                scene_activation: 1,
+            })
+            .unwrap();
+        owner.update_camera_demand([0.0, 0.92, 0.42], [0.0; 3], false);
+        assert_eq!(owner.published_mode, PublishedImageryMode::SpawnSatellite);
+        assert!(owner.observe_camera_demand([0.0, 0.92, 0.42], [0.0; 3]).is_none());
+        owner.update_camera_demand([0.0, 0.5, 0.87], [0.0; 3], false);
+        let coarse = owner
+            .publish_frame_boundary(IndexedBmngImageryLiveContext {
+                scene_activation: 1,
+            })
+            .unwrap()
+            .expect("coarse after leave");
+        assert_eq!(coarse.mode, PublishedImageryMode::CoarseParent);
+    }
+
+    #[test]
+    fn admission_suppressed_after_two_failures_until_scene_bind() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(3);
+        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        let start = owner.try_begin_admission().unwrap();
+        let key = owner.target_window_key().unwrap().to_string();
+        owner.fail_admission(start.admission_generation, 3, &key).unwrap();
+        let start2 = owner.try_begin_admission().expect("retry after one failure");
+        owner.fail_admission(start2.admission_generation, 3, &key).unwrap();
+        assert!(owner.try_begin_admission().is_none());
+        owner.bind_scene(4);
+        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        assert!(owner.try_begin_admission().is_some());
+    }
+
+    #[test]
+    fn planet_demand_disabled_discards_completed_admission_without_pending() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(8);
+        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        let start = owner.try_begin_admission().unwrap();
+        owner.set_planet_demand_enabled(false);
+        let atlas = stub_atlas();
+        let key = "imagery-window/7/127/47";
+        assert!(owner
+            .complete_admission(
+                start.admission_generation,
+                8,
+                start.window_x0,
+                start.window_y0,
+                key,
+                spawn_bounds(),
+                atlas,
+            )
+            .is_err());
+        assert!(!owner.has_inflight_admission());
+        assert!(!owner.has_pending_publication());
+    }
+
+    #[test]
+    fn clear_satellite_gpu_publish_block_reopens_admission() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(9);
+        owner.block_satellite_gpu_publish();
+        assert!(owner.try_begin_admission().is_none());
+        owner.clear_satellite_gpu_publish_block();
+        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        assert!(owner.try_begin_admission().is_some());
+    }
+
+    #[test]
+    fn stale_window_completion_discarded() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(1);
+        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        let start = owner.try_begin_admission().unwrap();
+        owner.update_camera_demand([0.0, -0.4, 0.87], [0.0; 3], false);
+        assert!(owner
+            .complete_admission(
+                start.admission_generation,
+                1,
+                start.window_x0,
+                start.window_y0,
+                "imagery-window/7/127/47",
+                spawn_bounds(),
+                stub_atlas(),
+            )
+            .is_err());
+    }
+}

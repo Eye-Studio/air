@@ -83,11 +83,20 @@ impl NativeEarthSpawnImageryResidencyHost {
         self.admission_transport = None;
     }
 
-    /// Takes ownership of the mip pass compiled on the `ray-warmup` worker for reserved spawn terrain.
+    /// Pending `None` drops stored mips only; `Some` adopts warmup output and clears a prior block.
     pub fn adopt_warmup_terrain_mips(&mut self, mips: Option<MipmapPass>) {
-        if let Some(mips) = mips {
-            self.terrain_mips = Some(mips);
-        } else if self.owner.enabled() {
+        match mips {
+            Some(mips) => {
+                self.terrain_mips = Some(mips);
+                self.owner.clear_satellite_gpu_publish_block();
+            }
+            None => self.terrain_mips = None,
+        }
+    }
+
+    pub fn block_warmup_terrain_mips_unavailable(&mut self) {
+        self.terrain_mips = None;
+        if self.owner.enabled() {
             self.owner.block_satellite_gpu_publish();
         }
     }

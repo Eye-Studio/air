@@ -40,7 +40,9 @@ Date: 2026-11-30. Source-only milestone; no runtime GPU proof in this batch.
   render-thread shader compile / `block_on`); transient GPU upload failure rolls back
   owner state so demand can re-admit; missing optional warmup terrain mips or a blocked
   publish path call `block_satellite_gpu_publish` instead (coarse owner, no satellite
-  `terrain_tile`, no automatic per-frame retries). Stale scene activation discards
+  `terrain_tile`, no automatic per-frame retries). Pending `adopt_warmup_terrain_mips(None)`
+  on scene load only clears stored mips; definitive missing warmup mips use
+  `block_warmup_terrain_mips_unavailable`. Stale scene activation discards
   completed admission via owner generation match; scene bind retains transport until
   terminal `poll_admission` (no render-thread join). Env opt-in keeps one host session
   across Planet↔other hops: `set_planet_demand_enabled` gates camera/publish in place
