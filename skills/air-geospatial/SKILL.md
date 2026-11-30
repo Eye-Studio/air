@@ -132,6 +132,18 @@ only (`AIR_PLANET_GLOBAL_RELIEF=1`, successful packet) uses
 frame before `ProTracePass::capture_view`. Local terrain still uses `upload_terrain`
 on the scene-buffer owner. Dispatch bind groups are rebuilt each view and do not
 use relief dispatch-slot bookkeeping.
+Bounded opt-in GPU primary depth readback (not ordinary runtime): sibling
+`native_earth_overview_relief_readback_gpu` in `orbit_fixed_frame_gpu_tests.rs`
+reuses fixed-frame backend/readback helpers with the same stable geodetic north/
+equator rays, Planet frame-transaction OFF→ON publish evidence, and metric first-
+hit depth versus recorded embedded ETOPO heights (nontrivial Δ, not hash-only).
+Primary-only `ProTracePass` (no Reflections/Glass) avoids WorldDryRelief Glass
+compile/label limits. Does not change default Planet gameplay.
+```powershell
+$env:AIR_GPU_BACKEND = 'vulkan'   # or dx12
+$env:AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU = '1'
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_earth_overview_relief_readback_gpu -- --ignored --exact --nocapture
+```
 Transfer retains source identity, trusted outer authority and declared bounds;
 base-only admission must reject fine/point packets, not silently strip detail.
 See [native planet relief frame transaction](references/native-planet-relief-frame-transaction.md).

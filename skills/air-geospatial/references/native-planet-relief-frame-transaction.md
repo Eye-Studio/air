@@ -40,6 +40,16 @@ relief-camera generations are unrelated.
 - `native/src/gfx/scene_buffers.rs` — `new_with_global_relief`, `apply_global_relief_publication`, `clear_global_relief`
 - `native/src/world/default_relief.rs` — embedded overview loader
 
+## Opt-in primary depth readback
+
+`native_earth_overview_relief_readback_gpu` (`AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU=1`)
+stages the embedded packet, renders primary-only with the disabled snapshot (OFF),
+publishes at the frame boundary, then re-renders the same geodetic rays (ON).
+Asserts owned packet evidence before the ON encode and nontrivial metric depth
+change versus recorded ETOPO sample heights. Full Reflections/Glass are out of
+scope for this gate.
+
 ## Not in scope
 
 Network acquisition, Jolt migration, photo residency, public docs delivery.
+Ordinary window/FPS, Glass compile, or visual observation claims.

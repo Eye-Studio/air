@@ -2,7 +2,11 @@
 use super::gpu_tests::{finite_rgba, read_bytes};
 use super::*;
 use crate::gfx::{
+    global_relief_transaction::{
+        NativeReliefGenerationTransaction, ReliefGenerationRequest, ReliefLiveContext,
+    },
     native_character::NativeCharacter,
+    pro_trace::ProTracePass,
     scene_buffers::SceneBuffers,
     textures::{
         orbit_world_texture_derivative::{self, PINNED_RELEASE_DERIVATIVE_REL},
@@ -15,6 +19,7 @@ use crate::{
     player::gameplay::GamePlayer,
     scene::{ActiveScene, GameSceneKind},
     settings::Settings,
+    world::relief_packet::BASE_HEADER_FLOATS,
 };
 use sha2::{Digest, Sha256};
 
@@ -796,5 +801,279 @@ fn run_orbit_png_jpeg_fixed_frame_compare() {
         "Orbit PNG/JPEG proof={png_proof:?} derivativeDir={} HDRsha256={:x} primarySha256={png_primary:?} ringPixels={ring_pixels}",
         derivative_dir.display(),
         Sha256::digest(&png_hdr),
+    );
+}
+
+/// Stable geodetic radial camera shared by overview off/on arms (Air +Y north, +Z Greenwich).
+fn overview_geodetic_view(radial: [f32; 3], altitude: f32) -> ViewState {
+    let forward = radial.map(|v| -v);
+    let right = [1.0, 0.0, 0.0];
+    let up = [
+        right[1] * forward[2] - right[2] * forward[1],
+        right[2] * forward[0] - right[0] * forward[2],
+        right[0] * forward[1] - right[1] * forward[0],
+    ];
+    ViewState {
+        orbital_coordinates: None,
+        ray_y_sign: -1.0,
+        coverage_sample_index: 0,
+        resolution_width: 1.0,
+        resolution_height: 1.0,
+        eye_offset_x: 0.0,
+        cam_pos: radial.map(|v| v * (6_371_000.0 + altitude)),
+        cam_yaw: 0.0,
+        cam_pitch: 0.0,
+        cam_roll: 0.0,
+        body_center: [0.0; 3],
+        camera_height: altitude,
+        render_origin: [0.0; 3],
+        cam_forward: Some(forward),
+        cam_right: Some(right),
+        cam_up: Some(up),
+    }
+}
+
+fn overview_primary_hit(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    trace: &ProTracePass,
+    targets: &crate::gfx::pro_trace::ProTraceTargets,
+    frame: &FrameState,
+    view: &ViewState,
+    buffers: &SceneBuffers,
+    textures: &SceneTextures,
+) -> [f32; 4] {
+    let poison = 0x7fc00001u32.to_le_bytes().repeat(4);
+    for texture in targets.textures() {
+        let bytes = match texture.format() {
+            wgpu::TextureFormat::Rgba32Float => poison.clone(),
+            wgpu::TextureFormat::Rgba16Float => 0x7e01u16.to_le_bytes().repeat(4),
+            format => panic!("Unexpected primary format: {format:?}"),
+        };
+        queue.write_texture(
+            texture.as_image_copy(),
+            &bytes,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(bytes.len() as u32),
+                rows_per_image: Some(1),
+            },
+            texture.size(),
+        );
+    }
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let captured = trace
+        .capture_view(device, frame, view, buffers, textures)
+        .expect("overview capture_view requires owned relief buffer");
+    let mut encoder = device.create_command_encoder(&Default::default());
+    trace.encode(&mut encoder, &captured, targets).unwrap();
+    queue.submit([encoder.finish()]);
+    device.poll(wgpu::Maintain::Wait);
+    assert!(
+        pollster::block_on(device.pop_error_scope()).is_none(),
+        "overview primary encode validation"
+    );
+    let hit = read_bytes(device, queue, &targets.textures()[0], 16);
+    assert!(
+        hit.chunks_exact(4)
+            .all(|word| f32::from_le_bytes(word.try_into().unwrap()).is_finite()),
+        "overview primary hit must be finite"
+    );
+    [
+        f32::from_le_bytes(hit[0..4].try_into().unwrap()),
+        f32::from_le_bytes(hit[4..8].try_into().unwrap()),
+        f32::from_le_bytes(hit[8..12].try_into().unwrap()),
+        f32::from_le_bytes(hit[12..16].try_into().unwrap()),
+    ]
+}
+
+#[test]
+#[ignore = "Opt-in Earth overview primary depth QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU=1; primary-only (no Glass); no other GPU workload"]
+fn native_earth_overview_relief_readback_gpu() {
+    match std::env::var("AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU=1 for this opt-in primary readback"),
+    }
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    println!(
+        "Earth overview relief adapter: {:?}; compiler={:?}",
+        adapter.get_info(),
+        setup.compiler_note
+    );
+    // Primary-only: WorldDryRelief defaults orbitalGeometry→true and would queue Glass
+    // labels under full Reflections; this gate never compiles OptionalPasses.
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES,
+            required_limits: wgpu::Limits::default(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let authored = ActiveScene::new(GameSceneKind::Planet);
+    assert_eq!(authored.kind(), GameSceneKind::Planet);
+    let body_radius = authored.gravity_body_radius_f64();
+    let profile = ShaderProfile::for_scene_with_planet_relief_qa(&authored, 0, true);
+    assert_eq!(profile, ShaderProfile::WorldDryRelief);
+    assert!(profile.capabilities().global_relief);
+    let packet = crate::world::default_relief::load_default_relief(body_radius)
+        .expect("embedded ETOPO overview packet");
+    let words = packet.words();
+    let (width, height) = packet.dimensions();
+    assert_eq!((width, height), (2160, 1080));
+    // Recorded packet heights (same geodetic samples as native_orbit_relief_trace_gpu).
+    let north_height = words[7];
+    let texel = |x: usize, y: usize| words[BASE_HEADER_FLOATS + y * width + x];
+    let equator_height = ((f64::from(texel(width / 2 - 1, height / 2 - 1))
+        + f64::from(texel(width / 2, height / 2 - 1)))
+        + (f64::from(texel(width / 2 - 1, height / 2)) + f64::from(texel(width / 2, height / 2))))
+        * 0.25;
+    assert!(
+        north_height.abs() > 1.0 || equator_height.abs() > 1.0,
+        "ETOPO oracle must be nontrivial for depth delta"
+    );
+
+    let scene_activation = 1u64;
+    let mut tx = NativeReliefGenerationTransaction::new(&device, body_radius).unwrap();
+    tx.stage(
+        &device,
+        ReliefGenerationRequest {
+            generation: 1,
+            scene: GameSceneKind::Planet,
+            body_radius,
+            scene_activation,
+            packet: Some(packet.clone()),
+        },
+    )
+    .unwrap();
+    // OFF arm: staged but unpublished — owned disabled header (Planet QA commit seam).
+    let mut buffers = SceneBuffers::new_with_water_capability(&device, false);
+    buffers.apply_global_relief_publication(tx.snapshot());
+    assert!(
+        buffers.global_relief_buffer().is_some(),
+        "OFF requires owned relief buffer"
+    );
+    assert!(
+        !buffers.global_relief_enabled(),
+        "OFF must not publish packet before frame boundary"
+    );
+    let textures = SceneTextures::minimal(&device, &queue);
+    let frame = FrameState {
+        gravity_body_radius: body_radius as f32,
+        render_width: 1.0,
+        render_height: 1.0,
+        aperture: 0.0,
+        enable_aa: 0.0,
+        enable_atmosphere: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+    let trace = pollster::block_on(ProTracePass::new_for_profile(&device, profile)).unwrap();
+    let targets = trace.create_targets(&device, 1, 1).unwrap();
+    const ALT_N: f32 = 200_000.0;
+    const ALT_E: f32 = 100_000.0;
+    const TOL_M: f32 = 20.0;
+    let north = overview_geodetic_view([0.0, 1.0, 0.0], ALT_N);
+    let equator = overview_geodetic_view([0.0, 0.0, 1.0], ALT_E);
+
+    let off_north = overview_primary_hit(
+        &device, &queue, &trace, &targets, &frame, &north, &buffers, &textures,
+    );
+    let off_equator = overview_primary_hit(
+        &device, &queue, &trace, &targets, &frame, &equator, &buffers, &textures,
+    );
+    assert!(off_north[3] > 0.0 && off_equator[3] > 0.0, "OFF must hit sphere");
+    assert!(
+        (off_north[3] - ALT_N).abs() <= TOL_M,
+        "OFF north depth {} vs smooth altitude {ALT_N}",
+        off_north[3]
+    );
+    assert!(
+        (off_equator[3] - ALT_E).abs() <= TOL_M,
+        "OFF equator depth {} vs smooth altitude {ALT_E}",
+        off_equator[3]
+    );
+
+    // ON arm: real frame-boundary publish before any overview render.
+    let publication = tx
+        .publish_frame_boundary(ReliefLiveContext {
+            scene: GameSceneKind::Planet,
+            body_radius,
+            scene_activation,
+        })
+        .unwrap();
+    assert!(
+        publication.snapshot.packet.is_some(),
+        "publish must retain owned ETOPO packet"
+    );
+    assert!(
+        std::sync::Arc::ptr_eq(publication.snapshot.packet.as_ref().unwrap(), &packet),
+        "published packet must be the staged embedded overview"
+    );
+    buffers.apply_global_relief_publication(publication.snapshot);
+    assert!(buffers.global_relief_enabled());
+
+    let on_north = overview_primary_hit(
+        &device, &queue, &trace, &targets, &frame, &north, &buffers, &textures,
+    );
+    let on_equator = overview_primary_hit(
+        &device, &queue, &trace, &targets, &frame, &equator, &buffers, &textures,
+    );
+    let expect_north = ALT_N - north_height;
+    let expect_equator = ALT_E - equator_height as f32;
+    assert!(on_north[3] > 0.0 && on_equator[3] > 0.0, "ON must hit relief");
+    assert!(
+        (on_north[3] - expect_north).abs() <= TOL_M,
+        "ON north GPU {}m vs ETOPO oracle {expect_north}m",
+        on_north[3]
+    );
+    assert!(
+        (on_equator[3] - expect_equator).abs() <= TOL_M,
+        "ON equator GPU {}m vs ETOPO oracle {expect_equator}m",
+        on_equator[3]
+    );
+
+    let delta_north = (off_north[3] - on_north[3]).abs();
+    let delta_equator = (off_equator[3] - on_equator[3]).abs();
+    assert!(
+        delta_north > 1.0 || delta_equator > 1.0,
+        "overview toggle must change metric depth over terrain, not only hashes (ΔN={delta_north}, ΔE={delta_equator})"
+    );
+    assert!(
+        (delta_north - north_height.abs()).abs() <= TOL_M
+            || (delta_equator - equator_height.abs() as f32).abs() <= TOL_M,
+        "depth delta must track recorded ETOPO height (ΔN={delta_north} hN={} ΔE={delta_equator} hE={equator_height})",
+        north_height.abs()
+    );
+    println!(
+        "Earth overview primary readback: source={} payload={} northOff={} northOn={} equatorOff={} equatorOn={} hN={} hE={equator_height} ΔN={delta_north} ΔE={delta_equator}",
+        packet.source_sha256(),
+        packet.payload_sha256(),
+        off_north[3],
+        on_north[3],
+        off_equator[3],
+        on_equator[3],
+        north_height,
     );
 }

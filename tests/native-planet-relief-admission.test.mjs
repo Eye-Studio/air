@@ -14,6 +14,18 @@ test('ordinary Planet stays world-dry unless AIR_PLANET_GLOBAL_RELIEF=1', () => 
   assert.match(profileRs, /\(GameSceneKind::Planet, ShaderProfile::WorldDry\)/);
 });
 
+test('opt-in Earth overview primary depth readback is gated and primary-only', () => {
+  const fixed = readFileSync(new URL('../native/src/gfx/orbit_fixed_frame_gpu_tests.rs', import.meta.url), 'utf8');
+  assert.match(fixed, /fn native_earth_overview_relief_readback_gpu/);
+  assert.match(fixed, /AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU/);
+  assert.match(fixed, /publish_frame_boundary/);
+  assert.match(fixed, /ProTracePass::new_for_profile/);
+  assert.doesNotMatch(
+    fixed.slice(fixed.indexOf('fn native_earth_overview_relief_readback_gpu')),
+    /OptionalKind::Reflections/,
+  );
+});
+
 test('QA Planet reuses the same shared overview specialization as Orbit', () => {
   const orbitRelief = profileRs.indexOf('} else if scene.kind() == GameSceneKind::Orbit');
   const planetQa = profileRs.indexOf('} else if scene.kind() == GameSceneKind::Planet');
