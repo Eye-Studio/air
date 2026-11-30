@@ -191,6 +191,9 @@ pro_frame test owner; actual authored world/Jolt player/followcamera/character/
 relief/textures. Shared settings packing now uniforms.rs::apply_scene_settings.
 Every timed draw primary/HDR poison+identity checks; raw Vulkan/DX12 evidence and
 clean-cost limitations: docs/native-orbit-fixed-frame-2026-11-06.md.
+Opt-in sibling `native_orbit_png_jpeg_fixed_frame_gpu` compares packaged PNG
+require-hits vs authored JPEG through production upload on the same fixed Orbit
+graph; Miss rejects fallback. Run command in air-render-validation skill.
 
 Native Orbit Glass stage cost: existing frame_profile.rs/pro_transport.rs
 inside-pass timestamps, actual8x120 windows after optional-ready, raw log and

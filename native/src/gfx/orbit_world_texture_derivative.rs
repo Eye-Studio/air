@@ -11,6 +11,10 @@ pub const ORBIT_WORLD_TEXTURE_CAP: u32 = 4096;
 pub const ORBIT_WORLD_GROUND_SOURCE: &str = "assets/earth_bmng_august_16384.jpg";
 pub const ORBIT_WORLD_NIGHT_SOURCE: &str = "assets/earth_black_marble_8192.jpg";
 pub const PACKAGED_DERIVATIVE_REL: &str = "assets/orbit-world-texture-derivatives";
+/// Durable native packaging pins (same bytes staged into [`PACKAGED_DERIVATIVE_REL`]).
+/// Not consulted by ordinary runtime resolve; opt-in GPU QA may point here explicitly.
+pub const PINNED_RELEASE_DERIVATIVE_REL: &str =
+    "native/release-assets/orbit-world-texture-derivatives";
 const MANIFEST_FILE: &str = "manifest.json";
 const MANIFEST_PURPOSE: &str = "orbit-native-world-texture-qa-prebake";
 const PACKAGE_DELIVERY_PNG_ONLY: &str = "png-only";
@@ -97,8 +101,17 @@ fn pixel_sha256(width: u32, height: u32, pixels: &[u8]) -> String {
     format!("{:x}", hash.finalize())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DerivativeHitKind {
+    QaRgbaBin,
+    PackagePng,
+}
+
 pub enum DerivativeLoadOutcome {
-    Hit(DecodedImage),
+    Hit {
+        image: DecodedImage,
+        kind: DerivativeHitKind,
+    },
     Miss(String),
 }
 
@@ -221,11 +234,14 @@ pub fn try_load_slot_from_derivative(
             entry.width,
             entry.height
         );
-        return DerivativeLoadOutcome::Hit(DecodedImage {
-            width: entry.width,
-            height: entry.height,
-            pixels,
-        });
+        return DerivativeLoadOutcome::Hit {
+            image: DecodedImage {
+                width: entry.width,
+                height: entry.height,
+                pixels,
+            },
+            kind: DerivativeHitKind::QaRgbaBin,
+        };
     }
     if manifest.package_delivery.as_deref() != Some(PACKAGE_DELIVERY_PNG_ONLY)
         && !png_path.is_file()
@@ -258,7 +274,10 @@ pub fn try_load_slot_from_derivative(
         entry.width,
         entry.height
     );
-    DerivativeLoadOutcome::Hit(image)
+    DerivativeLoadOutcome::Hit {
+        image,
+        kind: DerivativeHitKind::PackagePng,
+    }
 }
 
 #[cfg(test)]
@@ -351,7 +370,8 @@ mod tests {
             ORBIT_WORLD_GROUND_SOURCE,
             ORBIT_WORLD_TEXTURE_CAP,
         ) {
-            DerivativeLoadOutcome::Hit(image) => {
+            DerivativeLoadOutcome::Hit { image, kind } => {
+                assert_eq!(kind, DerivativeHitKind::QaRgbaBin);
                 assert_eq!(
                     (reference.width, reference.height),
                     (image.width, image.height)
@@ -418,7 +438,8 @@ mod tests {
             ORBIT_WORLD_GROUND_SOURCE,
             ORBIT_WORLD_TEXTURE_CAP,
         ) {
-            DerivativeLoadOutcome::Hit(image) => {
+            DerivativeLoadOutcome::Hit { image, kind } => {
+                assert_eq!(kind, DerivativeHitKind::PackagePng);
                 assert_eq!(
                     (reference.width, reference.height, reference.pixels),
                     (image.width, image.height, image.pixels)
@@ -452,7 +473,7 @@ mod tests {
             ORBIT_WORLD_TEXTURE_CAP,
         ) {
             DerivativeLoadOutcome::Miss(_) => {}
-            DerivativeLoadOutcome::Hit(_) => panic!("corrupt rgba must miss"),
+            DerivativeLoadOutcome::Hit { .. } => panic!("corrupt rgba must miss"),
         }
         let _ = std::fs::remove_dir_all(&dir);
     }

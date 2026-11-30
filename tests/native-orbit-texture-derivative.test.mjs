@@ -22,15 +22,20 @@ test('derivative AB stays behind env override or packaged assets subdir', () => 
 });
 
 test('ordinary load_for_scene path does not opt into derivative AB', () => {
-  assert.match(textures, /load_for_scene_inner\(project_root, max_texture_dim, requirements, false\)/);
+  assert.match(textures, /OrbitWorldLoadMode::AuthoredJpegOnly/);
+  assert.match(textures, /OrbitWorldLoadMode::DerivativePreferJpegFallback/);
+  assert.match(textures, /load_for_scene_orbit_derivative_require_hits/);
   assert.match(rayInit, /orbit_world_derivative_ab_enabled/);
   assert.match(rayInit, /ShaderProfile::WorldDryRelief/);
   assert.match(rayInit, /load_for_scene_orbit_derivative_ab/);
+  assert.doesNotMatch(rayInit, /load_for_scene_orbit_derivative_require_hits/);
 });
 
 test('valid derivative hit avoids redundant PNG decode in loader', () => {
   assert.match(derivative, /try_load_slot_from_derivative/);
+  assert.match(derivative, /DerivativeHitKind::PackagePng/);
   assert.match(textures, /DerivativeLoadOutcome::Hit/);
+  assert.match(textures, /reject_unless_package_png/);
   assert.doesNotMatch(
     textures,
     /DerivativeLoadOutcome::Hit[\s\S]{0,200}decode_image_path\(&png_path/,
