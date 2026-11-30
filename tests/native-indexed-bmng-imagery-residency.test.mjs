@@ -18,6 +18,8 @@ test('native indexed BMNG camera residency mirrors bounded spawn host contracts'
   const indexed = readFileSync(new URL('native/src/world/indexed_bmng_imagery.rs', root), 'utf8');
   const renderer = readFileSync(new URL('native/src/gfx/renderer.rs', root), 'utf8');
   const profile = readFileSync(new URL('native/src/gfx/shader_profile.rs', root), 'utf8');
+  const build = readFileSync(new URL('native/build.rs', root), 'utf8');
+  const exporter = readFileSync(new URL('native/tools/export-indexed-bmng-contract.mjs', root), 'utf8');
 
   assert.match(residency, /imagery_window_at_z7/);
   assert.match(residency, /IndexedBmngImageryResidencyOwner/);
@@ -60,5 +62,16 @@ test('native indexed BMNG camera residency mirrors bounded spawn host contracts'
 
   const window = imageryWindowAt(23, 0, 7);
   assert.equal(window.key, 'imagery-window/7/127/47');
-  assert.match(host, new RegExp(INDEXED_BMNG_PACK_ROOT_REL.replaceAll('/', '\\/')));
+
+  assert.match(host, /indexed_bmng_pack_root_rel/);
+  assert.match(host, /let pack_rel = indexed_bmng_pack_root_rel\(\)\.to_string\(\)/);
+  assert.match(host, /&job\.pack_rel/);
+
+  assert.match(indexed, /include!\(concat!\(env!\("OUT_DIR"\), "\/indexed-bmng-contract\.rs"\)\)/);
+  assert.match(indexed, /pub fn indexed_bmng_pack_root_rel\(\) -> &'static str \{[\s\S]*?PACK_ROOT_REL/s);
+
+  assert.match(build, /export-indexed-bmng-contract\.mjs/);
+  assert.match(exporter, /INDEXED_BMNG_PACK_ROOT_REL/);
+  assert.match(exporter, /pub const PACK_ROOT_REL: &str = \$\{JSON\.stringify\(INDEXED_BMNG_PACK_ROOT_REL\)\}/);
+  assert.equal(INDEXED_BMNG_PACK_ROOT_REL, 'assets/world/imagery/nasa-bmng-august/tiles-lod');
 });
