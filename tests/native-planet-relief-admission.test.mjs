@@ -52,6 +52,8 @@ test('opt-in full-scene Earth overview A/B reuses fixed fixture, transaction, an
   assert.match(fixed, /fn native_earth_overview_full_scene_ab_gpu/);
   assert.match(fixed, /AIR_NATIVE_EARTH_OVERVIEW_FULL_SCENE_AB/);
   assert.match(fixed, /earth_overview_full_scene_timed_cohort/);
+  assert.match(fixed, /FULL_SCENE_ABBA/);
+  assert.match(fixed, /full_scene_abba_paired_stage_medians/);
   assert.match(fixed, /FrameProfile::new_for_opt_in_qa/);
   assert.match(fixed, /take_submitted_intervals/);
   assert.match(fixed, /publish_frame_boundary/);
@@ -66,6 +68,9 @@ test('opt-in full-scene Earth overview A/B reuses fixed fixture, transaction, an
   assert.match(ab, /assert_eq!\(\s*off_primary, on_primary/);
   assert.match(ab, /overview_geodetic_view\(\[0\.0, 0\.0, 1\.0\], ALT_E/);
   assert.match(ab, /ETOPO oracle/);
+  assert.match(ab, /order=ABBA/);
+  assert.match(ab, /pairΔ=/);
+  assert.match(ab, /rawOffStages=/);
   assert.match(ab, /high_delta/);
   assert.match(ab, /not FPS/);
   assert.doesNotMatch(ab, /\bFPS\s*=/);

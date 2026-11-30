@@ -86,9 +86,13 @@ graph. Both arms share device/resources/camera/settings; only
 ON requires bind evidence before timed samples: owned packet `Arc` identity,
 `global_relief_enabled`, and `capture_view` `requirements().global_relief`.
 Reuses existing FrameProfile pass stamps (`trace`…`ui`) with blocking QA
-readback (`FrameProfile::take_submitted_intervals`); reports per-stage median
-GPU totals and arm sums. Never labels headless timings as FPS. No compact frame
-artifact writer exists on this harness, so none is emitted.
+readback (`FrameProfile::take_submitted_intervals`). Timed samples use balanced
+interleaved **ABBA** after fixed warmup (`OFF,ON,ON,OFF` × 4); arms toggle via
+cloned `ReliefSnapshot` reapplies — a single `publish_frame_boundary` only
+(`NativeReliefGenerationTransaction` consumes staged state; repeated publish is
+not supported). Reports per-stage arm medians, ABBA paired deltas per stage (no
+assumption that `trace`/`direct` move together), arm sums, and in-log raw
+vectors — not FPS. No compact frame artifact writer exists on this harness.
 
 ### Distinct deterministic assertions (DEM vs overview)
 
@@ -124,7 +128,8 @@ cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --
   coverage still asserts zero ring pixels. Glass inside-pass detail
   (`AIR_FRAME_PROFILE_GLASS`) is not required.
 - Timestamps exclude upload/compile/CPU map gaps; reheat + readback can still
-  disturb clocks. Retain stage medians as attribution, not FPS.
+  disturb clocks. Block OFF-then-ON cohort order is avoided; ABBA paired deltas
+  are attribution only, not FPS or admission.
 - High-altitude 1×1 depth is the overview consumption oracle inside this harness;
   the standalone primary-only bench remains the lighter cost proxy.
 

@@ -3,6 +3,7 @@ use super::gpu_tests::{finite_rgba, read_bytes};
 use super::*;
 use crate::gfx::{
     frame_profile::FrameProfile,
+    global_relief::ReliefSnapshot,
     global_relief_transaction::{
         NativeReliefGenerationTransaction, ReliefGenerationRequest, ReliefLiveContext,
     },
@@ -29,6 +30,8 @@ const HEIGHT: u32 = 400;
 const WARMUP: usize = 4;
 const SAMPLES: usize = 16;
 const REHEAT_FRAMES: usize = 16;
+/// Balanced interleave order for timed samples (OFF=ON arm, not FPS).
+const FULL_SCENE_ABBA: [bool; 4] = [false, true, true, false];
 /// Same labels as ordinary FrameProfile GPU windows (not FPS).
 const FULL_SCENE_STAGE_LABELS: [&str; 11] = [
     "trace",
@@ -1418,6 +1421,31 @@ fn full_scene_stage_medians(samples: &[[f64; 11]]) -> [f64; 11] {
     })
 }
 
+fn full_scene_abba_block_pair_deltas(block: &[[f64; 11]; 4]) -> [[f64; 11]; 2] {
+    [
+        std::array::from_fn(|stage| block[1][stage] - block[0][stage]),
+        std::array::from_fn(|stage| block[2][stage] - block[3][stage]),
+    ]
+}
+
+fn full_scene_abba_paired_stage_medians(blocks: &[[[f64; 11]; 4]]) -> [f64; 11] {
+    assert!(!blocks.is_empty());
+    std::array::from_fn(|stage| {
+        let mut values: Vec<f64> = blocks
+            .iter()
+            .flat_map(|block| full_scene_abba_block_pair_deltas(block))
+            .map(|pair| pair[stage])
+            .collect();
+        values.sort_by(f64::total_cmp);
+        let mid = values.len() / 2;
+        if values.len() % 2 == 0 {
+            (values[mid - 1] + values[mid]) * 0.5
+        } else {
+            values[mid]
+        }
+    })
+}
+
 fn full_scene_poison_graph_targets(
     queue: &wgpu::Queue,
     targets: &ProFrameTargets,
@@ -1460,13 +1488,13 @@ fn full_scene_poison_graph_targets(
     );
 }
 
-/// Same authored Earth camera/settings/graph as `run_fixed_frame(Planet)`; only relief
-/// publication toggles between arms. Uses existing FrameProfile pass stamps + sync readback.
+/// Same authored Earth camera/settings/graph as `run_fixed_frame(Planet)`; arms toggle via
+/// cloned relief snapshots after a single `publish_frame_boundary` (no repeated publication).
 fn earth_overview_full_scene_timed_cohort(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
     graph: &mut ProFrameGraph,
-    buffers: &SceneBuffers,
+    buffers: &mut SceneBuffers,
     frame: &FrameState,
     view: &ViewState,
     options: FrameOptions,
@@ -1477,12 +1505,37 @@ fn earth_overview_full_scene_timed_cohort(
     character_uniforms: &[f32; 128],
     surface_shift: [f64; 3],
     profile: &mut FrameProfile,
-    expect_global_relief: bool,
-) -> (Vec<[f64; 11]>, Vec<u8>, Vec<String>) {
-    let mut stage_samples = Vec::with_capacity(SAMPLES);
-    let mut hdr_identity: Option<Vec<u8>> = None;
-    let mut primary_identity: Option<Vec<String>> = None;
+    off_snapshot: ReliefSnapshot,
+    on_snapshot: ReliefSnapshot,
+) -> (
+    Vec<[f64; 11]>,
+    Vec<[f64; 11]>,
+    Vec<[[f64; 11]; 4]>,
+    Vec<u8>,
+    Vec<u8>,
+    Vec<String>,
+    Vec<String>,
+) {
+    let mut off_stages = Vec::with_capacity(SAMPLES / 2);
+    let mut on_stages = Vec::with_capacity(SAMPLES / 2);
+    let mut abba_blocks = Vec::with_capacity(SAMPLES / 4);
+    let mut abba_block: Option<[[f64; 11]; 4]> = None;
+    let mut off_hdr: Option<Vec<u8>> = None;
+    let mut on_hdr: Option<Vec<u8>> = None;
+    let mut off_primary: Option<Vec<String>> = None;
+    let mut on_primary: Option<Vec<String>> = None;
     for index in 0..WARMUP + SAMPLES {
+        let timed = index >= WARMUP;
+        let published = if timed {
+            FULL_SCENE_ABBA[(index - WARMUP) % FULL_SCENE_ABBA.len()]
+        } else {
+            false
+        };
+        buffers.apply_global_relief_publication(if published {
+            on_snapshot.clone()
+        } else {
+            off_snapshot.clone()
+        });
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         if index >= WARMUP {
             let mut reheat = device.create_command_encoder(&Default::default());
@@ -1496,7 +1549,7 @@ fn earth_overview_full_scene_timed_cohort(
                     .expect("full-scene reheat capture requires owned relief buffer");
                 assert_eq!(
                     captured.requirements().global_relief,
-                    expect_global_relief,
+                    published,
                     "reheat capture must reflect publication arm"
                 );
                 graph
@@ -1527,10 +1580,9 @@ fn earth_overview_full_scene_timed_cohort(
             .expect("full-scene timed capture requires owned relief buffer");
         assert_eq!(
             captured.requirements().global_relief,
-            expect_global_relief,
+            published,
             "timed capture must reflect publication arm"
         );
-        // Binding 18 is present whenever the WorldDryRelief layout owns a relief buffer.
         assert!(
             buffers.global_relief_buffer().is_some(),
             "full-scene Earth A/B requires owned binding-18 relief buffer"
@@ -1555,12 +1607,18 @@ fn earth_overview_full_scene_timed_cohort(
                 Some(profile),
             )
             .unwrap();
-        // No window post/UI in this fixture; close the same 12-query contract as renderer.
         profile.stamp(&mut encoder, 10);
         profile.stamp(&mut encoder, 11);
         profile.resolve(&mut encoder, slot);
         queue.submit([encoder.finish()]);
-        profile.submitted(slot, if expect_global_relief { "earth-on" } else { "earth-off" });
+        profile.submitted(
+            slot,
+            if published {
+                "earth-on"
+            } else {
+                "earth-off"
+            },
+        );
         let intervals = profile
             .take_submitted_intervals(device, slot)
             .expect("full-scene stage timestamp readback");
@@ -1588,24 +1646,58 @@ fn earth_overview_full_scene_timed_cohort(
             }
             primary_hashes.push(format!("{:x}", Sha256::digest(data)));
         }
-        if let Some(expected) = &hdr_identity {
-            assert_eq!(&output, expected, "HDR drifted at sample {index}");
-        } else {
-            hdr_identity = Some(output);
+        if published {
+            if let Some(expected) = &on_hdr {
+                assert_eq!(&output, expected, "ON HDR drifted at sample {index}");
+            } else {
+                on_hdr = Some(output);
+            }
+            if let Some(expected) = &on_primary {
+                assert_eq!(&primary_hashes, expected, "ON primary drifted at sample {index}");
+            } else {
+                on_primary = Some(primary_hashes);
+            }
+        } else if timed {
+            if let Some(expected) = &off_hdr {
+                assert_eq!(&output, expected, "OFF HDR drifted at sample {index}");
+            } else {
+                off_hdr = Some(output);
+            }
+            if let Some(expected) = &off_primary {
+                assert_eq!(&primary_hashes, expected, "OFF primary drifted at sample {index}");
+            } else {
+                off_primary = Some(primary_hashes);
+            }
         }
-        if let Some(expected) = &primary_identity {
-            assert_eq!(&primary_hashes, expected, "Primary drifted at sample {index}");
-        } else {
-            primary_identity = Some(primary_hashes);
-        }
-        if index >= WARMUP {
-            stage_samples.push(intervals);
+        if timed {
+            if published {
+                on_stages.push(intervals);
+            } else {
+                off_stages.push(intervals);
+            }
+            let slot = (index - WARMUP) % 4;
+            if slot == 0 {
+                abba_block = Some([intervals, [0.; 11], [0.; 11], [0.; 11]]);
+            } else if let Some(block) = &mut abba_block {
+                block[slot] = intervals;
+                if slot == 3 {
+                    abba_blocks.push(block.clone());
+                    abba_block = None;
+                }
+            }
         }
     }
+    assert_eq!(off_stages.len(), SAMPLES / 2);
+    assert_eq!(on_stages.len(), SAMPLES / 2);
+    assert_eq!(abba_blocks.len(), SAMPLES / 4);
     (
-        stage_samples,
-        hdr_identity.expect("full-scene HDR identity"),
-        primary_identity.expect("full-scene primary identity"),
+        off_stages,
+        on_stages,
+        abba_blocks,
+        off_hdr.expect("full-scene OFF HDR identity"),
+        on_hdr.expect("full-scene ON HDR identity"),
+        off_primary.expect("full-scene OFF primary identity"),
+        on_primary.expect("full-scene ON primary identity"),
     )
 }
 
@@ -1720,7 +1812,8 @@ fn native_earth_overview_full_scene_ab_gpu() {
     .unwrap();
     // OFF: staged unpublished disabled header (Planet QA commit seam), same buffers/graph.
     let mut buffers = SceneBuffers::new_with_water_capability(&device, false);
-    buffers.apply_global_relief_publication(tx.snapshot());
+    let off_snapshot = tx.snapshot();
+    buffers.apply_global_relief_publication(off_snapshot.clone());
     assert!(
         buffers.global_relief_buffer().is_some(),
         "OFF requires owned relief buffer for WorldDryRelief capture"
@@ -1839,24 +1932,6 @@ fn native_earth_overview_full_scene_ab_gpu() {
     };
     let high_alt = overview_geodetic_view([0.0, 0.0, 1.0], ALT_E, 1.0, 1.0);
 
-    let (off_stages, off_hdr, off_primary) = earth_overview_full_scene_timed_cohort(
-        &device,
-        &queue,
-        &mut graph,
-        &buffers,
-        &frame,
-        &view,
-        options,
-        &mut targets,
-        &scene,
-        &textures,
-        &character,
-        &character_uniforms,
-        surface_shift,
-        &mut frame_profile,
-        false,
-    );
-    assert_eq!(off_stages.len(), SAMPLES);
     // OFF high-altitude depth before publication (eligible overview view; DEM still uploaded).
     let off_high = overview_primary_hit(
         &device,
@@ -1892,6 +1967,7 @@ fn native_earth_overview_full_scene_ab_gpu() {
         "published packet must be the staged embedded overview"
     );
     let on_epoch = publication.snapshot.binding_epoch;
+    let on_snapshot = publication.snapshot.clone();
     buffers.apply_global_relief_publication(publication.snapshot);
     assert!(
         buffers.global_relief_enabled(),
@@ -1917,12 +1993,24 @@ fn native_earth_overview_full_scene_ab_gpu() {
         packet.source_sha256(),
         packet.payload_sha256(),
     );
+    assert_ne!(
+        off_snapshot.binding_epoch, on_snapshot.binding_epoch,
+        "single publish must advance binding epoch for ON arm"
+    );
 
-    let (on_stages, on_hdr, on_primary) = earth_overview_full_scene_timed_cohort(
+    let (
+        off_stages,
+        on_stages,
+        abba_blocks,
+        off_hdr,
+        on_hdr,
+        off_primary,
+        on_primary,
+    ) = earth_overview_full_scene_timed_cohort(
         &device,
         &queue,
         &mut graph,
-        &buffers,
+        &mut buffers,
         &frame,
         &view,
         options,
@@ -1933,9 +2021,12 @@ fn native_earth_overview_full_scene_ab_gpu() {
         &character_uniforms,
         surface_shift,
         &mut frame_profile,
-        true,
+        off_snapshot.clone(),
+        on_snapshot.clone(),
     );
-    assert_eq!(on_stages.len(), SAMPLES);
+    assert_eq!(off_stages.len(), SAMPLES / 2);
+    assert_eq!(on_stages.len(), SAMPLES / 2);
+    assert_eq!(abba_blocks.len(), SAMPLES / 4);
     // Local DEM precedence: ground Ball footprint masks overview (ray-intersections.js),
     // so identical primary G-buffers with overview bound is expected — not a binding defect.
     assert!(
@@ -1947,6 +2038,8 @@ fn native_earth_overview_full_scene_ab_gpu() {
         "local DEM precedence: ground Ball primary G-buffers stay identical with overview bound over DEM footprint"
     );
     // Eligible high-altitude overview consumption on the same primary graph + transaction.
+    buffers.apply_global_relief_publication(on_snapshot);
+    assert!(buffers.global_relief_enabled());
     let on_high = overview_primary_hit(
         &device,
         &queue,
@@ -2007,20 +2100,27 @@ fn native_earth_overview_full_scene_ab_gpu() {
 
     let off_med = full_scene_stage_medians(&off_stages);
     let on_med = full_scene_stage_medians(&on_stages);
+    let paired_med = full_scene_abba_paired_stage_medians(&abba_blocks);
     let off_sum: f64 = off_med.iter().sum();
     let on_sum: f64 = on_med.iter().sum();
+    let paired_sum: f64 = paired_med.iter().sum();
     let stage_pairs: Vec<_> = FULL_SCENE_STAGE_LABELS
         .iter()
-        .zip(off_med.iter().zip(on_med.iter()))
-        .map(|(label, (off, on))| format!("{label}:off={off:.6}:on={on:.6}"))
+        .zip(
+            off_med
+                .iter()
+                .zip(on_med.iter().zip(paired_med.iter())),
+        )
+        .map(|(label, (off, (on, pair)))| format!("{label}:off={off:.6}:on={on:.6}:pairΔ={pair:.6}"))
         .collect();
     println!(
-        "Earth overview full-scene A/B GPU stage totals (median ms, not FPS): size={}x{} warmup={} reheat={} samples={} offSumMs={off_sum:.6} onSumMs={on_sum:.6} stages=[{}] offHdrSha256={:x} onHdrSha256={:x} demPrimaryEqual=true highOff={} highOn={} hE={equator_height} highΔ={high_delta} spherePixels={sphere_pixels} boxPixels={box_pixels} ringPixels={ring_pixels}",
+        "Earth overview full-scene A/B GPU stage totals (median ms, not FPS): order=ABBA size={}x{} warmup={} reheat={} samples={} pairs={} offSumMs={off_sum:.6} onSumMs={on_sum:.6} pairSumMs={paired_sum:.6} stages=[{}] offHdrSha256={:x} onHdrSha256={:x} demPrimaryEqual=true highOff={} highOn={} hE={equator_height} highΔ={high_delta} spherePixels={sphere_pixels} boxPixels={box_pixels} ringPixels={ring_pixels} rawOffStages={off_stages:?} rawOnStages={on_stages:?} rawPairBlocks={abba_blocks:?}",
         WIDTH,
         HEIGHT,
         WARMUP,
         REHEAT_FRAMES,
         SAMPLES,
+        abba_blocks.len() * 2,
         stage_pairs.join(", "),
         Sha256::digest(&off_hdr),
         Sha256::digest(&on_hdr),
