@@ -74,7 +74,29 @@ set AIR_GPU_BACKEND=vulkan
 cargo test --offline --release --manifest-path native/Cargo.toml --features native-jolt --lib gfx::orbit_relief_gpu_tests::native_global_positive_field_interval_low_sun_gpu -- --ignored --exact --nocapture
 ```
 
-GPU zenith arm checks baseline vs candidate interval depth only; CPU `solarRayOccluded` zenith control stays authoritative for clear-sky semantics on this fixture.
+GPU zenith arm checks baseline vs candidate interval depth only. CPU zenith clear
+control uses `decodeGlobalRelief.sampleHeight` / `globalReliefCoarseHeight` and the
+frozen 60 km (plus extended 120 km analytic) march in
+`tests/global-positive-field-interval.test.mjs`. Native `relief_sample_height_m` must
+match that WGSL coarse path (`BASE_HEADER_FLOATS`/`GLOBAL_RELIEF_HDR` = 16, pixel-centre
+`lon+180` normalization and pole caps). A prior QA mistake used texel offset word 8
+(south-pole header) and a non-centred longitude formula (~687 m Node); an older native
+helper used header offset 16 but still omitted the pixel-centre shift (~2217 m Vulkan);
+both disagree with the shader (~2112 m at 27.5°N 86.3°E). Low-sun blocker/smooth-clear
+remain geometry-backed at ~2112 m witness height; only the zenith arm contradicts the CPU
+stepped / first-hit oracle (~2112 m clear). **Observed ETOPO hits (80fd07cb1 Vulkan, prior
+fixture):** with `camera_height=0` at the biased `shadow_ro`, low-sun **69266.38 m**; zenith
+**2112.12 m** (CPU clear); interval baseline/candidate still matched within 1e-3 m. **Observed
+(aligned sampler, strict `camera_height=0` re-run):** low-sun **67762.22 m**; zenith **2112.1218 m**
+(contradicts CPU). Those low-sun distances were **not** verified against the first-hit oracle.
+**Inferred (not runtime-proven):** `uCameraHeight` (`bodyCenterRadius.w`) participates in
+overview relief marching, so zero height at a ~6373 km ray origin can mis-scale the witness march.
+**Current source (unverified Vulkan):** test asserts zenith miss and first-hit oracle; native
+`relief_ray_view` supplies radial `camera_height` from f64 altitude at the world ray origin and
+uses an orthonormal reference-axis fallback when forward ∥ geodetic up; center 1×1 rays still
+follow `proCameraRay` at uv=(0,0) (`normalize(forward)` only — **inferred** right/up do not
+deflect the center pixel at zero FOV offset). Post-fix Vulkan acceptance was **not** obtained
+(tool rejection).
 
 Full-scene sibling `native_global_positive_field_interval_full_scene_ab_gpu`
 (`AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1`): fixed Earth Ball view,

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
+import { GLOBAL_RELIEF_CONTRACT as globalReliefContract } from '../engine/terrain/global-relief-contract.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { useGlobalPositiveFieldInterval } from '../tools/candidates/global-positive-field-interval.mjs';
 import {
@@ -13,6 +14,10 @@ import { registerGlobalPositiveFieldInterval } from '../shaders/webgpu/global-po
 
 const BODY_RADIUS_M = 6_371_000;
 const INTERVAL_ROOT_EPS_M = 1e-3;
+/** Extended ETOPO march for zenith clear beyond the frozen 60 km witness budget. */
+const ZENITH_ANALYTIC_MAX_M = 120_000;
+const ZENITH_ANALYTIC_STEP_M = 20;
+const f32 = x => Math.fround(x);
 /** Frozen ETOPO overview-v1 low-sun witness (Himalaya foothills → ridge); not runtime config. */
 const ETOPO_LOW_SUN_WITNESS = Object.freeze({
   receiverLat: 27.5,
@@ -103,6 +108,12 @@ const vec = {
   sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
   scale: (a, s) => a.map(v => v * s),
   len: a => Math.hypot(a[0], a[1], a[2]),
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ],
   normalize: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return a.map(v => v / l); },
 };
 
@@ -138,9 +149,82 @@ function solarRayOccluded(ro, rd, relief, smoothReference) {
   return false;
 }
 
-function etopoLowSunShadowRays(relief) {
+/** overview-v1 `globalReliefCoarseHeight`; mirrors `relief_sample_height_m` in orbit_relief_gpu_tests.rs. */
+function globalReliefCoarseHeightPacket(packet, lat, lon) {
+  const hdr = globalReliefContract.HEADER_FLOATS;
+  const width = packet[2];
+  const height = packet[3];
+  const w = width;
+  const h = height;
+  const northPole = packet[7];
+  const southPole = packet[8];
+  let lonN = lon + 180;
+  lonN -= 360 * Math.floor(lonN / 360);
+  if (lonN < 0) lonN += 360;
+  const x = lonN / 360 * w - 0.5;
+  const rawY = (90 - lat) / 180 * h - 0.5;
+  const y = Math.max(0, Math.min(h - 1, rawY));
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const fx = x - ix;
+  const fy = y - iy;
+  const wrapX = cx => ((cx % width) + width) % width;
+  const texel = (cx, cy) => packet[hdr + Math.max(0, Math.min(height - 1, cy)) * width + wrapX(cx)];
+  if (rawY < 0) {
+    const row0 = texel(ix, 0) * (1 - fx) + texel(ix + 1, 0) * fx;
+    return northPole + (row0 - northPole) * (rawY + 0.5) * 2;
+  }
+  if (rawY > h - 1) {
+    const rowS = texel(ix, height - 1) * (1 - fx) + texel(ix + 1, height - 1) * fx;
+    return southPole + (rowS - southPole) * (h - 0.5 - rawY) * 2;
+  }
+  const rowA = texel(ix, iy) * (1 - fx) + texel(ix + 1, iy) * fx;
+  const rowB = texel(ix, iy + 1) * (1 - fx) + texel(ix + 1, iy + 1) * fx;
+  return rowA * (1 - fy) + rowB * fy;
+}
+
+/** Camera basis with forward along `forward` and up near the local geodetic normal; mirrors native relief_ray_view. */
+function reliefRayView(camPos, forward, geodeticUp) {
+  const f = vec.normalize(forward);
+  const upHint = vec.normalize(geodeticUp);
+  let right = vec.cross(upHint, f);
+  let rightLen = vec.len(right);
+  if (rightLen < 1e-6) {
+    const reference = Math.abs(f[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    right = vec.cross(reference, f);
+    rightLen = vec.len(right);
+  }
+  right = vec.scale(right, 1 / (rightLen || 1));
+  const up = vec.normalize(vec.cross(f, right));
+  const cameraHeight = Math.max(0, vec.len(camPos) - BODY_RADIUS_M);
+  return { camPos, forward: f, right, up, cameraHeight };
+}
+
+/** write_uniforms f64 normalize then f32 store, as in native/src/gfx/uniforms.rs. */
+function uniformCameraBasis(forward, right, up) {
+  const normalizeF64 = a => {
+    const l = Math.hypot(...a) || 1;
+    return a.map(v => v / l);
+  };
+  const fwd = normalizeF64(forward).map(f32);
+  const rgt = normalizeF64(right).map(f32);
+  const u = normalizeF64(up).map(f32);
+  const renormalize = a => {
+    const l = Math.hypot(...a) || 1;
+    return a.map(v => v / l);
+  };
+  return { forward: renormalize(fwd), right: renormalize(rgt), up: renormalize(u) };
+}
+
+/** proCameraRay(proScreenUv center) at 1×1: rd = normalize(forward); right/up do not enter at uv=(0,0). */
+function shaderCenterPrimaryRay(basis) {
+  const u = uniformCameraBasis(basis.forward, basis.right, basis.up);
+  return vec.normalize(u.forward);
+}
+
+function etopoLowSunShadowRays(relief, { packetHeightM } = {}) {
   const cfg = ETOPO_LOW_SUN_WITNESS;
-  const surfaceHeight = relief.sampleHeight(cfg.receiverLat, cfg.receiverLon);
+  const surfaceHeight = packetHeightM ?? relief.sampleHeight(cfg.receiverLat, cfg.receiverLon);
   const surface = posFromGeodetic(cfg.receiverLat, cfg.receiverLon, surfaceHeight);
   const up = unitFromLatLon(cfg.receiverLat, cfg.receiverLon);
   const sunDir = vec.normalize(vec.sub(
@@ -149,6 +233,17 @@ function etopoLowSunShadowRays(relief) {
   ));
   const shadowRo = vec.add(vec.add(surface, vec.scale(up, cfg.surfaceBiasM)), vec.scale(sunDir, cfg.sunRayBiasM));
   return { shadowRo, sunDir, zenithDir: up, surfaceHeight };
+}
+
+function reliefRayFirstHitM(ro, rd, relief, { maxMarchM, stepM, minMarchM = 15, reliefSurfaceTolM = 1 } = {}) {
+  for (let t = minMarchM; t < maxMarchM; t += stepM) {
+    const p = vec.add(ro, vec.scale(rd, t));
+    const r = vec.len(p);
+    const u = vec.scale(p, 1 / r);
+    const h = relief.sampleHeight(...latLonFromUnit(u));
+    if (r < BODY_RADIUS_M + h - reliefSurfaceTolM) return t;
+  }
+  return -1;
 }
 
 test('unfused certificate reuses the shared positive-exterior support step transform', () => {
@@ -305,7 +400,67 @@ test('QA-only low-sun relief visibility witness on overview-v1 ETOPO interval sk
   assert.equal(
     solarRayOccluded(shadowRo, zenithDir, relief, false),
     false,
-    'clear control: zenith solar ray must remain unobstructed on relief',
+    'clear control: zenith solar ray must remain unobstructed on relief within the 60 km witness march',
+  );
+  assert.equal(
+    reliefRayFirstHitM(shadowRo, zenithDir, relief, {
+      maxMarchM: ZENITH_ANALYTIC_MAX_M,
+      stepM: ZENITH_ANALYTIC_STEP_M,
+      reliefSurfaceTolM: ETOPO_LOW_SUN_WITNESS.reliefSurfaceTolM,
+    }),
+    -1,
+    'zenith decodeGlobalRelief oracle stays clear through extended analytic march',
+  );
+
+  const up = unitFromLatLon(ETOPO_LOW_SUN_WITNESS.receiverLat, ETOPO_LOW_SUN_WITNESS.receiverLon);
+  const zenithView = reliefRayView(shadowRo, zenithDir, up);
+  const zenithShaderRd = shaderCenterPrimaryRay(zenithView);
+  assert.ok(
+    vec.dot(zenithShaderRd, zenithDir) > 1 - 1e-5,
+    'shader center primary ray matches geodetic zenith after f32 uniform normalize',
+  );
+  assert.ok(
+    Math.abs(vec.dot(zenithView.forward, zenithView.right)) < 1e-5,
+    'relief_ray_view orthonormal fallback keeps forward ⊥ right when forward ∥ geodetic up',
+  );
+  const fovScaleAtZero = 0;
+  const rdWithBasisOffset = vec.normalize(vec.add(
+    zenithView.forward,
+    vec.add(vec.scale(zenithView.right, 0 * fovScaleAtZero), vec.scale(zenithView.up, 0 * fovScaleAtZero)),
+  ));
+  assert.ok(
+    vec.dot(zenithShaderRd, vec.normalize(rdWithBasisOffset.map(f32))) > 1 - 1e-5,
+    'proCameraRay at center uv ignores right/up even when the view basis is degenerate',
+  );
+
+  const packetHeightM = globalReliefCoarseHeightPacket(
+    packet, ETOPO_LOW_SUN_WITNESS.receiverLat, ETOPO_LOW_SUN_WITNESS.receiverLon,
+  );
+  const decodeHeightM = relief.sampleHeight(
+    ETOPO_LOW_SUN_WITNESS.receiverLat, ETOPO_LOW_SUN_WITNESS.receiverLon,
+  );
+  assert.ok(
+    Math.abs(packetHeightM - decodeHeightM) < 1e-3,
+    'WGSL coarse packet sample must match decodeGlobalRelief at the Himalaya witness',
+  );
+  assert.ok(
+    Math.abs(f32(packetHeightM) - f32(decodeHeightM)) < 1,
+    'f32 witness height for shadow_ro matches decode within 1 m',
+  );
+  const gpuMatched = etopoLowSunShadowRays(relief, { packetHeightM: f32(packetHeightM) });
+  assert.equal(
+    reliefRayFirstHitM(
+      gpuMatched.shadowRo.map(f32),
+      shaderCenterPrimaryRay(reliefRayView(gpuMatched.shadowRo, gpuMatched.zenithDir, up)),
+      relief,
+      {
+        maxMarchM: ETOPO_LOW_SUN_WITNESS.maxMarchM,
+        stepM: ETOPO_LOW_SUN_WITNESS.marchStepM,
+        reliefSurfaceTolM: ETOPO_LOW_SUN_WITNESS.reliefSurfaceTolM,
+      },
+    ),
+    -1,
+    'GPU-matched f32 shadow_ro and center primary ray stay zenith-clear within the 60 km witness march',
   );
 
   const reliefProfile = {

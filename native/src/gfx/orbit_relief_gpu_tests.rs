@@ -627,6 +627,10 @@ mod low_sun_himalaya_witness {
     pub const SUN_TARGET_HEIGHT_M: f64 = 4_000.0;
     pub const SURFACE_BIAS_M: f32 = 25.0;
     pub const SUN_RAY_BIAS_M: f32 = 2.0;
+    pub const MIN_MARCH_M: f32 = 15.0;
+    pub const MARCH_STEP_M: f32 = 80.0;
+    pub const MAX_MARCH_M: f32 = 60_000.0;
+    pub const RELIEF_SURFACE_TOL_M: f32 = 1.0;
 }
 
 fn unit_from_lat_lon(lat: f64, lon: f64) -> [f32; 3] {
@@ -664,28 +668,47 @@ fn scale3(a: [f32; 3], s: f32) -> [f32; 3] {
     a.map(|v| v * s)
 }
 
+fn cross3(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
+/// Radial altitude above the QA sphere from the actual ray origin (`uCameraHeight` contract).
+fn radial_altitude_m(cam_pos: [f32; 3]) -> f32 {
+    let r = (f64::from(cam_pos[0]).powi(2)
+        + f64::from(cam_pos[1]).powi(2)
+        + f64::from(cam_pos[2]).powi(2))
+    .sqrt();
+    (r - f64::from(RADIUS)).max(0.0) as f32
+}
+
 /// Camera basis with forward along `forward` and up near the local geodetic normal.
-fn relief_ray_view(cam_pos: [f32; 3], forward: [f32; 3], geodetic_up: [f32; 3]) -> ViewState {
+fn relief_ray_view(world_ray_origin: [f32; 3], forward: [f32; 3], geodetic_up: [f32; 3]) -> ViewState {
     let forward = normalize3(forward);
-    let mut right = [
-        geodetic_up[1] * forward[2] - geodetic_up[2] * forward[1],
-        geodetic_up[2] * forward[0] - geodetic_up[0] * forward[2],
-        geodetic_up[0] * forward[1] - geodetic_up[1] * forward[0],
-    ];
-    let right_len = (f64::from(right[0]).powi(2)
+    let geodetic_up = normalize3(geodetic_up);
+    let mut right = cross3(geodetic_up, forward);
+    let mut right_len = (f64::from(right[0]).powi(2)
         + f64::from(right[1]).powi(2)
         + f64::from(right[2]).powi(2))
     .sqrt();
     if right_len < 1e-6 {
-        right = [1.0, 0.0, 0.0];
-    } else {
-        right = right.map(|v| v / right_len as f32);
+        let reference = if f64::from(forward[1]).abs() < 0.9 {
+            [0.0, 1.0, 0.0]
+        } else {
+            [1.0, 0.0, 0.0]
+        };
+        right = cross3(reference, forward);
+        right_len = (f64::from(right[0]).powi(2)
+            + f64::from(right[1]).powi(2)
+            + f64::from(right[2]).powi(2))
+        .sqrt();
     }
-    let up = [
-        forward[1] * right[2] - forward[2] * right[1],
-        forward[2] * right[0] - forward[0] * right[2],
-        forward[0] * right[1] - forward[1] * right[0],
-    ];
+    right = right.map(|v| v / right_len.max(1e-12) as f32);
+    let up = normalize3(cross3(forward, right));
+    let camera_height = radial_altitude_m(world_ray_origin);
     ViewState {
         orbital_coordinates: None,
         ray_y_sign: -1.0,
@@ -693,17 +716,82 @@ fn relief_ray_view(cam_pos: [f32; 3], forward: [f32; 3], geodetic_up: [f32; 3]) 
         resolution_width: 1.0,
         resolution_height: 1.0,
         eye_offset_x: 0.0,
-        cam_pos,
+        cam_pos: world_ray_origin,
         cam_yaw: 0.0,
         cam_pitch: 0.0,
         cam_roll: 0.0,
         body_center: [0.0; 3],
-        camera_height: 0.0,
+        camera_height,
         render_origin: [0.0; 3],
         cam_forward: Some(forward),
         cam_right: Some(right),
         cam_up: Some(up),
     }
+}
+
+fn lat_lon_from_unit(u: [f32; 3]) -> (f64, f64) {
+    let lat = f64::from(u[1].clamp(-1.0, 1.0).asin()) * 180.0 / std::f64::consts::PI;
+    let lon = f64::from(u[0].atan2(u[2])) * 180.0 / std::f64::consts::PI;
+    (lat, lon)
+}
+
+fn smooth_ray_occluded_cpu(
+    ro: [f32; 3],
+    rd: [f32; 3],
+    max_march_m: f32,
+    step_m: f32,
+    min_march_m: f32,
+) -> bool {
+    let mut t = min_march_m;
+    while t < max_march_m {
+        let p = add3(ro, scale3(rd, t));
+        let r = (f64::from(p[0]).powi(2) + f64::from(p[1]).powi(2) + f64::from(p[2]).powi(2))
+            .sqrt() as f32;
+        if r < RADIUS {
+            return true;
+        }
+        t += step_m;
+    }
+    false
+}
+
+/// Mirrors `reliefRayFirstHitM` in global-positive-field-interval.test.mjs; `None` = miss.
+fn relief_ray_first_hit_m(
+    ro: [f32; 3],
+    rd: [f32; 3],
+    packet: &crate::world::relief_packet::GlobalReliefPacket,
+    max_march_m: f32,
+    step_m: f32,
+    min_march_m: f32,
+    tol_m: f32,
+) -> Option<f32> {
+    let mut t = min_march_m;
+    while t < max_march_m {
+        let p = add3(ro, scale3(rd, t));
+        let r = (f64::from(p[0]).powi(2) + f64::from(p[1]).powi(2) + f64::from(p[2]).powi(2))
+            .sqrt() as f32;
+        let u = scale3(p, 1.0 / r);
+        let (lat, lon) = lat_lon_from_unit(u);
+        let h = relief_sample_height_m(packet, lat, lon);
+        if r < RADIUS + h - tol_m {
+            return Some(t);
+        }
+        t += step_m;
+    }
+    None
+}
+
+/// Mirrors `solarRayOccluded` in global-positive-field-interval.test.mjs.
+fn relief_ray_occluded_cpu(
+    ro: [f32; 3],
+    rd: [f32; 3],
+    packet: &crate::world::relief_packet::GlobalReliefPacket,
+    max_march_m: f32,
+    step_m: f32,
+    min_march_m: f32,
+    tol_m: f32,
+) -> bool {
+    relief_ray_first_hit_m(ro, rd, packet, max_march_m, step_m, min_march_m, tol_m).is_some()
 }
 
 fn etopo_low_sun_shadow_rays(
@@ -728,33 +816,53 @@ fn etopo_low_sun_shadow_rays(
         add3(surface, scale3(up, cfg::SURFACE_BIAS_M)),
         scale3(sun_dir, cfg::SUN_RAY_BIAS_M),
     );
-    (shadow_ro, sun_dir, up)
+    // Mirror Node `f32` uniform store path for GPU-matched witness origins.
+    let f32_pose = |v: [f32; 3]| v.map(f32::from);
+    (
+        f32_pose(shadow_ro),
+        f32_pose(sun_dir),
+        f32_pose(up),
+    )
 }
 
+/// Matches overview-v1 `globalReliefCoarseHeight` / `decodeGlobalRelief.sampleHeight`.
 fn relief_sample_height_m(packet: &crate::world::relief_packet::GlobalReliefPacket, lat: f64, lon: f64) -> f32 {
     let words = packet.words();
     let width = words[2] as usize;
     let height = words[3] as usize;
-    let la = lat.to_radians();
-    let lo = lon.to_radians();
-    let fy = (90.0 - lat) / 180.0 * height as f64;
-    let fx = lon / 360.0 * width as f64 + 0.5 * width as f64;
-    let ix = fx.floor() as isize;
-    let iy = fy.floor().max(0.0).min((height - 2) as f64) as usize;
-    let fx = fx - fx.floor();
-    let fy = fy - fy.floor();
-    let wrap = |cx: isize| -> usize {
-        if cx < 0 {
-            (width as isize + cx).rem_euclid(width as isize) as usize
-        } else {
-            (cx as usize) % width
-        }
+    let w = f64::from(words[2]);
+    let h = f64::from(words[3]);
+    let north_pole = f64::from(words[7]);
+    let south_pole = f64::from(words[8]);
+    let mut lon_n = lon + 180.0;
+    lon_n -= 360.0 * lon_n.floor();
+    if lon_n < 0.0 {
+        lon_n += 360.0;
+    }
+    let x = lon_n / 360.0 * w - 0.5;
+    let raw_y = (90.0 - lat) / 180.0 * h - 0.5;
+    let y = raw_y.clamp(0.0, h - 1.0);
+    let ix = x.floor() as i32;
+    let iy = y.floor() as i32;
+    let fx = x - f64::from(ix);
+    let fy = y - f64::from(iy);
+    let wrap_x = |cx: i32| -> usize { (cx as isize).rem_euclid(width as isize) as usize };
+    let texel = |cx: i32, cy: i32| -> f32 {
+        let yy = cy.clamp(0, height as i32 - 1) as usize;
+        words[BASE_HEADER_FLOATS + yy * width + wrap_x(cx)]
     };
-    let texel = |x: usize, y: usize| words[BASE_HEADER_FLOATS + y * width + x];
-    let row_a = texel(wrap(ix), iy) * (1.0 - fx as f32) + texel(wrap(ix + 1), iy) * fx as f32;
-    let row_b = texel(wrap(ix), iy + 1) * (1.0 - fx as f32) + texel(wrap(ix + 1), iy + 1) * fx as f32;
-    let _ = (la, lo);
-    row_a * (1.0 - fy as f32) + row_b * fy as f32
+    if raw_y < 0.0 {
+        let row0 = f64::from(texel(ix, 0)) * (1.0 - fx) + f64::from(texel(ix + 1, 0)) * fx;
+        return (north_pole + (row0 - north_pole) * (raw_y + 0.5) * 2.0) as f32;
+    }
+    if raw_y > h - 1.0 {
+        let row_s = f64::from(texel(ix, height as i32 - 1)) * (1.0 - fx)
+            + f64::from(texel(ix + 1, height as i32 - 1)) * fx;
+        return (south_pole + (row_s - south_pole) * (h - 0.5 - raw_y) * 2.0) as f32;
+    }
+    let row_a = f64::from(texel(ix, iy)) * (1.0 - fx) + f64::from(texel(ix + 1, iy)) * fx;
+    let row_b = f64::from(texel(ix, iy + 1)) * (1.0 - fx) + f64::from(texel(ix + 1, iy + 1)) * fx;
+    (row_a * (1.0 - fy) + row_b * fy) as f32
 }
 
 /// GPU witness along frozen Himalaya solar rays using the shared overview-v1
@@ -797,6 +905,7 @@ fn native_global_positive_field_interval_low_sun_gpu() {
     }))
     .expect("low-sun witness adapter");
     let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
+    println!("Low-sun global positive field interval adapter: {:?}", adapter.get_info());
     let (device, queue) = pollster::block_on(adapter.request_device(
         &wgpu::DeviceDescriptor {
             required_features: features,
@@ -828,6 +937,40 @@ fn native_global_positive_field_interval_low_sun_gpu() {
         low_sun_himalaya_witness::RECEIVER_LON,
     );
     let (shadow_ro, sun_dir, zenith_dir) = etopo_low_sun_shadow_rays(sample_height);
+    use low_sun_himalaya_witness as cfg;
+    let march = (
+        cfg::MAX_MARCH_M,
+        cfg::MARCH_STEP_M,
+        cfg::MIN_MARCH_M,
+        cfg::RELIEF_SURFACE_TOL_M,
+    );
+    assert!(
+        !smooth_ray_occluded_cpu(shadow_ro, sun_dir, march.0, march.1, march.2),
+        "CPU smooth-clear: low-sun solar ray must stay unobstructed on smooth sphere at sampleHeight={sample_height}"
+    );
+    assert!(
+        relief_ray_occluded_cpu(shadow_ro, sun_dir, &packet, march.0, march.1, march.2, march.3),
+        "CPU terrain blocker: low-sun solar ray must intersect ETOPO relief at sampleHeight={sample_height}"
+    );
+    assert!(
+        !relief_ray_occluded_cpu(shadow_ro, zenith_dir, &packet, march.0, march.1, march.2, march.3),
+        "CPU zenith clear: zenith must stay unobstructed after sampler alignment (sampleHeight={sample_height})"
+    );
+    let cpu_blocker_first_m = relief_ray_first_hit_m(
+        shadow_ro,
+        sun_dir,
+        &packet,
+        march.0,
+        march.1,
+        march.2,
+        march.3,
+    )
+    .expect("CPU relief blocker first-hit oracle");
+    let witness_altitude_m = radial_altitude_m(shadow_ro);
+    let march_oracle_tol_m = march.1 + march.3 + DISTANCE_TOLERANCE_M;
+    println!(
+        "Low-sun CPU oracle: sampleHeight={sample_height} witnessAltitude={witness_altitude_m} smoothClear=true reliefBlocked=true zenithClear=true cpuBlockerFirstM={cpu_blocker_first_m} marchOracleTolM={march_oracle_tol_m}"
+    );
     let scene_activation = 1u64;
     let mut tx = NativeReliefGenerationTransaction::new(&device, f64::from(RADIUS)).unwrap();
     tx.stage(
@@ -906,10 +1049,14 @@ fn native_global_positive_field_interval_low_sun_gpu() {
             relief_ray_view(shadow_ro, zenith_dir, up),
             &relief_buffers,
             false,
-            false,
+            true,
         ),
     ];
     for (label, view, buffers, expect_relief_hit, expect_clear) in cases {
+        assert_eq!(
+            view.camera_height, witness_altitude_m,
+            "{label}: camera_height must match radial altitude at shadow_ro"
+        );
         let base = trace_primary_hit(
             &baseline, &device, &queue, &frame, &view, buffers, &textures,
         );
@@ -920,6 +1067,12 @@ fn native_global_positive_field_interval_low_sun_gpu() {
             base.iter().chain(cand.iter()).all(|v| v.is_finite()),
             "{label}: nonfinite primary readback"
         );
+        println!(
+            "Low-sun interval witness {label}: baseDepth={:.6}m candDepth={:.6}m pairDelta={:.6}m reliefHit={expect_relief_hit} clear={expect_clear}",
+            base[3],
+            cand[3],
+            (base[3] - cand[3]).abs()
+        );
         assert!(
             (base[3] - cand[3]).abs() <= POSITIVE_FIELD_AB_DEPTH_EPS,
             "{label}: interval depth baseline {} vs candidate {} (eps={POSITIVE_FIELD_AB_DEPTH_EPS})",
@@ -928,8 +1081,23 @@ fn native_global_positive_field_interval_low_sun_gpu() {
         );
         if expect_relief_hit {
             assert!(base[3] > 0.0 && cand[3] > 0.0, "{label}: ETOPO must block solar ray");
+            assert!(
+                (base[3] - cpu_blocker_first_m).abs() <= march_oracle_tol_m
+                    && (cand[3] - cpu_blocker_first_m).abs() <= march_oracle_tol_m,
+                "{label}: GPU depth base={base_d} cand={cand_d} vs CPU first-hit {cpu_blocker_first_m} (tol={march_oracle_tol_m})",
+                base_d = base[3],
+                cand_d = cand[3],
+            );
         }
-        if !expect_relief_hit && !expect_clear && label != "ZenithControl" {
+        if expect_clear {
+            assert!(
+                base[3] < 0.0 && cand[3] < 0.0,
+                "{label}: zenith must miss ETOPO on both interval arms (base={} cand={})",
+                base[3],
+                cand[3]
+            );
+        }
+        if !expect_relief_hit && !expect_clear {
             assert!(
                 base[3] < 0.0 && cand[3] < 0.0,
                 "{label}: smooth sphere reference must not block outward solar ray (base={} cand={})",
@@ -937,14 +1105,9 @@ fn native_global_positive_field_interval_low_sun_gpu() {
                 cand[3]
             );
         }
-        println!(
-            "Low-sun interval witness {label}: baseDepth={} candDepth={} reliefHit={expect_relief_hit} clear={expect_clear}",
-            base[3],
-            cand[3]
-        );
     }
     println!(
-        "Low-sun Himalaya GPU: source={} payload={} sampleHeight={sample_height} abEps={POSITIVE_FIELD_AB_DEPTH_EPS}; shared intersectGlobalReliefDistance via QA trace; directionalShadow does not ETOPO-march gravity-body receivers in direct-solar-visibility; not FPS",
+        "Low-sun Himalaya GPU: source={} payload={} sampleHeight={sample_height} witnessAltitude={witness_altitude_m} abEps={POSITIVE_FIELD_AB_DEPTH_EPS} cpuOracleFirstM={cpu_blocker_first_m}; shared intersectGlobalReliefDistance via QA trace; not FPS",
         packet.source_sha256(),
         packet.payload_sha256(),
     );
