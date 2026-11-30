@@ -6,12 +6,18 @@ import { isAbsolute, join, posix, resolve } from 'node:path';
 import { PNG } from 'pngjs';
 import {
   ORBIT_WORLD_TEXTURE_CAP,
+  ORBIT_WORLD_TEXTURE_PACKAGE_DELIVERY,
+  ORBIT_WORLD_TEXTURE_PACKAGE_REL,
+  ORBIT_WORLD_TEXTURE_PINNED_REL,
   ORBIT_WORLD_TEXTURE_SOURCES,
 } from './orbit-world-texture-prebake-contract.mjs';
 
-export const ORBIT_WORLD_TEXTURE_PACKAGE_REL = 'assets/orbit-world-texture-derivatives';
+export {
+  ORBIT_WORLD_TEXTURE_PACKAGE_DELIVERY,
+  ORBIT_WORLD_TEXTURE_PACKAGE_REL,
+  ORBIT_WORLD_TEXTURE_PINNED_REL,
+};
 export const ORBIT_WORLD_TEXTURE_MANIFEST_PURPOSE = 'orbit-native-world-texture-qa-prebake';
-export const ORBIT_WORLD_TEXTURE_PACKAGE_DELIVERY = 'png-only';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -109,9 +115,16 @@ export async function verifyOrbitDerivativeExportForPackage(exportDir, sourceRoo
   };
 }
 
-export async function stageOrbitWorldTextureDerivatives({ exportDir, sourceRoot, destination }) {
+export async function stageOrbitWorldTextureDerivatives({
+  exportDir,
+  sourceRoot,
+  destination,
+  packageRel = ORBIT_WORLD_TEXTURE_PACKAGE_REL,
+}) {
+  assert.ok(typeof packageRel === 'string' && packageRel.length > 0 && !packageRel.includes('\\'));
+  assert.ok(!packageRel.startsWith('/') && !packageRel.split('/').includes('..'));
   const verified = await verifyOrbitDerivativeExportForPackage(exportDir, sourceRoot);
-  const targetDir = join(destination, ORBIT_WORLD_TEXTURE_PACKAGE_REL);
+  const targetDir = join(destination, packageRel);
   await mkdir(targetDir, { recursive: true });
   const copied = [];
   for (const entry of verified.textures) {
@@ -121,12 +134,12 @@ export async function stageOrbitWorldTextureDerivatives({ exportDir, sourceRoot,
     const bytes = await readFile(to);
     assert.equal(sha(bytes), entry.pngSha256);
     copied.push({
-      path: posix.join(ORBIT_WORLD_TEXTURE_PACKAGE_REL, entry.pngFile),
+      path: posix.join(packageRel, entry.pngFile),
       bytes: bytes.length,
       sha256: entry.pngSha256,
     });
   }
-  const manifestRel = posix.join(ORBIT_WORLD_TEXTURE_PACKAGE_REL, 'manifest.json');
+  const manifestRel = posix.join(packageRel, 'manifest.json');
   const manifestBody = JSON.stringify(verified.packageManifest, null, 2) + '\n';
   await writeFile(join(destination, manifestRel), manifestBody);
   const manifestSha256 = sha(Buffer.from(manifestBody));
@@ -140,6 +153,7 @@ export async function stageOrbitWorldTextureDerivatives({ exportDir, sourceRoot,
     kind: 'orbit-world-texture-derivatives',
     delivery: ORBIT_WORLD_TEXTURE_PACKAGE_DELIVERY,
     exportDir,
+    packageRel,
     files: copied,
     totalBytes,
     textures: verified.textures,

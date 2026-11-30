@@ -6,10 +6,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inspectWindowsImports } from './windows-pe-dependencies.mjs';
 import { classifyWindowsImports } from './windows-runtime-policy.mjs';
 import { assetId, nativeRuntimeAssets } from './native-runtime-asset-inventory.mjs';
-import { stageOrbitWorldTextureDerivatives } from './helpers/orbit-world-texture-derivative-package.mjs';
+import {
+  ORBIT_WORLD_TEXTURE_PINNED_REL,
+  stageOrbitWorldTextureDerivatives,
+} from './helpers/orbit-world-texture-derivative-package.mjs';
 
 export { assetId, nativeRuntimeAssets };
-export { stageOrbitWorldTextureDerivatives } from './helpers/orbit-world-texture-derivative-package.mjs';
+export {
+  ORBIT_WORLD_TEXTURE_PINNED_REL,
+  stageOrbitWorldTextureDerivatives,
+} from './helpers/orbit-world-texture-derivative-package.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function nativeReleaseArtifact(messages, manifestPath) {
@@ -44,8 +50,13 @@ export async function stageNativeDemo({
   sourceRoot = root,
   requireStaticCrt = false,
   orbitDerivativesDir = undefined,
+  orbitJpegOnly = false,
 }) {
   if (typeof requireStaticCrt !== 'boolean') throw Error('Static CRT requirement must be boolean');
+  if (typeof orbitJpegOnly !== 'boolean') throw Error('orbitJpegOnly must be boolean');
+  if (orbitJpegOnly && orbitDerivativesDir !== undefined) {
+    throw Error('orbitJpegOnly cannot combine with orbitDerivativesDir');
+  }
   if (orbitDerivativesDir !== undefined
     && (typeof orbitDerivativesDir !== 'string' || !path.isAbsolute(orbitDerivativesDir))) {
     throw Error('orbitDerivativesDir must be an absolute path when provided');
@@ -80,12 +91,19 @@ export async function stageNativeDemo({
     const resolved = await realpath(entry.source);
     if (entry.kind !== 'executable' && !resolved.startsWith(sourceRoot + path.sep)) throw Error('Asset escapes source root');
   }
+  const orbitExportDir = orbitJpegOnly
+    ? undefined
+    : await realpath(
+      orbitDerivativesDir === undefined
+        ? path.join(sourceRoot, ORBIT_WORLD_TEXTURE_PINNED_REL)
+        : orbitDerivativesDir,
+    );
   destination = path.resolve(destination);
   await mkdir(destination); // Existing destinations fail; no merge, overwrite or recursive deletion.
-  const orbitWorldTextureDerivatives = orbitDerivativesDir === undefined
+  const orbitWorldTextureDerivatives = orbitExportDir === undefined
     ? undefined
     : await stageOrbitWorldTextureDerivatives({
-      exportDir: await realpath(orbitDerivativesDir),
+      exportDir: orbitExportDir,
       sourceRoot,
       destination,
     });
@@ -130,24 +148,30 @@ export async function stageNativeDemo({
 
 function parseNativeDemoCli(argv) {
   let requireStaticCrt = false;
+  let orbitJpegOnly = false;
   let orbitDerivativesDir;
   const positional = [];
   for (let i = 2; i < argv.length; i++) {
     const token = argv[i];
     if (token === '--require-static-crt') requireStaticCrt = true;
+    else if (token === '--orbit-jpeg-only') orbitJpegOnly = true;
     else if (token === '--orbit-derivatives-dir') {
       if (i + 1 >= argv.length) throw Error('Missing value for --orbit-derivatives-dir');
       orbitDerivativesDir = path.resolve(argv[++i]);
     } else if (token.startsWith('--')) throw Error(`Unknown CLI flag: ${token}`);
     else positional.push(token);
   }
+  if (orbitJpegOnly && orbitDerivativesDir !== undefined) {
+    throw Error('Cannot combine --orbit-jpeg-only with --orbit-derivatives-dir');
+  }
   if (positional.length !== 2) {
-    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-derivatives-dir <absolute-export-dir>]');
+    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--orbit-derivatives-dir <absolute-export-dir>]');
   }
   return {
     cargoReport: positional[0],
     destination: positional[1],
     requireStaticCrt,
+    orbitJpegOnly,
     orbitDerivativesDir,
   };
 }

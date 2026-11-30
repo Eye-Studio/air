@@ -1,7 +1,7 @@
 # Air Engine: устройство и настройки
 
-<!-- Opt-in packaging only; not a shipped setting. Experiment branch is not merged. -->
-Опциональная упаковка Windows-демо может добавить в каталог ресурсов подкаталог `assets/orbit-world-texture-derivatives/` с проверенными lossless PNG и урезанным `manifest.json` (`png-only`). Флаг `--orbit-derivatives-dir` у `tools/native-demo-package.mjs` включает копирование; без флага демо по-прежнему поставляет только авторские JPEG. Обычный запуск игры, браузер и переменные среды не меняются; нативная подгрузка PNG из пакета — отдельный незавершённый gate. Внутренний отчёт: [orbit Windows demo PNG package](docs/orbit-windows-demo-png-package-2026-11-29.md).
+<!-- Native Windows demo packaging only; not a browser setting or web runtime asset. -->
+Обычная упаковка Windows-демо по умолчанию копирует проверенные lossless PNG и урезанный `manifest.json` (`png-only`) из нативного pinned-каталога `native/release-assets/orbit-world-texture-derivatives/` в пакетный подкаталог `assets/orbit-world-texture-derivatives/`. Этот pinned-каталог не входит в web runtime. Флаг `--orbit-jpeg-only` оставляет только авторские JPEG; `--orbit-derivatives-dir` по-прежнему подставляет проверенный абсолютный QA-export. При отсутствии или ошибке PNG нативный runtime откатывается к JPEG. Браузер и обычные игровые настройки не меняются. Внутренний отчёт: [orbit Windows demo PNG package](docs/orbit-windows-demo-png-package-2026-11-29.md).
 
 Публичное описание механизмов Air Engine. Контролы сверены с [index.html](index.html), [реестром настроек](engine/settings-registry.js) и [браузерным хостом](env/browser/app.js). Значения в HTML — начальное состояние интерфейса: сохранённые предпочтения и допуск текущей сцены могут его изменить. Наличие реализации не означает завершённую проверку качества и скорости на всех устройствах.
 

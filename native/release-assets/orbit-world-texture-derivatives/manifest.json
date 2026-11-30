@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "purpose": "orbit-native-world-texture-qa-prebake",
+  "packageDelivery": "png-only",
+  "noJpegReencode": true,
+  "defaultIntegration": false,
+  "textures": [
+    {
+      "slot": "ground",
+      "source": "assets/earth_bmng_august_16384.jpg",
+      "sourceBytes": 13518904,
+      "sourceSha256": "79fb3bb224dc2f281cc9f25bb1f16697706cc00956cea445aed67a975507bf6d",
+      "cap": 4096,
+      "width": 4096,
+      "height": 2048,
+      "pixelSha256": "ab2c0576f6a803f6005490eb82e82e836144f3c453e32c02a1931996a04c88c4",
+      "pngFile": "ground.prebaked.png",
+      "pngSha256": "161a5e8e65ee81d77b6db2634139bb59ec5d8fa8b2c9cdc3ac613b1d935a92a1",
+      "rgbaBytes": 33554432,
+      "rgbaFile": "ground.rgba.bin",
+      "rgbaSha256": "8c6c9491fffa2d86925258525095ca02732740ad92ac3f925c1fcecccd6a43e5"
+    },
+    {
+      "slot": "night",
+      "source": "assets/earth_black_marble_8192.jpg",
+      "sourceBytes": 2486025,
+      "sourceSha256": "79632fededd6cedb49a6bcff8dfa784875424f1ab1ab615a983bfc2153ac90f4",
+      "cap": 4096,
+      "width": 4096,
+      "height": 2048,
+      "pixelSha256": "86de41f15dbcea3d2e58f1fc47fb7237569b97cc973522d5a4ff9e1e0c5d3447",
+      "pngFile": "night.prebaked.png",
+      "pngSha256": "d8492510b0b0d23c4031c3f2e44913e5b86c1594a1949b7e655eef00ac620ff7",
+      "rgbaBytes": 33554432,
+      "rgbaFile": "night.rgba.bin",
+      "rgbaSha256": "40fdd9621d1ae4763857d484db340ad8ecaa5c115033e4c5cd19f9092ab0c9e2"
+    }
+  ]
+}

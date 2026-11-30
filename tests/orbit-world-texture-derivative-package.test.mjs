@@ -10,6 +10,7 @@ import {
   ORBIT_WORLD_TEXTURE_MANIFEST_PURPOSE,
   ORBIT_WORLD_TEXTURE_PACKAGE_DELIVERY,
   ORBIT_WORLD_TEXTURE_PACKAGE_REL,
+  ORBIT_WORLD_TEXTURE_PINNED_REL,
   buildPackageManifestSlice,
   pixelSha256,
   stageOrbitWorldTextureDerivatives,
@@ -123,7 +124,29 @@ test('stage copies only manifest and lossless png files', async t => {
 
 test('contract keeps packaged path aligned with demo staging', () => {
   assert.equal(ORBIT_WORLD_TEXTURE_PACKAGE_REL, 'assets/orbit-world-texture-derivatives');
+  assert.equal(ORBIT_WORLD_TEXTURE_PINNED_REL, 'native/release-assets/orbit-world-texture-derivatives');
   assert.equal(ORBIT_WORLD_TEXTURE_PACKAGE_DELIVERY, 'png-only');
+  assert.ok(ORBIT_WORLD_TEXTURE_PINNED_REL.startsWith('native/'));
+  assert.notEqual(ORBIT_WORLD_TEXTURE_PINNED_REL, ORBIT_WORLD_TEXTURE_PACKAGE_REL);
+});
+
+test('stage can write verified pins into the native-only release asset path', async t => {
+  const f = await tinyExport(t);
+  const destination = path.join(path.dirname(f.exportDir), 'repo-root');
+  await mkdir(destination);
+  const staged = await stageOrbitWorldTextureDerivatives({
+    exportDir: f.exportDir,
+    sourceRoot: f.sourceRoot,
+    destination,
+    packageRel: ORBIT_WORLD_TEXTURE_PINNED_REL,
+  });
+  assert.equal(staged.packageRel, ORBIT_WORLD_TEXTURE_PINNED_REL);
+  assert.equal(staged.files.length, 3);
+  for (const file of staged.files) {
+    assert.ok(file.path.startsWith(`${ORBIT_WORLD_TEXTURE_PINNED_REL}/`));
+    const bytes = await readFile(path.join(destination, file.path));
+    assert.equal(sha(bytes), file.sha256, file.path);
+  }
 });
 
 

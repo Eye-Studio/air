@@ -159,11 +159,13 @@ still not GPU execution.
 
 # Air Render Validation
 
-Optional Windows Orbit PNG demo packaging (2026-11-29, **unshipped**, **opt-in only**):
+Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.
-`--orbit-derivatives-dir` on `tools/native-demo-package.mjs` stages `png-only` pins;
-default demo omits it. Not runtime env, not ABBA overlap acceptance.
-Experiment branch is not merged into this integration base.
+Default `tools/native-demo-package.mjs` stages verified pins from
+`native/release-assets/orbit-world-texture-derivatives/` into package
+`assets/orbit-world-texture-derivatives/` (`png-only`). Keep `--orbit-jpeg-only`
+and `--orbit-derivatives-dir`; runtime missing/invalid PNG still falls back to
+authored JPEG. Pin tree is native-only, not a web runtime input. Not ABBA/FPS.
 
 Explicit local report: ../../docs/scene-diagnostics-export-2026-11-11.md.
 Settings/System/Backend download is click-only, no network/profiling startup.

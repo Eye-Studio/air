@@ -1,5 +1,7 @@
-/** Shared pins for optional Orbit world-texture derivative packaging (JPEG authorship unchanged at runtime default). */
+/** Shared pins for Windows Orbit world-texture packaging (authored JPEGs remain runtime fallback). */
 export const ORBIT_WORLD_TEXTURE_PACKAGE_REL = 'assets/orbit-world-texture-derivatives';
+/** Durable verified PNG pins for native demo packaging only; never a web runtime input. */
+export const ORBIT_WORLD_TEXTURE_PINNED_REL = 'native/release-assets/orbit-world-texture-derivatives';
 export const ORBIT_WORLD_TEXTURE_PACKAGE_DELIVERY = 'png-only';
 export const ORBIT_WORLD_TEXTURE_CAP = 4096;
 export const ORBIT_WORLD_TEXTURE_SOURCES = Object.freeze({

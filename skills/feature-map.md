@@ -276,11 +276,16 @@ Host API/startup wiring and APK/IPA/device gates remain open; no web/FPS claim.
 
 Windows demo staging: tools/native-demo-package.mjs + native-runtime-asset-
 inventory.mjs select actual optimized native-Jolt artifact, cooked character/
-material/rocket closure and existing notices. windows-pe-dependencies.mjs bounds
-normal/delay import parsing; windows-runtime-policy.mjs distinguishes VC/system/
-unknown names without claiming dynamic-loader closure. Receipt/method/limits:
-docs/windows-demo-package-2026-11-06.md. No source/cache distribution, no overwrite,
-publicationReady remains false; not store, clean-machine or FPS acceptance.
+material/rocket closure and existing notices. Default Orbit PNG pins come from
+native/release-assets/orbit-world-texture-derivatives/ into package
+assets/orbit-world-texture-derivatives/; --orbit-jpeg-only and
+--orbit-derivatives-dir remain. windows-pe-dependencies.mjs bounds normal/delay
+import parsing; windows-runtime-policy.mjs distinguishes VC/system/unknown names
+without claiming dynamic-loader closure. Receipt/method/limits:
+docs/windows-demo-package-2026-11-06.md and
+docs/orbit-windows-demo-png-package-2026-11-29.md. No source/cache distribution,
+no overwrite, publicationReady remains false; not store, clean-machine or FPS
+acceptance. Pin tree is native-only, not a web runtime input.
 
 Desktop resource loading: native/src/platform/assets.rs owns explicit/package/
 macOS/debug-only discovery. gfx/ray_init.rs, native_character.rs, native_rigid.rs

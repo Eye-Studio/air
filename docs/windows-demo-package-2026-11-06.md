@@ -52,9 +52,14 @@ it; no unreviewed static-CRT build flags or research vendor patches were used.
 No EXE submission, signing, Defender/driver change or store upload occurred.
 
 
-## Optional Orbit PNG derivatives (unshipped)
+## Orbit PNG derivatives (normal Windows package)
 
-Add `--orbit-derivatives-dir <absolute-export-dir>` after a verified offline export to copy `png-only` pins into `assets/orbit-world-texture-derivatives/`. Default staging omits the flag and matches the legacy JPEG closure. See `docs/orbit-windows-demo-png-package-2026-11-29.md`.
+Default staging copies verified pins from
+`native/release-assets/orbit-world-texture-derivatives/` into package
+`assets/orbit-world-texture-derivatives/`. Use `--orbit-jpeg-only` for the legacy
+JPEG-only closure, or `--orbit-derivatives-dir <absolute-export-dir>` to stage
+from a verified QA export instead of the pinned tree. See
+`docs/orbit-windows-demo-png-package-2026-11-29.md`.
 
 ## Acceptance Limits
 
