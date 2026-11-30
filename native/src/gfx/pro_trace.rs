@@ -202,11 +202,11 @@ impl ProTracePass {
     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
         Self::new_for_profile(device, ShaderProfile::Full).await
     }
-    pub async fn new_for_profile(
+    async fn build_for_source(
         device: &wgpu::Device,
+        source: &str,
         profile: ShaderProfile,
     ) -> Result<Self, String> {
-        let source = profile.trace_source()?;
         let specs = primary_specs()?;
         if device.limits().max_storage_textures_per_shader_stage < specs.len() as u32 {
             return Err("Device cannot bind the shared primary G-buffer".into());
@@ -261,6 +261,23 @@ impl ProTracePass {
             specs,
             profile,
         })
+    }
+
+    pub async fn new_for_profile(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+    ) -> Result<Self, String> {
+        let source = profile.trace_source()?;
+        Self::build_for_source(device, source, profile).await
+    }
+
+    /// Opt-in QA only: production relief bindings with an alternate assembled trace module.
+    #[cfg(test)]
+    pub async fn new_for_qa_trace_wgsl(
+        device: &wgpu::Device,
+        source: &'static str,
+    ) -> Result<Self, String> {
+        Self::build_for_source(device, source, ShaderProfile::WorldDryRelief).await
     }
 
     pub fn create_targets(

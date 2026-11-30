@@ -465,6 +465,24 @@
         || params.reliefSourceCapability !== 'single-point-v3')) {
       throw TypeError('Global support step requires fused single-point-v3 relief');
     }
+    if (params?.globalPositiveFieldInterval !== undefined
+        && typeof params.globalPositiveFieldInterval !== 'boolean') {
+      throw TypeError('Global positive field interval must be boolean');
+    }
+    if (params?.globalPositiveFieldInterval === true) {
+      if (params.globalSupportStep === true) {
+        throw TypeError('Global positive field interval excludes fused global support step');
+      }
+      if (params.pointSampleFusion === true) {
+        throw TypeError('Global positive field interval requires unfused single-point relief');
+      }
+      const capability = params.reliefSourceCapability;
+      if (!['single-point-v3', 'overview-v1'].includes(capability) || params.globalRelief !== true
+          || params.worldGeometry !== true || params.primaryWater !== false
+          || params.cloudTransport !== false) {
+        throw TypeError('Global positive field interval requires clear dry unfused relief (single-point-v3 or overview-v1)');
+      }
+    }
     if (params?.regionalParentElision !== undefined && typeof params.regionalParentElision !== 'boolean') {
       throw TypeError('Regional parent elision must be boolean');
     }
@@ -483,23 +501,33 @@
   }
 
   function finalizePointSampleFusion(source, params, file) {
-    if (params?.pointSampleFusion !== true || !source.includes('fn globalReliefTraceSample(')) return source;
-    const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
     const range = window.EngineWgslModuleSelector?.functionRange;
-    if (typeof fuse !== 'function' || typeof range !== 'function') throw Error('Shared point sample fusion generator missing');
-    // Continuation and directional rewrites must finish before pinned function fusion.
-    let fused = fuse(source, range, { parentElision: params.pointParentElision !== false });
-    // Other passes regress: only the measured Expand graph admits this rewrite.
-    if (file === 'specular-expand.wgsl' && params.regionalParentElision !== false) {
-      const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
-      if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
-      fused = elide(fused, range);
+    if (params?.pointSampleFusion === true && source.includes('fn globalReliefTraceSample(')) {
+      const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
+      if (typeof fuse !== 'function' || typeof range !== 'function') {
+        throw Error('Shared point sample fusion generator missing');
+      }
+      // Continuation and directional rewrites must finish before pinned function fusion.
+      let fused = fuse(source, range, { parentElision: params.pointParentElision !== false });
+      // Other passes regress: only the measured Expand graph admits this rewrite.
+      if (file === 'specular-expand.wgsl' && params.regionalParentElision !== false) {
+        const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
+        if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
+        fused = elide(fused, range);
+      }
+      // Apply once to final modules, never to continuation-generator inputs.
+      if (params?.globalSupportStep !== true || !fused.includes('fn intersectGlobalReliefDistance(')) return fused;
+      const step = window.EngineGlobalSupportStep?.useGlobalSupportStep;
+      if (typeof step !== 'function') throw Error('Shared global support step policy missing');
+      return step(fused, range);
     }
-    // Apply once to final modules, never to continuation-generator inputs.
-    if (params?.globalSupportStep !== true || !fused.includes('fn intersectGlobalReliefDistance(')) return fused;
-    const step = window.EngineGlobalSupportStep?.useGlobalSupportStep;
-    if (typeof step !== 'function') throw Error('Shared global support step policy missing');
-    return step(fused, range);
+    if (params?.globalPositiveFieldInterval !== true
+        || !source.includes('fn intersectGlobalReliefDistance(')) return source;
+    const interval = window.EngineGlobalPositiveFieldInterval?.useGlobalPositiveFieldInterval;
+    if (typeof interval !== 'function' || typeof range !== 'function') {
+      throw Error('Shared global positive field interval policy missing');
+    }
+    return interval(source, range);
   }
 
   function applyReliefSourceCapability(source, params) {

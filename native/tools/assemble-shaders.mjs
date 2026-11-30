@@ -20,6 +20,7 @@ import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fus
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
 import { registerSunlessAtmosphere } from '../../shaders/webgpu/sunless-atmosphere.mjs';
 import { registerGlobalSupportStep } from '../../shaders/webgpu/global-support-step.mjs';
+import { registerGlobalPositiveFieldInterval } from '../../shaders/webgpu/global-positive-field-interval.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
 import { createRocketPlumeWGSL } from '../../shaders/webgpu/rocket-plume.mjs';
@@ -131,6 +132,7 @@ registerPointSampleFusion(ctx.window);
 registerPointPairReliefSource(ctx.window);
 registerSunlessAtmosphere(ctx.window);
 registerGlobalSupportStep(ctx.window);
+registerGlobalPositiveFieldInterval(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {
@@ -267,6 +269,33 @@ writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
 writeWgsl(join(outDir, 'global-relief-trace.wgsl'), manifest.buildRayPassWGSL(ray, 'trace', {
   maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true,
 }));
+const POSITIVE_FIELD_INTERVAL_QA = Object.freeze({
+  maxSpheres: MAX_SPHERES,
+  worldGeometry: true,
+  globalRelief: true,
+  orbitalGeometry: false,
+  primaryWater: false,
+  lineLighting: false,
+  cloudTransport: false,
+  cooperativeAtmosphere: false,
+  reliefDirectionalBounds: true,
+  solarParentDirectionalBounds: true,
+  pointSampleFusion: false,
+  reliefSourceCapability: 'overview-v1',
+  proPrimarySkyMiss: true,
+});
+const qaDir = join(outDir, 'qa');
+mkdirSync(qaDir, { recursive: true });
+const positiveFieldBaseline = manifest.buildRayPassWGSL(ray, 'trace', POSITIVE_FIELD_INTERVAL_QA);
+const positiveFieldCandidate = manifest.buildRayPassWGSL(ray, 'trace', {
+  ...POSITIVE_FIELD_INTERVAL_QA,
+  globalPositiveFieldInterval: true,
+});
+if (positiveFieldBaseline === positiveFieldCandidate) {
+  throw new Error('Global positive field interval QA candidate must differ from baseline');
+}
+writeWgsl(join(qaDir, 'global-positive-field-interval-baseline.wgsl'), positiveFieldBaseline);
+writeWgsl(join(qaDir, 'global-positive-field-interval-candidate.wgsl'), positiveFieldCandidate);
 writeWgsl(join(outDir, 'atmosphere-segment-cooperative.wgsl'),
   ray.createAtmosphereCooperativeSegmentPassWGSL(
     manifest.buildRayPassWGSL(ray, 'atmosphere', {

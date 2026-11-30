@@ -240,6 +240,7 @@ fn main() {
     validate_plume_wgsl(manifest);
     validate_local_fog_wgsl(manifest);
     validate_global_relief_wgsl(manifest);
+    validate_positive_field_interval_qa_wgsl(manifest);
     validate_cooperative_atmosphere_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
@@ -345,6 +346,44 @@ fn validate_global_relief_wgsl(manifest: &Path) {
     assert!(module.global_variables.iter().any(|(_, v)| v.name.as_deref() == Some("globalRelief")
         && v.binding.as_ref().is_some_and(|b| b.group == 0 && b.binding == 18)));
     println!("cargo:warning=Validated shared opt-in global relief trace (not native runtime parity)");
+}
+
+fn validate_positive_field_interval_qa_wgsl(manifest: &Path) {
+    let generated = manifest.join("shaders/generated/qa");
+    let baseline = std::fs::read_to_string(
+        generated.join("global-positive-field-interval-baseline.wgsl"),
+    )
+    .expect("read global positive field interval QA baseline");
+    let candidate = std::fs::read_to_string(
+        generated.join("global-positive-field-interval-candidate.wgsl"),
+    )
+    .expect("read global positive field interval QA candidate");
+    assert_ne!(baseline, candidate, "QA candidate must rewrite distance roots");
+    assert!(
+        !baseline.contains("var globalSupportReach"),
+        "baseline must remain unfused dry relief distance"
+    );
+    assert!(
+        candidate.contains("var globalSupportReach"),
+        "QA candidate must include shared positive-exterior support step"
+    );
+    for (label, source) in [("baseline", &baseline), ("candidate", &candidate)] {
+        let module = naga::front::wgsl::parse_str(source)
+            .unwrap_or_else(|_| panic!("parse global positive field interval QA {label}"));
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(),
+            naga::valid::Capabilities::default(),
+        )
+        .validate(&module)
+        .unwrap_or_else(|_| panic!("validate global positive field interval QA {label}"));
+        assert!(
+            module.entry_points.iter().any(|e| e.name == "traceMain"),
+            "QA {label} must keep shared traceMain entry"
+        );
+    }
+    println!(
+        "cargo:warning=Validated opt-in global positive field interval QA trace pair (not runtime)"
+    );
 }
 
 fn validate_local_fog_wgsl(manifest: &Path) {

@@ -39,6 +39,9 @@ No shader changes or whole-game FPS acceptance.
 
 Detailed terrain support runtime: docs/global-support-runtime-release-2026-11-11.md.
 Shared global-support-step.mjs, guarded per fuseddryclearv3 bank. Runtime9d98a68ad
+Experimental unfused positive-field interval (OFF):
+skills/air-geospatial/references/global-positive-field-interval.md.
+Shared applyPositiveExteriorSupportStep; manifest globalPositiveFieldInterval.
 public/LAN verified, Deploy42901197427 success. Rocket schema admission repaired;
 padcontacts/data/fidelity preserved. Frozen12-14%gain != measuredRocketFPS.
 
