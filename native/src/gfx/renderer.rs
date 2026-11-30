@@ -193,10 +193,7 @@ impl GpuRenderer {
             scene_textures,
             graph: None,
             graph_targets: None,
-            requested_warmup: WarmupRequest {
-                profile: ShaderProfile::WorldDry,
-                actors: SceneActors::Astronaut,
-            },
+            requested_warmup: WarmupRequest::new(ShaderProfile::WorldDry, SceneActors::Astronaut),
             ready_warmup: None,
             queued_warmup: false,
             progress: ShaderProgress::default(),
@@ -275,6 +272,8 @@ impl GpuRenderer {
             if let Ok(ready) = result {
                 if ready.request == self.requested_warmup {
                     self.scene_textures = ready.scene_textures;
+                    self.frame_state.terrain_tile =
+                        ready.earth_spawn_terrain_tile.unwrap_or([0.0; 4]);
                     self.graph = Some(ready.graph);
                     self.character = ready.character;
                     self.rigid = ready.rigid;
@@ -477,7 +476,12 @@ impl GpuRenderer {
             scene_gpu_base.line_light_count,
             planet_relief_qa,
         )?;
-        let request = WarmupRequest { profile, actors };
+        let request = WarmupRequest {
+            profile,
+            actors,
+            earth_spawn_imagery: scene.kind() == crate::scene::GameSceneKind::Planet
+                && ShaderProfile::native_earth_satellite_imagery_enabled(),
+        };
         let staged_planet_relief = prepare_planet_relief_frame_transaction(
             &self.device,
             scene,

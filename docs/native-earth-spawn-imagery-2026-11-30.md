@@ -1,0 +1,40 @@
+# Native Earth Spawn Satellite Imagery (bounded slice)
+
+Date: 2026-11-30. Source-only milestone; no runtime GPU proof in this batch.
+
+## Scope
+
+- Windows native **Planet** only, env opt-in `AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1`.
+- One **complete** installed z7 2×2 NASA Blue Marble Next Generation window
+  (`imageryWindowAt(23, 0, 7)`), pinned in
+  `assets/world/imagery/nasa-blue-marble/manifest.json` and four JPEGs
+  `7/{127,128}/{47,48}.jpg` (~26 647 B total).
+- Rejects manifest tiles with `derivation` (WMS fragment mosaics), incomplete
+  quadrants, SHA/size mismatch, and non-`nasa-blue-marble` source ids.
+- Does **not** use cooked `nasa-bmng-august/tiles` or `tiles-lod` (not installed
+  in this worktree beyond source metadata).
+- Coarse parent `earth_bmng_august_16384.jpg` remains when opt-in is off or load fails
+  (`terrain_tile` zero disables the shared child branch).
+
+## Shared contracts
+
+- Geographic window geometry: `engine/world/planet-imagery-window.mjs`.
+- Prepared atlas manifest: `assets/world/imagery/nasa-blue-marble/manifest.json`.
+- WGSL sampling / `terrain_tile` ABI: `shaders/webgpu/ray-scene.js`
+  (`[latMax, lonMin, lonMax, latMin]`); native `FrameState.terrain_tile` matches
+  browser upload in `rhi/webgpu-textures.js`.
+
+## Implementation
+
+- `native/src/world/earth_spawn_imagery.rs` — verify manifest, stitch 1024²
+  `CpuRgbaAtlas` (world-owned CPU RGBA; gfx upload adapts in `textures.rs`).
+- `native/src/gfx/ray_init.rs` — warmup upload with mip chain when spawn loads.
+- `native/src/gfx/textures.rs` — `upload_with_spawn` replaces 256² placeholder.
+- `native/src/gfx/renderer.rs` — publishes `terrain_tile` after warmup.
+
+## Limits
+
+- Fixed spawn window only; no streaming, camera tracking, or BMNG pyramid admission.
+- Not browser parity, not Orbit/Lab/Rocket, not packaged-demo asset guarantee unless
+  those four JPEGs ship in the package.
+- No new downloads, no ESA/worldcover substitution, no runtime verification claimed here.

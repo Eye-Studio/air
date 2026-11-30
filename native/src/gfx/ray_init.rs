@@ -16,6 +16,7 @@ mod gpu_tests;
 pub struct RayWarmupResult {
     pub request: WarmupRequest,
     pub scene_textures: SceneTextures,
+    pub earth_spawn_terrain_tile: Option<[f32; 4]>,
     pub graph: ProFrameGraph,
     pub character: Option<super::native_character::NativeCharacter>,
     pub rigid: Option<super::native_rigid::NativeRigid>,
@@ -35,8 +36,19 @@ pub enum SceneActors {
 pub struct WarmupRequest {
     pub profile: ShaderProfile,
     pub actors: SceneActors,
+    /// Native Planet spawn satellite atlas; ignored unless env opt-in and files verify.
+    pub earth_spawn_imagery: bool,
 }
 impl WarmupRequest {
+    /// Default warmup demand; spawn satellite imagery stays off unless Planet env opt-in sets it.
+    pub const fn new(profile: ShaderProfile, actors: SceneActors) -> Self {
+        Self {
+            profile,
+            actors,
+            earth_spawn_imagery: false,
+        }
+    }
+
     pub fn textures(self) -> SceneTextureRequirements {
         SceneTextureRequirements {
             world: self.profile.capabilities().world_geometry && self.actors != SceneActors::Forest,
@@ -150,7 +162,15 @@ pub fn spawn_ray_warmup(
                     progress.failed("textures");
                     e
                 })?;
-                let mipmaps = if decoded.needs_lab_mipmaps() {
+                let spawn_imagery = if request.earth_spawn_imagery {
+                    resource_root().and_then(|root| {
+                        crate::world::earth_spawn_imagery::try_load(&root)
+                    })
+                } else {
+                    None
+                };
+                let needs_terrain_mips = spawn_imagery.is_some();
+                let mipmaps = if decoded.needs_lab_mipmaps() || needs_terrain_mips {
                     progress.start("materialMipmaps");
                     match pollster::block_on(crate::gfx::textures::mipmap::MipmapPass::new(&device))
                     {
@@ -209,7 +229,13 @@ pub fn spawn_ray_warmup(
                     }
                 } else {None};
                 device.push_error_scope(wgpu::ErrorFilter::Validation);
-                let uploaded = decoded.upload(&device, &queue, mipmaps.as_ref());
+                let uploaded = decoded.upload_with_spawn(
+                    &device,
+                    &queue,
+                    &decoded,
+                    mipmaps.as_ref(),
+                    spawn_imagery.as_ref(),
+                );
                 let validation = pollster::block_on(device.pop_error_scope());
                 if let Some(error) = validation {
                     progress.failed("textures");
@@ -218,7 +244,7 @@ pub fn spawn_ray_warmup(
                     }
                     return Err(format!("Texture upload/mipmap validation: {error}"));
                 }
-                let scene_textures = uploaded.map_err(|error| {
+                let (scene_textures, earth_spawn_terrain_tile) = uploaded.map_err(|error| {
                     progress.failed("textures");
                     if mipmaps.is_some() {
                         progress.failed("materialMipmaps");
@@ -254,6 +280,7 @@ pub fn spawn_ray_warmup(
                 Ok(RayWarmupResult {
                     request,
                     scene_textures,
+                    earth_spawn_terrain_tile,
                     graph,
                     character,
                     rigid,
@@ -282,7 +309,7 @@ mod tests {
     use super::*;
     #[test]
     fn forest_requests_character_and_local_passes_but_no_earth_maps_or_plume() {
-        let forest=WarmupRequest{profile:ShaderProfile::Forest,actors:SceneActors::Forest};
+        let forest = WarmupRequest::new(ShaderProfile::Forest, SceneActors::Forest);
         let textures=forest.textures();
         assert!(textures.character);assert!(!textures.world&&!textures.lab_materials);
         let progress=ShaderProgress::default();forest.queue_progress(&progress).unwrap();
@@ -299,14 +326,8 @@ mod tests {
             ShaderProfile::WorldWater,
             ShaderProfile::Full,
         ] {
-            let astronaut = WarmupRequest {
-                profile,
-                actors: SceneActors::Astronaut,
-            };
-            let empty = WarmupRequest {
-                profile,
-                actors: SceneActors::None,
-            };
+            let astronaut = WarmupRequest::new(profile, SceneActors::Astronaut);
+            let empty = WarmupRequest::new(profile, SceneActors::None);
             assert_ne!(astronaut, empty);
             for request in [astronaut, empty] {
                 let progress = ShaderProgress::default();

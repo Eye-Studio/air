@@ -162,6 +162,19 @@ Transfer retains source identity, trusted outer authority and declared bounds;
 base-only admission must reject fine/point packets, not silently strip detail.
 See [native planet relief frame transaction](references/native-planet-relief-frame-transaction.md).
 
+Bounded native **spawn satellite** vertical slice (2026-11-30, source-only evidence):
+`AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1` on **Planet only** loads the permanent
+complete z7 2×2 window at 23°N/0°E from
+`assets/world/imagery/nasa-blue-marble` (manifest + four SHA JPEGs), matching
+`imageryWindowAt(23, 0, 7)` and browser `terrain_tile` / `sampleGroundTexture`.
+Rejects manifest tiles with `derivation`, incomplete quadrants, and non-NASA-blue-marble
+ids. Does NOT admit cooked `nasa-bmng-august/tiles` or `tiles-lod` when absent.
+Failure or default OFF keeps coarse `earth_bmng_august_16384.jpg` parent and zero
+`terrain_tile`. Implementation:
+`native/src/world/earth_spawn_imagery.rs`, warmup in `gfx/ray_init.rs`. Not
+streaming, not Orbit, not runtime GPU proof. Doc:
+[../../docs/native-earth-spawn-imagery-2026-11-30.md](../../docs/native-earth-spawn-imagery-2026-11-30.md).
+
 ## Assets And Acceptance
 
 Predownloaded sources/cooked packs in `assets/world/` are permanent data, not

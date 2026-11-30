@@ -193,10 +193,7 @@ fn actorless_native_warmup_gpu() {
     // Same shader profile, different content requests: shader ID alone is not a valid key.
     let mut actorless_image = None;
     for actors in [SceneActors::None, SceneActors::Astronaut] {
-        let request = WarmupRequest {
-            profile: ShaderProfile::WorldDry,
-            actors,
-        };
+        let request = WarmupRequest::new(ShaderProfile::WorldDry, actors);
         let progress = ShaderProgress::default();
         request.queue_progress(&progress).unwrap();
         let started = Instant::now();

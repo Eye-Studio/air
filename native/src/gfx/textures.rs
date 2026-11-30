@@ -324,6 +324,16 @@ impl DecodedSceneTextures {
         queue: &wgpu::Queue,
         mipmaps: Option<&mipmap::MipmapPass>,
     ) -> Result<SceneTextures, String> {
+        Self::upload_with_spawn(device, queue, self, mipmaps, None).map(|(textures, _)| textures)
+    }
+
+    pub fn upload_with_spawn(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        decoded: &Self,
+        mipmaps: Option<&mipmap::MipmapPass>,
+        spawn_imagery: Option<&crate::world::earth_spawn_imagery::SpawnImageryAtlas>,
+    ) -> Result<(SceneTextures, Option<[f32; 4]>), String> {
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("scene-sampler"),
             address_mode_u: wgpu::AddressMode::Repeat,
@@ -339,13 +349,13 @@ impl DecodedSceneTextures {
         let ground = upload_rgba_format(
             device,
             queue,
-            &self.ground.pixels,
-            self.ground.width,
-            self.ground.height,
+            &decoded.ground.pixels,
+            decoded.ground.width,
+            decoded.ground.height,
             1,
             wgpu::TextureFormat::Rgba8UnormSrgb,
         );
-        let night = upload_decoded(device, queue, &self.night);
+        let night = upload_decoded(device, queue, &decoded.night);
         let lab_image = |image: &DecodedImage| -> Result<wgpu::Texture, String> {
             let levels = if mipmaps.is_some() {
                 mipmap::mip_level_count(image.width, image.height)?
@@ -361,9 +371,9 @@ impl DecodedSceneTextures {
                 levels,
             ))
         };
-        let lab_floor = lab_image(&self.lab_floor)?;
-        let lab_wall = lab_image(&self.lab_wall)?;
-        let lab_ceiling = lab_image(&self.lab_ceiling)?;
+        let lab_floor = lab_image(&decoded.lab_floor)?;
+        let lab_wall = lab_image(&decoded.lab_wall)?;
+        let lab_ceiling = lab_image(&decoded.lab_ceiling)?;
         log::info!(
             "Lab material mip levels: floor={} wall={} ceiling={}",
             lab_floor.mip_level_count(),
@@ -382,16 +392,40 @@ impl DecodedSceneTextures {
         let char_color = upload_rgba_format(
             device,
             queue,
-            &self.char_color.pixels,
-            self.char_color.width,
-            self.char_color.height,
+            &decoded.char_color.pixels,
+            decoded.char_color.width,
+            decoded.char_color.height,
             1,
             wgpu::TextureFormat::Rgba8UnormSrgb,
         );
-        let char_normal = upload_decoded(device, queue, &self.char_normal);
-        let char_metallic = upload_decoded(device, queue, &self.char_metallic);
-        let char_roughness = upload_decoded(device, queue, &self.char_roughness);
-        let terrain = create_terrain_texture(device, queue);
+        let char_normal = upload_decoded(device, queue, &decoded.char_normal);
+        let char_metallic = upload_decoded(device, queue, &decoded.char_metallic);
+        let char_roughness = upload_decoded(device, queue, &decoded.char_roughness);
+        let spawn_tile = spawn_imagery.map(|spawn| spawn.terrain_tile);
+        let terrain = if let Some(spawn) = spawn_imagery {
+            let rgba = &spawn.rgba;
+            let levels = mipmap::mip_level_count(rgba.width, rgba.height)?;
+            let texture = upload_rgba_format(
+                device,
+                queue,
+                &rgba.pixels,
+                rgba.width,
+                rgba.height,
+                levels,
+                wgpu::TextureFormat::Rgba8UnormSrgb,
+            );
+            if let Some(pass) = mipmaps {
+                let mut encoder =
+                    device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                        label: Some("earth-spawn-imagery-mipmaps"),
+                    });
+                pass.encode(device, &mut encoder, &texture)?;
+                queue.submit([encoder.finish()]);
+            }
+            texture
+        } else {
+            create_terrain_texture(device, queue)
+        };
 
         let ground_view = ground.create_view(&wgpu::TextureViewDescriptor::default());
         let night_view = night.create_view(&wgpu::TextureViewDescriptor::default());
@@ -407,31 +441,34 @@ impl DecodedSceneTextures {
         let character_roughness_view =
             char_roughness.create_view(&wgpu::TextureViewDescriptor::default());
 
-        Ok(SceneTextures {
-            sampler,
-            ground_view,
-            night_view,
-            terrain_view,
-            lab_floor_view,
-            lab_wall_view,
-            lab_ceiling_view,
-            character_color_view,
-            character_normal_view,
-            character_metallic_view,
-            character_roughness_view,
-            _owned: vec![
-                ground,
-                night,
-                lab_floor,
-                lab_wall,
-                lab_ceiling,
-                char_color,
-                char_normal,
-                char_metallic,
-                char_roughness,
-                terrain,
-            ],
-        })
+        Ok((
+            SceneTextures {
+                sampler,
+                ground_view,
+                night_view,
+                terrain_view,
+                lab_floor_view,
+                lab_wall_view,
+                lab_ceiling_view,
+                character_color_view,
+                character_normal_view,
+                character_metallic_view,
+                character_roughness_view,
+                _owned: vec![
+                    ground,
+                    night,
+                    lab_floor,
+                    lab_wall,
+                    lab_ceiling,
+                    char_color,
+                    char_normal,
+                    char_metallic,
+                    char_roughness,
+                    terrain,
+                ],
+            },
+            spawn_tile,
+        ))
     }
 }
 
