@@ -31,12 +31,27 @@ node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory>
 Combine with `--require-static-crt` when needed. `--orbit-jpeg-only` cannot
 combine with `--orbit-derivatives-dir`.
 
+Optional native Earth spawn satellite (2026-11-30, off by default):
+
+```powershell
+node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> --earth-spawn-imagery
+```
+
+Stages `assets/world/imagery/nasa-blue-marble/manifest.json` plus the four
+SHA-pinned z7 JPEGs for `imageryWindowAt(23, 0, 7)` only. Helpers:
+`verifyEarthSpawnImageryForPackage`, `stageEarthSpawnImagery`
+(`tools/helpers/earth-spawn-imagery-package.mjs`). Descriptor:
+`earth-spawn-imagery-contract.mjs`. Runtime opt-in remains
+`AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1`.
+
 ## Verification
 
 ```text
 node --test tests/orbit-world-texture-derivative-package.test.mjs \
+  tests/earth-spawn-imagery-package.test.mjs \
   tests/native-demo-package-staging.test.mjs \
-  tests/native-orbit-texture-derivative.test.mjs
+  tests/native-orbit-texture-derivative.test.mjs \
+  tests/native-earth-satellite-imagery-admission.test.mjs
 ```
 
 Helpers: `verifyOrbitDerivativeExportForPackage`, `stageOrbitWorldTextureDerivatives`

@@ -60,6 +60,24 @@ fn is_lower_hex_sha256(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+fn jpeg_rel_from_tile_key(key: &str) -> Result<String, String> {
+    const PREFIX: &str = "imagery/";
+    if !key.starts_with(PREFIX) {
+        return Err(format!("spawn imagery invalid tile key: {key}"));
+    }
+    let rest = &key[PREFIX.len()..];
+    let (z, x, y) = match rest.split('/').collect::<Vec<_>>().as_slice() {
+        [z, x, y] => (*z, *x, *y),
+        _ => return Err(format!("spawn imagery invalid tile key: {key}")),
+    };
+    for part in [z, x, y] {
+        if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(format!("spawn imagery invalid tile key: {key}"));
+        }
+    }
+    Ok(format!("{z}/{x}/{y}.jpg"))
+}
+
 fn load_jpeg_tile(pack: &Path, entry: &ManifestTile, key: &str) -> Result<Vec<u8>, String> {
     if entry.derivation.is_some() {
         return Err(format!("spawn imagery rejects derived tile: {key}"));
@@ -67,7 +85,11 @@ fn load_jpeg_tile(pack: &Path, entry: &ManifestTile, key: &str) -> Result<Vec<u8
     if !is_lower_hex_sha256(&entry.sha256) {
         return Err(format!("spawn imagery invalid sha for {key}"));
     }
+    let expected = jpeg_rel_from_tile_key(key)?;
     let rel = entry.file.strip_prefix('/').unwrap_or(&entry.file);
+    if rel != expected {
+        return Err(format!("spawn imagery file path contract: {key}"));
+    }
     let path = pack.join(rel);
     let bytes = fs::read(&path).map_err(|e| format!("spawn imagery missing {path:?}: {e}"))?;
     if bytes.len() as u64 != entry.bytes {
@@ -227,6 +249,26 @@ mod tests {
         .unwrap();
         let err = try_load_inner(&dir).expect_err("incomplete quartet must fail");
         assert!(err.contains("missing tile"));
+        remove_fixture_dir(&dir);
+    }
+
+    #[test]
+    fn spawn_imagery_rejects_wrong_manifest_file_path() {
+        let dir = temp_fixture_dir("wrong-file-path");
+        remove_fixture_dir(&dir);
+        copy_installed_spawn_quartet(&dir);
+        let manifest_path = dir.join(MANIFEST_REL);
+        let mut manifest: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
+        manifest["tiles"][SPAWN_TILES[0].0]["file"] =
+            serde_json::Value::String("7/134/31.jpg".into());
+        std::fs::write(
+            &manifest_path,
+            serde_json::to_vec_pretty(&manifest).unwrap(),
+        )
+        .unwrap();
+        let err = try_load_inner(&dir).expect_err("wrong manifest file path must fail");
+        assert!(err.contains("file path contract"));
         remove_fixture_dir(&dir);
     }
 

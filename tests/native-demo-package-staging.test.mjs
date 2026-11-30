@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 import { stageNativeDemo } from '../tools/native-demo-package.mjs';
 import {
@@ -15,6 +16,7 @@ import {
 } from '../tools/helpers/orbit-world-texture-derivative-package.mjs';
 import { ORBIT_WORLD_TEXTURE_SOURCES } from '../tools/helpers/orbit-world-texture-prebake-contract.mjs';
 import { WEB_RUNTIME_FILES } from '../tools/web-runtime-inputs.mjs';
+import { EARTH_SPAWN_IMAGERY_MANIFEST_REL } from '../tools/helpers/earth-spawn-imagery-contract.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const notices = [
@@ -166,6 +168,7 @@ test('stages the exact authored closure with persisted hashes and non-publicatio
   assert.deepEqual(manifest.dependencyAudit.vcRuntimeNames, []);
   assert.deepEqual(manifest.dependencyAudit.unclassifiedNames, []);
   assert.equal(manifest.orbitWorldTextureDerivatives, null);
+  assert.equal(manifest.earthSpawnImagery, null);
   const expected = [
     { path: 'GROUND.exe', source: f.executable, kind: 'executable' },
     ...assets.map(id => ({ path: id, source: path.join(f.sourceRoot, id), kind: 'asset' })),
@@ -329,6 +332,59 @@ test('orbit jpeg-only omits derivatives; missing pins fail closed without jpeg-o
     /ENOENT|not a directory|Absolute export directory required|no such file/i,
   );
   await assertAbsent(path.join(f.directory, 'package-missing-pins'));
+});
+
+test('default staging omits Earth spawn imagery; opt-in adds manifest and quartet only', async t => {
+  const f = await fixture(t);
+  const defaultManifest = await stageNativeDemo(f);
+  assert.equal(defaultManifest.earthSpawnImagery, null);
+  assert.equal(
+    defaultManifest.entries.filter(entry => entry.kind === 'earth-spawn-imagery').length,
+    0,
+  );
+  const repoRoot = fileURLToPath(new URL('../', import.meta.url));
+  const manifest = JSON.parse(await readFile(path.join(repoRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL), 'utf8'));
+  for (const key of ['imagery/7/127/47', 'imagery/7/127/48', 'imagery/7/128/47', 'imagery/7/128/48']) {
+    const rel = manifest.tiles[key].file.replace(/^\//, '');
+    const from = path.join(repoRoot, 'assets/world/imagery/nasa-blue-marble', rel);
+    const to = path.join(f.sourceRoot, 'assets/world/imagery/nasa-blue-marble', rel);
+    await mkdir(path.dirname(to), { recursive: true });
+    await writeFile(to, await readFile(from));
+  }
+  await writeFile(
+    path.join(f.sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
+    await readFile(path.join(repoRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL)),
+  );
+  const destination = path.join(f.directory, 'package-earth-spawn');
+  const withSpawn = await stageNativeDemo({
+    ...f,
+    destination,
+    earthSpawnImagery: true,
+  });
+  assert.ok(withSpawn.earthSpawnImagery);
+  assert.equal(withSpawn.earthSpawnImagery.files.length, 5);
+  const spawnPaths = withSpawn.entries
+    .filter(entry => entry.kind === 'earth-spawn-imagery')
+    .map(entry => entry.path)
+    .sort();
+  assert.deepEqual(spawnPaths, withSpawn.earthSpawnImagery.files.map(file => file.path).sort());
+  await assert.rejects(
+    lstat(path.join(destination, 'assets/world/imagery/nasa-blue-marble/7/134/31.jpg')),
+    { code: 'ENOENT' },
+  );
+});
+
+test('earth spawn opt-in fails closed when quartet is incomplete', async t => {
+  const f = await fixture(t);
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-earth-spawn-missing'),
+      earthSpawnImagery: true,
+    }),
+    /missing tile|ENOENT|spawn imagery/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-earth-spawn-missing'));
 });
 
 test('static CRT requirement rejects normal and delay VC imports before creating output', async t => {

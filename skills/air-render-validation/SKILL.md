@@ -167,6 +167,12 @@ Default `tools/native-demo-package.mjs` stages verified pins from
 and `--orbit-derivatives-dir`; runtime missing/invalid PNG still falls back to
 authored JPEG. Pin tree is native-only, not a web runtime input. Not ABBA/FPS.
 
+Optional Windows demo Earth spawn satellite (`--earth-spawn-imagery`, off by
+default): stages manifest + four SHA JPEGs for `imageryWindowAt(23, 0, 7)`
+matching `native/src/world/earth_spawn_imagery.rs`; see
+../../docs/native-earth-spawn-imagery-2026-11-30.md. Runtime still
+`AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1` on Planet.
+
 Opt-in packaged Orbit PNG vs JPEG fixed-frame GPU compare (source `d3384bf17`):
 `native_orbit_png_jpeg_fixed_frame_gpu` sibling of
 `native_orbit_fixed_frame_gpu`. Uses production

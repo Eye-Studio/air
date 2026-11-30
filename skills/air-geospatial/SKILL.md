@@ -171,8 +171,10 @@ Rejects manifest tiles with `derivation`, incomplete quadrants, and non-NASA-blu
 ids. Does NOT admit cooked `nasa-bmng-august/tiles` or `tiles-lod` when absent.
 Failure or default OFF keeps coarse `earth_bmng_august_16384.jpg` parent and zero
 `terrain_tile`. Implementation:
-`native/src/world/earth_spawn_imagery.rs`, warmup in `gfx/ray_init.rs`. Not
-streaming, not Orbit, not runtime GPU proof. Doc:
+`native/src/world/earth_spawn_imagery.rs`, warmup in `gfx/ray_init.rs`. Optional
+Windows demo packaging (`--earth-spawn-imagery`): manifest + four JPEG pins only,
+`tools/helpers/earth-spawn-imagery-contract.mjs` shares `imageryWindowAt`.
+Not streaming, not Orbit, not runtime GPU proof. Doc:
 [../../docs/native-earth-spawn-imagery-2026-11-30.md](../../docs/native-earth-spawn-imagery-2026-11-30.md).
 
 ## Assets And Acceptance

@@ -10,12 +10,20 @@ import {
   ORBIT_WORLD_TEXTURE_PINNED_REL,
   stageOrbitWorldTextureDerivatives,
 } from './helpers/orbit-world-texture-derivative-package.mjs';
+import {
+  stageEarthSpawnImagery,
+  verifyEarthSpawnImageryForPackage,
+} from './helpers/earth-spawn-imagery-package.mjs';
 
 export { assetId, nativeRuntimeAssets };
 export {
   ORBIT_WORLD_TEXTURE_PINNED_REL,
   stageOrbitWorldTextureDerivatives,
 } from './helpers/orbit-world-texture-derivative-package.mjs';
+export {
+  stageEarthSpawnImagery,
+  verifyEarthSpawnImageryForPackage,
+} from './helpers/earth-spawn-imagery-package.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function nativeReleaseArtifact(messages, manifestPath) {
@@ -51,9 +59,11 @@ export async function stageNativeDemo({
   requireStaticCrt = false,
   orbitDerivativesDir = undefined,
   orbitJpegOnly = false,
+  earthSpawnImagery = false,
 }) {
   if (typeof requireStaticCrt !== 'boolean') throw Error('Static CRT requirement must be boolean');
   if (typeof orbitJpegOnly !== 'boolean') throw Error('orbitJpegOnly must be boolean');
+  if (typeof earthSpawnImagery !== 'boolean') throw Error('earthSpawnImagery must be boolean');
   if (orbitJpegOnly && orbitDerivativesDir !== undefined) {
     throw Error('orbitJpegOnly cannot combine with orbitDerivativesDir');
   }
@@ -98,6 +108,9 @@ export async function stageNativeDemo({
         ? path.join(sourceRoot, ORBIT_WORLD_TEXTURE_PINNED_REL)
         : orbitDerivativesDir,
     );
+  const earthSpawnImageryAdmitted = earthSpawnImagery
+    ? await verifyEarthSpawnImageryForPackage(sourceRoot)
+    : undefined;
   destination = path.resolve(destination);
   await mkdir(destination); // Existing destinations fail; no merge, overwrite or recursive deletion.
   const orbitWorldTextureDerivatives = orbitExportDir === undefined
@@ -107,6 +120,9 @@ export async function stageNativeDemo({
       sourceRoot,
       destination,
     });
+  const earthSpawnImageryPack = earthSpawnImagery
+    ? await stageEarthSpawnImagery({ sourceRoot, destination, admitted: earthSpawnImageryAdmitted })
+    : undefined;
   const entries = [];
   for (const entry of sourceFiles) {
     const target = path.join(destination, entry.target);
@@ -130,6 +146,16 @@ export async function stageNativeDemo({
       });
     }
   }
+  if (earthSpawnImageryPack) {
+    for (const file of earthSpawnImageryPack.files) {
+      entries.push({
+        path: file.path,
+        kind: 'earth-spawn-imagery',
+        bytes: file.bytes,
+        sha256: file.sha256,
+      });
+    }
+  }
   const manifest = { schemaVersion: 1, kind: 'ground-windows-demo-staging', publicationReady: false,
     dependencyAudit:{...dependencyAudit,normalImports:imports.imports,delayImports:imports.delayImports},
     stagingRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8' }).trim(),
@@ -141,6 +167,7 @@ export async function stageNativeDemo({
       'Relocated release game image, input and lifecycle', 'Clean-machine install and sustained performance',
       'Store owner approval and platform delivery'],
     orbitWorldTextureDerivatives: orbitWorldTextureDerivatives ?? null,
+    earthSpawnImagery: earthSpawnImageryPack ?? null,
     entries };
   await writeFile(path.join(destination, 'package-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
@@ -149,12 +176,14 @@ export async function stageNativeDemo({
 function parseNativeDemoCli(argv) {
   let requireStaticCrt = false;
   let orbitJpegOnly = false;
+  let earthSpawnImagery = false;
   let orbitDerivativesDir;
   const positional = [];
   for (let i = 2; i < argv.length; i++) {
     const token = argv[i];
     if (token === '--require-static-crt') requireStaticCrt = true;
     else if (token === '--orbit-jpeg-only') orbitJpegOnly = true;
+    else if (token === '--earth-spawn-imagery') earthSpawnImagery = true;
     else if (token === '--orbit-derivatives-dir') {
       if (i + 1 >= argv.length) throw Error('Missing value for --orbit-derivatives-dir');
       orbitDerivativesDir = path.resolve(argv[++i]);
@@ -165,13 +194,14 @@ function parseNativeDemoCli(argv) {
     throw Error('Cannot combine --orbit-jpeg-only with --orbit-derivatives-dir');
   }
   if (positional.length !== 2) {
-    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--orbit-derivatives-dir <absolute-export-dir>]');
+    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>]');
   }
   return {
     cargoReport: positional[0],
     destination: positional[1],
     requireStaticCrt,
     orbitJpegOnly,
+    earthSpawnImagery,
     orbitDerivativesDir,
   };
 }
@@ -185,5 +215,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     publicationReady: manifest.publicationReady,
     openGates: manifest.openGates,
     orbitWorldTextureDerivatives: manifest.orbitWorldTextureDerivatives,
+    earthSpawnImagery: manifest.earthSpawnImagery,
   }, null, 2));
 }

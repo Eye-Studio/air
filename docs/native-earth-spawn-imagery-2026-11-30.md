@@ -32,9 +32,25 @@ Date: 2026-11-30. Source-only milestone; no runtime GPU proof in this batch.
 - `native/src/gfx/textures.rs` — `upload_with_spawn` replaces 256² placeholder.
 - `native/src/gfx/renderer.rs` — publishes `terrain_tile` after warmup.
 
+## Windows demo packaging (optional)
+
+Default `tools/native-demo-package.mjs` **does not** copy NASA spawn tiles.
+Pass `--earth-spawn-imagery` to stage **only** `manifest.json` and the four
+tracked JPEG pins for `imageryWindowAt(23, 0, 7)` (~26 647 B JPEG bytes under a
+64 KiB package budget). Verification is all-or-nothing and matches
+`earth_spawn_imagery.rs` (version/source id, quartet completeness, SHA/size,
+JPEG magic, rejection of `derivation`). Tile keys and `terrain_tile` geometry
+come from `tools/helpers/earth-spawn-imagery-contract.mjs`
+(`imageryWindowAt`); no bulk copy of other `nasa-blue-marble` files or derived
+WMS tiles on disk. Runtime still requires `AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1`
+on Planet; packaging does not change default Orbit PNG/JPEG closure.
+
+```powershell
+node tools/native-demo-package.mjs <cargo.jsonl> <new-output-dir> --earth-spawn-imagery
+```
+
 ## Limits
 
 - Fixed spawn window only; no streaming, camera tracking, or BMNG pyramid admission.
-- Not browser parity, not Orbit/Lab/Rocket, not packaged-demo asset guarantee unless
-  those four JPEGs ship in the package.
+- Not browser parity, not Orbit/Lab/Rocket; packaged quartet is optional, not default.
 - No new downloads, no ESA/worldcover substitution, no runtime verification claimed here.

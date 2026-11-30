@@ -23,5 +23,12 @@ test('native Earth spawn satellite imagery is Planet-only env opt-in with manife
   assert.match(spawn, /nasa-blue-marble/);
   assert.match(spawn, /imagery\/7\/127\/47/);
   assert.match(spawn, /rejects derived tile/);
+  const pkg = readFileSync(new URL('tools/helpers/earth-spawn-imagery-package.mjs', root), 'utf8');
+  const demo = readFileSync(new URL('tools/native-demo-package.mjs', root), 'utf8');
+  assert.match(pkg, /verifyEarthSpawnImageryForPackage/);
+  assert.match(pkg, /assertAdmittedEarthSpawnImagerySnapshot/);
+  assert.doesNotMatch(pkg, /readdir|walk|glob/);
+  assert.match(demo, /verifyEarthSpawnImageryForPackage\(sourceRoot\)/);
+  assert.match(demo, /admitted:\s*earthSpawnImageryAdmitted/);
   assert.match(rayScene, /u\.terrainTile\.x > u\.terrainTile\.w/);
 });

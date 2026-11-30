@@ -61,6 +61,10 @@ JPEG-only closure, or `--orbit-derivatives-dir <absolute-export-dir>` to stage
 from a verified QA export instead of the pinned tree. See
 `docs/orbit-windows-demo-png-package-2026-11-29.md`.
 
+Optional `--earth-spawn-imagery` adds the verified NASA spawn quartet
+(`manifest.json` + four JPEGs under `assets/world/imagery/nasa-blue-marble/`);
+default packages omit it. See `docs/native-earth-spawn-imagery-2026-11-30.md`.
+
 ## Acceptance Limits
 
 Initial pure policy/parser tests21PASS; independent worker's five real-filesystem
