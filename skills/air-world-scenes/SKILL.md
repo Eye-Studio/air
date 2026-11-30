@@ -72,6 +72,19 @@ but retire on focus loss. Actual Android emulator movement/look/jump/free
 ascent/settings verified; simultaneous fingers, landscape, physical ARM64,
 iOS, native menu design and performance remain separate open gates.
 
+Native GROUND scene menu (worktree slice, not shipped): `native/src/ui/ground_scene_menu.rs`
+mirrors `/ground/` `index.html` card order/copy and `styles.css` gold/typography
+intent via local `assets/ui/ground/{oswald,inter,ground-background.jpg}`; six
+playable `GameSceneKind` picks, `glass-liquid` listed but not clickable, no
+menu Settings/landing exit, RU-only (web RU/EN stays in DOM settings), native
+ray-warmup footnote and shader checklist unchanged. Theme/fonts/background:
+one lazy `GroundTheme` per `egui::Context` temp slot (`THEME_STORAGE`), loaded
+outside `data_mut` (no `fonts_mut` reentrancy); missing files keep gradient
+backdrop and default font fallback. Panel uses vertical `ScrollArea` like web
+`#sceneMenu { overflow-y: auto }`. Contract:
+`tests/native-ground-scene-menu.test.mjs` plus `cargo test ground_scene_menu::contract`.
+No runtime/window verification in this slice.
+
 Published camera e7cffe995: docs/follow-camera-release-2026-11-03.md.
 Rotate/clamp before boom/view/interest/autofocus; no late basis replacement.
 Height offset is height*.5-radius from BODY centre. Native build exports rig/
