@@ -616,3 +616,336 @@ fn native_global_positive_field_interval_ab_gpu() {
         packet.payload_sha256(),
     );
 }
+
+/// Frozen ETOPO overview-v1 low-sun witness (Himalaya foothills → ridge); mirrors
+/// `tests/global-positive-field-interval.test.mjs` and is not runtime config.
+mod low_sun_himalaya_witness {
+    pub const RECEIVER_LAT: f64 = 27.5;
+    pub const RECEIVER_LON: f64 = 86.3;
+    pub const SUN_TARGET_LAT: f64 = 27.51;
+    pub const SUN_TARGET_LON: f64 = 86.8;
+    pub const SUN_TARGET_HEIGHT_M: f64 = 4_000.0;
+    pub const SURFACE_BIAS_M: f32 = 25.0;
+    pub const SUN_RAY_BIAS_M: f32 = 2.0;
+}
+
+fn unit_from_lat_lon(lat: f64, lon: f64) -> [f32; 3] {
+    let la = lat.to_radians();
+    let lo = lon.to_radians();
+    [
+        (la.cos() * lo.sin()) as f32,
+        la.sin() as f32,
+        (la.cos() * lo.cos()) as f32,
+    ]
+}
+
+fn pos_from_geodetic(lat: f64, lon: f64, height_m: f64, radius: f32) -> [f32; 3] {
+    let unit = unit_from_lat_lon(lat, lon);
+    let scale = radius + height_m as f32;
+    unit.map(|v| v * scale)
+}
+
+fn normalize3(v: [f32; 3]) -> [f32; 3] {
+    let len = (f64::from(v[0]).powi(2) + f64::from(v[1]).powi(2) + f64::from(v[2]).powi(2))
+        .sqrt()
+        .max(1e-12);
+    v.map(|c| c / len as f32)
+}
+
+fn sub3(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+fn add3(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+
+fn scale3(a: [f32; 3], s: f32) -> [f32; 3] {
+    a.map(|v| v * s)
+}
+
+/// Camera basis with forward along `forward` and up near the local geodetic normal.
+fn relief_ray_view(cam_pos: [f32; 3], forward: [f32; 3], geodetic_up: [f32; 3]) -> ViewState {
+    let forward = normalize3(forward);
+    let mut right = [
+        geodetic_up[1] * forward[2] - geodetic_up[2] * forward[1],
+        geodetic_up[2] * forward[0] - geodetic_up[0] * forward[2],
+        geodetic_up[0] * forward[1] - geodetic_up[1] * forward[0],
+    ];
+    let right_len = (f64::from(right[0]).powi(2)
+        + f64::from(right[1]).powi(2)
+        + f64::from(right[2]).powi(2))
+    .sqrt();
+    if right_len < 1e-6 {
+        right = [1.0, 0.0, 0.0];
+    } else {
+        right = right.map(|v| v / right_len as f32);
+    }
+    let up = [
+        forward[1] * right[2] - forward[2] * right[1],
+        forward[2] * right[0] - forward[0] * right[2],
+        forward[0] * right[1] - forward[1] * right[0],
+    ];
+    ViewState {
+        orbital_coordinates: None,
+        ray_y_sign: -1.0,
+        coverage_sample_index: 0,
+        resolution_width: 1.0,
+        resolution_height: 1.0,
+        eye_offset_x: 0.0,
+        cam_pos,
+        cam_yaw: 0.0,
+        cam_pitch: 0.0,
+        cam_roll: 0.0,
+        body_center: [0.0; 3],
+        camera_height: 0.0,
+        render_origin: [0.0; 3],
+        cam_forward: Some(forward),
+        cam_right: Some(right),
+        cam_up: Some(up),
+    }
+}
+
+fn etopo_low_sun_shadow_rays(
+    sample_height_m: f32,
+) -> ([f32; 3], [f32; 3], [f32; 3]) {
+    use low_sun_himalaya_witness as cfg;
+    let surface = pos_from_geodetic(
+        cfg::RECEIVER_LAT,
+        cfg::RECEIVER_LON,
+        f64::from(sample_height_m),
+        RADIUS,
+    );
+    let up = unit_from_lat_lon(cfg::RECEIVER_LAT, cfg::RECEIVER_LON);
+    let sun_target = pos_from_geodetic(
+        cfg::SUN_TARGET_LAT,
+        cfg::SUN_TARGET_LON,
+        cfg::SUN_TARGET_HEIGHT_M,
+        RADIUS,
+    );
+    let sun_dir = normalize3(sub3(sun_target, surface));
+    let shadow_ro = add3(
+        add3(surface, scale3(up, cfg::SURFACE_BIAS_M)),
+        scale3(sun_dir, cfg::SUN_RAY_BIAS_M),
+    );
+    (shadow_ro, sun_dir, up)
+}
+
+fn relief_sample_height_m(packet: &crate::world::relief_packet::GlobalReliefPacket, lat: f64, lon: f64) -> f32 {
+    let words = packet.words();
+    let width = words[2] as usize;
+    let height = words[3] as usize;
+    let la = lat.to_radians();
+    let lo = lon.to_radians();
+    let fy = (90.0 - lat) / 180.0 * height as f64;
+    let fx = lon / 360.0 * width as f64 + 0.5 * width as f64;
+    let ix = fx.floor() as isize;
+    let iy = fy.floor().max(0.0).min((height - 2) as f64) as usize;
+    let fx = fx - fx.floor();
+    let fy = fy - fy.floor();
+    let wrap = |cx: isize| -> usize {
+        if cx < 0 {
+            (width as isize + cx).rem_euclid(width as isize) as usize
+        } else {
+            (cx as usize) % width
+        }
+    };
+    let texel = |x: usize, y: usize| words[BASE_HEADER_FLOATS + y * width + x];
+    let row_a = texel(wrap(ix), iy) * (1.0 - fx as f32) + texel(wrap(ix + 1), iy) * fx as f32;
+    let row_b = texel(wrap(ix), iy + 1) * (1.0 - fx as f32) + texel(wrap(ix + 1), iy + 1) * fx as f32;
+    let _ = (la, lo);
+    row_a * (1.0 - fy as f32) + row_b * fy as f32
+}
+
+/// GPU witness along frozen Himalaya solar rays using the shared overview-v1
+/// `intersectGlobalReliefDistance` path from the QA trace pair (same distance root
+/// embedded in `direct-solar-visibility.wgsl`). `shadeSolarVisibility` still calls
+/// `directionalShadow`, which does not march ETOPO for gravity-body receivers.
+#[test]
+#[ignore = "Opt-in low-sun Himalaya relief ray Vulkan witness; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_LOW_SUN_GPU=1; shared QA trace pair; not shadeSolarVisibility scalar or FPS"]
+fn native_global_positive_field_interval_low_sun_gpu() {
+    match std::env::var("AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_LOW_SUN_GPU").as_deref() {
+        Ok("1") => {}
+        _ => panic!(
+            "Set AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_LOW_SUN_GPU=1 for low-sun GPU witness"
+        ),
+    }
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .expect("ordinary native compiler policy");
+    if backend == wgpu::Backends::DX12 {
+        assert!(
+            !setup.legacy_fallback,
+            "DX12 QA requires the ordinary DXC pair"
+        );
+    }
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("low-sun witness adapter");
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: wgpu::Limits::default(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .expect("low-sun witness device");
+    let baseline = pollster::block_on(super::pro_trace::ProTracePass::new_for_qa_trace_wgsl(
+        &device,
+        include_str!("../../shaders/generated/qa/global-positive-field-interval-baseline.wgsl"),
+    ))
+    .expect("low-sun baseline trace");
+    let candidate = pollster::block_on(super::pro_trace::ProTracePass::new_for_qa_trace_wgsl(
+        &device,
+        include_str!("../../shaders/generated/qa/global-positive-field-interval-candidate.wgsl"),
+    ))
+    .expect("low-sun candidate trace");
+    let packet = load_default_relief(f64::from(RADIUS)).expect("embedded ETOPO overview packet");
+    assert_eq!(packet.words()[0], 1.0, "witness requires overview-v1 embedded ETOPO");
+    assert!(
+        packet.words()[5] - packet.words()[4] > 500.0,
+        "ETOPO envelope must admit mountain-scale blockers"
+    );
+    let sample_height = relief_sample_height_m(
+        &packet,
+        low_sun_himalaya_witness::RECEIVER_LAT,
+        low_sun_himalaya_witness::RECEIVER_LON,
+    );
+    let (shadow_ro, sun_dir, zenith_dir) = etopo_low_sun_shadow_rays(sample_height);
+    let scene_activation = 1u64;
+    let mut tx = NativeReliefGenerationTransaction::new(&device, f64::from(RADIUS)).unwrap();
+    tx.stage(
+        &device,
+        ReliefGenerationRequest {
+            generation: 1,
+            scene: GameSceneKind::Planet,
+            body_radius: f64::from(RADIUS),
+            scene_activation,
+            packet: Some(packet.clone()),
+        },
+    )
+    .unwrap();
+    let publication = tx
+        .publish_frame_boundary(ReliefLiveContext {
+            scene: GameSceneKind::Planet,
+            body_radius: f64::from(RADIUS),
+            scene_activation,
+        })
+        .unwrap();
+    let mut relief_buffers = SceneBuffers::new_with_water_capability(&device, false);
+    relief_buffers.apply_global_relief_publication(publication.snapshot);
+    assert!(relief_buffers.global_relief_enabled());
+    let mut smooth_tx =
+        NativeReliefGenerationTransaction::new(&device, f64::from(RADIUS)).unwrap();
+    smooth_tx
+        .stage(
+            &device,
+            ReliefGenerationRequest {
+                generation: 2,
+                scene: GameSceneKind::Planet,
+                body_radius: f64::from(RADIUS),
+                scene_activation,
+                packet: Some(packet.clone()),
+            },
+        )
+        .unwrap();
+    let mut smooth_buffers = SceneBuffers::new_with_water_capability(&device, false);
+    smooth_buffers.apply_global_relief_publication(smooth_tx.snapshot());
+    assert!(
+        !smooth_buffers.global_relief_enabled(),
+        "smooth reference must not publish ETOPO before frame boundary"
+    );
+    let textures = SceneTextures::minimal(&device, &queue);
+    let frame = FrameState {
+        gravity_body_radius: RADIUS,
+        render_width: 1.0,
+        render_height: 1.0,
+        aperture: 0.0,
+        enable_aa: 0.0,
+        enable_atmosphere: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+    let up = unit_from_lat_lon(
+        low_sun_himalaya_witness::RECEIVER_LAT,
+        low_sun_himalaya_witness::RECEIVER_LON,
+    );
+    let cases: Vec<(&str, ViewState, &SceneBuffers, bool, bool)> = vec![
+        (
+            "LowSunReliefBlocked",
+            relief_ray_view(shadow_ro, sun_dir, up),
+            &relief_buffers,
+            true,
+            false,
+        ),
+        (
+            "LowSunSmoothClear",
+            relief_ray_view(shadow_ro, sun_dir, up),
+            &smooth_buffers,
+            false,
+            false,
+        ),
+        (
+            "ZenithControl",
+            relief_ray_view(shadow_ro, zenith_dir, up),
+            &relief_buffers,
+            false,
+            false,
+        ),
+    ];
+    for (label, view, buffers, expect_relief_hit, expect_clear) in cases {
+        let base = trace_primary_hit(
+            &baseline, &device, &queue, &frame, &view, buffers, &textures,
+        );
+        let cand = trace_primary_hit(
+            &candidate, &device, &queue, &frame, &view, buffers, &textures,
+        );
+        assert!(
+            base.iter().chain(cand.iter()).all(|v| v.is_finite()),
+            "{label}: nonfinite primary readback"
+        );
+        assert!(
+            (base[3] - cand[3]).abs() <= POSITIVE_FIELD_AB_DEPTH_EPS,
+            "{label}: interval depth baseline {} vs candidate {} (eps={POSITIVE_FIELD_AB_DEPTH_EPS})",
+            base[3],
+            cand[3]
+        );
+        if expect_relief_hit {
+            assert!(base[3] > 0.0 && cand[3] > 0.0, "{label}: ETOPO must block solar ray");
+        }
+        if !expect_relief_hit && !expect_clear && label != "ZenithControl" {
+            assert!(
+                base[3] < 0.0 && cand[3] < 0.0,
+                "{label}: smooth sphere reference must not block outward solar ray (base={} cand={})",
+                base[3],
+                cand[3]
+            );
+        }
+        println!(
+            "Low-sun interval witness {label}: baseDepth={} candDepth={} reliefHit={expect_relief_hit} clear={expect_clear}",
+            base[3],
+            cand[3]
+        );
+    }
+    println!(
+        "Low-sun Himalaya GPU: source={} payload={} sampleHeight={sample_height} abEps={POSITIVE_FIELD_AB_DEPTH_EPS}; shared intersectGlobalReliefDistance via QA trace; directionalShadow does not ETOPO-march gravity-body receivers in direct-solar-visibility; not FPS",
+        packet.source_sha256(),
+        packet.payload_sha256(),
+    );
+}

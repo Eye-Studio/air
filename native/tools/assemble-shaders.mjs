@@ -312,6 +312,11 @@ const intervalDirectCandidate = manifest.buildDirectTransportWGSL(ray, {
   ...intervalShaderQaParams,
   globalPositiveFieldInterval: true,
 }).files['direct-prepare.wgsl'];
+const intervalSolarVisibilityBaseline = intervalDirectGraph.files['direct-solar-visibility.wgsl'];
+const intervalSolarVisibilityCandidate = manifest.buildDirectTransportWGSL(ray, {
+  ...intervalShaderQaParams,
+  globalPositiveFieldInterval: true,
+}).files['direct-solar-visibility.wgsl'];
 let intervalAtmosphereBaseline = manifest.buildRayPassWGSL(ray, 'atmosphere', intervalShaderQaParams);
 let intervalAtmosphereCandidate = manifest.buildRayPassWGSL(ray, 'atmosphere', {
   ...intervalShaderQaParams,
@@ -332,6 +337,7 @@ if (intervalShaderQaParams.worldGeometry === true && intervalShaderQaParams.glob
 }
 for (const [label, pair] of [
   ['direct-prepare', [intervalDirectBaseline, intervalDirectCandidate]],
+  ['direct-solar-visibility', [intervalSolarVisibilityBaseline, intervalSolarVisibilityCandidate]],
   ['atmosphere', [intervalAtmosphereBaseline, intervalAtmosphereCandidate]],
 ]) {
   const [baseline, candidate] = pair;

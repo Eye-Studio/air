@@ -52,11 +52,29 @@ grazing miss. Primary gate is baseline vs candidate depth epsilon **1e-3 m**
 (`POSITIVE_FIELD_AB_DEPTH_EPS`) on the shared embedded ETOPO packet; each hit must
 match recorded ETOPO height within **20 m** (`DISTANCE_TOLERANCE_M`); at least
 one ETOPO witness is required (`relief_witnesses >= 1`). CPU-only thin-root/blocker oracles stay in
-`tests/global-positive-field-interval.test.mjs`. Not ordinary runtime or FPS.
+`tests/global-positive-field-interval.test.mjs`. A deterministic **low-sun relief visibility**
+witness in that file reuses embedded overview-v1 ETOPO: smooth-sphere solar ray unobstructed,
+exact relief blocked, interval candidate root matches baseline within **1e-3 m**, plus a zenith
+clear control; `direct-solar-visibility.wgsl` admits the shared interval transform only under
+opt-in. `shadeSolarVisibility` still calls `directionalShadow`, which does **not** march overview
+ETOPO for gravity-body receivers on Direct transport; GPU witnesses therefore exercise the shared
+`intersectGlobalReliefDistance` root from the QA trace pair (same function embedded in the
+`global-positive-field-interval-direct-solar-visibility-{baseline,candidate}.wgsl` modules), not
+the solar-visibility scalar. Not ordinary runtime or FPS.
 
 ```text
 cargo test --offline --release --manifest-path native/Cargo.toml --features native-jolt --lib gfx::orbit_relief_gpu_tests::native_global_positive_field_interval_ab_gpu -- --ignored --exact --nocapture
 ```
+
+Low-sun Himalaya GPU (frozen foothills→ridge rays, relief on/off + zenith parity arm):
+
+```text
+set AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_LOW_SUN_GPU=1
+set AIR_GPU_BACKEND=vulkan
+cargo test --offline --release --manifest-path native/Cargo.toml --features native-jolt --lib gfx::orbit_relief_gpu_tests::native_global_positive_field_interval_low_sun_gpu -- --ignored --exact --nocapture
+```
+
+GPU zenith arm checks baseline vs candidate interval depth only; CPU `solarRayOccluded` zenith control stays authoritative for clear-sky semantics on this fixture.
 
 Full-scene sibling `native_global_positive_field_interval_full_scene_ab_gpu`
 (`AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1`): fixed Earth Ball view,

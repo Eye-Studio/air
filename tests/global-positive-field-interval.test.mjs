@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { useGlobalPositiveFieldInterval } from '../tools/candidates/global-positive-field-interval.mjs';
 import {
@@ -9,6 +10,23 @@ import {
   registerGlobalSupportStep,
 } from '../shaders/webgpu/global-support-step.mjs';
 import { registerGlobalPositiveFieldInterval } from '../shaders/webgpu/global-positive-field-interval.mjs';
+
+const BODY_RADIUS_M = 6_371_000;
+const INTERVAL_ROOT_EPS_M = 1e-3;
+/** Frozen ETOPO overview-v1 low-sun witness (Himalaya foothills → ridge); not runtime config. */
+const ETOPO_LOW_SUN_WITNESS = Object.freeze({
+  receiverLat: 27.5,
+  receiverLon: 86.3,
+  sunTargetLat: 27.51,
+  sunTargetLon: 86.8,
+  sunTargetHeightM: 4000,
+  surfaceBiasM: 25,
+  sunRayBiasM: 2,
+  minMarchM: 15,
+  marchStepM: 80,
+  maxMarchM: 60_000,
+  reliefSurfaceTolM: 1,
+});
 
 const h = await loadRayTransport('specular');
 const range = h.builder.functionRange;
@@ -78,6 +96,59 @@ function trace(field, { L = 1, maxT = 10, relaxed = 1.25, budget = 384, directio
   vm.runInNewContext(`function intersectGlobalRelief(ro, rd, minT, maxT) ${source}
     result=intersectGlobalRelief(0,1,0,${maxT});`, context);
   return { t: context.result, calls };
+}
+
+const vec = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  scale: (a, s) => a.map(v => v * s),
+  len: a => Math.hypot(a[0], a[1], a[2]),
+  normalize: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return a.map(v => v / l); },
+};
+
+function unitFromLatLon(lat, lon) {
+  const la = lat * Math.PI / 180;
+  const lo = lon * Math.PI / 180;
+  return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)];
+}
+
+function posFromGeodetic(lat, lon, heightM) {
+  return unitFromLatLon(lat, lon).map(v => v * (BODY_RADIUS_M + heightM));
+}
+
+function latLonFromUnit(u) {
+  const lat = Math.asin(Math.max(-1, Math.min(1, u[1]))) * 180 / Math.PI;
+  const lon = Math.atan2(u[0], u[2]) * 180 / Math.PI;
+  return [lat, lon];
+}
+
+function solarRayOccluded(ro, rd, relief, smoothReference) {
+  const cfg = ETOPO_LOW_SUN_WITNESS;
+  for (let t = cfg.minMarchM; t < cfg.maxMarchM; t += cfg.marchStepM) {
+    const p = vec.add(ro, vec.scale(rd, t));
+    const r = vec.len(p);
+    if (smoothReference) {
+      if (r < BODY_RADIUS_M) return true;
+    } else {
+      const u = vec.scale(p, 1 / r);
+      const h = relief.sampleHeight(...latLonFromUnit(u));
+      if (r < BODY_RADIUS_M + h - cfg.reliefSurfaceTolM) return true;
+    }
+  }
+  return false;
+}
+
+function etopoLowSunShadowRays(relief) {
+  const cfg = ETOPO_LOW_SUN_WITNESS;
+  const surfaceHeight = relief.sampleHeight(cfg.receiverLat, cfg.receiverLon);
+  const surface = posFromGeodetic(cfg.receiverLat, cfg.receiverLon, surfaceHeight);
+  const up = unitFromLatLon(cfg.receiverLat, cfg.receiverLon);
+  const sunDir = vec.normalize(vec.sub(
+    posFromGeodetic(cfg.sunTargetLat, cfg.sunTargetLon, cfg.sunTargetHeightM),
+    surface,
+  ));
+  const shadowRo = vec.add(vec.add(surface, vec.scale(up, cfg.surfaceBiasM)), vec.scale(sunDir, cfg.sunRayBiasM));
+  return { shadowRo, sunDir, zenithDir: up, surfaceHeight };
 }
 
 test('unfused certificate reuses the shared positive-exterior support step transform', () => {
@@ -180,6 +251,14 @@ test('opt-in Vulkan A/B reuses ETOPO readback harness and QA-only env gate', () 
   assert.match(assemble, /reliefSourceCapability: 'overview-v1'/);
   assert.match(assemble, /intervalShaderQaParams/);
   assert.match(assemble, /global-positive-field-interval-\$\{label\}-candidate/);
+  assert.match(assemble, /direct-solar-visibility/);
+  assert.match(build, /direct-solar-visibility/);
+  assert.match(relief, /fn native_global_positive_field_interval_low_sun_gpu/);
+  assert.match(relief, /AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_LOW_SUN_GPU/);
+  assert.match(relief, /LowSunReliefBlocked/);
+  assert.match(relief, /ZenithControl/);
+  assert.match(relief, /LowSunSmoothClear/);
+  assert.match(relief, /intersectGlobalReliefDistance via QA trace/);
 });
 
 test('opt-in full-scene interval shader ABBA reuses Earth harness with Direct and Atmosphere substitution', () => {
@@ -208,6 +287,65 @@ test('overview-v1 unfused trace admits the same positive interval transform', ()
   assert.equal(
     enabled.primary,
     applyPositiveExteriorSupportStep(baseline.primary, range, 'unfused-v3'));
+});
+
+test('QA-only low-sun relief visibility witness on overview-v1 ETOPO interval skipping', () => {
+  const relief = decodeGlobalRelief(readFileSync(
+    new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url),
+  ));
+  const packet = relief.gpuPacket(BODY_RADIUS_M);
+  assert.equal(packet[0], 1.0, 'witness requires overview-v1 embedded ETOPO packet');
+  assert.ok(packet[5] - packet[4] > 500, 'ETOPO envelope must admit mountain-scale blockers');
+
+  const { shadowRo, sunDir, zenithDir } = etopoLowSunShadowRays(relief);
+  const smoothOccluded = solarRayOccluded(shadowRo, sunDir, relief, true);
+  const reliefOccluded = solarRayOccluded(shadowRo, sunDir, relief, false);
+  assert.equal(smoothOccluded, false, 'smooth sphere reference must stay unobstructed toward low sun');
+  assert.equal(reliefOccluded, true, 'exact ETOPO relief must block the same solar visibility ray');
+  assert.equal(
+    solarRayOccluded(shadowRo, zenithDir, relief, false),
+    false,
+    'clear control: zenith solar ray must remain unobstructed on relief',
+  );
+
+  const reliefProfile = {
+    maxSpheres: 32, worldGeometry: true, globalRelief: true, primaryWater: false,
+    lineLighting: false, orbitalGeometry: true, reliefSourceCapability: 'overview-v1',
+    cloudTransport: false, pointSampleFusion: false, cooperativeAtmosphere: false,
+    reliefDirectionalBounds: true, solarParentDirectionalBounds: true, proPrimarySkyMiss: true,
+  };
+  const solarBase = h.manifest.buildDirectTransportWGSL(ray, reliefProfile).files['direct-solar-visibility.wgsl'];
+  const solarCand = h.manifest.buildDirectTransportWGSL(ray, {
+    ...reliefProfile, globalPositiveFieldInterval: true,
+  }).files['direct-solar-visibility.wgsl'];
+  assert.ok(solarBase.includes('fn intersectGlobalReliefDistance('));
+  assert.ok(!solarBase.includes('var globalSupportReach'));
+  assert.ok(solarCand.includes('var globalSupportReach'));
+  assert.equal(
+    solarCand,
+    hasRoot(solarBase) ? useGlobalPositiveFieldInterval(solarBase, range) : solarBase,
+  );
+  assert.match(solarBase, /fn shadeSolarVisibility\(/);
+  assert.match(solarBase, /fn directionalShadow\(/);
+  const qaDir = new URL('../native/shaders/generated/qa/', import.meta.url);
+  for (const arm of ['baseline', 'candidate']) {
+    const qaSolar = readFileSync(new URL(
+      `global-positive-field-interval-direct-solar-visibility-${arm}.wgsl`, qaDir,
+    ), 'utf8');
+    assert.ok(qaSolar.includes('fn shadeSolarVisibility('), arm);
+    assert.ok(qaSolar.includes('fn intersectGlobalReliefDistance('), arm);
+    assert.equal(arm === 'candidate', qaSolar.includes('var globalSupportReach'));
+  }
+
+  const ridge = t => (t <= 2_800 ? 120 - t * 0.03 : -40 + (t - 2_800) * 0.002);
+  const march = support => trace(ridge, { L: packet[6], maxT: 12_000, support, budget: 384 });
+  const baselineRoot = march(false);
+  const candidateRoot = march(true);
+  assert.ok(baselineRoot.t > 0 && candidateRoot.t > 0, 'interval witness requires a terrain-scale hit');
+  assert.ok(
+    Math.abs(baselineRoot.t - candidateRoot.t) <= INTERVAL_ROOT_EPS_M,
+    `interval skipping must preserve exact relief hit (Δ=${Math.abs(baselineRoot.t - candidateRoot.t)})`,
+  );
 });
 
 test('registration is frozen and policy missing fails closed on opt-in only', () => {

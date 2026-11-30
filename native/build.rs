@@ -386,6 +386,7 @@ fn validate_positive_field_interval_qa_wgsl(manifest: &Path) {
     );
     for (label, entry) in [
         ("direct-prepare", "directMain"),
+        ("direct-solar-visibility", "directMain"),
         ("atmosphere", "atmosphereMain"),
     ] {
         let baseline = std::fs::read_to_string(
@@ -418,6 +419,18 @@ fn validate_positive_field_interval_qa_wgsl(manifest: &Path) {
                 module.entry_points.iter().any(|e| e.name == entry),
                 "QA {label} {arm} must keep shared {entry} entry"
             );
+        }
+        if label == "direct-solar-visibility" {
+            for (arm, source) in [("baseline", &baseline), ("candidate", &candidate)] {
+                assert!(
+                    source.contains("fn shadeSolarVisibility("),
+                    "QA direct-solar-visibility {arm} must retain shadeSolarVisibility"
+                );
+                assert!(
+                    source.contains("fn intersectGlobalReliefDistance("),
+                    "QA direct-solar-visibility {arm} must retain relief distance root"
+                );
+            }
         }
         println!(
             "cargo:warning=Validated opt-in global positive field interval QA {label} pair (not runtime)"
