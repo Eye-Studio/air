@@ -42,3 +42,24 @@ Date: 2026-11-30. Source-only milestone; no renderer wiring and no runtime GPU p
 - This worktree does **not** ship the full `tiles-lod` tree; optional installed-pack
   test skips when `manifest.json` is absent.
 - Not browser parity for streaming residency or GPU planet imagery.
+
+## QA adjacent z7 fixture (optional, explicit destination)
+
+Two real **adjacent** z7 2×2 windows at 23°N / 0°E (west `imagery-window/7/127/47`,
+east `imagery-window/7/128/47`) share column 128. Bounded fetch chain:
+
+- Pinned root `manifest.json` (1735 B, SHA `6c8df016…` from `bmng-pyramid-source.mjs`)
+- `levels/7.json`, `columns/7/{127,128,129}.json`, six JPEGs `7/{127..129}/{47,48}.jpg`
+- Live-verified total **232 832 B** (≤ 512 KiB budget); verify all bytes before write
+
+Contracts: `tools/helpers/indexed-bmng-qa-fixture-contract.mjs`,
+`tools/helpers/indexed-bmng-qa-fixture-package.mjs` (reuses
+`tools/helpers/public-bmng-pyramid-http.mjs`). Not installed in this worktree by default;
+does not modify production assets or public deployment.
+
+```text
+node tools/prepare-indexed-bmng-qa-fixture.mjs <absolute-tiles-lod-destination>
+```
+
+Optional `[https://airengine.tech/]` site override. Tests:
+`tests/indexed-bmng-qa-fixture-contract.test.mjs` (geometry/pins only, no network).

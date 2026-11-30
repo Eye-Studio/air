@@ -192,7 +192,11 @@ Single-open bounded reads (`limit + 1`) only:
 Pins via `tools/helpers/indexed-bmng-imagery-contract.mjs` →
 `native/tools/export-indexed-bmng-contract.mjs`. No renderer wiring in this batch.
 This worktree usually lacks the full pyramid on disk; contract tests use labeled
-fixtures. Doc:
+fixtures. Optional bounded QA install for **two adjacent real z7 windows**
+(columns 127–129, rows 47–48, 232 832 B verified chain):
+`node tools/prepare-indexed-bmng-qa-fixture.mjs <absolute-destination>` —
+explicit destination only; pins via `indexed-bmng-qa-fixture-contract.mjs`.
+Doc:
 [../../docs/native-indexed-bmng-imagery-2026-11-30.md](../../docs/native-indexed-bmng-imagery-2026-11-30.md).
 
 ## Assets And Acceptance
