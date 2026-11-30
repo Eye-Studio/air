@@ -1,5 +1,6 @@
 mod camera;
 mod character;
+mod cli;
 mod constants;
 mod gfx;
 mod input;
@@ -28,6 +29,7 @@ use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
 
 use camera::Camera;
+use cli::parse_native_launch_args;
 use input::InputState;
 use scene::{ActiveScene, GameSceneKind};
 use settings::Settings;
@@ -58,6 +60,8 @@ struct App {
     fps_samples: f32,
     last_speed: f64,
     pending_scene: Option<GameSceneKind>,
+    /// Desktop `--scene` request; applied once after the first GPU surface is ready.
+    startup_scene: Option<GameSceneKind>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -73,7 +77,7 @@ impl App {
         self.last_frame = Instant::now();
     }
 
-    fn new() -> Self {
+    fn new(startup_scene: Option<GameSceneKind>) -> Self {
         let now = Instant::now();
         Self {
             window: None,
@@ -91,6 +95,7 @@ impl App {
             fps_samples: 0.0,
             last_speed: 0.0,
             pending_scene: None,
+            startup_scene,
             loading_started: None,
             player: None,
             rocket: None,
@@ -735,6 +740,12 @@ impl ApplicationHandler for App {
         self.ui = Some(ui);
         self.last_frame = Instant::now();
 
+        // Explicit desktop --scene uses the same menu entrypoint once GPU exists.
+        if let Some(kind) = self.startup_scene.take() {
+            self.begin_scene_load(kind);
+            return;
+        }
+
         // A replacement native surface must not respawn the actor or reset the camera.
         if self.mode == AppMode::Playing {
             if let (Some(gpu), Some(scene)) = (self.gpu.as_mut(), self.scene.as_ref()) {
@@ -868,17 +879,24 @@ impl ApplicationHandler for App {
     }
 }
 
-fn run_event_loop(event_loop: EventLoop<()>) {
+fn run_event_loop(event_loop: EventLoop<()>, startup_scene: Option<GameSceneKind>) {
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
     event_loop.listen_device_events(DeviceEvents::Always);
-    let mut app = App::new();
+    let mut app = App::new(startup_scene);
     event_loop.run_app(&mut app).expect("event loop failed");
 }
 
 /// Desktop entrypoint. Mobile hosts supply their platform-owned event loop.
 #[cfg(not(target_os = "android"))]
 pub fn run() {
-    run_event_loop(EventLoop::new().expect("failed to create event loop"));
+    let launch = parse_native_launch_args(std::env::args().skip(1)).unwrap_or_else(|error| {
+        eprintln!("gl-native: {error}");
+        std::process::exit(2);
+    });
+    run_event_loop(
+        EventLoop::new().expect("failed to create event loop"),
+        launch.scene,
+    );
 }
 
 #[cfg(target_os = "android")]
@@ -890,7 +908,7 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
         .with_android_app(app)
         .build()
         .expect("failed to create Android event loop");
-    run_event_loop(event_loop);
+    run_event_loop(event_loop, None);
 }
 
 #[cfg(test)]
@@ -898,8 +916,26 @@ mod host_lifecycle_tests {
     use super::*;
 
     #[test]
+    fn default_launch_keeps_scene_menu_without_startup_scene() {
+        let app = App::new(None);
+        assert!(app.mode == AppMode::SceneMenu);
+        assert!(app.startup_scene.is_none());
+        assert!(app.scene.is_none());
+        assert!(app.pending_scene.is_none());
+    }
+
+    #[test]
+    fn desktop_startup_scene_is_queued_until_surface_init() {
+        let app = App::new(Some(GameSceneKind::Orbit));
+        assert!(app.mode == AppMode::SceneMenu);
+        assert!(matches!(app.startup_scene, Some(GameSceneKind::Orbit)));
+        assert!(app.scene.is_none());
+        assert!(app.pending_scene.is_none());
+    }
+
+    #[test]
     fn suspension_preserves_scene_camera_settings_and_pending_load() {
-        let mut app = App::new();
+        let mut app = App::new(None);
         app.mode = AppMode::Playing;
         app.scene = Some(ActiveScene::new(GameSceneKind::LabRoom));
         app.camera.pos = math::Vec3::new(12.0, 34.0, 56.0);
@@ -927,7 +963,7 @@ mod host_lifecycle_tests {
 
     #[test]
     fn repeated_suspension_is_safe_without_a_surface_or_gpu() {
-        let mut app = App::new();
+        let mut app = App::new(None);
         app.suspend_surface();
         app.suspend_surface();
         assert!(app.window.is_none() && app.gpu.is_none() && app.ui.is_none());

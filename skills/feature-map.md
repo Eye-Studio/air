@@ -15,6 +15,12 @@ Rocket earlypreview: app shouldUseProgressiveCore, existing specialized/adaptive
 RHI. Pairpreference rejected beforepublication. Implementation, actualGPU scope,
 selectedchecks and public/LAN receipts: docs/rocket-preview-release-2026-11-11.md.
 
+Native desktop `--scene <id>`: cli.rs parse + GameSceneKind stable IDs, applied
+once via existing begin_scene_load after first GPU surface; menu default and
+Android untouched. Skill/public manual:
+skills/air-world-scenes/SKILL.md, website/docs/mechanisms.md. Parse/host unit
+tests only; not launch/visual/FPS acceptance.
+
 Explicit local scene report: env/browser/scene-diagnostics.js, app capture and
 rhi/webgpu.js::getEncodedViewUniforms. Last CPU staging bits, existing statuses
 and perf only; no automatic export/GPU readback/profiling. Three focused test
