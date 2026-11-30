@@ -20,6 +20,8 @@ mod global_relief_gpu_tests;
 mod point_fine_domain_gpu_tests;
 #[cfg(test)]
 mod orbit_relief_gpu_tests;
+#[cfg(test)]
+mod earth_spawn_imagery_gpu_tests;
 mod textures;
 mod uniforms;
 mod pro_trace;

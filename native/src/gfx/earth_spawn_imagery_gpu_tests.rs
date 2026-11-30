@@ -1,0 +1,339 @@
+//! Opt-in spawn satellite imagery color readback (Planet / WorldDry), not production defaults.
+
+use crate::constants::BODY_RADIUS;
+use crate::gfx::{
+    instance,
+    pro_frame::{FrameOptions, ProFrameGraph},
+    pro_resources,
+    pro_transport::ProTransportPass,
+    scene_buffers::SceneBuffers,
+    shader_profile::ShaderProfile,
+    shader_progress::ShaderProgress,
+    textures::{
+        mipmap::MipmapPass, project_root, DecodedSceneTextures, SceneTextureRequirements,
+        SceneTextures,
+    },
+    uniforms::{FrameState, ViewState},
+};
+use crate::scene::pack_scene_gpu;
+use crate::world::earth_spawn_imagery::{self, SPAWN_TERRAIN_TILE};
+
+const WIDTH: u32 = 1;
+const HEIGHT: u32 = 1;
+const ALT_M: f32 = 120_000.0;
+const COLOR_MIN_DELTA: f32 = 0.01;
+const FALLBACK_EPS: f32 = 0.002;
+
+fn geodetic_nadir_view(radial: [f32; 3], altitude: f32) -> ViewState {
+    let forward = radial.map(|v| -v);
+    let right = [1.0, 0.0, 0.0];
+    let up = [
+        right[1] * forward[2] - right[2] * forward[1],
+        right[2] * forward[0] - right[0] * forward[2],
+        right[0] * forward[1] - right[1] * forward[0],
+    ];
+    ViewState {
+        orbital_coordinates: None,
+        ray_y_sign: -1.0,
+        coverage_sample_index: 0,
+        resolution_width: WIDTH as f32,
+        resolution_height: HEIGHT as f32,
+        eye_offset_x: 0.0,
+        cam_pos: radial.map(|v| v * (BODY_RADIUS as f32 + altitude)),
+        cam_yaw: 0.0,
+        cam_pitch: 0.0,
+        cam_roll: 0.0,
+        body_center: [0.0; 3],
+        camera_height: altitude,
+        render_origin: [0.0; 3],
+        cam_forward: Some(forward),
+        cam_right: Some(right),
+        cam_up: Some(up),
+    }
+}
+
+fn radial_at_lat_deg(lat: f32) -> [f32; 3] {
+    let r = lat.to_radians();
+    [0.0, r.sin(), r.cos()]
+}
+
+fn half(word: u16) -> f32 {
+    let sign = if word & 0x8000 == 0 { 1.0 } else { -1.0 };
+    let exponent = (word >> 10) & 31;
+    let fraction = word & 1023;
+    match exponent {
+        0 => sign * f32::from(fraction) * 2.0f32.powi(-24),
+        31 if fraction == 0 => sign * f32::INFINITY,
+        31 => f32::NAN,
+        _ => sign * (1.0 + f32::from(fraction) / 1024.0) * 2.0f32.powi(i32::from(exponent) - 15),
+    }
+}
+
+fn read_texture_bytes(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    texture: &wgpu::Texture,
+    bytes_per_pixel: u32,
+) -> Vec<u8> {
+    let width = texture.width();
+    let height = texture.height();
+    let row = (width * bytes_per_pixel).div_ceil(256) * 256;
+    let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("earth-spawn-imagery-readback"),
+        size: u64::from(row) * u64::from(height),
+        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    encoder.copy_texture_to_buffer(
+        wgpu::TexelCopyTextureInfo {
+            texture,
+            mip_level: 0,
+            origin: wgpu::Origin3d::ZERO,
+            aspect: wgpu::TextureAspect::All,
+        },
+        wgpu::TexelCopyBufferInfo {
+            buffer: &buffer,
+            layout: wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(row),
+                rows_per_image: Some(height),
+            },
+        },
+        texture.size(),
+    );
+    queue.submit([encoder.finish()]);
+    let (tx, rx) = std::sync::mpsc::channel();
+    buffer
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, move |result| {
+            let _ = tx.send(result);
+        });
+    device.poll(wgpu::Maintain::Wait);
+    rx.recv_timeout(std::time::Duration::from_secs(30))
+        .unwrap()
+        .unwrap();
+    let mapped = buffer.slice(..).get_mapped_range();
+    let mut bytes = Vec::new();
+    for y in 0..height {
+        let start = (y * row) as usize;
+        bytes.extend_from_slice(&mapped[start..start + (width * bytes_per_pixel) as usize]);
+    }
+    drop(mapped);
+    buffer.unmap();
+    bytes
+}
+
+fn read_scene_center(device: &wgpu::Device, queue: &wgpu::Queue, texture: &wgpu::Texture) -> [f32; 4] {
+    let bytes = read_texture_bytes(device, queue, texture, 8);
+    let rgba: [f32; 4] = std::array::from_fn(|c| {
+        half(u16::from_le_bytes([bytes[c * 2], bytes[c * 2 + 1]]))
+    });
+    assert!(rgba.iter().all(|v| v.is_finite()), "nonfinite HDR {rgba:?}");
+    rgba
+}
+
+fn primary_center_planet_hit(device: &wgpu::Device, queue: &wgpu::Queue, texture: &wgpu::Texture) -> f32 {
+    let hit = read_texture_bytes(device, queue, texture, 16);
+    f32::from_le_bytes(hit[12..16].try_into().unwrap())
+}
+
+fn rgb_l1(a: [f32; 4], b: [f32; 4]) -> f32 {
+    (a[0] - b[0]).abs() + (a[1] - b[1]).abs() + (a[2] - b[2]).abs()
+}
+
+struct ImageryHarness {
+    device: wgpu::Device,
+    queue: wgpu::Queue,
+    graph: ProFrameGraph,
+    buffers: SceneBuffers,
+    textures: SceneTextures,
+    scene: wgpu::Texture,
+    focus: wgpu::Texture,
+}
+
+impl ImageryHarness {
+    fn render(&self, frame: &FrameState, view: &ViewState) -> [f32; 4] {
+        self.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let captured = self
+            .graph
+            .trace
+            .capture_view(&self.device, frame, view, &self.buffers, &self.textures)
+            .expect("capture_view");
+        let mut targets = self
+            .graph
+            .create_targets(&self.device, &self.scene, &self.focus)
+            .unwrap();
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        self.graph
+            .encode(
+                &self.device,
+                &mut encoder,
+                &captured,
+                &mut targets,
+                FrameOptions {
+                    skip_specular: true,
+                    glossy: false,
+                    indirect: false,
+                    dof: false,
+                },
+            )
+            .unwrap();
+        self.queue.submit([encoder.finish()]);
+        self.device.poll(wgpu::Maintain::Wait);
+        assert!(
+            pollster::block_on(self.device.pop_error_scope()).is_none(),
+            "GPU validation"
+        );
+        let planet_hit = primary_center_planet_hit(
+            &self.device,
+            &self.queue,
+            &targets.primary.textures()[0],
+        );
+        assert!(
+            planet_hit > 0.0,
+            "nadir view must hit planet before HDR color compare (hit.w={planet_hit})"
+        );
+        read_scene_center(&self.device, &self.queue, &self.scene)
+    }
+}
+
+#[test]
+#[ignore = "Opt-in Earth spawn imagery GPU color QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_EARTH_SPAWN_IMAGERY_GPU=1; installed z7 quartet at assets/world/imagery/nasa-blue-marble; primary-only WorldDry; no other GPU workload"]
+fn native_earth_spawn_imagery_readback_gpu() {
+    match std::env::var("AIR_NATIVE_EARTH_SPAWN_IMAGERY_GPU").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_NATIVE_EARTH_SPAWN_IMAGERY_GPU=1 for this opt-in imagery readback"),
+    }
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    println!(
+        "Earth spawn imagery adapter: {:?}; compiler={:?}",
+        adapter.get_info(),
+        setup.compiler_note
+    );
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES
+        | ProTransportPass::required_features();
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+
+    let root = project_root();
+    let Some(spawn) = earth_spawn_imagery::try_load(&root) else {
+        panic!(
+            "Harness limit: requires verified spawn quartet under {} (see earth_spawn_imagery::try_load)",
+            root.join("assets/world/imagery/nasa-blue-marble").display()
+        );
+    };
+    assert_eq!(spawn.terrain_tile, SPAWN_TERRAIN_TILE);
+    let decoded = DecodedSceneTextures::load_for_scene(
+        &root,
+        4096,
+        SceneTextureRequirements::WORLD_ONLY,
+    )
+    .expect("parent BMNG ground texture");
+    let mipmaps = pollster::block_on(MipmapPass::new(&device)).expect("mipmap pass");
+    let (textures, tile_abi) = DecodedSceneTextures::upload_with_spawn(
+        &device,
+        &queue,
+        &decoded,
+        Some(&mipmaps),
+        Some(&spawn),
+    )
+    .expect("spawn atlas upload");
+    assert_eq!(tile_abi, Some(SPAWN_TERRAIN_TILE));
+
+    let progress = ShaderProgress::default();
+    let graph =
+        pollster::block_on(ProFrameGraph::new(&device, ShaderProfile::WorldDry, &progress)).unwrap();
+    let buffers = SceneBuffers::new_with_water_capability(&device, false);
+    buffers.upload(&queue, &pack_scene_gpu(&[], &[], &[]));
+    let scene = pro_resources::image(
+        &device,
+        "earth-spawn-imagery-scene",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        &device,
+        "earth-spawn-imagery-focus",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let harness = ImageryHarness {
+        device,
+        queue,
+        graph,
+        buffers,
+        textures,
+        scene,
+        focus,
+    };
+
+    let mut frame = FrameState {
+        gravity_body_radius: BODY_RADIUS as f32,
+        render_width: WIDTH as f32,
+        render_height: HEIGHT as f32,
+        enable_atmosphere: 0.0,
+        enable_reflections: 0.0,
+        enable_aa: 0.0,
+        aperture: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+
+    let inside = geodetic_nadir_view(radial_at_lat_deg(23.0), ALT_M);
+    let outside = geodetic_nadir_view(radial_at_lat_deg(60.0), ALT_M);
+
+    frame.terrain_tile = [0.0; 4];
+    let inside_off = harness.render(&frame, &inside);
+    let outside_off = harness.render(&frame, &outside);
+
+    frame.terrain_tile = spawn.terrain_tile;
+    let inside_on = harness.render(&frame, &inside);
+    let outside_on = harness.render(&frame, &outside);
+
+    let delta_inside = rgb_l1(inside_off, inside_on);
+    let delta_outside = rgb_l1(outside_off, outside_on);
+    assert!(
+        delta_inside > COLOR_MIN_DELTA,
+        "terrain_tile on must change inside-window shaded color, not only allocate atlas (Δ={delta_inside} off={inside_off:?} on={inside_on:?})"
+    );
+    assert!(
+        delta_outside < FALLBACK_EPS,
+        "outside-window must stay on parent fallback when atlas publishes ABI (Δ={delta_outside} off={outside_off:?} on={outside_on:?})"
+    );
+    println!(
+        "Earth spawn imagery readback: tile={:?} insideΔ={delta_inside} outsideΔ={delta_outside}",
+        spawn.terrain_tile,
+    );
+}

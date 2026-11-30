@@ -31,4 +31,9 @@ test('native Earth spawn satellite imagery is Planet-only env opt-in with manife
   assert.match(demo, /verifyEarthSpawnImageryForPackage\(sourceRoot\)/);
   assert.match(demo, /admitted:\s*earthSpawnImageryAdmitted/);
   assert.match(rayScene, /u\.terrainTile\.x > u\.terrainTile\.w/);
+  const gpu = readFileSync(new URL('native/src/gfx/earth_spawn_imagery_gpu_tests.rs', root), 'utf8');
+  assert.match(gpu, /native_earth_spawn_imagery_readback_gpu/);
+  assert.match(gpu, /AIR_NATIVE_EARTH_SPAWN_IMAGERY_GPU/);
+  assert.match(gpu, /SPAWN_TERRAIN_TILE/);
+  assert.match(gpu, /earth_spawn_imagery::try_load/);
 });

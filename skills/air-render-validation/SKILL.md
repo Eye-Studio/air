@@ -172,6 +172,7 @@ default): stages manifest + four SHA JPEGs for `imageryWindowAt(23, 0, 7)`
 matching `native/src/world/earth_spawn_imagery.rs`; see
 ../../docs/native-earth-spawn-imagery-2026-11-30.md. Runtime still
 `AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1` on Planet.
+Opt-in GPU color gate `native_earth_spawn_imagery_readback_gpu` (`AIR_NATIVE_EARTH_SPAWN_IMAGERY_GPU=1`; needs installed z7 quartet).
 
 Opt-in packaged Orbit PNG vs JPEG fixed-frame GPU compare (source `d3384bf17`):
 `native_orbit_png_jpeg_fixed_frame_gpu` sibling of
