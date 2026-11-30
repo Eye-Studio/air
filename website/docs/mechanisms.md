@@ -123,6 +123,10 @@ Hard проверяет видимость выбранного направле
 
 Лимиты: filehost/ETOPO fallback и тонкий streaming — отдельные runtime gates; полный глобальный LOD/imagery parity не утверждается. Не публиковать адреса LAN/учётки ключей.
 
+### Не в поставке — native ETOPO overview QA
+
+Обычный Planet по умолчанию без изменений: `WorldDry` и локальный DEM, без глобального overview. Opt-in только native: `AIR_PLANET_GLOBAL_RELIEF=1` допускает встроенный ETOPO overview на Planet QA-пути (frame transaction до первого primary capture). Отдельные opt-in GPU-gates: `AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU=1` (два геодезических depth-луча north/equator, OFF→ON vs записанные высоты ETOPO) и `AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH=1` (тот же OFF→ON seam, primary-only `640×400`, encoder timestamps). Исходники: [`orbit_fixed_frame_gpu_tests.rs`](native/src/gfx/orbit_fixed_frame_gpu_tests.rs), [`renderer.rs`](native/src/gfx/renderer.rs), [`default_relief.rs`](native/src/world/default_relief.rs), [`shader_profile.rs`](native/src/gfx/shader_profile.rs). Существующие compile/GPU: harness собирается (primary-only, без Reflections/Glass); на RTX 3060 Ti Vulkan при фоновой нагрузке GPU median OFF→ON +0.266 ms (16 samples на плечо; fixed primary, не full-scene FPS). Не satellite imagery и не заявление о FPS всей сцены.
+
 ## Вода {#water}
 
 Назначение: поверхность озера и погода волн; диэлектрик water/glass в трассировке.
