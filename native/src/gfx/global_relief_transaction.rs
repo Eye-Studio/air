@@ -120,7 +120,7 @@ impl NativeReliefGenerationTransaction {
             last_committed_request: 0,
             staged: None,
             dispatch_bindings: HashMap::new(),
-        })
+        }
     }
 
     pub(crate) fn snapshot(&self) -> ReliefSnapshot {

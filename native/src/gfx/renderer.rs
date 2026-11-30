@@ -1064,7 +1064,10 @@ fn prepare_replacement_scene_buffers(
             return SceneBuffers::new_with_global_relief(device, packet.clone());
         }
     }
-    SceneBuffers::new_with_water_capability(device, profile.capabilities().primary_water)
+    Ok(SceneBuffers::new_with_water_capability(
+        device,
+        profile.capabilities().primary_water,
+    ))
 }
 
 /// Stages Planet QA relief before scene-buffer / graph mutation; Orbit never uses this path.
