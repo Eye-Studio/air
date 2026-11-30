@@ -9,7 +9,8 @@ use sha2::{Digest, Sha256};
 const PACK_ROOT: &str = "assets/world/imagery/nasa-blue-marble";
 const MANIFEST_REL: &str = "assets/world/imagery/nasa-blue-marble/manifest.json";
 const TILE_SIZE: u32 = 512;
-const ATLAS_SIZE: u32 = 1024;
+pub const SPAWN_ATLAS_SIZE: u32 = 1024;
+const ATLAS_SIZE: u32 = SPAWN_ATLAS_SIZE;
 
 /// Matches `imageryWindowAt(23, 0, 7)` tile order and atlas offsets (browser host).
 const SPAWN_TILES: [(&str, u32, u32); 4] = [

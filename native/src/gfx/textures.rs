@@ -324,7 +324,8 @@ impl DecodedSceneTextures {
         queue: &wgpu::Queue,
         mipmaps: Option<&mipmap::MipmapPass>,
     ) -> Result<SceneTextures, String> {
-        Self::upload_with_spawn(device, queue, self, mipmaps, None).map(|(textures, _)| textures)
+        Self::upload_with_spawn(device, queue, self, mipmaps, None, false)
+            .map(|(textures, _)| textures)
     }
 
     pub fn upload_with_spawn(
@@ -333,6 +334,7 @@ impl DecodedSceneTextures {
         decoded: &Self,
         mipmaps: Option<&mipmap::MipmapPass>,
         spawn_imagery: Option<&crate::world::earth_spawn_imagery::SpawnImageryAtlas>,
+        reserve_spawn_terrain_slot: bool,
     ) -> Result<(SceneTextures, Option<[f32; 4]>), String> {
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("scene-sampler"),
@@ -403,26 +405,9 @@ impl DecodedSceneTextures {
         let char_roughness = upload_decoded(device, queue, &decoded.char_roughness);
         let spawn_tile = spawn_imagery.map(|spawn| spawn.terrain_tile);
         let terrain = if let Some(spawn) = spawn_imagery {
-            let rgba = &spawn.rgba;
-            let levels = mipmap::mip_level_count(rgba.width, rgba.height)?;
-            let texture = upload_rgba_format(
-                device,
-                queue,
-                &rgba.pixels,
-                rgba.width,
-                rgba.height,
-                levels,
-                wgpu::TextureFormat::Rgba8UnormSrgb,
-            );
-            if let Some(pass) = mipmaps {
-                let mut encoder =
-                    device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                        label: Some("earth-spawn-imagery-mipmaps"),
-                    });
-                pass.encode(device, &mut encoder, &texture)?;
-                queue.submit([encoder.finish()]);
-            }
-            texture
+            create_spawn_imagery_terrain(device, queue, Some(&spawn.rgba), mipmaps)?
+        } else if reserve_spawn_terrain_slot {
+            create_spawn_imagery_terrain(device, queue, None, mipmaps)?
         } else {
             create_terrain_texture(device, queue)
         };
@@ -447,6 +432,7 @@ impl DecodedSceneTextures {
                 ground_view,
                 night_view,
                 terrain_view,
+                terrain,
                 lab_floor_view,
                 lab_wall_view,
                 lab_ceiling_view,
@@ -464,7 +450,6 @@ impl DecodedSceneTextures {
                     char_normal,
                     char_metallic,
                     char_roughness,
-                    terrain,
                 ],
             },
             spawn_tile,
@@ -721,6 +706,7 @@ pub struct SceneTextures {
     pub ground_view: wgpu::TextureView,
     pub night_view: wgpu::TextureView,
     pub terrain_view: wgpu::TextureView,
+    terrain: wgpu::Texture,
     pub lab_floor_view: wgpu::TextureView,
     pub lab_wall_view: wgpu::TextureView,
     pub lab_ceiling_view: wgpu::TextureView,
@@ -756,6 +742,7 @@ impl SceneTextures {
             ground_view: view(),
             night_view: view(),
             terrain_view: terrain.create_view(&wgpu::TextureViewDescriptor::default()),
+            terrain,
             lab_floor_view: view(),
             lab_wall_view: view(),
             lab_ceiling_view: view(),
@@ -763,8 +750,12 @@ impl SceneTextures {
             character_normal_view: normal.create_view(&wgpu::TextureViewDescriptor::default()),
             character_metallic_view: black.create_view(&wgpu::TextureViewDescriptor::default()),
             character_roughness_view: rough.create_view(&wgpu::TextureViewDescriptor::default()),
-            _owned: vec![gray, normal, black, rough, terrain],
+            _owned: vec![gray, normal, black, rough],
         }
+    }
+
+    pub fn terrain(&self) -> &wgpu::Texture {
+        &self.terrain
     }
 }
 
@@ -776,15 +767,104 @@ fn create_solid_texture(
     upload_rgba(device, queue, &rgba, 1, 1)
 }
 
-fn create_terrain_texture(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::Texture {
-    let mut pixels = vec![0u8; 256 * 256 * 4];
-    for i in 0..(256 * 256) {
+fn spawn_imagery_placeholder_pixels(size: u32) -> Vec<u8> {
+    let mut pixels = vec![0u8; (size * size * 4) as usize];
+    for i in 0..(size * size) as usize {
         pixels[i * 4] = 128;
         pixels[i * 4 + 1] = 128;
         pixels[i * 4 + 2] = 255;
         pixels[i * 4 + 3] = 255;
     }
-    upload_rgba(device, queue, &pixels, 256, 256)
+    pixels
+}
+
+fn create_spawn_imagery_terrain(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    rgba: Option<&crate::world::earth_spawn_imagery::CpuRgbaAtlas>,
+    mipmaps: Option<&mipmap::MipmapPass>,
+) -> Result<wgpu::Texture, String> {
+    use crate::world::earth_spawn_imagery::SPAWN_ATLAS_SIZE;
+    let placeholder;
+    let (pixels, width, height) = if let Some(atlas) = rgba {
+        (atlas.pixels.as_slice(), atlas.width, atlas.height)
+    } else {
+        placeholder = spawn_imagery_placeholder_pixels(SPAWN_ATLAS_SIZE);
+        (
+            placeholder.as_slice(),
+            SPAWN_ATLAS_SIZE,
+            SPAWN_ATLAS_SIZE,
+        )
+    };
+    let levels = mipmap::mip_level_count(width, height)?;
+    let texture = upload_rgba_format(
+        device,
+        queue,
+        pixels,
+        width,
+        height,
+        levels,
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+    );
+    if let Some(pass) = mipmaps {
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("earth-spawn-imagery-mipmaps"),
+        });
+        pass.encode(device, &mut encoder, &texture)?;
+        queue.submit([encoder.finish()]);
+    }
+    Ok(texture)
+}
+
+pub fn publish_spawn_imagery_atlas(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    mipmaps: &mipmap::MipmapPass,
+    terrain: &wgpu::Texture,
+    atlas: &crate::world::earth_spawn_imagery::CpuRgbaAtlas,
+) -> Result<(), String> {
+    use crate::world::earth_spawn_imagery::SPAWN_ATLAS_SIZE;
+    if atlas.width != SPAWN_ATLAS_SIZE || atlas.height != SPAWN_ATLAS_SIZE {
+        return Err("Spawn imagery atlas dimensions contract".into());
+    }
+    if terrain.width() != SPAWN_ATLAS_SIZE || terrain.height() != SPAWN_ATLAS_SIZE {
+        return Err("Spawn imagery terrain slot dimensions contract".into());
+    }
+    queue.write_texture(
+        wgpu::TexelCopyTextureInfo {
+            texture: terrain,
+            mip_level: 0,
+            origin: wgpu::Origin3d::ZERO,
+            aspect: wgpu::TextureAspect::All,
+        },
+        &atlas.pixels,
+        wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(4 * atlas.width),
+            rows_per_image: Some(atlas.height),
+        },
+        wgpu::Extent3d {
+            width: atlas.width,
+            height: atlas.height,
+            depth_or_array_layers: 1,
+        },
+    );
+    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+        label: Some("earth-spawn-imagery-frame-mipmaps"),
+    });
+    mipmaps.encode(device, &mut encoder, terrain)?;
+    queue.submit([encoder.finish()]);
+    Ok(())
+}
+
+fn create_terrain_texture(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::Texture {
+    upload_rgba(
+        device,
+        queue,
+        &spawn_imagery_placeholder_pixels(256),
+        256,
+        256,
+    )
 }
 
 fn upload_rgba(

@@ -14,9 +14,13 @@ use super::pro_frame::{
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
 use super::shader_progress::{ShaderLine, ShaderProgress};
+use crate::gfx::earth_spawn_imagery_residency_host::NativeEarthSpawnImageryResidencyHost;
 use crate::gfx::global_relief_transaction::{
     NativeReliefGenerationTransaction, ReliefGenerationRequest, ReliefLiveContext,
 };
+use crate::gfx::textures::mipmap::MipmapPass;
+use crate::gfx::textures::project_root;
+use crate::world::earth_spawn_imagery_residency::EarthSpawnImageryLiveContext;
 use crate::gfx::ray_init::{
     poll_ray_warmup, spawn_ray_warmup, RayWarmupState, SceneActors, WarmupRequest,
 };
@@ -72,6 +76,8 @@ pub struct GpuRenderer {
     frame_profile: Option<super::frame_profile::FrameProfile>,
     relief_generation: Option<NativeReliefGenerationTransaction>,
     scene_activation: u64,
+    spawn_imagery_residency: NativeEarthSpawnImageryResidencyHost,
+    spawn_terrain_mipmap_pass: Option<MipmapPass>,
 }
 
 impl GpuRenderer {
@@ -234,6 +240,8 @@ impl GpuRenderer {
             frame_profile,
             relief_generation: None,
             scene_activation: 0,
+            spawn_imagery_residency: NativeEarthSpawnImageryResidencyHost::new(false),
+            spawn_terrain_mipmap_pass: None,
         };
 
         Ok((renderer, ui))
@@ -279,6 +287,13 @@ impl GpuRenderer {
                     self.rigid = ready.rigid;
                     self.plume = ready.plume;
                     self.fog = ready.fog;
+                    if let Some(mips) = ready.spawn_terrain_mipmap_pass {
+                        self.spawn_terrain_mipmap_pass = Some(mips);
+                    }
+                    if self.spawn_imagery_residency.owner().enabled() {
+                        self.spawn_imagery_residency
+                            .adopt_warmup_terrain_mips(self.spawn_terrain_mipmap_pass.take());
+                    }
                     self.ready_warmup = Some(ready.request);
                     self.reset_character = true;
                     log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
@@ -476,11 +491,17 @@ impl GpuRenderer {
             scene_gpu_base.line_light_count,
             planet_relief_qa,
         )?;
+        let spawn_imagery_opt_in = scene.kind() == crate::scene::GameSceneKind::Planet
+            && ShaderProfile::native_earth_satellite_imagery_enabled();
+        if !spawn_imagery_opt_in {
+            self.spawn_terrain_mipmap_pass = None;
+        }
+        self.spawn_imagery_residency =
+            NativeEarthSpawnImageryResidencyHost::new(spawn_imagery_opt_in);
         let request = WarmupRequest {
             profile,
             actors,
-            earth_spawn_imagery: scene.kind() == crate::scene::GameSceneKind::Planet
-                && ShaderProfile::native_earth_satellite_imagery_enabled(),
+            earth_spawn_imagery: spawn_imagery_opt_in,
         };
         let staged_planet_relief = prepare_planet_relief_frame_transaction(
             &self.device,
@@ -523,6 +544,15 @@ impl GpuRenderer {
             planet_relief_qa,
             staged_planet_relief,
         )?;
+        if spawn_imagery_opt_in {
+            if self.scene_activation == 0 {
+                self.scene_activation = 1;
+            }
+            self.spawn_imagery_residency
+                .bind_planet_scene(self.scene_activation);
+            self.spawn_imagery_residency
+                .adopt_warmup_terrain_mips(self.spawn_terrain_mipmap_pass.take());
+        }
         let terrain=match scene { ActiveScene::Planet(p)=>p.terrain_packet(),_=>None };
         if let Some(terrain)=terrain {
             self.scene_buffers
@@ -796,6 +826,24 @@ impl GpuRenderer {
         if draw_scene && ray_ready {
             if let Err(error) = self.publish_staged_relief_at_frame_boundary(scene) {
                 log::error!("Global relief publication: {error}");
+                return Err(wgpu::SurfaceError::Other);
+            }
+            self.spawn_imagery_residency.poll_admission();
+            self.spawn_imagery_residency.observe_camera(
+                camera_pos.as_f32(),
+                scene.body_center_world().as_f32(),
+                project_root(),
+            );
+            if let Err(error) = self.spawn_imagery_residency.publish_frame_boundary(
+                &self.device,
+                &self.queue,
+                &self.scene_textures,
+                &mut self.frame_state,
+                EarthSpawnImageryLiveContext {
+                    scene_activation: self.scene_activation,
+                },
+            ) {
+                log::error!("Earth spawn imagery publication: {error}");
                 return Err(wgpu::SurfaceError::Other);
             }
             // Advance once before view capture, never on menu/preparation frames.

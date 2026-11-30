@@ -28,9 +28,26 @@ Date: 2026-11-30. Source-only milestone; no runtime GPU proof in this batch.
 
 - `native/src/world/earth_spawn_imagery.rs` — verify manifest, stitch 1024²
   `CpuRgbaAtlas` (world-owned CPU RGBA; gfx upload adapts in `textures.rs`).
-- `native/src/gfx/ray_init.rs` — warmup upload with mip chain when spawn loads.
-- `native/src/gfx/textures.rs` — `upload_with_spawn` replaces 256² placeholder.
-- `native/src/gfx/renderer.rs` — publishes `terrain_tile` after warmup.
+- `native/src/world/earth_spawn_imagery_residency.rs` — pure camera demand inside
+  the fixed `imageryWindowAt(23, 0, 7)` bounds, one inflight admission, scene-activation
+  stale discard, frame-boundary publish snapshot (`terrain_tile` + optional atlas).
+- `native/src/gfx/earth_spawn_imagery_residency_host.rs` — off-frame `try_load` on
+  demand; frame-boundary publish uploads atlas mips and `FrameState.terrain_tile`
+  only (no render-thread shader compile / `block_on`); transient GPU upload failure rolls
+  back owner state so demand can re-admit; missing optional warmup terrain mips or a
+  blocked publish path call `block_satellite_gpu_publish` instead (coarse owner, no
+  satellite `terrain_tile`, no automatic per-frame retries). Stale scene activation still
+  discards admission.
+- `native/src/gfx/ray_init.rs` — when opt-in, `ray-warmup` compiles `MipmapPass`,
+  reserves 1024² terrain+mips, and transfers the pass through `RayWarmupResult` into
+  the residency host (`terrain_tile = 0` until publish). On **Planet** profiles
+  without lab materials, a failed optional terrain `MipmapPass` does not fail warmup;
+  decode/admission may still run but GPU publish stays blocked for the session (coarse
+  parent, no `terrain_tile` satellite bounds, no per-frame re-admission).
+- `native/src/gfx/textures.rs` — `publish_spawn_imagery_atlas` updates the reserved
+  slot in place; default path remains 256² placeholder.
+- `native/src/gfx/renderer.rs` — observes camera geodetic demand, polls admission,
+  publishes alongside relief frame boundary work.
 
 ## Windows demo packaging (optional)
 
@@ -51,6 +68,7 @@ node tools/native-demo-package.mjs <cargo.jsonl> <new-output-dir> --earth-spawn-
 
 ## Limits
 
-- Fixed spawn window only; no streaming, camera tracking, or BMNG pyramid admission.
+- Fixed spawn window only; camera selects coarse vs installed satellite inside that
+  window only — not BMNG pyramid streaming, not arbitrary tile tracking.
 - Not browser parity, not Orbit/Lab/Rocket; packaged quartet is optional, not default.
 - No new downloads, no ESA/worldcover substitution, no runtime verification claimed here.

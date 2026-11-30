@@ -13,8 +13,10 @@ test('native Earth spawn satellite imagery is Planet-only env opt-in with manife
 
   assert.match(profile, /fn native_earth_satellite_imagery_enabled/);
   assert.match(profile, /AIR_NATIVE_EARTH_SATELLITE_IMAGERY/);
-  assert.match(rayInit, /WarmupRequest::new/);
-  assert.match(rayInit, /pub const fn new\(profile: ShaderProfile, actors: SceneActors\)/);
+  assert.match(rayInit, /reserve_spawn_terrain/);
+  assert.doesNotMatch(rayInit, /try_load\(&root\)/);
+  assert.match(renderer, /spawn_imagery_residency/);
+  assert.match(renderer, /NativeEarthSpawnImageryResidencyHost/);
   assert.match(renderer, /native_earth_satellite_imagery_enabled/);
   assert.match(renderer, /GameSceneKind::Planet/);
   assert.match(renderer, /earth_spawn_terrain_tile/);

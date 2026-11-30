@@ -6,7 +6,8 @@ use super::{
     pro_frame::ProFrameGraph, shader_profile::ShaderProfile, shader_progress::ShaderProgress,
 };
 use crate::gfx::textures::{
-    resource_root, DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
+    mipmap::MipmapPass, resource_root, DecodedSceneTextures, SceneTextureRequirements,
+    SceneTextures,
 };
 
 #[cfg(test)]
@@ -17,6 +18,8 @@ pub struct RayWarmupResult {
     pub request: WarmupRequest,
     pub scene_textures: SceneTextures,
     pub earth_spawn_terrain_tile: Option<[f32; 4]>,
+    /// Reserved spawn terrain mip pass (opt-in only); reused at frame-boundary publish.
+    pub spawn_terrain_mipmap_pass: Option<MipmapPass>,
     pub graph: ProFrameGraph,
     pub character: Option<super::native_character::NativeCharacter>,
     pub rigid: Option<super::native_rigid::NativeRigid>,
@@ -162,23 +165,24 @@ pub fn spawn_ray_warmup(
                     progress.failed("textures");
                     e
                 })?;
-                let spawn_imagery = if request.earth_spawn_imagery {
-                    resource_root().and_then(|root| {
-                        crate::world::earth_spawn_imagery::try_load(&root)
-                    })
-                } else {
-                    None
-                };
-                let needs_terrain_mips = spawn_imagery.is_some();
-                let mipmaps = if decoded.needs_lab_mipmaps() || needs_terrain_mips {
+                let reserve_spawn_terrain = request.earth_spawn_imagery;
+                let needs_lab_mipmaps = decoded.needs_lab_mipmaps();
+                let mipmaps = if needs_lab_mipmaps || reserve_spawn_terrain {
                     progress.start("materialMipmaps");
                     match pollster::block_on(crate::gfx::textures::mipmap::MipmapPass::new(&device))
                     {
                         Ok(pass) => Some(pass),
                         Err(error) => {
+                            if needs_lab_mipmaps {
+                                progress.failed("materialMipmaps");
+                                progress.failed("textures");
+                                return Err(error);
+                            }
+                            log::info!(
+                                "Spawn imagery optional terrain mipmap pass unavailable: {error}"
+                            );
                             progress.failed("materialMipmaps");
-                            progress.failed("textures");
-                            return Err(error);
+                            None
                         }
                     }
                 } else {
@@ -234,7 +238,8 @@ pub fn spawn_ray_warmup(
                     &queue,
                     &decoded,
                     mipmaps.as_ref(),
-                    spawn_imagery.as_ref(),
+                    None,
+                    reserve_spawn_terrain,
                 );
                 let validation = pollster::block_on(device.pop_error_scope());
                 if let Some(error) = validation {
@@ -280,7 +285,16 @@ pub fn spawn_ray_warmup(
                 Ok(RayWarmupResult {
                     request,
                     scene_textures,
-                    earth_spawn_terrain_tile,
+                    earth_spawn_terrain_tile: if reserve_spawn_terrain {
+                        None
+                    } else {
+                        earth_spawn_terrain_tile
+                    },
+                    spawn_terrain_mipmap_pass: if reserve_spawn_terrain {
+                        mipmaps
+                    } else {
+                        None
+                    },
                     graph,
                     character,
                     rigid,
@@ -350,6 +364,28 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn earth_spawn_imagery_mip_pass_is_mandatory_only_with_lab_materials() {
+        let planet = WarmupRequest {
+            profile: ShaderProfile::WorldDry,
+            actors: SceneActors::None,
+            earth_spawn_imagery: true,
+        };
+        assert!(
+            !planet.textures().lab_materials,
+            "Planet spawn imagery without lab must allow optional terrain mips only"
+        );
+        let lab = WarmupRequest {
+            profile: ShaderProfile::Lab,
+            actors: SceneActors::None,
+            earth_spawn_imagery: true,
+        };
+        assert!(
+            lab.textures().lab_materials,
+            "lab mipmaps remain mandatory when spawn imagery is also opt-in"
+        );
     }
 }
 

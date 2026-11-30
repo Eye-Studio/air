@@ -14,6 +14,7 @@ mod frame_profile;
 mod scene_buffers;
 mod global_relief;
 mod global_relief_transaction;
+mod earth_spawn_imagery_residency_host;
 #[cfg(test)]
 mod global_relief_gpu_tests;
 #[cfg(test)]

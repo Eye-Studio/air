@@ -264,6 +264,7 @@ fn native_earth_spawn_imagery_readback_gpu() {
         &decoded,
         Some(&mipmaps),
         Some(&spawn),
+        false,
     )
     .expect("spawn atlas upload");
     assert_eq!(tile_abi, Some(SPAWN_TERRAIN_TILE));
