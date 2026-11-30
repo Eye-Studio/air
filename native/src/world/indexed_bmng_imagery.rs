@@ -832,7 +832,7 @@ mod tests {
 
     #[test]
     fn z7_window_plan_matches_spawn_terrain_tile_abi() {
-        use super::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
+        use crate::world::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
         let plan = z7_window_plan(127, 47).expect("spawn window grid");
         assert_eq!(plan.window_key, "imagery-window/7/127/47");
         assert_eq!(plan.terrain_tile, SPAWN_TERRAIN_TILE);
@@ -928,7 +928,7 @@ mod tests {
     #[test]
     #[ignore = "AIR_INDEXED_BMNG_QA_FIXTURE must point at staged 11-file adjacent-z7 chain"]
     fn qa_fixture_admits_west_and_east_windows_from_env() {
-        use super::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
+        use crate::world::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
         let qa_root = std::env::var("AIR_INDEXED_BMNG_QA_FIXTURE").expect("explicit QA fixture root");
         let project_root = PathBuf::from(qa_root);
         let pack_rel = PACK_ROOT_REL;
