@@ -2,19 +2,24 @@
 //! native-only warmup/quit wiring. Not shipped parity; see `skills/air-world-scenes/SKILL.md`.
 //!
 //! ## Theme lifecycle (per [`egui::Context`])
-//! - One [`GroundTheme`] per context: temp slot [`THEME_STORAGE`], lazy on first draw.
-//! - Load fonts/background **outside** `Context::data_mut` so `fonts_mut` never nests the data lock.
+//! - One [`GroundTheme`] per context: temp slot `theme_storage()` / `ground_menu_theme`, lazy on first draw.
+//! - Load fonts/background **outside** `Context::data_mut` so `set_fonts` never nests the data lock.
 //! - Missing assets: named families stay registered or fall back to egui defaults; gradient backdrop still paints.
 //! - Ownership follows [`super::UiLayer::ctx`]; each isolated `Context::default()` (tests) gets its own theme.
 
 use super::UiActions;
-use crate::gfx::textures::project_root;
 use crate::scene::GameSceneKind;
-use egui::{Color32, Context, FontData, FontFamily, FontId, Id, Margin, Pos2, RichText, Sense, Stroke, TextureOptions, Vec2};
+use egui::{
+    Color32, Context, FontData, FontDefinitions, FontFamily, FontId, Id, Margin, Pos2, RichText,
+    Sense, Stroke, TextureOptions, Vec2,
+};
 use std::path::Path;
+use std::sync::Arc;
 
-/// Context temp-data key for [`GroundTheme`]; not process-global.
-const THEME_STORAGE: Id = Id::new("ground_menu_theme");
+/// Context temp-data key for [`GroundTheme`]; not process-global. Runtime `Id::new` (egui 0.31).
+fn theme_storage() -> Id {
+    Id::new("ground_menu_theme")
+}
 
 // Authoritative browser tokens: `styles.css` `#sceneMenu` and `.sceneMenu__*`.
 pub const GROUND_GOLD: Color32 = Color32::from_rgb(0xbc, 0x96, 0x4c);
@@ -93,21 +98,33 @@ fn font_family(name: &'static str) -> FontFamily {
     FontFamily::Name(name.into())
 }
 
-fn install_font(ctx: &Context, root: &Path, key: &str, path: &str) -> bool {
-    let Ok(bytes) = std::fs::read(root.join(path)) else {
-        return false;
+fn install_ground_fonts(ctx: &Context, root: Option<&Path>) {
+    let mut fonts = FontDefinitions::default();
+    let proportional = fonts
+        .families
+        .get(&FontFamily::Proportional)
+        .cloned()
+        .unwrap_or_default();
+
+    let mut register = |key: &'static str, relative: &str| {
+        let bytes = root.and_then(|root| std::fs::read(root.join(relative)).ok());
+        if let Some(bytes) = bytes {
+            fonts
+                .font_data
+                .insert(key.to_string(), Arc::new(FontData::from_owned(bytes)));
+            let mut chain = vec![key.to_string()];
+            chain.extend(proportional.iter().cloned());
+            fonts.families.insert(font_family(key), chain);
+        } else {
+            fonts
+                .families
+                .insert(font_family(key), proportional.clone());
+        }
     };
-    ctx.fonts_mut(|fonts| {
-        fonts
-            .font_data
-            .insert(key.to_string(), FontData::from_owned(bytes));
-        fonts
-            .families
-            .entry(font_family(key))
-            .or_default()
-            .insert(0, key.to_string());
-    });
-    true
+
+    register(FONT_HEADING, "assets/ui/ground/oswald.ttf");
+    register(FONT_BODY, "assets/ui/ground/inter.ttf");
+    ctx.set_fonts(fonts);
 }
 
 fn load_background(ctx: &Context, root: &Path) -> Option<egui::TextureHandle> {
@@ -124,23 +141,25 @@ fn load_background(ctx: &Context, root: &Path) -> Option<egui::TextureHandle> {
 }
 
 fn load_ground_theme(ctx: &Context) -> GroundTheme {
-    let root = project_root();
-    let _ = install_font(ctx, &root, FONT_HEADING, "assets/ui/ground/oswald.ttf");
-    let _ = install_font(ctx, &root, FONT_BODY, "assets/ui/ground/inter.ttf");
+    let root = crate::platform::assets::discover()
+        .ok()
+        .map(|assets| assets.root().to_path_buf());
+    install_ground_fonts(ctx, root.as_deref());
     GroundTheme {
         heading: font_family(FONT_HEADING),
         body: font_family(FONT_BODY),
-        background: load_background(ctx, &root),
+        background: root.as_deref().and_then(|root| load_background(ctx, root)),
     }
 }
 
 fn theme(ctx: &Context) -> GroundTheme {
-    if ctx.data(|d| d.get_temp::<GroundTheme>(THEME_STORAGE)).is_none() {
+    let slot = theme_storage();
+    if ctx.data(|d| d.get_temp::<GroundTheme>(slot)).is_none() {
         let loaded = load_ground_theme(ctx);
-        ctx.data_mut(|d| d.insert_temp(THEME_STORAGE, loaded));
+        ctx.data_mut(|d| d.insert_temp(slot, loaded));
     }
     ctx.data(|d| {
-        d.get_temp::<GroundTheme>(THEME_STORAGE)
+        d.get_temp::<GroundTheme>(slot)
             .expect("ground theme inserted above")
             .clone()
     })
@@ -355,11 +374,12 @@ mod contract {
     fn theme_slot_is_per_egui_context() {
         let first = Context::default();
         let second = Context::default();
-        assert!(first.data(|d| d.get_temp::<GroundTheme>(super::THEME_STORAGE)).is_none());
+        let slot = super::theme_storage();
+        assert!(first.data(|d| d.get_temp::<GroundTheme>(slot)).is_none());
         let _ = super::theme(&first);
         let _ = super::theme(&second);
-        assert!(first.data(|d| d.get_temp::<GroundTheme>(super::THEME_STORAGE)).is_some());
-        assert!(second.data(|d| d.get_temp::<GroundTheme>(super::THEME_STORAGE)).is_some());
+        assert!(first.data(|d| d.get_temp::<GroundTheme>(slot)).is_some());
+        assert!(second.data(|d| d.get_temp::<GroundTheme>(slot)).is_some());
     }
 
     #[test]
