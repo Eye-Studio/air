@@ -47,7 +47,31 @@ stages the embedded packet, renders primary-only with the disabled snapshot (OFF
 publishes at the frame boundary, then re-renders the same geodetic rays (ON).
 Asserts owned packet evidence before the ON encode and nontrivial metric depth
 change versus recorded ETOPO sample heights. Full Reflections/Glass are out of
-scope for this gate.
+scope for this gate. The 1×1 target is a depth-oracle convenience only, not a
+workload proxy for timing.
+
+## Opt-in primary GPU bench (timestamps)
+
+`native_earth_overview_relief_bench_gpu` (`AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH=1`)
+reuses the same Planet frame-transaction OFF→ON seam, WorldDryRelief profile,
+embedded packet, and one warmed fixed geodetic equator view. Both arms share
+device/resources and a representative fixed primary size (`640×400`, same as the
+module fixed-frame harness). The only intentional difference is publication /
+binding (`apply_global_relief_publication`). Requires adapter
+`TIMESTAMP_QUERY` + `TIMESTAMP_QUERY_INSIDE_ENCODERS` (existing encoder
+`write_timestamp` / resolve / map path). Reports per-arm median and nearest-rank
+p95 of 16 warmed primary GPU samples after 4 warm + reheat, plus finite hit
+identity within each arm and center-depth ETOPO invariants. Primary-only
+`ProTracePass` (no Reflections/Glass).
+
+### Bench limitations
+
+- Not ordinary Planet gameplay, window/HUD FPS, cold compile, or Glass cost.
+- Not a paired speedup gate or admission of overview publication as faster/slower.
+- Timestamps bracket primary encode only; exclude upload/compile/CPU/readback.
+- Single fixed equator view; north-ray and multi-state sweeps are out of scope.
+- Reheat + map gaps can still affect clock stability; retain raw sample vectors.
+- 1×1 readback remains the depth-correctness gate; never use it as a cost proxy.
 
 ## Not in scope
 

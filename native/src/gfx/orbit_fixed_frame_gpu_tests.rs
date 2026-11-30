@@ -805,7 +805,12 @@ fn run_orbit_png_jpeg_fixed_frame_compare() {
 }
 
 /// Stable geodetic radial camera shared by overview off/on arms (Air +Y north, +Z Greenwich).
-fn overview_geodetic_view(radial: [f32; 3], altitude: f32) -> ViewState {
+fn overview_geodetic_view(
+    radial: [f32; 3],
+    altitude: f32,
+    resolution_width: f32,
+    resolution_height: f32,
+) -> ViewState {
     let forward = radial.map(|v| -v);
     let right = [1.0, 0.0, 0.0];
     let up = [
@@ -817,8 +822,8 @@ fn overview_geodetic_view(radial: [f32; 3], altitude: f32) -> ViewState {
         orbital_coordinates: None,
         ray_y_sign: -1.0,
         coverage_sample_index: 0,
-        resolution_width: 1.0,
-        resolution_height: 1.0,
+        resolution_width,
+        resolution_height,
         eye_offset_x: 0.0,
         cam_pos: radial.map(|v| v * (6_371_000.0 + altitude)),
         cam_yaw: 0.0,
@@ -833,6 +838,49 @@ fn overview_geodetic_view(radial: [f32; 3], altitude: f32) -> ViewState {
     }
 }
 
+fn overview_poison_targets(
+    queue: &wgpu::Queue,
+    targets: &crate::gfx::pro_trace::ProTraceTargets,
+) {
+    let (width, height) = targets.dimensions();
+    let pixels = (width * height) as usize;
+    for texture in targets.textures() {
+        let (bytes, stride) = match texture.format() {
+            wgpu::TextureFormat::Rgba32Float => (
+                0x7fc00001u32.to_le_bytes().repeat(4 * pixels),
+                16u32,
+            ),
+            wgpu::TextureFormat::Rgba16Float => (
+                0x7e01u16.to_le_bytes().repeat(4 * pixels),
+                8u32,
+            ),
+            format => panic!("Unexpected primary format: {format:?}"),
+        };
+        queue.write_texture(
+            texture.as_image_copy(),
+            &bytes,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(width * stride),
+                rows_per_image: Some(height),
+            },
+            texture.size(),
+        );
+    }
+}
+
+fn overview_center_hit(hit: &[u8], width: u32, height: u32) -> [f32; 4] {
+    let cx = (width / 2) as usize;
+    let cy = (height / 2) as usize;
+    let offset = (cy * width as usize + cx) * 16;
+    [
+        f32::from_le_bytes(hit[offset..offset + 4].try_into().unwrap()),
+        f32::from_le_bytes(hit[offset + 4..offset + 8].try_into().unwrap()),
+        f32::from_le_bytes(hit[offset + 8..offset + 12].try_into().unwrap()),
+        f32::from_le_bytes(hit[offset + 12..offset + 16].try_into().unwrap()),
+    ]
+}
+
 fn overview_primary_hit(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -843,24 +891,7 @@ fn overview_primary_hit(
     buffers: &SceneBuffers,
     textures: &SceneTextures,
 ) -> [f32; 4] {
-    let poison = 0x7fc00001u32.to_le_bytes().repeat(4);
-    for texture in targets.textures() {
-        let bytes = match texture.format() {
-            wgpu::TextureFormat::Rgba32Float => poison.clone(),
-            wgpu::TextureFormat::Rgba16Float => 0x7e01u16.to_le_bytes().repeat(4),
-            format => panic!("Unexpected primary format: {format:?}"),
-        };
-        queue.write_texture(
-            texture.as_image_copy(),
-            &bytes,
-            wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(bytes.len() as u32),
-                rows_per_image: Some(1),
-            },
-            texture.size(),
-        );
-    }
+    overview_poison_targets(queue, targets);
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let captured = trace
         .capture_view(device, frame, view, buffers, textures)
@@ -879,12 +910,101 @@ fn overview_primary_hit(
             .all(|word| f32::from_le_bytes(word.try_into().unwrap()).is_finite()),
         "overview primary hit must be finite"
     );
-    [
-        f32::from_le_bytes(hit[0..4].try_into().unwrap()),
-        f32::from_le_bytes(hit[4..8].try_into().unwrap()),
-        f32::from_le_bytes(hit[8..12].try_into().unwrap()),
-        f32::from_le_bytes(hit[12..16].try_into().unwrap()),
-    ]
+    let (width, height) = targets.dimensions();
+    overview_center_hit(&hit, width, height)
+}
+
+fn overview_median_p95(costs: &[f64]) -> (f64, f64) {
+    let mut sorted = costs.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    let n = sorted.len();
+    assert!(n >= 2, "need at least two GPU primary samples");
+    let median = if n % 2 == 0 {
+        (sorted[n / 2 - 1] + sorted[n / 2]) * 0.5
+    } else {
+        sorted[n / 2]
+    };
+    let p95_index = ((0.95 * n as f64).ceil() as usize).saturating_sub(1);
+    (median, sorted[p95_index])
+}
+
+/// Timed primary-only cohort: same profile/targets/view; caller toggles publication only.
+fn overview_primary_timed_cohort(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    trace: &ProTracePass,
+    targets: &crate::gfx::pro_trace::ProTraceTargets,
+    frame: &FrameState,
+    view: &ViewState,
+    buffers: &SceneBuffers,
+    textures: &SceneTextures,
+    queries: &wgpu::QuerySet,
+    resolve: &wgpu::Buffer,
+    timings: &wgpu::Buffer,
+) -> (Vec<f64>, Vec<u8>, [f32; 4]) {
+    let mut costs = Vec::with_capacity(SAMPLES);
+    let mut identity: Option<Vec<u8>> = None;
+    let mut center = [0.0f32; 4];
+    for index in 0..WARMUP + SAMPLES {
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        if index >= WARMUP {
+            // Readback gaps can idle the GPU; reheat before the timed primary.
+            let mut reheat = device.create_command_encoder(&Default::default());
+            for _ in 0..REHEAT_FRAMES {
+                let captured = trace
+                    .capture_view(device, frame, view, buffers, textures)
+                    .expect("overview reheat capture");
+                trace.encode(&mut reheat, &captured, targets).unwrap();
+            }
+            queue.submit([reheat.finish()]);
+            device.poll(wgpu::Maintain::Wait);
+        }
+        overview_poison_targets(queue, targets);
+        let captured = trace
+            .capture_view(device, frame, view, buffers, textures)
+            .expect("overview timed capture requires owned relief buffer");
+        let mut encoder = device.create_command_encoder(&Default::default());
+        encoder.write_timestamp(queries, 0);
+        trace.encode(&mut encoder, &captured, targets).unwrap();
+        encoder.write_timestamp(queries, 1);
+        encoder.resolve_query_set(queries, 0..2, resolve, 0);
+        encoder.copy_buffer_to_buffer(resolve, 0, timings, 0, 16);
+        queue.submit([encoder.finish()]);
+        device.poll(wgpu::Maintain::Wait);
+        assert!(
+            pollster::block_on(device.pop_error_scope()).is_none(),
+            "overview timed primary validation"
+        );
+        let hit = read_bytes(device, queue, &targets.textures()[0], 16);
+        assert!(
+            hit.chunks_exact(4)
+                .all(|word| f32::from_le_bytes(word.try_into().unwrap()).is_finite()),
+            "overview timed primary hit must be finite"
+        );
+        let (width, height) = targets.dimensions();
+        let sample_center = overview_center_hit(&hit, width, height);
+        assert!(
+            sample_center[3] > 0.0,
+            "overview timed primary must hit planet at center"
+        );
+        if let Some(expected) = &identity {
+            assert_eq!(
+                &hit, expected,
+                "overview primary hit identity drifted at sample {index}"
+            );
+        } else {
+            identity = Some(hit.clone());
+            center = sample_center;
+        }
+        if index >= WARMUP {
+            let bytes = mapped(device, timings);
+            let start = u64::from_le_bytes(bytes[..8].try_into().unwrap());
+            let end = u64::from_le_bytes(bytes[8..].try_into().unwrap());
+            assert!(end > start, "overview GPU timestamps must advance");
+            costs.push((end - start) as f64 * f64::from(queue.get_timestamp_period()) / 1e6);
+        }
+    }
+    (costs, identity.expect("overview timed identity"), center)
 }
 
 #[test]
@@ -994,8 +1114,8 @@ fn native_earth_overview_relief_readback_gpu() {
     const ALT_N: f32 = 200_000.0;
     const ALT_E: f32 = 100_000.0;
     const TOL_M: f32 = 20.0;
-    let north = overview_geodetic_view([0.0, 1.0, 0.0], ALT_N);
-    let equator = overview_geodetic_view([0.0, 0.0, 1.0], ALT_E);
+    let north = overview_geodetic_view([0.0, 1.0, 0.0], ALT_N, 1.0, 1.0);
+    let equator = overview_geodetic_view([0.0, 0.0, 1.0], ALT_E, 1.0, 1.0);
 
     let off_north = overview_primary_hit(
         &device, &queue, &trace, &targets, &frame, &north, &buffers, &textures,
@@ -1075,5 +1195,196 @@ fn native_earth_overview_relief_readback_gpu() {
         off_equator[3],
         on_equator[3],
         north_height,
+    );
+}
+
+#[test]
+#[ignore = "Opt-in Earth overview primary GPU bench; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH=1; timestamp-query required; primary-only fixed 640x400; no other GPU workload"]
+fn native_earth_overview_relief_bench_gpu() {
+    match std::env::var("AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH=1 for this opt-in primary bench"),
+    }
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    let timestamp_features =
+        wgpu::Features::TIMESTAMP_QUERY | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS;
+    assert!(
+        adapter.features().contains(timestamp_features),
+        "overview bench requires TIMESTAMP_QUERY and TIMESTAMP_QUERY_INSIDE_ENCODERS"
+    );
+    println!(
+        "Earth overview relief bench adapter: {:?}; compiler={:?}; timestamps=supported",
+        adapter.get_info(),
+        setup.compiler_note
+    );
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES
+                | timestamp_features,
+            required_limits: wgpu::Limits::default(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let authored = ActiveScene::new(GameSceneKind::Planet);
+    let body_radius = authored.gravity_body_radius_f64();
+    let profile = ShaderProfile::for_scene_with_planet_relief_qa(&authored, 0, true);
+    assert_eq!(profile, ShaderProfile::WorldDryRelief);
+    assert!(profile.capabilities().global_relief);
+    let packet = crate::world::default_relief::load_default_relief(body_radius)
+        .expect("embedded ETOPO overview packet");
+    let words = packet.words();
+    let (src_w, src_h) = packet.dimensions();
+    assert_eq!((src_w, src_h), (2160, 1080));
+    let texel = |x: usize, y: usize| words[BASE_HEADER_FLOATS + y * src_w + x];
+    let equator_height = ((f64::from(texel(src_w / 2 - 1, src_h / 2 - 1))
+        + f64::from(texel(src_w / 2, src_h / 2 - 1)))
+        + (f64::from(texel(src_w / 2 - 1, src_h / 2)) + f64::from(texel(src_w / 2, src_h / 2))))
+        * 0.25;
+    assert!(
+        equator_height.abs() > 1.0,
+        "ETOPO equator oracle must be nontrivial for depth delta"
+    );
+
+    let scene_activation = 1u64;
+    let mut tx = NativeReliefGenerationTransaction::new(&device, body_radius).unwrap();
+    tx.stage(
+        &device,
+        ReliefGenerationRequest {
+            generation: 1,
+            scene: GameSceneKind::Planet,
+            body_radius,
+            scene_activation,
+            packet: Some(packet.clone()),
+        },
+    )
+    .unwrap();
+    // Shared resources/resolution both arms; only publication/binding toggles.
+    let mut buffers = SceneBuffers::new_with_water_capability(&device, false);
+    buffers.apply_global_relief_publication(tx.snapshot());
+    assert!(buffers.global_relief_buffer().is_some());
+    assert!(!buffers.global_relief_enabled());
+    let textures = SceneTextures::minimal(&device, &queue);
+    let frame = FrameState {
+        gravity_body_radius: body_radius as f32,
+        render_width: WIDTH as f32,
+        render_height: HEIGHT as f32,
+        aperture: 0.0,
+        enable_aa: 0.0,
+        enable_atmosphere: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+    let trace = pollster::block_on(ProTracePass::new_for_profile(&device, profile)).unwrap();
+    // Representative fixed frame (same WIDTH/HEIGHT as fixed-scene harness), not 1x1.
+    let targets = trace.create_targets(&device, WIDTH, HEIGHT).unwrap();
+    const ALT_E: f32 = 100_000.0;
+    const TOL_M: f32 = 20.0;
+    let view = overview_geodetic_view([0.0, 0.0, 1.0], ALT_E, WIDTH as f32, HEIGHT as f32);
+    let queries = device.create_query_set(&wgpu::QuerySetDescriptor {
+        label: Some("earth-overview-primary"),
+        ty: wgpu::QueryType::Timestamp,
+        count: 2,
+    });
+    let resolve = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("earth-overview-primary-resolve"),
+        size: 16,
+        usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+        mapped_at_creation: false,
+    });
+    let timings = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("earth-overview-primary-timings"),
+        size: 16,
+        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+
+    let (off_costs, off_hit, off_center) = overview_primary_timed_cohort(
+        &device, &queue, &trace, &targets, &frame, &view, &buffers, &textures, &queries, &resolve,
+        &timings,
+    );
+    assert_eq!(off_costs.len(), SAMPLES);
+    assert!(
+        (off_center[3] - ALT_E).abs() <= TOL_M,
+        "OFF center depth {} vs smooth altitude {ALT_E}",
+        off_center[3]
+    );
+
+    let publication = tx
+        .publish_frame_boundary(ReliefLiveContext {
+            scene: GameSceneKind::Planet,
+            body_radius,
+            scene_activation,
+        })
+        .unwrap();
+    assert!(publication.snapshot.packet.is_some());
+    assert!(std::sync::Arc::ptr_eq(
+        publication.snapshot.packet.as_ref().unwrap(),
+        &packet
+    ));
+    buffers.apply_global_relief_publication(publication.snapshot);
+    assert!(buffers.global_relief_enabled());
+
+    let (on_costs, on_hit, on_center) = overview_primary_timed_cohort(
+        &device, &queue, &trace, &targets, &frame, &view, &buffers, &textures, &queries, &resolve,
+        &timings,
+    );
+    assert_eq!(on_costs.len(), SAMPLES);
+    let expect_equator = ALT_E - equator_height as f32;
+    assert!(
+        (on_center[3] - expect_equator).abs() <= TOL_M,
+        "ON center GPU {}m vs ETOPO oracle {expect_equator}m",
+        on_center[3]
+    );
+    let delta = (off_center[3] - on_center[3]).abs();
+    assert!(
+        delta > 1.0,
+        "publication toggle must change metric center depth (Δ={delta})"
+    );
+    assert!(
+        (delta - equator_height.abs() as f32).abs() <= TOL_M,
+        "depth delta must track recorded ETOPO height (Δ={delta} hE={equator_height})"
+    );
+    assert_ne!(
+        off_hit, on_hit,
+        "OFF/ON primary hit buffers must differ after publication"
+    );
+
+    let (off_med, off_p95) = overview_median_p95(&off_costs);
+    let (on_med, on_p95) = overview_median_p95(&on_costs);
+    println!(
+        "Earth overview primary bench: source={} payload={} size={}x{} warmup={} reheat={} samples={} offMedMs={off_med} offP95Ms={off_p95} offMs={off_costs:?} onMedMs={on_med} onP95Ms={on_p95} onMs={on_costs:?} centerOff={} centerOn={} hE={equator_height} Δ={delta} offHitSha256={:x} onHitSha256={:x}",
+        packet.source_sha256(),
+        packet.payload_sha256(),
+        WIDTH,
+        HEIGHT,
+        WARMUP,
+        REHEAT_FRAMES,
+        SAMPLES,
+        off_center[3],
+        on_center[3],
+        Sha256::digest(&off_hit),
+        Sha256::digest(&on_hit),
     );
 }

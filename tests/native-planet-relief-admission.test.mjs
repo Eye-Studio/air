@@ -26,6 +26,19 @@ test('opt-in Earth overview primary depth readback is gated and primary-only', (
   );
 });
 
+test('opt-in Earth overview primary GPU bench is gated, timestamped, and not 1x1', () => {
+  const fixed = readFileSync(new URL('../native/src/gfx/orbit_fixed_frame_gpu_tests.rs', import.meta.url), 'utf8');
+  assert.match(fixed, /fn native_earth_overview_relief_bench_gpu/);
+  assert.match(fixed, /AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH/);
+  assert.match(fixed, /TIMESTAMP_QUERY_INSIDE_ENCODERS/);
+  assert.match(fixed, /overview_primary_timed_cohort/);
+  assert.match(fixed, /overview_median_p95/);
+  const bench = fixed.slice(fixed.indexOf('fn native_earth_overview_relief_bench_gpu'));
+  assert.match(bench, /create_targets\(&device, WIDTH, HEIGHT\)/);
+  assert.doesNotMatch(bench, /create_targets\(&device, 1, 1\)/);
+  assert.doesNotMatch(bench, /OptionalKind::Reflections/);
+});
+
 test('QA Planet reuses the same shared overview specialization as Orbit', () => {
   const orbitRelief = profileRs.indexOf('} else if scene.kind() == GameSceneKind::Orbit');
   const planetQa = profileRs.indexOf('} else if scene.kind() == GameSceneKind::Planet');

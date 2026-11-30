@@ -139,10 +139,16 @@ equator rays, Planet frame-transaction OFF→ON publish evidence, and metric fir
 hit depth versus recorded embedded ETOPO heights (nontrivial Δ, not hash-only).
 Primary-only `ProTracePass` (no Reflections/Glass) avoids WorldDryRelief Glass
 compile/label limits. Does not change default Planet gameplay.
+Sibling opt-in bench `native_earth_overview_relief_bench_gpu`
+(`AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH=1`) times the same OFF→ON publication
+toggle at fixed `640×400` with existing encoder timestamps; reports med/p95 and
+hit identity. Not FPS/admission. Limits in the frame-transaction reference.
 ```powershell
 $env:AIR_GPU_BACKEND = 'vulkan'   # or dx12
 $env:AIR_NATIVE_EARTH_OVERVIEW_RELIEF_GPU = '1'
 cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_earth_overview_relief_readback_gpu -- --ignored --exact --nocapture
+$env:AIR_NATIVE_EARTH_OVERVIEW_RELIEF_BENCH = '1'
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_earth_overview_relief_bench_gpu -- --ignored --exact --nocapture
 ```
 Transfer retains source identity, trusted outer authority and declared bounds;
 base-only admission must reject fine/point packets, not silently strip detail.
