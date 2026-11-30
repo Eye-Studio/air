@@ -87,6 +87,51 @@ impl RayWarmupState {
     }
 }
 
+fn orbit_world_derivative_ab_enabled(request: WarmupRequest) -> bool {
+    if request.profile != ShaderProfile::WorldDryRelief
+        || !request.textures().world
+        || request.actors == SceneActors::Forest
+    {
+        return false;
+    }
+    resource_root()
+        .ok()
+        .and_then(|root| {
+            crate::gfx::textures::orbit_world_texture_derivative::resolve_derivative_dir(&root)
+        })
+        .is_some()
+}
+
+fn decode_scene_textures_cpu(
+    request: WarmupRequest,
+    max_texture_dim: u32,
+) -> Result<DecodedSceneTextures, String> {
+    let requirements = request.textures();
+    let mut decoded = resource_root()
+        .and_then(|root| {
+            if orbit_world_derivative_ab_enabled(request) {
+                DecodedSceneTextures::load_for_scene_orbit_derivative_ab(
+                    &root,
+                    max_texture_dim,
+                    requirements,
+                )
+            } else {
+                DecodedSceneTextures::load_for_scene(&root, max_texture_dim, requirements)
+            }
+        })
+        .map_err(|e| format!("texture decode: {e}"))?;
+    if request.actors == SceneActors::Forest {
+        let forest = crate::scene::forest_authoring::ForestAsset::shared()?;
+        decoded.ground = super::textures::DecodedImage {
+            pixels: forest.ground_rgba.to_vec(),
+            width: 1,
+            height: 1,
+        };
+    }
+    Ok(decoded)
+}
+
+
 pub fn spawn_ray_warmup(
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -101,17 +146,10 @@ pub fn spawn_ray_warmup(
         .spawn(move || {
             let result = (|| -> Result<RayWarmupResult, String> {
                 progress.start("textures");
-                let mut decoded = resource_root().and_then(|root| {
-                    DecodedSceneTextures::load_for_scene(&root, max_texture_dim, request.textures())
-                })
-                .map_err(|e| {
+                let mut decoded = decode_scene_textures_cpu(request, max_texture_dim).map_err(|e| {
                     progress.failed("textures");
-                    format!("texture decode: {e}")
+                    e
                 })?;
-                if request.actors == SceneActors::Forest {
-                    let forest=crate::scene::forest_authoring::ForestAsset::shared()?;
-                    decoded.ground=super::textures::DecodedImage{pixels:forest.ground_rgba.to_vec(),width:1,height:1};
-                }
                 let mipmaps = if decoded.needs_lab_mipmaps() {
                     progress.start("materialMipmaps");
                     match pollster::block_on(crate::gfx::textures::mipmap::MipmapPass::new(&device))

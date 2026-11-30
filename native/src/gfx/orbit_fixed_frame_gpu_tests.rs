@@ -4,7 +4,10 @@ use super::*;
 use crate::gfx::{
     native_character::NativeCharacter,
     scene_buffers::SceneBuffers,
-    textures::{DecodedSceneTextures, SceneTextureRequirements},
+    textures::{
+        orbit_world_texture_derivative::{self, PINNED_RELEASE_DERIVATIVE_REL},
+        DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
+    },
     uniforms::{OrbitalCoordinates, ViewState},
 };
 use crate::{
@@ -41,6 +44,16 @@ fn mapped(device: &wgpu::Device, buffer: &wgpu::Buffer) -> Vec<u8> {
 #[ignore = "Fixed full Orbit GPU replay; AIR_GPU_BACKEND=vulkan or dx12; no other GPU workload"]
 fn native_orbit_fixed_frame_gpu() {
     run_fixed_frame(GameSceneKind::Orbit);
+}
+
+#[test]
+#[ignore = "Opt-in packaged Orbit PNG vs JPEG fixed-frame GPU compare; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_ORBIT_PNG_JPEG_GPU=1; no other GPU workload"]
+fn native_orbit_png_jpeg_fixed_frame_gpu() {
+    match std::env::var("AIR_NATIVE_ORBIT_PNG_JPEG_GPU").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_NATIVE_ORBIT_PNG_JPEG_GPU=1 for this opt-in compare"),
+    }
+    run_orbit_png_jpeg_fixed_frame_compare();
 }
 
 #[test]
@@ -440,5 +453,348 @@ fn run_fixed_frame(kind: GameSceneKind) {
     println!(
         "Fixed {label} whole graph medianMs={}",
         (costs[7] + costs[8]) * 0.5
+    );
+}
+
+fn packaged_orbit_derivative_dir(project_root: &std::path::Path) -> std::path::PathBuf {
+    orbit_world_texture_derivative::resolve_derivative_dir(project_root).unwrap_or_else(|| {
+        let pinned = project_root.join(PINNED_RELEASE_DERIVATIVE_REL);
+        assert!(
+            pinned.is_dir() && pinned.join("manifest.json").is_file(),
+            "Need packaged {} or pinned {} for PNG arm",
+            orbit_world_texture_derivative::PACKAGED_DERIVATIVE_REL,
+            PINNED_RELEASE_DERIVATIVE_REL
+        );
+        pinned
+    })
+}
+
+fn render_fixed_orbit_identity(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    graph: &mut ProFrameGraph,
+    buffers: &SceneBuffers,
+    frame: &FrameState,
+    view: &ViewState,
+    options: FrameOptions,
+    targets: &mut ProFrameTargets,
+    scene: &wgpu::Texture,
+    textures: &SceneTextures,
+    character: &NativeCharacter,
+    character_uniforms: &[f32; 128],
+    surface_shift: [f64; 3],
+) -> (Vec<u8>, Vec<String>) {
+    let captured = graph
+        .trace
+        .capture_view(device, frame, view, buffers, textures)
+        .unwrap();
+    let poison = 0x7e01u16
+        .to_le_bytes()
+        .repeat((WIDTH * HEIGHT * 4) as usize);
+    for texture in targets.primary.textures() {
+        let (bytes, stride) = if texture.format() == wgpu::TextureFormat::Rgba32Float {
+            (
+                0x7fc00001u32
+                    .to_le_bytes()
+                    .repeat((WIDTH * HEIGHT * 4) as usize),
+                16,
+            )
+        } else {
+            (poison.clone(), 8)
+        };
+        queue.write_texture(
+            texture.as_image_copy(),
+            &bytes,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(WIDTH * stride),
+                rows_per_image: Some(HEIGHT),
+            },
+            texture.size(),
+        );
+    }
+    queue.write_texture(
+        scene.as_image_copy(),
+        &poison,
+        wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(WIDTH * 8),
+            rows_per_image: Some(HEIGHT),
+        },
+        scene.size(),
+    );
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let mut encoder = device.create_command_encoder(&Default::default());
+    buffers
+        .encode_surface_rebase(device, &mut encoder, surface_shift)
+        .unwrap();
+    graph
+        .encode_with_character(
+            device,
+            &mut encoder,
+            &captured,
+            targets,
+            options,
+            Some(CharacterComposition {
+                pass: &character.pass,
+                uniforms: character_uniforms,
+                materials: textures,
+            }),
+        )
+        .unwrap();
+    queue.submit([encoder.finish()]);
+    device.poll(wgpu::Maintain::Wait);
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    let output = read_bytes(device, queue, scene, 8);
+    let pixels = finite_rgba(&output, "orbit png/jpeg fixed HDR");
+    assert!(pixels.iter().any(|pixel| pixel[0] > 0.01));
+    let mut primary_hashes = Vec::new();
+    for texture in targets.primary.textures() {
+        let stride = if texture.format() == wgpu::TextureFormat::Rgba32Float {
+            16
+        } else {
+            8
+        };
+        let data = read_bytes(device, queue, texture, stride);
+        if stride == 16 {
+            assert!(data
+                .chunks_exact(4)
+                .all(|word| f32::from_le_bytes(word.try_into().unwrap()).is_finite()));
+        } else {
+            finite_rgba(&data, "orbit png/jpeg primary");
+        }
+        primary_hashes.push(format!("{:x}", Sha256::digest(data)));
+    }
+    (output, primary_hashes)
+}
+
+fn run_orbit_png_jpeg_fixed_frame_compare() {
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    println!(
+        "Orbit PNG/JPEG adapter: {:?}; compiler={:?}",
+        adapter.get_info(),
+        setup.compiler_note
+    );
+    let features = super::ProTransportPass::required_features()
+        | wgpu::Features::TIMESTAMP_QUERY
+        | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS;
+    assert!(adapter.features().contains(features));
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: super::ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let authored = ActiveScene::new(GameSceneKind::Orbit);
+    let player = GamePlayer::new(&authored)
+        .unwrap()
+        .expect("Real authored scene player");
+    let snapshot = player.snapshot();
+    let mut camera = authored.default_camera();
+    camera.mode = CameraMode::Ball;
+    camera.follow_player(player.position, snapshot.character.up, &authored);
+    let basis = camera.basis_for_scene(&authored);
+    let mut frame = FrameState::default();
+    frame.apply_scene_settings(&authored, &Settings::default());
+    frame.time = 12.5;
+    frame.render_width = WIDTH as f32;
+    frame.render_height = HEIGHT as f32;
+    let scene_gpu = authored.to_gpu();
+    frame.sphere_count = scene_gpu.sphere_count as f32;
+    frame.box_count = scene_gpu.box_count as f32;
+    frame.line_light_count = scene_gpu.line_light_count as f32;
+    let profile = ShaderProfile::for_scene(&authored, scene_gpu.line_light_count);
+    let options = FrameOptions::from_frame(&frame);
+    assert!(
+        !options.skip_specular && !options.glossy && !options.indirect && !options.dof,
+        "Fixture must retain the ordinary default reflection demand"
+    );
+    let packet = if profile.capabilities().global_relief {
+        Some(
+            crate::world::default_relief::load_default_relief(authored.gravity_body_radius_f64())
+                .unwrap(),
+        )
+    } else {
+        None
+    };
+    let mut buffers = if let Some(packet) = &packet {
+        SceneBuffers::new_with_global_relief(&device, packet.clone()).unwrap()
+    } else {
+        SceneBuffers::new_with_water_capability(&device, profile.capabilities().primary_water)
+    };
+    let shift = authored.render_origin().sub(camera.pos);
+    let surface_shift = [shift.x, shift.y, shift.z];
+    buffers.upload(&queue, &scene_gpu.shifted_by(shift.as_f32()));
+    let root = crate::gfx::textures::resource_root().unwrap();
+    let requirements = SceneTextureRequirements {
+        world: true,
+        lab_materials: false,
+        character: true,
+    };
+    let derivative_dir = packaged_orbit_derivative_dir(&root);
+    let (png_decoded, png_proof) = DecodedSceneTextures::load_for_scene_orbit_derivative_require_hits(
+        &root,
+        &derivative_dir,
+        4096,
+        requirements,
+    )
+    .unwrap();
+    png_proof.reject_unless_package_png().unwrap();
+    let jpeg_decoded = DecodedSceneTextures::load_for_scene(&root, 4096, requirements).unwrap();
+    assert_eq!(
+        (png_decoded.ground.width, png_decoded.ground.height, &png_decoded.ground.pixels),
+        (jpeg_decoded.ground.width, jpeg_decoded.ground.height, &jpeg_decoded.ground.pixels),
+        "CPU ground texels must match between package PNG hit and authored JPEG"
+    );
+    assert_eq!(
+        (png_decoded.night.width, png_decoded.night.height, &png_decoded.night.pixels),
+        (jpeg_decoded.night.width, jpeg_decoded.night.height, &jpeg_decoded.night.pixels),
+        "CPU night texels must match between package PNG hit and authored JPEG"
+    );
+    let png_textures = png_decoded.upload(&device, &queue, None).unwrap();
+    drop(png_decoded);
+    let jpeg_textures = jpeg_decoded.upload(&device, &queue, None).unwrap();
+    drop(jpeg_decoded);
+    let mut character = pollster::block_on(NativeCharacter::new(&device)).unwrap();
+    let character_uniforms = character
+        .prepare(
+            &queue,
+            f64::from(frame.time),
+            &camera,
+            &authored,
+            &frame,
+            WIDTH,
+            HEIGHT,
+            true,
+            Some(&snapshot.character),
+            Some(&snapshot.spheres),
+        )
+        .unwrap();
+    buffers
+        .upload_character(&device, &queue, &character.shadow.data)
+        .unwrap();
+    frame.character_bvh_nodes = character.shadow.node_count() as u32;
+    frame.character_tri_count = 0.;
+    let view = ViewState {
+        orbital_coordinates: Some(OrbitalCoordinates::from_body_relative(
+            camera.pos.sub(authored.body_center_world()),
+            authored.gravity_body_radius_f64(),
+        )),
+        ray_y_sign: -1.,
+        coverage_sample_index: 0,
+        resolution_width: WIDTH as f32,
+        resolution_height: HEIGHT as f32,
+        eye_offset_x: 0.,
+        cam_pos: [0.; 3],
+        cam_yaw: camera.yaw as f32,
+        cam_pitch: camera.pitch as f32,
+        cam_roll: camera.roll as f32,
+        body_center: authored.body_center_at(camera.pos),
+        camera_height: camera.height_above_surface(&authored),
+        render_origin: camera.pos.as_f32(),
+        cam_forward: Some(basis.forward.as_f32()),
+        cam_right: Some(basis.right.as_f32()),
+        cam_up: Some(basis.up.as_f32()),
+    };
+    let progress = ShaderProgress::default();
+    let mut graph = pollster::block_on(ProFrameGraph::new(&device, profile, &progress)).unwrap();
+    graph.attach(
+        pollster::block_on(OptionalPasses::compile(
+            &device,
+            profile,
+            OptionalKind::Reflections,
+            &progress,
+        ))
+        .unwrap(),
+    );
+    assert!(graph.has(OptionalKind::Reflections));
+    let scene = pro_resources::image(
+        &device,
+        "orbit-png-jpeg-scene",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        &device,
+        "orbit-png-jpeg-focus",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let mut targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    let (png_hdr, png_primary) = render_fixed_orbit_identity(
+        &device,
+        &queue,
+        &mut graph,
+        &buffers,
+        &frame,
+        &view,
+        options,
+        &mut targets,
+        &scene,
+        &png_textures,
+        &character,
+        &character_uniforms,
+        surface_shift,
+    );
+    let (jpeg_hdr, jpeg_primary) = render_fixed_orbit_identity(
+        &device,
+        &queue,
+        &mut graph,
+        &buffers,
+        &frame,
+        &view,
+        options,
+        &mut targets,
+        &scene,
+        &jpeg_textures,
+        &character,
+        &character_uniforms,
+        surface_shift,
+    );
+    assert_eq!(png_primary, jpeg_primary, "Primary G-buffers differ PNG vs JPEG");
+    assert_eq!(png_hdr, jpeg_hdr, "Scene HDR differs PNG vs JPEG");
+    let material = finite_rgba(
+        &read_bytes(&device, &queue, &targets.primary.textures()[2], 8),
+        "orbit png/jpeg material",
+    );
+    let ring_pixels = material
+        .iter()
+        .filter(|pixel| (pixel[2] as u32 & 4) != 0)
+        .count();
+    assert!(
+        ring_pixels > (WIDTH * HEIGHT / 4) as usize,
+        "Compare fixture must exercise orbital glass"
+    );
+    println!(
+        "Orbit PNG/JPEG proof={png_proof:?} derivativeDir={} HDRsha256={:x} primarySha256={png_primary:?} ringPixels={ring_pixels}",
+        derivative_dir.display(),
+        Sha256::digest(&png_hdr),
     );
 }

@@ -38,6 +38,34 @@ pub enum GameSceneKind {
 }
 
 impl GameSceneKind {
+    /// Browser-aligned stable IDs for native-supported menu scenes.
+    /// `glass-liquid` is browser-only and intentionally absent.
+    pub const STABLE_IDS: [&'static str; 6] =
+        ["earth", "lab-room", "orbit", "lake", "rocket", "forest"];
+
+    pub fn stable_id(self) -> &'static str {
+        match self {
+            Self::Planet => "earth",
+            Self::LabRoom => "lab-room",
+            Self::Orbit => "orbit",
+            Self::Lake => "lake",
+            Self::Rocket => "rocket",
+            Self::Forest => "forest",
+        }
+    }
+
+    pub fn from_stable_id(id: &str) -> Option<Self> {
+        match id {
+            "earth" => Some(Self::Planet),
+            "lab-room" => Some(Self::LabRoom),
+            "orbit" => Some(Self::Orbit),
+            "lake" => Some(Self::Lake),
+            "rocket" => Some(Self::Rocket),
+            "forest" => Some(Self::Forest),
+            _ => None,
+        }
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             Self::Planet => "Планета",

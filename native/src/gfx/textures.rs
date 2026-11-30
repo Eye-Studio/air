@@ -6,6 +6,8 @@ use image::GenericImageView;
 mod gpu_tests;
 #[path = "mipmap.rs"]
 pub mod mipmap;
+#[path = "orbit_world_texture_derivative.rs"]
+pub(crate) mod orbit_world_texture_derivative;
 
 pub struct DecodedImage {
     pub pixels: Vec<u8>,
@@ -138,6 +140,57 @@ impl DecodedSceneTextures {
         max_texture_dim: u32,
         requirements: SceneTextureRequirements,
     ) -> Result<Self, String> {
+        Self::load_for_scene_inner(
+            project_root,
+            max_texture_dim,
+            requirements,
+            OrbitWorldLoadMode::AuthoredJpegOnly,
+        )
+        .map(|(decoded, _)| decoded)
+    }
+
+    /// Native Orbit practical warmup only; ignored when the env directory is unset or pins fail.
+    pub(crate) fn load_for_scene_orbit_derivative_ab(
+        project_root: &Path,
+        max_texture_dim: u32,
+        requirements: SceneTextureRequirements,
+    ) -> Result<Self, String> {
+        Self::load_for_scene_inner(
+            project_root,
+            max_texture_dim,
+            requirements,
+            OrbitWorldLoadMode::DerivativePreferJpegFallback,
+        )
+        .map(|(decoded, _)| decoded)
+    }
+
+    /// QA-only: production derivative resolver + decode, but Miss rejects instead of JPEG fallback.
+    /// Ordinary runtime/warmup still uses [`Self::load_for_scene_orbit_derivative_ab`].
+    pub(crate) fn load_for_scene_orbit_derivative_require_hits(
+        project_root: &Path,
+        derivative_dir: &Path,
+        max_texture_dim: u32,
+        requirements: SceneTextureRequirements,
+    ) -> Result<(Self, OrbitWorldLoadProof), String> {
+        if !requirements.world {
+            return Err("orbit derivative require-hits needs world textures".into());
+        }
+        let (decoded, proof) = Self::load_for_scene_inner(
+            project_root,
+            max_texture_dim,
+            requirements,
+            OrbitWorldLoadMode::DerivativeRequireHits { derivative_dir },
+        )?;
+        let proof = proof.ok_or_else(|| "missing orbit derivative proof".to_string())?;
+        Ok((decoded, proof))
+    }
+
+    fn load_for_scene_inner(
+        project_root: &Path,
+        max_texture_dim: u32,
+        requirements: SceneTextureRequirements,
+        orbit_mode: OrbitWorldLoadMode<'_>,
+    ) -> Result<(Self, Option<OrbitWorldLoadProof>), String> {
         let assets = project_root.join("assets");
         let SceneTextureRequirements {
             world,
@@ -155,57 +208,114 @@ impl DecodedSceneTextures {
                 solid_image([200, 200, 200, 255]),
             ]
         };
-        Ok(Self {
-            ground: if world {
-                decode_image_path(
-                    &assets.join("earth_bmng_august_16384.jpg"),
-                    max_texture_dim,
-                    [92, 88, 82, 255],
-                )?
-            } else {
-                solid_image([0, 0, 0, 255])
+        let (ground, night, proof) = if world {
+            match orbit_mode {
+                OrbitWorldLoadMode::AuthoredJpegOnly => {
+                    let ground = load_orbit_world_ground(
+                        project_root,
+                        &assets,
+                        None,
+                        max_texture_dim,
+                        [92, 88, 82, 255],
+                    )?;
+                    let night = load_orbit_world_night(
+                        project_root,
+                        &assets,
+                        None,
+                        max_texture_dim,
+                        [0, 0, 0, 255],
+                    )?;
+                    (ground, night, None)
+                }
+                OrbitWorldLoadMode::DerivativePreferJpegFallback => {
+                    let derivative_dir =
+                        orbit_world_texture_derivative::resolve_derivative_dir(project_root);
+                    let ground = load_orbit_world_ground(
+                        project_root,
+                        &assets,
+                        derivative_dir.as_deref(),
+                        max_texture_dim,
+                        [92, 88, 82, 255],
+                    )?;
+                    let night = load_orbit_world_night(
+                        project_root,
+                        &assets,
+                        derivative_dir.as_deref(),
+                        max_texture_dim,
+                        [0, 0, 0, 255],
+                    )?;
+                    (ground, night, None)
+                }
+                OrbitWorldLoadMode::DerivativeRequireHits { derivative_dir } => {
+                    let (ground, ground_proof) = load_orbit_world_slot_required(
+                        project_root,
+                        derivative_dir,
+                        "ground",
+                        orbit_world_texture_derivative::ORBIT_WORLD_GROUND_SOURCE,
+                        max_texture_dim,
+                    )?;
+                    let (night, night_proof) = load_orbit_world_slot_required(
+                        project_root,
+                        derivative_dir,
+                        "night",
+                        orbit_world_texture_derivative::ORBIT_WORLD_NIGHT_SOURCE,
+                        max_texture_dim,
+                    )?;
+                    (
+                        ground,
+                        night,
+                        Some(OrbitWorldLoadProof {
+                            ground: ground_proof,
+                            night: night_proof,
+                        }),
+                    )
+                }
+            }
+        } else {
+            (
+                solid_image([0, 0, 0, 255]),
+                solid_image([0, 0, 0, 255]),
+                None,
+            )
+        };
+        Ok((
+            Self {
+                ground,
+                night,
+                lab_floor: if lab_materials {
+                    decode_image_path(
+                        &lab.join("floor_smoked_oak.png"),
+                        max_texture_dim,
+                        [92, 88, 82, 255],
+                    )?
+                } else {
+                    solid_image([0, 0, 0, 255])
+                },
+                lab_wall: if lab_materials {
+                    decode_image_path(
+                        &lab.join("wall_plaster.jpg"),
+                        max_texture_dim,
+                        [235, 235, 238, 255],
+                    )?
+                } else {
+                    solid_image([0, 0, 0, 255])
+                },
+                lab_ceiling: if lab_materials {
+                    decode_image_path(
+                        &lab.join("wall_plaster.jpg"),
+                        max_texture_dim,
+                        [250, 250, 252, 255],
+                    )?
+                } else {
+                    solid_image([0, 0, 0, 255])
+                },
+                char_color,
+                char_normal,
+                char_metallic,
+                char_roughness,
             },
-            night: if world {
-                decode_image_path(
-                    &assets.join("earth_black_marble_8192.jpg"),
-                    max_texture_dim,
-                    [0, 0, 0, 255],
-                )?
-            } else {
-                solid_image([0, 0, 0, 255])
-            },
-            lab_floor: if lab_materials {
-                decode_image_path(
-                    &lab.join("floor_smoked_oak.png"),
-                    max_texture_dim,
-                    [92, 88, 82, 255],
-                )?
-            } else {
-                solid_image([0, 0, 0, 255])
-            },
-            lab_wall: if lab_materials {
-                decode_image_path(
-                    &lab.join("wall_plaster.jpg"),
-                    max_texture_dim,
-                    [235, 235, 238, 255],
-                )?
-            } else {
-                solid_image([0, 0, 0, 255])
-            },
-            lab_ceiling: if lab_materials {
-                decode_image_path(
-                    &lab.join("wall_plaster.jpg"),
-                    max_texture_dim,
-                    [250, 250, 252, 255],
-                )?
-            } else {
-                solid_image([0, 0, 0, 255])
-            },
-            char_color,
-            char_normal,
-            char_metallic,
-            char_roughness,
-        })
+            proof,
+        ))
     }
 
     pub fn upload(
@@ -333,8 +443,146 @@ fn solid_image(color: [u8; 4]) -> DecodedImage {
     }
 }
 
-fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<DecodedImage, String> {
+pub(crate) fn decode_image_path(path: &Path, max_dim: u32, fallback: [u8; 4]) -> Result<DecodedImage, String> {
     decode_image_path_impl(path, max_dim, fallback, true)
+}
+
+#[cfg(test)]
+pub(crate) fn decode_image_path_for_tests(
+    path: &Path,
+    max_dim: u32,
+    fallback: [u8; 4],
+) -> Result<DecodedImage, String> {
+    decode_image_path(path, max_dim, fallback)
+}
+
+fn load_orbit_world_ground(
+    project_root: &Path,
+    assets: &Path,
+    derivative_dir: Option<&Path>,
+    max_texture_dim: u32,
+    fallback: [u8; 4],
+) -> Result<DecodedImage, String> {
+    load_orbit_world_slot(
+        project_root,
+        assets,
+        derivative_dir,
+        "ground",
+        orbit_world_texture_derivative::ORBIT_WORLD_GROUND_SOURCE,
+        "earth_bmng_august_16384.jpg",
+        max_texture_dim,
+        fallback,
+    )
+}
+
+fn load_orbit_world_night(
+    project_root: &Path,
+    assets: &Path,
+    derivative_dir: Option<&Path>,
+    max_texture_dim: u32,
+    fallback: [u8; 4],
+) -> Result<DecodedImage, String> {
+    load_orbit_world_slot(
+        project_root,
+        assets,
+        derivative_dir,
+        "night",
+        orbit_world_texture_derivative::ORBIT_WORLD_NIGHT_SOURCE,
+        "earth_black_marble_8192.jpg",
+        max_texture_dim,
+        fallback,
+    )
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OrbitWorldLoadMode<'a> {
+    AuthoredJpegOnly,
+    DerivativePreferJpegFallback,
+    DerivativeRequireHits { derivative_dir: &'a Path },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum OrbitWorldSlotProof {
+    PackagePng,
+    QaRgbaBin,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct OrbitWorldLoadProof {
+    pub ground: OrbitWorldSlotProof,
+    pub night: OrbitWorldSlotProof,
+}
+
+impl OrbitWorldLoadProof {
+    pub fn reject_unless_package_png(self) -> Result<(), String> {
+        match (self.ground, self.night) {
+            (OrbitWorldSlotProof::PackagePng, OrbitWorldSlotProof::PackagePng) => Ok(()),
+            _ => Err(format!(
+                "orbit derivative proof rejected fallback/non-png hits: ground={:?} night={:?}",
+                self.ground, self.night
+            )),
+        }
+    }
+}
+
+fn load_orbit_world_slot(
+    project_root: &Path,
+    assets: &Path,
+    derivative_dir: Option<&Path>,
+    slot: &str,
+    source_rel: &str,
+    jpeg_name: &str,
+    max_texture_dim: u32,
+    fallback: [u8; 4],
+) -> Result<DecodedImage, String> {
+    if let Some(dir) = derivative_dir {
+        match orbit_world_texture_derivative::try_load_slot_from_derivative(
+            dir,
+            project_root,
+            slot,
+            source_rel,
+            max_texture_dim,
+        ) {
+            orbit_world_texture_derivative::DerivativeLoadOutcome::Hit { image, .. } => {
+                return Ok(image)
+            }
+            orbit_world_texture_derivative::DerivativeLoadOutcome::Miss(reason) => {
+                log::warn!("orbit derivative {slot} fallback to JPEG: {reason}");
+            }
+        }
+    }
+    decode_image_path(&assets.join(jpeg_name), max_texture_dim, fallback)
+}
+
+fn load_orbit_world_slot_required(
+    project_root: &Path,
+    derivative_dir: &Path,
+    slot: &str,
+    source_rel: &str,
+    max_texture_dim: u32,
+) -> Result<(DecodedImage, OrbitWorldSlotProof), String> {
+    match orbit_world_texture_derivative::try_load_slot_from_derivative(
+        derivative_dir,
+        project_root,
+        slot,
+        source_rel,
+        max_texture_dim,
+    ) {
+        orbit_world_texture_derivative::DerivativeLoadOutcome::Hit { image, kind } => {
+            let proof = match kind {
+                orbit_world_texture_derivative::DerivativeHitKind::PackagePng => {
+                    OrbitWorldSlotProof::PackagePng
+                }
+                orbit_world_texture_derivative::DerivativeHitKind::QaRgbaBin => {
+                    OrbitWorldSlotProof::QaRgbaBin
+                }
+            };
+            Ok((image, proof))
+        }
+        orbit_world_texture_derivative::DerivativeLoadOutcome::Miss(reason) => Err(format!(
+            "orbit derivative {slot} required hit rejected JPEG fallback: {reason}"
+        )),
+    }
 }
 
 fn decode_image_path_impl(

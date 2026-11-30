@@ -159,6 +159,35 @@ still not GPU execution.
 
 # Air Render Validation
 
+Normal Windows Orbit PNG demo packaging (2026-11-30):
+../../docs/orbit-windows-demo-png-package-2026-11-29.md.
+Default `tools/native-demo-package.mjs` stages verified pins from
+`native/release-assets/orbit-world-texture-derivatives/` into package
+`assets/orbit-world-texture-derivatives/` (`png-only`). Keep `--orbit-jpeg-only`
+and `--orbit-derivatives-dir`; runtime missing/invalid PNG still falls back to
+authored JPEG. Pin tree is native-only, not a web runtime input. Not ABBA/FPS.
+
+Opt-in packaged Orbit PNG vs JPEG fixed-frame GPU compare (source `d3384bf17`):
+`native_orbit_png_jpeg_fixed_frame_gpu` sibling of
+`native_orbit_fixed_frame_gpu`. Uses production
+`resolve_derivative_dir` / `try_load_slot_from_derivative` via
+`DecodedSceneTextures::load_for_scene_orbit_derivative_require_hits` (Miss
+rejects JPEG fallback; proof must be package PNG for ground+night), production
+`upload`, then one poisoned deterministic Orbit HDR+primary compare against
+authored JPEG `load_for_scene`. Ordinary ignored fixed-frame defaults and
+runtime PreferJpegFallback warmup unchanged. Pins: packaged
+`assets/orbit-world-texture-derivatives` or, when absent, explicit pinned
+`native/release-assets/orbit-world-texture-derivatives` (test-only; not added
+to ordinary resolve). Not FPS/window/browser.
+
+```powershell
+$env:AIR_GPU_BACKEND = 'vulkan'   # or dx12
+$env:AIR_NATIVE_ORBIT_PNG_JPEG_GPU = '1'
+# optional override; else packaged assets/… or pinned native/release-assets/…
+# $env:AIR_NATIVE_ORBIT_TEXTURE_DERIVATIVE = '<absolute-png-only-export-dir>'
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_orbit_png_jpeg_fixed_frame_gpu -- --ignored --exact --nocapture
+```
+
 Explicit local report: ../../docs/scene-diagnostics-export-2026-11-11.md.
 Settings/System/Backend download is click-only, no network/profiling startup.
 Unsigned CPU view words preserve exact staging bits, NOT GPU completion or

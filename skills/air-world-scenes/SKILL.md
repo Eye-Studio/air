@@ -267,8 +267,9 @@ data, seeds0/max/different values, reset, malformed seeds/default draws/forwardi
 
 Repository entry points: `engine/ring.js`, `engine/world.js`, `engine/game/`,
 `engine/physics/`, `env/browser/app.js`, `index.html`,
-`shaders/webgpu/ray-intersections.js`, `ray-scene.js`, `ray-shading.js`, and
-`native/src/scene/`. The latter two shader names are under `shaders/webgpu/`.
+`shaders/webgpu/ray-intersections.js`, `ray-scene.js`, `ray-shading.js`,
+`native/src/scene/`, and desktop launch parse `native/src/cli.rs`. The latter
+two shader names are under `shaders/webgpu/`.
 
 The browser has `lab-room`, `orbit`, and `earth` locations. Native now has
 lab/Earth/orbit scene wiring, not full feature parity. See `skills/feature-map.md`.
@@ -279,6 +280,19 @@ Scenes, levels, mechanics and asset references belong to the authored game;
 solver lifecycle and generic simulation belong to the gameplay engine, not
 scene-specific host loops. Follow `docs/engine-layer-contract.md` for these
 boundaries and keep render descriptions free of live Jolt objects.
+
+Native desktop operator scene selection: `gl-native --scene <id>` parses in
+`native/src/cli.rs` against `GameSceneKind::STABLE_IDS` /
+`from_stable_id` in `native/src/scene/mod.rs` (`earth`, `lab-room`, `orbit`,
+`lake`, `rocket`, `forest`). After the first GPU surface is ready, desktop
+`run()` applies the request through the existing `App::begin_scene_load` path
+used by the egui menu; absent `--scene` keeps `AppMode::SceneMenu`. Android
+`android_main` passes `None` and is unchanged. No env override, no browser or
+mobile URL/session behavior change. Browser-only `glass-liquid` is rejected.
+Verification: focused parse/host unit tests in `native/src/cli.rs` and
+`native/src/lib.rs` host_lifecycle_tests; public usage in
+`website/docs/mechanisms.md` platforms section. Limits: not an app-launch or
+visual/FPS acceptance; unknown tokens fail closed.
 
 ## Coordinates First
 

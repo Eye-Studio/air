@@ -51,6 +51,16 @@ dependency-complete installer. The optional --require-static-crt gate rejects
 it; no unreviewed static-CRT build flags or research vendor patches were used.
 No EXE submission, signing, Defender/driver change or store upload occurred.
 
+
+## Orbit PNG derivatives (normal Windows package)
+
+Default staging copies verified pins from
+`native/release-assets/orbit-world-texture-derivatives/` into package
+`assets/orbit-world-texture-derivatives/`. Use `--orbit-jpeg-only` for the legacy
+JPEG-only closure, or `--orbit-derivatives-dir <absolute-export-dir>` to stage
+from a verified QA export instead of the pinned tree. See
+`docs/orbit-windows-demo-png-package-2026-11-29.md`.
+
 ## Acceptance Limits
 
 Initial pure policy/parser tests21PASS; independent worker's five real-filesystem
