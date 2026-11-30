@@ -1,5 +1,10 @@
 use egui_wgpu::ScreenDescriptor;
+mod ground_scene_menu;
 mod shader_checklist;
+pub use ground_scene_menu::draw_scene_menu;
+pub use ground_scene_menu::{
+    prepare_theme, prepare_theme_with_root, GroundSceneCard, GROUND_GOLD, GROUND_SCENE_CARDS,
+};
 pub use shader_checklist::draw_shader_checklist;
 use crate::touch::{TouchAffordances, TouchLayout, TouchZone};
 use winit::event::WindowEvent;
@@ -101,6 +106,8 @@ impl UiLayer {
         surface_format: wgpu::TextureFormat,
     ) -> Self {
         let ctx = egui::Context::default();
+        // Fonts must be queued before the first begin_pass; egui activates set_fonts next pass.
+        ground_scene_menu::prepare_theme(&ctx);
         let viewport_id = egui::ViewportId::ROOT;
         let winit_state = egui_winit::State::new(
             ctx.clone(),
@@ -116,6 +123,11 @@ impl UiLayer {
             winit_state,
             renderer,
         }
+    }
+
+    /// Per-context theme/fonts before `Context::run` / `begin_pass` (idempotent).
+    fn prepass(&self) {
+        ground_scene_menu::prepare_theme(&self.ctx);
     }
 
     pub fn on_window_event(
@@ -137,6 +149,7 @@ impl UiLayer {
         height: u32,
         build_ui: impl FnMut(&egui::Context),
     ) {
+        self.prepass();
         let raw_input = self.winit_state.take_egui_input(window);
         let full_output = self.ctx.run(raw_input, build_ui);
         self.winit_state
@@ -210,63 +223,6 @@ pub struct HudStats {
     pub fov: f32,
     pub exposure: f32,
     pub height_m: f32,
-}
-
-pub fn draw_scene_menu(
-    ctx: &egui::Context,
-    actions: &mut UiActions,
-    ray_ready: bool,
-    ray_warming: bool,
-) {
-    egui::CentralPanel::default().show(ctx, |ui| {
-        ui.vertical_centered(|ui| {
-            ui.add_space(40.0);
-            ui.heading("gl — native");
-            ui.label("Выбор сцены");
-            ui.add_space(16.0);
-            ui.label("Куда отправиться?");
-            ui.add_space(8.0);
-            ui.label("Базовая сцена появляется первой; дополнительные эффекты готовятся в фоне.");
-            if ray_ready {
-                ui.colored_label(egui::Color32::LIGHT_GREEN, "Базовый граф: готов");
-            } else if ray_warming {
-                ui.label("Подготовка графа — стадии и время показаны справа");
-            }
-            ui.add_space(16.0);
-
-            let scenes = [
-                crate::scene::GameSceneKind::LabRoom,
-                crate::scene::GameSceneKind::Orbit,
-                crate::scene::GameSceneKind::Planet,
-                crate::scene::GameSceneKind::Lake,
-                crate::scene::GameSceneKind::Rocket,
-                crate::scene::GameSceneKind::Forest,
-            ];
-            let columns = ((ui.available_width() / 290.).floor() as usize).clamp(1, 3);
-            for row in scenes.chunks(columns) {
-                ui.horizontal(|ui| {
-                    for kind in row {
-                        ui.group(|ui| {
-                            ui.vertical(|ui| {
-                                ui.set_width(260.);
-                                ui.heading(kind.label());
-                                ui.label(kind.description());
-                                if ui.button("Играть →").clicked() {
-                                    actions.pick_scene = Some(*kind);
-                                }
-                            });
-                        });
-                        ui.add_space(16.);
-                    }
-                });
-            }
-
-            ui.add_space(32.0);
-            if ui.button("Выход").clicked() {
-                actions.quit = true;
-            }
-        });
-    });
 }
 
 pub fn draw_hud(

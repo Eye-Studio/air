@@ -72,6 +72,30 @@ but retire on focus loss. Actual Android emulator movement/look/jump/free
 ascent/settings verified; simultaneous fingers, landscape, physical ARM64,
 iOS, native menu design and performance remain separate open gates.
 
+Native GROUND scene menu verified a465f4e25: `native/src/ui/ground_scene_menu.rs`
+mirrors `/ground/` `index.html` card order/copy and `styles.css` gold/typography
+via `assets/ui/ground/{oswald,inter,ground-background.jpg}`; six playable
+`GameSceneKind` picks, `glass-liquid` listed but not clickable, no menu
+Settings/landing exit, RU-only (web RU/EN stays in DOM settings), native
+ray-warmup footnote and shader checklist unchanged. Resource mount:
+`prepare_theme` uses `platform::assets::discover` (explicit `AIR_RESOURCE_ROOT`
+with `assets/`, else executable-sibling `assets/`, debug checkout fallback only)
+so fonts/backdrop resolve from the selected package root, not CWD. egui prepass:
+one `GroundTheme` per `egui::Context` temp slot (`ground_menu_theme`);
+`UiLayer::new` and `prepass` call `prepare_theme` **before** `ctx.run` /
+`begin_pass` (egui activates `set_fonts` only at next pass start; in-draw lazy
+install panicked `FontFamily::Name(ground_inter)` on first frame). Load outside
+`data_mut` (no font-lock reentrancy); missing/corrupt TTF keeps named families
+on proportional defaults and gradient backdrop. Not process-global. Vertical
+`ScrollArea` mirrors web `#sceneMenu { overflow-y: auto }`. Verification
+(local QA only, not shipped web or installed package): 18 Node green
+(`native-ground-scene-menu` + `orbit-early-frame-log`); release
+`--features native-jolt` `gl-native` successful; Windows Vulkan RTX 3060 Ti
+first frame visible with web backdrop/fonts, scroll verified, Orbit entry and
+M menu return. Limits: not native Glass Liquid, not full settings parity, no
+cold-startup claim; public HTTPS/web deploy and relocated installed-package
+runtime remain separate gates.
+
 Published camera e7cffe995: docs/follow-camera-release-2026-11-03.md.
 Rotate/clamp before boom/view/interest/autofocus; no late basis replacement.
 Height offset is height*.5-radius from BODY centre. Native build exports rig/
