@@ -197,6 +197,12 @@ Full goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
 Reported browser Rocket/Earth3FPS remains OPEN. Do not substitute frozenGPU
 measurements or early preview for ordinary performance/platform acceptance.
 
+Opt-in browser frame profiling now shows current core and reflection
+compilation states beside the relief source and dimensions. These are
+latest-frame context, not labels for every sample in the rolling window:
+wait for stable states and refill the window before comparing. The 24
+targeted presenter and progressive-core host/policy tests passed.
+
 Live public Rocket browser sample (2026-11-19, `bec1e4cca`, RTX 3060 Ti
 host, Ray, scale 2, internal 788x559, stationary on pad): boot passed 33%;
 Trace 9.079 s, Direct Prepare 23.050 s, Atmosphere 22.269 s. Canonical

@@ -107,7 +107,8 @@
     if (context) lines.splice(1, 0,
       `scene=${context.scene ?? '?'} backend=${context.backend ?? '?'} solver=${context.solver ?? '?'} camera=${context.cameraMode ?? '?'}`,
       `render=${context.renderWidth ?? '?'}x${context.renderHeight ?? '?'} display=${context.displayWidth ?? '?'}x${context.displayHeight ?? '?'} scale=${context.pixelScale ?? '?'} stereo=${context.stereo ?? '?'}`,
-      `relief=${context.reliefCurrent ?? '?'} requested=${context.reliefRequested ?? '-'} state=${context.reliefState ?? '?'} viewSchema=${context.viewReliefSchema ?? '-'}`);
+      `relief=${context.reliefCurrent ?? '?'} requested=${context.reliefRequested ?? '-'} state=${context.reliefState ?? '?'} viewSchema=${context.viewReliefSchema ?? '-'}`,
+      `compile core=${context.coreCompilation ?? '?'} reflections=${context.reflectionCompilation ?? '?'}`);
     for (const [label, stat] of Object.entries(snapshot.cpuWorldPhases || {})) {
       lines.push(formatMsStat(`CPU world ${label} subset ms`, stat));
     }
@@ -139,7 +140,8 @@
   function ownFrameContext(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw TypeError('Frame context object required');
     const context = {};
-    for (const key of ['scene', 'backend', 'solver', 'cameraMode', 'reliefCurrent', 'reliefRequested', 'reliefState']) {
+    for (const key of ['scene', 'backend', 'solver', 'cameraMode', 'reliefCurrent', 'reliefRequested', 'reliefState',
+      'coreCompilation', 'reflectionCompilation']) {
       context[key] = typeof input[key] === 'string' ? input[key].replace(/[\r\n\t]/g, ' ').slice(0, 64) : null;
     }
     for (const key of ['renderWidth', 'renderHeight', 'displayWidth', 'displayHeight', 'pixelScale', 'viewReliefSchema', 'cameraHeight', 'fov']) {

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8');
 const phases = ['rocket', 'terrain', 'physics', 'camera-relief', 'imagery'];
 const stringKeys = ['scene', 'backend', 'solver', 'cameraMode', 'reliefCurrent',
-  'reliefRequested', 'reliefState'];
+  'reliefRequested', 'reliefState', 'coreCompilation', 'reflectionCompilation'];
 const numberKeys = ['renderWidth', 'renderHeight', 'displayWidth', 'displayHeight',
   'pixelScale', 'viewReliefSchema', 'cameraHeight', 'fov'];
 
@@ -40,6 +40,7 @@ function context() {
   return {
     scene: 'rocket', backend: 'webgpu', solver: 'jolt', cameraMode: 'third-person',
     reliefCurrent: 'local', reliefRequested: 'global', reliefState: 'loading',
+    coreCompilation: 'ready', reflectionCompilation: 'compiling',
     renderWidth: 512, renderHeight: 320, displayWidth: 1024, displayHeight: 640,
     pixelScale: 0.5, viewReliefSchema: 3, cameraHeight: 12.5, fov: 60, stereo: false,
   };

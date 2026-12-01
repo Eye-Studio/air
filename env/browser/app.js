@@ -3702,6 +3702,8 @@ function render(timeMs) {
         renderWidth, renderHeight, displayWidth: canvas.width, displayHeight: canvas.height,
         pixelScale: Math.max(1, Math.min(4, pixelScale)), stereo: presentedViews.length > 1, fov: effectiveFov, cameraHeight,
         reliefCurrent: reliefStatus?.current, reliefRequested: reliefStatus?.requested, reliefState: reliefStatus?.state,
+        coreCompilation: rhi.getCoreCompilationStatus?.()?.state,
+        reflectionCompilation: rhi.getReflectionCompilationStatus?.()?.base,
         viewReliefSchema: (planetCameraRelief?.viewSurface() ?? globalReliefPayload)?.packet?.[0],
       },
       worldPhases: cpuWorldPhases,
