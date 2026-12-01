@@ -1207,15 +1207,12 @@ mod tests {
     }
 
     #[test]
-    fn optional_resolve_when_default_pack_installed() {
-        let root = project_root();
-        let manifest = root.join(PACK_ROOT_REL).join("manifest.json");
-        if !manifest.exists() {
-            eprintln!(
-                "labeled skip: `tiles-lod` BMNG pyramid not installed in this worktree ({PACK_ROOT_REL})"
-            );
-            return;
-        }
+    #[ignore = "Requires AIR_NATIVE_BMNG_DATA_ROOT pointing at an installed BMNG pyramid"]
+    fn resolve_from_explicit_installed_pack() {
+        let root = std::path::PathBuf::from(
+            std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT").expect("explicit BMNG project root"),
+        );
+        assert!(root.is_absolute(), "BMNG project root must be absolute");
         let tile = resolve_z7_tile_metadata(&root, PACK_ROOT_REL, 0, 0)
             .expect("installed tiles-lod must verify pinned z7 metadata");
         assert_eq!(tile.jpeg_rel, "7/0/0.jpg");

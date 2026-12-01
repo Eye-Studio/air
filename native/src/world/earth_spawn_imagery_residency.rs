@@ -187,12 +187,12 @@ impl EarthSpawnImageryResidencyOwner {
             return;
         }
         let in_window = spawn_window_demands_satellite(cam_pos, body_center);
+        if !in_window && !preserve_inflight {
+            self.inflight_generation = None;
+        }
         if in_window != self.demand_active {
             self.demand_active = in_window;
             if !in_window {
-                if !preserve_inflight {
-                    self.inflight_generation = None;
-                }
                 if self.published_mode == PublishedImageryMode::SpawnSatellite {
                     self.pending = Some(PendingPublication::Coarse {
                         scene_activation: self.bound_scene_activation,
@@ -365,6 +365,11 @@ mod tests {
     use super::*;
     use crate::world::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
 
+    fn spawn_camera() -> [f32; 3] {
+        let latitude = 23.0_f32.to_radians();
+        [0.0, latitude.sin(), latitude.cos()]
+    }
+
     #[test]
     fn fixed_window_matches_terrain_tile_abi() {
         let b = SpawnImageryWindowBounds::FIXED;
@@ -407,10 +412,10 @@ mod tests {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(1);
         let start = owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .expect("inside window must start admission");
         assert!(!owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .is_some());
         let atlas = SpawnImageryAtlas {
             rgba: CpuRgbaAtlas {
@@ -432,7 +437,7 @@ mod tests {
         assert_eq!(published.mode, PublishedImageryMode::SpawnSatellite);
         assert_eq!(published.terrain_tile, SPAWN_TERRAIN_TILE);
         assert!(owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .is_none());
     }
 
@@ -441,7 +446,7 @@ mod tests {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(1);
         let start = owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .unwrap();
         owner.bind_scene(2);
         let atlas = SpawnImageryAtlas {
@@ -462,7 +467,7 @@ mod tests {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(1);
         let start = owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .unwrap();
         let atlas = SpawnImageryAtlas {
             rgba: CpuRgbaAtlas {
@@ -484,7 +489,7 @@ mod tests {
         owner.rollback_satellite_gpu_publish();
         assert_eq!(owner.published_mode(), PublishedImageryMode::CoarseParent);
         assert!(owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .is_some());
     }
 
@@ -493,7 +498,7 @@ mod tests {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(5);
         let start = owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .unwrap();
         owner
             .complete_admission(
@@ -519,7 +524,7 @@ mod tests {
         owner.block_satellite_gpu_publish();
         assert_eq!(owner.published_mode(), PublishedImageryMode::CoarseParent);
         assert!(owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .is_none());
     }
 
@@ -530,11 +535,11 @@ mod tests {
         owner.block_satellite_gpu_publish();
         assert_eq!(owner.published_mode(), PublishedImageryMode::CoarseParent);
         assert!(owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .is_none());
         owner.bind_scene(10);
         assert!(owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .is_some());
     }
 
@@ -542,20 +547,28 @@ mod tests {
     fn leaving_window_preserves_inflight_while_transport_busy() {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(1);
-        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        owner.update_camera_demand(spawn_camera(), [0.0; 3], false);
         let start = owner.try_begin_admission().expect("demand must admit");
         owner.update_camera_demand([0.0, 0.5, 0.87], [0.0; 3], true);
         assert!(!owner.demand_active);
         assert_eq!(owner.inflight_generation, Some(start.admission_generation));
         owner.update_camera_demand([0.0, 0.5, 0.87], [0.0; 3], false);
         assert!(owner.inflight_generation.is_none());
+        let next = owner
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
+            .expect("reentry must admit again");
+        assert!(next.admission_generation > start.admission_generation);
+        assert!(owner
+            .fail_admission(start.admission_generation, start.scene_activation)
+            .is_err());
+        assert_eq!(owner.inflight_generation, Some(next.admission_generation));
     }
 
     #[test]
     fn fail_admission_clears_only_tagged_inflight() {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(4);
-        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        owner.update_camera_demand(spawn_camera(), [0.0; 3], false);
         let start = owner.try_begin_admission().unwrap();
         assert!(owner
             .fail_admission(start.admission_generation.wrapping_add(1), 4)
@@ -570,7 +583,7 @@ mod tests {
     fn stale_admission_failure_does_not_reopen_inflight() {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(1);
-        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        owner.update_camera_demand(spawn_camera(), [0.0; 3], false);
         let start = owner.try_begin_admission().unwrap();
         owner.bind_scene(2);
         assert_eq!(owner.inflight_generation, Some(start.admission_generation));
@@ -585,7 +598,7 @@ mod tests {
     fn planet_demand_disabled_preserves_inflight_and_discards_pending() {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(7);
-        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        owner.update_camera_demand(spawn_camera(), [0.0; 3], false);
         let start = owner.try_begin_admission().unwrap();
         assert!(owner.has_inflight_admission());
         owner.set_planet_demand_enabled(false);
@@ -601,7 +614,7 @@ mod tests {
     fn planet_demand_disabled_discards_completed_admission_without_pending() {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(8);
-        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        owner.update_camera_demand(spawn_camera(), [0.0; 3], false);
         let start = owner.try_begin_admission().unwrap();
         owner.set_planet_demand_enabled(false);
         let atlas = SpawnImageryAtlas {
@@ -623,7 +636,7 @@ mod tests {
     fn bind_scene_keeps_inflight_until_stale_admission_discard() {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(1);
-        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        owner.update_camera_demand(spawn_camera(), [0.0; 3], false);
         let start = owner.try_begin_admission().unwrap();
         owner.bind_scene(2);
         assert_eq!(owner.inflight_generation, Some(start.admission_generation));
@@ -639,7 +652,7 @@ mod tests {
             .complete_admission(start.admission_generation, 1, atlas)
             .is_err());
         assert!(owner.inflight_generation.is_none());
-        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        owner.update_camera_demand(spawn_camera(), [0.0; 3], false);
         assert!(owner.try_begin_admission().is_some());
     }
 
@@ -648,7 +661,7 @@ mod tests {
         let mut owner = EarthSpawnImageryResidencyOwner::new(true);
         owner.bind_scene(3);
         let start = owner
-            .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
+            .observe_camera_demand(spawn_camera(), [0.0; 3])
             .unwrap();
         owner
             .complete_admission(
