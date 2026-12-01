@@ -78,5 +78,10 @@ replay, 16 samples per executable: whole-graph median 16.783 ms baseline,
 16.346 ms candidate. Primary, uniform and HDR hashes matched (HDR
 `6f227eb64a16f067b7970fa485ab86af646909c10648a3e1a1ea86ef5ce9af12`).
 Native Naga and the single fixed frame passed. This sequential pair does not
-establish a performance win or cover day/night transitions and WebGPU/DX12;
-keep the candidate out of delivery until those checks and repeat timing.
+establish a performance win or cover day/night transitions.
+
+Follow-up rejected the change. The repeated Vulkan baseline was 16.350 ms,
+inside the candidate's repeated 16.332-16.496 ms range. On DX12/DXC the
+baseline and candidate were 14.058 and 14.178 ms respectively, with exact
+matched HDR and primary hashes on that backend. No reproducible runtime
+benefit; the shared shader was restored, and WebGPU was not tested.
