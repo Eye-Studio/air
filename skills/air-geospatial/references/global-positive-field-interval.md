@@ -143,4 +143,11 @@ single-view result, not a confirmed speedup across scenes or drivers.
 Three repeats with the same binary retained identical primary/HDR hashes.
 Paired trace deltas were -0.004608, -0.006144, and -0.002048 ms. For this
 view, the measured cost is effectively flat; the larger initial -0.037 ms
-should not be presented as a speedup. Other views/backends remain untested.
+should not be presented as a speedup.
+
+DX12 on the same RTX 3060 Ti also passed the 192-step grazing witness
+(7443.649 m, both controls clear) and the 640x400 full-scene ABBA. Within
+DX12 the two primary/HDR hashes matched, and paired trace delta was -0.013 ms
+(0.577 to 0.564 ms medians). The full test took 97.50 s wall time including
+setup; that is neither frame latency nor an isolated shader compile timing.
+Other views and hardware remain untested.
