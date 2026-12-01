@@ -204,6 +204,18 @@ session and sample epoch. Let the new window refill before comparing.
 The 35 targeted presenter, timing and progressive-core host tests passed.
 This is diagnostic isolation, not a browser FPS improvement.
 
+Local HTTPS Chrome Rocket pad at `d13fffba2`, RTX 3060 Ti host, Ray,
+1097x570 internal, regional-v1 and BMNG z7 4/4: after core and reflections
+both reached ready, the new window recorded 12 samples (visible/focused).
+RAF median 1008.25 ms, app scene interval 1007.40 ms, CPU 2.70 ms,
+GPU 82.61 ms. GPU pass medians: Direct 22.51, Atmosphere 20.19,
+Specular 17.14, Glass 8.49 ms. Earlier ready-core/reflections-compiling
+window held a similar RAF interval. The roughly 1 Hz delivery persists
+beyond compiler readiness and is not explained by measured encode/submit
+or GPU timestamps alone. This was not an isolated foreground benchmark:
+an existing native application and the web suite were running. No root
+cause or release FPS improvement established. QA tab and server stopped.
+
 Live public Rocket browser sample (2026-11-19, `bec1e4cca`, RTX 3060 Ti
 host, Ray, scale 2, internal 788x559, stationary on pad): boot passed 33%;
 Trace 9.079 s, Direct Prepare 23.050 s, Atmosphere 22.269 s. Canonical
