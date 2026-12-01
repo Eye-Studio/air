@@ -40,8 +40,11 @@ Native Rocket now admits camera-driven BMNG through the same opt-in as
 Earth. A separate Windows debug build with native Jolt published
 `imagery-window/7/127/47` at the pad on RTX 3060 Ti Vulkan (640x400);
 CPU upload submission was 1.308 ms. Eight revision-1 cadence windows
-reported p50 8.224-8.444 ms and p95 11.303-11.710 ms. This was an idle pad
-run, not liftoff, a visual check, or an indexed-off comparison. The Windows
+reported p50 8.224-8.444 ms and p95 11.303-11.710 ms. A sequential control
+with the same binary and BMNG off gave median window p50/p95
+8.189/11.510 ms off versus 8.318/11.413 ms on (eight 120-interval windows
+per run; same graph revision). This is idle pad cadence, not liftoff,
+compositor FPS, or visual acceptance. The Windows
 build used the existing VS2022 CMake and local libclang via native-toolchain.ps1.
 
 ## Native orbit staged cache reentry (2026-12-01)
