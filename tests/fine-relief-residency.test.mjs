@@ -3,12 +3,44 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createFineReliefLoader } from '../env/browser/fine-relief.mjs';
 import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
+import { createPlanetCameraRelief } from '../engine/terrain/planet-relief-stream.mjs';
 
 const root = new URL('../assets/world/terrain/global/', import.meta.url);
 const available = existsSync(new URL('tiles-60s/manifest.json', root));
 const base = () => decodeGlobalRelief(readFileSync(new URL('relief-10min.airdem', root)));
 const read = url => readFileSync(new URL(`..${url}`, import.meta.url));
 const location = (lon = 9.5) => ({ lat: 46.5, lon, radius: 6371000 });
+
+test('Orbit publishes verified ETOPO60 without the point service and retries on demand',
+  { skip: !available && 'Permanent global60s pack absent' }, async () => {
+    const overview = base(), radius = 6371000;
+    const primary = { overview, relief: overview, packet: overview.gpuPacket(radius) };
+    let pointReads = 0, fineReads = 0;
+    const owner = createPlanetCameraRelief({ initial: primary, radius, pointDetail: true,
+      protectPrimary: false, fetch: async url => {
+        if (!url.startsWith('/assets/')) { pointReads++; return new Response(null, { status: 404 }); }
+        fineReads++; return new Response(read(url));
+      } });
+    const request = () => owner.request({ primary, ...location(), metresPerPixel: 10 });
+    const publish = async () => {
+      for (let i = 0; i < 100; i++) {
+        if (request() === 'ready') return owner.publish(() => ({ commit() {}, dispose() {} }));
+        await new Promise(resolve => setTimeout(resolve, 5));
+      }
+      assert.fail(JSON.stringify(owner.stats()));
+    };
+    try {
+      assert.equal(await publish(), true);
+      assert.equal(owner.viewSurface().packet[10], 602);
+      assert.equal(owner.stats().cameraPointActive, false);
+      assert.equal(request(), 'resident');
+      assert.equal(pointReads, 1);
+      owner.retry();
+      assert.equal(await publish(), true);
+      assert.equal(pointReads, 2);
+      assert.equal(fineReads, 5);
+    } finally { owner.dispose(); }
+  });
 
 test('moving fine residency reuses verified shared tiles and bounds retained memory',
   { skip: !available && 'Permanent global60s pack absent' }, async () => {

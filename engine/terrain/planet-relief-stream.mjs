@@ -150,7 +150,7 @@ export function createPlanetCameraRelief({ initial, radius, fetch = globalThis.f
     async load(overview, options) {
       const parent = await loader.load(overview, options);
       return pointLoader && options.point ? pointLoader.load(parent, {
-        ...options, plan: options.point, radius, required: true }) : parent;
+        ...options, plan: options.point, radius, required: protectPrimary }) : parent;
     },
     retryLoader: () => pointLoader?.retry(),
     disposeLoader: () => { loader.dispose(); pointLoader?.dispose(); } });

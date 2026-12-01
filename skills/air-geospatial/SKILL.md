@@ -13,8 +13,11 @@ back. This is a pipeline transaction check, not a live descent witness.
 The fine ETOPO60 loader revalidates HTTP cache entries, while keeping verified
 tiles in a bounded scene cache. On local HTTPS Orbit at 1 km, this removed the
 stale manifest 404 after package installation. The same run then reported
-`Point relief host unavailable` and retained overview packet v1; fine-field GPU
-publication without the optional point service is not verified.
+`Point relief host unavailable` and retained overview packet v1. The Orbit
+camera now accepts verified ETOPO60 when optional GLO-30 fails. Explicit retry
+can revisit that same point window without fetching the ETOPO tiles again.
+Protected actor publication still requires its requested point field. The
+real-pack CPU test uses a mock GPU commit; live GPU publication remains open.
 
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
