@@ -537,7 +537,9 @@ for (const profile of NATIVE_PROFILES) {
     const graph = contract.build(graphParams);
     writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
     if (profile.id === 'world-dry-relief' && contract.id === 'glass') {
-      const compact = manifest.buildGlassTransportWGSL(ray, graphParams, { reconstructLeaf: true });
+      const compact = manifest.buildGlassTransportWGSL(
+        ray, { ...graphParams, glassSkyStage: false }, { reconstructLeaf: true },
+      );
       if (compact.manifest.bytesPerPixel !== 912) throw Error('Unexpected Glass QA stride');
       for (const [file, source] of Object.entries(compact.files)) {
         writeWgsl(join(qaDir, `reconstructed-${file}`), source);
