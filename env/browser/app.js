@@ -6,7 +6,7 @@
 function shouldUseProgressiveCore({ scene, rocketMission, precisionQA, hostname, search }) {
   const params = new URLSearchParams(search);
   if (precisionQA || params.get('progressiveCore') === '0') return false;
-  if (scene === 'earth') return true;
+  if (scene === 'earth' || scene === 'orbit') return true;
   return params.get('framePerf') === '1'
     && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
     && params.get('progressiveCore') === '1';

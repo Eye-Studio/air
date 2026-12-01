@@ -177,6 +177,14 @@ warm in this run (292/204 ms), unlike the earlier control. This verifies
 preview-before-canonical ordering, not a cold-paired startup improvement,
 final image quality, reflection admission, or ordinary game FPS.
 
+Default-preview candidate: selecting Orbit with only profiling flags produced
+100 labeled preview frames on loopback Chrome using the ordinary `full` relief
+profile. DirectLighting took 53.016 s; DirectSolarVisibility was still in
+progress at close. This validates default preview admission, not final
+handoff on the ordinary full variant. Keep the candidate out of delivery
+until that transition is confirmed. `progressiveCore=0` and precision QA
+still use the previous blocking start.
+
 Browser Orbit with the existing loopback `reliefSourceCohorts=1` and
 `progressiveCore=1`: the runtime HUD reported `overview-v1`, schema 1 and
 32 scene frames. DirectPrepare completed in 4.008 s, Atmosphere in 2.702 s,
