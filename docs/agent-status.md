@@ -1,18 +1,21 @@
 # Current Agent Handoff
 
-## Handoff (`f9500dd0c`, 2026-12-01)
+## Handoff (`5d6f1ba93`, 2026-12-01)
 
-Coordinator confirmed offline Windows release `cargo check --tests` on this
-revision; test execution is **unverified** here (no `cargo test` or runtime
-witness).
-
-Standalone local BMNG adjacent-z7 **11-file** fixture plan was validated in
-memory only — **never staged** on disk. Layout, pins, staging, and limits:
+Coordinator verified offline **indexed_bmng** CPU tests on this revision:
+**20 passed, 0 failed, 1 ignored** (`qa_fixture_admits_west_and_east_windows_from_env`).
+Fixture pin/window expectations were corrected in `5d6f1ba93`. The existing test
+binary under the current **release** build cache
+(`D:/AirOrbitB639Run-20261130/release/deps/air_native-6ffd5ad0bdd62073.exe`)
+could run that ignored seam case **without rebuild** once
+`AIR_INDEXED_BMNG_QA_FIXTURE` pointed at a real tree; the **11-file** adjacent-z7
+fixture itself was **not staged** here. Layout, pins, staging, and limits:
 [native-indexed-bmng-imagery-2026-11-30.md](native-indexed-bmng-imagery-2026-11-30.md).
 
-**Next actual gates:** **CPU** — run `node tools/prepare-indexed-bmng-qa-fixture.mjs`
-into a fresh `tiles-lod` leaf, set `AIR_INDEXED_BMNG_QA_FIXTURE`, then the
-ignored `qa_fixture_admits_west_and_east_windows_from_env` RGBA seam witness in
+**Vulkan / GPU:** not exercised on this handoff. **Next actual gates:** **CPU** —
+run `node tools/prepare-indexed-bmng-qa-fixture.mjs` into a fresh `tiles-lod`
+leaf, set `AIR_INDEXED_BMNG_QA_FIXTURE`, then the ignored
+`qa_fixture_admits_west_and_east_windows_from_env` RGBA seam witness in
 `native/src/world/indexed_bmng_imagery.rs`. **GPU** — opt-in native indexed
 BMNG residency with `AIR_NATIVE_INDEXED_BMNG_IMAGERY=1` (spawn atlas upload +
 warmup terrain `MipmapPass` gate; Vulkan frame proof still open per that doc).
