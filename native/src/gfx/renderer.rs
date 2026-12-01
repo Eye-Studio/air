@@ -730,6 +730,7 @@ impl GpuRenderer {
         hud_label: &str,
     ) -> Result<(), wgpu::SurfaceError> {
         let profile_start = std::time::Instant::now();
+        let previous_bmng_bounds = self.frame_state.terrain_tile;
         self.apply_settings(scene, settings);
 
         let (render_w, render_h) = self.render_size(settings);
@@ -1211,6 +1212,8 @@ impl GpuRenderer {
                         ms(submitted_at - encoded_at),
                         ms(submitted_at.elapsed()),
                     ],
+                    self.indexed_bmng_imagery_residency.env_session_active()
+                        && previous_bmng_bounds != self.frame_state.terrain_tile,
                 );
             }
         }

@@ -258,7 +258,7 @@ impl FrameProfile {
         self.present_intervals_ms.clear();
     }
 
-    pub fn cpu(&mut self, label: &str, values: [f64; 6]) {
+    pub fn cpu(&mut self, label: &str, values: [f64; 6], bmng_bounds_changed: bool) {
         if self.cpu_label != label {
             self.cpu_label = label.to_owned();
             self.cpu_samples.clear();
@@ -266,7 +266,11 @@ impl FrameProfile {
         }
         let now = std::time::Instant::now();
         if let Some(previous) = self.previous_present.replace(now) {
-            self.present_intervals_ms.push((now - previous).as_secs_f64() * 1000.0);
+            let interval_ms = (now - previous).as_secs_f64() * 1000.0;
+            self.present_intervals_ms.push(interval_ms);
+            if bmng_bounds_changed {
+                log::info!("frame-profile BMNG transition {label} present-interval-ms={interval_ms:.3}");
+            }
         }
         if self.present_intervals_ms.len() == WINDOW {
             let samples = &mut self.present_intervals_ms;

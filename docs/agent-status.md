@@ -31,6 +31,11 @@ intervals per run, the median window p50/p95 was 11.706/12.377 ms off and
 not compositor FPS. It tests steady residency, not upload-frame spikes;
 another native instance remained open in both runs.
 
+An event-level profile at the same Vulkan/640x400 settings measured all five
+publication frames: z3/z4/z5/z6/z7 present intervals were
+13.842/13.084/13.211/14.207/13.561 ms, with 1.141-1.251 ms CPU upload
+submission. These are five observed transitions, not a worst-case bound.
+
 ## Native orbit staged cache reentry (2026-12-01)
 
 RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
