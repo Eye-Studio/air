@@ -285,6 +285,15 @@ Default and public behavior are unchanged. Compare passage timing and
 images after both compilation states are ready; this does not address the
 canvas delivery stall. Host/budget/progressive tests: 21 passed, two skipped.
 
+Live loopback Rocket comparison, 2026-12-02, renderer `d7aed1c9a`:
+same Chrome tab, Ray, 1097x570 internal, regional-v1, core and reflections
+ready, sequential flag on then absent. On/off sample counts 27/37;
+GPU frame median 58.33/58.46 ms (p95 143.52/126.43 ms), Atmosphere
+19.73/20.05 ms (p95 33.85/33.80 ms). Both RAF medians were 1008.20 ms.
+No useful improvement established. Active shader source was not fingerprinted
+on this run; keep the flag off by default. Closed the test tab and server.
+Separate the browser cadence investigation from the shader cost investigation.
+
 The web suite's BMNG distribution test may use a complete installed pack
 through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
 the incomplete checkout fixture; it must never fetch/cook production data.
