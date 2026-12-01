@@ -62,6 +62,13 @@ and 0.029281616 at -179.9, zero outside coverage, and no new admission
 across the seam. The 23 N fixture is suitable for CPU placement only:
 all four of its JPEGs decode to a uniform ocean color.
 
+Vulkan on the same RTX 3060 Ti and test binary also passed: HDR deltas
+0.032699585 and 0.024017334 at +179.9/-179.9, zero outside, with one resident
+atlas across the seam. A second run with the adjacent z7 fixture retained
+the previous west/overview/east behavior (west/east deltas 0.057128906 and
+0.025024414, zero outside). The optional Vulkan SDK validation layer was
+absent; neither run is a windowed FPS measurement.
+
 The native residency host reads `AIR_NATIVE_BMNG_DATA_ROOT` at renderer
 creation. When set to an absolute directory, only indexed BMNG reads use
 that directory, with the same `assets/world/imagery/nasa-bmng-august/tiles-lod`
