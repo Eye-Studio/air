@@ -13,13 +13,12 @@
   // resolveQuerySet destinationOffset must be a multiple of 256.
   const RESOLVE_SLOT_BYTES = 256;
 
-  function framePerfGpuTimingRequested() {
-    try {
-      return typeof location !== 'undefined'
-        && new URLSearchParams(location.search || '').get('framePerf') === '1';
-    } catch (_) {
-      return false;
-    }
+  function framePerfGpuTimingMode(page = typeof location === 'undefined' ? null : location) {
+    const params = new URLSearchParams(page?.search || '');
+    if (params.get('framePerf') !== '1') return 'off';
+    const cpuOnly = params.getAll('framePerfCpuOnly');
+    return ['localhost', '127.0.0.1', '[::1]'].includes(page.hostname)
+      && cpuOnly.length === 1 && cpuOnly[0] === '1' ? 'cpu-only' : 'gpu';
   }
 
   function framePerfPassLimit(search = '') {
@@ -266,7 +265,7 @@
   window.EngineWebGPUFrameTiming = {
     FRAME_GPU_TIMING_SLOTS,
     RESOLVE_SLOT_BYTES,
-    framePerfGpuTimingRequested,
+    framePerfGpuTimingRequested: () => framePerfGpuTimingMode() === 'gpu',
     timestampsToFrameMs,
     createGpuTimingSlots,
     createGpuFrameTimer,
@@ -334,7 +333,8 @@ async function createWebGPURHI(canvas, {
     onStage.setCorePass = passId => reportStage?.setCorePass?.(passId);
     checkOpen();
     await onStage?.('WebGPU · init');
-    const wantGpuTiming = framePerfGpuTimingRequested();
+    const gpuTimingMode = framePerfGpuTimingMode();
+    const wantGpuTiming = gpuTimingMode === 'gpu';
     const session = window.EngineWebGPUDeviceSession;
     const lease = session ? await session.acquire({ gpu: navigator.gpu, wantGpuTiming, signal }) : null;
     let device = lease?.device;
@@ -398,7 +398,10 @@ async function createWebGPURHI(canvas, {
 
     let gpuTimingReason = null;
     if (!wantGpuTiming) {
-      gpuTimingReason = null;
+      if (gpuTimingMode === 'cpu-only') {
+        gpuTimingReason = 'local CPU-only profile';
+        notifyGpuTimingCapability(Object.freeze({ available: false, reason: gpuTimingReason }));
+      }
     } else if (!canTimestamp) {
       gpuTimingReason = 'timestamp-query-unavailable';
       notifyGpuTimingCapability(Object.freeze({

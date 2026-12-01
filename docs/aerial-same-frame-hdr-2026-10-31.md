@@ -115,6 +115,11 @@ Detailed per-pass instrumentation is not necessary to reproduce the ~30 Hz
 cadence. Separate sessions and variable startup RAF do not isolate the
 remaining full-frame timer, compositor load, or browser scheduling policy.
 
+Local `framePerf=1&framePerfCpuOnly=1` now keeps the CPU/RAF/scene HUD but
+does not create a GPU timer or request timestamp capability for that view.
+The flag is exact and loopback-only; confirm the HUD reports
+`local CPU-only profile` before using it as a timestamp-off control.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
