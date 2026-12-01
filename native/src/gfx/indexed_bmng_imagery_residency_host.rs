@@ -384,6 +384,12 @@ impl NativeIndexedBmngImageryResidencyHost {
                 );
             }
             None => {
+                if frame_state.terrain_tile != [0.0; 4] {
+                    log::info!(
+                        "Indexed BMNG overview restored: previous-bounds={:?}",
+                        frame_state.terrain_tile,
+                    );
+                }
                 frame_state.terrain_tile = publication.terrain_tile;
             }
         }
