@@ -34,6 +34,14 @@ clear-only test, visible/focused RAF median/p95 was 8.40/16.60 ms at 64x64
 and 8.30/8.40 ms at 2195x1140 (16 intervals each). Its adapter and compositor
 were not independently matched to desktop Chrome.
 
+A follow-up on the same local 64x64 canvas (both backing and CSS),
+bgra8unorm, 16 continuously visible/focused intervals in each host:
+both `GPUAdapter.info` results reported `nvidia` / `ampere` with
+`isFallbackAdapter=false`; neither exposed a device ID or description.
+Desktop Chrome RAF median/p95 was 1001.90/1008.70 ms versus 9.50/10.20 ms
+in-app. This rules out a software fallback in either arm, not differences
+in browser version, backend, compositor, or GPU scheduling.
+
 In-app Rocket pad, same local source, 640x360 internal, regional-v1, BMNG
 z7 4/4, core and reflections ready: 120 visible/focused samples, RAF
 median/p95 9.70/10.91 ms, GPU 8.78/9.37 ms. GPU pass medians: Atmosphere

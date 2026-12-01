@@ -53,6 +53,12 @@
       result.textContent = 'Initializing clear-only WebGPU';
       const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
       if (!adapter) throw new Error('No WebGPU adapter');
+      const info = adapter.info;
+      const adapterInfo = info ? {
+        vendor: info.vendor, architecture: info.architecture,
+        device: info.device, description: info.description,
+        fallback: info.isFallbackAdapter ?? null,
+      } : null;
       device = await adapter.requestDevice();
       const preferred = navigator.gpu.getPreferredCanvasFormat();
       const format = alternate ? (preferred === 'bgra8unorm' ? 'rgba8unorm' : 'bgra8unorm') : preferred;
@@ -104,6 +110,7 @@
       result.textContent = JSON.stringify({ mode: bitmap ? 'webgpu-bitmap' : present ? 'webgpu-canvas-clear' : 'webgpu-texture-clear', format, animate, samples: intervals.length,
         width: canvas.width, height: canvas.height,
         submissions: singleSubmit ? 1 : 17, fence,
+        adapter: adapterInfo,
         cssWidth: bounds.width, cssHeight: bounds.height,
         visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
     } catch (error) {
