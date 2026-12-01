@@ -29,6 +29,12 @@ For 16 continuously visible/focused intervals in Chrome, median/p95 stayed
 necessary for this reproduction. The fence does not measure or guarantee
 compositor presentation. Keep it out of the gameplay loop.
 
+Split wall-clock timing on the same fenced 64x64 canvas: the GPU queue
+completion promise took median/max 4.50/17.50 ms (17 submissions);
+completion to the next RAF callback took 996.10/1005.90 ms (16 intervals).
+The focused RAF median/p95 was 1000.40/1009.50 ms. This localizes the
+dominant delay after queue completion, without identifying a Viz event.
+
 With `?small=1&smallCss=1&constantColor=1` in desktop Chrome, all 17
 submissions cleared to the same color. The 16 visible/focused RAF
 intervals measured 1000.90 ms median and 1009.00 ms p95. Changing pixel

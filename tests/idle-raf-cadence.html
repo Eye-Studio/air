@@ -84,9 +84,16 @@
         );
       }
       const intervals = [];
+      const fenceWaits = [];
+      const nextRafWaits = [];
+      let completedAt;
       let previous, visibleAndFocused = true;
       for (let frame = 0; frame <= 16; frame++) {
         const time = await new Promise(resolve => requestAnimationFrame(resolve));
+        if (completedAt !== undefined) {
+          nextRafWaits.push(performance.now() - completedAt);
+          completedAt = undefined;
+        }
         visibleAndFocused &&= document.visibilityState === 'visible' && document.hasFocus();
         if (previous !== undefined) intervals.push(time - previous);
         previous = time;
@@ -102,15 +109,27 @@
           try { bitmapContext.transferFromImageBitmap(image); }
           finally { image.close(); }
         }
-        if (fence) await device.queue.onSubmittedWorkDone();
+        if (fence) {
+          const submittedAt = performance.now();
+          await device.queue.onSubmittedWorkDone();
+          completedAt = performance.now();
+          fenceWaits.push(completedAt - submittedAt);
+        }
       }
       const error = await device.popErrorScope();
       if (error) throw error;
       intervals.sort((a, b) => a - b);
       const bounds = (bitmap ? bitmapCanvas : canvas).getBoundingClientRect();
+      const timing = values => {
+        const sorted = values.slice().sort((a, b) => a - b);
+        const n = sorted.length;
+        return n ? { samples: n, medianMs: (sorted[(n - 1) >> 1] + sorted[n >> 1]) / 2,
+          maxMs: sorted[n - 1] } : null;
+      };
       result.textContent = JSON.stringify({ mode: bitmap ? 'webgpu-bitmap' : present ? 'webgpu-canvas-clear' : 'webgpu-texture-clear', format, animate, samples: intervals.length,
         width: canvas.width, height: canvas.height,
         submissions: singleSubmit ? 1 : 17, fence, constantColor,
+        fenceWait: timing(fenceWaits), nextRafWait: timing(nextRafWaits),
         adapter: adapterInfo,
         cssWidth: bounds.width, cssHeight: bounds.height,
         visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
