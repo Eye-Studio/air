@@ -26,8 +26,9 @@ export function installGeographicCameraQA({ location, document, signal, apply, g
   const exact = (name, value) => params.getAll(name).length === 1 && params.get(name) === value;
   const cameraRequested = exact('reliefSourceCohorts', '1') && exact('cohortCameraQA', '1')
     || exact('transmissionCameraQA', '1');
-  if (!LOOPBACK.includes(location?.hostname) || !cameraRequested
-      || !exact('scene', 'earth') || params.has('qa')) return null;
+  const earth = exact('scene', 'earth') && cameraRequested;
+  const orbit = exact('scene', 'orbit') && exact('framePerf', '1') && exact('orbitDescentQA', '1');
+  if (!LOOPBACK.includes(location?.hostname) || !(earth || orbit) || params.has('qa')) return null;
   if (signal !== undefined && (!signal || typeof signal.aborted !== 'boolean'
       || typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) {
     throw TypeError('Geographic camera QA AbortSignal required');

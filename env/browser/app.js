@@ -4082,7 +4082,7 @@ async function boot() {
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
     if (geographicView) applyGeographicFreeCamera(geographicView);
-    if (sceneMode === 'earth') window.EngineGeographicCameraQA?.install({
+    if (sceneMode === 'earth' || sceneMode === 'orbit') window.EngineGeographicCameraQA?.install({
       location, document, signal: sceneLifetime.signal,
       apply({ lat, lon, height }) {
         if (sceneClosed) return;

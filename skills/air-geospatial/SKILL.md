@@ -17,7 +17,10 @@ stale manifest 404 after package installation. The same run then reported
 camera now accepts verified ETOPO60 when optional GLO-30 fails. Explicit retry
 can revisit that same point window without fetching the ETOPO tiles again.
 Protected actor publication still requires its requested point field. The
-real-pack CPU test uses a mock GPU commit; live GPU publication remains open.
+real-pack CPU test uses a mock GPU commit. Local Chrome WebGPU with the pinned
+ETOPO60 pack and no point service also published window 35/12 at 23 N, 0.05 E,
+1 km, with schema v1, no camera point field and eight scene frames. The short
+GPU timing sample (71.60 ms median, n=8) is not a performance acceptance result.
 
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog

@@ -42,6 +42,24 @@ test('exact loopback route gates reject without DOM, timer, stats or automatic a
   }
 });
 
+test('Orbit descent coordinates are a separate loopback profiling control', () => {
+  const search = '?scene=orbit&framePerf=1&orbitDescentQA=1&geoLat=23&geoHeight=200000';
+  const h = harness({ location: { ...route, search } });
+  const controller = h.mount();
+  assert.ok(controller);
+  assert.equal(h.applies.length, 0);
+  h.find('geographicCameraQA-height').value = '1000';
+  h.button('Apply camera coordinates').click();
+  assert.deepEqual(h.applies, [{ name: 'custom', lat: 23, lon: 0.05, height: 1000 }]);
+  controller.dispose();
+  for (const location of [
+    { ...route, search: search.replace('&framePerf=1', '') },
+    { ...route, search: search + '&orbitDescentQA=0' },
+    { ...route, search: search + '&qa=orbit-far' },
+    { hostname: 'airengine.tech', search },
+  ]) assert.equal(harness({ location }).mount(), null);
+});
+
 test('two visible buttons apply exact geographic camera waypoints only on clicks; snapshots refresh', () => {
   for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
     const h = harness({ location: { ...route, hostname } }), controller = h.mount();
