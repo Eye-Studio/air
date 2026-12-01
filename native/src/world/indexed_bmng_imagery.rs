@@ -341,7 +341,7 @@ pub fn imagery_window_at_z7(latitude: f64, longitude: f64) -> Result<IndexedBmng
 fn z7_window_plan(x0: u32, y0: u32) -> Result<Z7WindowPlan, String> {
     const ZOOM: u32 = 7;
     let rows = 1u32 << ZOOM;
-    if x0 + 1 >= rows * 2 || y0 + 1 >= rows {
+    if x0 >= rows * 2 || y0 >= rows - 1 {
         return Err("indexed BMNG imagery window coordinates".into());
     }
     let step = 180.0 / rows as f64;
@@ -359,7 +359,7 @@ fn z7_window_plan(x0: u32, y0: u32) -> Result<Z7WindowPlan, String> {
         bounds.lon_max as f32,
         bounds.lat_min as f32,
     ];
-    let columns = [x0, x0 + 1];
+    let columns = [x0, (x0 + 1) % (rows * 2)];
     let tile_rows = [y0, y0 + 1];
     let mut placements = Vec::with_capacity(4);
     for (grid_y, &tile_y) in tile_rows.iter().enumerate() {
@@ -955,6 +955,23 @@ mod tests {
         assert_eq!(anchor.y0, 47);
         assert!(contains_point_in_z7_window(anchor.bounds, 23.0, 0.0));
         assert!(!contains_point_in_z7_window(anchor.bounds, 60.0, 0.0));
+    }
+
+    #[test]
+    fn indexed_bmng_z7_wraps_dateline_and_clamps_polar_rows() {
+        for (lat, row) in [(90.0, 0), (-90.0, 126)] {
+            for lon in [-180.0, 180.0] {
+                let anchor = imagery_window_at_z7(lat, lon).unwrap();
+                assert_eq!((anchor.x0, anchor.y0), (255, row));
+                assert!(contains_point_in_z7_window(anchor.bounds, lat, lon));
+                let plan = z7_window_plan(anchor.x0, row).unwrap();
+                assert_eq!(plan.columns, [255, 0]);
+                assert_eq!(plan.placements[1].jpeg_rel, format!("7/0/{row}.jpg"));
+                assert_eq!([anchor.bounds.lon_min, anchor.bounds.lon_max], [178.59375, 181.40625]);
+            }
+        }
+        assert!(z7_window_plan(256, 0).is_err());
+        assert!(z7_window_plan(0, 127).is_err());
     }
 
     fn labeled_z7_jpeg_512() -> Vec<u8> {

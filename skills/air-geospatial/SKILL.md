@@ -212,6 +212,9 @@ checks only the two window columns + four JPEG members, stitches 1024² CPU RGBA
 `terrain_tile` (shared stitch helper with spawn imagery; no gfx). Window grid plan
 matches `indexedBmngZ7WindowPlan` / `imageryWindowAt`. QA: staged 11-file chain +
 `AIR_INDEXED_BMNG_QA_FIXTURE` ignored Rust test (west/east windows).
+The dateline window wraps source columns 255 -> 0 but keeps its ABI bounds
+continuous (178.59375..181.40625 degrees). Polar rows clamp without wrapping.
+Rust/JS planner tests cover both date-line signs and the end rows.
 Pins via `tools/helpers/indexed-bmng-imagery-contract.mjs` →
 `native/tools/export-indexed-bmng-contract.mjs`.
 

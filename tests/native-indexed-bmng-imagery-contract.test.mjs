@@ -14,6 +14,14 @@ import {
   indexedBmngTileJpegRelFromKey,
   indexedBmngZ7WindowPlan,
 } from '../tools/helpers/indexed-bmng-imagery-contract.mjs';
+
+test('indexed BMNG z7 stitches column zero after column 255', () => {
+  const plan = indexedBmngZ7WindowPlan(255, 126);
+  assert.deepEqual(plan.tiles.map(tile => tile.key),
+    ['imagery/7/255/126', 'imagery/7/0/126', 'imagery/7/255/127', 'imagery/7/0/127']);
+  assert.deepEqual([plan.bounds.lonMin, plan.bounds.lonMax], [178.59375, 181.40625]);
+  assert.throws(() => indexedBmngZ7WindowPlan(256, 0), RangeError);
+});
 import { indexedBmngQaFixtureEastWindow } from '../tools/helpers/indexed-bmng-qa-fixture-contract.mjs';
 
 test('shared indexed BMNG contract mirrors pinned pyramid and base pack sources', () => {

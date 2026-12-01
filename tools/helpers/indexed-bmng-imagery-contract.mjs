@@ -42,7 +42,7 @@ export function indexedBmngColumnKey(zoom, x) {
 export function indexedBmngZ7WindowPlan(x0, y0) {
   const zoom = 7;
   const rows = 2 ** zoom;
-  if (!Number.isInteger(x0) || x0 < 0 || x0 > rows * 2 - 2) {
+  if (!Number.isInteger(x0) || x0 < 0 || x0 >= rows * 2) {
     throw new RangeError('indexed BMNG window x0 out of range');
   }
   if (!Number.isInteger(y0) || y0 < 0 || y0 > rows - 2) {
@@ -61,7 +61,7 @@ export function indexedBmngZ7WindowPlan(x0, y0) {
   for (let y = 0; y < 2; y++) {
     for (let x = 0; x < 2; x++) {
       tiles.push(Object.freeze({
-        key: `imagery/${zoom}/${x0 + x}/${y0 + y}`,
+        key: `imagery/${zoom}/${(x0 + x) % (rows * 2)}/${y0 + y}`,
         offsetX: x * INDEXED_BMNG_TILE_SIZE,
         offsetY: y * INDEXED_BMNG_TILE_SIZE,
       }));
