@@ -178,6 +178,12 @@ following canonical control 48.76 / 72.09 ms (27). No median win; do not
 promote this Orbit gate. Wall-clock sun angle and clocks were not locked,
 no matched image was captured, and preview frames contaminate frame totals.
 The near-grazing finite-surface branch specifically remains unqualified.
+The existing `cooperativeAtmosphere=1` path also ran at that ETOPO waypoint:
+52.76 ms median / 76.08 ms p95 (47 atmosphere samples), versus the earlier
+48.76 / 72.09 ms canonical smoke. Twelve cooperative host/builder tests passed.
+This is not a matched comparison, but it does not support promoting the
+cooperative path. Evaluate shared aerial-field reuse with depth-edge and
+horizon image checks rather than changing the terrain budget.
 
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.
