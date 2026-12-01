@@ -564,8 +564,10 @@ impl GpuRenderer {
                 "Both AIR_NATIVE_EARTH_SATELLITE_IMAGERY and AIR_NATIVE_INDEXED_BMNG_IMAGERY set; indexed BMNG residency takes precedence"
             );
         }
-        let on_planet = scene.kind() == crate::scene::GameSceneKind::Planet;
-        let indexed_imagery_opt_in = indexed_imagery_env && on_planet;
+        let scene_kind = scene.kind();
+        let on_planet = scene_kind == crate::scene::GameSceneKind::Planet;
+        let indexed_imagery_opt_in =
+            indexed_imagery_env && (on_planet || scene_kind == crate::scene::GameSceneKind::Rocket);
         let spawn_imagery_opt_in = spawn_imagery_env && on_planet && !indexed_imagery_env;
         if indexed_imagery_env {
             if !self.indexed_bmng_imagery_residency.env_session_active() {
@@ -647,6 +649,9 @@ impl GpuRenderer {
             planet_relief_qa,
             staged_planet_relief,
         )?;
+        if self.indexed_bmng_imagery_residency.env_session_active() {
+            self.frame_state.terrain_tile = [0.0; 4];
+        }
         if satellite_imagery_opt_in {
             if self.scene_activation == 0 {
                 self.scene_activation = 1;

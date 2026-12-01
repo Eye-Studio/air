@@ -36,6 +36,14 @@ publication frames: z3/z4/z5/z6/z7 present intervals were
 13.842/13.084/13.211/14.207/13.561 ms, with 1.141-1.251 ms CPU upload
 submission. These are five observed transitions, not a worst-case bound.
 
+Native Rocket now admits camera-driven BMNG through the same opt-in as
+Earth. A separate Windows debug build with native Jolt published
+`imagery-window/7/127/47` at the pad on RTX 3060 Ti Vulkan (640x400);
+CPU upload submission was 1.308 ms. Eight revision-1 cadence windows
+reported p50 8.224-8.444 ms and p95 11.303-11.710 ms. This was an idle pad
+run, not liftoff, a visual check, or an indexed-off comparison. The Windows
+build used the existing VS2022 CMake and local libclang via native-toolchain.ps1.
+
 ## Native orbit staged cache reentry (2026-12-01)
 
 RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
