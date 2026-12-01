@@ -245,6 +245,10 @@ stalled at 2195x1140: 16 focused samples, RAF median 633.25 ms and
 p95 1008.30 ms, no validation error. Moving WebGPU off the visible canvas
 but presenting its bitmap is not an accepted workaround.
 
+An independent visible DOM transform animation during native canvas clear
+did not restore cadence either (16 focused samples, 1008.20 ms median,
+1008.40 ms p95). Do not add a keep-alive animation to the game.
+
 The web suite's BMNG distribution test may use a complete installed pack
 through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
 the incomplete checkout fixture; it must never fetch/cook production data.
