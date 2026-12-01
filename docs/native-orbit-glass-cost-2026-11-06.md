@@ -191,6 +191,12 @@ advanced to Atmosphere; the bounded run ended before canonical publication.
 Unlike repeated early closing at DirectPrepare, this records its completed
 duration. It does not qualify the default candidate for delivery.
 
+Default candidate with deferred overview: on loopback Chrome with profiling
+flags only, Orbit selected `regional-v1`, published NOAA ETOPO schema 1,
+finished canonical Direct/Atmosphere and dispatched Glass/Specular. HUD
+reported 95 scene frames and 15 samples for each optional pass. No terrain
+descent, mobile check, or cache-controlled startup comparison was performed.
+
 Browser Orbit with the existing loopback `reliefSourceCohorts=1` and
 `progressiveCore=1`: the runtime HUD reported `overview-v1`, schema 1 and
 32 scene frames. DirectPrepare completed in 4.008 s, Atmosphere in 2.702 s,

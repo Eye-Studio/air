@@ -1767,7 +1767,8 @@ async function initRHI() {
   const initialReliefSourcePolicy = window.EngineReliefSourcePolicy.choose({
     precisionQA, globalRelief: planetReliefPolicy.global,
     packet: globalReliefPayload?.packet, location,
-    ordinaryAdaptive: ACTIVE_SCENE === 'earth' && waterBodies.length === 0,
+    ordinaryAdaptive: (ACTIVE_SCENE === 'earth' || ACTIVE_SCENE === 'orbit') && waterBodies.length === 0,
+    deferredOverview: ACTIVE_SCENE === 'orbit',
   });
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {

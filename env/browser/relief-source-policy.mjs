@@ -4,12 +4,13 @@ const FULL = Object.freeze({ capability: 'full', mode: 'legacy' });
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]'];
 
 /** The caller admits ordinary adaptive use separately from local QA overrides.
- * Missing/unsupported startup data stays full, never an automatic overview.
+ * Missing startup data stays full unless the host explicitly promises a deferred overview.
  * The RHI owns atomic packet/source publication after schema selection.
  */
-export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, location, ordinaryAdaptive = false } = {}) {
+export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, location, ordinaryAdaptive = false,
+  deferredOverview = false } = {}) {
   if (typeof precisionQA !== 'boolean' || typeof globalRelief !== 'boolean'
-      || typeof ordinaryAdaptive !== 'boolean'
+      || typeof ordinaryAdaptive !== 'boolean' || typeof deferredOverview !== 'boolean'
       || !location || typeof location !== 'object' || typeof location.hostname !== 'string'
       || !location.hostname || /[\s/?#]/.test(location.hostname)
       || typeof location.search !== 'string' || location.search !== '' && !location.search.startsWith('?')) {
@@ -30,7 +31,8 @@ export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, lo
     const options = { pointPair: mode === 'point-pair', adaptive: mode === 'adaptive' };
     return Object.freeze({ capability: packet ? selectReliefSourceCapability(packet, options) : 'overview-v1', mode });
   }
-  if (!precisionQA && ordinaryAdaptive && !params.getAll('reliefSourceCohorts').includes('0') && packet) {
+  if (!precisionQA && ordinaryAdaptive && !params.getAll('reliefSourceCohorts').includes('0')) {
+    if (!packet) return deferredOverview ? Object.freeze({ capability: 'regional-v1', mode: 'adaptive' }) : FULL;
     const selected = selectReliefSourceCapability(packet, { adaptive: true });
     // One v1 source accepts both coarse startup and later primary fine data.
     const capability = selected === 'overview-v1' ? 'regional-v1' : selected;

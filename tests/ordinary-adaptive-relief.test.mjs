@@ -75,13 +75,22 @@ test('ordinary permission rejects ambiguous truthy flags', () => {
   for (const ordinaryAdaptive of [null, 0, 1, 'true']) assert.throws(() => choose(input(v3, { ordinaryAdaptive })), /Boolean relief policy/);
 });
 
-test('game admits dry Earth and Rocket to the same schema optimization, not water scenes', () => {
+test('only an explicitly deferred overview permits adaptive startup without a packet', () => {
+  const deferred = { deferredOverview: true };
+  assert.deepEqual(choose(input(undefined, deferred)), { capability: 'regional-v1', mode: 'adaptive' });
+  for (const extra of [{ globalRelief: false }, { precisionQA: true }, { ordinaryAdaptive: false },
+    { location: { hostname: 'localhost', search: '?reliefSourceCohorts=0' } }]) {
+    assert.deepEqual(choose(input(undefined, { ...deferred, ...extra })), { capability: 'full', mode: 'legacy' });
+  }
+});
+
+test('game admits dry Earth, Rocket and Orbit to the same schema optimization, not water scenes', () => {
   const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   const expression = source.match(/ordinaryAdaptive: ([^\n]+),/)[1];
   const allowed = new Function('ACTIVE_SCENE', 'rocketMission', 'waterBodies', 'return ' + expression);
   for (const scene of ['earth', 'orbit', 'lab-room', 'lake', 'water-glass']) {
     for (const rocket of [false, true]) for (const water of [[], [{}]]) {
-      assert.equal(allowed(scene, rocket, water), scene === 'earth' && water.length === 0);
+      assert.equal(allowed(scene, rocket, water), (scene === 'earth' || scene === 'orbit') && water.length === 0);
     }
   }
 });
