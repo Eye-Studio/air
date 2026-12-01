@@ -124,6 +124,10 @@
     for (const [label, stat] of Object.entries(snapshot.gpuPasses || {})) {
       lines.push(formatMsStat(`GPU ${label} ms`, stat));
     }
+    if (snapshot.aerialComparison) {
+      const { canonical, produce, resolve } = snapshot.aerialComparison;
+      lines.push(`Last matched aerial GPU ms: canonical ${canonical.toFixed(2)}, field ${(produce + resolve).toFixed(2)} (produce ${produce.toFixed(2)}, resolve ${resolve.toFixed(2)})`);
+    }
     if (snapshot.gpuPassTruncated) lines.push('GPU pass timing truncated (query capacity)');
     return lines.join('\n');
   }
@@ -184,6 +188,7 @@
     let frameContext = null;
     const gpuFrame = createSampleRing(capacity);
     const gpuPasses = new Map();
+    let aerialComparison = null;
     let gpuPassTruncated = false;
     const sceneInterval = createSampleRing(capacity);
     let gpuCapability = lastGpuCapability;
@@ -259,6 +264,7 @@
         context: frameContext,
         gpuFrame: gpuFrame.summarize(),
         gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
+        aerialComparison,
         gpuPassTruncated,
         gpuCapability,
         sceneInterval: sceneInterval.summarize(),
@@ -367,6 +373,15 @@
         if (disposed) return;
         const ms = sample?.gpuFrameMs;
         if (!Number.isFinite(ms)) return;
+        const passes = sample.gpuPassMs;
+        if (passes && Object.keys(passes).some(label => label.startsWith('aerial-comparison-'))) {
+          const [canonical, produce, resolve] = ['canonical', 'produce', 'resolve']
+            .map(label => passes['aerial-comparison-' + label]);
+          if (!sample.gpuPassTruncated && [canonical, produce, resolve].every(value => Number.isFinite(value) && value > 0)) {
+            aerialComparison = Object.freeze({ canonical, produce, resolve });
+          }
+          return; // A frame doing both paths is not a regular GPU timing sample.
+        }
         gpuFrame.push(ms);
         gpuPassTruncated = !!sample.gpuPassTruncated;
         // Only a complete inventory proves an old pass stopped executing.
@@ -426,6 +441,7 @@
         for (const ring of [rafInterval,cpuTotal,cpuSim,cpuCharacter,cpuPacket,cpuShadowBvh,
           cpuShadowGpuInput,cpuRayMesh,cpuPresent,cpuUploadDeferred,gpuFrame,sceneInterval]) ring.clear();
         cpuPresentPhases.clear();cpuCharacterPresent.clear();gpuPasses.clear();gpuPassTruncated=false;
+        aerialComparison = null;
         cpuWorldPhases.clear();frameContext=null;
         rafCount=cpuFrameCount=sceneFrameCount=fgSkipCount=throttledCount=backgroundSkipCount=uploadBusyCount=0;
         characterRasterViews=characterCullViews=0;lastRafMs=lastSceneMs=lastPanelMs=0;

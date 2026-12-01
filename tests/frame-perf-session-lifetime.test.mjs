@@ -64,6 +64,24 @@ test('owner disposal removes its panel once and disconnects global delivery', ()
   assert.equal(f.removed, 1);
 });
 
+test('paired aerial timers persist separately and reject partial captures', () => {
+  const { api } = fixture();
+  const owner = api.createFramePerfSession();
+  owner.noteGpuSample({ gpuFrameMs: 99, gpuPassMs: {
+    'aerial-comparison-canonical': 13, 'aerial-comparison-produce': 3, 'aerial-comparison-resolve': 6,
+  } });
+  owner.noteGpuSample({ gpuFrameMs: 88, gpuPassMs: { 'aerial-comparison-canonical': 5 } });
+  owner.noteGpuSample({ gpuFrameMs: 20, gpuPassMs: { 'pro-atmosphere': 13 } });
+  const snapshot = owner.snapshot();
+  assert.equal(snapshot.gpuFrame.count, 1);
+  assert.equal(snapshot.gpuFrame.median, 20);
+  assert.deepEqual(Object.keys(snapshot.gpuPasses), ['pro-atmosphere']);
+  assert.equal(snapshot.aerialComparison.canonical, 13);
+  assert.match(owner.formatPanel(snapshot), /canonical 13\.00, field 9\.00/);
+  owner.resetPresentationSamples();
+  assert.equal(owner.snapshot().aerialComparison, null);
+});
+
 test('all late mutators are inert, including resets and hostile arguments', () => {
   const f = fixture();
   const owner = f.api.createFramePerfSession();
