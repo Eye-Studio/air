@@ -1,5 +1,17 @@
 # Current Agent Handoff
 
+## Native orbit reflection reentry (2026-12-01)
+
+Windows release with native Jolt, Vulkan, RTX 3060 Ti: Orbit -> menu ->
+Earth -> menu -> Orbit rendered all three scenes in one isolated process.
+With `RUST_LOG=info,air_native::gfx::shader_progress=debug`, the first Orbit
+compiled `specularSolarLighting` for `world-dry-relief`, Earth compiled its
+separate `world-dry` variant, and the second Orbit logged `optional reused:
+Reflections profile=world-dry-relief` without a second relief compile.
+`native/src/gfx/renderer.rs` owns one device-local group; `pro_frame.rs`
+detaches the reflection pipelines without retaining scene frame targets.
+This verifies reentry, not first launch, other backends, or FPS improvement.
+
 ## Native indexed BMNG CPU seam follow-up (2026-12-01)
 
 Staged the 11-file fixture (232,832 bytes) on the QA drive. Ran the existing

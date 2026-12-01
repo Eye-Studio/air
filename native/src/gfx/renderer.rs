@@ -57,6 +57,7 @@ pub struct GpuRenderer {
         mpsc::Receiver<Result<OptionalPasses, String>>,
     )>,
     optional_failures: Vec<(OptionalKind, String)>,
+    cached_relief_reflections: Option<OptionalPasses>,
     ray_warmup: RayWarmupState,
     max_texture_dim: u32,
     post_pipelines: PostPipelines,
@@ -208,6 +209,7 @@ impl GpuRenderer {
             progress: ShaderProgress::default(),
             optional_job: None,
             optional_failures: vec![],
+            cached_relief_reflections: None,
             ray_warmup: RayWarmupState::Idle,
             max_texture_dim,
             post_pipelines,
@@ -430,6 +432,25 @@ impl GpuRenderer {
             self.optional_failures.push((kind, error));
             return;
         }
+        if kind == OptionalKind::Reflections && profile == ShaderProfile::WorldDryRelief {
+            if let Some(passes) = self.cached_relief_reflections.take() {
+                let graph = self.graph.as_mut().expect("reflection cache needs an active graph");
+                graph.attach(passes);
+                for id in ["glass", "specular"] {
+                    if id == "glass" && !profile.primary_transmission() { continue; }
+                    if let Ok(transport) = profile.graph(id) {
+                        for stage in transport["stages"].as_array().into_iter().flatten() {
+                            if let Some(id) = stage["id"].as_str() { self.progress.ready(id); }
+                        }
+                    }
+                }
+                self.graph_targets = None;
+                self.post_camera_valid = false;
+                self.frame_targets.first_pass = true;
+                log::info!("Shared Pro optional reused: Reflections profile={}", profile.id());
+                return;
+            }
+        }
         let progress = self.progress.clone();
         let device = self.device.clone();
         let (tx, rx) = mpsc::channel();
@@ -589,6 +610,11 @@ impl GpuRenderer {
             self.rigid = None;
             self.plume = None;
             self.fog = None;
+            if let Some(graph) = self.graph.as_mut().filter(|graph| graph.profile == ShaderProfile::WorldDryRelief) {
+                if let Some(passes) = graph.take_reflections() {
+                    self.cached_relief_reflections = Some(passes);
+                }
+            }
             self.graph = None;
             self.graph_targets = None;
             self.optional_failures.clear();

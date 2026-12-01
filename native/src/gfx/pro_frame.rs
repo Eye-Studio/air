@@ -427,6 +427,10 @@ impl ProFrameGraph {
             OptionalKind::Dof => self.dof.is_some(),
         }
     }
+    pub(super) fn take_reflections(&mut self) -> Option<OptionalPasses> {
+        self.reflection.take().map(|(glass, specular)| OptionalPasses::Reflections { glass, specular })
+    }
+
     pub fn attach(&mut self, passes: OptionalPasses) {
         match passes {
             OptionalPasses::Reflections { glass, specular } => {

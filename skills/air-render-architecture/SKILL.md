@@ -11,6 +11,11 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Native orbit reflection reuse: [runtime witness](../../docs/agent-status.md#native-orbit-reflection-reentry-2026-12-01).
+The renderer retains one device-local WorldDryRelief reflection group across
+graph replacement; scene bindings and frame history are rebuilt on attachment.
+No persistent cache or cold-start speedup is implied.
+
 Post session reuse: ../../docs/post-session-cache-2026-11-12.md.
 Post/tile compute leaves use shared cache with per-owner post-await guards;
 exact-code validated modules are shared across entries and pinned by retained/
