@@ -25,6 +25,11 @@ scene into detailed imagery when no separate toggle is set.
 `AIR_NATIVE_INDEXED_BMNG_IMAGERY=0` keeps the overview-only path even with
 the mount present. Each admitted window still verifies the pinned chain.
 
+Windowed Windows/Jolt Vulkan proof: with the external mount and no toggle,
+Earth published `imagery-window/7/127/47` from the full verified pack.
+On the same binary and mount, explicit `0` produced two 120-interval
+profile windows with `indexed-bmng=false` and no atlas publication.
+
 Authored Earth JPEGs remain on the allowlist for explicit JPEG-only packages and
 as the runtime fallback when packaged PNGs are missing or fail pin checks.
 `--orbit-derivatives-dir <absolute-export-dir>` still stages from a verified QA
