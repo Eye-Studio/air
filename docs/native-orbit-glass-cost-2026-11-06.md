@@ -176,3 +176,11 @@ and DirectLighting was outstanding at close. Trace and DirectPrepare were
 warm in this run (292/204 ms), unlike the earlier control. This verifies
 preview-before-canonical ordering, not a cold-paired startup improvement,
 final image quality, reflection admission, or ordinary game FPS.
+
+Browser Orbit with the existing loopback `reliefSourceCohorts=1` and
+`progressiveCore=1`: the runtime HUD reported `overview-v1`, schema 1 and
+32 scene frames. DirectPrepare completed in 4.008 s, Atmosphere in 2.702 s,
+and DirectCompose completed before Glass began. GlassPrepare/Expand took
+9.793/2.414 s, and GlassLighting had started at close. This is not a cache-
+controlled comparison and does not certify finer relief publication or the
+final reflection image. No default was changed; the QA tab and server closed.
