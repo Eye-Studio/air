@@ -90,6 +90,16 @@ Canonical atmosphere median 2.49 ms in both controls; B produce/resolve
 an improvement in presented cadence. No default promotion or general
 low-sun, motion, other device, or cold-start acceptance.
 
+Cadence follow-up at 8695f64bf, canonical only, same lit Orbit waypoint.
+With Glass and Specular active, Chrome reported visible/focused and Sim cap
+unlimited. Rolling medians (120 samples): RAF 33.20 ms, scene submit interval
+33.30 ms, measured CPU work 1.00 ms, GPU encoder 10.16 ms. Counts were 3406
+RAF / 3405 scene, with no internal throttle, background, or upload skips.
+An earlier pre-reflections window reached RAF median 16.80 ms. This isolates
+the observed cadence to callback delivery in that run, not the reason for
+Chrome's cadence or actual screen scanout. Compare idle RAF and per-pass
+profiling OFF before assigning the limit to GPU, browser, or compositor.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
