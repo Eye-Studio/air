@@ -71,3 +71,10 @@ measurement of the relief intersection alone. Do not select `world-dry` for
 Orbit on the strength of this number: native `renderer.rs` supplies Orbit's
 overview relief packet and the current Solar stage can query that surface.
 Any cheaper query must preserve hit and occlusion coverage in full-frame QA.
+
+Scalar overview solver control: in a generated QA copy, replaced the loop's
+`vec4f` sample state with `globalReliefField` and a loop-invariant
+`globalRelief[6] * rdLen`, keeping the step cap, retry and hit logic. The same
+DX12/DXC probe passed in **9124.0 ms** versus the preceding **9343.4 ms**
+baseline. A single uncontrolled pair does not establish a useful gain;
+this rewrite was not retained and there is no image or runtime cost claim.
