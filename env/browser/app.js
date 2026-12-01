@@ -4098,6 +4098,15 @@ async function boot() {
         },
         reset() { framePerf.resetPresentationSamples(); },
       } : null,
+      resolutionBenchmark: framePerf && rhi?.offscreenDisplayQA && webgpuUpscaler ? {
+        select(scale) {
+          pixelScale = scale;
+          pixelScaleSlider.value = String(scale);
+          resize();
+          framePerf.resetPresentationSamples();
+          scheduleSceneFrame();
+        },
+      } : null,
       apply({ lat, lon, height }) {
         if (sceneClosed) return;
         const query = new URLSearchParams({ geoLat: String(lat), geoLon: String(lon), geoHeight: String(height) });

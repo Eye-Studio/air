@@ -20,7 +20,7 @@ const message = error => String(error?.message ?? error);
 /** Explicit camera-controller QA only. No actor, renderer, input or shader
  * access. The host owns applying these poses and ordinary history invalidation.
  */
-export function installGeographicCameraQA({ location, document, signal, apply, getStats, aerialBenchmark,
+export function installGeographicCameraQA({ location, document, signal, apply, getStats, aerialBenchmark, resolutionBenchmark,
   setIntervalFn = globalThis.setInterval, clearIntervalFn = globalThis.clearInterval } = {}) {
   const params = new URLSearchParams(location?.search ?? '');
   const exact = (name, value) => params.getAll(name).length === 1 && params.get(name) === value;
@@ -94,21 +94,29 @@ export function installGeographicCameraQA({ location, document, signal, apply, g
     refresh();
   };
   custom.addEventListener('click', customClick); bindings.push({ button: custom, click: customClick }); panel.append(custom);
+  const benchmarks = [];
   if (orbit && exact('aerialAuto', '1') && aerialBenchmark) {
-    for (const [label, action] of [
+    benchmarks.push(
       ['Use canonical atmosphere', () => aerialBenchmark.select(false)],
       ['Use RGB aerial field', () => aerialBenchmark.select(true)],
       ['Reset frame timings', () => aerialBenchmark.reset()],
-    ]) {
-      const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
-      const click = () => {
-        if (closed) return;
-        applyError = null;
-        try { synchronous(action(), label); } catch (failure) { applyError = message(failure); }
-        refresh();
-      };
-      button.addEventListener('click', click); bindings.push({ button, click }); panel.append(button);
-    }
+    );
+  }
+  if (orbit && exact('offscreenDisplayQA', '1') && resolutionBenchmark) {
+    benchmarks.push(
+      ['Use render scale 2', () => resolutionBenchmark.select(2)],
+      ['Use render scale 4', () => resolutionBenchmark.select(4)],
+    );
+  }
+  for (const [label, action] of benchmarks) {
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = label;
+    const click = () => {
+      if (closed) return;
+      applyError = null;
+      try { synchronous(action(), label); } catch (failure) { applyError = message(failure); }
+      refresh();
+    };
+    button.addEventListener('click', click); bindings.push({ button, click }); panel.append(button);
   }
   panel.append(status);
   function dispose() {

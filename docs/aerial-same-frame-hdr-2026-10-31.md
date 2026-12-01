@@ -142,6 +142,12 @@ was insufficient to prevent the ~33 ms cadence; the separate-run control
 does not quantify compositor cost. Investigate variation with GPU workload
 while holding output mode fixed; do not treat offscreen submit as scanout.
 
+On the same offscreen route with upscaling enabled, the geographic QA
+panel offers render scales 2 and 4 and resets rolling samples at each
+switch. Both keep output at window dimensions. Verify HUD render/display
+dimensions and let resized histories settle before reading each A/B/A
+window. These controls do not write persistent settings.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close

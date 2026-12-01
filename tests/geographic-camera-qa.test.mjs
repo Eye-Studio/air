@@ -79,6 +79,22 @@ test('Orbit benchmark controls are explicit, local and torn down with the panel'
   }
 });
 
+test('offscreen resolution benchmark sends only explicit scale changes', () => {
+  const search = '?scene=orbit&framePerf=1&orbitDescentQA=1&geoLat=23&geoHeight=1000';
+  const calls = [];
+  const resolutionBenchmark = { select: scale => calls.push(scale) };
+  const h = harness({ location: { ...route, search: search + '&offscreenDisplayQA=1' }, resolutionBenchmark });
+  const controller = h.mount();
+  assert.deepEqual(calls, []);
+  const scale4 = h.button('Use render scale 4');
+  scale4.click(); h.button('Use render scale 2').click();
+  controller.dispose(); scale4.click();
+  assert.deepEqual(calls, [4, 2]);
+  const ordinary = harness({ location: { ...route, search }, resolutionBenchmark });
+  ordinary.mount().dispose();
+  assert.equal(ordinary.button('Use render scale 4'), undefined);
+});
+
 test('two visible buttons apply exact geographic camera waypoints only on clicks; snapshots refresh', () => {
   for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
     const h = harness({ location: { ...route, hostname } }), controller = h.mount();
