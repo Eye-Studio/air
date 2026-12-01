@@ -184,3 +184,11 @@ and DirectCompose completed before Glass began. GlassPrepare/Expand took
 9.793/2.414 s, and GlassLighting had started at close. This is not a cache-
 controlled comparison and does not certify finer relief publication or the
 final reflection image. No default was changed; the QA tab and server closed.
+
+Browser Orbit with all three local flags (`reconstructedGlassQA=1`,
+`reliefSourceCohorts=1`, `progressiveCore=1`) reached canonical and optional
+Glass/Specular. Chrome logged `Glass QA allocation: stride=912 target=1097x570`;
+GPU HUD recorded 16 Glass samples, 69.63 ms median / 168.43 ms p95, and 72
+scene frames overall. This proves allocation and execution, not visual
+equivalence in the full browser scene or a performance comparison. The QA
+tab and server stopped; no public host can opt into this path.

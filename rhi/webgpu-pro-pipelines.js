@@ -1168,9 +1168,12 @@
       },
       createGlassTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.glass || !pipelines.glass) throw new Error('Glass transport pipelines not ready');
-        return window.EngineWebGPUGlassTransport.createWebGPUGlassTransport({ device, layouts: transportLayouts,
+        const recordStride = transportGraphs.glass.manifest.bytesPerPixel;
+        const resources = window.EngineWebGPUGlassTransport.createWebGPUGlassTransport({ device, layouts: transportLayouts,
           stages: transports.glass.stages,
-          recordStride: transportGraphs.glass.manifest.bytesPerPixel, targetWidth, targetHeight });
+          recordStride, targetWidth, targetHeight });
+        if (reconstructLeaf) console.info(`[WebGPU] Glass QA allocation: stride=${recordStride} target=${targetWidth}x${targetHeight}`);
+        return resources;
       },
       createSpecularTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.specular || !pipelines.specular) throw new Error('Specular transport pipelines not ready');
