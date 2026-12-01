@@ -9,6 +9,14 @@ The renderer schedules optional work after base-frame presentation rather
 than before the first submit; this does not prove subsequent frame pacing
 while a cold driver compile is in progress. Driver caches were untouched.
 
+DX12/DXC follow-up on the same release and adapter, `AIR_FRAME_PROFILE=1`,
+640x400 internal resolution: ten 120-frame CPU profile windows were logged
+with the base graph still at revision 0 while the reflection worker compiled
+Glass. The 35-second process budget expired during `glassLighting`; reflection
+attachment and full warmup duration were not measured. This proves continued
+base rendering during the sampled interval, not frame-interval tails or input
+latency. Only the isolated test process was stopped.
+
 ## Native orbit reflection reentry (2026-12-01)
 
 Windows release with native Jolt, Vulkan, RTX 3060 Ti: Orbit -> menu ->
