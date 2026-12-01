@@ -11,6 +11,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createExposureMeterWGSL } from '../../shaders/webgpu/exposure-meter.mjs';
+import { buildSpecularCooperativeQaPair } from '../../tools/helpers/specular-cooperative-qa.mjs';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
@@ -207,6 +208,7 @@ load('shaders/webgpu/ray-pass-manifest.js');
 load('rhi/webgpu-pro-pipelines.js');
 
 load('shaders/webgpu/ray-atmosphere-cooperative.js');
+load('shaders/webgpu/ray-specular-cooperative.js');
 load('shaders/webgpu/ray-atmosphere-transport.js');
 load('shaders/webgpu/ray-atmosphere-query-budget.js');
 const rawRay = ctx.window.EngineShaderChunks.webgpuRay;
@@ -534,6 +536,12 @@ for (const profile of NATIVE_PROFILES) {
     const stageList = resolveContractStages(contract, graphParams);
     const graph = contract.build(graphParams);
     writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
+    if (profile.id === 'world-dry-relief' && contract.id === 'specular') {
+      const solar = readFileSync(join(profileDir, 'specular-solar-lighting.wgsl'), 'utf8');
+      const pair = buildSpecularCooperativeQaPair(solar, ray, ctx.window.EngineWgslModuleSelector);
+      writeWgsl(join(qaDir, 'cooperative-native-sky.wgsl'), pair.sky);
+      writeWgsl(join(qaDir, 'cooperative-native-solar-remainder.wgsl'), pair.remainder);
+    }
     const stages = stageRecords(stageList, graph, filePrefix);
     for (const stage of stages) profileSourceFiles.push(stage.file);
     graphs.push({

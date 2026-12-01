@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
+import { buildSpecularCooperativeQaPair } from './helpers/specular-cooperative-qa.mjs';
 
 const [destination] = process.argv.slice(2);
 if (process.argv.length !== 3 || !isAbsolute(destination)) {
@@ -12,15 +13,7 @@ const original = await readFile(new URL(
   '../native/shaders/generated/ray-profiles/world-dry-relief/specular-solar-lighting.wgsl',
   import.meta.url,
 ), 'utf8');
-const sky = ray.createSpecularCooperativeSkyPassWGSL(original, {
-  worldGeometry: true, primaryWater: false, cloudTransport: false, bytesPerPixel: 384,
-});
-const site = 'let skyColor = getSkyColor(leaf.rd);';
-if (original.split(site).length !== 2) throw Error('Expected exactly one native Solar sky call');
-const remainder = selector.selectStageModuleSource(
-  original.replace(site, 'let skyColor = leaf.color;'), 'specularMain',
-);
-if (/\bfn getSkyColor\b/.test(remainder)) throw Error('Unexpected atmospheric sky closure in remainder');
+const { sky, remainder } = buildSpecularCooperativeQaPair(original, ray, selector);
 for (const [file, source] of [
   ['cooperative-native-sky.wgsl', sky],
   ['cooperative-native-solar-remainder.wgsl', remainder],

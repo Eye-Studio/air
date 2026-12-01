@@ -127,6 +127,7 @@ fn main() {
         "Planet authoring export failed"
     );
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
+    println!("cargo:rerun-if-changed=../tools/helpers/specular-cooperative-qa.mjs");
     for path in [
         "tools/export-lab-scene.mjs",
         "../engine/scene-lab-room.js",

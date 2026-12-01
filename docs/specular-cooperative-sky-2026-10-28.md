@@ -47,3 +47,9 @@ Vulkan admitted both: 706.4 ms for sky and 5335.4 ms for the remainder
 (6041.8 ms total). The earlier unsplit sample was 11444.3 ms. This is a
 compile-only lead under uncontrolled driver cache, not a rollout result.
 Numeric dispatch and full-scene image/cost checks are still required.
+
+Native Vulkan full-scene ABBA at 640x400 (`AIR_SPECULAR_COOPERATIVE_SKY_AB=1`)
+substituted only Specular in the authored Planet view. Primary and HDR hashes
+matched; zero HDR pixels changed. The Specular stage had paired cost +0.720 ms
+(arm medians 2.548 and 3.465 ms). Do not enable by default: compile savings
+do not justify this measured steady-state penalty. Other views remain untested.

@@ -2606,14 +2606,16 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
     ))
     .unwrap();
     let cell_ab = std::env::var("AIR_OVERVIEW_CELL_TRACE_AB").as_deref() == Ok("1");
+    let sky_ab = std::env::var("AIR_SPECULAR_COOPERATIVE_SKY_AB").as_deref() == Ok("1");
+    assert!(!(cell_ab && sky_ab), "select only one shader substitution");
     let mut graph_candidate = pollster::block_on(ProFrameGraph::new_for_interval_shader_qa(
         &device,
-        if cell_ab {
+        if cell_ab || sky_ab {
             include_str!("../../shaders/generated/qa/global-positive-field-interval-direct-prepare-baseline.wgsl")
         } else {
             include_str!("../../shaders/generated/qa/global-positive-field-interval-direct-prepare-candidate.wgsl")
         },
-        if cell_ab {
+        if cell_ab || sky_ab {
             include_str!("../../shaders/generated/qa/global-positive-field-interval-atmosphere-baseline.wgsl")
         } else {
             include_str!("../../shaders/generated/qa/global-positive-field-interval-atmosphere-candidate.wgsl")
@@ -2627,16 +2629,26 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
         graph_baseline.trace = pollster::block_on(ProTracePass::new_for_qa_trace_wgsl(&device, source)).unwrap();
         graph_candidate.trace = pollster::block_on(ProTracePass::new_for_qa_trace_wgsl(&device, candidate)).unwrap();
     }
-    for graph in [&mut graph_baseline, &mut graph_candidate] {
-        graph.attach(
+    for (candidate, graph) in [&mut graph_baseline, &mut graph_candidate].into_iter().enumerate() {
+        let passes = if sky_ab && candidate == 1 {
+            OptionalPasses::Reflections {
+                glass: profile.primary_transmission().then(|| pollster::block_on(
+                    ProTransportPass::new_reporting(&device, profile, TransportKind::Glass, &progress)
+                ).unwrap()),
+                specular: pollster::block_on(
+                    ProTransportPass::new_for_qa_cooperative_specular(&device, &progress)
+                ).unwrap(),
+            }
+        } else {
             pollster::block_on(OptionalPasses::compile(
                 &device,
                 profile,
                 OptionalKind::Reflections,
                 &progress,
             ))
-            .unwrap(),
-        );
+            .unwrap()
+        };
+        graph.attach(passes);
     }
     let scene = pro_resources::image(
         &device,
@@ -2713,10 +2725,22 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
         )
         .map(|((index, label), (base, (cand, pair)))| {
             format!("{label}:base={base:.6}:cand={cand:.6}:pairΔ={pair:.6}:substituted={}",
-                substituted = if cell_ab { index == 0 } else { index == 1 || index == 6 })
+                substituted = if cell_ab { index == 0 } else if sky_ab { index == 3 } else { index == 1 || index == 6 })
         })
         .collect();
     let hdr_equal = baseline_hdr == candidate_hdr;
+    if sky_ab {
+        let baseline = finite_rgba(&baseline_hdr, "scalar sky HDR");
+        let candidate = finite_rgba(&candidate_hdr, "cooperative sky HDR");
+        let mut changed = 0;
+        let mut max_delta = 0.0f32;
+        for (a, b) in baseline.iter().zip(&candidate) {
+            let delta = (0..3).map(|i| (a[i] - b[i]).abs()).fold(0.0f32, f32::max);
+            changed += usize::from(delta > 0.0);
+            max_delta = max_delta.max(delta);
+        }
+        println!("Cooperative Specular sky HDR: changedPixels={changed} maxRgbDelta={max_delta}");
+    }
     println!(
         "Earth overview interval shader full-scene ABBA (median ms, not FPS): order=ABBA size={}x{} warmup={} reheat={} samples={} pairs={} packet=published overview-v1 primaryEqual={primary_equal} hdrEqual={} horizonBaseTop={base_top:.4} horizonBaseBottom={base_bottom:.4} horizonCandTop={cand_top:.4} horizonCandBottom={cand_bottom:.4} stages=[{}] baseHdrSha256={:x} candHdrSha256={:x} rawBaseStages={baseline_stages:?} rawCandStages={candidate_stages:?}",
         WIDTH,

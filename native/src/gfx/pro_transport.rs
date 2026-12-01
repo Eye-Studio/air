@@ -108,7 +108,7 @@ impl ProTransportPass {
         kind: TransportKind,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
-        Self::new_reporting_with_overrides(device, profile, kind, progress, &[]).await
+        Self::new_reporting_with_overrides(device, profile, kind, progress, &[], false).await
     }
 
     /// Opt-in QA only: production graph with one staged Direct module substituted.
@@ -125,8 +125,21 @@ impl ProTransportPass {
             TransportKind::Direct,
             progress,
             &[("directPrepare", prepare_source)],
+            false,
         )
         .await
+    }
+
+    #[cfg(test)]
+    pub async fn new_for_qa_cooperative_specular(
+        device: &wgpu::Device,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
+        Self::new_reporting_with_overrides(
+            device, ShaderProfile::WorldDryRelief, TransportKind::Specular, progress,
+            &[("specularSolarLighting", include_str!("../../shaders/generated/qa/cooperative-native-solar-remainder.wgsl"))],
+            true,
+        ).await
     }
 
     async fn new_reporting_with_overrides(
@@ -135,6 +148,7 @@ impl ProTransportPass {
         kind: TransportKind,
         progress: &ShaderProgress,
         overrides: &[(&str, &'static str)],
+        cooperative_sky: bool,
     ) -> Result<Self, String> {
         if !device.features().contains(Self::required_features()) {
             return Err("Device does not meet shared Direct storage requirements".into());
@@ -167,7 +181,7 @@ impl ProTransportPass {
         let output_binding = writes[0].binding;
         let output_format = writes[0].format;
         let target_entries = pro_resources::layout_entries(&specs);
-        let descriptors = descriptors
+        let mut descriptors = descriptors
             .iter()
             .map(|descriptor| {
                 let file = descriptor["file"].as_str().ok_or("Missing Direct source")?;
@@ -196,6 +210,20 @@ impl ProTransportPass {
                 Ok((id, source, entry, readonly, depth))
             })
             .collect::<Result<Vec<_>, String>>()?;
+        if cooperative_sky {
+            let index = descriptors.iter().position(|stage| stage.0 == "specularSolarLighting")
+                .ok_or("Missing dry Specular solar stage")?;
+            if kind != TransportKind::Specular || profile != ShaderProfile::WorldDryRelief
+                || stride != 384 || descriptors[index].3 || descriptors[index].4 != 1
+            {
+                return Err("Cooperative Specular QA requires the compact dry relief graph".into());
+            }
+            descriptors.insert(index, (
+                "specularCooperativeSky".into(),
+                include_str!("../../shaders/generated/qa/cooperative-native-sky.wgsl"),
+                "specularCooperativeSkyMain", false, 1,
+            ));
+        }
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         let scene_layout = create_scene_bind_group_layout_with_relief(
             device,
@@ -474,11 +502,14 @@ impl ProTransportPass {
                     &resources.groups[stage.readonly as usize],
                     &[tile.dynamic_offset],
                 );
-                pass.dispatch_workgroups(
-                    tile.extent[0].div_ceil(8),
-                    tile.extent[1].div_ceil(8),
-                    stage.depth,
-                );
+                let [width, height] = tile.extent;
+                let (x, y) = if stage.id == "specularCooperativeSky" {
+                    let x = width.div_ceil(4);
+                    (x, (width * height).div_ceil(4).div_ceil(x))
+                } else {
+                    (width.div_ceil(8), height.div_ceil(8))
+                };
+                pass.dispatch_workgroups(x, y, stage.depth);
                 if let Some((queries, start)) = timing {
                     pass.write_timestamp(queries, start + 1);
                 }
