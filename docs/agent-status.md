@@ -17,6 +17,14 @@ attachment and full warmup duration were not measured. This proves continued
 base rendering during the sampled interval, not frame-interval tails or input
 latency. Only the isolated test process was stopped.
 
+A follow-up DX12/DXC run allowed the group to attach: ~41 s from scheduling
+after first present to ready, 40 complete 120-frame base-profile windows,
+then a 120-frame window at graph revision 1. `glassSolarLighting` (12.705 s)
+and `specularSolarLighting` (11.037 s) together took about 58% of that interval.
+This is a full windowed smoke at 640x400 internal resolution with uncontrolled
+driver caches, not a cold bound, input-latency measurement, or an image A/B.
+Only the isolated QA process was stopped.
+
 ## Native orbit reflection reentry (2026-12-01)
 
 Windows release with native Jolt, Vulkan, RTX 3060 Ti: Orbit -> menu ->
