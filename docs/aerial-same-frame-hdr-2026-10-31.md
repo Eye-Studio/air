@@ -46,6 +46,15 @@ capture had a 2.88 ms canonical sample without a retained pair. The live
 run exposed the frame-target factory dropping the private prefix; it now
 forwards the options. Single-sample cost is not sufficient for promotion.
 
+Chrome at 73294e30c, same daylight 1 km Orbit route, ETOPO60 35/12:
+seven retained pairs (serial: canonical/field total ms, rounded by HUD):
+4608: 2.49/1.77; 4612: 8.39/3.60; 4629: 3.54/1.57;
+4646: 2.82/3.08; 4654: 2.62/1.44; 4660: 6.42/3.41;
+4664: 9.83/11.86. Each HDR capture had zero failed components.
+Separate medians 3.54/3.08 ms, five wins and two losses; the highest
+observed field cost exceeded the highest canonical cost. No promotion:
+small cohort, fixed pass order, uncontrolled clocks and double dispatch.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
