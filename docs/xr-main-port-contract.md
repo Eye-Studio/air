@@ -29,9 +29,17 @@ mono does not call this module yet.
 
 `#[cfg(test)]` modules cover asymmetric frustum invertibility, ray↔raster
 agreement, handedness, large-world eye/hand rebase, and invalid-input rejection.
-**Execution:** not run this turn — Cargo build/check/test denied by task; no
-existing Node offline route executes these Rust unit tests. Presence of tests
-is not a pass claim.
+**Execution (2026-12-02):** nine tests passed via standalone `rustc --test`
+on the published contract branch `597c7ed82`. After selective integration,
+the Windows `gl-native` offline check and the same nine tests passed in
+`air_native` at `0389aba6d`:
+
+```text
+cargo check --offline --locked --manifest-path native/Cargo.toml --bin gl-native
+cargo test --offline --locked --manifest-path native/Cargo.toml --lib presentation::
+```
+
+Neither run opens an OpenXR session, renders stereo frames, or tests a headset.
 
 ## Next integration hook (coordinator)
 
