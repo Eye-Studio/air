@@ -2302,6 +2302,7 @@ fn earth_overview_interval_shader_timed_cohort(
                     let (mut gained, mut lost, mut shifted, mut max_delta) = (0, 0, 0, 0.0f32);
                     let mut max_residual = 0.0f64;
                     let mut bracketed = 0;
+                    let mut earlier_crossings = 0;
                     for (pixel, (&a, b)) in baseline.iter().zip(depth).enumerate() {
                         assert!(a.is_finite() && b.is_finite());
                         match (a > 0.0, b > 0.0) {
@@ -2318,10 +2319,13 @@ fn earth_overview_interval_shader_timed_cohort(
                                         + v * f64::from(up[i])) / f64::from(HEIGHT)
                                 });
                                 let speed = ray[0].hypot(ray[1]).hypot(ray[2]);
+                                let dir = ray.map(|axis| axis / speed);
+                                let origin: [f64; 3] = std::array::from_fn(|i| {
+                                    f64::from(view.cam_pos[i]) - f64::from(view.body_center[i])
+                                });
                                 let field = |t: f64| {
                                     let [x, y, z] = std::array::from_fn(|i| {
-                                        f64::from(view.cam_pos[i]) - f64::from(view.body_center[i])
-                                            + t * ray[i] / speed
+                                        origin[i] + t * dir[i]
                                     });
                                     let r = x.hypot(y).hypot(z);
                                     let lat = (y / r).clamp(-1.0, 1.0).asin().to_degrees();
@@ -2333,6 +2337,19 @@ fn earth_overview_interval_shader_timed_cohort(
                                 let t = f64::from(b);
                                 max_residual = max_residual.max(field(t).abs());
                                 bracketed += usize::from(field(t - 200.0) > 0.0 && field(t + 200.0) <= 0.0);
+                                let outer = f64::from(frame.gravity_body_radius) + f64::from(packet.words()[5]) + 2.0;
+                                let along = (0..3).map(|i| origin[i] * dir[i]).sum::<f64>();
+                                let c = origin.iter().map(|axis| axis * axis).sum::<f64>() - outer * outer;
+                                let disc = along * along - c;
+                                assert!(disc >= 0.0, "gained hit must enter ETOPO envelope");
+                                let mut sample = (-along - disc.sqrt()).max(0.0);
+                                while sample < t - 200.0 {
+                                    if field(sample) <= 0.0 {
+                                        earlier_crossings += 1;
+                                        break;
+                                    }
+                                    sample += 50.0;
+                                }
                             }
                             (true, false) => lost += 1,
                             (true, true) => {
@@ -2345,6 +2362,7 @@ fn earth_overview_interval_shader_timed_cohort(
                     }
                     println!("Overview primary depth: gained={gained} lost={lost} shifted={shifted} maxDeltaM={max_delta}");
                     println!("Overview gained-hit CPU ETOPO: bracketed={bracketed}/{gained} spanM=400 maxResidualM={max_residual:.3}");
+                    println!("Overview gained-hit CPU ETOPO: earlierCrossings={earlier_crossings} stepM=50");
                 } else {
                     baseline_depth = Some(depth.collect());
                 }

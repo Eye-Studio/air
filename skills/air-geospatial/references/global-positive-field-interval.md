@@ -169,3 +169,6 @@ basis and pixel center, then sampled the same ETOPO packet independently of
 the GPU marcher. All 397 rays bracketed a crossing within +/-200 m of the
 reported hit; maximum absolute vertical field residual was 0.982 m. This
 confirms a nearby crossing in this view, not first-root ordering for all rays.
+An independent 50 m CPU sweep from the outer ETOPO shell to 200 m before
+each reported hit found no earlier negative sample on any of the 397 rays.
+Crossings narrower than the sampling interval are not excluded.
