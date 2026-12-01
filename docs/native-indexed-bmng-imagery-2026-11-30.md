@@ -50,8 +50,12 @@ The CPU atlas loader now accepts pinned levels z1-z7, using each level's
 index and dimensions. The z7 entry remains a compatibility wrapper.
 `indexed_bmng_pyramid_admits_real_z6` passed against eight pinned public
 files (172,198 bytes), while the all-level grid/pole test and original z7
-seam check also passed. The renderer still requests only z7; this does not
-yet enable progressive native level selection.
+seam check also passed. The native host now requests z1-z7 by projected
+surface footprint, with 10% hysteresis around level boundaries. At the same
+location, a new level replaces the verified atlas only at a frame boundary;
+the CPU residency test exercises z6 -> z7 -> z6 without a coarse publication.
+The z7 -> overview -> z7 path has Vulkan and DX12 readback coverage;
+adjacent-level GPU and interactive descent coverage are still pending.
 
 Dateline CPU witness: eight pinned public assets (116,863 bytes), columns
 255/0 and rows 47/48. Set `AIR_INDEXED_BMNG_DATELINE_FIXTURE` to the explicit

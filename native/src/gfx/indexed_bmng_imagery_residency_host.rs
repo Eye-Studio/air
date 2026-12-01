@@ -9,13 +9,14 @@ use crate::gfx::textures::{
 };
 use crate::gfx::uniforms::FrameState;
 use crate::world::earth_spawn_imagery::SpawnImageryAtlas;
-use crate::world::indexed_bmng_imagery::{admit_indexed_bmng_z7_window_atlas, indexed_bmng_pack_root_rel};
+use crate::world::indexed_bmng_imagery::{admit_indexed_bmng_window_atlas, indexed_bmng_pack_root_rel};
 use crate::world::indexed_bmng_imagery_residency::{
     IndexedBmngImageryAdmissionStart, IndexedBmngImageryLiveContext,
     IndexedBmngImageryResidencyOwner,
 };
 
 struct AdmissionJob {
+    zoom: u32,
     admission_generation: u64,
     scene_activation: u64,
     window_x0: u32,
@@ -43,6 +44,20 @@ pub struct NativeIndexedBmngImageryResidencyHost {
     inflight_window_key: Option<String>,
     data_root: Option<PathBuf>,
     projected_detail: bool,
+    projected_zoom: Option<u32>,
+}
+
+fn projected_bmng_zoom(footprint: f32, radius: f32, previous: Option<u32>) -> u32 {
+    let posting = std::f32::consts::PI * radius / 512.0;
+    let zoom = (posting / footprint.max(f32::MIN_POSITIVE)).log2().ceil().clamp(1.0, 7.0) as u32;
+    if let Some(old) = previous {
+        if (zoom < old && footprint < posting / (1 << (old - 1)) as f32 * 1.1)
+            || (zoom > old && footprint > posting / (1 << old) as f32 * 0.9)
+        {
+            return old;
+        }
+    }
+    zoom
 }
 
 pub(super) fn indexed_bmng_detail_visible(footprint: f32, radius: f32, was_visible: bool) -> bool {
@@ -84,8 +99,8 @@ fn indexed_bmng_external_root_keeps_the_pinned_pack_layout() {
     assert_eq!(configured_data_root(Some(path.clone().into_os_string())).unwrap(), Some(path));
     if let Some(root) = std::env::var_os("AIR_INDEXED_BMNG_QA_FIXTURE") {
         let configured = configured_data_root(Some(root)).unwrap().unwrap();
-        let atlas = admit_indexed_bmng_z7_window_atlas(
-            &configured, indexed_bmng_pack_root_rel(), 127, 47,
+        let atlas = admit_indexed_bmng_window_atlas(
+            &configured, indexed_bmng_pack_root_rel(), 7, 127, 47,
         ).expect("external directory provides a verified BMNG atlas");
         assert_eq!(atlas.window_key, "imagery-window/7/127/47");
     }
@@ -107,6 +122,7 @@ impl NativeIndexedBmngImageryResidencyHost {
             inflight_window_key: None,
             data_root,
             projected_detail: false,
+            projected_zoom: None,
         }
     }
 
@@ -139,6 +155,7 @@ impl NativeIndexedBmngImageryResidencyHost {
 
     pub fn bind_planet_scene(&mut self, scene_activation: u64) {
         self.projected_detail = false;
+        self.projected_zoom = None;
         if self.owner.enabled() {
             self.owner.bind_scene(scene_activation);
         }
@@ -148,8 +165,11 @@ impl NativeIndexedBmngImageryResidencyHost {
         project_root: PathBuf, footprint: f32, radius: f32) {
         self.projected_detail = indexed_bmng_detail_visible(footprint, radius, self.projected_detail);
         if self.projected_detail {
-            self.observe_camera(cam_pos, body_center, project_root);
+            let zoom = projected_bmng_zoom(footprint, radius, self.projected_zoom);
+            self.projected_zoom = Some(zoom);
+            self.observe_camera_at_zoom(cam_pos, body_center, project_root, zoom);
         } else {
+            self.projected_zoom = None;
             self.owner.suspend_camera_demand(self.admission_transport.is_some());
         }
     }
@@ -179,12 +199,16 @@ impl NativeIndexedBmngImageryResidencyHost {
     }
 
     pub fn observe_camera(&mut self, cam_pos: [f32; 3], body_center: [f32; 3], project_root: PathBuf) {
+        self.observe_camera_at_zoom(cam_pos, body_center, project_root, 7);
+    }
+
+    fn observe_camera_at_zoom(&mut self, cam_pos: [f32; 3], body_center: [f32; 3], project_root: PathBuf, zoom: u32) {
         if !self.owner.enabled() {
             return;
         }
         let transport_busy = self.admission_transport.is_some();
         self.owner
-            .update_camera_demand(cam_pos, body_center, transport_busy);
+            .update_camera_demand_at_zoom(cam_pos, body_center, transport_busy, zoom);
         if transport_busy {
             return;
         }
@@ -208,6 +232,7 @@ impl NativeIndexedBmngImageryResidencyHost {
         let pack_rel = indexed_bmng_pack_root_rel().to_string();
         let (tx, rx) = mpsc::channel();
         let job = AdmissionJob {
+            zoom: start.zoom,
             admission_generation: start.admission_generation,
             scene_activation: start.scene_activation,
             window_x0: start.window_x0,
@@ -219,9 +244,10 @@ impl NativeIndexedBmngImageryResidencyHost {
         match thread::Builder::new()
             .name("indexed-bmng-imagery-admit".into())
             .spawn(move || {
-                let result = admit_indexed_bmng_z7_window_atlas(
+                let result = admit_indexed_bmng_window_atlas(
                     &job.project_root,
                     &job.pack_rel,
+                    job.zoom,
                     job.window_x0,
                     job.window_y0,
                 )

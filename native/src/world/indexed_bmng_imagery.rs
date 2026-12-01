@@ -37,6 +37,7 @@ pub fn indexed_bmng_pack_root_rel() -> &'static str {
 /// Camera-snapped z7 2×2 anchor; matches `imageryWindowAt(lat, lon, 7)` in `planet-imagery-window.mjs`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct IndexedBmngImageryWindowAnchor {
+    pub zoom: u32,
     pub x0: u32,
     pub y0: u32,
     pub window_key: String,
@@ -334,6 +335,7 @@ pub fn indexed_bmng_window_at(latitude: f64, longitude: f64, zoom: u32) -> Resul
         .clamp(0.0, f64::from(rows - 2)) as u32;
     let plan = window_plan(zoom, x0, y0)?;
     Ok(IndexedBmngImageryWindowAnchor {
+        zoom,
         x0,
         y0,
         window_key: plan.window_key,

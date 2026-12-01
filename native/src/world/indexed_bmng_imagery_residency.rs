@@ -1,4 +1,4 @@
-//! Camera-driven z7 window residency for installed indexed BMNG `tiles-lod` (pure world; no IO/GPU).
+//! Camera-driven window residency for installed indexed BMNG `tiles-lod` (pure world; no IO/GPU).
 use std::collections::BTreeMap;
 
 use super::earth_spawn_imagery::{CpuRgbaAtlas, SpawnImageryAtlas};
@@ -6,9 +6,11 @@ use super::earth_spawn_imagery_residency::{
     camera_geodetic_degrees, PublishedImageryMode,
 };
 use super::indexed_bmng_imagery::{
-    contains_point_in_z7_window, imagery_window_at_z7, IndexedBmngImageryWindowAnchor,
+    contains_point_in_z7_window, indexed_bmng_window_at, IndexedBmngImageryWindowAnchor,
     IndexedBmngZ7WindowBounds,
 };
+#[cfg(test)]
+use super::indexed_bmng_imagery::imagery_window_at_z7;
 
 const MAX_FAILED_WINDOWS: usize = 32;
 const MAX_FAILURES_PER_WINDOW: u8 = 2;
@@ -36,6 +38,7 @@ pub struct IndexedBmngImageryInflightTag {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct IndexedBmngImageryAdmissionStart {
+    pub zoom: u32,
     pub admission_generation: u64,
     pub scene_activation: u64,
     pub window_x0: u32,
@@ -45,6 +48,7 @@ pub struct IndexedBmngImageryAdmissionStart {
 #[derive(Debug)]
 enum PendingPublication {
     Satellite {
+        zoom: u32,
         admission_generation: u64,
         scene_activation: u64,
         window_key: String,
@@ -63,6 +67,7 @@ pub struct IndexedBmngImageryResidencyOwner {
     bound_scene_activation: u64,
     target_anchor: Option<IndexedBmngImageryWindowAnchor>,
     published_bounds: Option<IndexedBmngZ7WindowBounds>,
+    published_zoom: Option<u32>,
     published_window_key: Option<String>,
     demand_active: bool,
     published_mode: PublishedImageryMode,
@@ -80,6 +85,7 @@ impl IndexedBmngImageryResidencyOwner {
             bound_scene_activation: 0,
             target_anchor: None,
             published_bounds: None,
+            published_zoom: None,
             published_window_key: None,
             demand_active: false,
             published_mode: PublishedImageryMode::CoarseParent,
@@ -141,6 +147,7 @@ impl IndexedBmngImageryResidencyOwner {
         self.demand_active = false;
         self.target_anchor = None;
         self.published_bounds = None;
+        self.published_zoom = None;
         self.published_window_key = None;
         self.published_mode = PublishedImageryMode::CoarseParent;
         self.satellite_gpu_blocked = false;
@@ -185,6 +192,16 @@ impl IndexedBmngImageryResidencyOwner {
         body_center: [f32; 3],
         preserve_inflight: bool,
     ) {
+        self.update_camera_demand_at_zoom(cam_pos, body_center, preserve_inflight, 7);
+    }
+
+    pub fn update_camera_demand_at_zoom(
+        &mut self,
+        cam_pos: [f32; 3],
+        body_center: [f32; 3],
+        preserve_inflight: bool,
+        zoom: u32,
+    ) {
         if !self.enabled || self.bound_scene_activation == 0 || self.satellite_gpu_blocked {
             return;
         }
@@ -192,13 +209,17 @@ impl IndexedBmngImageryResidencyOwner {
             self.suspend_camera_demand(preserve_inflight);
             return;
         };
-        let anchor = match imagery_window_at_z7(lat, lon) {
+        let anchor = match indexed_bmng_window_at(lat, lon, zoom) {
             Ok(anchor) => anchor,
             Err(_) => {
                 self.target_anchor = None;
                 return;
             }
         };
+        if matches!(&self.pending, Some(PendingPublication::Satellite { window_key, .. })
+            if window_key != &anchor.window_key) {
+            self.pending = None;
+        }
         self.target_anchor = Some(anchor.clone());
         let in_target = contains_point_in_z7_window(anchor.bounds, lat, lon);
         let in_published = self
@@ -234,13 +255,13 @@ impl IndexedBmngImageryResidencyOwner {
         if !self.demand_active {
             return None;
         }
-        if self.published_mode == PublishedImageryMode::SpawnSatellite {
-            return None;
-        }
         if self.inflight.is_some() || self.pending.is_some() {
             return None;
         }
         let target = self.target_anchor.as_ref()?;
+        if self.published_zoom == Some(target.zoom) {
+            return None;
+        }
         if self.window_admission_suppressed(&target.window_key) {
             return None;
         }
@@ -256,6 +277,7 @@ impl IndexedBmngImageryResidencyOwner {
             window_y0: target.y0,
         });
         Some(IndexedBmngImageryAdmissionStart {
+            zoom: target.zoom,
             admission_generation: generation,
             scene_activation: self.bound_scene_activation,
             window_x0: target.x0,
@@ -315,6 +337,7 @@ impl IndexedBmngImageryResidencyOwner {
         }
         self.inflight = None;
         self.pending = Some(PendingPublication::Satellite {
+            zoom: target.zoom,
             admission_generation,
             scene_activation,
             window_key: window_key.to_string(),
@@ -356,6 +379,7 @@ impl IndexedBmngImageryResidencyOwner {
         }
         self.published_mode = PublishedImageryMode::CoarseParent;
         self.published_bounds = None;
+        self.published_zoom = None;
         self.published_window_key = None;
         self.inflight = None;
         self.pending = None;
@@ -374,6 +398,7 @@ impl IndexedBmngImageryResidencyOwner {
         self.satellite_gpu_blocked = true;
         self.published_mode = PublishedImageryMode::CoarseParent;
         self.published_bounds = None;
+        self.published_zoom = None;
         self.published_window_key = None;
         self.inflight = None;
         self.pending = None;
@@ -404,6 +429,7 @@ impl IndexedBmngImageryResidencyOwner {
                 }
                 self.published_mode = PublishedImageryMode::CoarseParent;
                 self.published_bounds = None;
+                self.published_zoom = None;
                 self.published_window_key = None;
                 Ok(Some(IndexedBmngImageryFramePublication {
                     terrain_tile: [0.0; 4],
@@ -413,6 +439,7 @@ impl IndexedBmngImageryResidencyOwner {
                 }))
             }
             PendingPublication::Satellite {
+                zoom,
                 scene_activation,
                 window_key,
                 bounds,
@@ -427,6 +454,7 @@ impl IndexedBmngImageryResidencyOwner {
                 }
                 self.published_mode = PublishedImageryMode::SpawnSatellite;
                 self.published_bounds = Some(bounds);
+                self.published_zoom = Some(zoom);
                 self.published_window_key = Some(window_key.clone());
                 Ok(Some(IndexedBmngImageryFramePublication {
                     terrain_tile: atlas.terrain_tile,
@@ -501,6 +529,38 @@ mod tests {
             .unwrap()
             .expect("coarse after leave");
         assert_eq!(coarse.mode, PublishedImageryMode::CoarseParent);
+    }
+
+    #[test]
+    fn level_replacement_retains_current_until_frame_boundary() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(1);
+        let live = || IndexedBmngImageryLiveContext { scene_activation: 1 };
+        let mut previous = None;
+        for zoom in [6, 7, 6] {
+            owner.update_camera_demand_at_zoom([0.0, 0.92, 0.39], [0.0; 3], false, zoom);
+            let start = owner.try_begin_admission().expect("requested level starts");
+            assert_eq!(start.zoom, zoom);
+            assert_eq!(owner.published_zoom, previous);
+            assert!(owner.publish_frame_boundary(live()).unwrap().is_none());
+            let anchor = owner.target_anchor.clone().unwrap();
+            owner
+                .complete_admission(
+                    start.admission_generation,
+                    start.scene_activation,
+                    start.window_x0,
+                    start.window_y0,
+                    &anchor.window_key,
+                    anchor.bounds,
+                    stub_atlas(),
+                )
+                .unwrap();
+            assert_eq!(owner.published_zoom, previous);
+            let published = owner.publish_frame_boundary(live()).unwrap().unwrap();
+            assert_eq!(published.mode, PublishedImageryMode::SpawnSatellite);
+            assert_eq!(owner.published_zoom, Some(zoom));
+            previous = Some(zoom);
+        }
     }
 
     #[test]
