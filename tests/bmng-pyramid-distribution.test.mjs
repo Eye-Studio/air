@@ -7,14 +7,14 @@ import { createBmngCompatibility } from '../tools/bmng-compatibility.mjs';
 import { prepareBmngPyramidRelease } from '../tools/prepare-bmng-pyramid-release.mjs';
 import { BMNG_PYRAMID } from '../engine/world/bmng-pyramid-source.mjs';
 
-const root = 'assets/world/imagery/nasa-bmng-august';
+const root = process.env.AIR_TEST_BMNG_PYRAMID_ROOT || 'assets/world/imagery/nasa-bmng-august';
 let absent = false;
-try { await access(join(root, 'tiles-lod/manifest.json')); }
+try { await access(join(root, 'tiles-lod/base-manifest.json')); }
 catch (error) { if (error.code !== 'ENOENT') throw error; absent = 'Permanent pyramid absent'; }
 
 test('ordinary preparation reuses every verified tile without recooking or changing the root', { skip: absent }, async () => {
   const before = await stat(join(root, 'tiles-lod/manifest.json')), logs = [];
-  const result = await prepareBmngPyramidRelease({ root, onProgress: message => logs.push(message) });
+  const result = await prepareBmngPyramidRelease({ root, verifyOnly: true, onProgress: message => logs.push(message) });
   assert.equal(result.files, 43688); assert.equal(result.sha256, BMNG_PYRAMID.sha256);
   assert.deepEqual(logs, ['Reusing complete SHA-verified BMNG level pyramid']);
   assert.equal((await stat(join(root, 'tiles-lod/manifest.json'))).mtimeMs, before.mtimeMs);

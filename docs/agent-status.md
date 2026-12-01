@@ -216,6 +216,15 @@ or GPU timestamps alone. This was not an isolated foreground benchmark:
 an existing native application and the web suite were running. No root
 cause or release FPS improvement established. QA tab and server stopped.
 
+Same Chrome and loopback origin, idle RAF control with no renderer or GPU
+device: 120 visible/focused samples, median 8.30 ms, p95 8.40 ms.
+This rejects a blanket 1 Hz browser cap in that session; it does not
+isolate the Rocket renderer from compositor or workload interactions.
+
+The web suite's BMNG distribution test may use a complete installed pack
+through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
+the incomplete checkout fixture; it must never fetch/cook production data.
+
 Live public Rocket browser sample (2026-11-19, `bec1e4cca`, RTX 3060 Ti
 host, Ray, scale 2, internal 788x559, stationary on pad): boot passed 33%;
 Trace 9.079 s, Direct Prepare 23.050 s, Atmosphere 22.269 s. Canonical
