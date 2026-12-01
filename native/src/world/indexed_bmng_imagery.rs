@@ -993,20 +993,73 @@ mod tests {
         remove_fixture_dir(&root);
     }
 
+    fn qa_atlas_column_rgba8_equal(
+        a: &CpuRgbaAtlas,
+        a_x0: u32,
+        b: &CpuRgbaAtlas,
+        b_x0: u32,
+        column_w: u32,
+    ) {
+        assert_eq!(a.width, b.width);
+        assert_eq!(a.height, b.height);
+        for y in 0..a.height {
+            for x in 0..column_w {
+                let ai = ((y * a.width + a_x0 + x) * 4) as usize;
+                let bi = ((y * b.width + b_x0 + x) * 4) as usize;
+                assert_eq!(
+                    &a.pixels[ai..ai + 4],
+                    &b.pixels[bi..bi + 4],
+                    "QA adjacent-window seam mismatch at row {y} col {x}"
+                );
+            }
+        }
+    }
+
+    fn qa_atlas_columns_rgba8_differ(
+        a: &CpuRgbaAtlas,
+        a_x0: u32,
+        b: &CpuRgbaAtlas,
+        b_x0: u32,
+        column_w: u32,
+    ) {
+        assert_eq!(a.width, b.width);
+        assert_eq!(a.height, b.height);
+        for y in 0..a.height {
+            for x in 0..column_w {
+                let ai = ((y * a.width + a_x0 + x) * 4) as usize;
+                let bi = ((y * b.width + b_x0 + x) * 4) as usize;
+                if a.pixels[ai..ai + 4] != b.pixels[bi..bi + 4] {
+                    return;
+                }
+            }
+        }
+        panic!("QA non-overlap halves identical (columns 127 vs 129 must differ)");
+    }
+
     #[test]
-    #[ignore = "AIR_INDEXED_BMNG_QA_FIXTURE must point at staged 11-file adjacent-z7 chain"]
+    #[ignore = "AIR_INDEXED_BMNG_QA_FIXTURE root with PACK_ROOT_REL staged 11-file adjacent-z7 chain"]
     fn qa_fixture_admits_west_and_east_windows_from_env() {
         use crate::world::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
         let qa_root = std::env::var("AIR_INDEXED_BMNG_QA_FIXTURE").expect("explicit QA fixture root");
         let project_root = PathBuf::from(qa_root);
         let pack_rel = PACK_ROOT_REL;
+        assert!(
+            project_root.join(pack_rel).join("manifest.json").is_file(),
+            "QA root must contain {pack_rel}/manifest.json"
+        );
         let west =
             admit_indexed_bmng_z7_window_atlas(&project_root, pack_rel, 127, 47).expect("west QA window");
+        assert_eq!(west.window_key, "imagery-window/7/127/47");
         assert_eq!(west.terrain_tile, SPAWN_TERRAIN_TILE);
         assert_eq!(west.rgba.width, TILE_SIZE * 2);
         let east = admit_indexed_bmng_z7_window_atlas(&project_root, pack_rel, 128, 47).expect("east QA window");
         assert_eq!(east.window_key, "imagery-window/7/128/47");
+        let step = 180.0 / 128.0;
+        assert_eq!(east.bounds.lon_min, 0.0);
+        assert!((east.bounds.lon_max - 2.0 * step).abs() < 1e-9);
         assert_ne!(east.bounds.lon_min, west.bounds.lon_min);
+        qa_atlas_column_rgba8_equal(&west.rgba, TILE_SIZE, &east.rgba, 0, TILE_SIZE);
+        qa_atlas_columns_rgba8_differ(&west.rgba, 0, &east.rgba, TILE_SIZE, TILE_SIZE);
     }
 
     #[test]

@@ -87,6 +87,27 @@ Contracts: `tools/helpers/indexed-bmng-qa-fixture-contract.mjs`,
 `tools/helpers/public-bmng-pyramid-http.mjs`). Not installed in this worktree by default;
 does not modify production assets or public deployment.
 
+**On-disk layout after staging**
+
+```text
+<AIR_INDEXED_BMNG_QA_FIXTURE>/                    ← env: admission project root
+  assets/world/imagery/nasa-bmng-august/tiles-lod/  ← pinned PACK_ROOT_REL leaf (11 files)
+    manifest.json
+    levels/7.json
+    columns/7/{127,128,129}.json
+    7/{127..129}/{47,48}.jpg
+```
+
+**Staging** (`tools/prepare-indexed-bmng-qa-fixture.mjs`): argument is the
+**absolute path of the `tiles-lod` leaf directory** that will receive the chain
+(not the QA env root). The leaf itself must not exist yet (`mkdir` non-recursive);
+its parent directory must **already** exist (intermediate parents are not created
+recursively). Typical pattern: create
+`…/assets/world/imagery/nasa-bmng-august/`, then stage into
+`…/assets/world/imagery/nasa-bmng-august/tiles-lod` and set
+`AIR_INDEXED_BMNG_QA_FIXTURE` to the directory that contains
+`assets/world/imagery/nasa-bmng-august/tiles-lod`.
+
 ```text
 node tools/prepare-indexed-bmng-qa-fixture.mjs <absolute-tiles-lod-destination>
 ```
@@ -95,6 +116,10 @@ Optional `[https://airengine.tech/]` site override. Tests:
 `tests/indexed-bmng-qa-fixture-contract.test.mjs` (geometry/pins only, no network).
 
 Rust QA opt-in (no runtime wiring): set `AIR_INDEXED_BMNG_QA_FIXTURE` to the
-parent directory that contains the staged `tiles-lod` tree, then run the ignored
-`qa_fixture_admits_west_and_east_windows_from_env` test in
-`native/src/world/indexed_bmng_imagery.rs`.
+root above, then run the ignored `qa_fixture_admits_west_and_east_windows_from_env`
+in `native/src/world/indexed_bmng_imagery.rs`. That test alone performs a **CPU
+witness** on the two admitted 2048² RGBA atlases from real shared JPEGs:
+west **right** half (column 128) equals east **left** half row-by-row; west
+**left** vs east **right** (columns 127 vs 129) must differ; east
+`imagery-window/7/128/47` bounds are `lon_min = 0°`, `lon_max = 2.8125°`
+(z7 step `180/128`).
