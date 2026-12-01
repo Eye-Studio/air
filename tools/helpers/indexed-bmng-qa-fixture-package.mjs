@@ -164,11 +164,7 @@ async function mkdirNonRecursiveExclusive(dir) {
 async function mkdirParentIfNeeded(target) {
   const parent = dirname(target);
   if (parent === target) return;
-  try {
-    await mkdir(parent, { recursive: false });
-  } catch (error) {
-    if (error.code !== 'EEXIST') throw error;
-  }
+  await mkdir(parent, { recursive: true });
 }
 
 async function writeChain(destination, chain) {
