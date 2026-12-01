@@ -41,7 +41,7 @@ function assertSpawnManifestContract(manifest) {
 
 /**
  * All-or-nothing verify matching `native/src/world/earth_spawn_imagery.rs`
- * before any package copy. Does not walk the whole imagery tree.
+ * before any package copy. Reads only the explicit manifest and quartet paths.
  */
 export async function verifyEarthSpawnImageryForPackage(sourceRoot) {
   assert.ok(typeof sourceRoot === 'string' && isAbsolute(sourceRoot), 'Absolute source root required');

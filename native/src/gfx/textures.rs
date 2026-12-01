@@ -324,7 +324,7 @@ impl DecodedSceneTextures {
         queue: &wgpu::Queue,
         mipmaps: Option<&mipmap::MipmapPass>,
     ) -> Result<SceneTextures, String> {
-        Self::upload_with_spawn(device, queue, self, mipmaps, None, false)
+        Self::upload_with_spawn(device, queue, self, mipmaps, None, None, false)
             .map(|(textures, _)| textures)
     }
 
@@ -333,6 +333,7 @@ impl DecodedSceneTextures {
         queue: &wgpu::Queue,
         decoded: &Self,
         mipmaps: Option<&mipmap::MipmapPass>,
+        terrain_mipmaps: Option<&mipmap::MipmapPass>,
         spawn_imagery: Option<&crate::world::earth_spawn_imagery::SpawnImageryAtlas>,
         reserve_spawn_terrain_slot: bool,
     ) -> Result<(SceneTextures, Option<[f32; 4]>), String> {
@@ -405,9 +406,9 @@ impl DecodedSceneTextures {
         let char_roughness = upload_decoded(device, queue, &decoded.char_roughness);
         let spawn_tile = spawn_imagery.map(|spawn| spawn.terrain_tile);
         let terrain = if let Some(spawn) = spawn_imagery {
-            create_spawn_imagery_terrain(device, queue, Some(&spawn.rgba), mipmaps)?
+            create_spawn_imagery_terrain(device, queue, Some(&spawn.rgba), terrain_mipmaps)?
         } else if reserve_spawn_terrain_slot {
-            create_spawn_imagery_terrain(device, queue, None, mipmaps)?
+            create_spawn_imagery_terrain(device, queue, None, terrain_mipmaps)?
         } else {
             create_terrain_texture(device, queue)
         };

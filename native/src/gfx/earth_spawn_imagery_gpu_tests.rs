@@ -65,9 +65,9 @@ fn radial_at_lat_lon_deg(lat: f32, lon: f32) -> [f32; 3] {
     let lat_r = lat.to_radians();
     let lon_r = lon.to_radians();
     [
-        lon_r.cos() * lat_r.cos(),
-        lat_r.sin(),
         lon_r.sin() * lat_r.cos(),
+        lat_r.sin(),
+        lon_r.cos() * lat_r.cos(),
     ]
 }
 
@@ -271,11 +271,16 @@ fn native_earth_spawn_imagery_readback_gpu() {
         SceneTextureRequirements::WORLD_ONLY,
     )
     .expect("parent BMNG ground texture");
-    let mipmaps = pollster::block_on(MipmapPass::new(&device)).expect("mipmap pass");
+    let mipmaps = pollster::block_on(MipmapPass::new_with_format(
+        &device,
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+    ))
+    .expect("sRGB terrain mipmap pass");
     let (textures, tile_abi) = DecodedSceneTextures::upload_with_spawn(
         &device,
         &queue,
         &decoded,
+        None,
         Some(&mipmaps),
         Some(&spawn),
         false,
@@ -447,11 +452,16 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         SceneTextureRequirements::WORLD_ONLY,
     )
     .expect("parent BMNG ground texture from worktree project_root()");
-    let mipmaps = pollster::block_on(MipmapPass::new(&device)).expect("mipmap pass");
+    let mipmaps = pollster::block_on(MipmapPass::new_with_format(
+        &device,
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+    ))
+    .expect("sRGB terrain mipmap pass");
     let (textures, tile_abi) = DecodedSceneTextures::upload_with_spawn(
         &device,
         &queue,
         &decoded,
+        None,
         Some(&mipmaps),
         None,
         true,
