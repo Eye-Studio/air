@@ -59,6 +59,15 @@ record the actual order in `metadata.passOrder`. The output bindings and
 normal presentation never alternate. Separate results by order before
 interpreting pass savings; this still is not a frame-pacing benchmark.
 
+Chrome at 2e6c1d3ad, lit nadir 1 km, same resident ETOPO60 window.
+Canonical-first serials 4683, 4697, 4719, 4731, 4755, 4770:
+2.69/2.36, 7.54/6.23, 6.75/3.21, 3.01/1.38, 11.21/5.05, 9.70/4.92 ms.
+Field-first serials 4690, 4707, 4723, 4751, 4765, 4779:
+7.60/5.64, 2.69/3.41, 8.19/3.34, 5.31/2.03, 7.60/3.15, 8.65/3.80 ms.
+All twelve HDR comparisons passed. Field wins 6/6 and 5/6 in respective
+orders; pooled medians 7.57/3.38 ms. Stronger pass-cost evidence for this
+view, not an ordinary single-path whole-frame result or motion/low-sun gate.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
