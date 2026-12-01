@@ -75,6 +75,21 @@ requested dispatch to show in the pass inventory, reset frame timings, then
 collect A/B/A windows with identical camera, resolution and reflection state.
 The controls are local QA only and do not persist a graphics setting.
 
+Single-path Chrome WebGPU A/B/A at 25e54fb5d, same lit 1 km nadir and ETOPO60
+35/12, 1097x570 render, 2195x1140 display. Glass and Specular were dispatched
+in all arms. After preparation and each switch, captured 120 samples:
+
+| Arm | Full GPU median / p95 ms | Scene present median / p95 ms |
+| --- | ---: | ---: |
+| Canonical A | 10.42 / 11.01 | 29.20 / 37.62 |
+| RGB field B | 9.44 / 10.03 | 33.10 / 38.03 |
+| Canonical A | 10.45 / 11.01 | 33.30 / 37.60 |
+
+Canonical atmosphere median 2.49 ms in both controls; B produce/resolve
+0.72/0.59 ms. This confirms a roughly 1 ms GPU saving for this view, not
+an improvement in presented cadence. No default promotion or general
+low-sun, motion, other device, or cold-start acceptance.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
