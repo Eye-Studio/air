@@ -1,7 +1,8 @@
 # Native local indexed BMNG consumer (world layer, z7 metadata slice)
 
-Date: 2026-11-30 (residency wiring 2026-11-30). Source + bounded native Planet residency;
-no runtime GPU proof in this worktree.
+Date: 2026-11-30 (residency wiring 2026-11-30; GPU HDR readback gate `0b8fb5ab7`,
+2026-12-01). Source + bounded native Planet residency; opt-in ignored GPU HDR gate
+documented below — not executed in the 2026-12-01 docs batch.
 
 ## Scope
 
@@ -53,11 +54,17 @@ no runtime GPU proof in this worktree.
   wins; spawn fixed-window host stays idle.
 - Behavioral tests: `tests/native-indexed-bmng-imagery-residency.test.mjs`, Rust unit
   tests in residency + `imagery_window_at_z7`.
+- Opt-in GPU HDR gate (`0b8fb5ab7`): `native/src/gfx/earth_spawn_imagery_gpu_tests.rs`,
+  `gfx::earth_spawn_imagery_gpu_tests::native_indexed_bmng_imagery_readback_gpu`
+  (`#[cfg(test)]` module wired in `native/src/gfx/mod.rs`).
 
 ## Limits
 
-- Requires installed pinned `tiles-lod` tree under `INDEXED_BMNG_PACK_ROOT_REL`; QA
-  staging denied in this batch (no fixture download / no GPU deploy proof).
+- Requires installed pinned `tiles-lod` tree under `INDEXED_BMNG_PACK_ROOT_REL` for
+  production resolves; the **11-file adjacent-z7 QA chain** lives under a separate
+  `AIR_INDEXED_BMNG_QA_FIXTURE` project root and must not be confused with the
+  worktree’s default `assets/world/imagery/…` install (GPU gate still loads coarse
+  parent BMNG from `project_root()` while admitting JPEGs only from the QA root).
 - Camera picks one z7 2×2 window at a time (not browser multi-window LRU); no z1–z6
   tile IO, no streamed detail pack, no Orbit/Lab wiring.
 - Same optional warmup terrain `MipmapPass` gate as spawn imagery: `load_scene` clears
@@ -123,3 +130,62 @@ west **right** half (column 128) equals east **left** half row-by-row; west
 **left** vs east **right** (columns 127 vs 129) must differ; east
 `imagery-window/7/128/47` bounds are `lon_min = 0°`, `lon_max = 2.8125°`
 (z7 step `180/128`).
+
+## Verification record (2026-12-01, docs-only)
+
+**CPU (prior coordinator run on this line):** `cargo test --lib` for indexed BMNG
+modules reported **20 passed, 0 failed, 1 ignored** — the ignored case is
+`world::indexed_bmng_imagery::qa_fixture_admits_west_and_east_windows_from_env`
+(real adjacent-z7 seam RGBA witness). The **11-file** QA tree was **not** staged
+locally, so that seam test did not run against live JPEGs.
+
+**Compile-only (this batch):** `cargo check --tests` (offline, `native/Cargo.toml`)
+completed for the library test graph including the new GPU module; **no GPU adapter,
+no ignored-test execution, no full Planet frame, and no FPS proof**.
+
+### Opt-in GPU HDR readback (`0b8fb5ab7`)
+
+Test: `native_indexed_bmng_imagery_readback_gpu` in
+`native/src/gfx/earth_spawn_imagery_gpu_tests.rs`.
+
+`#[ignore]` message (exact):
+
+```text
+Opt-in indexed BMNG GPU HDR QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1; AIR_INDEXED_BMNG_QA_FIXTURE project root with staged 11-file tiles-lod; production admit_indexed_bmng_z7_window_atlas + publish_spawn_imagery_atlas (not spawn quartet); primary-only WorldDry
+```
+
+**Required environment (exact names):**
+
+| Variable | Value |
+| --- | --- |
+| `AIR_GPU_BACKEND` | `vulkan` or `dx12` |
+| `AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU` | `1` |
+| `AIR_INDEXED_BMNG_QA_FIXTURE` | Absolute path to QA **project root** containing `assets/world/imagery/nasa-bmng-august/tiles-lod/` with the staged **11 files** (not the worktree asset root unless you explicitly stage there) |
+
+**What the gate exercises (when run):**
+
+1. Production `admit_indexed_bmng_z7_window_atlas` on west window
+   `imagery-window/7/127/47` (`x0=127`, `y0=47`) under `AIR_INDEXED_BMNG_QA_FIXTURE`.
+2. Worktree `project_root()` coarse parent via `DecodedSceneTextures::load_for_scene`
+   (`WORLD_ONLY`, **no** fixed spawn quartet preload — `tile_abi` must stay `None`).
+3. Runtime GPU path `publish_spawn_imagery_atlas` (mipmapped upload of admitted 2048²
+   RGBA into the reserved spawn terrain slot).
+4. Primary-only `ShaderProfile::WorldDry` harness: nadir HDR compare at **inside**
+   witness 23°N / 0°E (`terrain_tile` off vs published ABI on → L1 Δ must exceed
+   `COLOR_MIN_DELTA`) and **outside** witness 60°N (must stay on parent fallback,
+   Δ < `FALLBACK_EPS`).
+
+**Exact `cargo` invocation** (library crate `air_native`, module path from
+`native/src/gfx/mod.rs`):
+
+```powershell
+$env:AIR_GPU_BACKEND = 'vulkan'   # or dx12
+$env:AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU = '1'
+$env:AIR_INDEXED_BMNG_QA_FIXTURE = '<absolute-qa-project-root-with-11-file-tiles-lod>'
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::earth_spawn_imagery_gpu_tests::native_indexed_bmng_imagery_readback_gpu -- --ignored --exact --nocapture
+```
+
+This is **not** residency-frame proof (`AIR_NATIVE_INDEXED_BMNG_IMAGERY=1` host
+poll/adopt), not browser parity, and not a substitute for staging
+`qa_fixture_admits_west_and_east_windows_from_env` when validating the real column-128
+seam on CPU.
