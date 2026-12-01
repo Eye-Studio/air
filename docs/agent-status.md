@@ -262,6 +262,12 @@ The 1008 ms interval is consistent with that code, but does not identify a
 branch. A Chromium Viz trace comparing visible clear with offscreen clear
 is the next causal check; do not treat timer bypasses as a product fix.
 
+Separate GPU-cost experiment: dry Rocket can opt into the existing bounded
+Atmosphere source on loopback with `framePerf=1&rocketAtmosphereBudgetQA=1`.
+Default and public behavior are unchanged. Compare passage timing and
+images after both compilation states are ready; this does not address the
+canvas delivery stall. Host/budget/progressive tests: 21 passed, two skipped.
+
 The web suite's BMNG distribution test may use a complete installed pack
 through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
 the incomplete checkout fixture; it must never fetch/cook production data.

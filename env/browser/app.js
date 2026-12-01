@@ -1774,9 +1774,11 @@ async function initRHI() {
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
     atmosphereQueryBudget: (ACTIVE_SCENE === 'earth'
-      || (ACTIVE_SCENE === 'orbit' && framePerfEnabled
+      || ((ACTIVE_SCENE === 'orbit' || ACTIVE_SCENE === 'rocket') && framePerfEnabled
         && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-        && new URLSearchParams(location.search).get('orbitAtmosphereBudgetQA') === '1'))
+        && new URLSearchParams(location.search).get(
+          ACTIVE_SCENE === 'orbit' ? 'orbitAtmosphereBudgetQA' : 'rocketAtmosphereBudgetQA',
+        ) === '1'))
       && planetReliefPolicy.global
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'

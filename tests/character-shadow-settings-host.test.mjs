@@ -88,6 +88,17 @@ test('Orbit atmosphere budget is opt-in only on a dry local profiling route', as
   }
 });
 
+test('Rocket atmosphere budget is opt-in only for local dry profiling', async () => {
+  const qa = { sceneMode: 'rocket', reliefGlobal: true, framePerfEnabled: true,
+    search: '?framePerf=1&rocketAtmosphereBudgetQA=1' };
+  assert.equal((await start(qa)).options.atmosphereQueryBudget, 1e-4);
+  for (const patch of [{ hostname: 'airengine.tech' }, { framePerfEnabled: false },
+    { precisionQA: true }, { water: true }, { transmission: true }, { reliefGlobal: false },
+    { search: '?framePerf=1' }, { search: qa.search + '&atmosphereQueryBudget=0' }]) {
+    assert.equal((await start({ ...qa, ...patch })).options.atmosphereQueryBudget, 0);
+  }
+});
+
 test('only explicit local profiled QA values override the renderer primary sky policy', async () => {
   for (const precisionQA of [false, true]) for (const framePerfEnabled of [false, true]) {
     for (const value of [null, '0', '1', 'true', 'invalid']) {
