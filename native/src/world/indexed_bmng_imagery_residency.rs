@@ -143,11 +143,22 @@ impl IndexedBmngImageryResidencyOwner {
     }
 
     fn record_window_failure(&mut self, window_key: &str) {
-        let count = self.failed_windows.get(window_key).copied().unwrap_or(0) + 1;
+        let count = self
+            .failed_windows
+            .get(window_key)
+            .copied()
+            .unwrap_or(0)
+            .saturating_add(1);
         self.failed_windows.insert(window_key.to_string(), count);
         while self.failed_windows.len() > MAX_FAILED_WINDOWS {
-            if let Some(oldest) = self.failed_windows.keys().next().cloned() {
-                self.failed_windows.remove(&oldest);
+            // Keep the new strike even when its key sorts before every retained window.
+            if let Some(victim) = self
+                .failed_windows
+                .keys()
+                .find(|key| key.as_str() != window_key)
+                .cloned()
+            {
+                self.failed_windows.remove(&victim);
             } else {
                 break;
             }
@@ -504,6 +515,24 @@ mod tests {
         owner.bind_scene(4);
         owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
         assert!(owner.try_begin_admission().is_some());
+    }
+
+    #[test]
+    fn full_failure_cache_keeps_new_window_suppression_local() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(3);
+        for i in 0..MAX_FAILED_WINDOWS {
+            owner.record_window_failure(&format!("z-failed-{i}"));
+        }
+        let first = owner.observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3]).unwrap();
+        let key = owner.target_window_key().unwrap().to_string();
+        owner.fail_admission(first.admission_generation, 3, &key).unwrap();
+        let retry = owner.try_begin_admission().unwrap();
+        owner.fail_admission(retry.admission_generation, 3, &key).unwrap();
+        assert_eq!(owner.failed_windows.len(), MAX_FAILED_WINDOWS);
+        assert!(owner.try_begin_admission().is_none());
+        assert!(owner.observe_camera_demand([0.0, 0.5, 0.87], [0.0; 3]).is_some());
+        assert_ne!(owner.target_window_key(), Some(key.as_str()));
     }
 
     #[test]

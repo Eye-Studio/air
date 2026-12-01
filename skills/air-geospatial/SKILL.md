@@ -224,6 +224,9 @@ definitive `block_warmup_terrain_mips_unavailable`; `poll_admission` drains off-
 separate from fixed spawn
 `nasa-blue-marble` (`AIR_NATIVE_EARTH_SATELLITE_IMAGERY` — indexed wins if both set).
 `indexed_bmng_imagery_residency.rs`, `gfx/indexed_bmng_imagery_residency_host.rs`.
+The bounded failure map preserves the newly recorded window even when its
+key sorts before all retained entries. Suppression is local to that window,
+not a blanket block on reading the next available region.
 
 This worktree usually lacks the full pyramid on disk; contract tests use labeled
 fixtures. Optional bounded QA install for **two adjacent real z7 windows**
