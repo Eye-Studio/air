@@ -14,6 +14,12 @@ The five `BMNG transition` present intervals were 13.602, 13.761, 14.682,
 not compositor FPS or visual acceptance. Test process closed; existing
 release application untouched.
 
+Same binary and route with `WGPU_BACKEND=dx12` (verified in the desktop log;
+`AIR_GPU_BACKEND` only selects the backend in tests) also published z3-z7.
+Upload submission was 1.307-1.521 ms CPU; transition present-call intervals
+were 12.963, 13.357, 12.558, 12.585 and 12.926 ms. Reflections were ready,
+revision 0 (Vulkan was revision 1); do not rank the backends from these runs.
+
 ## Earth overview trace-only A/B (2026-12-02)
 
 RTX 3060 Ti, fixed 640x400 overview-v1 frame, eight paired samples.
