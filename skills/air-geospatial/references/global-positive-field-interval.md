@@ -133,3 +133,9 @@ primary and HDR hashes matched, but paired trace time rose by 0.139 ms
 (medians 0.552 to 0.692 ms, 16 samples). Direct and Atmosphere used identical
 baseline shaders in both arms. Do not treat other-stage timing drift as a
 benefit of the candidate or use this test as an interactive FPS measurement.
+
+Gating the local bound to positive field <=128 m and absolute radial ray
+component <=0.04 preserved the grazing hit and both clear controls. The
+same 640x400 ABBA retained identical primary/HDR hashes; the paired trace
+delta was -0.037 ms (medians 0.585 to 0.548 ms). Treat this as a small
+single-view result, not a confirmed speedup across scenes or drivers.

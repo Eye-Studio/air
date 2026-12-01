@@ -4,6 +4,9 @@ fn globalReliefTraceSample(pos: vec3f, rd: vec3f, tangentSpeed: f32) -> vec4f {
   let altitude = globalReliefRadialAltitude(pos);
   let field = altitude - globalReliefCoarseHeight(ll.x, ll.y);
   let fallback = vec4f(field, globalRelief[6], 1e30, 0.0);
+  if (field <= 0.0 || field > 128.0 || abs(dot(rd, dir)) > 0.04) {
+    return fallback;
+  }
   let reach = 512.0;
   let radiusMin = uGravityBodyRadius() + altitude - reach;
   let speed = length(rd);
