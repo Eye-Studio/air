@@ -30,6 +30,7 @@
   const canvas = document.querySelector('canvas');
   const params = new URLSearchParams(location.search);
   const singleSubmit = params.get('singleSubmit') === '1';
+  const fence = params.get('fence') === '1';
   if (params.get('small') === '1') {
     for (const target of [canvas, bitmapCanvas, cpuCanvas]) {
       target.width = target.height = 64;
@@ -94,6 +95,7 @@
           try { bitmapContext.transferFromImageBitmap(image); }
           finally { image.close(); }
         }
+        if (fence) await device.queue.onSubmittedWorkDone();
       }
       const error = await device.popErrorScope();
       if (error) throw error;
@@ -101,7 +103,7 @@
       const bounds = (bitmap ? bitmapCanvas : canvas).getBoundingClientRect();
       result.textContent = JSON.stringify({ mode: bitmap ? 'webgpu-bitmap' : present ? 'webgpu-canvas-clear' : 'webgpu-texture-clear', format, animate, samples: intervals.length,
         width: canvas.width, height: canvas.height,
-        submissions: singleSubmit ? 1 : 17,
+        submissions: singleSubmit ? 1 : 17, fence,
         cssWidth: bounds.width, cssHeight: bounds.height,
         visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
     } catch (error) {

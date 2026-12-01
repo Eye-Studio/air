@@ -22,6 +22,13 @@ maximum 241.70 ms. One submission did not sustain the 1 Hz cadence.
 This does not distinguish repeated drawing from repeated presentation
 acknowledgments or establish a browser workaround.
 
+With `?small=1&smallCss=1&fence=1`, every visible clear completed
+`queue.onSubmittedWorkDone()` before requesting the next animation frame.
+For 16 continuously visible/focused intervals in Chrome, median/p95 stayed
+1008.20/1008.40 ms. A backlog of unfinished WebGPU submissions is not
+necessary for this reproduction. The fence does not measure or guarantee
+compositor presentation. Keep it out of the gameplay loop.
+
 ## Native Earth imagery after stale-request fix (2026-12-02)
 
 `1a2a2d8bd`: 280 native library tests passed, 37 ignored. Explicit installed
