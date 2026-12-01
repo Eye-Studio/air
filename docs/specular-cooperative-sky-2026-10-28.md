@@ -53,3 +53,13 @@ substituted only Specular in the authored Planet view. Primary and HDR hashes
 matched; zero HDR pixels changed. The Specular stage had paired cost +0.720 ms
 (arm medians 2.548 and 3.465 ms). Do not enable by default: compile savings
 do not justify this measured steady-state penalty. Other views remain untested.
+
+Windows compile follow-up (RTX 3060 Ti, 2026-12-01): the single-file probe
+uses the native host's DX12 compiler selection and reports the selected
+compiler and fallback status. The unchanged `world-dry-relief`
+`specular-solar-lighting.wgsl` (`specularMain`) passed in **9343.4 ms** on
+DX12 with SDK 10.0.26100.0 DXC, no fallback, and **9.0 ms** on previously
+exercised Vulkan. An earlier FXC probe was stopped after more than a minute;
+it did not yield a completed compile time. Driver caches were not controlled;
+the Vulkan time is not a cold bound and the DX12/Vulkan numbers are not a
+cold A/B. The probe creates a pipeline but does not dispatch or draw a frame.

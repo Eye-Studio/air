@@ -3,6 +3,11 @@
 
 use std::{error::Error, path::Path, time::Instant};
 
+#[path = "../gfx/dxc_discovery.rs"]
+mod dxc_discovery;
+#[path = "../gfx/instance.rs"]
+mod instance;
+
 fn main() -> Result<(), Box<dyn Error>> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let backend = match args.first().map(String::as_str) {
@@ -24,10 +29,14 @@ fn main() -> Result<(), Box<dyn Error>> {
             "Usage: staged-compile-probe [vulkan|dx12] [direct|glass|specular|glossy] or <backend> --file <wgsl> <entry>".into(),
         );
     }
-    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
         backends: backend,
         ..Default::default()
-    });
+    })?;
+    if let Some(note) = setup.compiler_note {
+        println!("compiler={note} legacy_fallback={}", setup.legacy_fallback);
+    }
+    let instance = wgpu::Instance::new(&setup.descriptor);
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: None,
