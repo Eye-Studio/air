@@ -29,6 +29,12 @@ For 16 continuously visible/focused intervals in Chrome, median/p95 stayed
 necessary for this reproduction. The fence does not measure or guarantee
 compositor presentation. Keep it out of the gameplay loop.
 
+With `?small=1&smallCss=1&constantColor=1` in desktop Chrome, all 17
+submissions cleared to the same color. The 16 visible/focused RAF
+intervals measured 1000.90 ms median and 1009.00 ms p95. Changing pixel
+values is not necessary; the test does not rule out compositor damage
+notifications from repeated canvas presentation.
+
 The Codex in-app browser did not reproduce the stall: on the same local
 clear-only test, visible/focused RAF median/p95 was 8.40/16.60 ms at 64x64
 and 8.30/8.40 ms at 2195x1140 (16 intervals each). Its adapter and compositor

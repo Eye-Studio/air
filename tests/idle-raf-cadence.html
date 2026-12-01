@@ -31,6 +31,7 @@
   const params = new URLSearchParams(location.search);
   const singleSubmit = params.get('singleSubmit') === '1';
   const fence = params.get('fence') === '1';
+  const constantColor = params.get('constantColor') === '1';
   if (params.get('small') === '1') {
     for (const target of [canvas, bitmapCanvas, cpuCanvas]) {
       target.width = target.height = 64;
@@ -93,7 +94,7 @@
         const encoder = device.createCommandEncoder();
         encoder.beginRenderPass({ colorAttachments: [{
           view: (texture ?? context.getCurrentTexture()).createView(), loadOp: 'clear', storeOp: 'store',
-          clearValue: { r: frame % 2 / 4, g: 0.1, b: 0.25, a: 1 },
+          clearValue: { r: constantColor ? 0 : frame % 2 / 4, g: 0.1, b: 0.25, a: 1 },
         }] }).end();
         device.queue.submit([encoder.finish()]);
         if (bitmap) {
@@ -109,7 +110,7 @@
       const bounds = (bitmap ? bitmapCanvas : canvas).getBoundingClientRect();
       result.textContent = JSON.stringify({ mode: bitmap ? 'webgpu-bitmap' : present ? 'webgpu-canvas-clear' : 'webgpu-texture-clear', format, animate, samples: intervals.length,
         width: canvas.width, height: canvas.height,
-        submissions: singleSubmit ? 1 : 17, fence,
+        submissions: singleSubmit ? 1 : 17, fence, constantColor,
         adapter: adapterInfo,
         cssWidth: bounds.width, cssHeight: bounds.height,
         visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
