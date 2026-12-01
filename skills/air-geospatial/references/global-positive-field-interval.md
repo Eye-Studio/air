@@ -139,3 +139,8 @@ component <=0.04 preserved the grazing hit and both clear controls. The
 same 640x400 ABBA retained identical primary/HDR hashes; the paired trace
 delta was -0.037 ms (medians 0.585 to 0.548 ms). Treat this as a small
 single-view result, not a confirmed speedup across scenes or drivers.
+
+Three repeats with the same binary retained identical primary/HDR hashes.
+Paired trace deltas were -0.004608, -0.006144, and -0.002048 ms. For this
+view, the measured cost is effectively flat; the larger initial -0.037 ms
+should not be presented as a speedup. Other views/backends remain untested.
