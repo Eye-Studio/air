@@ -209,6 +209,13 @@ The checkout's default asset root contains only z7 columns 127-129, and
 the default-install CPU check fails on missing column 0. This separate
 fixture run does not qualify the default install or full-world coverage.
 
+External-root DX12/DXC follow-up: set `AIR_NATIVE_BMNG_DATA_ROOT` to the same
+absolute fixture project root as `AIR_INDEXED_BMNG_QA_FIXTURE`. The updated
+test deliberately supplied a default path with no manifest to the residency
+host. On RTX 3060 Ti it passed in 17.88 s, with the same west/east HDR deltas
+and exact outside fallback. That proves worker admission and frame-boundary
+publication from the external root, not an installed whole-world package.
+
 **Exact `cargo` invocation** (library crate `air_native`, module path from
 `native/src/gfx/mod.rs`):
 

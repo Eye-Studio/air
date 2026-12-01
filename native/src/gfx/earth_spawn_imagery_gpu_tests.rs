@@ -378,6 +378,16 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         qa_fixture_root.join(pack_rel).join("manifest.json").is_file(),
         "QA fixture root must contain {pack_rel}/manifest.json (11-file adjacent-z7 chain)"
     );
+    let admission_root = match std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT") {
+        Some(external_root) => {
+            assert_eq!(PathBuf::from(external_root), qa_fixture_root);
+            let missing = qa_fixture_root.join("qa-missing-default-bmng-root");
+            assert!(!missing.join(pack_rel).join("manifest.json").exists());
+            println!("Indexed BMNG host QA: default pack absent; using external root");
+            missing
+        }
+        None => qa_fixture_root,
+    };
 
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
         .is_test(true)
@@ -514,7 +524,7 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     let mut residency = NativeIndexedBmngImageryResidencyHost::new(true);
     residency.bind_planet_scene(1);
     residency.adopt_warmup_terrain_mips(Some(mipmaps));
-    residency.observe_camera(inside.cam_pos, inside.body_center, qa_fixture_root.clone());
+    residency.observe_camera(inside.cam_pos, inside.body_center, admission_root.clone());
     assert_eq!(
         residency.owner().target_window_key(),
         Some(window.window_key.as_str()),
@@ -570,14 +580,14 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, east_lon as f32),
         ALT_M,
     );
-    residency.observe_camera(east.cam_pos, east.body_center, qa_fixture_root.clone());
+    residency.observe_camera(east.cam_pos, east.body_center, admission_root.clone());
     publish(&mut residency, &mut frame);
     assert_eq!(frame.terrain_tile, [0.0; 4], "west atlas must be retired on exit");
     let east_off = harness.render(&frame, &east);
     let west_after_exit = harness.render(&frame, &inside);
     assert!(rgb_l1(inside_off, west_after_exit) < FALLBACK_EPS);
 
-    residency.observe_camera(east.cam_pos, east.body_center, qa_fixture_root);
+    residency.observe_camera(east.cam_pos, east.body_center, admission_root);
     wait_for_atlas(&mut residency);
     publish(&mut residency, &mut frame);
     assert_eq!(frame.terrain_tile, east_window.terrain_tile);
