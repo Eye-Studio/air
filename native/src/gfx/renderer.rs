@@ -454,6 +454,7 @@ impl GpuRenderer {
         let progress = self.progress.clone();
         let device = self.device.clone();
         let (tx, rx) = mpsc::channel();
+        log::debug!("Shared Pro optional after present: {kind:?} profile={}", profile.id());
         match std::thread::Builder::new()
             .name("pro-optional-warmup".into())
             .spawn(move || {
@@ -758,9 +759,6 @@ impl GpuRenderer {
         }
 
         let ray_ready = self.is_ray_ready();
-        if draw_scene && ray_ready {
-            self.schedule_optional();
-        }
 
         let view = ViewState {
             orbital_coordinates: Some(super::uniforms::OrbitalCoordinates::from_body_relative(
@@ -1202,6 +1200,12 @@ impl GpuRenderer {
             self.adapter_name,
             scene.kind().label()
         ));
+
+        // Present the usable base graph before letting an optional compiler
+        // worker contend with the render path for the same device.
+        if draw_scene && ray_ready {
+            self.schedule_optional();
+        }
 
         Ok(())
     }

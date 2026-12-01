@@ -1,5 +1,14 @@
 # Current Agent Handoff
 
+## Native orbit base present before optional compilation (2026-12-01)
+
+Native Jolt release on RTX 3060 Ti/Vulkan, `--scene orbit`, with
+`RUST_LOG=info,air_native::gfx::renderer=debug`: the log recorded base ready,
+`optional after present`, then reflection compile and ready, without errors.
+The renderer schedules optional work after base-frame presentation rather
+than before the first submit; this does not prove subsequent frame pacing
+while a cold driver compile is in progress. Driver caches were untouched.
+
 ## Native orbit reflection reentry (2026-12-01)
 
 Windows release with native Jolt, Vulkan, RTX 3060 Ti: Orbit -> menu ->
