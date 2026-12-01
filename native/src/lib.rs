@@ -9,7 +9,8 @@ pub mod physics;
 mod platform;
 mod player;
 /// Backend-neutral XR pose / asymmetric projection / controller ABI (CPU only).
-/// Mono desktop path unchanged; no gfx or OpenXR host wiring in this milestone.
+/// Optional Windows frame adapter: `platform::openxr_frame` with `--features openxr-frame`.
+/// Mono desktop default unchanged; no runtime init or gfx wiring in this milestone.
 pub mod presentation;
 mod rocket;
 mod scene;

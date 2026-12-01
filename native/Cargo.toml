@@ -25,6 +25,9 @@ cc = "1"
 # Optional real Jolt Physics backend (joltc-sys). Off by default so gl-native
 # stays buildable without CMake/libclang. Not the game/settings default yet.
 native-jolt = ["dep:joltc-sys"]
+# Windows-only OpenXR frame adapter over the presentation CPU contract.
+# Does not enable XR game host, Vulkan enable2, or headset rendering.
+openxr-frame = ["dep:openxr"]
 
 [patch.crates-io]
 # wgpu 24 DX12 omits UAV barriers for write-only -> read-only storage textures.
@@ -46,6 +49,7 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 # SecondHalfGames/jolt-rust registry pin (Jolt 5.0.0 via JoltC). Optional.
 joltc-sys = { version = "=0.3.1", optional = true }
 log = "0.4"
+openxr = { version = "=0.22.0", optional = true, default-features = false, features = ["loaded"] }
 pollster = "0.4"
 serde_json = "1"
 wgpu = { version = "24", features = ["spirv"] }

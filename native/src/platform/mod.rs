@@ -1,5 +1,7 @@
 //! Host services; no gameplay, physics or rendering policy.
 pub mod assets;
+#[cfg(all(feature = "openxr-frame", target_os = "windows"))]
+pub mod openxr_frame;
 #[cfg(any(target_os = "android", test))]
 pub mod packaged_assets;
 #[cfg(target_os = "android")]
