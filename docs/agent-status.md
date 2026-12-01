@@ -18,7 +18,12 @@ verified pack's asset root, and `AIR_FRAME_PROFILE=1`; launch with
 `--scene earth`. The 35-second nadir path at 23 N, 0 E starts at ray
 readiness. Compare the atlas publication and overview-restoration log
 timestamps with frame-profile windows. This mode does not move the game
-player, and build success is not a presented descent or FPS result.
+player. A windowed RTX 3060 Ti Vulkan run at 640x400 internal resolution
+published z3 -> z4 -> z5 -> z6 -> z7 at +9/+10/+12/+13/+15 seconds.
+Each upload submission cost 1.135-1.329 ms CPU and z7 remained published
+through the end. This was an ordinary present path with another native
+instance still open, not an isolated FPS or p95 measurement. Visual
+coverage and a matched indexed-on/off frame-cadence comparison remain open.
 
 ## Native orbit staged cache reentry (2026-12-01)
 
