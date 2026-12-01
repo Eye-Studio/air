@@ -729,12 +729,6 @@ fn relief_ray_view(world_ray_origin: [f32; 3], forward: [f32; 3], geodetic_up: [
     }
 }
 
-fn lat_lon_from_unit(u: [f32; 3]) -> (f64, f64) {
-    let lat = f64::from(u[1].clamp(-1.0, 1.0).asin()) * 180.0 / std::f64::consts::PI;
-    let lon = f64::from(u[0].atan2(u[2])) * 180.0 / std::f64::consts::PI;
-    (lat, lon)
-}
-
 fn smooth_ray_occluded_cpu(
     ro: [f32; 3],
     rd: [f32; 3],
@@ -914,11 +908,17 @@ fn native_global_positive_field_interval_low_sun_gpu() {
         None,
     ))
     .expect("low-sun witness device");
+    let diagnostic_budget = std::env::var("AIR_LOW_SUN_DIAG_MARCH_STEPS").ok().map(|value| {
+        let steps: u32 = value.parse().expect("diagnostic march steps must be an integer");
+        assert!((1..=4096).contains(&steps), "diagnostic march steps out of range");
+        println!("Low-sun QA diagnostic march budget: {steps}");
+        steps
+    });
     let trace_source = |source: &str| {
-        if std::env::var("AIR_LOW_SUN_DIAG_EXTENDED_MARCH").as_deref() == Ok("1") {
+        if let Some(steps) = diagnostic_budget {
             const BUDGET: &str = "const GLOBAL_RELIEF_MAX_STEPS: i32 = 192;";
             assert_eq!(source.matches(BUDGET).count(), 1);
-            source.replace(BUDGET, "const GLOBAL_RELIEF_MAX_STEPS: i32 = 4096;")
+            source.replace(BUDGET, &format!("const GLOBAL_RELIEF_MAX_STEPS: i32 = {steps};"))
         } else {
             source.to_owned()
         }
