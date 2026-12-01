@@ -370,13 +370,16 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         Ok("1") => {}
         _ => panic!("Set AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1 for this opt-in indexed BMNG GPU readback"),
     }
-    let qa_root = std::env::var("AIR_INDEXED_BMNG_QA_FIXTURE")
-        .expect("Set AIR_INDEXED_BMNG_QA_FIXTURE to project root with staged adjacent-z7 tiles-lod");
-    let qa_fixture_root = PathBuf::from(qa_root);
+    let dateline_root = std::env::var_os("AIR_INDEXED_BMNG_DATELINE_FIXTURE");
+    let dateline = dateline_root.is_some();
+    let qa_fixture_root = PathBuf::from(dateline_root.unwrap_or_else(|| {
+        std::env::var_os("AIR_INDEXED_BMNG_QA_FIXTURE")
+            .expect("Set AIR_INDEXED_BMNG_QA_FIXTURE to the staged project root")
+    }));
     let pack_rel = indexed_bmng_pack_root_rel();
     assert!(
         qa_fixture_root.join(pack_rel).join("manifest.json").is_file(),
-        "QA fixture root must contain {pack_rel}/manifest.json (11-file adjacent-z7 chain)"
+        "QA fixture root must contain {pack_rel}/manifest.json"
     );
     let admission_root = match std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT") {
         Some(external_root) => {
@@ -427,20 +430,22 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     ))
     .unwrap();
 
-    let window = imagery_window_at_z7(INDEXED_BMNG_QA_INSIDE_LAT, INDEXED_BMNG_QA_INSIDE_LON)
+    let inside_lat = if dateline { 66.0 } else { INDEXED_BMNG_QA_INSIDE_LAT };
+    let inside_lon = if dateline { 179.9 } else { INDEXED_BMNG_QA_INSIDE_LON };
+    let window = imagery_window_at_z7(inside_lat, inside_lon)
         .expect("QA window plan");
-    assert_eq!(window.window_key, "imagery-window/7/127/47");
+    assert_eq!(window.window_key, if dateline { "imagery-window/7/255/16" } else { "imagery-window/7/127/47" });
     assert!(
         contains_point_in_z7_window(
             window.bounds,
-            INDEXED_BMNG_QA_INSIDE_LAT,
-            INDEXED_BMNG_QA_INSIDE_LON,
+            inside_lat,
+            inside_lon,
         ),
         "inside witness must lie in admitted window bounds {:?}",
         window.bounds
     );
     assert!(
-        !contains_point_in_z7_window(window.bounds, 60.0, INDEXED_BMNG_QA_INSIDE_LON),
+        !contains_point_in_z7_window(window.bounds, 60.0, inside_lon),
         "outside witness lat must fall outside admitted window bounds"
     );
 
@@ -511,15 +516,22 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         ..Default::default()
     };
 
+    if dateline {
+        frame.sun_dir = radial_at_lat_lon_deg(inside_lat as f32, 180.0);
+    }
     let inside = geodetic_nadir_view(
-        radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, INDEXED_BMNG_QA_INSIDE_LON as f32),
+        radial_at_lat_lon_deg(inside_lat as f32, inside_lon as f32),
         ALT_M,
     );
-    let outside = geodetic_nadir_view(radial_at_lat_deg(60.0), ALT_M);
+    let outside = geodetic_nadir_view(radial_at_lat_lon_deg(60.0, inside_lon as f32), ALT_M);
+    let wrapped = dateline.then(|| geodetic_nadir_view(
+        radial_at_lat_lon_deg(inside_lat as f32, -179.9), ALT_M,
+    ));
 
     frame.terrain_tile = [0.0; 4];
     let inside_off = harness.render(&frame, &inside);
     let outside_off = harness.render(&frame, &outside);
+    let wrapped_off = wrapped.as_ref().map(|view| harness.render(&frame, view));
 
     let mut residency = NativeIndexedBmngImageryResidencyHost::new(true);
     residency.bind_planet_scene(1);
@@ -571,6 +583,18 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         window.window_key,
         window.terrain_tile,
     );
+
+    if let Some(wrapped) = wrapped {
+        residency.observe_camera(wrapped.cam_pos, wrapped.body_center, admission_root);
+        assert_eq!(residency.owner().target_window_key(), Some(window.window_key.as_str()));
+        assert!(!residency.has_admission_transport(), "dateline crossing must retain the resident atlas");
+        publish(&mut residency, &mut frame);
+        assert_eq!(frame.terrain_tile, window.terrain_tile);
+        let delta_wrapped = rgb_l1(wrapped_off.unwrap(), harness.render(&frame, &wrapped));
+        assert!(delta_wrapped > COLOR_MIN_DELTA, "wrapped-side atlas HDR delta={delta_wrapped}");
+        println!("Indexed BMNG dateline crossing retained the atlas; wrapped HDR delta={delta_wrapped}");
+        return;
+    }
 
     let east_lon = 1.6;
     let east_window = imagery_window_at_z7(INDEXED_BMNG_QA_INSIDE_LAT, east_lon).unwrap();

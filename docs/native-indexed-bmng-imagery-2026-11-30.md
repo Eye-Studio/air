@@ -54,6 +54,14 @@ against all four real JPEGs, comparing decoded RGBA row-for-row with the
 production atlas; both +179.9 and -179.9 select the same window. This is
 not a date-line GPU image test.
 
+The same fixture can include four additional verified JPEGs at z7 columns
+255/0, rows 16/17. With `AIR_INDEXED_BMNG_DATELINE_FIXTURE` selecting this
+root, the ignored native GPU readback uses 66 N and explicit daylight.
+RTX 3060 Ti / DX12 passed in 13.34 s: HDR deltas 0.035079956 at +179.9
+and 0.029281616 at -179.9, zero outside coverage, and no new admission
+across the seam. The 23 N fixture is suitable for CPU placement only:
+all four of its JPEGs decode to a uniform ocean color.
+
 The native residency host reads `AIR_NATIVE_BMNG_DATA_ROOT` at renderer
 creation. When set to an absolute directory, only indexed BMNG reads use
 that directory, with the same `assets/world/imagery/nasa-bmng-august/tiles-lod`
