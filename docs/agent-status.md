@@ -221,6 +221,13 @@ device: 120 visible/focused samples, median 8.30 ms, p95 8.40 ms.
 This rejects a blanket 1 Hz browser cap in that session; it does not
 isolate the Rocket renderer from compositor or workload interactions.
 
+`tests/idle-raf-cadence.html` clear-only WebGPU control reproduced the
+slowdown with no scene, WASM, tiles or shader pipelines. Chrome loopback,
+2195x1140 canvas, 16 continuously visible/focused samples: RAF median
+1008.20 ms, p95 1008.40 ms. GPU canvas/submission is sufficient in this
+environment, but the control does not yet separate GPU submit from
+canvas presentation, compositor behavior or other open GPU workloads.
+
 The web suite's BMNG distribution test may use a complete installed pack
 through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
 the incomplete checkout fixture; it must never fetch/cook production data.
