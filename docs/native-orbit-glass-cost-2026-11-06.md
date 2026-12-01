@@ -112,3 +112,12 @@ matched primary and HDR byte-for-byte; ABBA whole-graph medians were
 candidate and differ by 0.612 ms. This run does not establish a DX12 gain
 or regression. Keep the 912 B format QA-only: the measured storage reduction
 and Vulkan lead are real, but do not justify enabling it across backends.
+
+Same-process DX12/DXC follow-up: add `AIR_ORBIT_RECONSTRUCTED_GLASS_PAIRED=1`
+to the native replay command. Both graphs and storage allocations are ready
+before timing; each ABBA arm emits one untimed and four timed frames, with
+readback after each complete block. Block medians (baseline/candidate ms):
+14.940/15.320, 14.138/13.896, 13.953/13.827, 14.184/13.816. Exact primary and
+HDR comparisons passed before timing. The last three blocks favor the small
+stride, but the first does not. This remains a 640x400 fixed-view GPU result,
+not evidence of a windowed frame or first-load improvement.

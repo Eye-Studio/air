@@ -283,6 +283,54 @@ fn run_fixed_frame(kind: GameSceneKind) {
         assert_eq!(baseline.1, candidate.1, "Glass ABI changed primary visibility");
         assert!(baseline.0 == candidate.0, "Glass ABI changed final HDR");
         println!("Orbit reconstructed Glass: 1104/912-byte primary and HDR match exactly");
+        if std::env::var("AIR_ORBIT_RECONSTRUCTED_GLASS_PAIRED").as_deref() == Ok("1") {
+            let mut reference = pollster::block_on(ProFrameGraph::new(&device, profile, &progress)).unwrap();
+            reference.attach(pollster::block_on(OptionalPasses::compile(
+                &device, profile, OptionalKind::Reflections, &progress,
+            )).unwrap());
+            let mut reference_targets = reference.create_targets(&device, &scene, &focus).unwrap();
+            let queries = device.create_query_set(&wgpu::QuerySetDescriptor {
+                label: Some("orbit-glass-paired"), ty: wgpu::QueryType::Timestamp, count: 32,
+            });
+            let make_buffer = |usage| device.create_buffer(&wgpu::BufferDescriptor {
+                label: None, size: 256, usage, mapped_at_creation: false,
+            });
+            let resolve = make_buffer(wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC);
+            let readback = make_buffer(wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ);
+            for block in 0..4 {
+                let mut encoder = device.create_command_encoder(&Default::default());
+                for (arm, experiment) in FULL_SCENE_ABBA.into_iter().enumerate() {
+                    let (active, targets) = if experiment {
+                        (&graph, &mut targets)
+                    } else {
+                        (&reference, &mut reference_targets)
+                    };
+                    let captured = active.trace.capture_view(&device, &frame, &view, &buffers, &textures).unwrap();
+                    for sample in 0usize..5 {
+                        let slot = (arm * 8 + sample.saturating_sub(1) * 2) as u32;
+                        if sample > 0 { encoder.write_timestamp(&queries, slot); }
+                        buffers.encode_surface_rebase(&device, &mut encoder, surface_shift).unwrap();
+                        active.encode_with_character(&device, &mut encoder, &captured, targets,
+                            options, Some(CharacterComposition {
+                                pass: &character.pass, uniforms: &character_uniforms, materials: &textures,
+                            })).unwrap();
+                        if sample > 0 { encoder.write_timestamp(&queries, slot + 1); }
+                    }
+                }
+                encoder.resolve_query_set(&queries, 0..32, &resolve, 0);
+                encoder.copy_buffer_to_buffer(&resolve, 0, &readback, 0, 256);
+                queue.submit([encoder.finish()]);
+                let bytes = mapped(&device, &readback);
+                let samples: Vec<f64> = bytes.chunks_exact(16).map(|p| {
+                    let start = u64::from_le_bytes(p[..8].try_into().unwrap());
+                    let end = u64::from_le_bytes(p[8..].try_into().unwrap());
+                    assert!(end > start, "Non-positive paired GPU sample");
+                    (end - start) as f64 * f64::from(queue.get_timestamp_period()) / 1e6
+                }).collect();
+                println!("Orbit glass paired ABBA block={block} wholeGraphMs={samples:?}");
+            }
+            return;
+        }
     }
     if kind == GameSceneKind::Orbit
         && std::env::var("AIR_ORBIT_STAGED_GLASS_AB").as_deref() == Ok("1")
