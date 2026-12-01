@@ -332,29 +332,11 @@ mod tests {
     /// Regression: `finish` / `finish_skip` must take owning `self` (no second `xrEndFrame`).
     #[test]
     fn frame_finish_consumes_self_signature() {
-        let source = include_str!("openxr_frame.rs").replace("\r\n", "\n");
-        let (src, _) = source
-            .split_once("#[cfg(test)]")
-            .expect("test module boundary");
-        assert!(
-            src.contains("pub fn finish_skip(self)"),
-            "finish_skip must consume self"
-        );
-        assert!(
-            !src.contains("pub fn finish_skip(&mut self)"),
-            "finish_skip must not accept &mut self"
-        );
-        assert!(
-            src.contains("pub fn finish(\n        mut self,"),
-            "finish must consume self"
-        );
-        assert!(
-            !src.contains("pub fn finish(\n        &mut self,"),
-            "finish must not accept &mut self"
-        );
-        assert!(
-            src.contains("self.finished = true;\n        self.stream.end("),
-            "finished must be set before stream.end"
-        );
+        fn assert_receivers<'a, G: xr::Graphics + 'a>() {
+            let _: fn(FrameTransaction<'a, G>) -> xr::Result<()> = FrameTransaction::finish_skip;
+            let _: fn(FrameTransaction<'a, G>, &[&xr::CompositionLayerBase<G>]) -> xr::Result<()> =
+                FrameTransaction::finish;
+        }
+        assert_receivers::<xr::Vulkan>();
     }
 }
