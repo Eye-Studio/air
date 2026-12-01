@@ -550,7 +550,7 @@
     return changed === source ? source : window.EngineWgslModuleSelector.selectStageModuleSource(changed, entryPoint);
   }
 
-  function buildGlassTransportWGSL(ray, params) {
+  function buildGlassTransportWGSL(ray, params, { reconstructLeaf = false } = {}) {
     const stages = getGlassTransportStages(params);
     const builder = window.EngineGlassTransportBuilder;
     if (!builder?.generateGlassContinuations || typeof ray.createTiledGlassTransport !== 'function') {
@@ -559,7 +559,11 @@
     const graph = ray.createTiledGlassTransport(builder.generateGlassContinuations(
       buildRayPassWGSL(ray, 'glass', params), { primaryWater: params?.primaryWater }));
     const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'glass');
-    const compact = params?.primaryWater === false ? builder.compactOpaqueGlassTransport(split) : split;
+    if (reconstructLeaf && (params?.primaryWater !== false || stages === DRY_GLASS_SKY_TRANSPORT_STAGES)) {
+      throw new Error('Leaf reconstruction QA requires the five-stage dry Glass graph');
+    }
+    const compact = params?.primaryWater === false
+      ? builder.compactOpaqueGlassTransport(split, { reconstructLeaf }) : split;
     const selectedGraph = stages === DRY_GLASS_SKY_TRANSPORT_STAGES
       ? window.EngineLightingStageBuilder.splitGlassSkyStage(compact) : compact;
     return finalizeStageGraph(selectedGraph, params);

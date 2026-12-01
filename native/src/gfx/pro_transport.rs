@@ -108,7 +108,7 @@ impl ProTransportPass {
         kind: TransportKind,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
-        Self::new_reporting_with_overrides(device, profile, kind, progress, &[], false).await
+        Self::new_reporting_with_overrides(device, profile, kind, progress, &[], false, None).await
     }
 
     /// Opt-in QA only: production graph with one staged Direct module substituted.
@@ -126,6 +126,7 @@ impl ProTransportPass {
             progress,
             &[("directPrepare", prepare_source)],
             false,
+            None,
         )
         .await
     }
@@ -139,6 +140,26 @@ impl ProTransportPass {
             device, ShaderProfile::WorldDryRelief, TransportKind::Specular, progress,
             &[("specularSolarLighting", include_str!("../../shaders/generated/qa/cooperative-native-solar-remainder.wgsl"))],
             true,
+            None,
+        ).await
+    }
+
+    #[cfg(test)]
+    pub async fn new_for_qa_reconstructed_glass(
+        device: &wgpu::Device,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
+        Self::new_reporting_with_overrides(
+            device, ShaderProfile::WorldDryRelief, TransportKind::Glass, progress,
+            &[
+                ("glassPrepare", include_str!("../../shaders/generated/qa/reconstructed-glass-prepare.wgsl")),
+                ("glassExpand", include_str!("../../shaders/generated/qa/reconstructed-glass-expand.wgsl")),
+                ("glassLighting", include_str!("../../shaders/generated/qa/reconstructed-glass-lighting.wgsl")),
+                ("glassSolarLighting", include_str!("../../shaders/generated/qa/reconstructed-glass-solar-lighting.wgsl")),
+                ("glassCompose", include_str!("../../shaders/generated/qa/reconstructed-glass-compose.wgsl")),
+            ],
+            false,
+            Some(912),
         ).await
     }
 
@@ -149,14 +170,16 @@ impl ProTransportPass {
         progress: &ShaderProgress,
         overrides: &[(&str, &'static str)],
         cooperative_sky: bool,
+        stride_override: Option<u64>,
     ) -> Result<Self, String> {
         if !device.features().contains(Self::required_features()) {
             return Err("Device does not meet shared Direct storage requirements".into());
         }
         let graph = profile.graph(kind.id())?;
-        let stride = graph["bytesPerPixel"]
+        let canonical_stride = graph["bytesPerPixel"]
             .as_u64()
             .ok_or("Missing Direct record stride")?;
+        let stride = stride_override.unwrap_or(canonical_stride);
         if stride == 0 || stride % 16 != 0 {
             return Err("Invalid Direct scratch stride".into());
         }
@@ -165,6 +188,12 @@ impl ProTransportPass {
             .ok_or("Missing Direct stage order")?;
         if descriptors.is_empty() {
             return Err("Empty Direct graph".into());
+        }
+        if stride_override.is_some() && (kind != TransportKind::Glass || canonical_stride != 1104
+            || descriptors.len() != overrides.len()
+            || !descriptors.iter().all(|d| overrides.iter().filter(|(id, _)| d["id"].as_str() == Some(*id)).count() == 1))
+        {
+            return Err("Glass scratch override requires all dry stages".into());
         }
         // Validate fallible metadata before opening a GPU error scope.
         let specs = pro_resources::image_bindings(kind.id())?;

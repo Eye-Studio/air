@@ -262,6 +262,29 @@ fn run_fixed_frame(kind: GameSceneKind) {
     .unwrap();
     let mut targets = graph.create_targets(&device, &scene, &focus).unwrap();
     if kind == GameSceneKind::Orbit
+        && std::env::var("AIR_ORBIT_RECONSTRUCTED_GLASS_AB").as_deref() == Ok("1")
+    {
+        let render = |graph: &mut ProFrameGraph, targets: &mut ProFrameTargets| {
+            render_fixed_orbit_identity(
+                &device, &queue, graph, &buffers, &frame, &view, options, targets,
+                &scene, &textures, &character, &character_uniforms, surface_shift,
+            )
+        };
+        let baseline = render(&mut graph, &mut targets);
+        let Some(OptionalPasses::Reflections { specular, .. }) = graph.take_reflections() else {
+            panic!("Orbit needs the bundled reflection graph");
+        };
+        let glass = pollster::block_on(ProTransportPass::new_for_qa_reconstructed_glass(
+            &device, &progress,
+        )).unwrap();
+        graph.attach(OptionalPasses::Reflections { glass: Some(glass), specular });
+        targets = graph.create_targets(&device, &scene, &focus).unwrap();
+        let candidate = render(&mut graph, &mut targets);
+        assert_eq!(baseline.1, candidate.1, "Glass ABI changed primary visibility");
+        assert!(baseline.0 == candidate.0, "Glass ABI changed final HDR");
+        println!("Orbit reconstructed Glass: 1104/912-byte primary and HDR match exactly");
+    }
+    if kind == GameSceneKind::Orbit
         && std::env::var("AIR_ORBIT_STAGED_GLASS_AB").as_deref() == Ok("1")
     {
         let render = |graph: &mut ProFrameGraph, targets: &mut ProFrameTargets, frame: &FrameState| {

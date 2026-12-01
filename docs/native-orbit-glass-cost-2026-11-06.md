@@ -97,3 +97,11 @@ are unchanged. `AIR_GLASS_RECONSTRUCT_LEAF_QA=1` with the ignored
 Ti/Vulkan, with two reused frames, tile edges and omitted-stage controls.
 The fixture uses deterministic geometry and atmosphere stubs. It does not
 measure live Orbit, validate DX12/WebGPU, or establish a runtime speedup.
+
+Full native Orbit follow-up: `AIR_ORBIT_RECONSTRUCTED_GLASS_AB=1` in the
+ignored `native_orbit_fixed_frame_gpu` test substitutes all five dry Glass
+stages plus stride, keeping Specular and scene inputs fixed. Vulkan on
+RTX 3060 Ti: the primary buffers and final HDR matched exactly. Same binary,
+four sequential processes in ABBA order, whole-graph medians (16 samples
+each): 16.347 / 15.906 / 15.947 / 16.357 ms. This is a fixed 640x400 view,
+not windowed FPS or evidence about other platforms. Default remains 1104 B.
