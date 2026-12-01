@@ -69,6 +69,14 @@ the previous west/overview/east behavior (west/east deltas 0.057128906 and
 0.025024414, zero outside). The optional Vulkan SDK validation layer was
 absent; neither run is a windowed FPS measurement.
 
+Projected-detail GPU gate on Vulkan (same external dateline root): an
+injected 20 km/pixel footprint started no tile worker. At 100 m/pixel
+the atlas published. Returning to 20 km/pixel restored byte-equivalent
+parent HDR at the test pixel, and 100 m/pixel reentry restored the same
+detail delta. One headless test passed in 5.45 s. This verifies the actual
+host threshold and frame-boundary GPU transition, not the live camera
+footprint calculation or presented FPS.
+
 The native residency host reads `AIR_NATIVE_BMNG_DATA_ROOT` at renderer
 creation. When set to an absolute directory, only indexed BMNG reads use
 that directory, with the same `assets/world/imagery/nasa-bmng-august/tiles-lod`

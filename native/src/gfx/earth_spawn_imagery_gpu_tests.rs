@@ -536,7 +536,15 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     let mut residency = NativeIndexedBmngImageryResidencyHost::new(true);
     residency.bind_planet_scene(1);
     residency.adopt_warmup_terrain_mips(Some(mipmaps));
-    residency.observe_camera(inside.cam_pos, inside.body_center, admission_root.clone());
+    if dateline {
+        residency.observe_projected_camera(
+            inside.cam_pos, inside.body_center, admission_root.clone(), 20_000.0, BODY_RADIUS as f32,
+        );
+        assert!(!residency.has_admission_transport(), "distant footprint must not start a tile read");
+    }
+    residency.observe_projected_camera(
+        inside.cam_pos, inside.body_center, admission_root.clone(), 100.0, BODY_RADIUS as f32,
+    );
     assert_eq!(
         residency.owner().target_window_key(),
         Some(window.window_key.as_str()),
@@ -585,7 +593,9 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     );
 
     if let Some(wrapped) = wrapped {
-        residency.observe_camera(wrapped.cam_pos, wrapped.body_center, admission_root);
+        residency.observe_projected_camera(
+            wrapped.cam_pos, wrapped.body_center, admission_root.clone(), 100.0, BODY_RADIUS as f32,
+        );
         assert_eq!(residency.owner().target_window_key(), Some(window.window_key.as_str()));
         assert!(!residency.has_admission_transport(), "dateline crossing must retain the resident atlas");
         publish(&mut residency, &mut frame);
@@ -593,6 +603,22 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         let delta_wrapped = rgb_l1(wrapped_off.unwrap(), harness.render(&frame, &wrapped));
         assert!(delta_wrapped > COLOR_MIN_DELTA, "wrapped-side atlas HDR delta={delta_wrapped}");
         println!("Indexed BMNG dateline crossing retained the atlas; wrapped HDR delta={delta_wrapped}");
+        residency.observe_projected_camera(
+            wrapped.cam_pos, wrapped.body_center, admission_root.clone(), 20_000.0, BODY_RADIUS as f32,
+        );
+        publish(&mut residency, &mut frame);
+        assert_eq!(frame.terrain_tile, [0.0; 4]);
+        assert!(!residency.has_admission_transport());
+        assert_eq!(harness.render(&frame, &wrapped), wrapped_off.unwrap());
+        residency.observe_projected_camera(
+            wrapped.cam_pos, wrapped.body_center, admission_root, 100.0, BODY_RADIUS as f32,
+        );
+        wait_for_atlas(&mut residency);
+        publish(&mut residency, &mut frame);
+        assert_eq!(frame.terrain_tile, window.terrain_tile);
+        let delta_reentry = rgb_l1(wrapped_off.unwrap(), harness.render(&frame, &wrapped));
+        assert_eq!(delta_reentry, delta_wrapped);
+        println!("Indexed BMNG projected footprint: detail -> exact parent -> same detail");
         return;
     }
 
