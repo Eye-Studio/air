@@ -138,10 +138,24 @@ fn run_fixed_frame(kind: GameSceneKind) {
     let mut camera = authored.default_camera();
     camera.mode = CameraMode::Ball;
     camera.follow_player(player.position, snapshot.character.up, &authored);
+    let bmng_root = (kind == GameSceneKind::Orbit)
+        .then(|| std::env::var_os("AIR_ORBIT_BMNG_READBACK_ROOT"))
+        .flatten()
+        .map(std::path::PathBuf::from);
+    let body_center = authored.body_center_world();
+    let lat = 23_f64.to_radians();
+    let radial = crate::math::Vec3::new(0.0, lat.sin(), lat.cos());
+    if bmng_root.is_some() {
+        camera.pos = body_center.add(radial.scale(authored.gravity_body_radius_f64() + 180_000.0));
+        camera.look_at(body_center, body_center);
+    }
     let basis = camera.basis_for_scene(&authored);
     let mut frame = FrameState::default();
     frame.apply_scene_settings(&authored, &Settings::default());
     frame.time = 12.5;
+    if bmng_root.is_some() {
+        frame.sun_dir = radial.as_f32();
+    }
     frame.render_width = WIDTH as f32;
     frame.render_height = HEIGHT as f32;
     let scene_gpu = authored.to_gpu();
@@ -188,7 +202,14 @@ fn run_fixed_frame(kind: GameSceneKind) {
         },
     )
     .unwrap();
-    let textures = decoded.upload(&device, &queue, None).unwrap();
+    let terrain_mips = bmng_root.as_ref().map(|_| {
+        pollster::block_on(crate::gfx::textures::mipmap::MipmapPass::new_with_format(
+            &device, wgpu::TextureFormat::Rgba8UnormSrgb,
+        )).unwrap()
+    });
+    let (textures, _) = DecodedSceneTextures::upload_with_spawn(
+        &device, &queue, &decoded, None, terrain_mips.as_ref(), None, bmng_root.is_some(),
+    ).unwrap();
     drop(decoded);
     let mut character = pollster::block_on(NativeCharacter::new(&device)).unwrap();
     let character_uniforms = character
@@ -261,6 +282,40 @@ fn run_fixed_frame(kind: GameSceneKind) {
     )
     .unwrap();
     let mut targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    if let Some(root) = bmng_root {
+        use crate::world::indexed_bmng_imagery::{
+            admit_indexed_bmng_window_atlas, indexed_bmng_pack_root_rel, indexed_bmng_window_at,
+        };
+        let lat = radial.y.asin().to_degrees();
+        let lon = radial.x.atan2(radial.z).to_degrees();
+        let window = indexed_bmng_window_at(lat, lon, 5).unwrap();
+        let atlas = admit_indexed_bmng_window_atlas(
+            &root, indexed_bmng_pack_root_rel(), 5, window.x0, window.y0,
+        ).unwrap();
+        let mut render = |frame: &FrameState| render_fixed_orbit_identity(
+            &device, &queue, &mut graph, &buffers, frame, &view, options, &mut targets,
+            &scene, &textures, &character, &character_uniforms, surface_shift,
+        );
+        let (coarse, coarse_primary) = render(&frame);
+        crate::gfx::textures::publish_spawn_imagery_atlas(
+            &device, &queue, terrain_mips.as_ref().unwrap(), textures.terrain(), &atlas.rgba,
+        ).unwrap();
+        frame.terrain_tile = atlas.terrain_tile;
+        let (detailed, detailed_primary) = render(&frame);
+        let changed = coarse.chunks_exact(8).zip(detailed.chunks_exact(8))
+            .filter(|(a, b)| a[..6] != b[..6]).count();
+        frame.terrain_tile = [0.0; 4];
+        assert!(coarse == render(&frame).0, "Overview HDR did not restore exactly");
+        let material = finite_rgba(
+            &read_bytes(&device, &queue, &targets.primary.textures()[2], 8),
+            "Orbit BMNG primary material",
+        );
+        let gravity_pixels = material.iter().filter(|pixel| (pixel[2] as u32 & 1) != 0).count();
+        let ring_pixels = material.iter().filter(|pixel| (pixel[2] as u32 & 4) != 0).count();
+        assert!(changed > 0, "BMNG did not change Orbit HDR: window={} camera=({lat}, {lon}) gravity={gravity_pixels} ring={ring_pixels} primary-changed={}", atlas.window_key, coarse_primary != detailed_primary);
+        println!("Orbit BMNG HDR: {} changed {changed} pixels; overview restored exactly", atlas.window_key);
+        return;
+    }
     if kind == GameSceneKind::Orbit
         && std::env::var("AIR_ORBIT_RECONSTRUCTED_GLASS_AB").as_deref() == Ok("1")
     {

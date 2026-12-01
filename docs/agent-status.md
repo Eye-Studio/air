@@ -52,7 +52,11 @@ ownership. Windows/Jolt, RTX 3060 Ti Vulkan, 640x400: the WorldDryRelief
 graph published `imagery-window/5/47/15` at orbit spawn (1.415 ms CPU
 submission). Five base-graph cadence windows reported p50 9.651-9.789 ms
 and p95 10.298-10.578 ms. Optional graph completion and visual coverage
-were not checked by this short run.
+were not checked by this short run. A separate fixed-frame full-graph Vulkan
+readback at 180 km over 23 N, 0 E changed 255,863 of 256,000 HDR pixels
+with real z5 imagery and restored the overview byte-for-byte when disabled.
+Run `native_orbit_fixed_frame_gpu` with `AIR_ORBIT_BMNG_READBACK_ROOT` set
+to the pack root. The view looks directly at land, not through the ring.
 
 ## Native orbit staged cache reentry (2026-12-01)
 
