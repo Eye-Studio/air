@@ -197,7 +197,15 @@ AtmosphereTransport provider. The candidate now stores two adjacent RGBA32F
 texels per 2x2 quad (RGB scatter plus validity, RGB transmission) under the
 same binding. Resolve applies per-channel Beer length correction and keeps the
 canonical per-pixel fallback. The real runtime provider is covered by the
-builder tests, not yet by live GPU activation or matched image/timing.
+builder tests. Local Chrome at e9593397a (Orbit 23 N / 0.05 E / 1 km,
+1097x570 render, resident ETOPO60 35/12) confirmed automatic and selected
+active, no owner error, and both GPU passes: produce 16.19 ms median /
+21.85 ms p95, resolve 14.09 / 20.77 ms (22 samples each). Earlier canonical
+pass in that session was 50.50 ms median (84 samples) but reflections
+attached during the run, wall-clock illumination was unlocked, RAF was
+about 1 Hz, and rolling frame totals mixed render graphs. The captured
+view was almost black; this is not evidence of image parity or FPS.
+Require same-view fixed-light HDR/presentation A/B before any default change.
 
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.
