@@ -119,3 +119,11 @@ rewrite cannot resolve this miss. An overview-specific candidate needs a
 bounded angular domain, conservative height/radial bounds within it, and the
 existing global fallback at seams or poles. Keep the 192-step QA gate strict
 and remeasure full-scene timing before promoting any candidate.
+
+QA-only cell bound (`AIR_LOW_SUN_DIAG_OVERVIEW_CELL=1`) now passes on Vulkan
+at the unchanged 192-step budget: baseline misses, candidate hits at
+7464.155 m versus the 7535 m CPU witness, and both clear controls agree.
+`native/src/gfx/overview_relief_cell_qa.wgsl` bounds the radial rate and
+the bilinear height derivatives within a 512 m angular neighborhood of one
+cell. It falls back to the existing global rate near cell edges and poles.
+This is one grazing-ray witness, not coverage of all cells or frame cost.

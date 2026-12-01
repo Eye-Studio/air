@@ -928,9 +928,17 @@ fn native_global_positive_field_interval_low_sun_gpu() {
         &trace_source(include_str!("../../shaders/generated/qa/global-positive-field-interval-baseline.wgsl")),
     ))
     .expect("low-sun baseline trace");
+    let mut candidate_source = trace_source(include_str!("../../shaders/generated/qa/global-positive-field-interval-candidate.wgsl"));
+    let cell_diagnostic = std::env::var("AIR_LOW_SUN_DIAG_OVERVIEW_CELL").as_deref() == Ok("1");
+    if cell_diagnostic {
+        assert!(diagnostic_budget.is_none(), "test the cell bound at the default march budget");
+        let start = candidate_source.find("fn globalReliefTraceSample(").expect("overview sample start");
+        let end = start + candidate_source[start..].find("\n}").expect("overview sample end") + 2;
+        candidate_source.replace_range(start..end, include_str!("overview_relief_cell_qa.wgsl"));
+    }
     let candidate = pollster::block_on(super::pro_trace::ProTracePass::new_for_qa_trace_wgsl(
         &device,
-        &trace_source(include_str!("../../shaders/generated/qa/global-positive-field-interval-candidate.wgsl")),
+        &candidate_source,
     ))
     .expect("low-sun candidate trace");
     let packet = load_default_relief(f64::from(RADIUS)).expect("embedded ETOPO overview packet");
@@ -1082,15 +1090,16 @@ fn native_global_positive_field_interval_low_sun_gpu() {
             (base[3] - cand[3]).abs()
         );
         assert!(
-            (base[3] - cand[3]).abs() <= POSITIVE_FIELD_AB_DEPTH_EPS,
+            (cell_diagnostic && expect_relief_hit && base[3] < 0.0)
+                || (base[3] - cand[3]).abs() <= POSITIVE_FIELD_AB_DEPTH_EPS,
             "{label}: interval depth baseline {} vs candidate {} (eps={POSITIVE_FIELD_AB_DEPTH_EPS})",
             base[3],
             cand[3]
         );
         if expect_relief_hit {
-            assert!(base[3] > 0.0 && cand[3] > 0.0, "{label}: ETOPO must block solar ray");
+            assert!((cell_diagnostic || base[3] > 0.0) && cand[3] > 0.0, "{label}: ETOPO must block solar ray");
             assert!(
-                (base[3] - cpu_blocker_first_m).abs() <= march_oracle_tol_m
+                (cell_diagnostic || (base[3] - cpu_blocker_first_m).abs() <= march_oracle_tol_m)
                     && (cand[3] - cpu_blocker_first_m).abs() <= march_oracle_tol_m,
                 "{label}: GPU depth base={base_d} cand={cand_d} vs CPU first-hit {cpu_blocker_first_m} (tol={march_oracle_tol_m})",
                 base_d = base[3],
