@@ -249,6 +249,12 @@ An independent visible DOM transform animation during native canvas clear
 did not restore cadence either (16 focused samples, 1008.20 ms median,
 1008.40 ms p95). Do not add a keep-alive animation to the game.
 
+Visible Canvas 2D with `willReadFrequently` and no WebGPU device had normal
+median 8.40 ms but a 1008.30 ms tail over 16 focused samples. This shows
+the long interval is not exclusive to WebGPU, although its sustained
+almost-1-Hz cadence was not reproduced in Canvas 2D. Edge was unavailable
+in the browser control session, so no cross-browser conclusion is supported.
+
 The web suite's BMNG distribution test may use a complete installed pack
 through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
 the incomplete checkout fixture; it must never fetch/cook production data.

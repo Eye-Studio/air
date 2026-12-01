@@ -9,10 +9,12 @@
 <button id="alternateSample" type="button">Sample 16 alternate-format canvas intervals</button>
 <button id="bitmapSample" type="button">Sample 16 bitmap presentation intervals</button>
 <button id="animationSample" type="button">Sample 16 canvas intervals with DOM animation</button>
+<button id="cpuCanvasSample" type="button">Sample 16 Canvas 2D intervals</button>
 <pre id="result" aria-live="polite">Ready. No renderer or GPU device.</pre>
 <div id="animationMarker" hidden style="width: 12px; height: 12px; background: orange"></div>
 <canvas width="2195" height="1140" style="width: 100%; max-height: 65vh" hidden></canvas>
 <canvas id="bitmapCanvas" width="2195" height="1140" style="width: 100%; max-height: 65vh" hidden></canvas>
+<canvas id="cpuCanvas" width="2195" height="1140" style="width: 100%; max-height: 65vh" hidden></canvas>
 <script type="module">
   const button = document.querySelector('#sample');
   const result = document.querySelector('#result');
@@ -22,11 +24,14 @@
   const bitmapButton = document.querySelector('#bitmapSample');
   const animationButton = document.querySelector('#animationSample');
   const animationMarker = document.querySelector('#animationMarker');
+  const cpuCanvasButton = document.querySelector('#cpuCanvasSample');
+  const cpuCanvas = document.querySelector('#cpuCanvas');
   const bitmapCanvas = document.querySelector('#bitmapCanvas');
   const canvas = document.querySelector('canvas');
   const setBusy = busy => {
     button.disabled = canvasButton.disabled = offscreenButton.disabled = alternateButton.disabled = bitmapButton.disabled = busy;
     animationButton.disabled = busy;
+    cpuCanvasButton.disabled = busy;
   };
   async function sampleGpu(present, alternate = false, bitmap = false, animate = false) {
     setBusy(true);
@@ -50,6 +55,7 @@
       }
       canvas.hidden = !present;
       bitmapCanvas.hidden = !bitmap;
+      cpuCanvas.hidden = true;
       if (animate) {
         animationMarker.hidden = false;
         animation = animationMarker.animate(
@@ -97,6 +103,33 @@
   alternateButton.addEventListener('click', () => sampleGpu(true, true));
   bitmapButton.addEventListener('click', () => sampleGpu(false, false, true));
   animationButton.addEventListener('click', () => sampleGpu(true, false, false, true));
+  cpuCanvasButton.addEventListener('click', async () => {
+    setBusy(true);
+    result.textContent = 'Sampling Canvas 2D';
+    try {
+      canvas.hidden = bitmapCanvas.hidden = true;
+      cpuCanvas.hidden = false;
+      const context = cpuCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
+      if (!context) throw new Error('No Canvas 2D context');
+      const intervals = [];
+      let previous, visibleAndFocused = true;
+      for (let frame = 0; frame <= 16; frame++) {
+        const time = await new Promise(resolve => requestAnimationFrame(resolve));
+        visibleAndFocused &&= document.visibilityState === 'visible' && document.hasFocus();
+        if (previous !== undefined) intervals.push(time - previous);
+        previous = time;
+        context.fillStyle = frame % 2 ? '#401a40' : '#001a40';
+        context.fillRect(0, 0, cpuCanvas.width, cpuCanvas.height);
+      }
+      intervals.sort((a, b) => a - b);
+      result.textContent = JSON.stringify({ mode: 'canvas-2d', samples: intervals.length,
+        visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
+    } catch (error) {
+      result.textContent = 'Canvas 2D control failed: ' + error.message;
+    } finally {
+      setBusy(false);
+    }
+  });
   button.addEventListener('click', () => {
     setBusy(true);
     result.textContent = 'Sampling idle browser callbacks';
