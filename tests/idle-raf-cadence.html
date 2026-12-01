@@ -28,6 +28,11 @@
   const cpuCanvas = document.querySelector('#cpuCanvas');
   const bitmapCanvas = document.querySelector('#bitmapCanvas');
   const canvas = document.querySelector('canvas');
+  if (new URLSearchParams(location.search).get('small') === '1') {
+    for (const target of [canvas, bitmapCanvas, cpuCanvas]) {
+      target.width = target.height = 64;
+    }
+  }
   const setBusy = busy => {
     button.disabled = canvasButton.disabled = offscreenButton.disabled = alternateButton.disabled = bitmapButton.disabled = busy;
     animationButton.disabled = busy;
@@ -86,6 +91,7 @@
       if (error) throw error;
       intervals.sort((a, b) => a - b);
       result.textContent = JSON.stringify({ mode: bitmap ? 'webgpu-bitmap' : present ? 'webgpu-canvas-clear' : 'webgpu-texture-clear', format, animate, samples: intervals.length,
+        width: canvas.width, height: canvas.height,
         visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
     } catch (error) {
       result.textContent = 'WebGPU control failed: ' + error.message;

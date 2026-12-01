@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Browser WebGPU presentation at 64x64 (2026-12-02)
+
+`tests/idle-raf-cadence.html?small=1` on loopback HTTPS, same Chrome
+tab and bgra8unorm, 16 continuously visible/focused samples per arm:
+visible canvas clear RAF median/p95 629.15/1008.30 ms; equal offscreen
+texture clear 8.30/8.40 ms. A large GPU buffer is not required for the
+stall. CSS presentation size was unchanged. This does not identify a
+Chromium Viz branch or provide an engine workaround; do not lower game
+resolution on this evidence alone. QA tab and server stopped.
+
 ## Native Earth imagery after stale-request fix (2026-12-02)
 
 `1a2a2d8bd`: 280 native library tests passed, 37 ignored. Explicit installed
