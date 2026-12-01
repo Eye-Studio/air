@@ -192,3 +192,10 @@ GPU HUD recorded 16 Glass samples, 69.63 ms median / 168.43 ms p95, and 72
 scene frames overall. This proves allocation and execution, not visual
 equivalence in the full browser scene or a performance comparison. The QA
 tab and server stopped; no public host can opt into this path.
+
+Chrome control (same loopback overview/progressive flags and 1097x570 render
+target, default 1104 B): Glass measured 50.00 ms median / 165.02 ms p95 over
+24 samples versus 69.63 / 168.43 ms over 16 candidate samples. RAF was paced
+near 1 Hz and the simulation was not frozen. The sequential samples do not
+support a browser performance gain or prove a regression; keep the format
+opt-in. Test tab and server were stopped.
