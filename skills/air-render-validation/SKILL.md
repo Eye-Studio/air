@@ -159,6 +159,15 @@ still not GPU execution.
 
 # Air Render Validation
 
+Orbit descent triage: local Chrome WebGPU, revision 9310d70b3, Orbit at
+23 N / 0.05 E / 1 km, `framePerf=1&gpuPassPerf=1&orbitDescentQA=1`, no
+GLO-30 service. ETOPO60 window 35/12 was resident. During startup the rolling
+GPU medians were frame 68.68 ms (16 samples), atmosphere 57.74 ms (15),
+direct transport 4.19 ms (15), and primary trace 2.82 ms (16).
+The one pre-detail atmosphere sample was 58.72 ms. Prioritize a matched
+atmosphere A/B before changing terrain budgets; this is not a warmed FPS or
+terrain-cost result, and the rolling medians are not paired/additive.
+
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.
 Default `tools/native-demo-package.mjs` stages verified pins from
