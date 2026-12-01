@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Installed BMNG pyramid and native levels (2026-12-01)
+
+The full pinned z1-z7 pack verified on the QA drive (43,688 JPEGs,
+967,641,715 JPEG bytes). Native Vulkan and DX12 readback used the shared
+external data root and confirmed z7 -> z6 -> z7 without an overview frame.
+Local HTTPS returned the manifest and a JPEG from each level; the transient
+QA server was stopped. Draft PR #3 updated at `c5473c298`, no deployment.
+Do not rebuild the pack or repeat the fixed-frame checks unchanged. Next
+gate is a real camera descent with level/coverage and frame-time evidence,
+without touching the user's existing application or browser session.
+
 ## Native orbit staged cache reentry (2026-12-01)
 
 RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
