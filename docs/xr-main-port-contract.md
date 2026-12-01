@@ -1,8 +1,6 @@
-# XR Main Port Contract — presentation ABI + frame adapter milestone
+# XR Main Port Contract — presentation ABI + frame adapter + Vulkan session owner
 
-Status: **CPU presentation ABI** and an **optional Windows OpenXR frame adapter**
-in this worktree. Not OpenXR runtime install, not stereo GPU submission, not
-MetalFX, not SteamVR, not installable XR. Default `gl-native` build is unchanged.
+Status: **CPU presentation ABI**, **optional Windows OpenXR frame adapter**, and an **opt-in Windows OpenXR Vulkan session/device owner** in this worktree. Not OpenXR runtime install, not stereo GPU submission to swapchains, not MetalFX, not SteamVR, not installable XR. Default `gl-native` build is unchanged.
 
 ## Scope shipped here
 
@@ -13,6 +11,7 @@ MetalFX, not SteamVR, not installable XR. Default `gl-native` build is unchanged
 | Controller frame | `native/src/presentation/controllers.rs` | Grip/aim left/right, tracking flags, same rebase as eyes |
 | Lib surface | `native/src/lib.rs` | `pub mod presentation` on `air_native` |
 | OpenXR frame adapter | `native/src/platform/openxr_frame.rs` | Feature `openxr-frame`, **Windows only**; maps two located views → `EyeProjection` / `RigidPose` / `CameraView`; `begin_frame` = one `wait` + one `begin`; skip ends with **zero layers**; RAII `end` if caller forgets |
+| OpenXR Vulkan owner | `native/src/platform/openxr_vulkan.rs` | Feature `openxr-vulkan` (**depends on `openxr-frame`**), **Windows only**; `XR_KHR_vulkan_enable2` graphics requirements; runtime-selected `VkPhysicalDevice`; one queue family with **GRAPHICS+COMPUTE**; OpenXR-created `VkInstance`/`VkDevice` imported into **wgpu 24** via HAL `from_raw` / `device_from_raw` / `create_*_from_hal`; `create_session_with_guard` exposes `session`, `frame_waiter`, `frame_stream`, `device`, `queue`, `blend_mode`; accepts caller `wgpu::DeviceDescriptor` (renderer contract, not a forked shader path) |
 
 **Units / handedness:** metres; radians for frustum angles; quaternions xyzw;
 axes **+X right, +Y up, −Z forward**; right-handed `looking_at`; UV (0,0) top-left;
@@ -29,17 +28,19 @@ mono does not call OpenXR modules.
 - Caller must already own `FrameWaiter`, `FrameStream<G>`, `Session<G>`, and `Space`.
 - One frame transaction: `begin_frame` → sample `predicted_display_time` →
   `try_locate_stereo` or timing skip → `finish_skip` / `finish(layers)` exactly once.
-- **Finish-once invariant:** `FrameTransaction::finish` and `finish_skip` take owning
-  `self`, so a second `xrEndFrame` path cannot compile. `finished` is set to `true`
-  *before* `stream.end`; if `end` returns an error, `Drop` does not call `end` again.
-  If the caller never finishes, `Drop` performs exactly one zero-layer `end`. This
-  does not prove runtime headset behavior or recover from a failed `end`.
-- Invalid/hidden timing uses `TimingGate` then zero-layer `end` (same policy as the
-  historical primary `FrameLoop` skip path, without gfx encoders).
-- `LocatedStereo::cameras` uses the same f64 anchor + `render_origin` rebase as mono.
-- Unit test `frame_finish_consumes_self_signature` (feature `openxr-frame`, Windows)
-  asserts the owning-`self` finish API and finished-before-`end` ordering in source;
-  not a `trybuild` compile-fail harness and not live OpenXR.
+
+## OpenXR Vulkan session owner (limitations)
+
+- Cargo feature: `openxr-vulkan` → `openxr-frame` + `ash` + patched `wgpu-hal` (`vulkan` only).
+- Host must load OpenXR (`Entry::load` / linked) and create an `Instance` with `khr_vulkan_enable2` (see `enabled_instance_extensions()`).
+- **Does not** call `Session::begin`, poll session events, attach action sets, or create swapchains.
+- **Does not** write registry keys, launch a runtime, or add `--vr` / renderer entry wiring.
+- Vulkan loader version is checked via `ash::Entry::try_enumerate_instance_version` before instance creation; instance API version is clamped to OpenXR graphics requirements and loader capability.
+- Vulkan instance extensions follow `wgpu_hal::vulkan::Instance::desired_extensions` (names kept alive as `Vec<*const c_char>` across `create_vulkan_instance`); device extensions follow `required_device_extensions(required_features)` with the same pointer-stable pattern.
+- OpenXR-created `VkInstance`/`VkDevice` are imported with wgpu-hal `from_raw` / `device_from_raw` using **drop callbacks** (no HAL-owned destroy). `Arc<VulkanXrGpuOwner>` performs a **single** Vulkan destroy when the last session/HAL/session-guard reference drops; wgpu-hal queue families use `InstanceShared::raw_instance()` (no private fields).
+- `create_session_with_guard` passes `Box::new(gpu_owner.clone())` as the OpenXR drop guard (private `DropGuard` type is not named). The wrapper holds an extra owner reference in its last declared field. Independent HAL callbacks and the OpenXR guard also hold references for handles that outlive the wrapper.
+- Destruction order: default Rust drop (frame stream → session → queue/device → wgpu adapter/instance → `_gpu_owner`). Unload OpenXR runtime only after the session is gone (caller if fields are split).
+- Unit tests in `admission` cover extension/API/loader/queue/feature/limit gates and `enabled_instance_extensions()` — **no `include_str!`**, **no live OpenXR or GPU**.
 
 ## Portable CPU geometry tests
 
@@ -49,29 +50,35 @@ agreement, handedness, large-world eye/hand rebase, and invalid-input rejection.
 With `openxr-frame`, unit tests in `platform::openxr_frame` cover FOV mapping,
 pose rejection, timing gate, and rebase — **no live OpenXR session**.
 
-**Offline checks (run when crate cache has `openxr`):**
+With `openxr-vulkan`, unit tests in `platform::openxr_vulkan::admission` cover enable2, API version window, queue-family policy, and renderer feature/limit admission — **no live OpenXR session**.
+
+**Offline checks (coordinator; when cache has deps):**
 
 ```text
 cargo check --offline --locked --manifest-path native/Cargo.toml --bin gl-native
 cargo test --offline --locked --manifest-path native/Cargo.toml --lib presentation::
 cargo check --offline --locked --manifest-path native/Cargo.toml --features openxr-frame --lib
 cargo test --offline --locked --manifest-path native/Cargo.toml --features openxr-frame --lib openxr_frame::
+cargo check --offline --locked --manifest-path native/Cargo.toml --features openxr-vulkan --lib
+cargo test --offline --locked --manifest-path native/Cargo.toml --features openxr-vulkan --lib openxr_vulkan::
 ```
 
 Neither default nor feature-gated checks open an OpenXR session or test a headset.
 
 ## Next integration hook (coordinator)
 
-1. Parent attaches `VulkanSession` / swapchains, then calls `openxr_frame::begin_frame`.
-2. Feed `LocatedStereo::cameras` into the existing renderer; coordinate dual-view
-   frame-graph with parent before gfx changes.
-3. Keep mono single-view identical when `openxr-frame` is off.
+1. Host loads OpenXR, builds `VulkanOpenXrSession` with renderer `DeviceDescriptor`, creates stereo `Space`, then uses `openxr_frame::begin_frame`.
+2. Parent adds swapchains, composition layers, session state machine (`READY`/`VISIBLE`), dual-view gfx targets — coordinate frame graph before gfx changes.
+3. Keep mono single-view identical when features are off.
 4. Do **not** pull dirty `gfx/xr_scene.rs` until ABI review.
 
-## Remains before usable PC / standalone / non-Steam XR
+## Remaining gates (not closed here)
 
-- OpenXR session ownership, swapchain, focus/recenter/reconnect (caller/host).
-- Stereo GPU views + sustained visible-HMD frame gate (see `docs/mobile-and-xr-readiness.md`).
-- Controller **actions** (beyond pose packets); single simulation step; XR UI.
-- Application CLI/`--vr` wiring — **out of scope** for this milestone.
-- Browser WebXR and MetalFX: out of scope.
+| Gate | Owner / notes |
+| --- | --- |
+| **Device** | Session `begin`/event loop; action sets; reference space used at runtime; validate full renderer limits/features on physical HMD GPU (compilation only here) |
+| **Swapchain** | `Swapchain` create/acquire/wait/release; Vulkan image layouts vs gfx passes; stereo array/multiview policy with renderer |
+| **Render** | Dual-view frame graph; projection layers; depth composition; gfx hookup to `LocatedStereo::cameras` |
+| **Runtime** | Installed OpenXR loader/runtime; `VISIBLE` sustained frame gate; focus/recenter/reconnect; visible HMD acceptance |
+| **App** | CLI/`--vr`, launcher, user session — **out of scope** |
+| **Browser / MetalFX** | Out of scope |

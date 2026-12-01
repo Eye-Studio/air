@@ -28,6 +28,9 @@ native-jolt = ["dep:joltc-sys"]
 # Windows-only OpenXR frame adapter over the presentation CPU contract.
 # Does not enable XR game host, Vulkan enable2, or headset rendering.
 openxr-frame = ["dep:openxr"]
+# Windows-only OpenXR Vulkan session + wgpu HAL import (depends on openxr-frame).
+# Does not enable swapchains, stereo composition, or game-loop VR wiring.
+openxr-vulkan = ["openxr-frame", "dep:ash", "dep:wgpu-hal"]
 
 [patch.crates-io]
 # wgpu 24 DX12 omits UAV barriers for write-only -> read-only storage textures.
@@ -50,6 +53,8 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 joltc-sys = { version = "=0.3.1", optional = true }
 log = "0.4"
 openxr = { version = "=0.22.0", optional = true, default-features = false, features = ["loaded"] }
+ash = { version = "0.38", optional = true, default-features = false, features = ["loaded"] }
+wgpu-hal = { path = "vendor/wgpu-hal", optional = true, default-features = false, features = ["vulkan"] }
 pollster = "0.4"
 serde_json = "1"
 wgpu = { version = "24", features = ["spirv"] }
