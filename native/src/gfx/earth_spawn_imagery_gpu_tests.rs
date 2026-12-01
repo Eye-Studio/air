@@ -514,28 +514,34 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     let mut residency = NativeIndexedBmngImageryResidencyHost::new(true);
     residency.bind_planet_scene(1);
     residency.adopt_warmup_terrain_mips(Some(mipmaps));
-    residency.observe_camera(inside.cam_pos, inside.body_center, qa_fixture_root);
+    residency.observe_camera(inside.cam_pos, inside.body_center, qa_fixture_root.clone());
     assert_eq!(
         residency.owner().target_window_key(),
         Some(window.window_key.as_str()),
     );
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-    while residency.has_admission_transport() && std::time::Instant::now() < deadline {
-        residency.poll_admission();
-        if residency.has_admission_transport() {
-            std::thread::sleep(std::time::Duration::from_millis(5));
+    let wait_for_atlas = |host: &mut NativeIndexedBmngImageryResidencyHost| {
+        assert!(host.has_admission_transport(), "indexed admission did not start");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while host.has_admission_transport() && std::time::Instant::now() < deadline {
+            host.poll_admission();
+            if host.has_admission_transport() {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
         }
-    }
-    assert!(residency.owner().has_pending_publication(), "indexed admission did not finish");
-    residency
-        .publish_frame_boundary(
+        assert!(host.owner().has_pending_publication(), "indexed admission did not finish");
+    };
+    let publish = |host: &mut NativeIndexedBmngImageryResidencyHost, frame: &mut FrameState| {
+        host.publish_frame_boundary(
             &harness.device,
             &harness.queue,
             &harness.textures,
-            &mut frame,
+            frame,
             IndexedBmngImageryLiveContext { scene_activation: 1 },
         )
         .expect("indexed runtime frame-boundary publication");
+    };
+    wait_for_atlas(&mut residency);
+    publish(&mut residency, &mut frame);
     assert_eq!(frame.terrain_tile, window.terrain_tile);
     let inside_on = harness.render(&frame, &inside);
     let outside_on = harness.render(&frame, &outside);
@@ -555,4 +561,28 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         window.window_key,
         window.terrain_tile,
     );
+
+    let east_lon = 1.6;
+    let east_window = imagery_window_at_z7(INDEXED_BMNG_QA_INSIDE_LAT, east_lon).unwrap();
+    assert_eq!(east_window.window_key, "imagery-window/7/128/47");
+    assert!(!contains_point_in_z7_window(window.bounds, INDEXED_BMNG_QA_INSIDE_LAT, east_lon));
+    let east = geodetic_nadir_view(
+        radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, east_lon as f32),
+        ALT_M,
+    );
+    residency.observe_camera(east.cam_pos, east.body_center, qa_fixture_root.clone());
+    publish(&mut residency, &mut frame);
+    assert_eq!(frame.terrain_tile, [0.0; 4], "west atlas must be retired on exit");
+    let east_off = harness.render(&frame, &east);
+    let west_after_exit = harness.render(&frame, &inside);
+    assert!(rgb_l1(inside_off, west_after_exit) < FALLBACK_EPS);
+
+    residency.observe_camera(east.cam_pos, east.body_center, qa_fixture_root);
+    wait_for_atlas(&mut residency);
+    publish(&mut residency, &mut frame);
+    assert_eq!(frame.terrain_tile, east_window.terrain_tile);
+    let east_on = harness.render(&frame, &east);
+    let delta_east = rgb_l1(east_off, east_on);
+    assert!(delta_east > COLOR_MIN_DELTA, "east window HDR delta={delta_east}");
+    println!("Indexed BMNG imagery transition: west -> coarse -> east; east HDR delta={delta_east}");
 }

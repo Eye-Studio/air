@@ -13,6 +13,9 @@ comparisons, not interactive scene or FPS acceptance.
 The indexed witness subsequently reproduced the same deltas through
 `NativeIndexedBmngImageryResidencyHost`: camera-driven window selection,
 background admission, and frame-boundary GPU publication.
+Moving the test camera from 0 to 1.6 degrees east also verified the west atlas
+retires to the coarse parent before the east atlas publishes. The east-window
+HDR delta was 0.025024414 on the same adapter.
 
 ## Scope
 
