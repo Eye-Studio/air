@@ -38,6 +38,11 @@ With `gpuPassPerf=1`, the shared encoder timer labels the private work
 `aerial-comparison-resolve`. Use these only for same-input pass-cost
 diagnostics: fixed execution order can affect cache behavior, HUD summaries
 are rolling and unpaired, and comparison-frame totals are not ordinary FPS.
+Chrome pass-timer smoke, 205cd5b3e, lit 1 km Orbit: serial 582 passed HDR
+and reported 13.57 ms canonical, 3.15 ms produce, 6.09 ms resolve. Another
+capture had a 2.88 ms canonical sample without a retained pair. The live
+run exposed the frame-target factory dropping the private prefix; it now
+forwards the options. Single-sample cost is not sufficient for promotion.
 
 ## Required Evidence
 

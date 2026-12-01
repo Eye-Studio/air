@@ -298,7 +298,7 @@
     return {
       requestAerialComparison() {
         aerialComparison ||= window.EngineWebGPUAerialComparison.create({ device,
-          createFieldOwner: () => window.EngineWebGPUAerialField.create({ device }),
+          createFieldOwner: options => window.EngineWebGPUAerialField.create(options),
           analyze: window.EngineHDRPairStats.analyze });
         return aerialComparison.request();
       },
