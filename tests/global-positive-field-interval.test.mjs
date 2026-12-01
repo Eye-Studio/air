@@ -365,7 +365,7 @@ test('opt-in full-scene interval shader ABBA reuses Earth harness with Direct an
   assert.match(fixed, /global-positive-field-interval-atmosphere-candidate/);
   assert.match(fixed, /earth_overview_interval_shader_timed_cohort/);
   assert.match(fixed, /order=ABBA/);
-  assert.match(fixed, /primaryEqual=true/);
+  assert.match(fixed, /if !cell_ab\s*\{\s*assert!\(primary_equal,/);
   assert.match(fixed, /horizonBaseTop/);
   assert.match(fixed, /not FPS/);
   const transport = readFileSync(new URL('../native/src/gfx/pro_transport.rs', import.meta.url), 'utf8');

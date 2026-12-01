@@ -272,6 +272,14 @@ impl ProTracePass {
     }
 
     /// Opt-in QA only: production relief bindings with an alternate assembled trace module.
+    pub(super) async fn new_for_overview_cell_opt_in(device: &wgpu::Device) -> Result<Self, String> {
+        Self::build_for_source(device,
+            include_str!("../../shaders/generated/qa/overview-relief-cell-runtime-trace.wgsl"),
+            ShaderProfile::WorldDryRelief,
+        ).await
+    }
+
+    /// Alternate trace for test harnesses.
     #[cfg(test)]
     pub async fn new_for_qa_trace_wgsl(
         device: &wgpu::Device,

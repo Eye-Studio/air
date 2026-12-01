@@ -297,13 +297,17 @@ if (positiveFieldBaseline === positiveFieldCandidate) {
 writeWgsl(join(qaDir, 'global-positive-field-interval-baseline.wgsl'), positiveFieldBaseline);
 writeWgsl(join(qaDir, 'global-positive-field-interval-candidate.wgsl'), positiveFieldCandidate);
 const overviewCellSource = readFileSync(new URL('../../shaders/webgpu/overview-relief-cell.wgsl', import.meta.url), 'utf8');
-const overviewCellSample = ctx.window.EngineWgslModuleSelector.functionRange(positiveFieldBaseline, 'globalReliefTraceSample');
-if (!overviewCellSample || !positiveFieldBaseline.includes('// overviewReliefSource:overview-v1-no-fine-no-point')) {
-  throw new Error('Overview cell candidate requires a specialized overview-v1 trace');
+function withOverviewCellStep(source) {
+  const sample = ctx.window.EngineWgslModuleSelector.functionRange(source, 'globalReliefTraceSample');
+  if (!sample || !source.includes('// overviewReliefSource:overview-v1-no-fine-no-point')) {
+    throw new Error('Overview cell candidate requires a specialized overview-v1 trace');
+  }
+  return source.slice(0, sample.start) + overviewCellSource + source.slice(sample.end);
 }
-writeWgsl(join(qaDir, 'overview-relief-cell-trace.wgsl'),
-  positiveFieldBaseline.slice(0, overviewCellSample.start) + overviewCellSource + positiveFieldBaseline.slice(overviewCellSample.end));
+writeWgsl(join(qaDir, 'overview-relief-cell-trace.wgsl'), withOverviewCellStep(positiveFieldBaseline));
 const reliefProfileParams = NATIVE_PROFILES.find((profile) => profile.id === 'world-dry-relief').params;
+writeWgsl(join(qaDir, 'overview-relief-cell-runtime-trace.wgsl'),
+  withOverviewCellStep(manifest.buildRayPassWGSL(ray, 'trace', reliefProfileParams)));
 const intervalShaderQaParams = Object.freeze({
   ...reliefProfileParams,
   cloudTransport: false,

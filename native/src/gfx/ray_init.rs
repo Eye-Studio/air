@@ -41,6 +41,7 @@ pub struct WarmupRequest {
     pub actors: SceneActors,
     /// Native Planet spawn satellite atlas; ignored unless env opt-in and files verify.
     pub earth_spawn_imagery: bool,
+    pub overview_cell: bool,
 }
 impl WarmupRequest {
     /// Default warmup demand; spawn satellite imagery stays off unless Planet env opt-in sets it.
@@ -49,6 +50,7 @@ impl WarmupRequest {
             profile,
             actors,
             earth_spawn_imagery: false,
+            overview_cell: false,
         }
     }
 
@@ -269,7 +271,9 @@ pub fn spawn_ray_warmup(
                 }
                 progress.ready("textures");
                 let graph =
-                    pollster::block_on(ProFrameGraph::new(&device, request.profile, &progress))?;
+                    pollster::block_on(ProFrameGraph::new_with_overview_cell(
+                        &device, request.profile, &progress, request.overview_cell,
+                    ))?;
                 let character = if matches!(request.actors, SceneActors::Astronaut | SceneActors::Forest) {
                     progress.start("character");
                     Some(
@@ -376,6 +380,7 @@ mod tests {
             profile: ShaderProfile::WorldDry,
             actors: SceneActors::None,
             earth_spawn_imagery: true,
+            overview_cell: false,
         };
         assert!(
             !planet.textures().lab_materials,
@@ -385,6 +390,7 @@ mod tests {
             profile: ShaderProfile::Lab,
             actors: SceneActors::None,
             earth_spawn_imagery: true,
+            overview_cell: false,
         };
         assert!(
             lab.textures().lab_materials,

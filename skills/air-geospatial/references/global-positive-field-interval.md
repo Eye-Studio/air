@@ -176,3 +176,10 @@ Crossings narrower than the sampling interval are not excluded.
 Native shader assembly emits the candidate as `qa/overview-relief-cell-trace.wgsl`
 from the shared source and Naga validates it at build time. The ordinary
 renderer profiles do not select it.
+
+Windows runtime smoke: `AIR_PLANET_GLOBAL_RELIEF=1` plus
+`AIR_NATIVE_OVERVIEW_CELL_TRACE=1` selects the separately generated runtime
+trace only for Planet with a coarse overview-v1 packet. The default and Orbit
+are unchanged. Both flag states produced 120 profiled Vulkan frames at
+640x400 on RTX 3060 Ti; trace medians were 0.561 and 0.563 ms. This was a
+startup smoke, not an isolated interactive benchmark or a default rollout.

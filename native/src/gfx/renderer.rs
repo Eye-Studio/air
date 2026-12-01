@@ -555,6 +555,12 @@ impl GpuRenderer {
             profile,
             actors,
             earth_spawn_imagery: satellite_imagery_opt_in,
+            overview_cell: planet_relief_qa
+                && on_planet
+                && std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE").as_deref() == Ok("1")
+                && relief.as_ref().is_some_and(|packet| {
+                    packet.words()[0] == 1.0 && packet.words()[9] == 0.0
+                }),
         };
         let staged_planet_relief = prepare_planet_relief_frame_transaction(
             &self.device,

@@ -285,8 +285,22 @@ impl ProFrameGraph {
         profile: ShaderProfile,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
+        Self::new_with_overview_cell(device, profile, progress, false).await
+    }
+
+    pub(super) async fn new_with_overview_cell(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+        overview_cell: bool,
+    ) -> Result<Self, String> {
         progress.start("trace");
-        let trace = match ProTracePass::new_for_profile(device, profile).await {
+        let compiled = if overview_cell && profile == ShaderProfile::WorldDryRelief {
+            ProTracePass::new_for_overview_cell_opt_in(device).await
+        } else {
+            ProTracePass::new_for_profile(device, profile).await
+        };
+        let trace = match compiled {
             Ok(p) => {
                 progress.ready("trace");
                 p
