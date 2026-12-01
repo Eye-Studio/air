@@ -130,3 +130,12 @@ attached, and revision 2 completed a 120-frame GPU profile window with
 14.283/0.945 ms Glass/Specular medians at 640x400. With no matched windowed
 baseline, this verifies the candidate path executes, not its performance gain.
 The build flag defaults off and rejects the separate Glass Sky override.
+
+Windowed control: rebuilt the same revision with the flag set to `0`,
+confirmed `world-dry-relief` Glass at 1104 B, and repeated Vulkan Orbit with
+the same 640x400 internal resolution and profiler options. The first complete
+revision-2 window measured 14.749/0.950 ms Glass/Specular, compared to
+14.283/0.945 ms above. These sequential windows are not a matched simulation
+snapshot. The baseline Solar compile was already warm (8 ms), so no startup
+comparison or production promotion follows. The baseline binary was restored
+in the existing QA output directory and only the QA process was stopped.
