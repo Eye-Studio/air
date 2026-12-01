@@ -209,6 +209,7 @@ fn validate_level_columns(value: &LevelIndex, zoom: u32) -> Result<(), String> {
             .columns
             .get(&key)
             .ok_or_else(|| "indexed BMNG incomplete imagery level".to_string())?;
+        canonical_rel_path(&entry.file)?;
         if !entry_valid(entry, &file, METADATA_BYTE_LIMIT) {
             return Err("indexed BMNG invalid imagery column entry".into());
         }
@@ -231,6 +232,7 @@ fn validate_level_column_index(
         .columns
         .get(&key)
         .ok_or_else(|| "indexed BMNG missing column".to_string())?;
+    canonical_rel_path(&entry.file)?;
     if !entry_valid(entry, &file, METADATA_BYTE_LIMIT) {
         return Err("indexed BMNG invalid imagery column entry".into());
     }
@@ -693,6 +695,36 @@ mod tests {
         }
     }
 
+    fn sync_manifest_level_entry(pack: &Path, z: u32, level_entry: &FileEntry) {
+        let manifest_path = pack.join("manifest.json");
+        if !manifest_path.is_file() {
+            return;
+        }
+        let mut manifest: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
+        manifest["levels"][z.to_string()] = serde_json::json!({
+            "file": level_entry.file,
+            "bytes": level_entry.bytes,
+            "sha256": level_entry.sha256,
+        });
+        put_json(pack, "manifest.json", &manifest);
+    }
+
+    fn sync_level_column_index(pack: &Path, z: u32, x: u32, column_entry: &FileEntry) {
+        let level_rel = format!("levels/{z}.json");
+        let level_path = pack.join(&level_rel);
+        let mut level: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&level_path).unwrap()).unwrap();
+        let key = format!("{z}/{x}");
+        level["columns"][key] = serde_json::json!({
+            "file": column_entry.file,
+            "bytes": column_entry.bytes,
+            "sha256": column_entry.sha256,
+        });
+        let level_entry = put_json(pack, &level_rel, &level);
+        sync_manifest_level_entry(pack, z, &level_entry);
+    }
+
     fn write_column_with_rows(pack: &Path, z: u32, x: u32, rows: &[u32]) {
         let full_rows = 1usize << z;
         let mut tiles = serde_json::Map::new();
@@ -712,11 +744,18 @@ mod tests {
                 }),
             );
         }
-        put_json(
+        let column_entry = put_json(
             pack,
             &format!("columns/{z}/{x}.json"),
             &serde_json::json!({ "version": 1, "tiles": tiles }),
         );
+        sync_level_column_index(pack, z, x, &column_entry);
+    }
+
+    fn write_fixture_jpeg(pack: &Path, rel: &str, bytes: &[u8]) {
+        let path = pack.join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, bytes).unwrap();
     }
 
     /// **Labeled test fixture** — not the installed `tiles-lod` pack; pins match export contract.
@@ -748,6 +787,15 @@ mod tests {
         }
 
         write_column_with_rows(pack, 7, 0, &[0, 1]);
+        let level7_bytes = std::fs::read(pack.join("levels/7.json")).unwrap();
+        levels.insert(
+            "7".to_string(),
+            serde_json::json!({
+                "file": "levels/7.json",
+                "bytes": level7_bytes.len(),
+                "sha256": sha256_hex(&level7_bytes),
+            }),
+        );
 
         let mut manifest = serde_json::json!({
             "version": 3,
@@ -808,7 +856,7 @@ mod tests {
         let pack = root.join(pack_rel);
         write_v3_z7_fixture(&pack, |_| {});
         let jpeg = [0xff, 0xd8, 0xff, 0xd9];
-        std::fs::write(pack.join("7/0/0.jpg"), &jpeg).unwrap();
+        write_fixture_jpeg(&pack, "7/0/0.jpg", &jpeg);
         let tile = resolve_fixture_metadata(&root, pack_rel, 0, 0).unwrap();
         let err = load_verified_z7_tile_jpeg(&root, &tile).expect_err("fixture sha still pins placeholder");
         assert!(err.contains("sha"));
@@ -920,13 +968,16 @@ mod tests {
     }
 
     fn patch_column_row_metadata(pack: &Path, z: u32, x: u32, y: u32, bytes: u64, sha256: &str) {
-        let column_path = pack.join(format!("columns/{z}/{x}.json"));
-        let mut column: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(&column_path).unwrap()).unwrap();
+        let column_rel = format!("columns/{z}/{x}.json");
+        let mut column: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(pack.join(&column_rel)).unwrap(),
+        )
+        .unwrap();
         let key = format!("imagery/{z}/{x}/{y}");
         column["tiles"][&key]["bytes"] = serde_json::json!(bytes);
         column["tiles"][&key]["sha256"] = serde_json::Value::String(sha256.into());
-        std::fs::write(column_path, serde_json::to_vec(&column).unwrap()).unwrap();
+        let column_entry = put_json(pack, &column_rel, &column);
+        sync_level_column_index(pack, z, x, &column_entry);
     }
 
     #[test]
@@ -972,7 +1023,7 @@ mod tests {
         write_v3_z7_fixture(&pack, |_| {});
         write_column_with_rows(&pack, 7, 1, &[0, 1]);
         let jpeg = [0xff, 0xd8, 0xff, 0xd9];
-        std::fs::write(pack.join("7/0/0.jpg"), &jpeg).unwrap();
+        write_fixture_jpeg(&pack, "7/0/0.jpg", &jpeg);
         let err = admit_indexed_bmng_z7_window_atlas_test_seam(&root, pack_rel, 0, 0, false)
             .expect_err("missing jpeg must fail closed");
         assert!(err.contains("missing") || err.contains("mismatch") || err.contains("sha"));

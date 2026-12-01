@@ -455,14 +455,20 @@ mod tests {
         let start = owner
             .observe_camera_demand([0.0, 0.92, 0.39], [0.0; 3])
             .expect("admit west");
+        let window_key = owner.target_window_key().unwrap().to_string();
+        let bounds = owner
+            .target_anchor
+            .as_ref()
+            .expect("camera plan anchor")
+            .bounds;
         owner
             .complete_admission(
                 start.admission_generation,
                 1,
                 start.window_x0,
                 start.window_y0,
-                "imagery-window/7/127/47",
-                spawn_bounds(),
+                &window_key,
+                bounds,
                 stub_atlas(),
             )
             .unwrap();
