@@ -2176,6 +2176,8 @@ fn earth_overview_interval_shader_timed_cohort(
     let mut candidate_hdr: Option<Vec<u8>> = None;
     let mut baseline_primary: Option<Vec<String>> = None;
     let mut candidate_primary: Option<Vec<String>> = None;
+    let mut baseline_depth = None;
+    let classify_depth = std::env::var("AIR_OVERVIEW_CELL_TRACE_AB").as_deref() == Ok("1");
     let mut horizon_baseline = (0f32, 0f32);
     let mut horizon_candidate = (0f32, 0f32);
     for index in 0..WARMUP + SAMPLES {
@@ -2280,13 +2282,40 @@ fn earth_overview_interval_shader_timed_cohort(
         let top = hdr_row_peak_luma(&pixels, WIDTH, 0);
         let bottom = hdr_row_peak_luma(&pixels, WIDTH, HEIGHT - 1);
         let mut primary_hashes = Vec::new();
-        for texture in targets.primary.textures() {
+        for (attachment, texture) in targets.primary.textures().iter().enumerate() {
             let stride = if texture.format() == wgpu::TextureFormat::Rgba32Float {
                 16
             } else {
                 8
             };
             let data = read_bytes(device, queue, texture, stride);
+            if classify_depth && timed && attachment == 0 && candidate_primary.is_none() {
+                assert_eq!(stride, 16, "primary world position and metric depth");
+                let depth = data.chunks_exact(16).map(|p| {
+                    f32::from_le_bytes(p[12..16].try_into().unwrap())
+                });
+                if candidate {
+                    let baseline: &Vec<f32> = baseline_depth.as_ref().expect("ABBA starts with baseline");
+                    assert_eq!(baseline.len(), data.len() / 16);
+                    let (mut gained, mut lost, mut shifted, mut max_delta) = (0, 0, 0, 0.0f32);
+                    for (&a, b) in baseline.iter().zip(depth) {
+                        assert!(a.is_finite() && b.is_finite());
+                        match (a > 0.0, b > 0.0) {
+                            (false, true) => gained += 1,
+                            (true, false) => lost += 1,
+                            (true, true) => {
+                                let delta = (a - b).abs();
+                                shifted += usize::from(delta > 0.0);
+                                max_delta = max_delta.max(delta);
+                            }
+                            _ => {}
+                        }
+                    }
+                    println!("Overview primary depth: gained={gained} lost={lost} shifted={shifted} maxDeltaM={max_delta}");
+                } else {
+                    baseline_depth = Some(depth.collect());
+                }
+            }
             if stride != 16 {
                 finite_rgba(&data, "interval shader full-scene primary");
             }

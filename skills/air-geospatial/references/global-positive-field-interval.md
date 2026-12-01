@@ -158,3 +158,8 @@ places, but that does not establish image equivalence. Paired trace cost
 increased by 0.023 ms (0.375 to 0.396 ms medians). Leave the candidate in QA
 until hit/miss and depth differences are classified. Other hardware remains
 untested.
+
+Depth classification of that 120 km Vulkan view: 397 miss-to-hit pixels,
+0 hit-to-miss pixels, and 426 shared hits with a changed depth (maximum
+31.5 m). The paired trace cost was +0.019 ms in this repeat. This explains
+the different hashes but does not independently validate the gained hits.
