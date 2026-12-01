@@ -33,6 +33,12 @@ allocation. Unsupported/failed captures remain visibly failed. Captured frames
 do extra work and MUST NOT count as performance evidence. No new native runtime
 feature is claimed; shared WGSL is unchanged.
 
+With `gpuPassPerf=1`, the shared encoder timer labels the private work
+`aerial-comparison-canonical`, `aerial-comparison-produce`, and
+`aerial-comparison-resolve`. Use these only for same-input pass-cost
+diagnostics: fixed execution order can affect cache behavior, HUD summaries
+are rolling and unpaired, and comparison-frame totals are not ordinary FPS.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close

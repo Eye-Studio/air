@@ -61,7 +61,7 @@ function fixture({ deferredMaps = false, fieldFailure = false, poison = false, o
     });
   } };
   const owner = window.EngineWebGPUAerialComparison.create({ device,
-    createFieldOwner() { const field = { disposed: 0, encode(args) {
+    createFieldOwner({ passLabelPrefix }) { assert.equal(passLabelPrefix, 'aerial-comparison'); const field = { disposed: 0, encode(args) {
       events.push(['field']); field.args = args;
       if (fieldFailure) throw Error('field encoding failed');
       commands.push(() => { if (!omitCompute) fill(args.views.fxColorView.texture, poison); });

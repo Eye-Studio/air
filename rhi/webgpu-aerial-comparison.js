@@ -97,7 +97,7 @@
           ...[0, 1, 2, 3].map(binding => ({ binding, resource: views[`gbufHit${binding}View`] })),
           { binding: 5, resource: outputViews[0] }, { binding: 9, resource: views[source] },
         ] });
-        record.field = createFieldOwner({ device });
+        record.field = createFieldOwner({ device, passLabelPrefix: 'aerial-comparison' });
         if (!record.field?.encode || !record.field.dispose) throw TypeError('Private field owner required');
         record.encoded = true; // From here cleanup must wait for submit or explicit encoder discard.
         const pass = encoder.beginComputePass({ label: 'aerial-comparison-canonical' });

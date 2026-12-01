@@ -1,5 +1,5 @@
 (function () {
-  function create({ device }) {
+  function create({ device, passLabelPrefix = 'aerial-field' }) {
     let texture = null, fieldView = null, width = 0, height = 0, disposed = false;
     let identity = null, producerGroup = null;
     const resolveGroups = new Map();
@@ -55,8 +55,8 @@
           pass.dispatchWorkgroups(x, y);
         } finally { pass.end(); }
       };
-      dispatch('aerial-field-produce', runtime.producer, producerGroup, Math.ceil(viewWidth / 16), Math.ceil(viewHeight / 16));
-      dispatch('aerial-field-resolve', runtime.resolve, resolveEntry.group, Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8));
+      dispatch(passLabelPrefix + '-produce', runtime.producer, producerGroup, Math.ceil(viewWidth / 16), Math.ceil(viewHeight / 16));
+      dispatch(passLabelPrefix + '-resolve', runtime.resolve, resolveEntry.group, Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8));
     }
     function dispose() { if (disposed) return; disposed = true; destroyTexture(); }
     return { encode, dispose };
