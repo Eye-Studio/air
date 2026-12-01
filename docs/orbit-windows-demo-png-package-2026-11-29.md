@@ -9,6 +9,14 @@ Durable pins live only under
 package-relative runtime path `assets/orbit-world-texture-derivatives/`. That
 native pin tree is **not** a web runtime input.
 
+The same package-relative PNGs now serve native Earth, Rocket and Orbit
+dry-world profiles. A fresh Windows/Jolt QA binary mounted an existing demo
+package as its resource root without a derivative-directory override:
+both Earth and Rocket logged verified day/night PNG hits and published z7
+from the separately mounted indexed BMNG pack. This did not rebuild or
+publish a demo package. The detailed BMNG pyramid is not bundled by this
+PNG packaging feature.
+
 Authored Earth JPEGs remain on the allowlist for explicit JPEG-only packages and
 as the runtime fallback when packaged PNGs are missing or fail pin checks.
 `--orbit-derivatives-dir <absolute-export-dir>` still stages from a verified QA
