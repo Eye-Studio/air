@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Native DX12 staged orbit transmission (2026-12-01)
+
+RTX 3060 Ti/DX12/DXC, native Jolt release, 640x400 internal, frame profiling:
+Glass attached about 20 s after first present; Specular attached about 11 s
+later. GPU medians in 120-frame windows for Glass/Specular by graph revision:
+0: 0/0 ms; 1: 12.062/0 ms; 2: 12.092/0.901 ms. This confirms Glass dispatch
+before Specular on the presented path. Retain the prior combined bindings on
+final attachment. `AIR_ORBIT_STAGED_GLASS_AB=1` with the ignored
+`native_orbit_fixed_frame_gpu` test passed on Vulkan and DX12/DXC: Glass alone
+preserved primary-buffer hashes, and the final staged graph matched the
+bundled HDR byte-for-byte. Reflection-disabled runtime admission remains to
+be tested. No cold-cache or FPS improvement is claimed.
+
 ## Native orbit base present before optional compilation (2026-12-01)
 
 Native Jolt release on RTX 3060 Ti/Vulkan, `--scene orbit`, with

@@ -30,11 +30,14 @@ use super::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OptionalKind {
     Reflections,
+    Glass,
+    Specular,
     Glossy,
     Indirect,
     Dof,
 }
 pub enum OptionalPasses {
+    Glass(ProTransportPass),
     Reflections {
         glass: Option<ProTransportPass>,
         specular: ProTransportPass,
@@ -51,6 +54,13 @@ impl OptionalPasses {
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
         Ok(match kind {
+            OptionalKind::Glass => Self::Glass(
+                ProTransportPass::new_reporting(device, profile, TransportKind::Glass, progress).await?,
+            ),
+            OptionalKind::Specular => Self::Reflections {
+                glass: None,
+                specular: ProTransportPass::new_reporting(device, profile, TransportKind::Specular, progress).await?,
+            },
             OptionalKind::Reflections => Self::Reflections {
                 glass: if profile.primary_transmission() {
                     Some(
@@ -113,7 +123,7 @@ impl FrameOptions {
             dof: f.dof_mode > 0.5 && f.aperture > 0.0001,
         }
     }
-    fn encode_specular(self, primary_water: bool) -> bool {
+    pub(super) fn encode_specular(self, primary_water: bool) -> bool {
         !self.skip_specular || primary_water || self.glossy || self.indirect
     }
     pub fn needs_reflection_pipelines(self, profile: ShaderProfile) -> bool {
@@ -208,6 +218,7 @@ pub struct ProFrameGraph {
     atmosphere: ProImagePass,
     output: ProImagePass,
     reflection: Option<(Option<ProTransportPass>, ProTransportPass)>,
+    early_glass: Option<ProTransportPass>,
     glossy: Option<ProTransportPass>,
     indirect: Option<ProImagePass>,
     dof: Option<ProImagePass>,
@@ -219,6 +230,7 @@ pub struct ProFrameTargets {
     direct: ProTransportTargets,
     _fx: wgpu::Texture,
     base_atmosphere: ProImageBindings,
+    early_glass: Option<(ProTransportTargets, ProImageBindings)>,
     output: ProImageBindings,
     dof: Option<ProImageBindings>,
     reflection: Option<ReflectionTargets>,
@@ -326,6 +338,7 @@ impl ProFrameGraph {
             atmosphere,
             output,
             reflection: None,
+            early_glass: None,
             glossy: None,
             indirect: None,
             dof: None,
@@ -371,6 +384,7 @@ impl ProFrameGraph {
             atmosphere,
             output,
             reflection: None,
+            early_glass: None,
             glossy: None,
             indirect: None,
             dof: None,
@@ -393,6 +407,8 @@ impl ProFrameGraph {
                 }
             }
             Some(OptionalKind::Glossy) => vec!["glossy"],
+            Some(OptionalKind::Glass) => vec!["glass"],
+            Some(OptionalKind::Specular) => vec!["specular"],
             _ => vec![],
         };
         if kind.is_none() {
@@ -421,7 +437,9 @@ impl ProFrameGraph {
     }
     pub fn has(&self, kind: OptionalKind) -> bool {
         match kind {
-            OptionalKind::Reflections => self.reflection.is_some(),
+            OptionalKind::Reflections | OptionalKind::Specular => self.reflection.is_some(),
+            OptionalKind::Glass => self.early_glass.is_some()
+                || self.reflection.as_ref().is_some_and(|(glass, _)| glass.is_some()),
             OptionalKind::Glossy => self.glossy.is_some(),
             OptionalKind::Indirect => self.indirect.is_some(),
             OptionalKind::Dof => self.dof.is_some(),
@@ -433,8 +451,10 @@ impl ProFrameGraph {
 
     pub fn attach(&mut self, passes: OptionalPasses) {
         match passes {
+            OptionalPasses::Glass(pass) => self.early_glass = Some(pass),
             OptionalPasses::Reflections { glass, specular } => {
-                self.reflection = Some((glass, specular))
+                let early_glass = self.early_glass.take();
+                self.reflection = Some((glass.or(early_glass), specular));
             }
             OptionalPasses::Glossy(p) => self.glossy = Some(p),
             OptionalPasses::Indirect(p) => self.indirect = Some(p),
@@ -551,12 +571,18 @@ impl ProFrameGraph {
         } else {
             None
         };
+        let early_glass = self.early_glass.as_ref().map(|pass| {
+            let glass = pass.create_targets_with_inputs(device, &primary, 128, &[(4, direct.output())])?;
+            let atmosphere = self.atmosphere.bind(device, &primary, &[(9, glass.output()), (5, &fx)])?;
+            Ok::<_, String>((glass, atmosphere))
+        }).transpose()?;
         Ok(ProFrameTargets {
             owner: self.owner.clone(),
             primary,
             direct,
             _fx: fx,
             base_atmosphere,
+            early_glass,
             output,
             dof,
             reflection,
@@ -680,6 +706,10 @@ impl ProFrameGraph {
             p.stamp(encoder, 2);
         }
         let mut atmosphere = &targets.base_atmosphere;
+        if let (Some(pass), Some((glass, bindings))) = (&self.early_glass, &mut targets.early_glass) {
+            pass.encode_profiled(device, encoder, view, glass, profile)?;
+            atmosphere = bindings;
+        }
         if let (Some((glass_pass, specular_pass)), Some(ref mut r)) =
             (&self.reflection, &mut targets.reflection)
         {

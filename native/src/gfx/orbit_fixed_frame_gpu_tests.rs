@@ -261,6 +261,34 @@ fn run_fixed_frame(kind: GameSceneKind) {
     )
     .unwrap();
     let mut targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    if kind == GameSceneKind::Orbit
+        && std::env::var("AIR_ORBIT_STAGED_GLASS_AB").as_deref() == Ok("1")
+    {
+        let render = |graph: &mut ProFrameGraph, targets: &mut ProFrameTargets| {
+            render_fixed_orbit_identity(
+                &device, &queue, graph, &buffers, &frame, &view, options, targets, &scene,
+                &textures, &character, &character_uniforms, surface_shift,
+            )
+        };
+        let baseline = render(&mut graph, &mut targets);
+        let Some(OptionalPasses::Reflections { glass: Some(glass), specular }) =
+            graph.take_reflections()
+        else {
+            panic!("Orbit needs both transmission and specular pipelines");
+        };
+        graph.attach(OptionalPasses::Glass(glass));
+        assert!(graph.has(OptionalKind::Glass) && !graph.has(OptionalKind::Specular));
+        targets = graph.create_targets(&device, &scene, &focus).unwrap();
+        let glass_only = render(&mut graph, &mut targets);
+        assert_eq!(baseline.1, glass_only.1, "Glass changed primary visibility");
+        graph.attach(OptionalPasses::Reflections { glass: None, specular });
+        targets = graph.create_targets(&device, &scene, &focus).unwrap();
+        let staged = render(&mut graph, &mut targets);
+        assert_eq!(baseline.1, staged.1, "Staged primary visibility differs");
+        assert!(baseline.0 == staged.0, "Staged HDR differs from bundled HDR");
+        println!("Orbit staged glass: primary and final HDR match bundled pipelines byte-for-byte");
+        return;
+    }
     let captured = graph
         .trace
         .capture_view(&device, &frame, &view, &buffers, &textures)

@@ -402,8 +402,14 @@ impl GpuRenderer {
         };
         let options = FrameOptions::from_frame(&self.frame_state);
         let reflections = options.needs_reflection_pipelines(graph.profile);
+        let split = graph.profile == ShaderProfile::WorldDryRelief
+            && graph.profile.primary_transmission();
+        let specular = options.encode_specular(graph.profile.capabilities().primary_water);
+        let reuse = split && specular && self.cached_relief_reflections.is_some();
         let next = [
-            (OptionalKind::Reflections, reflections),
+            (OptionalKind::Reflections, reflections && (!split || reuse)),
+            (OptionalKind::Glass, split && !reuse),
+            (OptionalKind::Specular, split && specular && graph.has(OptionalKind::Glass)),
             (
                 OptionalKind::Glossy,
                 options.glossy && graph.has(OptionalKind::Reflections),
