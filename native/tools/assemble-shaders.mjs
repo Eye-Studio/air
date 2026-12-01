@@ -235,6 +235,13 @@ function resolveGlassSkyStageOptIn() {
   );
 }
 const glassSkyStageOptIn = resolveGlassSkyStageOptIn();
+const reconstructedGlassQA = process.env.AIR_NATIVE_RECONSTRUCTED_GLASS_QA;
+if (reconstructedGlassQA !== undefined && !['0', '1'].includes(reconstructedGlassQA)) {
+  throw Error('AIR_NATIVE_RECONSTRUCTED_GLASS_QA must be unset, 0, or 1');
+}
+if (reconstructedGlassQA === '1' && glassSkyStageOptIn) {
+  throw Error('Reconstructed Glass QA cannot be combined with Glass Sky');
+}
 
 /**
  * Same params for Glass builder and stage getter.
@@ -534,7 +541,11 @@ for (const profile of NATIVE_PROFILES) {
   for (const contract of STAGE_CONTRACTS) {
     const graphParams = resolveContractParams(contract, params);
     const stageList = resolveContractStages(contract, graphParams);
-    const graph = contract.build(graphParams);
+    const reconstructed = reconstructedGlassQA === '1'
+      && profile.id === 'world-dry-relief' && contract.id === 'glass';
+    const graph = reconstructed
+      ? manifest.buildGlassTransportWGSL(ray, graphParams, { reconstructLeaf: true })
+      : contract.build(graphParams);
     writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
     if (profile.id === 'world-dry-relief' && contract.id === 'glass') {
       const compact = manifest.buildGlassTransportWGSL(

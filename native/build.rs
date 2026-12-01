@@ -6,6 +6,7 @@ use std::process::Command;
 fn main() {
     println!("cargo:rerun-if-env-changed=CARGO_MANIFEST_DIR");
     println!("cargo:rerun-if-env-changed=AIR_GLASS_SKY_STAGE");
+    println!("cargo:rerun-if-env-changed=AIR_NATIVE_RECONSTRUCTED_GLASS_QA");
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();

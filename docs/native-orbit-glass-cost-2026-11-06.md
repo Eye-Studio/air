@@ -121,3 +121,12 @@ readback after each complete block. Block medians (baseline/candidate ms):
 HDR comparisons passed before timing. The last three blocks favor the small
 stride, but the first does not. This remains a 640x400 fixed-view GPU result,
 not evidence of a windowed frame or first-load improvement.
+
+Windowed smoke: build native release with `AIR_NATIVE_RECONSTRUCTED_GLASS_QA=1`.
+Only `world-dry-relief` Glass changed to 912 B in the generated manifest;
+Lab/WorldDry/Forest remained 1104 B and WorldWater remained 3024 B.
+RTX 3060 Ti/Vulkan, `--scene orbit`, `AIR_FRAME_PROFILE=1`: Glass and Specular
+attached, and revision 2 completed a 120-frame GPU profile window with
+14.283/0.945 ms Glass/Specular medians at 640x400. With no matched windowed
+baseline, this verifies the candidate path executes, not its performance gain.
+The build flag defaults off and rejects the separate Glass Sky override.
