@@ -80,6 +80,7 @@
     slotCount = FRAME_GPU_TIMING_SLOTS,
     timestampPeriod = 1,
     onSample,
+    captureSampleSink,
     passTiming = false,
     maxTimedPasses = 96,
   }) {
@@ -88,6 +89,7 @@
     const queriesPerSlot = QUERIES_PER_SLOT + passLimit * 2;
     const resolveSlotBytes = Math.ceil(queriesPerSlot * TIMESTAMP_BYTES / 256) * 256;
     const passRecords = Array.from({ length: slots.capacity }, () => []);
+    const sampleSinks = Array(slots.capacity).fill(null);
     const passOverflow = new Uint8Array(slots.capacity);
     const querySet = device.createQuerySet({
       label: 'frame-gpu-timing',
@@ -109,7 +111,8 @@
     const period = +timestampPeriod || 1;
 
     function deliverSample(gpuFrameMs, times, slot) {
-      if (!Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
+      const sink = sampleSinks[slot];
+      if (!Number.isFinite(gpuFrameMs) || typeof sink !== 'function') return;
       const gpuPassMs = Object.create(null);
       for (let i = 0; i < passRecords[slot].length; i++) {
         const ms = timestampsToFrameMs(times[2 + i * 2], times[3 + i * 2], period);
@@ -117,7 +120,7 @@
         const label = passRecords[slot][i];
         gpuPassMs[label] = (gpuPassMs[label] || 0) + ms;
       }
-      onSample(Object.freeze({ gpuFrameMs,
+      sink(Object.freeze({ gpuFrameMs,
         ...(passLimit ? { gpuPassMs: Object.freeze(gpuPassMs),
           gpuPassTruncated: !!passOverflow[slot] } : {}) }));
     }
@@ -175,6 +178,7 @@
         if (disposed || !encoder || activeSlot < 0) return -1;
         const slot = activeSlot;
         activeSlot = -1;
+        sampleSinks[slot] = captureSampleSink ? captureSampleSink() : onSample;
         const pass = encoder.beginComputePass({
           label: 'frame-gpu-time-end',
           timestampWrites: {
@@ -216,9 +220,11 @@
             deliverSample(timestampsToFrameMs(times[0], times[1], period), times, slot);
           } finally {
             try { buf.unmap(); } catch (_) { /* ignore */ }
+            sampleSinks[slot] = null;
             slots.release(slot);
           }
         }).catch(() => {
+          sampleSinks[slot] = null;
           slots.release(slot);
         });
       },
@@ -233,6 +239,7 @@
         disposed = true;
         this.cancelActive();
         slots.reset();
+        sampleSinks.fill(null);
         try { querySet.destroy?.(); } catch (_) { /* ignore */ }
         try { resolveBuffer.destroy(); } catch (_) { /* ignore */ }
         for (const buf of readbacks) {
@@ -424,6 +431,7 @@ async function createWebGPURHI(canvas, {
         passTiming: new URLSearchParams(location.search || '').get('gpuPassPerf') === '1',
         maxTimedPasses: framePerfPassLimit(location.search || ''),
         onSample: notifyGpuSample,
+        captureSampleSink: () => window.EngineFramePerf?.captureGpuSampleSink?.() ?? null,
       });
       notifyGpuTimingCapability(Object.freeze({
         available: true,

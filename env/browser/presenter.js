@@ -188,6 +188,7 @@
     const cpuCharacterPresent = new Map();
     const cpuWorldPhases = new Map();
     let frameContext = null;
+    let sampleEpoch = 0;
     const gpuFrame = createSampleRing(capacity);
     const gpuPasses = new Map();
     let aerialComparison = null;
@@ -322,7 +323,14 @@
       },
       noteCpuFrame(sample, nowMs, doc) {
         if (disposed) return;
-        if (sample.context !== undefined) frameContext = ownFrameContext(sample.context);
+        if (sample.context !== undefined) {
+          const next = ownFrameContext(sample.context);
+          if (frameContext && (frameContext.coreCompilation !== next.coreCompilation
+              || frameContext.reflectionCompilation !== next.reflectionCompilation)) {
+            session.resetPresentationSamples();
+          }
+          frameContext = next;
+        }
         for (const label of WORLD_PHASES) {
           const value = sample.worldPhases?.[label];
           if (!Number.isFinite(value) || value < 0) { cpuWorldPhases.delete(label); continue; }
@@ -370,6 +378,12 @@
           lastSceneMs = nowMs;
         }
         maybeUpdatePanel(nowMs, doc);
+      },
+      captureGpuSampleSink() {
+        const epoch = sampleEpoch;
+        return sample => {
+          if (epoch === sampleEpoch && activeFramePerfSession === session) session.noteGpuSample(sample);
+        };
       },
       noteGpuSample(sample) {
         if (disposed) return;
@@ -440,6 +454,7 @@
       },
       resetPresentationSamples() {
         if (disposed) return;
+        sampleEpoch++;
         for (const ring of [rafInterval,cpuTotal,cpuSim,cpuCharacter,cpuPacket,cpuShadowBvh,
           cpuShadowGpuInput,cpuRayMesh,cpuPresent,cpuUploadDeferred,gpuFrame,sceneInterval]) ring.clear();
         cpuPresentPhases.clear();cpuCharacterPresent.clear();gpuPasses.clear();gpuPassTruncated=false;
@@ -670,6 +685,7 @@
     createFramePerfSession,
     setGpuTimingCapability,
     noteGpuSample,
+    captureGpuSampleSink() { return activeFramePerfSession?.captureGpuSampleSink() ?? null; },
     snapshotActive(doc) { return activeFramePerfSession?.snapshot(doc) ?? null; },
   };
 

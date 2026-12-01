@@ -94,6 +94,7 @@ test('all late mutators are inert, including resets and hostile arguments', () =
     noteBackgroundSkip: [20, hostile], noteUploadBusy: [20, hostile, 9],
     noteCpuFrame: [hostile, 20, hostile], noteGpuSample: [hostile],
     setGpuCapability: [hostile], resetCharacterPhases: [], resetPresentationSamples: [],
+    captureGpuSampleSink: [],
   };
   assert.deepEqual(Object.keys(owner).filter(key => !['snapshot', 'dispose', 'formatPanel'].includes(key)).sort(),
     Object.keys(calls).sort());

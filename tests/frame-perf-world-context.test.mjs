@@ -46,6 +46,23 @@ function context() {
   };
 }
 
+test('compilation transitions clear rolling samples and reject late GPU results', () => {
+  const { api, document } = fixture();
+  const owner = api.createFramePerfSession();
+  owner.noteCpuFrame({ context: { ...context(), coreCompilation: 'compiling' }, totalMs: 100 }, 10, document);
+  const delayed = api.captureGpuSampleSink();
+  delayed({ gpuFrameMs: 100 });
+  owner.noteCpuFrame({ context: context(), totalMs: 4 }, 20, document);
+  delayed({ gpuFrameMs: 200 });
+  api.captureGpuSampleSink()({ gpuFrameMs: 5 });
+  assert.equal(owner.snapshot().cpuTotal.median, 4);
+  assert.equal(owner.snapshot().gpuFrame.median, 5);
+  const oldScene = api.captureGpuSampleSink();
+  const next = api.createFramePerfSession();
+  oldScene({ gpuFrameMs: 200 });
+  assert.equal(next.snapshot().gpuFrame.count, 0);
+});
+
 test('frame context is an owned frozen primitive whitelist, not the caller object', () => {
   const f = fixture();
   const owner = f.api.createFramePerfSession();
