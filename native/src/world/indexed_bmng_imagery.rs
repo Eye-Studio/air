@@ -1,6 +1,6 @@
 //! Local indexed NASA BMNG pyramid (`tiles-lod`) metadata admission for world layer.
 //! Matches `env/browser/indexed-imagery-pack.mjs` v3 manifest/level/column contracts.
-//! No renderer wiring; metadata per tile or full z7 2×2 window CPU atlas per call.
+//! CPU metadata and verified 2x2 window atlas admission; no renderer wiring.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -269,14 +269,15 @@ fn validate_column_tile_entries(
     Ok(())
 }
 
-fn load_level7_index(
+fn load_level_index(
     pack: &Path,
     manifest: &PyramidManifest,
+    zoom: u32,
 ) -> Result<LevelIndex, String> {
     let level_entry = manifest
         .levels
-        .get("7")
-        .ok_or_else(|| "indexed BMNG missing level 7".to_string())?;
+        .get(&zoom.to_string())
+        .ok_or_else(|| format!("indexed BMNG missing level {zoom}"))?;
     let level_bytes =
         read_bounded(pack, &level_entry.file, METADATA_BYTE_LIMIT, Some(level_entry))?;
     let level: LevelIndex = serde_json::from_slice(&level_bytes)
@@ -312,14 +313,17 @@ pub fn contains_point_in_z7_window(
 
 /// Snap camera geodetic degrees to the canonical z7 2×2 grid anchor.
 pub fn imagery_window_at_z7(latitude: f64, longitude: f64) -> Result<IndexedBmngImageryWindowAnchor, String> {
-    const ZOOM: u32 = 7;
+    indexed_bmng_window_at(latitude, longitude, MAX_ZOOM)
+}
+
+pub fn indexed_bmng_window_at(latitude: f64, longitude: f64, zoom: u32) -> Result<IndexedBmngImageryWindowAnchor, String> {
+    let rows = imagery_level_rows(zoom)?;
     if !latitude.is_finite() || !longitude.is_finite() {
         return Err("indexed BMNG view coordinates".into());
     }
     if latitude < -90.0 || latitude > 90.0 {
         return Err("indexed BMNG latitude".into());
     }
-    let rows = 1u32 << ZOOM;
     let cols = rows * 2;
     let step = 180.0 / rows as f64;
     let wrapped_lon = ((longitude % 360.0) + 540.0) % 360.0 - 180.0;
@@ -328,7 +332,7 @@ pub fn imagery_window_at_z7(latitude: f64, longitude: f64) -> Result<IndexedBmng
     let y0 = ((90.0 - latitude) / step - 0.5)
         .floor()
         .clamp(0.0, f64::from(rows - 2)) as u32;
-    let plan = z7_window_plan(x0, y0)?;
+    let plan = window_plan(zoom, x0, y0)?;
     Ok(IndexedBmngImageryWindowAnchor {
         x0,
         y0,
@@ -338,9 +342,15 @@ pub fn imagery_window_at_z7(latitude: f64, longitude: f64) -> Result<IndexedBmng
     })
 }
 
-fn z7_window_plan(x0: u32, y0: u32) -> Result<Z7WindowPlan, String> {
-    const ZOOM: u32 = 7;
-    let rows = 1u32 << ZOOM;
+fn imagery_level_rows(zoom: u32) -> Result<u32, String> {
+    if !(MIN_ZOOM..=MAX_ZOOM).contains(&zoom) {
+        return Err("indexed BMNG imagery window zoom".into());
+    }
+    Ok(1u32 << zoom)
+}
+
+fn window_plan(zoom: u32, x0: u32, y0: u32) -> Result<Z7WindowPlan, String> {
+    let rows = imagery_level_rows(zoom)?;
     if x0 >= rows * 2 || y0 >= rows - 1 {
         return Err("indexed BMNG imagery window coordinates".into());
     }
@@ -364,7 +374,7 @@ fn z7_window_plan(x0: u32, y0: u32) -> Result<Z7WindowPlan, String> {
     let mut placements = Vec::with_capacity(4);
     for (grid_y, &tile_y) in tile_rows.iter().enumerate() {
         for (grid_x, &column_x) in columns.iter().enumerate() {
-            let tile_key = format!("imagery/{ZOOM}/{column_x}/{tile_y}");
+            let tile_key = format!("imagery/{zoom}/{column_x}/{tile_y}");
             let jpeg_rel = jpeg_rel_from_tile_key(&tile_key)?;
             placements.push(Z7WindowPlacement {
                 tile_key,
@@ -375,7 +385,7 @@ fn z7_window_plan(x0: u32, y0: u32) -> Result<Z7WindowPlan, String> {
         }
     }
     Ok(Z7WindowPlan {
-        window_key: format!("imagery-window/{ZOOM}/{x0}/{y0}"),
+        window_key: format!("imagery-window/{zoom}/{x0}/{y0}"),
         bounds,
         terrain_tile,
         columns,
@@ -491,7 +501,7 @@ fn resolve_z7_tile_metadata_impl(
     let pack = pack_dir(project_root, pack_rel)?;
 
     let (_, manifest) = load_manifest_v3(&pack, enforce_manifest_identity)?;
-    let level = load_level7_index(&pack, &manifest)?;
+    let level = load_level_index(&pack, &manifest, MAX_ZOOM)?;
     validate_level_columns(&level, 7)?;
 
     let column_key = format!("7/{x}");
@@ -562,24 +572,25 @@ pub(crate) fn resolve_z7_tile_metadata_test_seam(
     resolve_z7_tile_metadata_impl(project_root, pack_rel, x, y, enforce_manifest_identity)
 }
 
-fn admit_indexed_bmng_z7_window_atlas_impl(
+fn admit_indexed_bmng_window_atlas_impl(
     project_root: &Path,
     pack_rel: &str,
+    zoom: u32,
     x0: u32,
     y0: u32,
     enforce_manifest_identity: bool,
 ) -> Result<IndexedBmngZ7WindowAtlas, String> {
-    let plan = z7_window_plan(x0, y0)?;
+    let plan = window_plan(zoom, x0, y0)?;
     let pack = pack_dir(project_root, pack_rel)?;
     let (_, manifest) = load_manifest_v3(&pack, enforce_manifest_identity)?;
-    let level = load_level7_index(&pack, &manifest)?;
-    validate_level_shell(&level, 7)?;
+    let level = load_level_index(&pack, &manifest, zoom)?;
+    validate_level_shell(&level, zoom)?;
 
     let mut tile_entries: BTreeMap<String, FileEntry> = BTreeMap::new();
     for &column_x in &plan.columns {
-        let column = load_verified_column_for_rows(&pack, &level, 7, column_x, &plan.rows)?;
+        let column = load_verified_column_for_rows(&pack, &level, zoom, column_x, &plan.rows)?;
         for &tile_y in &plan.rows {
-            let key = format!("imagery/7/{column_x}/{tile_y}");
+            let key = format!("imagery/{zoom}/{column_x}/{tile_y}");
             let entry = column
                 .tiles
                 .get(&key)
@@ -630,7 +641,13 @@ pub fn admit_indexed_bmng_z7_window_atlas(
     x0: u32,
     y0: u32,
 ) -> Result<IndexedBmngZ7WindowAtlas, String> {
-    admit_indexed_bmng_z7_window_atlas_impl(project_root, pack_rel, x0, y0, true)
+    admit_indexed_bmng_window_atlas(project_root, pack_rel, MAX_ZOOM, x0, y0)
+}
+
+pub fn admit_indexed_bmng_window_atlas(
+    project_root: &Path, pack_rel: &str, zoom: u32, x0: u32, y0: u32,
+) -> Result<IndexedBmngZ7WindowAtlas, String> {
+    admit_indexed_bmng_window_atlas_impl(project_root, pack_rel, zoom, x0, y0, true)
 }
 
 #[cfg(test)]
@@ -641,7 +658,7 @@ pub(crate) fn admit_indexed_bmng_z7_window_atlas_test_seam(
     y0: u32,
     enforce_manifest_identity: bool,
 ) -> Result<IndexedBmngZ7WindowAtlas, String> {
-    admit_indexed_bmng_z7_window_atlas_impl(project_root, pack_rel, x0, y0, enforce_manifest_identity)
+    admit_indexed_bmng_window_atlas_impl(project_root, pack_rel, MAX_ZOOM, x0, y0, enforce_manifest_identity)
 }
 
 /// Optional JPEG load after metadata resolution; verifies size, SHA, and JPEG magic.
@@ -939,7 +956,7 @@ mod tests {
     #[test]
     fn z7_window_plan_matches_spawn_terrain_tile_abi() {
         use crate::world::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
-        let plan = z7_window_plan(127, 47).expect("spawn window grid");
+        let plan = window_plan(7, 127, 47).expect("spawn window grid");
         assert_eq!(plan.window_key, "imagery-window/7/127/47");
         assert_eq!(plan.terrain_tile, SPAWN_TERRAIN_TILE);
         assert_eq!(plan.placements.len(), 4);
@@ -958,20 +975,49 @@ mod tests {
     }
 
     #[test]
+    fn indexed_bmng_pyramid_uses_level_correct_bounds_and_keys() {
+        for zoom in 1..=7 {
+            let rows = 1 << zoom;
+            let anchor = indexed_bmng_window_at(-90.0, 180.0, zoom).unwrap();
+            assert_eq!((anchor.x0, anchor.y0), (2 * rows - 1, rows - 2));
+            let plan = window_plan(zoom, anchor.x0, anchor.y0).unwrap();
+            assert_eq!(plan.columns, [2 * rows - 1, 0]);
+            assert_eq!(plan.placements[3].jpeg_rel, format!("{zoom}/0/{}.jpg", rows - 1));
+            assert_eq!(plan.bounds.lat_min, -90.0);
+            assert!(contains_point_in_z7_window(anchor.bounds, -90.0, -180.0));
+        }
+        assert!(indexed_bmng_window_at(0.0, 0.0, 0).is_err());
+        assert!(window_plan(8, 0, 0).is_err());
+    }
+
+    #[test]
+    #[ignore = "AIR_INDEXED_BMNG_Z6_FIXTURE root with pinned z6 columns 63/64 and rows 23/24"]
+    fn indexed_bmng_pyramid_admits_real_z6() {
+        let root = PathBuf::from(std::env::var_os("AIR_INDEXED_BMNG_Z6_FIXTURE").expect("explicit z6 fixture"));
+        let anchor = indexed_bmng_window_at(23.0, 0.0, 6).unwrap();
+        assert_eq!((anchor.x0, anchor.y0), (63, 23));
+        let atlas = admit_indexed_bmng_window_atlas(&root, PACK_ROOT_REL, 6, anchor.x0, anchor.y0).unwrap();
+        assert_eq!(atlas.window_key, "imagery-window/6/63/23");
+        assert_eq!(atlas.terrain_tile, [25.3125, -2.8125, 2.8125, 19.6875]);
+        assert_eq!(atlas.rgba.pixels.len(), (TILE_SIZE * TILE_SIZE * 16) as usize);
+        assert!(atlas.rgba.pixels.chunks_exact(4).all(|pixel| pixel[3] == 255));
+    }
+
+    #[test]
     fn indexed_bmng_z7_wraps_dateline_and_clamps_polar_rows() {
         for (lat, row) in [(90.0, 0), (-90.0, 126)] {
             for lon in [-180.0, 180.0] {
                 let anchor = imagery_window_at_z7(lat, lon).unwrap();
                 assert_eq!((anchor.x0, anchor.y0), (255, row));
                 assert!(contains_point_in_z7_window(anchor.bounds, lat, lon));
-                let plan = z7_window_plan(anchor.x0, row).unwrap();
+                let plan = window_plan(7, anchor.x0, row).unwrap();
                 assert_eq!(plan.columns, [255, 0]);
                 assert_eq!(plan.placements[1].jpeg_rel, format!("7/0/{row}.jpg"));
                 assert_eq!([anchor.bounds.lon_min, anchor.bounds.lon_max], [178.59375, 181.40625]);
             }
         }
-        assert!(z7_window_plan(256, 0).is_err());
-        assert!(z7_window_plan(0, 127).is_err());
+        assert!(window_plan(7, 256, 0).is_err());
+        assert!(window_plan(7, 0, 127).is_err());
     }
 
     fn labeled_z7_jpeg_512() -> Vec<u8> {
