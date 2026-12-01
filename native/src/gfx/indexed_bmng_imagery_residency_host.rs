@@ -266,6 +266,7 @@ impl NativeIndexedBmngImageryResidencyHost {
                     rgba: atlas,
                     terrain_tile: publication.terrain_tile,
                 };
+                let upload_started = std::time::Instant::now();
                 if let Err(error) =
                     publish_spawn_imagery_atlas(device, queue, mips, scene_textures.terrain(), &spawn.rgba)
                 {
@@ -279,6 +280,11 @@ impl NativeIndexedBmngImageryResidencyHost {
                     return Ok(());
                 }
                 frame_state.terrain_tile = publication.terrain_tile;
+                log::info!(
+                    "Indexed BMNG atlas published: window={} upload-submit-ms={:.3}",
+                    publication.window_key.as_deref().unwrap_or("unknown"),
+                    upload_started.elapsed().as_secs_f64() * 1000.0,
+                );
             }
             None => {
                 frame_state.terrain_tile = publication.terrain_tile;
