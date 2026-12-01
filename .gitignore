@@ -5,6 +5,7 @@ native/target/
 native/shaders/generated/
 dist/
 .air-agents/
+/agent-tools/cargo-early-frame-check/
 platform/android/.gradle/
 platform/android/build/
 platform/android/app/build/
