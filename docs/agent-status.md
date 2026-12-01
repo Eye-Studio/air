@@ -23,7 +23,13 @@ published z3 -> z4 -> z5 -> z6 -> z7 at +9/+10/+12/+13/+15 seconds.
 Each upload submission cost 1.135-1.329 ms CPU and z7 remained published
 through the end. This was an ordinary present path with another native
 instance still open, not an isolated FPS or p95 measurement. Visual
-coverage and a matched indexed-on/off frame-cadence comparison remain open.
+coverage remains open. A subsequent sequential indexed-off/on comparison
+used the same 640x400 Vulkan build and matched graph revision 1 during
+seconds 18-35 (z7 resident in the indexed run). Across 13 windows of 120
+intervals per run, the median window p50/p95 was 11.706/12.377 ms off and
+11.734/12.350 ms on. This is completion cadence of the app's present call,
+not compositor FPS. It tests steady residency, not upload-frame spikes;
+another native instance remained open in both runs.
 
 ## Native orbit staged cache reentry (2026-12-01)
 
