@@ -139,3 +139,10 @@ revision-2 window measured 14.749/0.950 ms Glass/Specular, compared to
 snapshot. The baseline Solar compile was already warm (8 ms), so no startup
 comparison or production promotion follows. The baseline binary was restored
 in the existing QA output directory and only the QA process was stopped.
+
+Same-process Vulkan confirmation (RTX 3060 Ti, 640x400): exact primary/HDR
+passed again. The first baseline arm included two long startup samples
+(69.660 and 52.860 ms); retain them as startup evidence, not steady-state.
+In blocks 1-3, baseline/candidate medians were approximately 16.429/15.986,
+16.315/15.943 and 16.330/15.914 ms. This supports a small Vulkan fixed-view
+gain, but does not change the default or establish browser/mobile parity.
