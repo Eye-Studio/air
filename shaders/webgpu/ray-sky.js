@@ -22,7 +22,8 @@ fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   let atmosphereRadiusForSun = uGravityBodyRadius() + atmosphereThicknessForGlow;
   let scaleHeightForSun = BODY_ATMOSPHERE_SCALE_HEIGHT;
   var sunViewTransmittance = vec3f(1.0);
-  if (u.atmosphereParams.z > 0.5) {
+  // This transmittance only weights disk and glare, both zero for an occluded sun.
+  if (u.atmosphereParams.z > 0.5 && sunVisible != 0.0) {
     let sunViewOd = opticalDepthToSun(uCamPos() + localUp * SURFACE_RAY_BIAS, sunDir, atmosphereRadiusForSun, scaleHeightForSun);
     let betaR = vec3f(5.802e-6, 13.558e-6, 33.100e-6) * u.atmosphereParams.w;
     let betaM = vec3f(5.000e-6) * u.atmosphereParams.w;

@@ -69,3 +69,14 @@ trace that separates these costs. User hardware-counter enablement is still only
 promised, not confirmed. Keep closed sky-cache/fission/cooperative experiments
 closed unless a material new method and its acceptance evidence justify work.
 No rendering source/default changed, no web deployment triggered, full goal open.
+
+## Exact-zero sun transmission candidate (2026-12-01)
+
+`ray-sky.js` skips camera-to-sun optical depth only at zero sun visibility;
+view-ray scattering is unchanged. Windows RTX 3060 Ti/Vulkan fixed Orbit
+replay, 16 samples per executable: whole-graph median 16.783 ms baseline,
+16.346 ms candidate. Primary, uniform and HDR hashes matched (HDR
+`6f227eb64a16f067b7970fa485ab86af646909c10648a3e1a1ea86ef5ce9af12`).
+Native Naga and the single fixed frame passed. This sequential pair does not
+establish a performance win or cover day/night transitions and WebGPU/DX12;
+keep the candidate out of delivery until those checks and repeat timing.
