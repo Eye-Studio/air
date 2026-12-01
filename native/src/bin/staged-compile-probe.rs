@@ -15,12 +15,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     };
     let selected_graph = args.get(1).map(String::as_str);
-    if args.len() > 2
+    let single_file = selected_graph == Some("--file") && args.len() == 4;
+    if !single_file && (args.len() > 2
         || selected_graph
-            .is_some_and(|name| !["direct", "glass", "specular", "glossy"].contains(&name))
+            .is_some_and(|name| !["direct", "glass", "specular", "glossy"].contains(&name)))
     {
         return Err(
-            "Usage: staged-compile-probe [vulkan|dx12] [direct|glass|specular|glossy]".into(),
+            "Usage: staged-compile-probe [vulkan|dx12] [direct|glass|specular|glossy] or <backend> --file <wgsl> <entry>".into(),
         );
     }
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
@@ -53,6 +54,33 @@ fn main() -> Result<(), Box<dyn Error>> {
         },
         None,
     ))?;
+    let compile = |file: &Path, entry: &str| -> Result<(), Box<dyn Error>> {
+        let label = file.to_string_lossy();
+        let source = std::fs::read_to_string(file)?;
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let started = Instant::now();
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some(&label),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
+        });
+        let _pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some(&label),
+            layout: None,
+            module: &module,
+            entry_point: Some(entry),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        device.poll(wgpu::Maintain::Wait);
+        if let Some(error) = pollster::block_on(device.pop_error_scope()) {
+            return Err(format!("{label}: {error}").into());
+        }
+        println!("PASS {label} entry={entry} ms={:.1}", started.elapsed().as_secs_f64() * 1000.0);
+        Ok(())
+    };
+    if single_file {
+        return compile(Path::new(&args[2]), &args[3]);
+    }
     let catalog: serde_json::Value = serde_json::from_str(include_str!(
         "../../shaders/generated/ray-staged-manifest.json"
     ))?;
@@ -68,29 +96,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         for stage in graph["stages"].as_array().ok_or("Missing graph stages")? {
             let file = stage["file"].as_str().ok_or("Missing stage file")?;
             let entry = stage["entryPoint"].as_str().ok_or("Missing stage entry")?;
-            let source = std::fs::read_to_string(generated.join(file))?;
-            device.push_error_scope(wgpu::ErrorFilter::Validation);
-            let started = Instant::now();
-            let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-                label: Some(file),
-                source: wgpu::ShaderSource::Wgsl(source.into()),
-            });
-            let _pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-                label: Some(file),
-                layout: None,
-                module: &module,
-                entry_point: Some(entry),
-                compilation_options: Default::default(),
-                cache: None,
-            });
-            device.poll(wgpu::Maintain::Wait);
-            if let Some(error) = pollster::block_on(device.pop_error_scope()) {
-                return Err(format!("{file}: {error}").into());
-            }
-            println!(
-                "PASS {file} entry={entry} ms={:.1}",
-                started.elapsed().as_secs_f64() * 1000.0
-            );
+            compile(&generated.join(file), entry)?;
             count += 1;
         }
     }

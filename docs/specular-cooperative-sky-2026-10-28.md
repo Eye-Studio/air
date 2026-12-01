@@ -32,3 +32,10 @@ change primary generated source. Wet multi-leaf, clouds, ordinary graph dispatch
 native scheduling, full image/startup/FPS and public delivery remain OPEN.
 Previous simple six/seven-stage experiments are REJECTED and tools-only; do
 not rerun them (`docs/specular-solar-splits-2026-10-28.md`).
+
+Later Vulkan pipeline admission on RTX 3060 Ti: the single-file
+`staged-compile-probe` measured 11,444.3 ms for the full native Solar stage
+and 709.6 ms for the isolated cooperative sky stage. Driver cache was not
+controlled. These are different workloads; the remaining Solar stage must
+also be measured and composed with the sky candidate before comparing total
+compile time. No dispatch or image equivalence was checked in this probe.
