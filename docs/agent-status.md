@@ -255,6 +255,13 @@ the long interval is not exclusive to WebGPU, although its sustained
 almost-1-Hz cadence was not reproduced in Canvas 2D. Edge was unavailable
 in the browser control session, so no cross-browser conclusion is supported.
 
+Chromium Viz source has a matching one-second BeginFrame gate:
+https://chromium.googlesource.com/chromium/src/+/4fb0df92191ea31aab8920b996925e7354ef9109/components/viz/service/frame_sinks/compositor_frame_sink_support.cc#1475
+It distinguishes `ThrottleUndrawnFrames` and `ThrottleUnresponsiveClient`.
+The 1008 ms interval is consistent with that code, but does not identify a
+branch. A Chromium Viz trace comparing visible clear with offscreen clear
+is the next causal check; do not treat timer bypasses as a product fix.
+
 The web suite's BMNG distribution test may use a complete installed pack
 through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
 the incomplete checkout fixture; it must never fetch/cook production data.
