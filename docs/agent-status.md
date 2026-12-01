@@ -11,8 +11,13 @@ RAF medians: 9.90 / 9.50 / 10.30 ms. Canonical atmosphere: 2.62 ms
 in both arms. RGB producer and resolve medians: 0.59 and 1.38 ms;
 selection and automatic admission confirmed active at 75% coverage.
 The field takes time to prepare after selection; sample only after activation.
-The 0.46-0.78 ms saving is specific to this view, not visual acceptance or
-a fix for desktop Chrome stalls. Keep opt-in. Point relief host was unavailable
+The 0.46-0.78 ms saving is specific to this view, not a fix for desktop Chrome
+stalls. Separate same-frame HDR QA added `&aerialCompare=1` to that query.
+With both core and reflections ready and RGB field active at 75% coverage,
+canonical-first and field-first at 640x360 each produced zero differences
+across 691,200 finite stored RGB components. This covers one stationary,
+clear dry view only, not temporal quality, other conditions, or platform
+parity. Keep opt-in. Point relief host was unavailable
 in this run; do not generalize to that source. QA tab closed, port 4198 unbound.
 
 ## Rocket direct-light breakdown and cooperative atmosphere (2026-12-02)
