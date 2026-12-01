@@ -69,6 +69,14 @@ max relative 0.0009765625, with a worst-absolute baseline component of
 0.50244140625. This qualifies one lit downward view only. It does not qualify
 the horizon, motion, default admission, or GPU/FPS cost.
 
+The next local run at 583279fd9 added `geoPitch=-1` to the same URL.
+Serial 205 retained regional-v1 and ETOPO60 35/12. At 1097x570 all
+1,875,870 RGB components passed: max absolute 0.000244140625, p99 zero,
+max relative 0.000505050505. The worst pixel was (574, 569), and the
+comparison metadata reported body coverage zero. This confirms HDR error
+on this horizon view with the exact fallback available, not meaningful
+quad reuse at the horizon, automatic selection, motion, or frame cost.
+
 Clean05eaebfa6c7aae376285f9451584c7d29272cdcf build151.2s/dirty=false,
 app.e02c51b963.js/character.44fe4b5128.js. Offline native check passes32.94s
 with52 existing warnings; no native comparison execution claimed.
