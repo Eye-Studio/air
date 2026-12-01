@@ -148,6 +148,15 @@ switch. Both keep output at window dimensions. Verify HUD render/display
 dimensions and let resized histories settle before reading each A/B/A
 window. These controls do not write persistent settings.
 
+Chrome at f3c6a4082, one warmed offscreen CPU-only session with ETOPO60
+35/12 and Specular Solar ready, output fixed at 2195x1140. For 2/4/2
+(1097x570 / 548x285 / 1097x570), 120 samples each: RAF median/p95
+16.80/34.00, 16.90/34.01, 16.85/34.31 ms; submit 17.00/34.13,
+17.20/34.53, 17.10/34.90 ms. No engine skips. This session did not reproduce
+the sustained 33 ms median; quartering internal pixels did not improve
+the cadence or remove the doubled-interval tail. Do not lower production
+resolution on this evidence or treat it as a GPU workload measurement.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
