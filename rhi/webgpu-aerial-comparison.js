@@ -25,6 +25,7 @@
       throw TypeError('Aerial comparison dependencies required');
     }
     let active = null, closed = false, closeJob = null, state = 'idle', error = null, metadata = null;
+    let fieldFirst = false;
     const jobs = new Set();
     const message = failure => String(failure?.message ?? failure);
     function track(promise) {
@@ -72,7 +73,8 @@
             || !runtime.producerLayout || !runtime.resolveLayout || !canonicalPipeline?.getBindGroupLayout
             || !encoder?.beginComputePass || !encoder.copyTextureToBuffer
             || [0, 1, 2, 3].some(i => !views[`gbufHit${i}View`])) throw TypeError('Comparison inputs incomplete');
-        record.metadata = metadataCopy(args.metadata === undefined ? {} : args.metadata);
+        const viewMetadata = metadataCopy(args.metadata === undefined ? {} : args.metadata);
+        record.metadata = Object.freeze({ ...viewMetadata, passOrder: fieldFirst ? 'field-first' : 'canonical-first' });
         if (JSON.stringify(record.metadata).length > 65536) throw RangeError('Comparison metadata budget');
         metadata = record.metadata;
         record.width = viewWidth; record.height = viewHeight;
@@ -100,16 +102,22 @@
         record.field = createFieldOwner({ device, passLabelPrefix: 'aerial-comparison' });
         if (!record.field?.encode || !record.field.dispose) throw TypeError('Private field owner required');
         record.encoded = true; // From here cleanup must wait for submit or explicit encoder discard.
-        const pass = encoder.beginComputePass({ label: 'aerial-comparison-canonical' });
-        try {
-          pass.setPipeline(canonicalPipeline); pass.setBindGroup(0, sceneBindGroup); pass.setBindGroup(1, group);
-          pass.dispatchWorkgroups(Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8));
-        } finally { pass.end(); }
-        record.field.encode({ encoder, runtime, sceneBindGroup, views: { ...views, fxColorView: outputViews[1] }, input,
-          targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
+        const encodeCanonical = () => {
+          const pass = encoder.beginComputePass({ label: 'aerial-comparison-canonical' });
+          try {
+            pass.setPipeline(canonicalPipeline); pass.setBindGroup(0, sceneBindGroup); pass.setBindGroup(1, group);
+            pass.dispatchWorkgroups(Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8));
+          } finally { pass.end(); }
+        };
+        const encodeField = () => record.field.encode({ encoder, runtime, sceneBindGroup,
+          views: { ...views, fxColorView: outputViews[1] }, input, targetWidth, targetHeight,
+          viewWidth, viewHeight, viewOffsetX });
+        if (fieldFirst) { encodeField(); encodeCanonical(); }
+        else { encodeCanonical(); encodeField(); }
         for (let i = 0; i < 2; i++) encoder.copyTextureToBuffer(
           { texture: record.textures[i], origin: [viewOffsetX, 0, 0] },
           { buffer: record.buffers[i], bytesPerRow: record.bytesPerRow, rowsPerImage: viewHeight }, [viewWidth, viewHeight]);
+        fieldFirst = !fieldFirst;
         state = 'encoded'; return true;
       } catch (failure) {
         record.hasEncodeError = true; settle(record, failure); state = 'error';

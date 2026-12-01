@@ -54,6 +54,10 @@ seven retained pairs (serial: canonical/field total ms, rounded by HUD):
 Separate medians 3.54/3.08 ms, five wins and two losses; the highest
 observed field cost exceeded the highest canonical cost. No promotion:
 small cohort, fixed pass order, uncontrolled clocks and double dispatch.
+Subsequent private captures alternate canonical-first and field-first and
+record the actual order in `metadata.passOrder`. The output bindings and
+normal presentation never alternate. Separate results by order before
+interpreting pass savings; this still is not a frame-pacing benchmark.
 
 ## Required Evidence
 

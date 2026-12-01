@@ -72,7 +72,7 @@ function fixture({ deferredMaps = false, fieldFailure = false, poison = false, o
     targetWidth: 11, targetHeight: 2, viewWidth: 3, viewHeight: 2, viewOffsetX: 4, metadata };
   return { owner, args, textures, buffers, groups, events, fields, timers,
     get analyzeCalls() { return analyzeCalls; }, get borrowedDestroyed() { return borrowedDestroyed; },
-    submit() { for (const command of commands) command(); owner.submitted(); } };
+    submit() { for (const command of commands.splice(0)) command(); owner.submitted(); } };
 }
 test('same-view canonical/field encodes use private targets, exact bindings/offset copies and detached metadata', async () => {
   const f = fixture(); assert.equal(f.owner.encode(f.args), false); assert.equal(f.textures.length, 0);
@@ -95,6 +95,21 @@ test('same-view canonical/field encodes use private targets, exact bindings/offs
   assert.ok(f.buffers.every(b => b.maps === 1 && b.destroyed === 1));
   assert.ok(f.textures.every(t => t.destroyed === 1)); assert.equal(f.fields[0].disposed, 1);
   assert.equal(f.borrowedDestroyed, 0); assert.equal(f.timers.size, 0);
+  await f.owner.close();
+});
+test('capture order alternates without swapping baseline and candidate outputs', async () => {
+  const f = fixture();
+  for (const [order, expected] of [['canonical-first', ['begin', 'field']],
+    ['field-first', ['field', 'begin']], ['canonical-first', ['begin', 'field']]]) {
+    const start = f.events.length;
+    const pending = f.owner.request();
+    assert.equal(f.owner.encode(f.args), true);
+    assert.deepEqual(f.events.slice(start).map(([kind]) => kind).filter(kind => expected.includes(kind)), expected);
+    f.submit();
+    const result = await pending;
+    assert.equal(result.metadata.passOrder, order);
+    assert.equal(result.analysis.failedComponents, 0);
+  }
   await f.owner.close();
 });
 test('NaN candidate, omitted submit/copies and validation errors reject rather than report equal zeros', async () => {
