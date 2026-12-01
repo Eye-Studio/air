@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Idle browser frame cadence</title>
+<h1>Idle browser frame cadence</h1>
+<button id="sample" type="button">Sample 120 idle intervals</button>
+<pre id="result" aria-live="polite">Ready. No renderer or GPU device.</pre>
+<script type="module">
+  const button = document.querySelector('#sample');
+  const result = document.querySelector('#result');
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    result.textContent = 'Sampling idle browser callbacks';
+    const intervals = [];
+    let previous;
+    let visibleAndFocused = true;
+    function sample(time) {
+      visibleAndFocused &&= document.visibilityState === 'visible' && document.hasFocus();
+      if (previous !== undefined) intervals.push(time - previous);
+      previous = time;
+      if (intervals.length < 120) {
+        requestAnimationFrame(sample);
+        return;
+      }
+      intervals.sort((a, b) => a - b);
+      const median = (intervals[59] + intervals[60]) / 2;
+      result.textContent = JSON.stringify({
+        samples: intervals.length, visibleAndFocused,
+        medianMs: median, p95Ms: intervals[113],
+        minMs: intervals[0], maxMs: intervals.at(-1),
+      }, null, 2);
+      button.disabled = false;
+    }
+    requestAnimationFrame(sample);
+  });
+</script>
+</html>

@@ -100,6 +100,13 @@ the observed cadence to callback delivery in that run, not the reason for
 Chrome's cadence or actual screen scanout. Compare idle RAF and per-pass
 profiling OFF before assigning the limit to GPU, browser, or compositor.
 
+The local control `/tests/idle-raf-cadence.html` loads no renderer. Chrome
+stayed visible and focused across 120 idle intervals: 16.70 ms median,
+16.80 ms p95, and one 283.40 ms maximum. This rules out a fixed 30 Hz
+limit for the idle tab in this environment, not under-load browser or
+compositor scheduling. The next comparison needs the same scene without
+per-pass queries.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
