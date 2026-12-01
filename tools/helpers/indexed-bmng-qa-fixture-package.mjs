@@ -134,7 +134,7 @@ export function assertIndexedBmngQaFixtureChainAllowlist(chain) {
   if (!Array.isArray(chain) || chain.length !== allowlist.length) {
     throw Error('indexed BMNG QA fixture chain allowlist contract');
   }
-  assert.deepEqual(chain.map(row => row.rel), [...allowlist]);
+  assert.deepEqual(chain.map(row => row.rel), [...allowlist], 'indexed BMNG QA fixture chain allowlist contract');
 }
 
 export function assertAdmittedIndexedBmngQaFixture(admitted) {

@@ -51,7 +51,7 @@ test('verify rejects incomplete quartet before copy', async t => {
   const base = await mkdtemp(path.join(os.tmpdir(), 'air-earth-spawn-pkg-'));
   t.after(() => rm(base, { recursive: true, force: true }));
   const sourceRoot = path.join(base, 'source');
-  await mkdir(sourceRoot, { recursive: true });
+  await mkdir(path.dirname(path.join(sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL)), { recursive: true });
   await copyFile(
     path.join(repoRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
     path.join(sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
@@ -88,7 +88,7 @@ test('verify rejects manifest file path not derived from tile key', async t => {
   const base = await mkdtemp(path.join(os.tmpdir(), 'air-earth-spawn-path-'));
   t.after(() => rm(base, { recursive: true, force: true }));
   const sourceRoot = path.join(base, 'source');
-  await mkdir(sourceRoot, { recursive: true });
+  await mkdir(path.dirname(path.join(sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL)), { recursive: true });
   await copyFile(
     path.join(repoRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
     path.join(sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
@@ -181,7 +181,7 @@ test('staged package metadata JSON omits jpeg payloads and matches golden snapsh
 test('verify rejects derived spawn tile', async t => {
   const base = await mkdtemp(path.join(os.tmpdir(), 'air-earth-spawn-derived-'));
   t.after(() => rm(base, { recursive: true, force: true }));
-  const sourceRoot = await realpath(path.join(base, 'source'));
+  const sourceRoot = path.join(await realpath(base), 'source');
   await mkdir(path.dirname(path.join(sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL)), { recursive: true });
   await copyFile(
     path.join(repoRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
@@ -232,7 +232,7 @@ test('admitted snapshot write ignores post-admission source mutation', async t =
   const base = await mkdtemp(path.join(os.tmpdir(), 'air-earth-spawn-admit-'));
   t.after(() => rm(base, { recursive: true, force: true }));
   const sourceRoot = path.join(base, 'source');
-  await mkdir(sourceRoot, { recursive: true });
+  await mkdir(path.dirname(path.join(sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL)), { recursive: true });
   await copyFile(
     path.join(repoRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
     path.join(sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
@@ -252,7 +252,9 @@ test('admitted snapshot write ignores post-admission source mutation', async t =
   const mutateKey = earthSpawnImageryTileKeys()[0];
   const mutateRel = admitted.tiles.find(row => row.key === mutateKey).file;
   const mutatePath = path.join(absSource, 'assets/world/imagery/nasa-blue-marble', mutateRel);
-  await writeFile(mutatePath, Buffer.from([0xff, 0xd8, 0xff, 0xdb, 0x00, 0x01, 0x00]));
+  const mutated = await readFile(mutatePath);
+  mutated[Math.floor(mutated.length / 2)] ^= 1;
+  await writeFile(mutatePath, mutated);
   await assert.rejects(
     () => verifyEarthSpawnImageryForPackage(absSource),
     /sha mismatch/,
