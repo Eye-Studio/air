@@ -25,7 +25,7 @@
       if (targetWidth !== width || targetHeight !== height || !texture) {
         destroyTexture(); width = targetWidth; height = targetHeight;
         const candidate = device.createTexture({ label: 'aerial-field-transfer',
-          size: [Math.ceil(width / 2), Math.ceil(height / 2)], format: 'rgba32float',
+          size: [2 * Math.ceil(width / 2), Math.ceil(height / 2)], format: 'rgba32float',
           usage: GPUTextureUsage.STORAGE_BINDING });
         try { fieldView = candidate.createView(); texture = candidate; }
         catch (error) { candidate.destroy(); throw error; }

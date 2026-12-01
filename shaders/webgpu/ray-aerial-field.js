@@ -2,7 +2,7 @@
  * Producer dispatch: ceil(viewWidth/16), ceil(viewHeight/16), 1.
  * Resolve dispatch: ceil(viewWidth/8), ceil(viewHeight/8), 1.
  * Separate passes, identical view/scene snapshot; no temporal reuse. The coarse
- * rgba32float target is local-view ceil(W/2) x ceil(H/2), never eye-offset.
+ * rgba32float target uses two adjacent texels per RGB quad, never eye-offset.
  * Depth/normal agreement is NOT an atmospheric visibility/radiance error bound.
  */
 (function () {
@@ -16,15 +16,14 @@
 
   function build(source) {
     if (typeof source !== 'string') throw TypeError('Aerial field requires WGSL source');
-    if (/\bstruct\s+AtmosphereTransport\s*\{/.test(source)) {
-      throw Error('Aerial field storage does not yet support spectral transmission');
-    }
+    const spectral = /\bstruct\s+AtmosphereTransport\s*\{/.test(source);
     if (/aerialField|aerialQuad|applyProEffectsAtmosLayer|[Cc]ooperative|primarySkyDeferred/.test(source)
         || /@group\(1\)\s*@binding\(10\)/.test(source)) {
       throw Error('Aerial field incompatible source or name collision');
     }
-    const ray = window.EngineShaderChunks.webgpuRay;
     const manifest = window.EngineRayPassManifest;
+    const raw = window.EngineShaderChunks.webgpuRay;
+    const ray = spectral ? manifest.createRuntimeRaySourceProvider(raw) : raw;
     const selector = window.EngineWgslModuleSelector;
     const counts = [...source.matchAll(/spheres: array<Sphere, (\d+)>;/g)];
     if (counts.length !== 1) throw Error('Aerial field canonical sphere declaration required');
@@ -62,9 +61,10 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
 }`;
     let layer = selector.functionRange(source, 'applyProEffectsAtmos').text;
     layer = replaceOne(layer, 'fn applyProEffectsAtmos(', 'fn applyProEffectsAtmosLayer(');
+    const layerType = spectral ? 'AtmosphereTransport' : 'vec4f';
     layer = replaceOne(layer, 'primarySegmentResolved: bool) -> vec3f',
-      'primarySegmentResolved: bool, atmosphereLayer: vec4f) -> vec3f');
-    layer = replaceOne(layer, `    var atmosphereLayer: vec4f;
+      `primarySegmentResolved: bool, atmosphereLayer: ${layerType}) -> vec3f`);
+    layer = replaceOne(layer, `    var atmosphereLayer: ${layerType};
     if (primarySegmentResolved) {
       // The primary G-buffer already records the closest surface from uCamPos.
       atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, hit1.t);
@@ -72,7 +72,7 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
       atmosphereLayer = atmosphereVolumeToSurface(rd, atmosphereDist);
     }
 `, '');
-    const producer = replaceOne(source, original, `
+    let producer = replaceOne(source, original, `
 @group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, write>;
 
 @compute @workgroup_size(8, 8)
@@ -107,7 +107,7 @@ fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
   textureStore(aerialField, coord, atmosphereLayer);
 }
 `);
-    const resolve = replaceOne(source, original, layer + `
+    let resolve = replaceOne(source, original, layer + `
 @group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, read>;
 
 // Homogeneous length correction, not a visibility correction.
@@ -148,6 +148,27 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
   textureStore(fxColor, pixel, vec4f(color, 1.0));
 }
 `);
+    if (spectral) {
+      producer = replaceOne(producer, 'let coord = vec2i(coarse);',
+        'let coord = vec2i(coarse * vec2u(2u, 1u));');
+      producer = replaceOne(producer, 'textureStore(aerialField, coord, atmosphereLayer);', `
+  textureStore(aerialField, coord + vec2i(1, 0), vec4f(atmosphereLayer.transmission, 0.0));
+  textureStore(aerialField, coord, vec4f(atmosphereLayer.scatter, 1.0));`);
+      const rescale = selector.functionRange(resolve, 'aerialFieldRescaleLayer');
+      resolve = replaceOne(resolve, rescale.text, `fn aerialFieldRescaleLayer(leader: AtmosphereTransport, ratio: f32) -> AtmosphereTransport {
+  if (ratio == 1.0) { return leader; }
+  let transmission = pow(clamp(leader.transmission, vec3f(0.0), vec3f(1.0)), vec3f(ratio));
+  let opacity = vec3f(1.0) - leader.transmission;
+  let scale = select(vec3f(ratio), (vec3f(1.0) - transmission) / max(opacity, vec3f(1e-6)), opacity > vec3f(1e-6));
+  return AtmosphereTransport(leader.scatter * scale, transmission);
+}`);
+      resolve = replaceOne(resolve, 'var atmosphereLayer = vec4f(0.0);',
+        'var atmosphereLayer = AtmosphereTransport(vec3f(0.0), vec3f(1.0));');
+      resolve = replaceOne(resolve, 'let leaderLayer = textureLoad(aerialField, vec2i(coarse));',
+        'let coord = vec2i(coarse * vec2u(2u, 1u));\n    let leaderLayer = textureLoad(aerialField, coord);');
+      resolve = replaceOne(resolve, 'aerialFieldRescaleLayer(leaderLayer, hit.t / leaderDepth)',
+        'aerialFieldRescaleLayer(AtmosphereTransport(leaderLayer.rgb, textureLoad(aerialField, coord + vec2i(1, 0)).rgb), hit.t / leaderDepth)');
+    }
     return { producer, resolve };
   }
   window.EngineAerialField = Object.freeze({ build });

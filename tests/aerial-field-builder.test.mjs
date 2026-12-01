@@ -15,14 +15,33 @@ const output = build(source);
 const producer = fn(output.producer, 'aerialFieldMain');
 const resolve = fn(output.resolve, 'atmosphereMain');
 
-test('real runtime atmosphere cannot be reduced to the legacy scalar aerial storage', () => {
+test('real runtime aerial field preserves separate RGB scattering and transmission', () => {
   const runtime = manifest.createRuntimeRaySourceProvider(ray);
   const source = manifest.buildRayPassWGSL(runtime, 'atmosphere', {
     ...params, orbitalGeometry: true, globalRelief: true, cloudTransport: false, lineLighting: false,
   });
   assert.match(fn(source, 'integrateAtmosphereToResolvedSurface'), /-> AtmosphereTransport/);
-  assert.throws(() => build(source), /storage does not yet support spectral transmission/);
+  const graph = build(source);
+  assert.match(fn(graph.producer, 'aerialFieldMain'), /coord \+ vec2i\(1, 0\), vec4f\(atmosphereLayer.transmission/);
+  assert.match(fn(graph.resolve, 'atmosphereMain'), /AtmosphereTransport\(leaderLayer.rgb, textureLoad/);
+  assert.match(fn(graph.resolve, 'applyProEffectsAtmosLayer'), /color \* atmosphereLayer.transmission \+ atmosphereLayer.scatter/);
+  assert.equal(fn(graph.resolve, 'integrateAtmosphereToResolvedSurface'), fn(source, 'integrateAtmosphereToResolvedSurface'));
 });
+
+test('Naga validates the runtime spectral producer and resolve modules',
+  { skip: !process.env.AIR_WGSL_VALIDATOR }, () => {
+    const runtime = manifest.createRuntimeRaySourceProvider(ray);
+    const source = manifest.buildRayPassWGSL(runtime, 'atmosphere', {
+      ...params, orbitalGeometry: true, globalRelief: true, cloudTransport: false, lineLighting: false,
+    });
+    const graph = build(source);
+    for (const [module, entry] of [[graph.producer, 'aerialFieldMain'], [graph.resolve, 'atmosphereMain']]) {
+      const result = spawnSync(process.env.AIR_WGSL_VALIDATOR, [], {
+        input: selector.selectStageModuleSource(module, entry), encoding: 'utf8', timeout: 30000,
+      });
+      assert.equal(result.status, 0, `${entry}: ${result.error || ''}\n${result.stderr}`);
+    }
+  });
 
 test('dry canonical variants with and without orbital geometry build aerial fields', () => {
   for (const orbitalGeometry of [true, false]) {

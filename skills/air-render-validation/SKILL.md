@@ -192,12 +192,12 @@ The first live Orbit opt-in retained scalar atmosphere and reported
 `Aerial field requires canonical unpruned ordinary dry-world atmosphere`.
 The builder's exact-source probe now includes both orbital-geometry
 specializations; builder coverage verifies unchanged integration in both.
-The next live run still rejected. The actual RHI uses the runtime RGB
-AtmosphereTransport provider, while the field encodes scalar opacity in one
-RGBA texel. The regression test now builds from the real provider and asserts
-an explicit spectral-storage error. Do not feed a legacy scalar source into
-the production path to obtain timing: preserve RGB transmission in the field
-first, then validate the live image and timing.
+The next live run still rejected because the actual RHI uses the runtime RGB
+AtmosphereTransport provider. The candidate now stores two adjacent RGBA32F
+texels per 2x2 quad (RGB scatter plus validity, RGB transmission) under the
+same binding. Resolve applies per-channel Beer length correction and keeps the
+canonical per-pixel fallback. The real runtime provider is covered by the
+builder tests, not yet by live GPU activation or matched image/timing.
 
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.
