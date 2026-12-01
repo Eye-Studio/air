@@ -1167,14 +1167,15 @@ impl GpuRenderer {
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
             format!(
-                "{} {}x{} warming={} reflections={} solver={:?} revision={}",
+                "{} {}x{} warming={} reflections={} solver={:?} revision={} indexed-bmng={}",
                 scene.kind().label(),
                 render_w,
                 render_h,
                 self.is_ray_warming_up(),
                 settings.enable_reflections,
                 settings.render_solver,
-                self.graph.as_ref().map_or(0, |g| g.revision())
+                self.graph.as_ref().map_or(0, |g| g.revision()),
+                self.indexed_bmng_imagery_residency.env_session_active(),
             )
         } else {
             String::new()
@@ -1226,6 +1227,8 @@ impl GpuRenderer {
         // worker contend with the render path for the same device.
         if draw_scene && ray_ready {
             self.schedule_optional();
+        } else if let Some(p) = &mut self.frame_profile {
+            p.idle_present();
         }
 
         Ok(())

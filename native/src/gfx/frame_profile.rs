@@ -27,6 +27,8 @@ pub struct FrameProfile {
     gpu_samples: Vec<[f64; 11]>,
     cpu_label: String,
     cpu_samples: Vec<[f64; 6]>,
+    previous_present: Option<std::time::Instant>,
+    present_intervals_ms: Vec<f64>,
     detail_enabled: bool,
     details: RefCell<Vec<(u32, usize)>>,
     detail_samples: Vec<[f64; 6]>,
@@ -100,6 +102,8 @@ impl FrameProfile {
             gpu_samples: Vec::new(),
             cpu_label: String::new(),
             cpu_samples: Vec::new(),
+            previous_present: None,
+            present_intervals_ms: Vec::with_capacity(WINDOW),
             detail_enabled: std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1")
                 && device
                     .features()
@@ -249,10 +253,28 @@ impl FrameProfile {
             });
     }
 
+    pub fn idle_present(&mut self) {
+        self.previous_present = None;
+        self.present_intervals_ms.clear();
+    }
+
     pub fn cpu(&mut self, label: &str, values: [f64; 6]) {
         if self.cpu_label != label {
             self.cpu_label = label.to_owned();
             self.cpu_samples.clear();
+            self.idle_present();
+        }
+        let now = std::time::Instant::now();
+        if let Some(previous) = self.previous_present.replace(now) {
+            self.present_intervals_ms.push((now - previous).as_secs_f64() * 1000.0);
+        }
+        if self.present_intervals_ms.len() == WINDOW {
+            let samples = &mut self.present_intervals_ms;
+            samples.sort_by(f64::total_cmp);
+            let median = (samples[(WINDOW - 1) / 2] + samples[WINDOW / 2]) * 0.5;
+            let p95 = samples[(WINDOW * 95).div_ceil(100) - 1];
+            log::info!("frame-profile present-cadence {label} n={WINDOW} median-ms={median:.3} p95-ms={p95:.3}");
+            samples.clear();
         }
         self.cpu_samples.push(values);
         if self.cpu_samples.len() == WINDOW {
