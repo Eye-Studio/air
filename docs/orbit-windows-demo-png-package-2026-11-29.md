@@ -17,6 +17,14 @@ from the separately mounted indexed BMNG pack. This did not rebuild or
 publish a demo package. The detailed BMNG pyramid is not bundled by this
 PNG packaging feature.
 
+To share an already installed indexed BMNG pack with the demo, set
+`AIR_NATIVE_BMNG_DATA_ROOT` to an absolute directory containing
+`assets/world/imagery/nasa-bmng-august/tiles-lod/manifest.json`, then launch
+`GROUND.exe --scene earth` (or `rocket` / `orbit`). That mount opts the
+scene into detailed imagery when no separate toggle is set.
+`AIR_NATIVE_INDEXED_BMNG_IMAGERY=0` keeps the overview-only path even with
+the mount present. Each admitted window still verifies the pinned chain.
+
 Authored Earth JPEGs remain on the allowlist for explicit JPEG-only packages and
 as the runtime fallback when packaged PNGs are missing or fail pin checks.
 `--orbit-derivatives-dir <absolute-export-dir>` still stages from a verified QA

@@ -76,9 +76,11 @@ impl ShaderProfile {
         std::env::var("AIR_NATIVE_EARTH_SATELLITE_IMAGERY").as_deref() == Ok("1")
     }
 
-    /// Opt-in indexed BMNG `tiles-lod` camera window residency on native Planet only; default OFF.
+    /// Opt-in indexed BMNG camera residency; an explicit data mount also enables it.
     pub fn native_indexed_bmng_imagery_enabled() -> bool {
-        std::env::var("AIR_NATIVE_INDEXED_BMNG_IMAGERY").as_deref() == Ok("1")
+        let flag = std::env::var_os("AIR_NATIVE_INDEXED_BMNG_IMAGERY");
+        let root = std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT");
+        indexed_bmng_requested(flag.as_deref(), root.as_deref())
     }
 
     pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
@@ -287,9 +289,29 @@ impl ShaderProfile {
     }
 }
 
+fn indexed_bmng_requested(flag: Option<&std::ffi::OsStr>, root: Option<&std::ffi::OsStr>) -> bool {
+    match flag {
+        Some(value) => value == "1",
+        None => root.is_some_and(|value| std::path::Path::new(value).is_absolute()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn indexed_bmng_mount_is_opt_in_unless_explicitly_disabled() {
+        use std::{env::temp_dir, ffi::OsStr};
+        let absolute = temp_dir();
+        let root = Some(absolute.as_os_str());
+        assert!(indexed_bmng_requested(None, root));
+        assert!(!indexed_bmng_requested(None, None));
+        assert!(!indexed_bmng_requested(None, Some(OsStr::new("relative"))));
+        assert!(!indexed_bmng_requested(Some(OsStr::new("0")), root));
+        assert!(!indexed_bmng_requested(Some(OsStr::new("invalid")), root));
+        assert!(indexed_bmng_requested(Some(OsStr::new("1")), None));
+    }
 
     #[test]
     fn default_scenes_select_existing_profiles() {

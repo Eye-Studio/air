@@ -90,6 +90,8 @@ detail delta. One headless test passed in 5.45 s. This verifies the actual
 host threshold and frame-boundary GPU transition, not the live camera
 footprint calculation or presented FPS.
 
+An absolute `AIR_NATIVE_BMNG_DATA_ROOT` also opts in to indexed BMNG unless
+`AIR_NATIVE_INDEXED_BMNG_IMAGERY` is set explicitly (only `1` enables it).
 The native residency host reads `AIR_NATIVE_BMNG_DATA_ROOT` at renderer
 creation. When set to an absolute directory, only indexed BMNG reads use
 that directory, with the same `assets/world/imagery/nasa-bmng-august/tiles-lod`
