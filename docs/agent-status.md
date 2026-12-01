@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Earth overview trace-only A/B (2026-12-02)
+
+RTX 3060 Ti, fixed 640x400 overview-v1 frame, eight paired samples.
+With `AIR_OVERVIEW_CELL_TRACE_AB=1` and `AIR_OVERVIEW_CELL_AB_HIGH_VIEW=1`,
+the 120 km view gained 397 primary hits and lost none on Vulkan and DX12;
+the CPU ETOPO reference bracketed all 397 gained hits on each backend.
+Paired Trace median increased by 0.020 ms on Vulkan and 0.018 ms on DX12.
+Without high view, Vulkan primary and HDR buffers were bit-identical and
+Trace cost increased by 0.217 ms. Keep this candidate out of the default
+near-surface graph. Multiple view angles and a live transition are still
+needed before selecting any far-view policy. This is separate from the
+Direct+Atmosphere interval substitution and the Rocket browser FPS gate.
+
+Reproduce with ignored test `native_global_positive_field_interval_full_scene_ab_gpu`,
+`AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1`, `AIR_GPU_BACKEND`
+set to `vulkan` or `dx12`, and `AIR_RESOURCE_ROOT` pointing at the checkout.
+
 ## Installed BMNG pyramid and native levels (2026-12-01)
 
 The full pinned z1-z7 pack verified on the QA drive (43,688 JPEGs,
