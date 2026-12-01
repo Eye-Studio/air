@@ -266,11 +266,18 @@ impl NativeIndexedBmngImageryResidencyHost {
                     rgba: atlas,
                     terrain_tile: publication.terrain_tile,
                 };
-                publish_spawn_imagery_atlas(device, queue, mips, scene_textures.terrain(), &spawn.rgba)
-                    .map_err(|error| {
+                if let Err(error) =
+                    publish_spawn_imagery_atlas(device, queue, mips, scene_textures.terrain(), &spawn.rgba)
+                {
+                    log::info!("Indexed BMNG atlas GPU upload failed: {error}");
+                    if let Some(window_key) = publication.window_key.as_deref() {
+                        self.owner.fail_satellite_gpu_publish(window_key);
+                    } else {
                         self.owner.rollback_satellite_gpu_publish();
-                        error
-                    })?;
+                    }
+                    frame_state.terrain_tile = [0.0; 4];
+                    return Ok(());
+                }
                 frame_state.terrain_tile = publication.terrain_tile;
             }
             None => {

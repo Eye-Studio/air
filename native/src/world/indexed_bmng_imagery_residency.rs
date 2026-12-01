@@ -348,6 +348,12 @@ impl IndexedBmngImageryResidencyOwner {
         self.pending = None;
     }
 
+    /// GPU atlas upload failed after owner staged satellite mode; coarse parent + strike.
+    pub fn fail_satellite_gpu_publish(&mut self, window_key: &str) {
+        self.rollback_satellite_gpu_publish();
+        self.record_window_failure(window_key);
+    }
+
     pub fn block_satellite_gpu_publish(&mut self) {
         if !self.enabled {
             return;
@@ -516,6 +522,53 @@ mod tests {
             .is_err());
         assert!(!owner.has_inflight_admission());
         assert!(!owner.has_pending_publication());
+    }
+
+    #[test]
+    fn fail_satellite_gpu_publish_rolls_back_and_suppresses_after_two_strikes() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(6);
+        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        let start = owner.try_begin_admission().unwrap();
+        let key = owner.target_window_key().unwrap().to_string();
+        owner
+            .complete_admission(
+                start.admission_generation,
+                6,
+                start.window_x0,
+                start.window_y0,
+                &key,
+                spawn_bounds(),
+                stub_atlas(),
+            )
+            .unwrap();
+        owner
+            .publish_frame_boundary(IndexedBmngImageryLiveContext {
+                scene_activation: 6,
+            })
+            .unwrap();
+        assert_eq!(owner.published_mode, PublishedImageryMode::SpawnSatellite);
+        owner.fail_satellite_gpu_publish(&key);
+        assert_eq!(owner.published_mode, PublishedImageryMode::CoarseParent);
+        let start2 = owner.try_begin_admission().expect("one GPU strike still admits");
+        owner
+            .complete_admission(
+                start2.admission_generation,
+                6,
+                start2.window_x0,
+                start2.window_y0,
+                &key,
+                spawn_bounds(),
+                stub_atlas(),
+            )
+            .unwrap();
+        owner
+            .publish_frame_boundary(IndexedBmngImageryLiveContext {
+                scene_activation: 6,
+            })
+            .unwrap();
+        owner.fail_satellite_gpu_publish(&key);
+        assert!(owner.try_begin_admission().is_none());
     }
 
     #[test]

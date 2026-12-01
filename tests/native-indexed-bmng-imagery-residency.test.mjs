@@ -35,6 +35,14 @@ test('native indexed BMNG camera residency mirrors bounded spawn host contracts'
   assert.match(host, /admit_indexed_bmng_z7_window_atlas/);
   assert.match(host, /publish_spawn_imagery_atlas/);
   assert.match(host, /TryRecvError::Empty/);
+  assert.match(host, /fail_satellite_gpu_publish/);
+  assert.match(host, /Indexed BMNG atlas GPU upload failed/);
+  assert.match(host, /frame_state\.terrain_tile = \[0\.0; 4\]/);
+  assert.doesNotMatch(
+    host,
+    /publish_spawn_imagery_atlas[\s\S]*?\.map_err\(\|error\|/,
+  );
+  assert.match(residency, /fail_satellite_gpu_publish/);
   assert.match(host, /rollback_satellite_gpu_publish/);
   assert.doesNotMatch(host, /pollster::block_on/);
 
