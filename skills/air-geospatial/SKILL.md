@@ -219,8 +219,8 @@ Pins via `tools/helpers/indexed-bmng-imagery-contract.mjs` →
 `native/tools/export-indexed-bmng-contract.mjs`.
 
 Native indexed BMNG **camera residency** (2026-11-30): `AIR_NATIVE_INDEXED_BMNG_IMAGERY=1`
-on Planet admits the camera-snapped z7 2×2 window from installed `tiles-lod` via
-`imagery_window_at_z7` + hysteresis; one off-frame inflight tagged by scene + anchor;
+on Planet admits a camera-snapped z1-z7 2×2 window from installed `tiles-lod` via
+`indexed_bmng_window_at`; one off-frame inflight tagged by scene + anchor;
 frame-boundary `publish_spawn_imagery_atlas` (spawn ABI, no shader change); two failures
 per window suppress re-admission until scene rebind; warmup pending `adopt_warmup(None)` vs
 definitive `block_warmup_terrain_mips_unavailable`; `poll_admission` drains off-demand;
@@ -234,8 +234,10 @@ Native Planet admission also checks a nadir footprint (camera height, vertical
 FOV and internal render height) against an ERP 4096-wide parent reference.
 It enters below 80% of a reference texel and leaves at 100%; leaving retires
 the atlas at the frame boundary and drains any worker without publishing
-its stale result. This is a conservative two-level control, not full
-native pyramid LOD or an oblique-ray footprint calculation.
+its stale result. Within that gate, native selects levels by projected footprint
+with 10% hysteresis and retains the current atlas until replacement. Real tile
+readback of z7 -> z6 -> z7 passed on RTX 3060 Ti Vulkan and DX12, without an
+overview frame. Oblique-ray footprint and interactive descent remain unverified.
 
 This worktree usually lacks the full pyramid on disk; contract tests use labeled
 fixtures. Optional bounded QA install for **two adjacent real z7 windows**

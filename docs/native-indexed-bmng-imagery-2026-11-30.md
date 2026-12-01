@@ -54,8 +54,10 @@ seam check also passed. The native host now requests z1-z7 by projected
 surface footprint, with 10% hysteresis around level boundaries. At the same
 location, a new level replaces the verified atlas only at a frame boundary;
 the CPU residency test exercises z6 -> z7 -> z6 without a coarse publication.
-The z7 -> overview -> z7 path has Vulkan and DX12 readback coverage;
-adjacent-level GPU and interactive descent coverage are still pending.
+Both z7 -> overview -> z7 and z7 -> z6 -> z7 have Vulkan and DX12 readback
+coverage on RTX 3060 Ti. The adjacent-level test uses the real pinned Greenwich
+fixture for both levels and `AIR_INDEXED_BMNG_GPU_LEVEL_TRANSITION=1`; pending
+frames match the prior HDR readback exactly. Interactive descent is still pending.
 
 Dateline CPU witness: eight pinned public assets (116,863 bytes), columns
 255/0 and rows 47/48. Set `AIR_INDEXED_BMNG_DATELINE_FIXTURE` to the explicit
