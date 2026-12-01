@@ -88,20 +88,20 @@ mod upload_tests {
         let forest=crate::scene::forest_authoring::ForestAsset::shared().unwrap();
         let mut camera=scene.default_camera();
         let lighting=FrameState{fov:60.,enable_sun:1.,sun_dir:[0.,1.,0.],sun_intensity:36.,..Default::default()};
-        let base=super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,512,320,false).unwrap();
+        let base=super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,512,320,false,None).unwrap();
         let shift=Vec3::new(1e9,-1e9,1e9);camera.pos=camera.pos.add(shift);
         if let ActiveScene::Planet(p)=&mut scene {p.body_center=p.body_center.add(shift);p.render_origin=p.render_origin.add(shift);}
-        let translated=super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,512,320,false).unwrap();
+        let translated=super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,512,320,false,None).unwrap();
         for (a,b) in base.iter().zip(translated) {assert!((a-b).abs()<1e-5,"{a} vs {b}");}
         camera.pos=camera.pos.add(Vec3::new(0.1,0.,0.));
-        let next=super::NativeRigid::static_frame(Some(&base),&forest,&camera,&scene,&lighting,512,320,false).unwrap();
+        let next=super::NativeRigid::static_frame(Some(&base),&forest,&camera,&scene,&lighting,512,320,false,None).unwrap();
         assert_eq!(&next[80..96],&base[16..32]);assert_eq!(next[98],1.);
         assert_ne!(&next[16..32],&base[16..32]);
         for (width,reset) in [(513,false),(512,true)] {
-            let fresh=super::NativeRigid::static_frame(Some(&base),&forest,&camera,&scene,&lighting,width,320,reset).unwrap();
+            let fresh=super::NativeRigid::static_frame(Some(&base),&forest,&camera,&scene,&lighting,width,320,reset,None).unwrap();
             assert_eq!(fresh[98],0.);assert_eq!(&fresh[80..96],&fresh[16..32]);
         }
-        assert!(super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,0,320,false).is_err());
+        assert!(super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,0,320,false,None).is_err());
     }
     #[test]
     fn palette_does_not_blend_neighbors_or_wrap_while_rocket_preserves_anisotropy() {
@@ -235,6 +235,8 @@ impl NativeRigid {
             previous: None,
         })
     }
+    const RIGID_FAR: f64 = 1e7;
+
     pub fn prepare(
         &self,
         pose: &RocketFrame,
@@ -245,11 +247,58 @@ impl NativeRigid {
         height: u32,
         reset: bool,
     ) -> Result<[f32; 104], String> {
-        let vp = crate::character::frame::projection_with_far(
+        self.prepare_projection(
+            pose,
+            camera,
+            scene,
+            lighting,
+            width,
+            height,
+            reset,
+            None,
+        )
+    }
+
+    pub fn prepare_with_camera_view(
+        &self,
+        pose: &RocketFrame,
+        camera: &Camera,
+        scene: &ActiveScene,
+        lighting: &FrameState,
+        width: u32,
+        height: u32,
+        reset: bool,
+        camera_view: &crate::presentation::CameraView,
+    ) -> Result<[f32; 104], String> {
+        self.prepare_projection(
+            pose,
+            camera,
+            scene,
+            lighting,
+            width,
+            height,
+            reset,
+            Some(camera_view),
+        )
+    }
+
+    fn prepare_projection(
+        &self,
+        pose: &RocketFrame,
+        camera: &Camera,
+        scene: &ActiveScene,
+        lighting: &FrameState,
+        width: u32,
+        height: u32,
+        reset: bool,
+        camera_view: Option<&crate::presentation::CameraView>,
+    ) -> Result<[f32; 104], String> {
+        let vp = crate::character::frame::pack_actor_view_projection(
+            camera_view,
             camera.basis_for_scene(scene),
             lighting.fov as f64,
             width as f64 / height as f64,
-            1e7,
+            Self::RIGID_FAR,
         )?;
         let eye = camera.pos.sub(scene.body_center_world());
         let e = [eye.x, eye.y, eye.z];
@@ -312,15 +361,47 @@ impl NativeRigid {
         camera: &Camera, scene: &ActiveScene, lighting: &FrameState,
         width: u32, height: u32, reset: bool,
     ) -> Result<[f32;104],String> {
-        Self::static_frame(self.previous.as_ref(),forest,camera,scene,lighting,width,height,reset)
+        Self::static_frame(self.previous.as_ref(),forest,camera,scene,lighting,width,height,reset,None)
     }
+
+    pub fn prepare_static_with_camera_view(
+        &self,
+        forest: &crate::scene::forest_authoring::ForestAsset,
+        camera: &Camera,
+        scene: &ActiveScene,
+        lighting: &FrameState,
+        width: u32,
+        height: u32,
+        reset: bool,
+        camera_view: &crate::presentation::CameraView,
+    ) -> Result<[f32; 104], String> {
+        Self::static_frame(
+            self.previous.as_ref(),
+            forest,
+            camera,
+            scene,
+            lighting,
+            width,
+            height,
+            reset,
+            Some(camera_view),
+        )
+    }
+
     fn static_frame(
         history: Option<&[f32;104]>, forest: &crate::scene::forest_authoring::ForestAsset,
         camera: &Camera, scene: &ActiveScene, lighting: &FrameState,
         width: u32, height: u32, reset: bool,
+        camera_view: Option<&crate::presentation::CameraView>,
     ) -> Result<[f32;104],String> {
         if width==0 || height==0 {return Err("Static rigid viewport must be positive".into());}
-        let vp=crate::character::frame::projection_with_far(camera.basis_for_scene(scene),lighting.fov as f64,width as f64/height as f64,1e7)?;
+        let vp=crate::character::frame::pack_actor_view_projection(
+            camera_view,
+            camera.basis_for_scene(scene),
+            lighting.fov as f64,
+            width as f64/height as f64,
+            Self::RIGID_FAR,
+        )?;
         let eye=camera.pos.sub(scene.body_center_world());
         let eye=[eye.x,eye.y,eye.z];
         let mut model=[0f32;16];

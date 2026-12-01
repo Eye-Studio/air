@@ -69,11 +69,20 @@ cargo test --offline --locked --manifest-path native/Cargo.toml --features openx
 
 Neither default nor feature-gated checks open an OpenXR session or test a headset.
 
+## Actor raster projection packing (this slice)
+
+| Path | Entry | `frame[..16]` source |
+| --- | --- | --- |
+| Mono (default) | `NativeCharacter::prepare`, `NativeRigid::prepare` / `prepare_static` | `character::frame::pack_actor_view_projection(None, …)` → legacy Pro symmetric matrix |
+| Presentation opt-in | `prepare_with_camera_view`, `prepare_static_with_camera_view` | `pack_actor_view_projection(Some(&CameraView), …)` → rolled basis + asymmetric `EyeProjection` + wgpu depth, **view translation cleared** (actor model/rocket/static packs are already eye-relative) |
+
+Shared packer: [`native/src/character/frame.rs`](native/src/character/frame.rs) (`pack_actor_view_projection`). Unit tests cover `None` parity, zero-position presentation packing, per-eye offset landmark agreement with `CameraView::ray`, and unchanged eye-relative model rows for shadow/refit. **Not** wired from `renderer.rs` here; ray ABI tangents and `settings.fov` ray path remain a parent batch.
+
 ## Next integration hook (coordinator)
 
 1. Host loads OpenXR, builds `VulkanOpenXrSession` with renderer `DeviceDescriptor`, creates stereo `Space`, then uses `openxr_frame::begin_frame`.
 2. Host constructs `VulkanOpenXrStereoSwapchainBridge` on the session `Device`, calls `try_acquire_ready_pair` (optional caller init on raw handles), **`unsafe`** `import_into_attachments`, renders with queue ownership, then **`unsafe`** `release_stereo` with the consumed `StereoImportedPair` after the exact submission index is complete.
-3. Parent adds composition layers, session state machine (`READY`/`VISIBLE`), dual-view gfx pass wiring and Vulkan image layout barriers — coordinate frame graph before gfx changes.
+3. Parent adds composition layers, session state machine (`READY`/`VISIBLE`), dual-view gfx pass wiring and Vulkan image layout barriers; on `Presentation` views call `prepare_with_camera_view` / `prepare_static_with_camera_view` with `LocatedStereo` cameras — coordinate frame graph before gfx changes.
 4. Keep mono single-view identical when features are off.
 5. Do **not** pull dirty `gfx/xr_scene.rs` until ABI review.
 

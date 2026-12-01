@@ -109,6 +109,67 @@ impl NativeCharacter {
         state: Option<&crate::player::gameplay::CharacterState>,
         sphere_positions: Option<&[Vec3]>,
     ) -> Result<[f32; 128], String> {
+        self.prepare_projection(
+            queue,
+            time,
+            camera,
+            scene,
+            settings,
+            width,
+            height,
+            reset,
+            state,
+            sphere_positions,
+            None,
+        )
+    }
+
+    /// Same packet layout as [`Self::prepare`], but projection uses a presentation
+    /// `CameraView` (asymmetric tangents, roll, rebased eye). Model/lighting path
+    /// is unchanged; renderer presentation hookup supplies matching eye origins.
+    pub fn prepare_with_camera_view(
+        &mut self,
+        queue: &wgpu::Queue,
+        time: f64,
+        camera: &Camera,
+        scene: &ActiveScene,
+        settings: &FrameState,
+        width: u32,
+        height: u32,
+        reset: bool,
+        state: Option<&crate::player::gameplay::CharacterState>,
+        sphere_positions: Option<&[Vec3]>,
+        camera_view: &crate::presentation::CameraView,
+    ) -> Result<[f32; 128], String> {
+        self.prepare_projection(
+            queue,
+            time,
+            camera,
+            scene,
+            settings,
+            width,
+            height,
+            reset,
+            state,
+            sphere_positions,
+            Some(camera_view),
+        )
+    }
+
+    fn prepare_projection(
+        &mut self,
+        queue: &wgpu::Queue,
+        time: f64,
+        camera: &Camera,
+        scene: &ActiveScene,
+        settings: &FrameState,
+        width: u32,
+        height: u32,
+        reset: bool,
+        state: Option<&crate::player::gameplay::CharacterState>,
+        sphere_positions: Option<&[Vec3]>,
+        camera_view: Option<&crate::presentation::CameraView>,
+    ) -> Result<[f32; 128], String> {
         if let Some(state) = state {
             self.feet = state.feet;
             self.up = state.up;
@@ -130,10 +191,12 @@ impl NativeCharacter {
         self.pass
             .upload_pose(queue, &self.positions, &self.normals, previous)?;
         let mut u = [0.; 128];
-        u[..16].copy_from_slice(&frame::projection(
+        u[..16].copy_from_slice(&frame::pack_actor_view_projection(
+            camera_view,
             camera.basis_for_scene(scene),
             settings.fov as f64,
             width as f64 / height as f64,
+            frame::DEFAULT_CHARACTER_FAR,
         )?);
         let mut model = frame::model(self.feet, camera.pos, self.up, self.forward)?;
         // Use a stable rest anchor; idle animation must not slide the actor in XZ.
@@ -224,6 +287,55 @@ impl NativeCharacter {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::character::frame;
+    use crate::presentation::{CameraView, EyeProjection, RigidPose};
+
+    #[test]
+    fn production_packet_keeps_eye_relative_model_with_camera_view() {
+        let projection = EyeProjection::from_angles(-0.85, 0.55, -0.65, 0.75).unwrap();
+        let s = std::f64::consts::FRAC_1_SQRT_2;
+        let anchor = RigidPose::new([4e9, -2e9, 7e9], [0.0, s, 0.0, s]).unwrap();
+        let eye = RigidPose::new([0.03125, 1.625, -0.02], [s, 0.0, 0.0, s]).unwrap();
+        let origin = [4e9 - 12.0, -2e9 + 8.0, 7e9 - 16.0];
+        let camera = CameraView::from_local_eye(anchor, eye, origin, projection).unwrap();
+        let vp = frame::pack_actor_view_projection(
+            Some(&camera),
+            crate::math::camera_basis(0., 0., 0.),
+            60.,
+            1.,
+            frame::DEFAULT_CHARACTER_FAR,
+        )
+        .unwrap();
+        let feet = Vec3::new(origin[0] + 2.0, origin[1], origin[2] + 4.0);
+        let eye_world = Vec3::new(
+            origin[0] + camera.position[0],
+            origin[1] + camera.position[1],
+            origin[2] + camera.position[2],
+        );
+        let model = frame::model(feet, eye_world, Vec3::new(0., 1., 0.), Vec3::new(0., 0., 1.))
+            .unwrap();
+        assert!((model[12] as f64 - (feet.x - eye_world.x)).abs() < 1e-4);
+        assert!((model[13] as f64 - (feet.y - eye_world.y)).abs() < 1e-4);
+        assert!((model[14] as f64 - (feet.z - eye_world.z)).abs() < 1e-4);
+        let uv = [0.42, 0.61];
+        let ray = camera.ray(uv).unwrap();
+        let landmark = Vec3::new(ray[0] * 5.0, ray[1] * 5.0, ray[2] * 5.0);
+        let v = [landmark.x, landmark.y, landmark.z, 1.0];
+        let clip_x = (0..4)
+            .map(|col| vp[col * 4] as f64 * v[col])
+            .sum::<f64>();
+        let clip_y = (0..4)
+            .map(|col| vp[col * 4 + 1] as f64 * v[col])
+            .sum::<f64>();
+        let clip_w = (0..4)
+            .map(|col| vp[col * 4 + 3] as f64 * v[col])
+            .sum::<f64>();
+        assert!(clip_w > 0.0);
+        let ndc_x = clip_x / clip_w;
+        let ndc_y = clip_y / clip_w;
+        assert!((ndc_x - (2.0 * uv[0] - 1.0)).abs() < 3e-3);
+        assert!((ndc_y - (1.0 - 2.0 * uv[1])).abs() < 3e-3);
+    }
 
     #[test]
     #[ignore = "requires actual GPU and cooked character; select WGPU_BACKEND"]
