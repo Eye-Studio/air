@@ -35,6 +35,13 @@ completion to the next RAF callback took 996.10/1005.90 ms (16 intervals).
 The focused RAF median/p95 was 1000.40/1009.50 ms. This localizes the
 dominant delay after queue completion, without identifying a Viz event.
 
+With `&heartbeat=1`, the 50 ms JavaScript timer never went a full second
+without firing (148 samples, median/max 47.05/91.60 ms), while the maximum
+queue-completion-to-RAF delay was 1006.30 ms and RAF p95 was 1008.40 ms.
+The timer neither rendered nor submitted GPU work. This excludes a
+second-long main-thread freeze in that sample; the timer is diagnostic,
+not an engine workaround. Its median RAF was 158.70 ms in this separate run.
+
 With `?small=1&smallCss=1&constantColor=1` in desktop Chrome, all 17
 submissions cleared to the same color. The 16 visible/focused RAF
 intervals measured 1000.90 ms median and 1009.00 ms p95. Changing pixel

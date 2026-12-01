@@ -32,6 +32,7 @@
   const singleSubmit = params.get('singleSubmit') === '1';
   const fence = params.get('fence') === '1';
   const constantColor = params.get('constantColor') === '1';
+  const heartbeat = params.get('heartbeat') === '1';
   if (params.get('small') === '1') {
     for (const target of [canvas, bitmapCanvas, cpuCanvas]) {
       target.width = target.height = 64;
@@ -49,7 +50,7 @@
   };
   async function sampleGpu(present, alternate = false, bitmap = false, animate = false) {
     setBusy(true);
-    let device, context, texture, animation;
+    let device, context, texture, animation, heartbeatId;
     try {
       result.textContent = 'Initializing clear-only WebGPU';
       const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
@@ -86,6 +87,16 @@
       const intervals = [];
       const fenceWaits = [];
       const nextRafWaits = [];
+      const heartbeatWaits = [];
+      if (heartbeat) {
+        let last = performance.now();
+        heartbeatId = setInterval(() => {
+          const now = performance.now();
+          heartbeatWaits.push(now - last);
+          last = now;
+          if (heartbeatWaits.length === 1200) clearInterval(heartbeatId);
+        }, 50);
+      }
       let completedAt;
       let previous, visibleAndFocused = true;
       for (let frame = 0; frame <= 16; frame++) {
@@ -130,12 +141,14 @@
         width: canvas.width, height: canvas.height,
         submissions: singleSubmit ? 1 : 17, fence, constantColor,
         fenceWait: timing(fenceWaits), nextRafWait: timing(nextRafWaits),
+        heartbeat: timing(heartbeatWaits),
         adapter: adapterInfo,
         cssWidth: bounds.width, cssHeight: bounds.height,
         visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
     } catch (error) {
       result.textContent = 'WebGPU control failed: ' + error.message;
     } finally {
+      clearInterval(heartbeatId);
       animation?.cancel();
       animationMarker.hidden = true;
       context?.unconfigure();
