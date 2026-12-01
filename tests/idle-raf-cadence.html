@@ -5,24 +5,35 @@
 <h1>Idle browser frame cadence</h1>
 <button id="sample" type="button">Sample 120 idle intervals</button>
 <button id="canvasSample" type="button">Sample 16 WebGPU canvas intervals</button>
+<button id="offscreenSample" type="button">Sample 16 WebGPU texture intervals</button>
 <pre id="result" aria-live="polite">Ready. No renderer or GPU device.</pre>
 <canvas width="2195" height="1140" style="width: 100%; max-height: 65vh" hidden></canvas>
 <script type="module">
   const button = document.querySelector('#sample');
   const result = document.querySelector('#result');
   const canvasButton = document.querySelector('#canvasSample');
+  const offscreenButton = document.querySelector('#offscreenSample');
   const canvas = document.querySelector('canvas');
-  canvasButton.addEventListener('click', async () => {
-    button.disabled = canvasButton.disabled = true;
-    let device, context;
+  const setBusy = busy => {
+    button.disabled = canvasButton.disabled = offscreenButton.disabled = busy;
+  };
+  async function sampleGpu(present) {
+    setBusy(true);
+    let device, context, texture;
     try {
       result.textContent = 'Initializing clear-only WebGPU';
       const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
       if (!adapter) throw new Error('No WebGPU adapter');
       device = await adapter.requestDevice();
-      context = canvas.getContext('webgpu');
-      context.configure({ device, format: navigator.gpu.getPreferredCanvasFormat(), alphaMode: 'opaque' });
-      canvas.hidden = false;
+      const format = navigator.gpu.getPreferredCanvasFormat();
+      if (present) {
+        context = canvas.getContext('webgpu');
+        context.configure({ device, format, alphaMode: 'opaque' });
+      } else {
+        texture = device.createTexture({ size: [canvas.width, canvas.height], format,
+          usage: GPUTextureUsage.RENDER_ATTACHMENT });
+      }
+      canvas.hidden = !present;
       const intervals = [];
       let previous, visibleAndFocused = true;
       for (let frame = 0; frame <= 16; frame++) {
@@ -32,24 +43,27 @@
         previous = time;
         const encoder = device.createCommandEncoder();
         encoder.beginRenderPass({ colorAttachments: [{
-          view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store',
+          view: (texture ?? context.getCurrentTexture()).createView(), loadOp: 'clear', storeOp: 'store',
           clearValue: { r: frame % 2 / 4, g: 0.1, b: 0.25, a: 1 },
         }] }).end();
         device.queue.submit([encoder.finish()]);
       }
       intervals.sort((a, b) => a - b);
-      result.textContent = JSON.stringify({ mode: 'webgpu-clear', samples: intervals.length,
+      result.textContent = JSON.stringify({ mode: present ? 'webgpu-canvas-clear' : 'webgpu-texture-clear', samples: intervals.length,
         visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
     } catch (error) {
       result.textContent = 'WebGPU control failed: ' + error.message;
     } finally {
       context?.unconfigure();
+      texture?.destroy();
       device?.destroy();
-      button.disabled = canvasButton.disabled = false;
+      setBusy(false);
     }
-  });
+  }
+  canvasButton.addEventListener('click', () => sampleGpu(true));
+  offscreenButton.addEventListener('click', () => sampleGpu(false));
   button.addEventListener('click', () => {
-    button.disabled = canvasButton.disabled = true;
+    setBusy(true);
     result.textContent = 'Sampling idle browser callbacks';
     const intervals = [];
     let previous;
@@ -69,7 +83,7 @@
         medianMs: median, p95Ms: intervals[113],
         minMs: intervals[0], maxMs: intervals.at(-1),
       }, null, 2);
-      button.disabled = canvasButton.disabled = false;
+      setBusy(false);
     }
     requestAnimationFrame(sample);
   });

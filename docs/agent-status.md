@@ -228,6 +228,14 @@ slowdown with no scene, WASM, tiles or shader pipelines. Chrome loopback,
 environment, but the control does not yet separate GPU submit from
 canvas presentation, compositor behavior or other open GPU workloads.
 
+Matched follow-up in the same Chrome tab: 16 clear submissions to an
+offscreen GPU texture yielded RAF median/p95 8.30/8.40 ms; clearing into
+the visible canvas yielded 1008.25/1008.40 ms. Both used the same
+2195x1140 resolution, preferred format, and continuously visible/focused
+document. This isolates the trigger to the canvas presentation path in
+this environment, not standalone GPU queue submission. Root cause and
+a safe browser workaround are still open.
+
 The web suite's BMNG distribution test may use a complete installed pack
 through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
 the incomplete checkout fixture; it must never fetch/cook production data.
