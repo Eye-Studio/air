@@ -51,7 +51,8 @@ test('actual frame encoder uses 2D cooperative dispatch and keeps legacy/cloud 8
   for(const file of ['wgsl-module-selector','ray-atmosphere','ray-atmosphere-cooperative'])
     vm.runInNewContext(read(`shaders/webgpu/${file}.js`),{window});
   const source=read('rhi/webgpu-frame-targets.js');
-  const start=source.indexOf('      dispatchProRender('),end=source.indexOf('      dispose:',start);
+  const start=source.indexOf('      dispatchProRender('),end=source.indexOf('      dispose()',start);
+  assert.ok(start >= 0 && end > start, 'find dispatchProRender before dispose');
   const context={window,aerialComparison:null,device:{limits:{maxComputeWorkgroupsPerDimension:65535}},targetWidth:13,targetHeight:7};
   const dispatch=vm.runInNewContext('({'+source.slice(start,end)+'}).dispatchProRender',context);
   for(const [passId,cooperative,input,expected] of [
