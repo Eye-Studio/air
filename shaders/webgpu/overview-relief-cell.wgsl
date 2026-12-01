@@ -1,4 +1,4 @@
-fn globalReliefTraceSample(pos: vec3f, rd: vec3f, tangentSpeed: f32) -> vec4f {
+fn globalReliefTraceSample(pos: vec3f, rd: vec3f, _tangentSpeed: f32) -> vec4f {
   let dir = globalReliefDirection(pos);
   let ll = globalReliefLatLon(dir);
   let altitude = globalReliefRadialAltitude(pos);

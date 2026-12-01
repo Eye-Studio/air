@@ -2623,9 +2623,9 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
     .unwrap();
     if cell_ab {
         let source = include_str!("../../shaders/generated/qa/global-positive-field-interval-baseline.wgsl");
-        let candidate = crate::gfx::orbit_relief_gpu_tests::overview_cell_trace_source(source.to_owned());
+        let candidate = include_str!("../../shaders/generated/qa/overview-relief-cell-trace.wgsl");
         graph_baseline.trace = pollster::block_on(ProTracePass::new_for_qa_trace_wgsl(&device, source)).unwrap();
-        graph_candidate.trace = pollster::block_on(ProTracePass::new_for_qa_trace_wgsl(&device, &candidate)).unwrap();
+        graph_candidate.trace = pollster::block_on(ProTracePass::new_for_qa_trace_wgsl(&device, candidate)).unwrap();
     }
     for graph in [&mut graph_baseline, &mut graph_candidate] {
         graph.attach(

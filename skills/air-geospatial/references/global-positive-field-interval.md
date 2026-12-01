@@ -123,7 +123,7 @@ and remeasure full-scene timing before promoting any candidate.
 QA-only cell bound (`AIR_LOW_SUN_DIAG_OVERVIEW_CELL=1`) now passes on Vulkan
 at the unchanged 192-step budget: baseline misses, candidate hits at
 7464.155 m versus the 7535 m CPU witness, and both clear controls agree.
-`native/src/gfx/overview_relief_cell_qa.wgsl` bounds the radial rate and
+`shaders/webgpu/overview-relief-cell.wgsl` bounds the radial rate and
 the bilinear height derivatives within a 512 m angular neighborhood of one
 cell. It falls back to the existing global rate near cell edges and poles.
 This is one grazing-ray witness, not coverage of all cells or frame cost.
@@ -172,3 +172,7 @@ confirms a nearby crossing in this view, not first-root ordering for all rays.
 An independent 50 m CPU sweep from the outer ETOPO shell to 200 m before
 each reported hit found no earlier negative sample on any of the 397 rays.
 Crossings narrower than the sampling interval are not excluded.
+
+Native shader assembly emits the candidate as `qa/overview-relief-cell-trace.wgsl`
+from the shared source and Naga validates it at build time. The ordinary
+renderer profiles do not select it.

@@ -387,7 +387,10 @@ fn validate_positive_field_interval_qa_wgsl(manifest: &Path) {
         candidate.contains("var globalSupportReach"),
         "QA candidate must include shared positive-exterior support step"
     );
-    for (label, source) in [("baseline", &baseline), ("candidate", &candidate)] {
+    let overview_cell = std::fs::read_to_string(generated.join("overview-relief-cell-trace.wgsl"))
+        .expect("read overview-v1 cell QA trace");
+    assert_ne!(baseline, overview_cell);
+    for (label, source) in [("baseline", &baseline), ("candidate", &candidate), ("overview cell", &overview_cell)] {
         let module = naga::front::wgsl::parse_str(source)
             .unwrap_or_else(|_| panic!("parse global positive field interval QA {label}"));
         naga::valid::Validator::new(
