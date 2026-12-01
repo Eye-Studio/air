@@ -1003,7 +1003,7 @@ pub unsafe extern "C" fn air_ios_main(
         return 3;
     }
     let event_loop = EventLoop::new().expect("failed to create iOS event loop");
-    run_event_loop(event_loop);
+    run_event_loop(event_loop, None);
     0
 }
 

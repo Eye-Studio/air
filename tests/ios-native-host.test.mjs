@@ -78,7 +78,7 @@ test('desktop and Android callers stay on the shared App path without iOS-only r
   assert.match(rust, /#\[cfg\(not\(target_os = "android"\)\)\]\s*pub fn run\(/);
   assert.match(rust, /#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main/);
   assert.match(rust, /platform::android_assets::prepare/);
-  assert.match(rust, /run_event_loop\(event_loop\)/);
+  assert.match(rust, /fn air_ios_main\([\s\S]*?run_event_loop\(event_loop, None\);/);
 });
 
 /** Small injected path store: dirs/files/symlinks without touching the real tree. */

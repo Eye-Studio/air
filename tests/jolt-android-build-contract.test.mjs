@@ -58,10 +58,23 @@ test('Android x86 targets disable only the inspected optional ISA options', () =
 test('Android alone links shared C++ while existing Jolt libraries and link path remain', () => {
   assert.match(link, /if env::var\("CARGO_CFG_TARGET_OS"\).as_deref\(\) == Ok\("android"\) \{\s+println!\("cargo:rustc-link-lib=c\+\+_shared"\);\s+\}/);
   assert.equal((source.match(/cargo:rustc-link-lib=c\+\+_shared/g) ?? []).length, 1);
-  for (const library of ['Jolt', 'joltc']) assert.ok(link.includes(`cargo:rustc-link-lib=${library}`));
+  for (const library of ['Jolt', 'joltc']) {
+    assert.ok(link.includes(`{kind}${library}`), library);
+  }
   assert.match(build, /let mut dst = config.build\(\);/);
   assert.match(build, /dst.push\("lib"\)/);
   assert.match(build, /cargo:rustc-link-search=native=\{\}/);
+});
+
+test('only iOS static-bundles Jolt and joltc archives into the Rust staticlib', () => {
+  assert.match(
+    link,
+    /let kind = if env::var\("CARGO_CFG_TARGET_OS"\)\.as_deref\(\) == Ok\("ios"\) \{\s+"static="\s+\} else \{\s+""\s+\};/,
+  );
+  assert.match(link, /println!\("cargo:rustc-link-lib=\{kind\}Jolt"\)/);
+  assert.match(link, /println!\("cargo:rustc-link-lib=\{kind\}joltc"\)/);
+  assert.equal((source.match(/"static="/g) ?? []).length, 1);
+  assert.doesNotMatch(source, /CARGO_CFG_TARGET_OS.*== Ok\("android"\)[\s\S]*"static="/);
 });
 
 test('real physics build, feature ABI and binding generation remain enabled', () => {

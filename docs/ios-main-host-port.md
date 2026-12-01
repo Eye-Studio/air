@@ -53,3 +53,6 @@ iOS targets, CMake/libclang, external `DEVELOPMENT_TEAM`.
   MetalFX, or FPS claim.
 - Open runtime gates unchanged: link, codesign, install, resume, touch,
   thermal/FPS. No Mac/Xcode/runtime executed in this worker.
+- On the integration branch, iOS enters the same Rust loop as desktop and
+  Android via `run_event_loop(event_loop, None)`: mobile hosts do not use the
+  desktop CLI scene override. This is a source contract, not an Xcode result.
