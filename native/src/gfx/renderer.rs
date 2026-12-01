@@ -940,10 +940,15 @@ impl GpuRenderer {
             if self.indexed_bmng_imagery_residency.env_session_active() {
                 self.indexed_bmng_imagery_residency.poll_admission();
                 if self.indexed_bmng_imagery_residency.owner().enabled() {
-                    self.indexed_bmng_imagery_residency.observe_camera(
+                    let footprint = view.camera_height.max(0.0)
+                        * (2.0 * (self.frame_state.fov.to_radians() * 0.5).tan())
+                        / view.resolution_height.max(1.0);
+                    self.indexed_bmng_imagery_residency.observe_projected_camera(
                         camera_pos.as_f32(),
                         scene.body_center_world().as_f32(),
                         project_root(),
+                        footprint,
+                        self.frame_state.gravity_body_radius,
                     );
                     if let Err(error) = self.indexed_bmng_imagery_residency.publish_frame_boundary(
                         &self.device,

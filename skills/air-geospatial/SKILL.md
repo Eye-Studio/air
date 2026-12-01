@@ -230,6 +230,12 @@ separate from fixed spawn
 The bounded failure map preserves the newly recorded window even when its
 key sorts before all retained entries. Suppression is local to that window,
 not a blanket block on reading the next available region.
+Native Planet admission also checks a nadir footprint (camera height, vertical
+FOV and internal render height) against an ERP 4096-wide parent reference.
+It enters below 80% of a reference texel and leaves at 100%; leaving retires
+the atlas at the frame boundary and drains any worker without publishing
+its stale result. This is a conservative two-level control, not full
+native pyramid LOD or an oblique-ray footprint calculation.
 
 This worktree usually lacks the full pyramid on disk; contract tests use labeled
 fixtures. Optional bounded QA install for **two adjacent real z7 windows**

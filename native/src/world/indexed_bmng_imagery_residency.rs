@@ -122,6 +122,19 @@ impl IndexedBmngImageryResidencyOwner {
         self.pending.is_some()
     }
 
+    pub fn suspend_camera_demand(&mut self, preserve_inflight: bool) {
+        self.demand_active = false;
+        self.target_anchor = None;
+        self.pending = (self.published_mode == PublishedImageryMode::SpawnSatellite).then_some(
+            PendingPublication::Coarse {
+                scene_activation: self.bound_scene_activation,
+            },
+        );
+        if !preserve_inflight {
+            self.inflight = None;
+        }
+    }
+
     pub fn bind_scene(&mut self, scene_activation: u64) {
         self.bound_scene_activation = scene_activation;
         self.pending = None;
@@ -176,18 +189,7 @@ impl IndexedBmngImageryResidencyOwner {
             return;
         }
         let Some((lat, lon)) = camera_geodetic_degrees(cam_pos, body_center) else {
-            if self.demand_active {
-                self.demand_active = false;
-                if self.published_mode == PublishedImageryMode::SpawnSatellite {
-                    self.pending = Some(PendingPublication::Coarse {
-                        scene_activation: self.bound_scene_activation,
-                    });
-                }
-            }
-            self.target_anchor = None;
-            if !preserve_inflight {
-                self.inflight = None;
-            }
+            self.suspend_camera_demand(preserve_inflight);
             return;
         };
         let anchor = match imagery_window_at_z7(lat, lon) {
@@ -533,6 +535,21 @@ mod tests {
         assert!(owner.try_begin_admission().is_none());
         assert!(owner.observe_camera_demand([0.0, 0.5, 0.87], [0.0; 3]).is_some());
         assert_ne!(owner.target_window_key(), Some(key.as_str()));
+    }
+
+    #[test]
+    fn distant_view_drains_admission_and_reopens_on_return() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(1);
+        let camera = [0.0, 0.92, 0.39];
+        let start = owner.observe_camera_demand(camera, [0.0; 3]).unwrap();
+        let key = owner.target_window_key().unwrap().to_string();
+        owner.suspend_camera_demand(true);
+        assert!(owner.has_inflight_admission());
+        assert!(owner.complete_admission(start.admission_generation, 1, start.window_x0,
+            start.window_y0, &key, spawn_bounds(), stub_atlas()).is_err());
+        assert!(owner.try_begin_admission().is_none());
+        assert!(owner.observe_camera_demand(camera, [0.0; 3]).is_some());
     }
 
     #[test]

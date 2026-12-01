@@ -42,6 +42,26 @@ pub struct NativeIndexedBmngImageryResidencyHost {
     env_session: bool,
     inflight_window_key: Option<String>,
     data_root: Option<PathBuf>,
+    projected_detail: bool,
+}
+
+pub(super) fn indexed_bmng_detail_visible(footprint: f32, radius: f32, was_visible: bool) -> bool {
+    // Conservative reference: the parent can resolve this footprint at 4096 px across the equator.
+    let parent_texel = std::f32::consts::TAU * radius / 4096.0;
+    footprint.is_finite() && footprint >= 0.0 && parent_texel.is_finite() && parent_texel > 0.0
+        && footprint < parent_texel * if was_visible { 1.0 } else { 0.8 }
+}
+
+#[cfg(test)]
+#[test]
+fn indexed_bmng_projected_detail_uses_hysteresis() {
+    let radius = 6_371_000.0;
+    let texel = std::f32::consts::TAU * radius / 4096.0;
+    assert!(indexed_bmng_detail_visible(100.0, radius, false));
+    assert!(!indexed_bmng_detail_visible(texel * 0.9, radius, false));
+    assert!(indexed_bmng_detail_visible(texel * 0.9, radius, true));
+    assert!(!indexed_bmng_detail_visible(texel, radius, true));
+    assert!(!indexed_bmng_detail_visible(f32::NAN, radius, true));
 }
 
 fn configured_data_root(value: Option<OsString>) -> Result<Option<PathBuf>, &'static str> {
@@ -86,6 +106,7 @@ impl NativeIndexedBmngImageryResidencyHost {
             env_session: enabled,
             inflight_window_key: None,
             data_root,
+            projected_detail: false,
         }
     }
 
@@ -117,8 +138,19 @@ impl NativeIndexedBmngImageryResidencyHost {
     }
 
     pub fn bind_planet_scene(&mut self, scene_activation: u64) {
+        self.projected_detail = false;
         if self.owner.enabled() {
             self.owner.bind_scene(scene_activation);
+        }
+    }
+
+    pub fn observe_projected_camera(&mut self, cam_pos: [f32; 3], body_center: [f32; 3],
+        project_root: PathBuf, footprint: f32, radius: f32) {
+        self.projected_detail = indexed_bmng_detail_visible(footprint, radius, self.projected_detail);
+        if self.projected_detail {
+            self.observe_camera(cam_pos, body_center, project_root);
+        } else {
+            self.owner.suspend_camera_demand(self.admission_transport.is_some());
         }
     }
 
