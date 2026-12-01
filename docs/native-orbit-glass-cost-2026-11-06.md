@@ -146,3 +146,10 @@ passed again. The first baseline arm included two long startup samples
 In blocks 1-3, baseline/candidate medians were approximately 16.429/15.986,
 16.315/15.943 and 16.330/15.914 ms. This supports a small Vulkan fixed-view
 gain, but does not change the default or establish browser/mobile parity.
+
+Browser fixture: set `AIR_GLASS_RECONSTRUCT_LEAF_QA=1` and run
+`node tools/glass-compact-fixture.mjs <new-output-path>`. Serve that JSON as
+`glass-reconstructed-fixture.json` beside `tests/glass-reconstructed-gpu.html`
+and its module on loopback. Chrome WebGPU on NVIDIA passed 18,648 exact
+channels (two 259x9 frames, 128-wide candidate tiles and reused scratch).
+Geometry and atmosphere are stubbed; this is not browser game perf or parity.

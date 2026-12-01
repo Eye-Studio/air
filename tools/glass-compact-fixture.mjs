@@ -139,5 +139,7 @@ fn glassStagePrepare(ro:vec3f,rd:vec3f,hit:Hit)->GlassStagePixel{
   };
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  writeFileSync(process.argv[2], JSON.stringify(await buildGlassCompactFixture()), { flag: 'wx' });
+  const reconstructed = process.env.AIR_GLASS_RECONSTRUCT_LEAF_QA === '1';
+  const options = reconstructed ? { width: 259, height: 9 } : {};
+  writeFileSync(process.argv[2], JSON.stringify(await buildGlassCompactFixture(options)), { flag: 'wx' });
 }
