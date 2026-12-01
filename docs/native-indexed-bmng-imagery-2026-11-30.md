@@ -16,6 +16,12 @@ background admission, and frame-boundary GPU publication.
 Moving the test camera from 0 to 1.6 degrees east also verified the west atlas
 retires to the coarse parent before the east atlas publishes. The east-window
 HDR delta was 0.025024414 on the same adapter.
+The windowed Windows Planet smoke then reproduced a renderer-only rebind bug:
+clearing the host's already-adopted mipmap pass left the atlas decoded but not
+published. Preserving the pass while the matching warmup is ready restored
+publication of `imagery-window/7/127/47` on RTX 3060 Ti / Vulkan. The log reported
+0.629 ms CPU upload/submit and a subsequent 120-sample GPU profile at 640x400;
+this is not GPU completion latency or isolated FPS (Orbit was also running).
 
 ## Scope
 

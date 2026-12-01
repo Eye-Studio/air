@@ -605,22 +605,16 @@ impl GpuRenderer {
             if indexed_imagery_opt_in {
                 self.indexed_bmng_imagery_residency
                     .bind_planet_scene(self.scene_activation);
-                self.indexed_bmng_imagery_residency
-                    .adopt_warmup_terrain_mips(None);
-                if self.ready_warmup == Some(self.requested_warmup) {
-                    self.indexed_bmng_imagery_residency.adopt_warmup_terrain_mips(
-                        self.spawn_terrain_mipmap_pass.take(),
-                    );
+                if self.ready_warmup != Some(self.requested_warmup) {
+                    self.indexed_bmng_imagery_residency
+                        .adopt_warmup_terrain_mips(None);
                 }
             } else {
                 self.spawn_imagery_residency
                     .bind_planet_scene(self.scene_activation);
-                self.spawn_imagery_residency
-                    .adopt_warmup_terrain_mips(None);
-                if self.ready_warmup == Some(self.requested_warmup) {
-                    self.spawn_imagery_residency.adopt_warmup_terrain_mips(
-                        self.spawn_terrain_mipmap_pass.take(),
-                    );
+                if self.ready_warmup != Some(self.requested_warmup) {
+                    self.spawn_imagery_residency
+                        .adopt_warmup_terrain_mips(None);
                 }
             }
         }
