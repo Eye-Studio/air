@@ -105,3 +105,10 @@ RTX 3060 Ti: the primary buffers and final HDR matched exactly. Same binary,
 four sequential processes in ABBA order, whole-graph medians (16 samples
 each): 16.347 / 15.906 / 15.947 / 16.357 ms. This is a fixed 640x400 view,
 not windowed FPS or evidence about other platforms. Default remains 1104 B.
+
+DX12/DXC follow-up on the same adapter and test binary: both candidate runs
+matched primary and HDR byte-for-byte; ABBA whole-graph medians were
+14.117 / 13.832 / 13.793 / 13.505 ms. The two baseline arms bracket the
+candidate and differ by 0.612 ms. This run does not establish a DX12 gain
+or regression. Keep the 912 B format QA-only: the measured storage reduction
+and Vulkan lead are real, but do not justify enabling it across backends.
