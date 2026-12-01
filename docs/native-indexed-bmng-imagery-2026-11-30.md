@@ -194,6 +194,14 @@ Opt-in indexed BMNG GPU HDR QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_
    `COLOR_MIN_DELTA`) and **outside** witness 60°N (must stay on parent fallback,
    Δ < `FALLBACK_EPS`).
 
+DX12/DXC follow-up using the existing release test binary on RTX 3060 Ti:
+1 passed in 14.29 s. Real pinned 11-file fixture: west-window HDR delta
+0.052001953 inside, zero outside; west -> overview -> east transition
+reported east delta 0.021728516. Native app windows were not touched.
+The checkout's default asset root contains only z7 columns 127-129, and
+the default-install CPU check fails on missing column 0. This separate
+fixture run does not qualify the default install or full-world coverage.
+
 **Exact `cargo` invocation** (library crate `air_native`, module path from
 `native/src/gfx/mod.rs`):
 
