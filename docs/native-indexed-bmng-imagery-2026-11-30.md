@@ -84,6 +84,13 @@ relative layout and pinned hashes. Other scene assets still use the ordinary
 resource root. Invalid relative overrides log a warning and use the default
 root. No tiles are downloaded, copied, or installed by this switch.
 
+Local HTTPS can use the same project-layout store with
+`AIR_WEB_BMNG_DATA_ROOT`. The external mount validates the pinned manifest
+and resolves only canonical BMNG member filenames inside the physical tree.
+An external missing member returns 404 rather than mixing two roots. A
+loopback TLS smoke served a real external JPEG and the ordinary index
+(HTTP 200), and a missing external JPEG returned 404.
+
 - Pins and budgets: `tools/helpers/indexed-bmng-imagery-contract.mjs` (sourced from
   `engine/world/bmng-pyramid-source.mjs` and `bmng-source.mjs`).
 - Build export: `native/tools/export-indexed-bmng-contract.mjs` →
