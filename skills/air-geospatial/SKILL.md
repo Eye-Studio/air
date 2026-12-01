@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Browser Orbit uses deferred overview admission under `regional-v1`; its
+camera-driven detail owner is separate from the actor collider. The host
+test in `tests/aerial-field-host.test.mjs` verifies that overview/fine v1
+retain the same pipeline bank, and point v3 prepares separately and can roll
+back. This is a pipeline transaction check, not a live descent witness.
+
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
 generation; browser prepared packs reuse it. Dynamic view/source readiness is

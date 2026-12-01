@@ -150,6 +150,31 @@ test('overview source cannot prepare or admit a full-relief field; detail upgrad
   await f.pro.stopCompilation();
 });
 
+test('regional Orbit reuses the pipeline bank for overview and fine v1, and isolates point v3', async()=>{
+  const {pro,events}=await fixture({globalRelief:true,reliefSourceCapability:'regional-v1'});
+  const regional=pro.pipelines;
+  const pipelineCount=()=>events.filter(row=>row[0]==='pipeline').length;
+  const initial=pipelineCount();
+  for(const capability of ['overview-v1','regional-v1']){
+    const tx=await pro.prepareReliefSourceCapability(capability);
+    tx.commit();
+    assert.equal(pro.reliefSourceCapability,'regional-v1');
+    assert.equal(pro.pipelines,regional);
+    assert.equal(pipelineCount(),initial);
+    tx.dispose();
+  }
+  const point=await pro.prepareReliefSourceCapability('single-point-v3');
+  assert.equal(pro.pipelines,regional);
+  assert.ok(pipelineCount()>initial);
+  point.commit();
+  assert.equal(pro.reliefSourceCapability,'single-point-v3');
+  assert.notEqual(pro.pipelines,regional);
+  point.rollback();
+  assert.equal(pro.pipelines,regional);
+  point.dispose();
+  await pro.stopCompilation();
+});
+
 test('regional, single and pair transport reuse one full-clear aerial pair without mixing source banks', async()=>{
   for(const reliefSourceCapability of ['regional-v1','single-point-v3','point-pair-v3-v4']){
     const f=await fixture({globalRelief:true,reliefSourceCapability}),{pro}=f;
