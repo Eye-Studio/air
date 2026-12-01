@@ -1,4 +1,5 @@
 //! Off-frame indexed BMNG z7 window admission and frame-boundary GPU publish (spawn ABI).
+use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread;
@@ -40,10 +41,43 @@ pub struct NativeIndexedBmngImageryResidencyHost {
     terrain_mips: Option<MipmapPass>,
     env_session: bool,
     inflight_window_key: Option<String>,
+    data_root: Option<PathBuf>,
+}
+
+fn configured_data_root(value: Option<OsString>) -> Result<Option<PathBuf>, &'static str> {
+    let Some(value) = value else { return Ok(None) };
+    let path = PathBuf::from(value);
+    if !path.is_absolute() {
+        return Err("AIR_NATIVE_BMNG_DATA_ROOT must be an absolute asset root");
+    }
+    Ok(Some(path))
+}
+
+#[cfg(test)]
+#[test]
+fn indexed_bmng_external_root_keeps_the_pinned_pack_layout() {
+    assert_eq!(configured_data_root(None).unwrap(), None);
+    for relative in ["", "assets", "../tiles-lod"] {
+        assert!(configured_data_root(Some(relative.into())).is_err());
+    }
+    let path = std::env::current_dir().unwrap();
+    assert_eq!(configured_data_root(Some(path.clone().into_os_string())).unwrap(), Some(path));
+    if let Some(root) = std::env::var_os("AIR_INDEXED_BMNG_QA_FIXTURE") {
+        let configured = configured_data_root(Some(root)).unwrap().unwrap();
+        let atlas = admit_indexed_bmng_z7_window_atlas(
+            &configured, indexed_bmng_pack_root_rel(), 127, 47,
+        ).expect("external directory provides a verified BMNG atlas");
+        assert_eq!(atlas.window_key, "imagery-window/7/127/47");
+    }
 }
 
 impl NativeIndexedBmngImageryResidencyHost {
     pub fn new(enabled: bool) -> Self {
+        let data_root = configured_data_root(std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT"))
+            .unwrap_or_else(|message| {
+                log::warn!("{message}; using the default resource root");
+                None
+            });
         Self {
             owner: IndexedBmngImageryResidencyOwner::new(enabled),
             admission_rx: None,
@@ -51,6 +85,7 @@ impl NativeIndexedBmngImageryResidencyHost {
             terrain_mips: None,
             env_session: enabled,
             inflight_window_key: None,
+            data_root,
         }
     }
 
@@ -146,7 +181,7 @@ impl NativeIndexedBmngImageryResidencyHost {
             window_x0: start.window_x0,
             window_y0: start.window_y0,
             window_key: window_key.clone(),
-            project_root,
+            project_root: self.data_root.clone().unwrap_or(project_root),
             pack_rel,
         };
         match thread::Builder::new()

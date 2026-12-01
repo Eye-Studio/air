@@ -46,6 +46,13 @@ this is not GPU completion latency or isolated FPS (Orbit was also running).
 
 ## Shared contracts
 
+The native residency host reads `AIR_NATIVE_BMNG_DATA_ROOT` at renderer
+creation. When set to an absolute directory, only indexed BMNG reads use
+that directory, with the same `assets/world/imagery/nasa-bmng-august/tiles-lod`
+relative layout and pinned hashes. Other scene assets still use the ordinary
+resource root. Invalid relative overrides log a warning and use the default
+root. No tiles are downloaded, copied, or installed by this switch.
+
 - Pins and budgets: `tools/helpers/indexed-bmng-imagery-contract.mjs` (sourced from
   `engine/world/bmng-pyramid-source.mjs` and `bmng-source.mjs`).
 - Build export: `native/tools/export-indexed-bmng-contract.mjs` →

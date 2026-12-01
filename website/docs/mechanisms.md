@@ -141,6 +141,8 @@ Opt-in только Windows/native Planet: `AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1
 
 Отдельный opt-in, по умолчанию выкл.: `AIR_NATIVE_INDEXED_BMNG_IMAGERY=1` на native Planet (если одновременно с `AIR_NATIVE_EARTH_SATELLITE_IMAGERY`, работает только indexed BMNG). Камера по `imageryWindowAt` выбирает z7 2×2 окно; гистерезис удерживает опубликованное окно, пока камера внутри его bounds. **Одно** off-frame допущение за раз (scene activation + grid anchor), установленный `assets/world/imagery/nasa-bmng-august/tiles-lod` (pinned manifest v3), склейка 1024² RGBA и публикация `terrain_tile` через тот же spawn upload ABI, без нового WGSL. Два сбоя на ключ окна — без поминутного retry до rebind сцены; вне окна / без pack — coarse parent. Исходники: [`indexed_bmng_imagery.rs`](native/src/world/indexed_bmng_imagery.rs), [`indexed_bmng_imagery_residency.rs`](native/src/world/indexed_bmng_imagery_residency.rs), [`indexed_bmng_imagery_residency_host.rs`](native/src/gfx/indexed_bmng_imagery_residency_host.rs). Контракт: [`indexed-bmng-imagery-contract.mjs`](tools/helpers/indexed-bmng-imagery-contract.mjs). [native-indexed-bmng-imagery-2026-11-30.md](docs/native-indexed-bmng-imagery-2026-11-30.md). Нет LRU multi-window, нет runtime GPU proof в этой поставке.
 
+Отдельное хранилище для Windows: абсолютный `AIR_NATIVE_BMNG_DATA_ROOT` меняет только корень индексированного BMNG. Внутри нужен тот же путь `assets/world/imagery/nasa-bmng-august/tiles-lod`. Проверки контрольных сумм сохраняются; остальные ресурсы игры остаются на прежнем месте. Переключатель не загружает файлы, а неполный пакет покрывает только установленные окна.
+
 ## Вода {#water}
 
 Назначение: поверхность озера и погода волн; диэлектрик water/glass в трассировке.
