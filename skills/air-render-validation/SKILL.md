@@ -184,6 +184,10 @@ The existing `cooperativeAtmosphere=1` path also ran at that ETOPO waypoint:
 This is not a matched comparison, but it does not support promoting the
 cooperative path. Evaluate shared aerial-field reuse with depth-edge and
 horizon image checks rather than changing the terrain budget.
+Local dry Orbit profiling accepts `aerialAuto=1`; add `orbitDescentQA=1`
+to inspect both the aerial owner and the actual per-view selection. The
+canonical path remains the default. Do not compare timing until selection
+is active and both produce and resolve passes are visible.
 
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.

@@ -54,12 +54,19 @@ test('actual browser init passes persisted actor GPU choice as typed RHI capabil
   }
 });
 
-test('adaptive atmosphere remains explicit and scoped to ordinary Earth',async()=>{
+test('adaptive atmosphere setting stays on Earth and Orbit requires local dry profiling',async()=>{
   assert.equal((await start({sceneMode:'earth',adaptive:true})).options.adaptiveAerialField,true);
   for(const sceneMode of ['lab-room','orbit','lake'])assert.equal((await start({sceneMode,adaptive:true})).options.adaptiveAerialField,false);
   for(const patch of [{sceneMode:'earth',adaptive:false},{sceneMode:'earth',adaptive:true,rocketMission:true},
     {sceneMode:'earth',adaptive:true,precisionQA:true}])assert.equal((await start(patch)).options.adaptiveAerialField,false);
   assert.equal((await start({sceneMode:'earth',framePerfEnabled:true,search:'?framePerf=1&aerialAuto=1'})).options.adaptiveAerialField,true);
+  const orbit = { sceneMode: 'orbit', reliefGlobal: true, framePerfEnabled: true,
+    search: '?framePerf=1&aerialAuto=1' };
+  assert.equal((await start(orbit)).options.adaptiveAerialField, true);
+  for (const patch of [{ hostname: 'airengine.tech' }, { reliefGlobal: false },
+    { water: true }, { transmission: true }, { precisionQA: true }, { framePerfEnabled: false }]) {
+    assert.equal((await start({ ...orbit, ...patch })).options.adaptiveAerialField, false);
+  }
 });
 test('bounded atmosphere is enabled for dry terrain Earth/Rocket, not unrelated or explicit opt-out entries',async()=>{
   for(const rocketMission of [false,true])assert.equal((await start({sceneMode:'earth',reliefGlobal:true,rocketMission})).options.atmosphereQueryBudget,1e-4);

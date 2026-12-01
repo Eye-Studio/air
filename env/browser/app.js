@@ -1781,9 +1781,12 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'
       ? window.EngineAtmosphereQueryBudget.DEFAULT_ERROR : 0,
-    adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
-      && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
+    adaptiveAerialField: !rocketMission && !precisionQA
+      && ((ACTIVE_SCENE === 'earth' && adaptiveAtmosphereCheckbox.checked)
+        || (ACTIVE_SCENE === 'earth' || ACTIVE_SCENE === 'orbit') && framePerfEnabled
         && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && (ACTIVE_SCENE !== 'orbit' || (planetReliefPolicy.global
+          && waterBodies.length === 0 && !forcePrimaryTransmission))
         && new URLSearchParams(location.search).get('aerialAuto') === '1'),
     lazyPrimaryTransmission,
     reliefSourcePolicy: initialReliefSourcePolicy.mode,
@@ -4097,7 +4100,8 @@ async function boot() {
       getStats() {
         return { camera: planetCameraRelief?.stats() ?? null,
           packetVersion: planetCameraRelief?.viewSurface()?.packet?.[0] ?? null,
-          source: rhi?.getReliefSourceStatus?.() ?? null };
+          source: rhi?.getReliefSourceStatus?.() ?? null,
+          aerial: rhi?.getAerialFieldStatus?.() ?? null };
       },
     });
     await bootRunStep('Boot · ready');
