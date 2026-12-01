@@ -2514,13 +2514,28 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
         &progress,
     ))
     .unwrap();
+    let cell_ab = std::env::var("AIR_OVERVIEW_CELL_TRACE_AB").as_deref() == Ok("1");
     let mut graph_candidate = pollster::block_on(ProFrameGraph::new_for_interval_shader_qa(
         &device,
-        include_str!("../../shaders/generated/qa/global-positive-field-interval-direct-prepare-candidate.wgsl"),
-        include_str!("../../shaders/generated/qa/global-positive-field-interval-atmosphere-candidate.wgsl"),
+        if cell_ab {
+            include_str!("../../shaders/generated/qa/global-positive-field-interval-direct-prepare-baseline.wgsl")
+        } else {
+            include_str!("../../shaders/generated/qa/global-positive-field-interval-direct-prepare-candidate.wgsl")
+        },
+        if cell_ab {
+            include_str!("../../shaders/generated/qa/global-positive-field-interval-atmosphere-baseline.wgsl")
+        } else {
+            include_str!("../../shaders/generated/qa/global-positive-field-interval-atmosphere-candidate.wgsl")
+        },
         &progress,
     ))
     .unwrap();
+    if cell_ab {
+        let source = include_str!("../../shaders/generated/qa/global-positive-field-interval-baseline.wgsl");
+        let candidate = crate::gfx::orbit_relief_gpu_tests::overview_cell_trace_source(source.to_owned());
+        graph_baseline.trace = pollster::block_on(ProTracePass::new_for_qa_trace_wgsl(&device, source)).unwrap();
+        graph_candidate.trace = pollster::block_on(ProTracePass::new_for_qa_trace_wgsl(&device, &candidate)).unwrap();
+    }
     for graph in [&mut graph_baseline, &mut graph_candidate] {
         graph.attach(
             pollster::block_on(OptionalPasses::compile(
@@ -2587,10 +2602,12 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
         &mut frame_profile,
         relief_snapshot,
     );
-    assert_eq!(
-        baseline_primary, candidate_primary,
-        "shared production trace: primary G-buffers must match across shader arms"
-    );
+    let primary_equal = baseline_primary == candidate_primary;
+    if !cell_ab {
+        assert!(primary_equal, "shared production trace: primary G-buffers must match across shader arms");
+    } else {
+        println!("Overview cell trace-only ABBA: primaryEqual={primary_equal}");
+    }
     let baseline_med = full_scene_stage_medians(&baseline_stages);
     let candidate_med = full_scene_stage_medians(&candidate_stages);
     let paired_med = full_scene_abba_paired_stage_medians(&abba_blocks);
@@ -2604,12 +2621,12 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
         )
         .map(|((index, label), (base, (cand, pair)))| {
             format!("{label}:base={base:.6}:cand={cand:.6}:pairΔ={pair:.6}:substituted={}",
-                substituted = index == 1 || index == 6)
+                substituted = if cell_ab { index == 0 } else { index == 1 || index == 6 })
         })
         .collect();
     let hdr_equal = baseline_hdr == candidate_hdr;
     println!(
-        "Earth overview interval shader full-scene ABBA (median ms, not FPS): order=ABBA size={}x{} warmup={} reheat={} samples={} pairs={} packet=published overview-v1 primaryEqual=true hdrEqual={} horizonBaseTop={base_top:.4} horizonBaseBottom={base_bottom:.4} horizonCandTop={cand_top:.4} horizonCandBottom={cand_bottom:.4} stages=[{}] baseHdrSha256={:x} candHdrSha256={:x} rawBaseStages={baseline_stages:?} rawCandStages={candidate_stages:?}",
+        "Earth overview interval shader full-scene ABBA (median ms, not FPS): order=ABBA size={}x{} warmup={} reheat={} samples={} pairs={} packet=published overview-v1 primaryEqual={primary_equal} hdrEqual={} horizonBaseTop={base_top:.4} horizonBaseBottom={base_bottom:.4} horizonCandTop={cand_top:.4} horizonCandBottom={cand_bottom:.4} stages=[{}] baseHdrSha256={:x} candHdrSha256={:x} rawBaseStages={baseline_stages:?} rawCandStages={candidate_stages:?}",
         WIDTH,
         HEIGHT,
         WARMUP,

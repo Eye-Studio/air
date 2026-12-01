@@ -818,6 +818,13 @@ fn etopo_low_sun_shadow_rays(
     )
 }
 
+pub(super) fn overview_cell_trace_source(mut source: String) -> String {
+    let start = source.find("fn globalReliefTraceSample(").expect("overview sample start");
+    let end = start + source[start..].find("\n}").expect("overview sample end") + 2;
+    source.replace_range(start..end, include_str!("overview_relief_cell_qa.wgsl"));
+    source
+}
+
 /// Matches overview-v1 `globalReliefCoarseHeight` / `decodeGlobalRelief.sampleHeight`.
 fn relief_sample_height_m(packet: &crate::world::relief_packet::GlobalReliefPacket, lat: f64, lon: f64) -> f32 {
     let words = packet.words();
@@ -932,9 +939,7 @@ fn native_global_positive_field_interval_low_sun_gpu() {
     let cell_diagnostic = std::env::var("AIR_LOW_SUN_DIAG_OVERVIEW_CELL").as_deref() == Ok("1");
     if cell_diagnostic {
         assert!(diagnostic_budget.is_none(), "test the cell bound at the default march budget");
-        let start = candidate_source.find("fn globalReliefTraceSample(").expect("overview sample start");
-        let end = start + candidate_source[start..].find("\n}").expect("overview sample end") + 2;
-        candidate_source.replace_range(start..end, include_str!("overview_relief_cell_qa.wgsl"));
+        candidate_source = overview_cell_trace_source(candidate_source);
     }
     let candidate = pollster::block_on(super::pro_trace::ProTracePass::new_for_qa_trace_wgsl(
         &device,

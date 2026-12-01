@@ -127,3 +127,9 @@ at the unchanged 192-step budget: baseline misses, candidate hits at
 the bilinear height derivatives within a 512 m angular neighborhood of one
 cell. It falls back to the existing global rate near cell edges and poles.
 This is one grazing-ray witness, not coverage of all cells or frame cost.
+
+Trace-only Vulkan full-scene ABBA at 640x400 (`AIR_OVERVIEW_CELL_TRACE_AB=1`):
+primary and HDR hashes matched, but paired trace time rose by 0.139 ms
+(medians 0.552 to 0.692 ms, 16 samples). Direct and Atmosphere used identical
+baseline shaders in both arms. Do not treat other-stage timing drift as a
+benefit of the candidate or use this test as an interactive FPS measurement.
