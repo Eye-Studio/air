@@ -46,6 +46,14 @@ this is not GPU completion latency or isolated FPS (Orbit was also running).
 
 ## Shared contracts
 
+Dateline CPU witness: eight pinned public assets (116,863 bytes), columns
+255/0 and rows 47/48. Set `AIR_INDEXED_BMNG_DATELINE_FIXTURE` to the explicit
+fixture project root and run the ignored
+`indexed_bmng_dateline_atlas_matches_real_jpeg_quadrants` Rust test. It passed
+against all four real JPEGs, comparing decoded RGBA row-for-row with the
+production atlas; both +179.9 and -179.9 select the same window. This is
+not a date-line GPU image test.
+
 The native residency host reads `AIR_NATIVE_BMNG_DATA_ROOT` at renderer
 creation. When set to an absolute directory, only indexed BMNG reads use
 that directory, with the same `assets/world/imagery/nasa-bmng-august/tiles-lod`

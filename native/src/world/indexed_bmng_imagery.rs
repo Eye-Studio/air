@@ -1131,6 +1131,34 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "AIR_INDEXED_BMNG_DATELINE_FIXTURE root with pinned columns 255/0 and rows 47/48"]
+    fn indexed_bmng_dateline_atlas_matches_real_jpeg_quadrants() {
+        let root = PathBuf::from(
+            std::env::var_os("AIR_INDEXED_BMNG_DATELINE_FIXTURE").expect("explicit dateline fixture"),
+        );
+        let east = imagery_window_at_z7(23.0, 179.9).unwrap();
+        let west = imagery_window_at_z7(23.0, -179.9).unwrap();
+        assert_eq!(east.window_key, west.window_key);
+        assert_eq!((east.x0, east.y0), (255, 47));
+        let atlas = admit_indexed_bmng_z7_window_atlas(&root, PACK_ROOT_REL, east.x0, east.y0)
+            .expect("pinned dateline atlas");
+        let side = TILE_SIZE as usize;
+        assert_eq!(atlas.rgba.width as usize, 2 * side);
+        for (dy, y) in [47, 48].into_iter().enumerate() {
+            for (dx, x) in [255, 0].into_iter().enumerate() {
+                let tile = resolve_z7_tile_metadata(&root, PACK_ROOT_REL, x, y).unwrap();
+                let jpeg = load_verified_z7_tile_jpeg(&root, &tile).unwrap();
+                let rgba = image::load_from_memory(&jpeg).unwrap().to_rgba8().into_raw();
+                for row in 0..side {
+                    let start = ((dy * side + row) * 2 * side + dx * side) * 4;
+                    assert_eq!(&atlas.rgba.pixels[start..start + side * 4],
+                        &rgba[row * side * 4..(row + 1) * side * 4], "tile {x}/{y}, row {row}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn optional_resolve_when_default_pack_installed() {
         let root = project_root();
         let manifest = root.join(PACK_ROOT_REL).join("manifest.json");
