@@ -264,13 +264,19 @@ fn run_fixed_frame(kind: GameSceneKind) {
     if kind == GameSceneKind::Orbit
         && std::env::var("AIR_ORBIT_STAGED_GLASS_AB").as_deref() == Ok("1")
     {
-        let render = |graph: &mut ProFrameGraph, targets: &mut ProFrameTargets| {
+        let render = |graph: &mut ProFrameGraph, targets: &mut ProFrameTargets, frame: &FrameState| {
             render_fixed_orbit_identity(
-                &device, &queue, graph, &buffers, &frame, &view, options, targets, &scene,
+                &device, &queue, graph, &buffers, frame, &view, FrameOptions::from_frame(frame), targets, &scene,
                 &textures, &character, &character_uniforms, surface_shift,
             )
         };
-        let baseline = render(&mut graph, &mut targets);
+        let baseline = render(&mut graph, &mut targets, &frame);
+        let saved = (frame.enable_reflections, frame.reflection_blur_method, frame.render_solver_mode);
+        frame.enable_reflections = 0.0;
+        frame.reflection_blur_method = 0.0;
+        frame.render_solver_mode = 0.0;
+        assert!(!FrameOptions::from_frame(&frame).encode_specular(false));
+        let bundled_off = render(&mut graph, &mut targets, &frame);
         let Some(OptionalPasses::Reflections { glass: Some(glass), specular }) =
             graph.take_reflections()
         else {
@@ -279,11 +285,13 @@ fn run_fixed_frame(kind: GameSceneKind) {
         graph.attach(OptionalPasses::Glass(glass));
         assert!(graph.has(OptionalKind::Glass) && !graph.has(OptionalKind::Specular));
         targets = graph.create_targets(&device, &scene, &focus).unwrap();
-        let glass_only = render(&mut graph, &mut targets);
-        assert_eq!(baseline.1, glass_only.1, "Glass changed primary visibility");
+        let glass_only = render(&mut graph, &mut targets, &frame);
+        assert_eq!(bundled_off.1, glass_only.1, "Glass changed primary visibility");
+        assert!(bundled_off.0 == glass_only.0, "Standalone glass HDR differs with reflections off");
         graph.attach(OptionalPasses::Reflections { glass: None, specular });
         targets = graph.create_targets(&device, &scene, &focus).unwrap();
-        let staged = render(&mut graph, &mut targets);
+        (frame.enable_reflections, frame.reflection_blur_method, frame.render_solver_mode) = saved;
+        let staged = render(&mut graph, &mut targets, &frame);
         assert_eq!(baseline.1, staged.1, "Staged primary visibility differs");
         assert!(baseline.0 == staged.0, "Staged HDR differs from bundled HDR");
         println!("Orbit staged glass: primary and final HDR match bundled pipelines byte-for-byte");

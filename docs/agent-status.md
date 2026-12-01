@@ -10,8 +10,11 @@ before Specular on the presented path. Retain the prior combined bindings on
 final attachment. `AIR_ORBIT_STAGED_GLASS_AB=1` with the ignored
 `native_orbit_fixed_frame_gpu` test passed on Vulkan and DX12/DXC: Glass alone
 preserved primary-buffer hashes, and the final staged graph matched the
-bundled HDR byte-for-byte. Reflection-disabled runtime admission remains to
-be tested. No cold-cache or FPS improvement is claimed.
+bundled HDR byte-for-byte. With reflections, glossy and indirect turned off,
+standalone Glass also matched the bundled graph's primary buffers and HDR
+on both backends. This is a fixed-frame rendering check, not a windowed
+settings-toggle or worker-admission test. No cold-cache or FPS improvement
+is claimed.
 
 ## Native orbit base present before optional compilation (2026-12-01)
 
