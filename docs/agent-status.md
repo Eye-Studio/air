@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Rocket direct-light breakdown and cooperative atmosphere (2026-12-02)
+
+In-app browser, local Rocket pad, 640x360, same tab, sequential baseline then
+`cooperativeAtmosphere=1`, both with `framePerf=1&gpuPassPerf=1&gpuStagePerf=direct`.
+Core/reflections ready, 120 samples each. Baseline/candidate GPU medians:
+full frame 9.24/15.27 ms, Direct Prepare 1.90/0.07 ms, Atmosphere
+2.49/10.88 ms; RAF 9.30/15.30 ms. Moving sky work out of Direct Prepare
+did not reduce total cost in this view. Keep the candidate opt-in; this is
+not a visual parity audit or a desktop Chrome cadence fix. QA tab and server
+closed. Cooperative builder and host tests: 12 passed after test-only repair.
+
 ## Browser WebGPU presentation at 64x64 (2026-12-02)
 
 `tests/idle-raf-cadence.html?small=1` on loopback HTTPS, same Chrome
