@@ -21,7 +21,7 @@ test('native indexed BMNG camera residency mirrors bounded spawn host contracts'
   const build = readFileSync(new URL('native/build.rs', root), 'utf8');
   const exporter = readFileSync(new URL('native/tools/export-indexed-bmng-contract.mjs', root), 'utf8');
 
-  assert.match(residency, /imagery_window_at_z7/);
+  assert.match(residency, /indexed_bmng_window_at/);
   assert.match(residency, /IndexedBmngImageryResidencyOwner/);
   assert.match(residency, /hysteresis_retains_published_window_until_leave/);
   assert.match(residency, /window_x0/);
@@ -32,7 +32,7 @@ test('native indexed BMNG camera residency mirrors bounded spawn host contracts'
   assert.match(indexed, /contains_point_in_z7_window/);
 
   assert.match(host, /indexed-bmng-imagery-admit/);
-  assert.match(host, /admit_indexed_bmng_z7_window_atlas/);
+  assert.match(host, /admit_indexed_bmng_window_atlas\(\s*&job\.project_root,\s*&job\.pack_rel,\s*job\.zoom,/);
   assert.match(host, /publish_spawn_imagery_atlas/);
   assert.match(host, /TryRecvError::Empty/);
   assert.match(host, /fail_satellite_gpu_publish/);

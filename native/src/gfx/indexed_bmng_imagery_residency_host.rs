@@ -1,4 +1,4 @@
-//! Off-frame indexed BMNG z7 window admission and frame-boundary GPU publish (spawn ABI).
+//! Off-frame indexed BMNG window admission and frame-boundary GPU publish (spawn ABI).
 use std::ffi::OsString;
 use std::path::PathBuf;
 use std::sync::mpsc;
