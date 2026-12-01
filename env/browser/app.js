@@ -1808,6 +1808,11 @@ async function initRHI() {
       && new URLSearchParams(location.search).get('glassSkyStage') === '1'
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
+    reconstructedGlassQA: ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('reconstructedGlassQA') === '1'
+      && new URLSearchParams(location.search).get('glassSkyStage') !== '1'
+      && Boolean(orbitalRing) && waterBodies.length === 0 && !forcePrimaryTransmission,
     globalRelief: planetReliefPolicy.global,
     cloudTransport: cloudLayer.enabled === true,
     lazyCloudTransport: true,

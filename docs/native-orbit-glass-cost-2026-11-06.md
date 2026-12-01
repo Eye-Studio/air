@@ -153,3 +153,11 @@ Browser fixture: set `AIR_GLASS_RECONSTRUCT_LEAF_QA=1` and run
 and its module on loopback. Chrome WebGPU on NVIDIA passed 18,648 exact
 channels (two 259x9 frames, 128-wide candidate tiles and reused scratch).
 Geometry and atmosphere are stubbed; this is not browser game perf or parity.
+
+Browser Orbit host QA: open the source game on loopback HTTPS with
+`?framePerf=1&gpuPassPerf=1&reconstructedGlassQA=1`, then select Orbit.
+The flag is unavailable on public hosts, wet scenes, or with Glass Sky.
+The Chrome run remained at `Pro Render / core passes` (phase 8/24) after
+96.6 s with zero scene frames; stopped the isolated tab and server. This
+did not reach Glass, so neither the runtime variant nor browser frame cost
+was verified in the full scene.

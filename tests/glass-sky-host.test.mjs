@@ -37,6 +37,20 @@ test('browser URL control is opt-in, diagnostic-only and cannot enable wet graph
   assert.equal(run('?framePerf=1&glassSkyStage=invalid'),false);
 });
 
+test('reconstructed Glass QA stays on loopback dry Orbit only',()=>{
+  const expr=source('env/browser/app.js').match(/reconstructedGlassQA:([\s\S]*?),\r?\n\s*globalRelief:/)[1];
+  const run=(search,hostname='localhost',orbitalRing=true,water=0,force=false)=>vm.runInNewContext(expr,
+    {URLSearchParams,Boolean,location:{search,hostname},orbitalRing,waterBodies:Array(water),forcePrimaryTransmission:force});
+  const enabled='?framePerf=1&reconstructedGlassQA=1';
+  assert.equal(run(enabled),true);
+  assert.equal(run('?reconstructedGlassQA=1'),false);
+  assert.equal(run(enabled,'airengine.tech'),false);
+  assert.equal(run(enabled,'localhost',false),false);
+  assert.equal(run(enabled,'localhost',true,1),false);
+  assert.equal(run(enabled,'localhost',true,0,true),false);
+  assert.equal(run(`${enabled}&glassSkyStage=1`),false);
+});
+
 test('shared opt-in descriptor selection and build agree while default/wet remain identical',()=>{
   for (const primaryWater of [true,false]) {
     const base = manifest.buildGlassTransportWGSL(ray,{primaryWater});

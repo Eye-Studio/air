@@ -360,6 +360,7 @@
     if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
+    const reconstructLeaf = options.reconstructedGlassQA === true && !primaryWater && !glassSkyStage;
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
     const specularStages = getSpecularTransportStages({primaryWater});
     // Without primary water/ring hits, specular never consumes the glass output.
@@ -435,7 +436,7 @@
     };
     const transports = {
       direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
-      glass: { stages: glassStages, build: buildGlassTransportWGSL, entry: 'glassMain' },
+      glass: { stages: glassStages, build: (ray, params) => buildGlassTransportWGSL(ray, params, { reconstructLeaf }), entry: 'glassMain' },
       specular: { stages: specularStages, build: buildSpecularTransportWGSL, entry: 'specularMain' },
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
