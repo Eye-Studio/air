@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Handoff (`f9500dd0c`, 2026-12-01)
+
+Coordinator confirmed offline Windows release `cargo check --tests` on this
+revision; test execution is **unverified** here (no `cargo test` or runtime
+witness).
+
+Standalone local BMNG adjacent-z7 **11-file** fixture plan was validated in
+memory only — **never staged** on disk. Layout, pins, staging, and limits:
+[native-indexed-bmng-imagery-2026-11-30.md](native-indexed-bmng-imagery-2026-11-30.md).
+
+**Next actual gates:** **CPU** — run `node tools/prepare-indexed-bmng-qa-fixture.mjs`
+into a fresh `tiles-lod` leaf, set `AIR_INDEXED_BMNG_QA_FIXTURE`, then the
+ignored `qa_fixture_admits_west_and_east_windows_from_env` RGBA seam witness in
+`native/src/world/indexed_bmng_imagery.rs`. **GPU** — opt-in native indexed
+BMNG residency with `AIR_NATIVE_INDEXED_BMNG_IMAGERY=1` (spawn atlas upload +
+warmup terrain `MipmapPass` gate; Vulkan frame proof still open per that doc).
+
+Draft PR remote still at `80fd07cb1`; local newer commits are **not pushed**.
+No production changes.
+
 ## Goal And Release
 
 Full goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
