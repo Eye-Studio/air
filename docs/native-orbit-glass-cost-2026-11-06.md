@@ -185,6 +185,12 @@ handoff on the ordinary full variant. Keep the candidate out of delivery
 until that transition is confirmed. `progressiveCore=0` and precision QA
 still use the previous blocking start.
 
+A second ordinary-profile launch confirmed the preview with a slow Trace
+(19.209 s) and DirectPrepare (64.453 s). It showed 93 preview frames and
+advanced to Atmosphere; the bounded run ended before canonical publication.
+Unlike repeated early closing at DirectPrepare, this records its completed
+duration. It does not qualify the default candidate for delivery.
+
 Browser Orbit with the existing loopback `reliefSourceCohorts=1` and
 `progressiveCore=1`: the runtime HUD reported `overview-v1`, schema 1 and
 32 scene frames. DirectPrepare completed in 4.008 s, Atmosphere in 2.702 s,
