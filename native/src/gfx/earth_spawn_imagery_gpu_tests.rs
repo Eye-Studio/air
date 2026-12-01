@@ -16,7 +16,12 @@ use crate::gfx::{
     uniforms::{FrameState, ViewState},
 };
 use crate::scene::pack_scene_gpu;
+use crate::gfx::textures::publish_spawn_imagery_atlas;
 use crate::world::earth_spawn_imagery::{self, SPAWN_TERRAIN_TILE};
+use crate::world::indexed_bmng_imagery::{
+    admit_indexed_bmng_z7_window_atlas, contains_point_in_z7_window, indexed_bmng_pack_root_rel,
+};
+use std::path::PathBuf;
 
 const WIDTH: u32 = 1;
 const HEIGHT: u32 = 1;
@@ -53,8 +58,17 @@ fn geodetic_nadir_view(radial: [f32; 3], altitude: f32) -> ViewState {
 }
 
 fn radial_at_lat_deg(lat: f32) -> [f32; 3] {
-    let r = lat.to_radians();
-    [0.0, r.sin(), r.cos()]
+    radial_at_lat_lon_deg(lat, 0.0)
+}
+
+fn radial_at_lat_lon_deg(lat: f32, lon: f32) -> [f32; 3] {
+    let lat_r = lat.to_radians();
+    let lon_r = lon.to_radians();
+    [
+        lon_r.cos() * lat_r.cos(),
+        lat_r.sin(),
+        lon_r.sin() * lat_r.cos(),
+    ]
 }
 
 fn half(word: u16) -> f32 {
@@ -336,5 +350,194 @@ fn native_earth_spawn_imagery_readback_gpu() {
     println!(
         "Earth spawn imagery readback: tile={:?} insideΔ={delta_inside} outsideΔ={delta_outside}",
         spawn.terrain_tile,
+    );
+}
+
+/// West adjacent-z7 QA window (`imagery-window/7/127/47`) per `prepare-indexed-bmng-qa-fixture.mjs`.
+const INDEXED_BMNG_QA_WINDOW_X0: u32 = 127;
+const INDEXED_BMNG_QA_WINDOW_Y0: u32 = 47;
+const INDEXED_BMNG_QA_INSIDE_LAT: f64 = 23.0;
+const INDEXED_BMNG_QA_INSIDE_LON: f64 = 0.0;
+
+#[test]
+#[ignore = "Opt-in indexed BMNG GPU HDR QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1; AIR_INDEXED_BMNG_QA_FIXTURE project root with staged 11-file tiles-lod; production admit_indexed_bmng_z7_window_atlas + publish_spawn_imagery_atlas (not spawn quartet); primary-only WorldDry"]
+fn native_indexed_bmng_imagery_readback_gpu() {
+    match std::env::var("AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1 for this opt-in indexed BMNG GPU readback"),
+    }
+    let qa_root = std::env::var("AIR_INDEXED_BMNG_QA_FIXTURE")
+        .expect("Set AIR_INDEXED_BMNG_QA_FIXTURE to project root with staged adjacent-z7 tiles-lod");
+    let qa_fixture_root = PathBuf::from(qa_root);
+    let pack_rel = indexed_bmng_pack_root_rel();
+    assert!(
+        qa_fixture_root.join(pack_rel).join("manifest.json").is_file(),
+        "QA fixture root must contain {pack_rel}/manifest.json (11-file adjacent-z7 chain)"
+    );
+
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    println!(
+        "Indexed BMNG imagery adapter: {:?}; compiler={:?}",
+        adapter.get_info(),
+        setup.compiler_note
+    );
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES
+        | ProTransportPass::required_features();
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+
+    let window = admit_indexed_bmng_z7_window_atlas(
+        &qa_fixture_root,
+        pack_rel,
+        INDEXED_BMNG_QA_WINDOW_X0,
+        INDEXED_BMNG_QA_WINDOW_Y0,
+    )
+    .unwrap_or_else(|error| {
+        panic!(
+            "Indexed BMNG admission failed under {}/{pack_rel}: {error}",
+            qa_fixture_root.display()
+        )
+    });
+    assert_eq!(window.window_key, "imagery-window/7/127/47");
+    assert!(
+        contains_point_in_z7_window(
+            window.bounds,
+            INDEXED_BMNG_QA_INSIDE_LAT,
+            INDEXED_BMNG_QA_INSIDE_LON,
+        ),
+        "inside witness must lie in admitted window bounds {:?}",
+        window.bounds
+    );
+    assert!(
+        !contains_point_in_z7_window(window.bounds, 60.0, INDEXED_BMNG_QA_INSIDE_LON),
+        "outside witness lat must fall outside admitted window bounds"
+    );
+
+    let root = project_root();
+    let decoded = DecodedSceneTextures::load_for_scene(
+        &root,
+        4096,
+        SceneTextureRequirements::WORLD_ONLY,
+    )
+    .expect("parent BMNG ground texture from worktree project_root()");
+    let mipmaps = pollster::block_on(MipmapPass::new(&device)).expect("mipmap pass");
+    let (textures, tile_abi) = DecodedSceneTextures::upload_with_spawn(
+        &device,
+        &queue,
+        &decoded,
+        Some(&mipmaps),
+        None,
+        true,
+    )
+    .expect("reserved spawn terrain slot (coarse parent, placeholder atlas)");
+    assert_eq!(tile_abi, None, "must not preload fixed spawn quartet atlas");
+
+    publish_spawn_imagery_atlas(
+        &device,
+        &queue,
+        &mipmaps,
+        textures.terrain(),
+        &window.rgba,
+    )
+    .expect("runtime mipmapped publish_spawn_imagery_atlas path");
+
+    let progress = ShaderProgress::default();
+    let graph =
+        pollster::block_on(ProFrameGraph::new(&device, ShaderProfile::WorldDry, &progress)).unwrap();
+    let buffers = SceneBuffers::new_with_water_capability(&device, false);
+    buffers.upload(&queue, &pack_scene_gpu(&[], &[], &[]));
+    let scene = pro_resources::image(
+        &device,
+        "indexed-bmng-imagery-scene",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        &device,
+        "indexed-bmng-imagery-focus",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let harness = ImageryHarness {
+        device,
+        queue,
+        graph,
+        buffers,
+        textures,
+        scene,
+        focus,
+    };
+
+    let mut frame = FrameState {
+        gravity_body_radius: BODY_RADIUS as f32,
+        render_width: WIDTH as f32,
+        render_height: HEIGHT as f32,
+        enable_atmosphere: 0.0,
+        enable_reflections: 0.0,
+        enable_aa: 0.0,
+        aperture: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+
+    let inside = geodetic_nadir_view(
+        radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, INDEXED_BMNG_QA_INSIDE_LON as f32),
+        ALT_M,
+    );
+    let outside = geodetic_nadir_view(radial_at_lat_deg(60.0), ALT_M);
+
+    frame.terrain_tile = [0.0; 4];
+    let inside_off = harness.render(&frame, &inside);
+    let outside_off = harness.render(&frame, &outside);
+
+    frame.terrain_tile = window.terrain_tile;
+    let inside_on = harness.render(&frame, &inside);
+    let outside_on = harness.render(&frame, &outside);
+
+    let delta_inside = rgb_l1(inside_off, inside_on);
+    let delta_outside = rgb_l1(outside_off, outside_on);
+    assert!(
+        delta_inside > COLOR_MIN_DELTA,
+        "terrain_tile on must change inside-window shaded HDR color (Δ={delta_inside} off={inside_off:?} on={inside_on:?})"
+    );
+    assert!(
+        delta_outside < FALLBACK_EPS,
+        "outside-window must stay on parent fallback when atlas publishes ABI (Δ={delta_outside} off={outside_off:?} on={outside_on:?})"
+    );
+    println!(
+        "Indexed BMNG imagery readback: window={} tile={:?} insideΔ={delta_inside} outsideΔ={delta_outside}",
+        window.window_key,
+        window.terrain_tile,
     );
 }
