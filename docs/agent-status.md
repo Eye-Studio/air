@@ -56,7 +56,12 @@ were not checked by this short run. A separate fixed-frame full-graph Vulkan
 readback at 180 km over 23 N, 0 E changed 255,863 of 256,000 HDR pixels
 with real z5 imagery and restored the overview byte-for-byte when disabled.
 Run `native_orbit_fixed_frame_gpu` with `AIR_ORBIT_BMNG_READBACK_ROOT` set
-to the pack root. The view looks directly at land, not through the ring.
+to the pack root. DX12/DXC also passed (255,860 changed pixels, overview
+restored exactly). The view looks directly at land, not through the ring.
+For startup work, the same short windowed Vulkan log attributed 8.894 s
+to `directPrepare`, 7.612 s to `atmosphere`, 3.311 s to `directLighting`,
+and 1.953 s to `directSolarVisibility` before base readiness. These are
+one-run compile timings, not guaranteed cold-cache measurements.
 
 ## Native orbit staged cache reentry (2026-12-01)
 
