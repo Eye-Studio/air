@@ -29,6 +29,7 @@
   const bitmapCanvas = document.querySelector('#bitmapCanvas');
   const canvas = document.querySelector('canvas');
   const params = new URLSearchParams(location.search);
+  const singleSubmit = params.get('singleSubmit') === '1';
   if (params.get('small') === '1') {
     for (const target of [canvas, bitmapCanvas, cpuCanvas]) {
       target.width = target.height = 64;
@@ -81,6 +82,7 @@
         visibleAndFocused &&= document.visibilityState === 'visible' && document.hasFocus();
         if (previous !== undefined) intervals.push(time - previous);
         previous = time;
+        if (singleSubmit && frame !== 0) continue;
         const encoder = device.createCommandEncoder();
         encoder.beginRenderPass({ colorAttachments: [{
           view: (texture ?? context.getCurrentTexture()).createView(), loadOp: 'clear', storeOp: 'store',
@@ -99,6 +101,7 @@
       const bounds = (bitmap ? bitmapCanvas : canvas).getBoundingClientRect();
       result.textContent = JSON.stringify({ mode: bitmap ? 'webgpu-bitmap' : present ? 'webgpu-canvas-clear' : 'webgpu-texture-clear', format, animate, samples: intervals.length,
         width: canvas.width, height: canvas.height,
+        submissions: singleSubmit ? 1 : 17,
         cssWidth: bounds.width, cssHeight: bounds.height,
         visibleAndFocused, medianMs: (intervals[7] + intervals[8]) / 2, p95Ms: intervals[15] }, null, 2);
     } catch (error) {

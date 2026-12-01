@@ -15,6 +15,13 @@ rectangle measured 64x64. Chrome visible/focused canvas clear, 16 samples:
 RAF median/p95 1008.20/1008.40 ms. A large CSS footprint is not necessary
 either. This was a separate run, not a timing rank between CSS sizes.
 
+Adding `&singleSubmit=1` submitted one visible clear, then sampled RAF
+without submitting more GPU work. Same 64x64 buffer and CSS rectangle,
+bgra8unorm, 16 continuously visible/focused samples: median 8.30 ms and
+maximum 241.70 ms. One submission did not sustain the 1 Hz cadence.
+This does not distinguish repeated drawing from repeated presentation
+acknowledgments or establish a browser workaround.
+
 ## Native Earth imagery after stale-request fix (2026-12-02)
 
 `1a2a2d8bd`: 280 native library tests passed, 37 ignored. Explicit installed
