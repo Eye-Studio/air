@@ -405,7 +405,8 @@ impl GpuRenderer {
         let split = graph.profile == ShaderProfile::WorldDryRelief
             && graph.profile.primary_transmission();
         let specular = options.encode_specular(graph.profile.capabilities().primary_water);
-        let reuse = split && specular && self.cached_relief_reflections.is_some();
+        let reuse = split
+            && matches!(self.cached_relief_reflections, Some(OptionalPasses::Reflections { .. }));
         let next = [
             (OptionalKind::Reflections, reflections && (!split || reuse)),
             (OptionalKind::Glass, split && !reuse),
@@ -438,12 +439,19 @@ impl GpuRenderer {
             self.optional_failures.push((kind, error));
             return;
         }
-        if kind == OptionalKind::Reflections && profile == ShaderProfile::WorldDryRelief {
+        let cached_kind = match self.cached_relief_reflections.as_ref() {
+            Some(OptionalPasses::Reflections { .. }) => Some(OptionalKind::Reflections),
+            Some(OptionalPasses::Glass(_)) => Some(OptionalKind::Glass),
+            _ => None,
+        };
+        if cached_kind == Some(kind) && profile == ShaderProfile::WorldDryRelief {
             if let Some(passes) = self.cached_relief_reflections.take() {
                 let graph = self.graph.as_mut().expect("reflection cache needs an active graph");
                 graph.attach(passes);
                 for id in ["glass", "specular"] {
-                    if id == "glass" && !profile.primary_transmission() { continue; }
+                    if (id == "glass" && !profile.primary_transmission())
+                        || (id == "specular" && kind == OptionalKind::Glass)
+                    { continue; }
                     if let Ok(transport) = profile.graph(id) {
                         for stage in transport["stages"].as_array().into_iter().flatten() {
                             if let Some(id) = stage["id"].as_str() { self.progress.ready(id); }
@@ -453,7 +461,7 @@ impl GpuRenderer {
                 self.graph_targets = None;
                 self.post_camera_valid = false;
                 self.frame_targets.first_pass = true;
-                log::info!("Shared Pro optional reused: Reflections profile={}", profile.id());
+                log::info!("Shared Pro optional reused: {kind:?} profile={}", profile.id());
                 return;
             }
         }

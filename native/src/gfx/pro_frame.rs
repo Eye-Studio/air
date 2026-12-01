@@ -446,7 +446,9 @@ impl ProFrameGraph {
         }
     }
     pub(super) fn take_reflections(&mut self) -> Option<OptionalPasses> {
-        self.reflection.take().map(|(glass, specular)| OptionalPasses::Reflections { glass, specular })
+        self.reflection.take()
+            .map(|(glass, specular)| OptionalPasses::Reflections { glass, specular })
+            .or_else(|| self.early_glass.take().map(OptionalPasses::Glass))
     }
 
     pub fn attach(&mut self, passes: OptionalPasses) {

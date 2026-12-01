@@ -1,5 +1,13 @@
 # Current Agent Handoff
 
+## Native orbit staged cache reentry (2026-12-01)
+
+RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
+group was reused (`optional reused: Reflections`), with no second relief
+Glass or Specular Solar compile. The cache also accepts a Glass-only group;
+this windowed run did not exercise that branch. The profile reported
+`reflections=true`, so it is not evidence for the disabled UI setting.
+
 ## Native DX12 staged orbit transmission (2026-12-01)
 
 RTX 3060 Ti/DX12/DXC, native Jolt release, 640x400 internal, frame profiling:
