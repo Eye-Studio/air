@@ -167,6 +167,11 @@ direct transport 4.19 ms (15), and primary trace 2.82 ms (16).
 The one pre-detail atmosphere sample was 58.72 ms. Prioritize a matched
 atmosphere A/B before changing terrain budgets; this is not a warmed FPS or
 terrain-cost result, and the rolling medians are not paired/additive.
+For a matched dry Orbit comparison, add `orbitAtmosphereBudgetQA=1` on
+loopback with frame profiling. This uses the shared finite visibility budget
+already used on Earth/Rocket. The RHI excludes cloud and cooperative banks;
+Orbit defaults are unchanged. Compare warmed frame/pass timings and matched
+images before any default change.
 
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.

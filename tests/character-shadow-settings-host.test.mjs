@@ -14,9 +14,10 @@ vm.createContext(policy);
 vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), policy);
 
 async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room',
-  precisionQA = false, framePerfEnabled = false, adaptive = false, reliefGlobal, water = false, transmission = false } = {}) {
+  precisionQA = false, framePerfEnabled = false, adaptive = false, reliefGlobal, water = false, transmission = false,
+  hostname = 'localhost' } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
-  const context = { URLSearchParams, location: { search, hostname:'localhost' }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
+  const context = { URLSearchParams, location: { search, hostname }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
     primaryHitDiagnostics: false, precisionQA, framePerfEnabled, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
     enableStereo:false, graphicsCompare:{state:{enabled:false}},
     adaptiveAtmosphereCheckbox:{checked:adaptive},
@@ -33,7 +34,7 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
       EngineCharacterShadowBackend: policy.window.EngineCharacterShadowBackend,
       EngineAtmosphereQueryBudget: {DEFAULT_ERROR:1e-4},
       EngineReliefSourcePolicy: {choose:chooseReliefSourcePolicy},
-      EngineProgressiveCoreStatus: { attach: () => () => {} },
+      EngineProgressiveCoreStatus: { resolveAttach: () => () => () => {} },
       EngineTransmissionStatus: { attach: () => () => {} },
       EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' },
       async createRHI(_canvas, options) { requests.push(options); return { backend: 'webgpu', characterGpuRefit: options.characterGpuRefit }; },
@@ -67,6 +68,17 @@ test('bounded atmosphere is enabled for dry terrain Earth/Rocket, not unrelated 
     {sceneMode:'earth',precisionQA:true},{sceneMode:'earth',search:'?atmosphereQueryBudget=0'},
     ...['orbit','forest','lab-room','lake'].map(sceneMode=>({sceneMode,reliefGlobal:true})),
   ])assert.equal((await start(patch)).options.atmosphereQueryBudget,0);
+});
+
+test('Orbit atmosphere budget is opt-in only on a dry local profiling route', async () => {
+  const qa = { sceneMode: 'orbit', reliefGlobal: true, framePerfEnabled: true,
+    search: '?framePerf=1&orbitAtmosphereBudgetQA=1' };
+  assert.equal((await start(qa)).options.atmosphereQueryBudget, 1e-4);
+  for (const patch of [{ hostname: 'airengine.tech' }, { framePerfEnabled: false },
+    { precisionQA: true }, { water: true }, { transmission: true },
+    { search: qa.search + '&atmosphereQueryBudget=0' }]) {
+    assert.equal((await start({ ...qa, ...patch })).options.atmosphereQueryBudget, 0);
+  }
 });
 
 test('only explicit local profiled QA values override the renderer primary sky policy', async () => {
