@@ -188,6 +188,11 @@ Local dry Orbit profiling accepts `aerialAuto=1`; add `orbitDescentQA=1`
 to inspect both the aerial owner and the actual per-view selection. The
 canonical path remains the default. Do not compare timing until selection
 is active and both produce and resolve passes are visible.
+The first live Orbit opt-in retained scalar atmosphere and reported
+`Aerial field requires canonical unpruned ordinary dry-world atmosphere`.
+The builder's exact-source probe now includes both orbital-geometry
+specializations; builder coverage verifies unchanged integration in both.
+This fix still needs a live activation and matched timing/image run.
 
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.

@@ -15,6 +15,16 @@ const output = build(source);
 const producer = fn(output.producer, 'aerialFieldMain');
 const resolve = fn(output.resolve, 'atmosphereMain');
 
+test('dry canonical variants with and without orbital geometry build aerial fields', () => {
+  for (const orbitalGeometry of [true, false]) {
+    const source = input({ orbitalGeometry, globalRelief: true, cloudTransport: false, lineLighting: false });
+    const graph = build(source);
+    for (const result of [graph.producer, graph.resolve]) {
+      assert.equal(fn(result, 'integrateAtmosphereToResolvedSurface'), fn(source, 'integrateAtmosphereToResolvedSurface'));
+    }
+  }
+});
+
 function producerResources(s) {
   const pruned = selector.selectStageModuleSource(s, 'aerialFieldMain');
   const masked = selector.maskStageComments(pruned);

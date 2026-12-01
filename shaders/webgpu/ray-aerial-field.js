@@ -29,11 +29,13 @@
     for (const globalRelief of [undefined, false, true]) {
       for (const cloudTransport of [false, true]) {
         for (const lineLighting of [undefined, false, true]) {
-          canonical ||= source === manifest.buildRayPassWGSL(ray, 'atmosphere', {
-            maxSpheres: Number(counts[0][1]), worldGeometry: true,
-            primaryWater: false, primarySkyDeferred: false, pruneStageFunctions: false,
-            globalRelief, cloudTransport, lineLighting,
-          });
+          for (const orbitalGeometry of [true, false]) {
+            canonical ||= source === manifest.buildRayPassWGSL(ray, 'atmosphere', {
+              maxSpheres: Number(counts[0][1]), worldGeometry: true,
+              primaryWater: false, primarySkyDeferred: false, pruneStageFunctions: false,
+              globalRelief, cloudTransport, lineLighting, orbitalGeometry,
+            });
+          }
         }
       }
     }
