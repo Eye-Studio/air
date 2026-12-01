@@ -1,5 +1,17 @@
 # Current Agent Handoff
 
+## Native Earth imagery after stale-request fix (2026-12-02)
+
+`1a2a2d8bd`: 280 native library tests passed, 37 ignored. Explicit installed
+z7 lookup and real adjacent/dateline CPU fixtures passed separately. Indexed
+HDR readback passed on Vulkan and DX12, including west/coarse/east publication.
+Fresh Windows debug Jolt build, Vulkan RTX 3060 Ti, 640x400: the deterministic
+35-second Earth descent published z3/z4/z5/z6/z7. CPU upload submission was
+1.168-1.514 ms. Across 27 reflection-ready 120-interval windows, present
+cadence medians ranged 11.763-12.102 ms and p95 ranged 12.271-12.894 ms.
+No per-publication present interval in this run; not a compositor FPS or
+visual claim. Test process closed; existing release application untouched.
+
 ## Earth overview trace-only A/B (2026-12-02)
 
 RTX 3060 Ti, fixed 640x400 overview-v1 frame, eight paired samples.
