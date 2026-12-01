@@ -103,7 +103,7 @@ test('cloud publication during field preparation never migrates field stages int
 
 test('actual frame dispatch delegates the atmosphere owner and never encodes baseline on top', () => {
   const source = read('rhi/webgpu-frame-targets.js'), start = source.indexOf('      dispatchProRender(');
-  const method = source.slice(start, source.indexOf('      dispose: destroyFrameTextures', start)).trim().replace(/,$/, '');
+  const method = source.slice(start, source.indexOf('      dispose()', start)).trim().replace(/,$/, '');
   const encoded = [], runtime = {}, scene = {}, views = {};
   const owner = { encode: value => encoded.push(value) };
   let creates = 0;
@@ -270,7 +270,7 @@ test('late specialized aerial preparation drains on stop without runtime publica
 
 test('rejected views dispatch one canonical pass and never construct field owner or encode its passes',()=>{
   const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
-  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  const method=source.slice(start,source.indexOf('      dispose()',start)).trim().replace(/,$/,'');
   let fieldCreates=0,canonical=0,dispatches=0;const pipeline={};
   const context={targetWidth:25,targetHeight:13,aerialField:null,aerialComparison:null,device:{},currentViewSlot:0,
     window:{EngineWebGPUAerialField:{create(){fieldCreates++;assert.fail('ineligible field allocation');}}}};
@@ -308,7 +308,7 @@ test('comparison runtime is private preparation access, never enables presentati
 
 test('same-view comparison runs before canonical atmosphere without redirecting presentation bindings',()=>{
   const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
-  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  const method=source.slice(start,source.indexOf('      dispose()',start)).trim().replace(/,$/,'');
   const events=[],scene={},views={},pipeline={},runtime={},bindings={};
   const context={targetWidth:25,targetHeight:13,aerialField:null,device:{},currentViewSlot:1,
     generation:7,comparisonFrameSerial:12,

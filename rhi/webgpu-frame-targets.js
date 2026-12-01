@@ -1,4 +1,22 @@
 (function () {
+  function createOffscreenDisplayTarget(device, format) {
+    let texture = null, view = null, width = 0, height = 0;
+    return {
+      acquire(w, h) {
+        if (view && w === width && h === height) return view;
+        const next = device.createTexture({ label: 'qa-offscreen-display', size: [w, h],
+          format, usage: GPUTextureUsage.RENDER_ATTACHMENT });
+        let nextView;
+        try { nextView = next.createView(); }
+        catch (error) { next.destroy(); throw error; }
+        texture?.destroy();
+        texture = next; view = nextView; width = w; height = h;
+        return view;
+      },
+      dispose() { texture?.destroy(); texture = view = null; },
+    };
+  }
+
   function createWebGPUFrameTargets(options) {
     const {
       device,
@@ -13,7 +31,9 @@
       blitUniformBuffer,
       primaryReadback = false,
       fxTempReadback = false,
+      offscreenDisplayFormat = null,
     } = options;
+    const offscreenDisplay = offscreenDisplayFormat ? createOffscreenDisplayTarget(device, offscreenDisplayFormat) : null;
     if (typeof fxTempReadback !== 'boolean') throw TypeError('fxTempReadback must be boolean');
     // Snapshot buffers: one per stereo/compare view (avoids same-buffer write-before-submit).
     const postBuffers = Array.isArray(postUniformBuffers)
@@ -325,7 +345,9 @@
       beginFrame(frame) {
         comparisonFrameSerial++;
         ensurePostTextures(frame.renderWidth || canvas.width, frame.renderHeight || canvas.height);
-        state.canvasTextureView = context.getCurrentTexture().createView();
+        state.canvasTextureView = offscreenDisplay
+          ? offscreenDisplay.acquire(canvas.width, canvas.height)
+          : context.getCurrentTexture().createView();
         state.firstPass = true;
         viewPassIndex = 0;
         glassTransport?.beginFrame();
@@ -525,9 +547,9 @@
           });
         }
       },
-      dispose: destroyFrameTextures,
+      dispose() { offscreenDisplay?.dispose(); destroyFrameTextures(); },
     };
   }
 
-  window.EngineWebGPUFrameTargets = { createWebGPUFrameTargets };
+  window.EngineWebGPUFrameTargets = { createWebGPUFrameTargets, createOffscreenDisplayTarget };
 })();

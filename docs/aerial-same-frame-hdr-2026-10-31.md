@@ -128,6 +128,12 @@ scene submit 33.30/40.52, measured CPU work 0.80/2.50. 3084 RAF versus
 reproduce the cadence. The remaining split is canvas/presentation work
 versus browser/OS scheduling under load, not a proven GPU compute limit.
 
+The local CPU-only Orbit descent route accepts `offscreenDisplayQA=1`.
+Confirm `offscreenDisplay: true` in the QA panel. The normal final blit
+uses a private render attachment of the same canvas size and format;
+there is no current-texture acquisition or visible scene presentation.
+Compare callback and scene submission intervals, not screen FPS.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close

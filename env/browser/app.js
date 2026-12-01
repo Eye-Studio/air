@@ -4108,7 +4108,8 @@ async function boot() {
         return { camera: planetCameraRelief?.stats() ?? null,
           packetVersion: planetCameraRelief?.viewSurface()?.packet?.[0] ?? null,
           source: rhi?.getReliefSourceStatus?.() ?? null,
-          aerial: rhi?.getAerialFieldStatus?.() ?? null };
+          aerial: rhi?.getAerialFieldStatus?.() ?? null,
+          offscreenDisplay: rhi?.offscreenDisplayQA === true };
       },
     });
     await bootRunStep('Boot · ready');

@@ -335,6 +335,10 @@ async function createWebGPURHI(canvas, {
     await onStage?.('WebGPU · init');
     const gpuTimingMode = framePerfGpuTimingMode();
     const wantGpuTiming = gpuTimingMode === 'gpu';
+    const qaParams = new URLSearchParams(location.search);
+    const offscreenDisplay = gpuTimingMode === 'cpu-only'
+      && [['scene', 'orbit'], ['orbitDescentQA', '1'], ['offscreenDisplayQA', '1']]
+        .every(([name, value]) => qaParams.getAll(name).length === 1 && qaParams.get(name) === value);
     const session = window.EngineWebGPUDeviceSession;
     const lease = session ? await session.acquire({ gpu: navigator.gpu, wantGpuTiming, signal }) : null;
     let device = lease?.device;
@@ -671,6 +675,7 @@ async function createWebGPURHI(canvas, {
 
     targets = createWebGPUFrameTargets({
       primaryReadback: primaryHitDiagnostics,
+      offscreenDisplayFormat: offscreenDisplay ? format : null,
       device,
       context,
       canvas,
@@ -973,6 +978,7 @@ async function createWebGPURHI(canvas, {
           reason: gpuTimer ? null : gpuTimingReason,
         });
       },
+      offscreenDisplayQA: offscreenDisplay,
       getEncodedViewUniforms() {
         if (disposed || !(uniformData[0] > 0 && uniformData[1] > 0)) return null;
         // An explicit diagnostic read only: no per-frame capture or GPU readback.
