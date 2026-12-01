@@ -236,6 +236,10 @@ document. This isolates the trigger to the canvas presentation path in
 this environment, not standalone GPU queue submission. Root cause and
 a safe browser workaround are still open.
 
+Visible canvas with alternate `rgba8unorm` (instead of preferred
+`bgra8unorm`) still stalled: 16 focused samples, RAF median 633.25 ms,
+p95 1008.40 ms, no validation error. Do not select this format as a fix.
+
 The web suite's BMNG distribution test may use a complete installed pack
 through `AIR_TEST_BMNG_PYRAMID_ROOT`. It runs verification only and skips
 the incomplete checkout fixture; it must never fetch/cook production data.
