@@ -10,6 +10,12 @@ test in `tests/aerial-field-host.test.mjs` verifies that overview/fine v1
 retain the same pipeline bank, and point v3 prepares separately and can roll
 back. This is a pipeline transaction check, not a live descent witness.
 
+The fine ETOPO60 loader revalidates HTTP cache entries, while keeping verified
+tiles in a bounded scene cache. On local HTTPS Orbit at 1 km, this removed the
+stale manifest 404 after package installation. The same run then reported
+`Point relief host unavailable` and retained overview packet v1; fine-field GPU
+publication without the optional point service is not verified.
+
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
 generation; browser prepared packs reuse it. Dynamic view/source readiness is

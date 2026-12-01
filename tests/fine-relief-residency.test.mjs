@@ -13,7 +13,8 @@ const location = (lon = 9.5) => ({ lat: 46.5, lon, radius: 6371000 });
 test('moving fine residency reuses verified shared tiles and bounds retained memory',
   { skip: !available && 'Permanent global60s pack absent' }, async () => {
     const requests = [];
-    const loader = createFineReliefLoader({ fetch: async url => {
+    const loader = createFineReliefLoader({ fetch: async (url, { cache }) => {
+      assert.equal(cache, 'no-cache', 'revalidate previously missing assets');
       requests.push(url); return new Response(read(url));
     } });
     const parent = base();

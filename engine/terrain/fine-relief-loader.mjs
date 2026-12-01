@@ -8,7 +8,8 @@ const MANIFEST_SHA = ETOPO60_PACK.manifestSha256;
 
 async function readVerified(path, size, sha, { fetch, crypto, signal }) {
   signal.throwIfAborted();
-  const response = await fetch(`${ROOT}/${path}`, { signal, cache: 'force-cache' });
+  // Revalidate disk-cache entries so a previously missing pack can recover.
+  const response = await fetch(`${ROOT}/${path}`, { signal, cache: 'no-cache' });
   if (!response.ok) throw Error(`Fine relief ${path}: HTTP ${response.status}`);
   const reader = response.body.getReader(), bytes = new Uint8Array(size);
   let used = 0, chunks = 0;
