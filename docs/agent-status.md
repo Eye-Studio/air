@@ -81,7 +81,14 @@ Orbit -> Earth -> Orbit via the normal scene-selection path
 `Shared Pro base reused` and no second relief Direct/Atmosphere compilation.
 Warmup to first present was about 7 s initially and 6 s on return in this
 driver-warm run; textures and actors were reloaded. This does not change
-first-launch compilation or show a cold-cache speedup.
+first-launch compilation or show a cold-cache speedup. With the existing
+pinned PNG derivatives explicitly selected, both Orbit entries hit ground
+and night at 4096x2048, and warmup-to-present was about 4 s on each entry
+in a separate Vulkan run. Earth still used the authored JPEG path. These
+are sequential observations, not an isolated cold start benchmark.
+Native character texture loading also decodes aliased material paths once
+per load while retaining separate GPU slots; the canonical atlas/flip test
+passed. The observed 4 s run predates that deduplication.
 
 ## Native orbit staged cache reentry (2026-12-01)
 

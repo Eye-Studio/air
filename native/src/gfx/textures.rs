@@ -9,6 +9,7 @@ pub mod mipmap;
 #[path = "orbit_world_texture_derivative.rs"]
 pub(crate) mod orbit_world_texture_derivative;
 
+#[derive(Clone)]
 pub struct DecodedImage {
     pub pixels: Vec<u8>,
     pub width: u32,
@@ -666,7 +667,7 @@ fn load_character_images(project_root: &Path, max_dim: u32) -> Result<[DecodedIm
     ))
     .map_err(|e| e.to_string())?;
     let directory = project_root.join("assets/character/textures");
-    let mut images = Vec::with_capacity(4);
+    let mut images: Vec<(&str, DecodedImage)> = Vec::with_capacity(4);
     let flip_y = material["flipY"]
         .as_bool()
         .ok_or("Character material flipY must be boolean")?;
@@ -674,6 +675,10 @@ fn load_character_images(project_root: &Path, max_dim: u32) -> Result<[DecodedIm
         let name = material[key]
             .as_str()
             .ok_or("Missing character material path")?;
+        if let Some((_, decoded)) = images.iter().find(|(source, _)| *source == name) {
+            images.push((name, decoded.clone()));
+            continue;
+        }
         let path = directory.join(name);
         if !path.is_file() {
             return Err(format!("Missing character material: {}", path.display()));
@@ -687,9 +692,9 @@ fn load_character_images(project_root: &Path, max_dim: u32) -> Result<[DecodedIm
                 top[y * stride..(y + 1) * stride].swap_with_slice(&mut bottom[..stride]);
             }
         }
-        images.push(image);
+        images.push((name, image));
     }
-    images
+    images.into_iter().map(|(_, image)| image).collect::<Vec<_>>()
         .try_into()
         .map_err(|_| "Character requires four material images".into())
 }
