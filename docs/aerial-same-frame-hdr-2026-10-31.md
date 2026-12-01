@@ -120,6 +120,14 @@ does not create a GPU timer or request timestamp capability for that view.
 The flag is exact and loopback-only; confirm the HUD reports
 `local CPU-only profile` before using it as a timestamp-off control.
 
+Runtime at 45c46baa1 confirmed that reason in Chrome on the same lit Orbit
+waypoint, 1097x570 render / 2195x1140 display and ETOPO60 35/12 resident.
+After Specular Solar was ready, 120 samples: RAF 33.30/41.21 ms median/p95,
+scene submit 33.30/40.52, measured CPU work 0.80/2.50. 3084 RAF versus
+3083 scene frames with no internal skips. Thus no GPU timer was needed to
+reproduce the cadence. The remaining split is canvas/presentation work
+versus browser/OS scheduling under load, not a proven GPU compute limit.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
