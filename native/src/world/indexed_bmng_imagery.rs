@@ -54,7 +54,7 @@ pub struct IndexedBmngZ7WindowBounds {
 }
 
 /// Verified CPU RGBA8 atlas plus `terrain_tile` ABI for one indexed BMNG window.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct IndexedBmngZ7WindowAtlas {
     pub rgba: CpuRgbaAtlas,
     pub terrain_tile: [f32; 4],

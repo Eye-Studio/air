@@ -266,7 +266,7 @@ impl NativeIndexedBmngImageryResidencyHost {
                     rgba: atlas,
                     terrain_tile: publication.terrain_tile,
                 };
-                publish_spawn_imagery_atlas(device, queue, mips, scene_textures.terrain(), &spawn)
+                publish_spawn_imagery_atlas(device, queue, mips, scene_textures.terrain(), &spawn.rgba)
                     .map_err(|error| {
                         self.owner.rollback_satellite_gpu_publish();
                         error

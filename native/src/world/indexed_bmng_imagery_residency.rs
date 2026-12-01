@@ -42,7 +42,7 @@ pub struct IndexedBmngImageryAdmissionStart {
     pub window_y0: u32,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 enum PendingPublication {
     Satellite {
         admission_generation: u64,
@@ -57,7 +57,7 @@ enum PendingPublication {
 }
 
 /// Bounded one-inflight demand owner tagged by scene activation and grid anchor.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct IndexedBmngImageryResidencyOwner {
     enabled: bool,
     bound_scene_activation: u64,

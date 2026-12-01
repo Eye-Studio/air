@@ -98,7 +98,7 @@ pub struct EarthSpawnImageryAdmissionStart {
     pub scene_activation: u64,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 enum PendingPublication {
     Satellite {
         admission_generation: u64,
@@ -111,7 +111,7 @@ enum PendingPublication {
 }
 
 /// Bounded one-inflight demand owner; hosts own IO and GPU publication.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct EarthSpawnImageryResidencyOwner {
     enabled: bool,
     bounds: SpawnImageryWindowBounds,

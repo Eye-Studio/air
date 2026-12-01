@@ -233,7 +233,7 @@ pub fn spawn_ray_warmup(
                     }
                 } else {None};
                 device.push_error_scope(wgpu::ErrorFilter::Validation);
-                let uploaded = decoded.upload_with_spawn(
+                let uploaded = DecodedSceneTextures::upload_with_spawn(
                     &device,
                     &queue,
                     &decoded,

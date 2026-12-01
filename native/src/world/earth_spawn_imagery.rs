@@ -36,6 +36,23 @@ pub struct SpawnImageryAtlas {
     pub terrain_tile: [f32; 4],
 }
 
+impl std::fmt::Debug for SpawnImageryAtlas {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SpawnImageryAtlas")
+            .field(
+                "rgba",
+                &format_args!(
+                    "CpuRgbaAtlas {{ {}x{}, {} bytes }}",
+                    self.rgba.width,
+                    self.rgba.height,
+                    self.rgba.pixels.len()
+                ),
+            )
+            .field("terrain_tile", &self.terrain_tile)
+            .finish()
+    }
+}
+
 #[derive(Deserialize)]
 struct ManifestSource {
     id: String,
