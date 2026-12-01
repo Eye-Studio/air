@@ -16,6 +16,9 @@
 
   function build(source) {
     if (typeof source !== 'string') throw TypeError('Aerial field requires WGSL source');
+    if (/\bstruct\s+AtmosphereTransport\s*\{/.test(source)) {
+      throw Error('Aerial field storage does not yet support spectral transmission');
+    }
     if (/aerialField|aerialQuad|applyProEffectsAtmosLayer|[Cc]ooperative|primarySkyDeferred/.test(source)
         || /@group\(1\)\s*@binding\(10\)/.test(source)) {
       throw Error('Aerial field incompatible source or name collision');

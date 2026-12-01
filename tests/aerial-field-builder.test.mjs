@@ -15,6 +15,15 @@ const output = build(source);
 const producer = fn(output.producer, 'aerialFieldMain');
 const resolve = fn(output.resolve, 'atmosphereMain');
 
+test('real runtime atmosphere cannot be reduced to the legacy scalar aerial storage', () => {
+  const runtime = manifest.createRuntimeRaySourceProvider(ray);
+  const source = manifest.buildRayPassWGSL(runtime, 'atmosphere', {
+    ...params, orbitalGeometry: true, globalRelief: true, cloudTransport: false, lineLighting: false,
+  });
+  assert.match(fn(source, 'integrateAtmosphereToResolvedSurface'), /-> AtmosphereTransport/);
+  assert.throws(() => build(source), /storage does not yet support spectral transmission/);
+});
+
 test('dry canonical variants with and without orbital geometry build aerial fields', () => {
   for (const orbitalGeometry of [true, false]) {
     const source = input({ orbitalGeometry, globalRelief: true, cloudTransport: false, lineLighting: false });
