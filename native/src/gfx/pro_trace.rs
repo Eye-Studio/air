@@ -275,7 +275,7 @@ impl ProTracePass {
     #[cfg(test)]
     pub async fn new_for_qa_trace_wgsl(
         device: &wgpu::Device,
-        source: &'static str,
+        source: &str,
     ) -> Result<Self, String> {
         Self::build_for_source(device, source, ShaderProfile::WorldDryRelief).await
     }

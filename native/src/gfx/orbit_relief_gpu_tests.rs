@@ -767,13 +767,12 @@ fn relief_ray_first_hit_m(
 ) -> Option<f32> {
     let mut t = min_march_m;
     while t < max_march_m {
-        let p = add3(ro, scale3(rd, t));
-        let r = (f64::from(p[0]).powi(2) + f64::from(p[1]).powi(2) + f64::from(p[2]).powi(2))
-            .sqrt() as f32;
-        let u = scale3(p, 1.0 / r);
-        let (lat, lon) = lat_lon_from_unit(u);
+        let [x, y, z] = std::array::from_fn(|i| f64::from(ro[i]) + f64::from(rd[i]) * f64::from(t));
+        let r = x.hypot(y).hypot(z);
+        let lat = (y / r).clamp(-1.0, 1.0).asin().to_degrees();
+        let lon = x.atan2(z).to_degrees();
         let h = relief_sample_height_m(packet, lat, lon);
-        if r < RADIUS + h - tol_m {
+        if r - f64::from(RADIUS) < f64::from(h) - f64::from(tol_m) {
             return Some(t);
         }
         t += step_m;
@@ -915,14 +914,23 @@ fn native_global_positive_field_interval_low_sun_gpu() {
         None,
     ))
     .expect("low-sun witness device");
+    let trace_source = |source: &str| {
+        if std::env::var("AIR_LOW_SUN_DIAG_EXTENDED_MARCH").as_deref() == Ok("1") {
+            const BUDGET: &str = "const GLOBAL_RELIEF_MAX_STEPS: i32 = 192;";
+            assert_eq!(source.matches(BUDGET).count(), 1);
+            source.replace(BUDGET, "const GLOBAL_RELIEF_MAX_STEPS: i32 = 4096;")
+        } else {
+            source.to_owned()
+        }
+    };
     let baseline = pollster::block_on(super::pro_trace::ProTracePass::new_for_qa_trace_wgsl(
         &device,
-        include_str!("../../shaders/generated/qa/global-positive-field-interval-baseline.wgsl"),
+        &trace_source(include_str!("../../shaders/generated/qa/global-positive-field-interval-baseline.wgsl")),
     ))
     .expect("low-sun baseline trace");
     let candidate = pollster::block_on(super::pro_trace::ProTracePass::new_for_qa_trace_wgsl(
         &device,
-        include_str!("../../shaders/generated/qa/global-positive-field-interval-candidate.wgsl"),
+        &trace_source(include_str!("../../shaders/generated/qa/global-positive-field-interval-candidate.wgsl")),
     ))
     .expect("low-sun candidate trace");
     let packet = load_default_relief(f64::from(RADIUS)).expect("embedded ETOPO overview packet");
@@ -963,7 +971,7 @@ fn native_global_positive_field_interval_low_sun_gpu() {
         march.0,
         march.1,
         march.2,
-        march.3,
+        0.0,
     )
     .expect("CPU relief blocker first-hit oracle");
     let witness_altitude_m = radial_altitude_m(shadow_ro);
