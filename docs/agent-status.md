@@ -29,6 +29,18 @@ For 16 continuously visible/focused intervals in Chrome, median/p95 stayed
 necessary for this reproduction. The fence does not measure or guarantee
 compositor presentation. Keep it out of the gameplay loop.
 
+The Codex in-app browser did not reproduce the stall: on the same local
+clear-only test, visible/focused RAF median/p95 was 8.40/16.60 ms at 64x64
+and 8.30/8.40 ms at 2195x1140 (16 intervals each). Its adapter and compositor
+were not independently matched to desktop Chrome.
+
+In-app Rocket pad, same local source, 640x360 internal, regional-v1, BMNG
+z7 4/4, core and reflections ready: 120 visible/focused samples, RAF
+median/p95 9.70/10.91 ms, GPU 8.78/9.37 ms. GPU pass medians: Atmosphere
+2.95 ms, Direct 2.36 ms, Glass 0.72 ms, Specular 0.72 ms. Do not rank
+against desktop Chrome Rocket at the different 1097x570 render size or
+call the desktop stall fixed. The in-app tab and local server were closed.
+
 ## Native Earth imagery after stale-request fix (2026-12-02)
 
 `1a2a2d8bd`: 280 native library tests passed, 37 ignored. Explicit installed
