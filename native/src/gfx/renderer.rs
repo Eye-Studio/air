@@ -566,8 +566,13 @@ impl GpuRenderer {
         }
         let scene_kind = scene.kind();
         let on_planet = scene_kind == crate::scene::GameSceneKind::Planet;
-        let indexed_imagery_opt_in =
-            indexed_imagery_env && (on_planet || scene_kind == crate::scene::GameSceneKind::Rocket);
+        let indexed_imagery_opt_in = indexed_imagery_env
+            && matches!(
+                scene_kind,
+                crate::scene::GameSceneKind::Planet
+                    | crate::scene::GameSceneKind::Rocket
+                    | crate::scene::GameSceneKind::Orbit
+            );
         let spawn_imagery_opt_in = spawn_imagery_env && on_planet && !indexed_imagery_env;
         if indexed_imagery_env {
             if !self.indexed_bmng_imagery_residency.env_session_active() {

@@ -47,6 +47,13 @@ per run; same graph revision). This is idle pad cadence, not liftoff,
 compositor FPS, or visual acceptance. The Windows
 build used the existing VS2022 CMake and local libclang via native-toolchain.ps1.
 
+Native Orbit now shares the indexed opt-in without changing relief
+ownership. Windows/Jolt, RTX 3060 Ti Vulkan, 640x400: the WorldDryRelief
+graph published `imagery-window/5/47/15` at orbit spawn (1.415 ms CPU
+submission). Five base-graph cadence windows reported p50 9.651-9.789 ms
+and p95 10.298-10.578 ms. Optional graph completion and visual coverage
+were not checked by this short run.
+
 ## Native orbit staged cache reentry (2026-12-01)
 
 RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
