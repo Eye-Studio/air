@@ -163,3 +163,9 @@ Depth classification of that 120 km Vulkan view: 397 miss-to-hit pixels,
 0 hit-to-miss pixels, and 426 shared hits with a changed depth (maximum
 31.5 m). The paired trace cost was +0.019 ms in this repeat. This explains
 the different hashes but does not independently validate the gained hits.
+
+A subsequent CPU field check reconstructed each gained ray from the camera
+basis and pixel center, then sampled the same ETOPO packet independently of
+the GPU marcher. All 397 rays bracketed a crossing within +/-200 m of the
+reported hit; maximum absolute vertical field residual was 0.982 m. This
+confirms a nearby crossing in this view, not first-root ordering for all rays.

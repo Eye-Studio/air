@@ -826,7 +826,7 @@ pub(super) fn overview_cell_trace_source(mut source: String) -> String {
 }
 
 /// Matches overview-v1 `globalReliefCoarseHeight` / `decodeGlobalRelief.sampleHeight`.
-fn relief_sample_height_m(packet: &crate::world::relief_packet::GlobalReliefPacket, lat: f64, lon: f64) -> f32 {
+pub(super) fn relief_sample_height_m(packet: &crate::world::relief_packet::GlobalReliefPacket, lat: f64, lon: f64) -> f32 {
     let words = packet.words();
     let width = words[2] as usize;
     let height = words[3] as usize;

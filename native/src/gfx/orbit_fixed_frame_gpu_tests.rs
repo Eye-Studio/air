@@ -2155,6 +2155,7 @@ fn earth_overview_interval_shader_timed_cohort(
     surface_shift: [f64; 3],
     profile: &mut FrameProfile,
     relief_snapshot: ReliefSnapshot,
+    packet: &crate::world::relief_packet::GlobalReliefPacket,
 ) -> (
     Vec<[f64; 11]>,
     Vec<[f64; 11]>,
@@ -2290,7 +2291,8 @@ fn earth_overview_interval_shader_timed_cohort(
             };
             let data = read_bytes(device, queue, texture, stride);
             if classify_depth && timed && attachment == 0 && candidate_primary.is_none() {
-                assert_eq!(stride, 16, "primary world position and metric depth");
+                assert_eq!(stride, 16, "primary normal and metric depth");
+                assert_eq!(view.coverage_sample_index, 0);
                 let depth = data.chunks_exact(16).map(|p| {
                     f32::from_le_bytes(p[12..16].try_into().unwrap())
                 });
@@ -2298,10 +2300,40 @@ fn earth_overview_interval_shader_timed_cohort(
                     let baseline: &Vec<f32> = baseline_depth.as_ref().expect("ABBA starts with baseline");
                     assert_eq!(baseline.len(), data.len() / 16);
                     let (mut gained, mut lost, mut shifted, mut max_delta) = (0, 0, 0, 0.0f32);
-                    for (&a, b) in baseline.iter().zip(depth) {
+                    let mut max_residual = 0.0f64;
+                    let mut bracketed = 0;
+                    for (pixel, (&a, b)) in baseline.iter().zip(depth).enumerate() {
                         assert!(a.is_finite() && b.is_finite());
                         match (a > 0.0, b > 0.0) {
-                            (false, true) => gained += 1,
+                            (false, true) => {
+                                gained += 1;
+                                let fov = (f64::from(frame.fov).to_radians() * 0.5).tan();
+                                let u = (pixel % WIDTH as usize) as f64 + 0.5 - f64::from(WIDTH) * 0.5;
+                                let v = f64::from(HEIGHT) * 0.5 - (pixel / WIDTH as usize) as f64 - 0.5;
+                                let forward = view.cam_forward.unwrap();
+                                let right = view.cam_right.unwrap();
+                                let up = view.cam_up.unwrap();
+                                let ray: [f64; 3] = std::array::from_fn(|i| {
+                                    f64::from(forward[i]) + fov * (u * f64::from(right[i])
+                                        + v * f64::from(up[i])) / f64::from(HEIGHT)
+                                });
+                                let speed = ray[0].hypot(ray[1]).hypot(ray[2]);
+                                let field = |t: f64| {
+                                    let [x, y, z] = std::array::from_fn(|i| {
+                                        f64::from(view.cam_pos[i]) - f64::from(view.body_center[i])
+                                            + t * ray[i] / speed
+                                    });
+                                    let r = x.hypot(y).hypot(z);
+                                    let lat = (y / r).clamp(-1.0, 1.0).asin().to_degrees();
+                                    let lon = x.atan2(z).to_degrees();
+                                    r - f64::from(frame.gravity_body_radius) - f64::from(
+                                        crate::gfx::orbit_relief_gpu_tests::relief_sample_height_m(packet, lat, lon)
+                                    )
+                                };
+                                let t = f64::from(b);
+                                max_residual = max_residual.max(field(t).abs());
+                                bracketed += usize::from(field(t - 200.0) > 0.0 && field(t + 200.0) <= 0.0);
+                            }
                             (true, false) => lost += 1,
                             (true, true) => {
                                 let delta = (a - b).abs();
@@ -2312,6 +2344,7 @@ fn earth_overview_interval_shader_timed_cohort(
                         }
                     }
                     println!("Overview primary depth: gained={gained} lost={lost} shifted={shifted} maxDeltaM={max_delta}");
+                    println!("Overview gained-hit CPU ETOPO: bracketed={bracketed}/{gained} spanM=400 maxResidualM={max_residual:.3}");
                 } else {
                     baseline_depth = Some(depth.collect());
                 }
@@ -2641,6 +2674,7 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
         surface_shift,
         &mut frame_profile,
         relief_snapshot,
+        &packet,
     );
     let primary_equal = baseline_primary == candidate_primary;
     if !cell_ab {
