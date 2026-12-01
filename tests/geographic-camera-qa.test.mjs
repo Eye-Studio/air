@@ -60,6 +60,25 @@ test('Orbit descent coordinates are a separate loopback profiling control', () =
   ]) assert.equal(harness({ location }).mount(), null);
 });
 
+test('Orbit benchmark controls are explicit, local and torn down with the panel', () => {
+  const search = '?scene=orbit&framePerf=1&orbitDescentQA=1&geoLat=23&geoHeight=1000';
+  const calls = [];
+  const aerialBenchmark = { select: enabled => calls.push(enabled), reset: () => calls.push('reset') };
+  const h = harness({ location: { ...route, search: search + '&aerialAuto=1' }, aerialBenchmark });
+  const controller = h.mount();
+  assert.deepEqual(calls, []);
+  const off = h.button('Use canonical atmosphere');
+  off.click(); h.button('Use RGB aerial field').click(); h.button('Reset frame timings').click();
+  assert.deepEqual(calls, [false, true, 'reset']);
+  controller.dispose(); off.click();
+  assert.deepEqual(calls, [false, true, 'reset']);
+  for (const base of [search, route.search + '&aerialAuto=1', search + '&aerialAuto=1&aerialAuto=1']) {
+    const gated = harness({ location: { ...route, search: base }, aerialBenchmark });
+    gated.mount().dispose();
+    assert.equal(gated.button('Use canonical atmosphere'), undefined);
+  }
+});
+
 test('two visible buttons apply exact geographic camera waypoints only on clicks; snapshots refresh', () => {
   for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
     const h = harness({ location: { ...route, hostname } }), controller = h.mount();

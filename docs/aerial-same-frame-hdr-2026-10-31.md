@@ -68,6 +68,13 @@ All twelve HDR comparisons passed. Field wins 6/6 and 5/6 in respective
 orders; pooled medians 7.57/3.38 ms. Stronger pass-cost evidence for this
 view, not an ordinary single-path whole-frame result or motion/low-sun gate.
 
+For whole-frame verification, use the same local Orbit route with
+`aerialAuto=1&gpuPassPerf=1` instead of `aerialCompare=1`. The descent panel
+can now select canonical or RGB field without restarting. Wait for the
+requested dispatch to show in the pass inventory, reset frame timings, then
+collect A/B/A windows with identical camera, resolution and reflection state.
+The controls are local QA only and do not persist a graphics setting.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close

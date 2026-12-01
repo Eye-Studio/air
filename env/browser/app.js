@@ -4091,6 +4091,13 @@ async function boot() {
     if (geographicView) applyGeographicFreeCamera(geographicView);
     if (sceneMode === 'earth' || sceneMode === 'orbit') window.EngineGeographicCameraQA?.install({
       location, document, signal: sceneLifetime.signal,
+      aerialBenchmark: framePerf && rhi?.setAdaptiveAerialFieldEnabled ? {
+        select(enabled) {
+          rhi.setAdaptiveAerialFieldEnabled(enabled);
+          scheduleSceneFrame();
+        },
+        reset() { framePerf.resetPresentationSamples(); },
+      } : null,
       apply({ lat, lon, height }) {
         if (sceneClosed) return;
         const query = new URLSearchParams({ geoLat: String(lat), geoLon: String(lon), geoHeight: String(height) });
