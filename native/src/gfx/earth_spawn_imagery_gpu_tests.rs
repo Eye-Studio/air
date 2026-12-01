@@ -598,9 +598,18 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         ).unwrap();
         let mut previous_tile = frame.terrain_tile;
         let mut previous_hdr = inside_on;
-        for (footprint, target) in [(800.0, &parent), (100.0, &window)] {
+        let radial = radial_at_lat_lon_deg(inside_lat as f32, inside_lon as f32);
+        let metres_per_pixel_per_metre =
+            super::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint(
+                1.0, frame.fov, inside.resolution_height,
+            );
+        for (target_footprint, target) in [(800.0, &parent), (100.0, &window)] {
+            let camera = geodetic_nadir_view(radial, target_footprint / metres_per_pixel_per_metre);
+            let footprint = super::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint(
+                camera.camera_height, frame.fov, camera.resolution_height,
+            );
             residency.observe_projected_camera(
-                inside.cam_pos, inside.body_center, admission_root.clone(), footprint,
+                camera.cam_pos, camera.body_center, admission_root.clone(), footprint,
                 BODY_RADIUS as f32,
             );
             assert_eq!(residency.owner().target_window_key(), Some(target.window_key.as_str()));

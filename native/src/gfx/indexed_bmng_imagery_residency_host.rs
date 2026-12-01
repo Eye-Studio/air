@@ -47,6 +47,10 @@ pub struct NativeIndexedBmngImageryResidencyHost {
     projected_zoom: Option<u32>,
 }
 
+pub(super) fn indexed_bmng_nadir_footprint(height: f32, fov_deg: f32, render_height: f32) -> f32 {
+    height.max(0.0) * (2.0 * (fov_deg.to_radians() * 0.5).tan()) / render_height.max(1.0)
+}
+
 fn projected_bmng_zoom(footprint: f32, radius: f32, previous: Option<u32>) -> u32 {
     let posting = std::f32::consts::PI * radius / 512.0;
     let zoom = (posting / footprint.max(f32::MIN_POSITIVE)).log2().ceil().clamp(1.0, 7.0) as u32;

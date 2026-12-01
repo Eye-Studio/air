@@ -15,7 +15,9 @@ use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
 use super::shader_progress::{ShaderLine, ShaderProgress};
 use crate::gfx::earth_spawn_imagery_residency_host::NativeEarthSpawnImageryResidencyHost;
-use crate::gfx::indexed_bmng_imagery_residency_host::NativeIndexedBmngImageryResidencyHost;
+use crate::gfx::indexed_bmng_imagery_residency_host::{
+    indexed_bmng_nadir_footprint, NativeIndexedBmngImageryResidencyHost,
+};
 use crate::gfx::global_relief_transaction::{
     NativeReliefGenerationTransaction, ReliefGenerationRequest, ReliefLiveContext,
 };
@@ -940,9 +942,9 @@ impl GpuRenderer {
             if self.indexed_bmng_imagery_residency.env_session_active() {
                 self.indexed_bmng_imagery_residency.poll_admission();
                 if self.indexed_bmng_imagery_residency.owner().enabled() {
-                    let footprint = view.camera_height.max(0.0)
-                        * (2.0 * (self.frame_state.fov.to_radians() * 0.5).tan())
-                        / view.resolution_height.max(1.0);
+                    let footprint = indexed_bmng_nadir_footprint(
+                        view.camera_height, self.frame_state.fov, view.resolution_height,
+                    );
                     self.indexed_bmng_imagery_residency.observe_projected_camera(
                         camera_pos.as_f32(),
                         scene.body_center_world().as_f32(),
