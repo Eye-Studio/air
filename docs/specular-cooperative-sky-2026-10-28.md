@@ -39,3 +39,11 @@ and 709.6 ms for the isolated cooperative sky stage. Driver cache was not
 controlled. These are different workloads; the remaining Solar stage must
 also be measured and composed with the sky candidate before comparing total
 compile time. No dispatch or image equivalence was checked in this probe.
+
+Second probe from the exact generated native `world-dry-relief` Solar source:
+`tools/stage-specular-cooperative-compile-qa.mjs` stages the sky and replaces
+only the former sky call with the compact leaf color for the Solar remainder.
+Vulkan admitted both: 706.4 ms for sky and 5335.4 ms for the remainder
+(6041.8 ms total). The earlier unsplit sample was 11444.3 ms. This is a
+compile-only lead under uncontrolled driver cache, not a rollout result.
+Numeric dispatch and full-scene image/cost checks are still required.
