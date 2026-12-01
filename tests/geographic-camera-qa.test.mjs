@@ -60,6 +60,48 @@ test('Orbit descent coordinates are a separate loopback profiling control', () =
   ]) assert.equal(harness({ location }).mount(), null);
 });
 
+test('Rocket atmosphere QA is loopback-only, coordinate-free and resets timings after aerial selection', () => {
+  const search = '?scene=rocket&framePerf=1&rocketAerialFieldQA=1';
+  const calls = [];
+  const aerialBenchmark = {
+    select: enabled => calls.push(enabled),
+    reset: () => calls.push('reset'),
+  };
+  const h = harness({ location: { ...route, search }, aerialBenchmark });
+  const controller = h.mount();
+  assert.ok(controller);
+  assert.equal(h.applies.length, 0);
+  assert.equal(h.button('Camera east (.075)'), undefined);
+  assert.equal(h.button('Apply camera coordinates'), undefined);
+  assert.equal(h.find('geographicCameraQA-lat'), undefined);
+  assert.equal(h.button('Reset frame timings'), undefined);
+  assert.deepEqual(calls, []);
+  h.button('Use canonical atmosphere').click();
+  h.button('Use RGB aerial field').click();
+  assert.deepEqual(calls, [false, 'reset', true, 'reset']);
+  const broken = harness({
+    location: { ...route, search },
+    aerialBenchmark: {
+      select() { throw Error('select rejected'); },
+      reset: () => calls.push('late-reset'),
+    },
+  });
+  const other = broken.mount();
+  broken.button('Use canonical atmosphere').click();
+  assert.match(broken.find('geographicCameraQAStatus').textContent, /select rejected/);
+  assert.equal(calls.filter(value => value === 'late-reset').length, 0);
+  other.dispose();
+  controller.dispose();
+  h.button('Use canonical atmosphere').click();
+  assert.deepEqual(calls, [false, 'reset', true, 'reset']);
+  for (const location of [
+    { ...route, search: search.replace('&framePerf=1', '') },
+    { ...route, search: search.replace('rocketAerialFieldQA=1', 'rocketAerialFieldQA=0') },
+    { ...route, search: search + '&qa=rocket' },
+    { hostname: 'airengine.tech', search },
+  ]) assert.equal(harness({ location, aerialBenchmark }).mount(), null);
+});
+
 test('Orbit benchmark controls are explicit, local and torn down with the panel', () => {
   const search = '?scene=orbit&framePerf=1&orbitDescentQA=1&geoLat=23&geoHeight=1000';
   const calls = [];

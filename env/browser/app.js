@@ -1783,13 +1783,16 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'
       ? window.EngineAtmosphereQueryBudget.DEFAULT_ERROR : 0,
-    adaptiveAerialField: !rocketMission && !precisionQA
-      && ((ACTIVE_SCENE === 'earth' && adaptiveAtmosphereCheckbox.checked)
-        || (ACTIVE_SCENE === 'earth' || ACTIVE_SCENE === 'orbit') && framePerfEnabled
-        && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-        && (ACTIVE_SCENE !== 'orbit' || (planetReliefPolicy.global
-          && waterBodies.length === 0 && !forcePrimaryTransmission))
-        && new URLSearchParams(location.search).get('aerialAuto') === '1'),
+    adaptiveAerialField: !precisionQA && (
+      (!rocketMission && ACTIVE_SCENE === 'earth' && adaptiveAtmosphereCheckbox.checked)
+      || (framePerfEnabled && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && ((!rocketMission && ACTIVE_SCENE === 'earth'
+          && new URLSearchParams(location.search).get('aerialAuto') === '1')
+          || (planetReliefPolicy.global && waterBodies.length === 0 && !forcePrimaryTransmission
+            && ((!rocketMission && ACTIVE_SCENE === 'orbit'
+              && new URLSearchParams(location.search).get('aerialAuto') === '1')
+              || (Boolean(rocketMission) && ACTIVE_SCENE === 'rocket'
+                && new URLSearchParams(location.search).get('rocketAerialFieldQA') === '1')))))),
     lazyPrimaryTransmission,
     reliefSourcePolicy: initialReliefSourcePolicy.mode,
     reliefSourceCapability: initialReliefSourcePolicy.capability,

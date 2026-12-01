@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Rocket RGB aerial field A/B/A (2026-12-02)
+
+Loopback in-app browser, same stationary launch-pad camera, regional-v1
+relief, BMNG z7 4/4, core and reflections ready. Query:
+`?scene=rocket&framePerf=1&gpuPassPerf=1&rocketAerialFieldQA=1`.
+Each arm used 120 frames. Canonical / active RGB / canonical GPU frame
+median (p95): 9.90 (10.68) / 9.44 (10.17) / 10.22 (11.14) ms.
+RAF medians: 9.90 / 9.50 / 10.30 ms. Canonical atmosphere: 2.62 ms
+in both arms. RGB producer and resolve medians: 0.59 and 1.38 ms;
+selection and automatic admission confirmed active at 75% coverage.
+The field takes time to prepare after selection; sample only after activation.
+The 0.46-0.78 ms saving is specific to this view, not visual acceptance or
+a fix for desktop Chrome stalls. Keep opt-in. Point relief host was unavailable
+in this run; do not generalize to that source. QA tab closed, port 4198 unbound.
+
 ## Rocket direct-light breakdown and cooperative atmosphere (2026-12-02)
 
 In-app browser, local Rocket pad, 640x360, same tab, sequential baseline then

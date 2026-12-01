@@ -24,6 +24,15 @@ test('browser adaptive preference starts on while backend stays opt-in and scene
   assert.equal(admits({ ACTIVE_SCENE: 'orbit' }), true);
   assert.equal(admits({ ACTIVE_SCENE: 'orbit', location: { hostname: 'airengine.tech', search: '?aerialAuto=1' } }), false);
   assert.equal(admits({ ACTIVE_SCENE: 'rocket', rocketMission: true }), false);
+  const rocket = { ACTIVE_SCENE: 'rocket', rocketMission: {},
+    location: { hostname: 'localhost', search: '?rocketAerialFieldQA=1' } };
+  assert.equal(admits(rocket), true);
+  assert.equal(admits({ ...rocket, location: { ...rocket.location, hostname: 'airengine.tech' } }), false);
+  assert.equal(admits({ ...rocket, framePerfEnabled: false }), false);
+  assert.equal(admits({ ...rocket, planetReliefPolicy: { global: false } }), false);
+  assert.equal(admits({ ...rocket, waterBodies: [{}] }), false);
+  assert.equal(admits({ ...rocket, forcePrimaryTransmission: true }), false);
+  assert.equal(admits({ ...rocket, precisionQA: true }), false);
   assert.equal(admits({ precisionQA: true }), false);
 });
 
