@@ -63,3 +63,11 @@ exercised Vulkan. An earlier FXC probe was stopped after more than a minute;
 it did not yield a completed compile time. Driver caches were not controlled;
 the Vulkan time is not a cold bound and the DX12/Vulkan numbers are not a
 cold A/B. The probe creates a pipeline but does not dispatch or draw a frame.
+
+DX12/DXC control on the same adapter and SDK: `world-dry`
+`specular-solar-lighting.wgsl` (`specularMain`) passed in **5050.8 ms**.
+This is a different shader profile with uncontrolled caches, not a causal
+measurement of the relief intersection alone. Do not select `world-dry` for
+Orbit on the strength of this number: native `renderer.rs` supplies Orbit's
+overview relief packet and the current Solar stage can query that surface.
+Any cheaper query must preserve hit and occlusion coverage in full-frame QA.
