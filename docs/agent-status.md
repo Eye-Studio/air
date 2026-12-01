@@ -75,8 +75,13 @@ overview-cell shader variant. Scene textures, actors and frame targets still
 rebuild; optional reflections keep their existing separate cache. Vulkan
 `actorless_native_warmup_gpu` with `AIR_NATIVE_WARMUP_REUSE_BASE_QA=1`
 confirmed generic warmup reuse with byte-identical HDR and no new base-stage
-compile timings. Windows/Jolt build passed. Windowed Orbit reentry timing
-is still open; this does not change first-launch compilation.
+compile timings. Windows/Jolt windowed Vulkan with BMNG enabled presented
+Orbit -> Earth -> Orbit via the normal scene-selection path
+(`AIR_NATIVE_ORBIT_REENTRY_QA=1`, `--scene orbit`). Returning logged
+`Shared Pro base reused` and no second relief Direct/Atmosphere compilation.
+Warmup to first present was about 7 s initially and 6 s on return in this
+driver-warm run; textures and actors were reloaded. This does not change
+first-launch compilation or show a cold-cache speedup.
 
 ## Native orbit staged cache reentry (2026-12-01)
 

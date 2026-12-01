@@ -64,6 +64,7 @@ struct App {
     startup_scene: Option<GameSceneKind>,
     bmng_descent_enabled: bool,
     bmng_descent_started: Option<Instant>,
+    orbit_reentry_qa_frames: Option<u32>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -102,6 +103,10 @@ impl App {
                 && startup_scene == Some(GameSceneKind::Planet)
                 && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1"),
             bmng_descent_started: None,
+            orbit_reentry_qa_frames: (cfg!(target_os = "windows")
+                && startup_scene == Some(GameSceneKind::Orbit)
+                && std::env::var("AIR_NATIVE_ORBIT_REENTRY_QA").as_deref() == Ok("1"))
+                .then_some(0),
             loading_started: None,
             player: None,
             rocket: None,
@@ -525,7 +530,7 @@ impl App {
                 camera.pos = center.add(radial.scale(crate::constants::BODY_RADIUS + altitude));
                 camera.look_at(center, center);
             }
-            if let Err(err) = gpu.render(
+            let result = gpu.render(
                 ui,
                 elapsed,
                 &camera,
@@ -617,8 +622,20 @@ impl App {
                     ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
                 },
                 scene_label,
-            ) {
+            );
+            if let Err(err) = result {
                 log::error!("render error: {err}");
+            } else if draw_scene && ray_ready {
+                if let Some(frames) = &mut self.orbit_reentry_qa_frames {
+                    *frames += 1;
+                    match *frames {
+                        1 | 121 | 241 => log::info!("Orbit reentry QA: presented {:?}", scene.kind()),
+                        120 => actions.pick_scene = Some(GameSceneKind::Planet),
+                        240 => actions.pick_scene = Some(GameSceneKind::Orbit),
+                        360 => actions.quit = true,
+                        _ => {}
+                    }
+                }
             }
         } else if let (Some(gpu), Some(ui)) = (self.gpu.as_mut(), self.ui.as_mut()) {
             let dummy = ActiveScene::new(GameSceneKind::Planet);
@@ -699,6 +716,10 @@ impl App {
         }
 
         if let Some(kind) = actions.pick_scene {
+            if self.orbit_reentry_qa_frames.is_some() {
+                self.return_to_menu();
+                log::info!("Orbit reentry QA: requesting {kind:?}");
+            }
             self.begin_scene_load(kind);
         }
         if actions.back_to_menu {
