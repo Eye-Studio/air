@@ -107,6 +107,14 @@ limit for the idle tab in this environment, not under-load browser or
 compositor scheduling. The next comparison needs the same scene without
 per-pass queries.
 
+On b06abfc28 the same lit Orbit waypoint without `gpuPassPerf` retained
+ETOPO60 35/12 and reported Specular Solar ready. After warmup, 120 samples:
+RAF 33.30/41.70 ms median/p95, scene submit 33.40/41.70, CPU 0.90/1.71,
+GPU 10.68/11.28 (full-encoder timestamp still enabled). No engine skips.
+Detailed per-pass instrumentation is not necessary to reproduce the ~30 Hz
+cadence. Separate sessions and variable startup RAF do not isolate the
+remaining full-frame timer, compositor load, or browser scheduling policy.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
