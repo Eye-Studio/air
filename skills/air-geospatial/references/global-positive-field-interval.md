@@ -104,3 +104,18 @@ published embedded overview packet on both arms, production trace plus shared AB
 harness; only Direct prepare and Atmosphere modules alternate baseline vs candidate.
 Reports stage medians/pair deltas, primary identity (trace unchanged), HDR SHA and
 top/bottom row peaks; not FPS or ordinary runtime.
+# Overview-v1 low-sun step-budget witness (2026-12-01)
+
+RTX 3060 Ti / Vulkan, shared low-sun Himalaya QA ray: the default 192-step
+overview-v1 march misses in both baseline and candidate. The same test binary
+with `AIR_LOW_SUN_DIAG_MARCH_STEPS` reports a last miss at 1385 and first pass
+at 1386; both hit at 7451.017 m. CPU zero-crossing witness is 7535 m (101 m
+tolerance). Smooth-sphere and zenith controls pass at the extended budget.
+This override affects only QA WGSL; it is not a proposed runtime budget.
+
+The current interval policy can extend a local step only when it has a finite
+local reach. Overview-v1 reports unbounded reach and the global rate, so that
+rewrite cannot resolve this miss. An overview-specific candidate needs a
+bounded angular domain, conservative height/radial bounds within it, and the
+existing global fallback at seams or poles. Keep the 192-step QA gate strict
+and remeasure full-scene timing before promoting any candidate.
