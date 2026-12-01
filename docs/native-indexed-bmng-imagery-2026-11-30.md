@@ -4,6 +4,16 @@ Date: 2026-11-30 (residency wiring 2026-11-30; GPU HDR readback gate `0b8fb5ab7`
 2026-12-01). Source + bounded native Planet residency; opt-in ignored GPU HDR gate
 documented below — not executed in the 2026-12-01 docs batch.
 
+Later on 2026-12-01, the verified 11-file chain (232,832 bytes) passed the CPU
+adjacent-window seam test. At `40f26b5b7`, the indexed atlas and fixed spawn
+quartet both passed HDR readback on RTX 3060 Ti / Vulkan: inside RGB L1 delta
+0.057128906, outside delta 0. The terrain upload uses an sRGB mipmap pipeline;
+material mipmaps retain the linear pipeline. These were headless one-pixel
+comparisons, not interactive scene or FPS acceptance.
+The indexed witness subsequently reproduced the same deltas through
+`NativeIndexedBmngImageryResidencyHost`: camera-driven window selection,
+background admission, and frame-boundary GPU publication.
+
 ## Scope
 
 - **World layer only**: admit metadata for one requested **z7** tile from an explicitly
@@ -180,6 +190,7 @@ Opt-in indexed BMNG GPU HDR QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_
 
 ```powershell
 $env:AIR_GPU_BACKEND = 'vulkan'   # or dx12
+$env:AIR_RESOURCE_ROOT = (Get-Location).Path # checkout with base assets
 $env:AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU = '1'
 $env:AIR_INDEXED_BMNG_QA_FIXTURE = '<absolute-qa-project-root-with-11-file-tiles-lod>'
 cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::earth_spawn_imagery_gpu_tests::native_indexed_bmng_imagery_readback_gpu -- --ignored --exact --nocapture

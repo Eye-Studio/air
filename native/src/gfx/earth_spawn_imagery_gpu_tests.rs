@@ -16,11 +16,12 @@ use crate::gfx::{
     uniforms::{FrameState, ViewState},
 };
 use crate::scene::pack_scene_gpu;
-use crate::gfx::textures::publish_spawn_imagery_atlas;
+use crate::gfx::indexed_bmng_imagery_residency_host::NativeIndexedBmngImageryResidencyHost;
 use crate::world::earth_spawn_imagery::{self, SPAWN_TERRAIN_TILE};
 use crate::world::indexed_bmng_imagery::{
-    admit_indexed_bmng_z7_window_atlas, contains_point_in_z7_window, indexed_bmng_pack_root_rel,
+    contains_point_in_z7_window, imagery_window_at_z7, indexed_bmng_pack_root_rel,
 };
+use crate::world::indexed_bmng_imagery_residency::IndexedBmngImageryLiveContext;
 use std::path::PathBuf;
 
 const WIDTH: u32 = 1;
@@ -359,8 +360,6 @@ fn native_earth_spawn_imagery_readback_gpu() {
 }
 
 /// West adjacent-z7 QA window (`imagery-window/7/127/47`) per `prepare-indexed-bmng-qa-fixture.mjs`.
-const INDEXED_BMNG_QA_WINDOW_X0: u32 = 127;
-const INDEXED_BMNG_QA_WINDOW_Y0: u32 = 47;
 const INDEXED_BMNG_QA_INSIDE_LAT: f64 = 23.0;
 const INDEXED_BMNG_QA_INSIDE_LON: f64 = 0.0;
 
@@ -418,18 +417,8 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     ))
     .unwrap();
 
-    let window = admit_indexed_bmng_z7_window_atlas(
-        &qa_fixture_root,
-        pack_rel,
-        INDEXED_BMNG_QA_WINDOW_X0,
-        INDEXED_BMNG_QA_WINDOW_Y0,
-    )
-    .unwrap_or_else(|error| {
-        panic!(
-            "Indexed BMNG admission failed under {}/{pack_rel}: {error}",
-            qa_fixture_root.display()
-        )
-    });
+    let window = imagery_window_at_z7(INDEXED_BMNG_QA_INSIDE_LAT, INDEXED_BMNG_QA_INSIDE_LON)
+        .expect("QA window plan");
     assert_eq!(window.window_key, "imagery-window/7/127/47");
     assert!(
         contains_point_in_z7_window(
@@ -468,15 +457,6 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     )
     .expect("reserved spawn terrain slot (coarse parent, placeholder atlas)");
     assert_eq!(tile_abi, None, "must not preload fixed spawn quartet atlas");
-
-    publish_spawn_imagery_atlas(
-        &device,
-        &queue,
-        &mipmaps,
-        textures.terrain(),
-        &window.rgba,
-    )
-    .expect("runtime mipmapped publish_spawn_imagery_atlas path");
 
     let progress = ShaderProgress::default();
     let graph =
@@ -531,7 +511,32 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     let inside_off = harness.render(&frame, &inside);
     let outside_off = harness.render(&frame, &outside);
 
-    frame.terrain_tile = window.terrain_tile;
+    let mut residency = NativeIndexedBmngImageryResidencyHost::new(true);
+    residency.bind_planet_scene(1);
+    residency.adopt_warmup_terrain_mips(Some(mipmaps));
+    residency.observe_camera(inside.cam_pos, inside.body_center, qa_fixture_root);
+    assert_eq!(
+        residency.owner().target_window_key(),
+        Some(window.window_key.as_str()),
+    );
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while residency.has_admission_transport() && std::time::Instant::now() < deadline {
+        residency.poll_admission();
+        if residency.has_admission_transport() {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+    }
+    assert!(residency.owner().has_pending_publication(), "indexed admission did not finish");
+    residency
+        .publish_frame_boundary(
+            &harness.device,
+            &harness.queue,
+            &harness.textures,
+            &mut frame,
+            IndexedBmngImageryLiveContext { scene_activation: 1 },
+        )
+        .expect("indexed runtime frame-boundary publication");
+    assert_eq!(frame.terrain_tile, window.terrain_tile);
     let inside_on = harness.render(&frame, &inside);
     let outside_on = harness.render(&frame, &outside);
 
