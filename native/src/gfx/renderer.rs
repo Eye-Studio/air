@@ -60,6 +60,7 @@ pub struct GpuRenderer {
     )>,
     optional_failures: Vec<(OptionalKind, String)>,
     cached_relief_reflections: Option<OptionalPasses>,
+    cached_relief_base: Option<(bool, ProFrameGraph)>,
     ray_warmup: RayWarmupState,
     max_texture_dim: u32,
     post_pipelines: PostPipelines,
@@ -212,6 +213,7 @@ impl GpuRenderer {
             optional_job: None,
             optional_failures: vec![],
             cached_relief_reflections: None,
+            cached_relief_base: None,
             ray_warmup: RayWarmupState::Idle,
             max_texture_dim,
             post_pipelines,
@@ -273,12 +275,22 @@ impl GpuRenderer {
             "Starting shared Pro warmup: {}",
             self.requested_warmup.profile.id()
         );
+        let cached_base = if self.requested_warmup.profile == ShaderProfile::WorldDryRelief
+            && self.cached_relief_base.as_ref().is_some_and(|(overview_cell, _)| {
+                *overview_cell == self.requested_warmup.overview_cell
+            })
+        {
+            self.cached_relief_base.take().map(|(_, graph)| graph)
+        } else {
+            None
+        };
         self.ray_warmup = spawn_ray_warmup(
             self.device.clone(),
             self.queue.clone(),
             self.requested_warmup,
             self.max_texture_dim,
             self.progress.clone(),
+            cached_base,
         );
     }
 
@@ -627,6 +639,7 @@ impl GpuRenderer {
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
         if request != self.requested_warmup {
+            let previous_request = self.requested_warmup;
             self.requested_warmup = request;
             self.ready_warmup = None;
             self.spawn_terrain_mipmap_pass = None;
@@ -634,12 +647,13 @@ impl GpuRenderer {
             self.rigid = None;
             self.plume = None;
             self.fog = None;
-            if let Some(graph) = self.graph.as_mut().filter(|graph| graph.profile == ShaderProfile::WorldDryRelief) {
+            if let Some(mut graph) = self.graph.take().filter(|graph| graph.profile == ShaderProfile::WorldDryRelief) {
                 if let Some(passes) = graph.take_reflections() {
                     self.cached_relief_reflections = Some(passes);
                 }
+                graph.reset_to_base();
+                self.cached_relief_base = Some((previous_request.overview_cell, graph));
             }
-            self.graph = None;
             self.graph_targets = None;
             self.optional_failures.clear();
             self.progress = ShaderProgress::default();

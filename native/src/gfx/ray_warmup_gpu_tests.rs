@@ -192,13 +192,17 @@ fn actorless_native_warmup_gpu() {
     .unwrap();
     // Same shader profile, different content requests: shader ID alone is not a valid key.
     let mut actorless_image = None;
+    let reuse_base = std::env::var("AIR_NATIVE_WARMUP_REUSE_BASE_QA").as_deref() == Ok("1");
+    let mut cached = None;
     for actors in [SceneActors::None, SceneActors::Astronaut] {
         let request = WarmupRequest::new(ShaderProfile::WorldDry, actors);
         let progress = ShaderProgress::default();
         request.queue_progress(&progress).unwrap();
         let started = Instant::now();
-        let mut state =
-            spawn_ray_warmup(device.clone(), queue.clone(), request, 32, progress.clone());
+        let reused = cached.is_some();
+        let mut state = spawn_ray_warmup(
+            device.clone(), queue.clone(), request, 32, progress.clone(), cached.take(),
+        );
         let ready = loop {
             if let Some(result) = poll_ray_warmup(&mut state) {
                 break result.unwrap();
@@ -220,7 +224,10 @@ fn actorless_native_warmup_gpu() {
             rows.iter().any(|r| r.id == "character"),
             actors == SceneActors::Astronaut
         );
-        assert!(rows.iter().all(|r| r.milliseconds.is_some()));
+        for row in &rows {
+            let loaded_content = matches!(row.id.as_str(), "textures" | "character");
+            assert_eq!(row.milliseconds.is_some(), !reused || loaded_content, "{row:?}");
+        }
         println!(
             "{request:?}: {}ms, rows={rows:?}",
             started.elapsed().as_millis()
@@ -230,6 +237,9 @@ fn actorless_native_warmup_gpu() {
         let pixels = render_empty_actor_frame(&device, &queue, &ready);
         if actors == SceneActors::None {
             actorless_image = Some(pixels);
+            if reuse_base {
+                cached = Some(ready.graph);
+            }
         } else {
             assert_eq!(
                 actorless_image.as_ref().unwrap(),
@@ -237,7 +247,6 @@ fn actorless_native_warmup_gpu() {
                 "unused actor resource demand changed environment frame"
             );
         }
-        drop(ready);
     }
     device.poll(wgpu::Maintain::Wait);
 }

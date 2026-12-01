@@ -451,6 +451,25 @@ impl ProFrameGraph {
             .or_else(|| self.early_glass.take().map(OptionalPasses::Glass))
     }
 
+    pub(super) fn reset_to_base(&mut self) {
+        self.reflection = None;
+        self.early_glass = None;
+        self.glossy = None;
+        self.indirect = None;
+        self.dof = None;
+        self.revision = 0;
+    }
+
+    pub(super) fn report_cached_base(&self, progress: &ShaderProgress) -> Result<(), String> {
+        for id in ["trace", "atmosphere", "output"] {
+            progress.ready(id);
+        }
+        for stage in self.profile.graph("direct")?["stages"].as_array().ok_or("Missing stage list")? {
+            progress.ready(stage["id"].as_str().ok_or("Missing stage ID")?);
+        }
+        Ok(())
+    }
+
     pub fn attach(&mut self, passes: OptionalPasses) {
         match passes {
             OptionalPasses::Glass(pass) => self.early_glass = Some(pass),

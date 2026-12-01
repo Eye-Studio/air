@@ -155,6 +155,7 @@ pub fn spawn_ray_warmup(
     request: WarmupRequest,
     max_texture_dim: u32,
     progress: ShaderProgress,
+    cached_base: Option<ProFrameGraph>,
 ) -> RayWarmupState {
     let (tx, rx) = mpsc::channel();
 
@@ -270,10 +271,15 @@ pub fn spawn_ray_warmup(
                     progress.ready("materialMipmaps");
                 }
                 progress.ready("textures");
-                let graph =
+                let graph = if let Some(graph) = cached_base {
+                    graph.report_cached_base(&progress)?;
+                    log::info!("Shared Pro base reused: {:?}", request);
+                    graph
+                } else {
                     pollster::block_on(ProFrameGraph::new_with_overview_cell(
                         &device, request.profile, &progress, request.overview_cell,
-                    ))?;
+                    ))?
+                };
                 let character = if matches!(request.actors, SceneActors::Astronaut | SceneActors::Forest) {
                     progress.start("character");
                     Some(

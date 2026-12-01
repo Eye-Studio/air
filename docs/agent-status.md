@@ -70,6 +70,14 @@ The Earth overview ABBA retained exact primary/HDR and measured paired
 atmosphere GPU delta -0.231 ms, but this is not a startup improvement.
 Keep the candidate opt-in; separate pipeline reuse from GPU execution cost.
 
+Native now retains one WorldDryRelief base graph per device, keyed by the
+overview-cell shader variant. Scene textures, actors and frame targets still
+rebuild; optional reflections keep their existing separate cache. Vulkan
+`actorless_native_warmup_gpu` with `AIR_NATIVE_WARMUP_REUSE_BASE_QA=1`
+confirmed generic warmup reuse with byte-identical HDR and no new base-stage
+compile timings. Windows/Jolt build passed. Windowed Orbit reentry timing
+is still open; this does not change first-launch compilation.
+
 ## Native orbit staged cache reentry (2026-12-01)
 
 RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
