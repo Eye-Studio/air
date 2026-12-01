@@ -57,6 +57,18 @@ Clean build and actual captures are still pending at this checkpoint.
 
 ## Actual Observed HDR Gate
 
+### Spectral Orbit follow-up
+
+Local Chrome WebGPU, revision 43d248ad1, dry Orbit, ETOPO60 window 35/12
+resident, without GLO-30. Use loopback with
+`scene=orbit&framePerf=1&aerialCompare=1&orbitDescentQA=1&geoLat=23&geoLon=0.05&geoHeight=1000&geoSun=1`.
+Prepare, then compare the next real view; presentation stays canonical. Frame
+149, regional-v1, 1097x570 and stride 8960: all 1,875,870 stored RGB components
+passed the original tolerance. Max/p99 absolute 0.00048828125/0.0001220703125;
+max relative 0.0009765625, with a worst-absolute baseline component of
+0.50244140625. This qualifies one lit downward view only. It does not qualify
+the horizon, motion, default admission, or GPU/FPS cost.
+
 Clean05eaebfa6c7aae376285f9451584c7d29272cdcf build151.2s/dirty=false,
 app.e02c51b963.js/character.44fe4b5128.js. Offline native check passes32.94s
 with52 existing warnings; no native comparison execution claimed.
