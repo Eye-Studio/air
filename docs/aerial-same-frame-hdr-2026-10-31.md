@@ -134,6 +134,14 @@ uses a private render attachment of the same canvas size and format;
 there is no current-texture acquisition or visible scene presentation.
 Compare callback and scene submission intervals, not screen FPS.
 
+Chrome at 7e96fb682 confirmed the offscreen flag, CPU-only mode, ETOPO60
+35/12 and Specular Solar ready at the same resolution. Two warmed windows
+of 120 samples: RAF median/p95 26.15/42.21 then 33.30/34.91 ms; submit
+26.90/42.91 then 33.30/36.76 ms. No engine skips. Removing canvas acquisition
+was insufficient to prevent the ~33 ms cadence; the separate-run control
+does not quantify compositor cost. Investigate variation with GPU workload
+while holding output mode fixed; do not treat offscreen submit as scanout.
+
 ## Required Evidence
 
 Unit adversarial/padding/F16/finite controls; actual owner layout/ordering/close
