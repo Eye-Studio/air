@@ -62,6 +62,8 @@ struct App {
     pending_scene: Option<GameSceneKind>,
     /// Desktop `--scene` request; applied once after the first GPU surface is ready.
     startup_scene: Option<GameSceneKind>,
+    bmng_descent_enabled: bool,
+    bmng_descent_started: Option<Instant>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -96,6 +98,10 @@ impl App {
             last_speed: 0.0,
             pending_scene: None,
             startup_scene,
+            bmng_descent_enabled: cfg!(target_os = "windows")
+                && startup_scene == Some(GameSceneKind::Planet)
+                && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1"),
+            bmng_descent_started: None,
             loading_started: None,
             player: None,
             rocket: None,
@@ -505,7 +511,20 @@ impl App {
         if let (Some(gpu), Some(ui), Some(scene)) =
             (self.gpu.as_mut(), self.ui.as_mut(), self.scene.as_ref())
         {
-            let camera = self.camera.clone();
+            let mut camera = self.camera.clone();
+            if self.bmng_descent_enabled && scene.kind() == GameSceneKind::Planet && draw_scene && ray_ready {
+                let started = self.bmng_descent_started.get_or_insert_with(|| {
+                    log::info!("BMNG descent QA: 40,000 km to 10 m in 35 seconds");
+                    Instant::now()
+                });
+                let t = (started.elapsed().as_secs_f64() / 35.0).clamp(0.0, 1.0);
+                let altitude = 40_000_000_f64 * (10.0_f64 / 40_000_000.0).powf(t);
+                let center = scene.body_center_world();
+                let lat = 23_f64.to_radians();
+                let radial = crate::math::Vec3::new(0.0, lat.sin(), lat.cos());
+                camera.pos = center.add(radial.scale(crate::constants::BODY_RADIUS + altitude));
+                camera.look_at(center, center);
+            }
             if let Err(err) = gpu.render(
                 ui,
                 elapsed,

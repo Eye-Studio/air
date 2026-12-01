@@ -11,6 +11,15 @@ Do not rebuild the pack or repeat the fixed-frame checks unchanged. Next
 gate is a real camera descent with level/coverage and frame-time evidence,
 without touching the user's existing application or browser session.
 
+A separate Windows QA build can run the normal renderer with a deterministic
+camera descent: set `AIR_NATIVE_BMNG_DESCENT_QA=1`,
+`AIR_NATIVE_INDEXED_BMNG_IMAGERY=1`, `AIR_NATIVE_BMNG_DATA_ROOT` to the
+verified pack's asset root, and `AIR_FRAME_PROFILE=1`; launch with
+`--scene earth`. The 35-second nadir path at 23 N, 0 E starts at ray
+readiness. Compare the atlas publication and overview-restoration log
+timestamps with frame-profile windows. This mode does not move the game
+player, and build success is not a presented descent or FPS result.
+
 ## Native orbit staged cache reentry (2026-12-01)
 
 RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
