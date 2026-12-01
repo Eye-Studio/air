@@ -12,7 +12,9 @@ export async function buildGlassCompactFixture({ width = 7, height = 3, skyStage
   const raw = builder.generateGlassContinuations(source, { primaryWater: false });
   const full = lightingBuilder.splitLightingStage(ray.createTiledGlassTransport(raw), 'glass');
   const dry = manifest.buildGlassTransportWGSL(ray, { primaryWater: false, pruneStageFunctions: false, maxSpheres: 32 });
-  const compact = skyStage ? lightingBuilder.splitGlassSkyStage(dry) : dry;
+  const reconstructLeaf = !skyStage && process.env.AIR_GLASS_RECONSTRUCT_LEAF_QA === '1';
+  const compact = skyStage ? lightingBuilder.splitGlassSkyStage(dry)
+    : reconstructLeaf ? builder.compactOpaqueGlassTransport(full, { reconstructLeaf: true }) : dry;
   const base = await buildSplitLightingFixture('glass');
   let prelude = base.shaders[0].slice(0, base.shaders[0].indexOf('fn shadeInternal('));
   prelude = prelude.replace('struct FixtureUniforms {', 'struct FixtureUniforms { flags0:vec4f, params0:vec4f,')

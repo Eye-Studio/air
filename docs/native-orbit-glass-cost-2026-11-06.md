@@ -85,3 +85,15 @@ inside the candidate's repeated 16.332-16.496 ms range. On DX12/DXC the
 baseline and candidate were 14.058 and 14.178 ms respectively, with exact
 matched HDR and primary hashes on that backend. No reproducible runtime
 benefit; the shared shader was restored, and WebGPU was not tested.
+
+## Dry Glass leaf reconstruction candidate
+
+The opt-in builder branch keeps only resolved Hit and RGB in the dry parent
+alongside its path fields. Local and Solar reconstruct their inputs from
+Prepare's leg and the parent instead of storing a duplicate continuation leaf.
+Stride is 912 versus 1104 bytes (17.4% less scratch); default and wet exports
+are unchanged. `AIR_GLASS_RECONSTRUCT_LEAF_QA=1` with the ignored
+`glass_compact_tile_edges_gpu` test passed 55,944 exact channels on RTX 3060
+Ti/Vulkan, with two reused frames, tile edges and omitted-stage controls.
+The fixture uses deterministic geometry and atmosphere stubs. It does not
+measure live Orbit, validate DX12/WebGPU, or establish a runtime speedup.

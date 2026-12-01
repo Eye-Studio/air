@@ -417,7 +417,7 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   return { files, manifest, helpersWGSL: helpers };
 }
 
-function compactOpaqueGlassTransport(graph) {
+function compactOpaqueGlassTransport(graph, { reconstructLeaf = false } = {}) {
   const names = ['glass-prepare.wgsl', 'glass-expand.wgsl', 'glass-lighting.wgsl',
     'glass-solar-lighting.wgsl', 'glass-compose.wgsl'];
   if (!graph?.files || Object.keys(graph.files).join() !== names.join()
@@ -428,7 +428,8 @@ function compactOpaqueGlassTransport(graph) {
   const parentFields = [
     { name: 'pathDist', type: 'f32' },
     { name: 'skipAtm', type: 'f32' },
-    { name: 'leaf', type: 'GlassContinuationLeaf' },
+    ...(reconstructLeaf ? [{ name: 'hit', type: 'Hit' }, { name: 'color', type: 'vec3f' }]
+      : [{ name: 'leaf', type: 'GlassContinuationLeaf' }]),
   ];
   const pixelFields = [
     { name: 'base', type: 'GlassStagePixel' },
@@ -436,6 +437,7 @@ function compactOpaqueGlassTransport(graph) {
   ];
   const types = {
     f32: { size: 4, alignment: 4 },
+    vec3f: { size: 12, alignment: 16 },
     Hit: graph.manifest.layouts.Hit,
     GlassContinuationLeaf: graph.manifest.layouts.GlassContinuationLeaf,
     GlassStagePixel: graph.manifest.layouts.GlassStagePixel,
@@ -498,9 +500,9 @@ function compactOpaqueGlassTransport(graph) {
   for (var legIndex = 0u; legIndex < legCount; legIndex++) {
     let leg = glassStageRecords[recordIndex].base.legs[legIndex];
 ${resolveSetup}
-${opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].pathDist = dist;
+${reconstructLeaf ? '' : opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].pathDist = dist;
     glassStageRecords[recordIndex].parents[legIndex].skipAtm = skipAtm;
-    glassStageRecords[recordIndex].parents[legIndex].leaf = leaf;
+    glassStageRecords[recordIndex].parents[legIndex].${reconstructLeaf ? 'hit = resolved' : 'leaf = leaf'};
   }
 }`;
 
@@ -529,6 +531,20 @@ ${eligibility}  let legCount = u32(glassStageRecords[recordIndex].base.legCount)
       next = next
         .replace(functionRange(next, 'continuationComposeStoredLeg').text, dryStoredLeg)
         .replace(functionRange(next, 'continuationComposeStored').text, dryStoredCompose);
+    }
+    if (reconstructLeaf) {
+      if (i === 2 || i === 3) {
+        const load = '  let leaf = glassStageRecords[recordIndex].parents[legIndex].leaf;';
+        splitContinuationOnce(next, load);
+        next = next.replace(load, `  let leg = glassStageRecords[recordIndex].base.legs[legIndex];
+  var leaf: GlassContinuationLeaf;
+  leaf.ro = leg.ro;
+  leaf.rd = leg.rd;
+  leaf.fullShade = leg.fullShade;
+  leaf.useShaded = leg.useShaded;
+  leaf.hit = glassStageRecords[recordIndex].parents[legIndex].hit;${i === 3 ? '\n  leaf.color = glassStageRecords[recordIndex].parents[legIndex].color;' : ''}`);
+      }
+      next = next.replaceAll('parents[legIndex].leaf.', 'parents[legIndex].');
     }
     files[names[i]] = next;
   }
