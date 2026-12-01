@@ -116,6 +116,7 @@
     let phaseStart = 0;
     let activeProcess = '';
     let activePhaseLabel = '';
+    let activeDetail = '';
     let activePhaseIndex = 0;
     let activePhaseTotal = 0;
 
@@ -139,7 +140,7 @@
       if (activeProcess) {
         processLine = `${activeProcess} · step ${activePhaseIndex}/${activePhaseTotal} · ${activePhaseLabel} · ${elapsedSec()}s${suffix || ''}`;
       } else if (activePhaseLabel) {
-        processLine = `${activePhaseLabel} · ${elapsedSec()}s${suffix || ''}`;
+        processLine = `${activePhaseLabel}${activeDetail ? ` · ${activeDetail}` : ''} · ${elapsedSec()}s${suffix || ''}`;
       }
       setBootProgress(pct, bootLine, processLine);
     }
@@ -164,6 +165,7 @@
       phaseStart = 0;
       activeProcess = '';
       activePhaseLabel = '';
+      activeDetail = '';
       activePhaseIndex = 0;
       activePhaseTotal = 0;
       bootStageHistory = [];
@@ -200,6 +202,7 @@
       activePhaseIndex = phaseNum;
       activePhaseTotal = phaseTotal;
       activePhaseLabel = phaseLabel;
+      activeDetail = '';
       phaseStart = performance.now();
       openHistoryPhase(phaseLabel);
       stopTimer();
@@ -265,6 +268,11 @@
     runStep.publishSuccess = publishSuccess;
     runStep.getStep = () => phaseIndex;
     runStep.getTotal = () => totalPhases;
+    runStep.setCorePass = passId => {
+      if (activePhaseLabel !== 'Pro Render · core passes') return;
+      activeDetail = /^[a-zA-Z0-9]+$/.test(passId) ? passId : '';
+      renderActive('');
+    };
     return runStep;
   }
 

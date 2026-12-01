@@ -19,12 +19,15 @@ function fixture() {
   vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8'),
     {window,GPUShaderStage:{COMPUTE:4},console:{info(){}},performance:{now:()=>0}});
   const device={createBindGroupLayout:descriptor=>descriptor,createPipelineLayout:descriptor=>descriptor};
+  const bootPasses=[];
+  const onStage=(_label,work)=>work();
+  onStage.setCorePass=id=>bootPasses.push(id);
   const create=progressiveCore=>window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device,{
-    progressiveCore,maxSpheres:32,sceneBuffers:{},sceneTextures:{},worldGeometry:true,primaryWater:false,
+    progressiveCore,onStage,maxSpheres:32,sceneBuffers:{},sceneTextures:{},worldGeometry:true,primaryWater:false,
     primaryTransmission:false,cloudTransport:false,pipelineCache:{async getCompute(_device,descriptor){
       calls.push(descriptor.code); if(descriptor.code==='directLeaf')await direct; return {id:descriptor.code};
     }}});
-  return {create,calls,release};
+  return {create,calls,release,bootPasses};
 }
 test('actual pipeline factory returns only preview-ready; publication waits for a frame boundary',async()=>{
   const f=fixture(),api=await f.create(true);
@@ -41,6 +44,7 @@ test('actual pipeline factory returns only preview-ready; publication waits for 
   assert.equal(api.isCoreReady(),true);
   assert.deepEqual(Array.from(api.getDispatchPlan().passes),['trace','direct','atmosphere','output']);
   assert.equal(f.calls.filter(id=>id==='trace').length,1); assert.equal(f.calls.filter(id=>id==='output').length,1);
+  assert.deepEqual(f.bootPasses,[]);
   await api.stopCompilation();
 });
 test('ordinary factory still waits for canonical core and never compiles preview',async()=>{
@@ -49,6 +53,7 @@ test('ordinary factory still waits for canonical core and never compiles preview
   await Promise.resolve();await Promise.resolve(); assert.equal(returned,false);
   f.release(); const api=await created;
   assert.equal(api.isCoreReady(),true); assert.equal(f.calls.includes('preview'),false);
+  assert.deepEqual(f.bootPasses,f.calls);
   assert.deepEqual(Array.from(api.getDispatchPlan().passes),['trace','direct','atmosphere','output']);
   await api.stopCompilation();
 });

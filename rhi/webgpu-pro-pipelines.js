@@ -597,6 +597,7 @@
         options.assertWanted?.();
         requireBankOpen(bank);
         const started = performance.now();
+        if (options.coreBoot) onStage?.setCorePass?.(passId);
         notePreparation(bank, passId, 'preparing');
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
@@ -674,7 +675,9 @@
     }
 
     const prepareCanonicalCore = () => reportStage('Pro Render · core passes', async () => {
-      const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, { quiet: true })));
+      const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, {
+        quiet: true, coreBoot: !progressiveCore,
+      })));
       const failure = results.find(result => result.status === 'rejected');
       if (failure) throw failure.reason;
     });

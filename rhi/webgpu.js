@@ -331,6 +331,7 @@ async function createWebGPURHI(canvas, {
       checkOpen();
       return result;
     };
+    onStage.setCorePass = passId => reportStage?.setCorePass?.(passId);
     checkOpen();
     await onStage?.('WebGPU · init');
     const wantGpuTiming = framePerfGpuTimingRequested();
