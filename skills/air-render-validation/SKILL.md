@@ -172,6 +172,12 @@ loopback with frame profiling. This uses the shared finite visibility budget
 already used on Earth/Rocket. The RHI excludes cloud and cooperative banks;
 Orbit defaults are unchanged. Compare warmed frame/pass timings and matched
 images before any default change.
+Sequential startup smoke on d10ac0240 at the same waypoint and resident ETOPO
+window: bounded atmosphere 49.41 ms median / 66.04 ms p95 (30 pass samples);
+following canonical control 48.76 / 72.09 ms (27). No median win; do not
+promote this Orbit gate. Wall-clock sun angle and clocks were not locked,
+no matched image was captured, and preview frames contaminate frame totals.
+The near-grazing finite-surface branch specifically remains unqualified.
 
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.
