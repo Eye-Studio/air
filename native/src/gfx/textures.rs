@@ -150,7 +150,7 @@ impl DecodedSceneTextures {
         .map(|(decoded, _)| decoded)
     }
 
-    /// Native Orbit practical warmup only; ignored when the env directory is unset or pins fail.
+    /// Native dry-world warmup; uses authored JPEGs if the derivative is absent or fails pins.
     pub(crate) fn load_for_scene_orbit_derivative_ab(
         project_root: &Path,
         max_texture_dim: u32,

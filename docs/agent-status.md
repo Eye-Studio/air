@@ -90,6 +90,13 @@ Native character texture loading also decodes aliased material paths once
 per load while retaining separate GPU slots; the canonical atlas/flip test
 passed. The observed 4 s run predates that deduplication.
 
+Dry-world warmup now shares the existing validated overview PNG loader
+between Earth, Rocket and Orbit; Forest and water profiles are unchanged.
+Windows/Jolt Vulkan windowed QA with the pinned directory explicitly set
+logged both 4096x2048 PNG hits and a real z7 atlas publication in Earth
+and Rocket, about 4 s from warmup start in each run. Missing or rejected
+derivatives retain the authored JPEG path. These are not cold-cache timings.
+
 ## Native orbit staged cache reentry (2026-12-01)
 
 RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
