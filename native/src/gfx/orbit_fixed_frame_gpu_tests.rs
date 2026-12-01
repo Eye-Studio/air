@@ -2404,6 +2404,17 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
     let mut camera = authored.default_camera();
     camera.mode = CameraMode::Ball;
     camera.follow_player(player.position, snapshot.character.up, &authored);
+    let high_view = std::env::var("AIR_OVERVIEW_CELL_AB_HIGH_VIEW").as_deref() == Ok("1");
+    if high_view {
+        let center = authored.body_center_world();
+        let radius = authored.gravity_body_radius_f64();
+        let altitude = 120_000.0;
+        let radial = crate::math::Vec3::body_up(camera.pos, center);
+        camera.mode = CameraMode::Free;
+        camera.pos = center.add(radial.scale(radius + altitude));
+        camera.pitch = -(radius / (radius + altitude)).acos().to_degrees();
+        println!("Overview ABBA high view: altitude={altitude}m pitch={:.3}", camera.pitch);
+    }
     let basis = camera.basis_for_scene(&authored);
     let mut frame = FrameState::default();
     frame.apply_scene_settings(&authored, &Settings::default());

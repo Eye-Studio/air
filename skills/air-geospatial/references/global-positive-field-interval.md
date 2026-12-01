@@ -150,4 +150,11 @@ DX12 on the same RTX 3060 Ti also passed the 192-step grazing witness
 DX12 the two primary/HDR hashes matched, and paired trace delta was -0.013 ms
 (0.577 to 0.564 ms medians). The full test took 97.50 s wall time including
 setup; that is neither frame latency nor an isolated shader compile timing.
-Other views and hardware remain untested.
+
+A second Vulkan view (`AIR_OVERVIEW_CELL_AB_HIGH_VIEW=1`) at 120 km,
+pitched -11.034 degrees toward the horizon, produced different primary and
+HDR hashes. The sampled top/bottom luminance averages matched to four decimal
+places, but that does not establish image equivalence. Paired trace cost
+increased by 0.023 ms (0.375 to 0.396 ms medians). Leave the candidate in QA
+until hit/miss and depth differences are classified. Other hardware remains
+untested.
