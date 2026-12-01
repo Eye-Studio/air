@@ -592,6 +592,33 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         window.terrain_tile,
     );
 
+    if std::env::var("AIR_INDEXED_BMNG_GPU_LEVEL_TRANSITION").as_deref() == Ok("1") {
+        let parent = crate::world::indexed_bmng_imagery::indexed_bmng_window_at(
+            inside_lat, inside_lon, 6,
+        ).unwrap();
+        let mut previous_tile = frame.terrain_tile;
+        let mut previous_hdr = inside_on;
+        for (footprint, target) in [(800.0, &parent), (100.0, &window)] {
+            residency.observe_projected_camera(
+                inside.cam_pos, inside.body_center, admission_root.clone(), footprint,
+                BODY_RADIUS as f32,
+            );
+            assert_eq!(residency.owner().target_window_key(), Some(target.window_key.as_str()));
+            publish(&mut residency, &mut frame);
+            assert_eq!(frame.terrain_tile, previous_tile);
+            assert_eq!(harness.render(&frame, &inside), previous_hdr);
+            wait_for_atlas(&mut residency);
+            publish(&mut residency, &mut frame);
+            assert_eq!(frame.terrain_tile, target.terrain_tile);
+            let hdr = harness.render(&frame, &inside);
+            assert!(rgb_l1(hdr, inside_off) > COLOR_MIN_DELTA);
+            previous_tile = frame.terrain_tile;
+            previous_hdr = hdr;
+        }
+        assert_eq!(previous_hdr, inside_on);
+        println!("Indexed BMNG GPU verified z7 -> z6 -> z7 without an overview frame");
+    }
+
     if let Some(wrapped) = wrapped {
         residency.observe_projected_camera(
             wrapped.cam_pos, wrapped.body_center, admission_root.clone(), 100.0, BODY_RADIUS as f32,
