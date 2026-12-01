@@ -161,3 +161,18 @@ The Chrome run remained at `Pro Render / core passes` (phase 8/24) after
 96.6 s with zero scene frames; stopped the isolated tab and server. This
 did not reach Glass, so neither the runtime variant nor browser frame cost
 was verified in the full scene.
+
+Browser Orbit control without `reconstructedGlassQA`: Chrome's existing
+`[WebGPU]` events reported Trace ready after 19.483 s, then DirectPrepare
+started and never reported ready before the bounded 68.5 s boot observation
+ended. Zero scene frames. This reproduces the startup delay without changing
+Glass and identifies DirectPrepare as the outstanding stage, not a confirmed
+driver hang. Next isolate first-frame admission from canonical direct work.
+
+With `progressiveCore=1` on loopback Chrome, Orbit showed a labeled GBuffer
+preview with character and rings while canonical work was still pending.
+HUD recorded 24 scene frames before Atmosphere reported ready (25.248 s),
+and DirectLighting was outstanding at close. Trace and DirectPrepare were
+warm in this run (292/204 ms), unlike the earlier control. This verifies
+preview-before-canonical ordering, not a cold-paired startup improvement,
+final image quality, reflection admission, or ordinary game FPS.
