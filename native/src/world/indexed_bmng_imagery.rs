@@ -936,7 +936,7 @@ mod tests {
         let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
         let pack = root.join(pack_rel);
         write_v3_z7_fixture(&pack, |_| {});
-        write_column_with_rows(pack, 7, 1, &[0, 1]);
+        write_column_with_rows(&pack, 7, 1, &[0, 1]);
         let jpeg = labeled_z7_jpeg_512();
         let digest = sha256_hex(&jpeg);
         for rel in ["7/0/0", "7/1/0", "7/0/1", "7/1/1"] {
@@ -970,7 +970,7 @@ mod tests {
         let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
         let pack = root.join(pack_rel);
         write_v3_z7_fixture(&pack, |_| {});
-        write_column_with_rows(pack, 7, 1, &[0, 1]);
+        write_column_with_rows(&pack, 7, 1, &[0, 1]);
         let jpeg = [0xff, 0xd8, 0xff, 0xd9];
         std::fs::write(pack.join("7/0/0.jpg"), &jpeg).unwrap();
         let err = admit_indexed_bmng_z7_window_atlas_test_seam(&root, pack_rel, 0, 0, false)
@@ -986,7 +986,7 @@ mod tests {
         let pack_rel = "assets/world/imagery/fixture-indexed-bmng-tiles-lod";
         let pack = root.join(pack_rel);
         write_v3_z7_fixture(&pack, |_| {});
-        write_column_with_rows(pack, 7, 1, &[0, 1]);
+        write_column_with_rows(&pack, 7, 1, &[0, 1]);
         let err = admit_indexed_bmng_z7_window_atlas(&root, pack_rel, 0, 0)
             .expect_err("synthetic manifest");
         assert!(err.contains("pinned manifest identity"));

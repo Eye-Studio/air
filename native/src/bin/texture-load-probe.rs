@@ -4,6 +4,8 @@
 #![allow(dead_code)]
 #[path = "../platform/mod.rs"]
 mod platform;
+#[path = "../world/mod.rs"]
+mod world;
 #[path = "../gfx/textures.rs"]
 mod textures;
 
