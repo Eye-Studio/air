@@ -10,6 +10,11 @@ stall. CSS presentation size was unchanged. This does not identify a
 Chromium Viz branch or provide an engine workaround; do not lower game
 resolution on this evidence alone. QA tab and server stopped.
 
+With `?small=1&smallCss=1`, both the backing buffer and visible CSS
+rectangle measured 64x64. Chrome visible/focused canvas clear, 16 samples:
+RAF median/p95 1008.20/1008.40 ms. A large CSS footprint is not necessary
+either. This was a separate run, not a timing rank between CSS sizes.
+
 ## Native Earth imagery after stale-request fix (2026-12-02)
 
 `1a2a2d8bd`: 280 native library tests passed, 37 ignored. Explicit installed
