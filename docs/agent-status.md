@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Native indexed BMNG CPU seam follow-up (2026-12-01)
+
+Staged the 11-file fixture (232,832 bytes) on the QA drive. Ran the existing
+native release test executable directly with `AIR_INDEXED_BMNG_QA_FIXTURE`
+pointing to the fixture project root and arguments
+`indexed_bmng_imagery::tests --ignored --nocapture`: **1 passed, 0 failed**.
+`qa_fixture_admits_west_and_east_windows_from_env` exercised production CPU
+atlas admission for z7 origins `(127, 47)` and `(128, 47)` and compared their
+shared tile. This is a CPU witness, not a GPU upload or platform parity result.
+
 ## Handoff (`5d6f1ba93`, 2026-12-01)
 
 Coordinator verified offline **indexed_bmng** CPU tests on this revision:
