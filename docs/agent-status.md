@@ -63,6 +63,13 @@ to `directPrepare`, 7.612 s to `atmosphere`, 3.311 s to `directLighting`,
 and 1.953 s to `directSolarVisibility` before base readiness. These are
 one-run compile timings, not guaranteed cold-cache measurements.
 
+Startup candidate check: the existing WorldDryRelief interval shader A/B
+compiled `directPrepare` in 2.523/2.561 s and `atmosphere` in
+1.707/1.710 s (baseline/candidate, same Vulkan process, not cold-cache).
+The Earth overview ABBA retained exact primary/HDR and measured paired
+atmosphere GPU delta -0.231 ms, but this is not a startup improvement.
+Keep the candidate opt-in; separate pipeline reuse from GPU execution cost.
+
 ## Native orbit staged cache reentry (2026-12-01)
 
 RTX 3060 Ti/Vulkan, windowed Orbit -> Earth -> Orbit: the staged pipeline
