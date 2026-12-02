@@ -54,6 +54,16 @@ The native host uses wgpu24; Cargo descriptions alone are not support evidence.
   --require-static-crt` only after a successful link; the gate checks PE imports
   (`staticVcImportsAbsent`) and does not prove runtime play, FPS, or clean-machine
   closure. No static-CRT build was run in this worktree.
+  **Static package follow-up (`77470dd96`, 2026-12-02):** offline Windows
+  release with Jolt and OpenXR/Vulkan; 24 manifest entries / 110,539,392 B.
+  All entry sizes and SHA-256 digests verified; inventory contains no
+  unlisted files other than the manifest. PE audit found no Visual C++
+  runtime imports or unclassified imports. No bundled DXC or offline BMNG
+  pyramid. From an unrelated working directory without resource overrides,
+  the Lab reported base and reflections readiness on RTX 3060 Ti in
+  1.15 s (Vulkan) and 7.25 s (DX12), with uncontrolled caches. This is
+  same-machine startup evidence, not clean-machine, image, FPS, or store
+  acceptance. `publicationReady` remains false.
   **2026-12-02 DXC pair staging (tooling only):** opt-in
   `--dxc-runtime-dir <absolute-redist-directory>` on
   `tools/native-demo-package.mjs` validates caller-supplied
