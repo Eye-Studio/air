@@ -21,6 +21,16 @@ Open: rebind the Android surface without invalidating ready GPU assets if
 safe; preserve recovery for incompatible surfaces and lost devices. Actual
 physical install, graphics/performance and XR/store acceptance remain open.
 
+Follow-up `725cf955b`: Android now detaches the old surface while retaining
+the ready renderer, and falls back to cold initialization on a rejected
+reattach. The x86_64 APK with the device-lost callback and scoped configure
+errors retained the Orbit renderer across HOME/HOT on the same host-GPU AVD:
+same PID and one scene warmup, with detach/reattach logged. No actual device
+loss was injected. The ARM64 debug APK built offline from the integrated
+revision; ABI, v2 signature and 16 KiB ZIP alignment passed. APK SHA-256:
+`6479d201899d04783840d8ca6799848dd82ed18a550c62ffdaf86619bbc0ba73`.
+Physical Android installation and runtime are still unverified.
+
 ## Orbit directional shadow QA (2026-12-02)
 
 Draft PR revision `269de9d98` adds build-only
