@@ -76,6 +76,35 @@ impl ShaderProfile {
         std::env::var("AIR_NATIVE_EARTH_SATELLITE_IMAGERY").as_deref() == Ok("1")
     }
 
+    /// Opt-in native WorldDryRelief boot: clear-cloud DirectPrepare+Atmosphere before first present;
+    /// canonical modules publish on the optional scheduler after a confirmed present.
+    pub fn native_progressive_cloud_first_present_enabled() -> bool {
+        std::env::var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT").as_deref() == Ok("1")
+    }
+
+    /// Same env gate, but only on supported Windows desktop window presentation (not XR/headless/mobile).
+    pub fn native_progressive_cloud_first_present_for_window_presentation() -> bool {
+        #[cfg(target_os = "windows")]
+        {
+            Self::native_progressive_cloud_first_present_enabled()
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let _ = ();
+            false
+        }
+    }
+
+    /// Assembler-exported clear-cloud boot direct prepare (WorldDryRelief progressive path only).
+    pub fn progressive_cloud_boot_direct_prepare_source() -> &'static str {
+        include_str!("../../shaders/generated/qa/progressive-cloud-boot-direct-prepare.wgsl")
+    }
+
+    /// Assembler-exported clear-cloud boot atmosphere (WorldDryRelief progressive path only).
+    pub fn progressive_cloud_boot_atmosphere_source() -> &'static str {
+        include_str!("../../shaders/generated/qa/progressive-cloud-boot-atmosphere.wgsl")
+    }
+
     /// Env/data-root indexed BMNG opt-in (`1`, or absolute `AIR_NATIVE_BMNG_DATA_ROOT` when unset).
     pub fn native_indexed_bmng_imagery_enabled() -> bool {
         matches!(
@@ -589,6 +618,38 @@ mod tests {
                 assert_eq!(profile.validate(required).is_ok(), accepted);
             }
         }
+    }
+
+    #[test]
+    fn progressive_cloud_first_present_defaults_off_and_requires_explicit_env() {
+        let prior = std::env::var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT").ok();
+        std::env::remove_var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT");
+        assert!(!ShaderProfile::native_progressive_cloud_first_present_enabled());
+        std::env::set_var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT", "1");
+        assert!(ShaderProfile::native_progressive_cloud_first_present_enabled());
+        match prior {
+            Some(value) => std::env::set_var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT", value),
+            None => std::env::remove_var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT"),
+        }
+    }
+
+    #[test]
+    fn progressive_cloud_boot_wgsl_differs_from_canonical_relief_modules() {
+        let profile = ShaderProfile::WorldDryRelief;
+        let boot_direct = ShaderProfile::progressive_cloud_boot_direct_prepare_source();
+        let boot_atmosphere = ShaderProfile::progressive_cloud_boot_atmosphere_source();
+        let canonical_direct = profile
+            .source("ray-profiles/world-dry-relief/direct-prepare.wgsl")
+            .expect("canonical direct prepare");
+        let canonical_atmosphere = profile
+            .source("ray-profiles/world-dry-relief/ray-atmosphere.wgsl")
+            .expect("canonical atmosphere");
+        assert_ne!(boot_direct, canonical_direct);
+        assert_ne!(boot_atmosphere, canonical_atmosphere);
+        assert!(boot_direct.contains("vec3f(0.0)"));
+        assert!(!boot_direct.contains("getPrimarySkyColorFromProMiss"));
+        assert!(canonical_direct.contains("getPrimarySkyColorFromProMiss"));
+        assert!(boot_atmosphere.contains("quantizeToF16(getPrimarySkyColor(rd))"));
     }
 
     #[test]

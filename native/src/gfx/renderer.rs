@@ -71,11 +71,15 @@ pub struct GpuRenderer {
         WarmupRequest,
         OptionalKind,
         mpsc::Receiver<Result<OptionalPasses, String>>,
+        std::sync::Arc<()>,
     )>,
     optional_failures: Vec<(OptionalKind, String)>,
     cached_relief_reflections: Option<OptionalPasses>,
     cached_relief_base: Option<(OverviewCellRuntimeTraceArm, ProFrameGraph)>,
     overview_cell_runtime_trace_arm: OverviewCellRuntimeTraceArm,
+    progressive_cloud_session: bool,
+    progressive_cloud_first_presented: bool,
+    graph_session: std::sync::Arc<()>,
     ray_warmup: RayWarmupState,
     max_texture_dim: u32,
     post_pipelines: PostPipelines,
@@ -460,6 +464,9 @@ impl GpuRenderer {
             cached_relief_reflections: None,
             cached_relief_base: None,
             overview_cell_runtime_trace_arm: OverviewCellRuntimeTraceArm::Production,
+            progressive_cloud_session: false,
+            progressive_cloud_first_presented: false,
+            graph_session: std::sync::Arc::new(()),
             ray_warmup: RayWarmupState::Idle,
             max_texture_dim: shared.max_texture_dim,
             post_pipelines: shared.post_pipelines,
@@ -873,18 +880,46 @@ impl GpuRenderer {
             self.max_texture_dim,
             self.progress.clone(),
             cached_base,
+            self.graph_session.clone(),
         );
+    }
+
+    fn record_progressive_cloud_failure_once(&mut self, error: String) {
+        if !self
+            .optional_failures
+            .iter()
+            .any(|(kind, _)| *kind == OptionalKind::ProgressiveCloudCanonical)
+        {
+            self.optional_failures
+                .push((OptionalKind::ProgressiveCloudCanonical, error));
+        }
     }
 
     pub fn poll_ray_warmup(&mut self) -> bool {
         let mut became_ready = false;
+        let warmup_job = self.ray_warmup.running_job();
+        let session = self.graph_session.clone();
         if let Some(result) = poll_ray_warmup(&mut self.ray_warmup) {
-            if let Ok(ready) = result {
-                if ready.request == self.requested_warmup {
+            let accepted = warmup_job.as_ref().is_some_and(|job| {
+                job.request == self.requested_warmup
+                    && std::sync::Arc::ptr_eq(&job.session, &session)
+            });
+            if !accepted {
+                log::warn!(
+                    "Ignored stale ray warmup completion profile={}",
+                    warmup_job
+                        .map(|j| j.request.profile.id())
+                        .unwrap_or("unknown")
+                );
+            } else {
+            match result {
+                Ok(ready) => {
                     self.scene_textures = ready.scene_textures;
                     self.frame_state.terrain_tile =
                         ready.earth_spawn_terrain_tile.unwrap_or([0.0; 4]);
-                    self.graph = Some(ready.graph);
+                    let mut graph = ready.graph;
+                    graph.bind_graph_session(&self.graph_session);
+                    self.graph = Some(graph);
                     self.character = ready.character;
                     self.rigid = ready.rigid;
                     self.plume = ready.plume;
@@ -928,12 +963,16 @@ impl GpuRenderer {
                     self.frame_targets.first_pass = true;
                     became_ready = true;
                 }
+                Err(error) => {
+                    log::error!("ray-warmup failed: {error}");
+                }
+            }
             }
         }
         let optional_result =
             self.optional_job
                 .as_ref()
-                .and_then(|(_, _, rx)| match rx.try_recv() {
+                .and_then(|(_, _, rx, _)| match rx.try_recv() {
                     Ok(result) => Some(result),
                     Err(mpsc::TryRecvError::Empty) => None,
                     Err(mpsc::TryRecvError::Disconnected) => {
@@ -941,24 +980,54 @@ impl GpuRenderer {
                     }
                 });
         if let Some(result) = optional_result {
-            let (request, kind, _) = self.optional_job.take().unwrap();
-            if request == self.requested_warmup {
+            let (request, kind, _, job_session) = self.optional_job.take().unwrap();
+            let session = self.graph_session.clone();
+            let accepted = request == self.requested_warmup
+                && std::sync::Arc::ptr_eq(&job_session, &session)
+                && self
+                    .graph
+                    .as_ref()
+                    .is_some_and(|graph| graph.graph_session_matches(&session));
+            if !accepted {
+                log::warn!(
+                    "Ignored stale optional completion: {kind:?} profile={}",
+                    request.profile.id()
+                );
+            } else {
                 match result {
                     Ok(passes) => {
                         if let Some(graph) = &mut self.graph {
-                            graph.attach(passes);
-                            log::info!(
-                                "Shared Pro optional ready: {kind:?} profile={}",
-                                request.profile.id()
-                            );
-                            self.graph_targets = None;
-                            self.post_camera_valid = false;
-                            self.frame_targets.first_pass = true;
+                            let revision_before = graph.revision();
+                            let published = graph.attach(passes);
+                            if kind == OptionalKind::ProgressiveCloudCanonical && !published {
+                                self.record_progressive_cloud_failure_once(
+                                    "Progressive cloud canonical attach rejected".into(),
+                                );
+                            } else if graph.revision() > revision_before {
+                                if kind == OptionalKind::ProgressiveCloudCanonical {
+                                    log::info!(
+                                        "Shared Pro progressive cloud canonical ready profile={}",
+                                        request.profile.id()
+                                    );
+                                } else {
+                                    log::info!(
+                                        "Shared Pro optional ready: {kind:?} profile={}",
+                                        request.profile.id()
+                                    );
+                                }
+                                self.graph_targets = None;
+                                self.post_camera_valid = false;
+                                self.frame_targets.first_pass = true;
+                            }
                         }
                     }
                     Err(error) => {
                         log::error!("Optional {kind:?}: {error}");
-                        self.optional_failures.push((kind, error));
+                        if kind == OptionalKind::ProgressiveCloudCanonical {
+                            self.record_progressive_cloud_failure_once(error);
+                        } else {
+                            self.optional_failures.push((kind, error));
+                        }
                     }
                 }
             }
@@ -987,6 +1056,70 @@ impl GpuRenderer {
         self.ray_warmup
             .failed_message()
             .or_else(|| self.optional_failures.last().map(|(_, e)| e.as_str()))
+    }
+
+    fn progressive_cloud_window_presentation_active(&self) -> bool {
+        self.progressive_cloud_session
+            && self.has_window_surface()
+            && ShaderProfile::native_progressive_cloud_first_present_for_window_presentation()
+    }
+
+    fn schedule_progressive_cloud_canonical(&mut self) {
+        if !self.progressive_cloud_window_presentation_active()
+            || !self.progressive_cloud_first_presented
+        {
+            return;
+        }
+        if self.ray_warmup.is_running() || self.optional_job.is_some() {
+            return;
+        }
+        let Some(graph) = &self.graph else {
+            return;
+        };
+        if !graph.needs_progressive_cloud_canonical() {
+            return;
+        }
+        if self
+            .optional_failures
+            .iter()
+            .any(|(kind, _)| *kind == OptionalKind::ProgressiveCloudCanonical)
+        {
+            return;
+        }
+        let profile = graph.profile;
+        let request = self.requested_warmup;
+        if request.profile != ShaderProfile::WorldDryRelief
+            || !ShaderProfile::native_progressive_cloud_first_present_for_window_presentation()
+        {
+            return;
+        }
+        if let Err(error) = ProFrameGraph::queue_progressive_cloud_canonical(&self.progress) {
+            self.record_progressive_cloud_failure_once(error);
+            return;
+        }
+        let progress = self.progress.clone();
+        let device = self.device.clone();
+        let job_session = self.graph_session.clone();
+        let (tx, rx) = mpsc::channel();
+        let kind = OptionalKind::ProgressiveCloudCanonical;
+        log::debug!(
+            "Shared Pro progressive cloud canonical after present profile={}",
+            profile.id()
+        );
+        match std::thread::Builder::new()
+            .name("pro-optional-warmup".into())
+            .spawn(move || {
+                let result = pollster::block_on(OptionalPasses::compile(
+                    &device,
+                    profile,
+                    kind,
+                    &progress,
+                ));
+                let _ = tx.send(result);
+            }) {
+            Ok(_) => self.optional_job = Some((request, kind, rx, job_session)),
+            Err(e) => self.record_progressive_cloud_failure_once(format!("Shader worker: {e}")),
+        }
     }
 
     fn schedule_optional(&mut self) {
@@ -1072,7 +1205,7 @@ impl GpuRenderer {
                     pollster::block_on(OptionalPasses::compile(&device, profile, kind, &progress));
                 let _ = tx.send(result);
             }) {
-            Ok(_) => self.optional_job = Some((request, kind, rx)),
+            Ok(_) => self.optional_job = Some((request, kind, rx, self.graph_session.clone())),
             Err(e) => self
                 .optional_failures
                 .push((kind, format!("Shader worker: {e}"))),
@@ -1243,11 +1376,17 @@ impl GpuRenderer {
             relief_packet,
         );
         let trace_arm = overview_trace_selection.arm();
+        let progressive_cloud_session = profile == ShaderProfile::WorldDryRelief
+            && self.has_window_surface()
+            && ShaderProfile::native_progressive_cloud_first_present_for_window_presentation();
+        self.progressive_cloud_session = progressive_cloud_session;
+        self.progressive_cloud_first_presented = false;
         let request = WarmupRequest {
             profile,
             actors,
             earth_spawn_imagery: satellite_imagery_opt_in,
             overview_cell: overview_trace_selection.overview_cell,
+            progressive_cloud_boot: progressive_cloud_session,
         };
         let staged_planet_relief = prepare_planet_relief_frame_transaction(
             &self.device,
@@ -1271,6 +1410,7 @@ impl GpuRenderer {
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
         if warmup_request_changed || trace_arm_changed {
+            self.graph_session = std::sync::Arc::new(());
             let previous_trace_arm = self.overview_cell_runtime_trace_arm;
             self.requested_warmup = request;
             self.overview_cell_runtime_trace_arm = trace_arm;
@@ -1570,6 +1710,12 @@ impl GpuRenderer {
         // Present the usable base graph before letting an optional compiler
         // worker contend with the render path for the same device.
         if draw_scene && ray_ready {
+            if self.progressive_cloud_window_presentation_active()
+                && !self.progressive_cloud_first_presented
+            {
+                self.progressive_cloud_first_presented = true;
+            }
+            self.schedule_progressive_cloud_canonical();
             self.schedule_optional();
         } else if let Some(p) = &mut self.frame_profile {
             p.idle_present();

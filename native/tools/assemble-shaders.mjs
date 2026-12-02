@@ -566,6 +566,57 @@ for (const [label, pair] of [
   writeWgsl(join(qaDir, `global-positive-field-interval-${label}-baseline.wgsl`), baseline);
   writeWgsl(join(qaDir, `global-positive-field-interval-${label}-candidate.wgsl`), candidate);
 }
+/** WorldDryRelief progressive first-present boot: matched clear-cloud (cloudTransport=false) deferred sky split. */
+const progressiveCloudBootParams = Object.freeze({
+  ...reliefProfileParams,
+  cloudTransport: false,
+  cooperativeAtmosphere: false,
+  primarySkyDeferred: true,
+});
+const progressiveCloudBootDirect = manifest.buildDirectTransportWGSL(
+  ray,
+  progressiveCloudBootParams,
+).files['direct-prepare.wgsl'];
+let progressiveCloudBootAtmosphere = manifest.buildRayPassWGSL(ray, 'atmosphere', progressiveCloudBootParams);
+const atmosphereEntry = atomicPassEntryPoint('atmosphere');
+progressiveCloudBootAtmosphere = ctx.window.EngineAtmosphereQueryBudget.build(
+  progressiveCloudBootAtmosphere,
+  ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR,
+);
+progressiveCloudBootAtmosphere = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+  progressiveCloudBootAtmosphere,
+  atmosphereEntry,
+);
+const reliefCanonicalDirect = manifest.buildDirectTransportWGSL(ray, reliefProfileParams).files['direct-prepare.wgsl'];
+let reliefCanonicalAtmosphere = manifest.buildRayPassWGSL(ray, 'atmosphere', reliefProfileParams);
+reliefCanonicalAtmosphere = ctx.window.EngineAtmosphereQueryBudget.build(
+  reliefCanonicalAtmosphere,
+  ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR,
+);
+reliefCanonicalAtmosphere = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+  reliefCanonicalAtmosphere,
+  atmosphereEntry,
+);
+if (!/if \(hit\.t < 0\.0\) \{ color = vec3f\(0\.0\);/.test(progressiveCloudBootDirect)) {
+  throw new Error('Progressive cloud boot direct prepare must seed zero primary MISS');
+}
+if (/getPrimarySkyColorFromProMiss/.test(progressiveCloudBootDirect)) {
+  throw new Error('Progressive cloud boot direct prepare must not retain inline Pro primary-sky MISS');
+}
+if (/cloudPrimaryRadialPixelCoverage/.test(progressiveCloudBootDirect) || /fn cloudFbm/.test(progressiveCloudBootDirect)) {
+  throw new Error('Progressive cloud boot direct prepare must stay clear-cloud');
+}
+if (progressiveCloudBootDirect === reliefCanonicalDirect) {
+  throw new Error('Progressive cloud boot direct prepare must differ from canonical WorldDryRelief export');
+}
+if (progressiveCloudBootAtmosphere === reliefCanonicalAtmosphere) {
+  throw new Error('Progressive cloud boot atmosphere must differ from canonical WorldDryRelief export');
+}
+if (!/quantizeToF16\(getPrimarySkyColor\(rd\)\)/.test(progressiveCloudBootAtmosphere)) {
+  throw new Error('Progressive cloud boot atmosphere missing terminal primary sky reconstruction');
+}
+writeWgsl(join(qaDir, 'progressive-cloud-boot-direct-prepare.wgsl'), progressiveCloudBootDirect);
+writeWgsl(join(qaDir, 'progressive-cloud-boot-atmosphere.wgsl'), progressiveCloudBootAtmosphere);
 writeWgsl(join(outDir, 'atmosphere-segment-cooperative.wgsl'),
   ray.createAtmosphereCooperativeSegmentPassWGSL(
     manifest.buildRayPassWGSL(ray, 'atmosphere', {

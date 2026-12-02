@@ -44,6 +44,8 @@ pub struct WarmupRequest {
     /// Native Planet spawn satellite atlas; ignored unless env opt-in and files verify.
     pub earth_spawn_imagery: bool,
     pub overview_cell: bool,
+    /// Renderer window-admission authority: clear-cloud boot graph (not env-gated in constructors).
+    pub progressive_cloud_boot: bool,
 }
 impl WarmupRequest {
     /// Default warmup demand; spawn satellite imagery stays off unless Planet env opt-in sets it.
@@ -53,6 +55,7 @@ impl WarmupRequest {
             actors,
             earth_spawn_imagery: false,
             overview_cell: false,
+            progressive_cloud_boot: false,
         }
     }
 
@@ -80,6 +83,8 @@ pub enum RayWarmupState {
     Idle,
     Running {
         started: Instant,
+        request: WarmupRequest,
+        warmup_session: std::sync::Arc<()>,
         receiver: mpsc::Receiver<Result<RayWarmupResult, String>>,
     },
     Done,
@@ -148,6 +153,7 @@ pub fn spawn_ray_warmup(
     max_texture_dim: u32,
     progress: ShaderProgress,
     cached_base: Option<ProFrameGraph>,
+    warmup_session: std::sync::Arc<()>,
 ) -> RayWarmupState {
     let (tx, rx) = mpsc::channel();
 
@@ -280,7 +286,11 @@ pub fn spawn_ray_warmup(
                     graph
                 } else {
                     pollster::block_on(ProFrameGraph::new_with_overview_cell(
-                        &device, request.profile, &progress, request.overview_cell,
+                        &device,
+                        request.profile,
+                        &progress,
+                        request.overview_cell,
+                        request.progressive_cloud_boot,
                     ))?
                 };
                 let character = if matches!(request.actors, SceneActors::Astronaut | SceneActors::Forest) {
@@ -335,7 +345,31 @@ pub fn spawn_ray_warmup(
 
     RayWarmupState::Running {
         started: Instant::now(),
+        request,
+        warmup_session,
         receiver: rx,
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RayWarmupJob {
+    pub request: WarmupRequest,
+    pub session: std::sync::Arc<()>,
+}
+
+impl RayWarmupState {
+    pub fn running_job(&self) -> Option<RayWarmupJob> {
+        match self {
+            Self::Running {
+                request,
+                warmup_session,
+                ..
+            } => Some(RayWarmupJob {
+                request: *request,
+                session: warmup_session.clone(),
+            }),
+            _ => None,
+        }
     }
 }
 
@@ -407,6 +441,7 @@ mod tests {
             actors: SceneActors::None,
             earth_spawn_imagery: true,
             overview_cell: false,
+            progressive_cloud_boot: false,
         };
         assert!(
             !planet.textures().lab_materials,
@@ -417,6 +452,7 @@ mod tests {
             actors: SceneActors::None,
             earth_spawn_imagery: true,
             overview_cell: false,
+            progressive_cloud_boot: false,
         };
         assert!(
             lab.textures().lab_materials,

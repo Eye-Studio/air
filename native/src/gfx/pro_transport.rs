@@ -193,6 +193,145 @@ impl ProTransportPass {
         Self::new_reporting_with_overrides(device, profile, kind, progress, &[], false, None).await
     }
 
+    /// Single staged module compile with unchanged bind layouts (progressive canonical publish).
+    pub async fn compile_stage_reporting(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        kind: TransportKind,
+        stage_id: &str,
+        progress: &ShaderProgress,
+        source: &'static str,
+    ) -> Result<(String, wgpu::ComputePipeline, bool, u32), String> {
+        if kind != TransportKind::Direct {
+            return Err("Progressive canonical compile supports Direct prepare only".into());
+        }
+        let graph = profile.graph(kind.id())?;
+        let stride = graph["bytesPerPixel"]
+            .as_u64()
+            .ok_or("Missing Direct record stride")?;
+        if stride == 0 || stride % 16 != 0 {
+            return Err("Invalid Direct scratch stride".into());
+        }
+        let descriptors = graph["stages"]
+            .as_array()
+            .ok_or("Missing Direct stage order")?;
+        let descriptor = descriptors
+            .iter()
+            .find(|d| d["id"].as_str() == Some(stage_id))
+            .ok_or("Missing Direct stage")?;
+        let entry = descriptor["entryPoint"]
+            .as_str()
+            .ok_or("Missing Direct entry")?;
+        let readonly = descriptor["readonly"]
+            .as_bool()
+            .ok_or("Missing Direct scratch access")?;
+        let depth = descriptor
+            .get("workgroupsZ")
+            .map_or(Some(1), |v| v.as_u64())
+            .and_then(|v| u32::try_from(v).ok())
+            .filter(|d| {
+                *d > 0 && *d <= device.limits().max_compute_workgroups_per_dimension
+            })
+            .ok_or("Invalid Direct dispatch depth")?;
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let scene_layout = create_scene_bind_group_layout_with_relief(
+            device,
+            wgpu::ShaderStages::COMPUTE,
+            profile.capabilities().global_relief,
+        );
+        let specs = pro_resources::image_bindings(kind.id())?;
+        let target_entries = pro_resources::layout_entries(&specs);
+        let target_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("pro-direct-targets"),
+            entries: &target_entries,
+        });
+        let scratch_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("pro-direct-scratch"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage {
+                            read_only: readonly,
+                        },
+                        has_dynamic_offset: false,
+                        min_binding_size: NonZeroU64::new(stride),
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: true,
+                        min_binding_size: NonZeroU64::new(16),
+                    },
+                    count: None,
+                },
+            ],
+        });
+        let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("pro-direct-layout"),
+            bind_group_layouts: &[&scene_layout, &target_layout, &scratch_layout],
+            push_constant_ranges: &[],
+        });
+        if let Some(error) = device.pop_error_scope().await {
+            return Err(format!("Direct stage {stage_id} layouts: {error}"));
+        }
+        let start = std::time::Instant::now();
+        progress.start(stage_id);
+        log::info!("compiling {stage_id} profile={}", profile.id());
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some(stage_id),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
+        });
+        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some(stage_id),
+            layout: Some(&layout),
+            module: &module,
+            entry_point: Some(entry),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        if let Some(error) = device.pop_error_scope().await {
+            progress.failed(stage_id);
+            return Err(format!("Direct stage {stage_id}: {error}"));
+        }
+        progress.ready(stage_id);
+        log::info!(
+            "ready {stage_id} ({:.0}ms)",
+            start.elapsed().as_secs_f64() * 1000.0
+        );
+        Ok((
+            stage_id.to_string(),
+            pipeline,
+            readonly,
+            depth,
+        ))
+    }
+
+    pub fn replace_stage_pipeline(
+        &mut self,
+        stage_id: &str,
+        pipeline: wgpu::ComputePipeline,
+        readonly: bool,
+        depth: u32,
+    ) -> Result<(), String> {
+        let stage = self
+            .stages
+            .iter_mut()
+            .find(|s| s.id == stage_id)
+            .ok_or("Missing Direct stage to replace")?;
+        if stage.readonly != readonly || stage.depth != depth {
+            return Err("Canonical Direct stage metadata mismatch".into());
+        }
+        stage.pipeline = pipeline;
+        Ok(())
+    }
+
     /// Opt-in QA only: production graph with one staged Direct module substituted.
     #[cfg(test)]
     pub async fn new_for_qa_direct_prepare_wgsl(
@@ -245,7 +384,7 @@ impl ProTransportPass {
         ).await
     }
 
-    async fn new_reporting_with_overrides(
+    pub(crate) async fn new_reporting_with_overrides(
         device: &wgpu::Device,
         profile: ShaderProfile,
         kind: TransportKind,

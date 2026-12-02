@@ -201,7 +201,13 @@ fn actorless_native_warmup_gpu() {
         let started = Instant::now();
         let reused = cached.is_some();
         let mut state = spawn_ray_warmup(
-            device.clone(), queue.clone(), request, 32, progress.clone(), cached.take(),
+            device.clone(),
+            queue.clone(),
+            request,
+            32,
+            progress.clone(),
+            cached.take(),
+            std::sync::Arc::new(()),
         );
         let ready = loop {
             if let Some(result) = poll_ray_warmup(&mut state) {

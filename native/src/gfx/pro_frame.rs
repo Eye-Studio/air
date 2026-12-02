@@ -35,6 +35,7 @@ pub enum OptionalKind {
     Glossy,
     Indirect,
     Dof,
+    ProgressiveCloudCanonical,
 }
 pub enum OptionalPasses {
     Glass(ProTransportPass),
@@ -45,6 +46,12 @@ pub enum OptionalPasses {
     Glossy(ProTransportPass),
     Indirect(ProImagePass),
     Dof(ProImagePass),
+    ProgressiveCloudCanonical {
+        atmosphere: ProImagePass,
+        direct_prepare: wgpu::ComputePipeline,
+        direct_prepare_readonly: bool,
+        direct_prepare_depth: u32,
+    },
 }
 impl OptionalPasses {
     pub async fn compile(
@@ -95,6 +102,37 @@ impl OptionalPasses {
                 ProImagePass::new_reporting(device, profile, ImagePassKind::OutputDof, progress)
                     .await?,
             ),
+            OptionalKind::ProgressiveCloudCanonical => {
+                progress.start("directPrepare");
+                let (_, pipeline, readonly, depth) = ProTransportPass::compile_stage_reporting(
+                    device,
+                    profile,
+                    TransportKind::Direct,
+                    "directPrepare",
+                    progress,
+                    profile.source(
+                        profile.graph("direct")?["stages"]
+                            .as_array()
+                            .ok_or("Missing Direct stage list")?
+                            .iter()
+                            .find(|s| s["id"] == "directPrepare")
+                            .ok_or("Missing directPrepare descriptor")?["file"]
+                            .as_str()
+                            .ok_or("Missing directPrepare source file")?,
+                    )?,
+                )
+                .await?;
+                let atmosphere = ProImagePass::compile_canonical_atmosphere_reporting(
+                    device, profile, progress,
+                )
+                .await?;
+                Self::ProgressiveCloudCanonical {
+                    atmosphere,
+                    direct_prepare: pipeline,
+                    direct_prepare_readonly: readonly,
+                    direct_prepare_depth: depth,
+                }
+            }
         })
     }
 }
@@ -223,6 +261,9 @@ pub struct ProFrameGraph {
     indirect: Option<ProImagePass>,
     dof: Option<ProImagePass>,
     revision: u64,
+    progressive_cloud_boot: bool,
+    progressive_cloud_canonical: bool,
+    graph_session: Option<std::sync::Arc<()>>,
 }
 pub struct ProFrameTargets {
     owner: std::sync::Arc<()>,
@@ -299,7 +340,7 @@ impl ProFrameGraph {
         profile: ShaderProfile,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
-        Self::new_with_overview_cell(device, profile, progress, false).await
+        Self::new_with_overview_cell(device, profile, progress, false, false).await
     }
 
     pub(super) async fn new_with_overview_cell(
@@ -307,7 +348,12 @@ impl ProFrameGraph {
         profile: ShaderProfile,
         progress: &ShaderProgress,
         overview_cell: bool,
+        progressive_cloud_boot: bool,
     ) -> Result<Self, String> {
+        if progressive_cloud_boot && profile == ShaderProfile::WorldDryRelief {
+            return Self::new_with_progressive_cloud_boot(device, profile, progress, overview_cell)
+                .await;
+        }
         progress.start("trace");
         // Runtime trace module choice (cell-step vs radial positive-return) is resolved inside
         // `ProTracePass::new_for_overview_cell_opt_in` from the same Windows QA env as the renderer.
@@ -347,7 +393,95 @@ impl ProFrameGraph {
             indirect: None,
             dof: None,
             revision: 0,
+            progressive_cloud_boot: false,
+            progressive_cloud_canonical: false,
+            graph_session: None,
         })
+    }
+
+    async fn new_with_progressive_cloud_boot(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+        overview_cell: bool,
+    ) -> Result<Self, String> {
+        progress.start("trace");
+        let compiled = if overview_cell {
+            ProTracePass::new_for_overview_cell_opt_in(device).await
+        } else {
+            ProTracePass::new_for_profile(device, profile).await
+        };
+        let trace = match compiled {
+            Ok(p) => {
+                progress.ready("trace");
+                p
+            }
+            Err(e) => {
+                progress.failed("trace");
+                return Err(e);
+            }
+        };
+        let boot_direct = ShaderProfile::progressive_cloud_boot_direct_prepare_source();
+        let boot_atmosphere = ShaderProfile::progressive_cloud_boot_atmosphere_source();
+        let direct = ProTransportPass::new_reporting_with_overrides(
+            device,
+            profile,
+            TransportKind::Direct,
+            progress,
+            &[("directPrepare", boot_direct)],
+            false,
+            None,
+        )
+        .await?;
+        let atmosphere = ProImagePass::new_reporting_with_source(
+            device,
+            profile,
+            ImagePassKind::Atmosphere,
+            progress,
+            Some(boot_atmosphere),
+        )
+        .await?;
+        let output =
+            ProImagePass::new_reporting(device, profile, ImagePassKind::Output, progress).await?;
+        Ok(Self {
+            owner: std::sync::Arc::new(()),
+            profile,
+            trace,
+            direct,
+            atmosphere,
+            output,
+            reflection: None,
+            early_glass: None,
+            glossy: None,
+            indirect: None,
+            dof: None,
+            revision: 0,
+            progressive_cloud_boot: true,
+            progressive_cloud_canonical: false,
+            graph_session: None,
+        })
+    }
+
+    pub fn needs_progressive_cloud_canonical(&self) -> bool {
+        self.progressive_cloud_boot
+            && !self.progressive_cloud_canonical
+            && self.profile == ShaderProfile::WorldDryRelief
+    }
+
+    pub fn queue_progressive_cloud_canonical(progress: &ShaderProgress) -> Result<(), String> {
+        progress.queue("directPrepare");
+        progress.queue("atmosphere");
+        Ok(())
+    }
+
+    pub(crate) fn bind_graph_session(&mut self, session: &std::sync::Arc<()>) {
+        self.graph_session = Some(session.clone());
+    }
+
+    pub(crate) fn graph_session_matches(&self, session: &std::sync::Arc<()>) -> bool {
+        self.graph_session
+            .as_ref()
+            .is_some_and(|s| std::sync::Arc::ptr_eq(s, session))
     }
 
     /// Opt-in QA: production trace/output with substituted Direct prepare and Atmosphere only.
@@ -393,6 +527,9 @@ impl ProFrameGraph {
             indirect: None,
             dof: None,
             revision: 0,
+            progressive_cloud_boot: false,
+            progressive_cloud_canonical: false,
+            graph_session: None,
         })
     }
 
@@ -447,6 +584,7 @@ impl ProFrameGraph {
             OptionalKind::Glossy => self.glossy.is_some(),
             OptionalKind::Indirect => self.indirect.is_some(),
             OptionalKind::Dof => self.dof.is_some(),
+            OptionalKind::ProgressiveCloudCanonical => self.progressive_cloud_canonical,
         }
     }
     pub(super) fn take_reflections(&mut self) -> Option<OptionalPasses> {
@@ -474,7 +612,8 @@ impl ProFrameGraph {
         Ok(())
     }
 
-    pub fn attach(&mut self, passes: OptionalPasses) {
+    pub fn attach(&mut self, passes: OptionalPasses) -> bool {
+        let mut published = true;
         match passes {
             OptionalPasses::Glass(pass) => self.early_glass = Some(pass),
             OptionalPasses::Reflections { glass, specular } => {
@@ -484,8 +623,33 @@ impl ProFrameGraph {
             OptionalPasses::Glossy(p) => self.glossy = Some(p),
             OptionalPasses::Indirect(p) => self.indirect = Some(p),
             OptionalPasses::Dof(p) => self.dof = Some(p),
-        };
-        self.revision += 1;
+            OptionalPasses::ProgressiveCloudCanonical {
+                atmosphere,
+                direct_prepare,
+                direct_prepare_readonly,
+                direct_prepare_depth,
+            } => {
+                if !self.needs_progressive_cloud_canonical() {
+                    log::warn!("Ignored stale progressive cloud canonical publication");
+                    published = false;
+                } else if let Err(error) = self.direct.replace_stage_pipeline(
+                    "directPrepare",
+                    direct_prepare,
+                    direct_prepare_readonly,
+                    direct_prepare_depth,
+                ) {
+                    log::warn!("Progressive cloud canonical Direct prepare rejected: {error}");
+                    published = false;
+                } else {
+                    self.atmosphere = atmosphere;
+                    self.progressive_cloud_canonical = true;
+                }
+            }
+        }
+        if published {
+            self.revision += 1;
+        }
+        published
     }
     pub fn revision(&self) -> u64 {
         self.revision

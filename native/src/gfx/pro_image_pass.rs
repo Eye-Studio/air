@@ -57,6 +57,15 @@ impl ProImagePass {
         Self::new_reporting_with_source(device, profile, kind, progress, None).await
     }
 
+    /// Progressive boot atmosphere replacement with canonical shipping module (layout identity preserved).
+    pub async fn compile_canonical_atmosphere_reporting(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
+        Self::new_reporting(device, profile, ImagePassKind::Atmosphere, progress).await
+    }
+
     /// Opt-in QA only: production bindings with an alternate atmosphere module.
     #[cfg(test)]
     pub async fn new_for_qa_atmosphere_wgsl(
@@ -75,7 +84,7 @@ impl ProImagePass {
         .await
     }
 
-    async fn new_reporting_with_source(
+    pub(crate) async fn new_reporting_with_source(
         device: &wgpu::Device,
         profile: ShaderProfile,
         kind: ImagePassKind,
