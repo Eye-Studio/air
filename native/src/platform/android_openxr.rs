@@ -1,8 +1,9 @@
 //! Android-only OpenXR loader boundary: `AndroidPlatformInfo`, optional `Entry::load`,
 //! minimal instance, head-mounted form-factor probe, and read-only Vulkan graphics requirements.
 //!
-//! Does not create sessions, swapchains, Vulkan devices, or graphics bindings; does not alter the
-//! game loop unless the `openxr-android` Cargo feature is enabled at compile time.
+//! With `openxr-android` only, an HMD diagnostic runs before winit and tears down handles.
+//! With `openxr-android-gameplay`, the Activity thread owns loader/`Instance` lifetime and calls
+//! the shared [`crate::gfx::run_openxr_gameplay_after_instance`] loop (no duplicate renderer).
 
 use std::ffi::c_void;
 use std::ptr;
@@ -11,6 +12,69 @@ use std::ptr;
 use openxr as xr;
 
 pub const LOG_PREFIX: &str = "air-native Android OpenXR probe";
+pub const GAMEPLAY_LOG_PREFIX: &str = "air-native Android OpenXR gameplay";
+
+/// Activity phase relevant to OpenXR stereo submit (CPU policy, unit-tested).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AndroidActivityPlayPhase {
+    /// Before first `Resume`, or after `Pause` / `Stop` (must not render).
+    NotResumed,
+    /// After `Resume` until `Pause`, `Stop`, or `Destroy`.
+    Resumed,
+    /// `Destroy` received; Activity exit is pending.
+    Destroying,
+}
+
+/// Reduced `MainEvent` lifecycle commands for pure tests.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AndroidLifecycleKind {
+    Start,
+    Resume,
+    Pause,
+    Stop,
+    Destroy,
+}
+
+/// Apply a lifecycle command on the Android app thread model (no OpenXR I/O).
+pub fn apply_android_lifecycle_event(
+    phase: AndroidActivityPlayPhase,
+    event: AndroidLifecycleKind,
+) -> (AndroidActivityPlayPhase, bool) {
+    let activity_terminal = matches!(event, AndroidLifecycleKind::Destroy);
+    let next = match event {
+        AndroidLifecycleKind::Resume => AndroidActivityPlayPhase::Resumed,
+        AndroidLifecycleKind::Pause | AndroidLifecycleKind::Stop => {
+            AndroidActivityPlayPhase::NotResumed
+        }
+        AndroidLifecycleKind::Destroy => AndroidActivityPlayPhase::Destroying,
+        AndroidLifecycleKind::Start => phase,
+    };
+    (next, activity_terminal)
+}
+
+/// Maps Activity phase to the shared OpenXR runner continuation poll (never submit while paused).
+#[cfg(feature = "openxr-vulkan")]
+pub fn map_activity_phase_to_platform_poll(
+    phase: AndroidActivityPlayPhase,
+    activity_terminal: bool,
+) -> crate::gfx::OpenXrPlatformPoll {
+    use crate::gfx::OpenXrPlatformPoll;
+    if activity_terminal
+        || matches!(
+            phase,
+            AndroidActivityPlayPhase::NotResumed | AndroidActivityPlayPhase::Destroying
+        )
+    {
+        OpenXrPlatformPoll::RequestShutdown
+    } else {
+        OpenXrPlatformPoll::Continue
+    }
+}
+
+#[cfg(feature = "openxr-vulkan")]
+pub fn android_activity_may_render_openxr(phase: AndroidActivityPlayPhase, activity_terminal: bool) -> bool {
+    !activity_terminal && phase == AndroidActivityPlayPhase::Resumed
+}
 
 /// Validates JNI handles re-exported from `AndroidApp::vm_as_ptr` / `activity_as_ptr`.
 pub fn admit_activity_jni_pointers(
@@ -399,6 +463,217 @@ pub fn run_startup_hmd_diagnostic(
     outcome
 }
 
+#[cfg(target_os = "android")]
+pub fn android_gameplay_instance_extensions(
+    vulkan_enable2_advertised: bool,
+) -> Result<xr::ExtensionSet, &'static str> {
+    if !vulkan_enable2_advertised {
+        return Err("OpenXR gameplay requires XR_KHR_vulkan_enable2 advertised by runtime");
+    }
+    let mut required = xr::ExtensionSet::default();
+    required.khr_android_create_instance = true;
+    required.khr_vulkan_enable2 = true;
+    Ok(required)
+}
+
+#[cfg(all(target_os = "android", feature = "openxr-android-gameplay"))]
+struct AndroidGameplayLifetime {
+    _entry: xr::Entry,
+}
+
+#[cfg(all(target_os = "android", feature = "openxr-android-gameplay"))]
+struct AndroidLifecycleGate {
+    phase: std::cell::Cell<AndroidActivityPlayPhase>,
+    activity_terminal: std::cell::Cell<bool>,
+}
+
+/// Non-blocking `poll_events` timeout for the shared OpenXR runner (android-activity 0.6.1 maps `None` → `ALooper_pollOnce(-1)`).
+#[cfg(all(target_os = "android", feature = "openxr-android-gameplay"))]
+const OPENXR_RUNNER_POLL_TIMEOUT: std::time::Duration = std::time::Duration::ZERO;
+
+#[cfg(all(target_os = "android", feature = "openxr-android-gameplay"))]
+impl AndroidLifecycleGate {
+    fn new() -> Self {
+        Self {
+            phase: std::cell::Cell::new(AndroidActivityPlayPhase::NotResumed),
+            activity_terminal: std::cell::Cell::new(false),
+        }
+    }
+
+    fn ingest_main_event(&self, event: winit::platform::android::activity::MainEvent<'_>) {
+        use winit::platform::android::activity::MainEvent;
+        let kind = match event {
+            MainEvent::Start => AndroidLifecycleKind::Start,
+            MainEvent::Resume { .. } => AndroidLifecycleKind::Resume,
+            MainEvent::Pause => AndroidLifecycleKind::Pause,
+            MainEvent::Stop => AndroidLifecycleKind::Stop,
+            MainEvent::Destroy => AndroidLifecycleKind::Destroy,
+            _ => return,
+        };
+        let (phase, terminal) =
+            apply_android_lifecycle_event(self.phase.get(), kind);
+        self.phase.set(phase);
+        if terminal {
+            self.activity_terminal.set(true);
+        }
+    }
+
+    fn poll_events(
+        &self,
+        app: &winit::platform::android::activity::AndroidApp,
+        timeout: Option<std::time::Duration>,
+    ) {
+        use winit::platform::android::activity::PollEvent;
+        app.poll_events(timeout, |event| {
+            if let PollEvent::Main(main) = event {
+                self.ingest_main_event(main);
+            }
+        });
+    }
+
+    fn platform_poll(&self) -> crate::gfx::OpenXrPlatformPoll {
+        map_activity_phase_to_platform_poll(self.phase.get(), self.activity_terminal.get())
+    }
+
+    fn activity_alive(&self) -> bool {
+        !self.activity_terminal.get()
+    }
+
+    fn wait_until_resumed(
+        &self,
+        app: &winit::platform::android::activity::AndroidApp,
+    ) -> Result<(), String> {
+        while self.activity_alive() && self.phase.get() != AndroidActivityPlayPhase::Resumed {
+            self.poll_events(app, Some(std::time::Duration::from_millis(50)));
+        }
+        if self.activity_alive() {
+            Ok(())
+        } else {
+            Err("Activity destroyed before first resume".into())
+        }
+    }
+}
+
+#[cfg(all(target_os = "android", feature = "openxr-android-gameplay"))]
+fn load_android_openxr_entry_for_activity(
+    app: &winit::platform::android::activity::AndroidApp,
+) -> Result<xr::Entry, String> {
+    let java_vm = app.vm_as_ptr();
+    let activity = app.activity_as_ptr();
+    admit_activity_jni_pointers(java_vm, activity).map_err(String::from)?;
+    let platform_info = unsafe { xr::AndroidPlatformInfo::new(java_vm, activity) };
+    match unsafe { xr::Entry::load(&platform_info) } {
+        Ok(entry) => Ok(entry),
+        Err(xr::EntryError::Load(err)) => Err(format!(
+            "could not load libopenxr_loader.so ({err}); package must ship a matching loader .so"
+        )),
+        Err(xr::EntryError::Xr(result)) => Err(format!(
+            "xrInitializeLoaderKHR failed ({result}); verify Activity JNI refs and XR_KHR_loader_init_android"
+        )),
+    }
+}
+
+#[cfg(all(target_os = "android", feature = "openxr-android-gameplay"))]
+fn create_android_openxr_gameplay_instance(
+    entry: &xr::Entry,
+    app: &winit::platform::android::activity::AndroidApp,
+) -> Result<xr::Instance, String> {
+    let java_vm = app.vm_as_ptr();
+    let activity = app.activity_as_ptr();
+    admit_activity_jni_pointers(java_vm, activity).map_err(String::from)?;
+    let platform_info = unsafe { xr::AndroidPlatformInfo::new(java_vm, activity) };
+
+    let extensions = entry
+        .enumerate_extensions()
+        .map_err(|result| format!("xrEnumerateInstanceExtensionProperties failed ({result})"))?;
+
+    admit_android_openxr_loader_prerequisites(
+        extensions.khr_loader_init_android,
+        extensions.khr_android_create_instance,
+    )
+    .map_err(String::from)?;
+
+    let required = android_gameplay_instance_extensions(extensions.khr_vulkan_enable2)
+        .map_err(String::from)?;
+
+    entry
+        .create_instance(
+            &xr::ApplicationInfo {
+                application_name: "air-native",
+                engine_name: "air-native",
+                ..Default::default()
+            },
+            &required,
+            &[],
+            &platform_info,
+        )
+        .map_err(|result| format!("xrCreateInstance failed ({result})"))
+}
+
+/// Activity-thread OpenXR gameplay host: loader + `Instance` for Activity lifetime, shared gameplay runner.
+/// Does not enter the ordinary winit loop; does not assert headset/runtime acceptance (debug wiring only).
+#[cfg(all(target_os = "android", feature = "openxr-android-gameplay"))]
+pub fn run_android_openxr_gameplay_activity_host(
+    app: winit::platform::android::activity::AndroidApp,
+) -> Result<(), String> {
+    let entry = load_android_openxr_entry_for_activity(&app)?;
+    let _lifetime = AndroidGameplayLifetime { _entry: entry };
+    let entry = &_lifetime._entry;
+
+    let gate = AndroidLifecycleGate::new();
+    gate.poll_events(&app, Some(OPENXR_RUNNER_POLL_TIMEOUT));
+
+    log::info!(
+        "{GAMEPLAY_LOG_PREFIX}: waiting for Activity resume before OpenXR session (no winit fallback)"
+    );
+    if let Err(reason) = gate.wait_until_resumed(&app) {
+        log::warn!("{GAMEPLAY_LOG_PREFIX}: {reason}");
+        return Ok(());
+    }
+
+    while gate.activity_alive() {
+        let instance = create_android_openxr_gameplay_instance(entry, &app)?;
+        log::info!("{GAMEPLAY_LOG_PREFIX}: starting shared OpenXR gameplay runner");
+
+        let poll_gate = &gate;
+        let app_poll = &app;
+        let run = crate::gfx::run_openxr_gameplay_after_instance(
+            instance,
+            None,
+            move || {
+                poll_gate.poll_events(app_poll, Some(OPENXR_RUNNER_POLL_TIMEOUT));
+                poll_gate.platform_poll()
+            },
+        );
+
+        match run {
+            Ok(()) => log::info!("{GAMEPLAY_LOG_PREFIX}: OpenXR gameplay runner returned"),
+            Err(error) => {
+                log::error!("{GAMEPLAY_LOG_PREFIX}: runner error: {error}");
+                if !gate.activity_alive() {
+                    break;
+                }
+                // Pause/stop surface as runner exit; hold until resume or destroy.
+            }
+        }
+
+        if !gate.activity_alive() {
+            break;
+        }
+        if gate.phase.get() == AndroidActivityPlayPhase::Resumed {
+            log::warn!(
+                "{GAMEPLAY_LOG_PREFIX}: runner returned while still resumed; exiting host loop"
+            );
+            break;
+        }
+        log::info!("{GAMEPLAY_LOG_PREFIX}: paused; waiting for resume");
+        gate.wait_until_resumed(&app)?;
+    }
+
+    log::info!("{GAMEPLAY_LOG_PREFIX}: Activity teardown complete");
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -507,5 +782,78 @@ mod tests {
         ] {
             log_vulkan_graphics_requirements(&outcome);
         }
+    }
+
+    #[test]
+    fn resume_enables_play_phase() {
+        let (phase, terminal) = apply_android_lifecycle_event(
+            AndroidActivityPlayPhase::NotResumed,
+            AndroidLifecycleKind::Resume,
+        );
+        assert_eq!(phase, AndroidActivityPlayPhase::Resumed);
+        assert!(!terminal);
+    }
+
+    #[test]
+    fn pause_after_resume_blocks_render_phase() {
+        let (phase, _) = apply_android_lifecycle_event(
+            AndroidActivityPlayPhase::Resumed,
+            AndroidLifecycleKind::Pause,
+        );
+        assert_eq!(phase, AndroidActivityPlayPhase::NotResumed);
+    }
+
+    #[test]
+    fn stop_after_resume_blocks_render_phase() {
+        let (phase, _) = apply_android_lifecycle_event(
+            AndroidActivityPlayPhase::Resumed,
+            AndroidLifecycleKind::Stop,
+        );
+        assert_eq!(phase, AndroidActivityPlayPhase::NotResumed);
+    }
+
+    #[test]
+    fn destroy_marks_activity_terminal() {
+        let (phase, terminal) = apply_android_lifecycle_event(
+            AndroidActivityPlayPhase::Resumed,
+            AndroidLifecycleKind::Destroy,
+        );
+        assert_eq!(phase, AndroidActivityPlayPhase::Destroying);
+        assert!(terminal);
+    }
+
+    #[cfg(feature = "openxr-vulkan")]
+    #[test]
+    fn platform_poll_requests_shutdown_while_paused() {
+        use crate::gfx::OpenXrPlatformPoll;
+        assert_eq!(
+            map_activity_phase_to_platform_poll(AndroidActivityPlayPhase::NotResumed, false),
+            OpenXrPlatformPoll::RequestShutdown
+        );
+        assert_eq!(
+            map_activity_phase_to_platform_poll(AndroidActivityPlayPhase::Resumed, false),
+            OpenXrPlatformPoll::Continue
+        );
+        assert_eq!(
+            map_activity_phase_to_platform_poll(AndroidActivityPlayPhase::Resumed, true),
+            OpenXrPlatformPoll::RequestShutdown
+        );
+    }
+
+    #[cfg(feature = "openxr-vulkan")]
+    #[test]
+    fn render_gate_matches_resumed_phase() {
+        assert!(!android_activity_may_render_openxr(
+            AndroidActivityPlayPhase::NotResumed,
+            false
+        ));
+        assert!(android_activity_may_render_openxr(
+            AndroidActivityPlayPhase::Resumed,
+            false
+        ));
+        assert!(!android_activity_may_render_openxr(
+            AndroidActivityPlayPhase::Resumed,
+            true
+        ));
     }
 }

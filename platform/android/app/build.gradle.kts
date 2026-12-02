@@ -14,9 +14,20 @@ val airAndroidOpenXrProbe = when (val raw = providers.gradleProperty("airAndroid
     "1" -> true
     else -> error("airAndroidOpenXrProbe must be 0 or 1 (debug OpenXR probe opt-in)")
 }
+val airAndroidOpenXrGameplay = when (val raw = providers.gradleProperty("airAndroidOpenXrGameplay").orNull) {
+    null, "0" -> false
+    "1" -> true
+    else -> error("airAndroidOpenXrGameplay must be 0 or 1 (debug OpenXR gameplay opt-in)")
+}
+check(!(airAndroidOpenXrProbe && airAndroidOpenXrGameplay)) {
+    "airAndroidOpenXrProbe and airAndroidOpenXrGameplay are mutually exclusive"
+}
 val requestedRelease = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
 check(!airAndroidOpenXrProbe || !requestedRelease) {
     "airAndroidOpenXrProbe is debug-only; release packaging is disabled"
+}
+check(!airAndroidOpenXrGameplay || !requestedRelease) {
+    "airAndroidOpenXrGameplay is debug-only; release packaging is disabled"
 }
 
 val repositoryRoot = rootProject.file("../..")
@@ -33,6 +44,7 @@ val buildAirAndroidNative = tasks.register<Exec>("buildAirAndroidNative") {
         "--abi", airAndroidAbi
     )
     if (airAndroidOpenXrProbe) builderArgs += "--openxr-probe"
+    if (airAndroidOpenXrGameplay) builderArgs += "--openxr-gameplay"
     commandLine(builderArgs)
     // Gradle precreates declared outputs; only the builder creates its owned child.
     outputs.dir(generatedHost)
@@ -48,6 +60,9 @@ val buildAirAndroidNative = tasks.register<Exec>("buildAirAndroidNative") {
         }
         check(report["openXrProbe"] == airAndroidOpenXrProbe) {
             "native-build-report openXrProbe does not match airAndroidOpenXrProbe"
+        }
+        check(report["openXrGameplay"] == airAndroidOpenXrGameplay) {
+            "native-build-report openXrGameplay does not match airAndroidOpenXrGameplay"
         }
         val library = generatedJni.get().file("$airAndroidAbi/libair_native.so").asFile
         check(library.isFile && library.length() > 0) { "Missing native library: $library" }
@@ -95,9 +110,9 @@ android {
     }
 }
 
-// Official Khronos loader AAR (jniLibs merge) only for debug OpenXR probe packaging.
+// Official Khronos loader AAR (jniLibs merge) only for debug OpenXR probe/gameplay packaging.
 dependencies {
-    if (airAndroidOpenXrProbe) {
+    if (airAndroidOpenXrProbe || airAndroidOpenXrGameplay) {
         implementation("org.khronos.openxr:openxr_loader_for_android:1.1.65")
     }
 }

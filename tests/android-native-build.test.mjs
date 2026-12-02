@@ -23,28 +23,41 @@ test('native Android plan pins toolchain/API and builds full Jolt release librar
   assert.match(plan.sharedCpp, /libc\+\+_shared\.so$/);
 });
 
-test('default Android Cargo features stay native-jolt; probe adds only openxr-android', () => {
-  assert.equal(androidCargoFeatureToken(false), 'native-jolt');
-  assert.equal(androidCargoFeatureToken(true), 'native-jolt,openxr-android');
+test('default Android Cargo features stay native-jolt; probe and gameplay opt-ins are exact', () => {
+  assert.equal(androidCargoFeatureToken({}), 'native-jolt');
+  assert.equal(androidCargoFeatureToken({ openXrProbe: true }), 'native-jolt,openxr-android');
+  assert.equal(androidCargoFeatureToken({ openXrGameplay: true }), 'native-jolt,openxr-android-gameplay');
   const defaultPlan = androidBuildPlan({ abi: 'arm64-v8a', ndkRoot: path.resolve('ndk'), hostTag: 'windows-x86_64' });
   const probePlan = androidBuildPlan({ abi: 'arm64-v8a', ndkRoot: path.resolve('ndk'), hostTag: 'windows-x86_64', openXrProbe: true });
+  const gameplayPlan = androidBuildPlan({ abi: 'arm64-v8a', ndkRoot: path.resolve('ndk'), hostTag: 'windows-x86_64', openXrGameplay: true });
   assert.ok(defaultPlan.cargoArgs.includes('native-jolt'));
-  assert.ok(!defaultPlan.cargoArgs.includes('openxr-android'));
+  assert.ok(!defaultPlan.cargoArgs.join(',').includes('openxr-android'));
   assert.ok(probePlan.cargoArgs.includes('native-jolt,openxr-android'));
-  assert.throws(() => assertAndroidArtifactFeatures(['openxr-android'], true));
-  assert.throws(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android'], false));
-  assert.doesNotThrow(() => assertAndroidArtifactFeatures(['native-jolt'], false));
-  assert.doesNotThrow(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android'], true));
+  assert.ok(gameplayPlan.cargoArgs.includes('native-jolt,openxr-android-gameplay'));
+  assert.throws(() => assertAndroidArtifactFeatures(['openxr-android'], { openXrProbe: true }));
+  assert.throws(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android'], {}));
+  assert.throws(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android-gameplay'], {}));
+  assert.throws(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android-gameplay'], { openXrProbe: true }));
+  assert.doesNotThrow(() => assertAndroidArtifactFeatures(['native-jolt'], {}));
+  assert.doesNotThrow(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android'], { openXrProbe: true }));
+  assert.doesNotThrow(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android-gameplay'], { openXrGameplay: true }));
 });
 
-test('build-android-native CLI accepts optional --openxr-probe after fixed args', () => {
+test('build-android-native CLI accepts optional OpenXR flags after fixed args', () => {
   const out = path.resolve('payload');
   const parsed = parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'x86_64', '--openxr-probe']);
   assert.equal(parsed.output, out);
   assert.equal(parsed.abi, 'x86_64');
   assert.equal(parsed.openXrProbe, true);
-  assert.equal(parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'arm64-v8a']).openXrProbe, false);
+  assert.equal(parsed.openXrGameplay, false);
+  const gameplay = parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'arm64-v8a', '--openxr-gameplay']);
+  assert.equal(gameplay.openXrGameplay, true);
+  assert.equal(gameplay.openXrProbe, false);
+  const defaults = parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'arm64-v8a']);
+  assert.equal(defaults.openXrProbe, false);
+  assert.equal(defaults.openXrGameplay, false);
   assert.throws(() => parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'arm64-v8a', '--features', 'hack']));
+  assert.throws(() => parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'arm64-v8a', '--openxr-probe', '--openxr-gameplay']));
 });
 
 test('emulator plan changes actual target, compiler/linker and machine, not gameplay feature set', () => {

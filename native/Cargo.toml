@@ -32,6 +32,9 @@ openxr-frame = ["dep:openxr"]
 # Android-only OpenXR loader init + HMD form-factor diagnostic at Activity startup.
 # Requires a packaged libopenxr_loader.so; no session, swapchain, or game-loop VR wiring.
 openxr-android = ["dep:openxr"]
+# Android-only OpenXR gameplay: shared `run_openxr_gameplay_after_instance` on the Activity
+# thread with JNI loader init (not default APK / probe Gradle graphs).
+openxr-android-gameplay = ["openxr-vulkan", "openxr-android"]
 # Opt-in OpenXR Vulkan session + wgpu HAL import (depends on openxr-frame).
 # Compiles on Windows and Android when enabled: platform/openxr_swapchain,
 # GpuRenderer::submit_openxr_stereo_gameplay_frame, and VulkanOpenXrSession bootstrap on both;

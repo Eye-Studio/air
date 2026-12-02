@@ -53,13 +53,22 @@ test('debug-only airAndroidOpenXrProbe forwards --openxr-probe and validates nat
   assert.match(app, /report\["openXrProbe"\] == airAndroidOpenXrProbe/);
 });
 
-test('airAndroidOpenXrProbe=1 pins Khronos openxr_loader_for_android 1.1.65 AAR only', () => {
+test('OpenXR probe or gameplay pins Khronos openxr_loader_for_android 1.1.65 AAR only', () => {
   assert.match(app, /dependencies \{/);
   assert.match(
     app,
-    /if \(airAndroidOpenXrProbe\) \{\s+implementation\("org\.khronos\.openxr:openxr_loader_for_android:1\.1\.65"\)/,
+    /if \(airAndroidOpenXrProbe \|\| airAndroidOpenXrGameplay\) \{\s+implementation\("org\.khronos\.openxr:openxr_loader_for_android:1\.1\.65"\)/,
   );
   assert.doesNotMatch(app, /openxr_loader_for_android:(?!1\.1\.65)/);
+});
+
+test('debug-only airAndroidOpenXrGameplay forwards --openxr-gameplay and validates native-build-report', () => {
+  assert.match(app, /gradleProperty\("airAndroidOpenXrGameplay"\)/);
+  assert.match(app, /airAndroidOpenXrGameplay must be 0 or 1/);
+  assert.match(app, /airAndroidOpenXrProbe and airAndroidOpenXrGameplay are mutually exclusive/);
+  assert.match(app, /airAndroidOpenXrGameplay is debug-only/);
+  assert.match(app, /if \(airAndroidOpenXrGameplay\) builderArgs \+= "--openxr-gameplay"/);
+  assert.match(app, /report\["openXrGameplay"\] == airAndroidOpenXrGameplay/);
 });
 
 test('only the two supported ABIs can reach the coordinator Node builder', () => {

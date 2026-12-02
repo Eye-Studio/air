@@ -11,6 +11,7 @@ mod player;
 /// Backend-neutral XR pose / asymmetric projection / controller ABI (CPU only).
 /// Optional frame adapter: `platform::openxr_frame` with `--features openxr-frame` (Windows or Android lib compile).
 /// Opt-in Android loader/HMD diagnostic: `platform::android_openxr` with `--features openxr-android`.
+/// Opt-in Android OpenXR gameplay Activity host: `platform::android_openxr` with `--features openxr-android-gameplay`.
 /// Opt-in Windows VR host only: `gfx::openxr_gameplay_host` with `--features openxr-vulkan`.
 /// Mono desktop default unchanged when `--vr` is absent.
 pub mod presentation;
@@ -1075,16 +1076,32 @@ pub unsafe extern "C" fn air_ios_main(
 pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
     use winit::platform::android::EventLoopBuilderExtAndroid;
     platform::android_assets::prepare(&app).expect("failed to prepare packaged Android resources");
-    #[cfg(feature = "openxr-android")]
+    #[cfg(feature = "openxr-android-gameplay")]
+    {
+        let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
+        match platform::android_openxr::run_android_openxr_gameplay_activity_host(app) {
+            Ok(()) => return,
+            Err(error) => {
+                log::error!(
+                    "Android OpenXR gameplay host failed: {error} (exiting without winit fallback)"
+                );
+                return;
+            }
+        }
+    }
+    #[cfg(all(feature = "openxr-android", not(feature = "openxr-android-gameplay")))]
     {
         let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
         platform::android_openxr::run_startup_hmd_diagnostic(&app);
     }
-    let event_loop = EventLoop::builder()
-        .with_android_app(app)
-        .build()
-        .expect("failed to create Android event loop");
-    run_event_loop(event_loop, None);
+    #[cfg(not(feature = "openxr-android-gameplay"))]
+    {
+        let event_loop = EventLoop::builder()
+            .with_android_app(app)
+            .build()
+            .expect("failed to create Android event loop");
+        run_event_loop(event_loop, None);
+    }
 }
 
 #[cfg(test)]
