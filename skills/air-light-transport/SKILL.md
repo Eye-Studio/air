@@ -178,6 +178,18 @@ already gates inactive records/Z3/indexed compose. 1104B record does not PROVE
 bandwidth bottleneck. Review-only sunVisible==0 camera-OD gate unimplemented;
 eligibility/HDR/fixed wholeGPU A/B/A required before promotion, keep scattering.
 
+Android Orbit glass stage evidence (not FPS): debug APK
+`android-frame-profile` (`-PairAndroidFrameProfile=1`) co-enables the
+existing inside-pass pair path in `frame_profile.rs` and
+`ProTransportPass::encode_profiled` when `TIMESTAMP_QUERY_INSIDE_PASSES` is
+admitted; otherwise aggregate encoder `glass` only (no fake stage medians).
+Stage ids must map via `glass_stage_slot`; dry Orbit uses five stages so
+`glassSkyLighting` median stays 0. Desktop still needs exact `AIR_FRAME_PROFILE_GLASS=1`.
+Reference emulator diagnostic (GFXStream, packing off): three warmed 540×1200
+windows, n=120 — prepare 8.79–9.14 ms, solar 9.00–9.48 ms, aggregate glass
+32.96–35.46 ms; not physical device or shipped acceptance.
+Nested static scope: `pro_transport` test `dry_glass_manifest_stage_ids_match_frame_profile_buckets` uses `super::super::frame_profile`.
+
 Local signed-monotone root059b5bee CLOSED: actual714rays/98calleraccepts but
 180extra fields and component2.62%/3.29%slower. No parameter/fullscene retry.
 Reconciled decision index now includes LATER4331fusedsky/c628demandquality/

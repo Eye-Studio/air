@@ -54,6 +54,30 @@ pub fn android_character_breakdown_active() -> bool {
     android_prepare_breakdown_active()
 }
 
+/// Per-tile Glass stage opt-in: desktop `AIR_FRAME_PROFILE_GLASS=1` only; Android
+/// debug `android-frame-profile` (NativeActivity does not inherit adb shell env).
+pub fn glass_stage_timestamps_env_active() -> bool {
+    if cfg!(target_os = "android") {
+        cfg!(feature = "android-frame-profile")
+    } else {
+        std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1")
+    }
+}
+
+/// Base frame profile plus glass env; does not imply inside-pass adapter support.
+pub fn glass_stage_timestamps_requested() -> bool {
+    requested() && glass_stage_timestamps_env_active()
+}
+
+/// Android debug APK (`android-frame-profile`); desktop uses env gate via `requested` + glass env.
+pub fn android_glass_stage_timestamps_active() -> bool {
+    android_prepare_breakdown_active() && glass_stage_timestamps_env_active()
+}
+
+pub fn inside_pass_timestamps_admitted(device_features: wgpu::Features) -> bool {
+    device_features.contains(wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES)
+}
+
 macro_rules! breakdown_clock {
     ($name:ident, $slots:expr) => {
         pub(super) struct $name {
@@ -142,7 +166,7 @@ pub fn gpu_timestamps_admitted(device_features: wgpu::Features) -> bool {
 pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
     if requested() && gpu_timestamps_admitted(supported) {
         FEATURES
-            | if std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1") {
+            | if glass_stage_timestamps_env_active() {
                 supported & wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES
             } else {
                 wgpu::Features::empty()
@@ -155,6 +179,12 @@ pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
 impl FrameProfile {
     pub fn gpu_timestamps_enabled(&self) -> bool {
         self.gpu.is_some()
+    }
+
+    pub fn glass_stage_detail_enabled(&self) -> bool {
+        self.gpu
+            .as_ref()
+            .is_some_and(|gpu| gpu.detail_enabled)
     }
 
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
@@ -216,6 +246,16 @@ impl FrameProfile {
                 details: Vec::new(),
             })
             .collect();
+        let detail_requested = glass_stage_timestamps_env_active();
+        let detail_enabled =
+            detail_requested && inside_pass_timestamps_admitted(device.features());
+        if detail_requested && !detail_enabled {
+            log::info!(
+                "frame-profile glass-stages opted-in but inside-pass timestamps unavailable; stage sums disabled"
+            );
+        } else if android_glass_stage_timestamps_active() && detail_enabled {
+            log::info!("frame-profile glass-stages active (Android android-frame-profile)");
+        }
         Some(GpuProfiling {
             query,
             resolve,
@@ -223,10 +263,7 @@ impl FrameProfile {
             period: queue.get_timestamp_period() as f64,
             gpu_label: String::new(),
             gpu_samples: Vec::new(),
-            detail_enabled: std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1")
-                && device
-                    .features()
-                    .contains(wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES),
+            detail_enabled,
             details: RefCell::new(Vec::new()),
             detail_samples: Vec::new(),
         })
@@ -576,5 +613,21 @@ mod tests {
         assert!(gpu_timestamps_admitted(FEATURES));
         assert!(!gpu_timestamps_admitted(wgpu::Features::TIMESTAMP_QUERY));
         assert!(!gpu_timestamps_admitted(wgpu::Features::empty()));
+    }
+    #[test]
+    #[cfg(not(target_os = "android"))]
+    fn glass_stage_env_gate_is_exact_one() {
+        let v = std::env::var("AIR_FRAME_PROFILE_GLASS");
+        assert_eq!(glass_stage_timestamps_env_active(), v.as_deref() == Ok("1"));
+    }
+    #[test]
+    #[cfg(target_os = "android")]
+    fn glass_stage_android_gate_matches_debug_feature() {
+        assert_eq!(glass_stage_timestamps_env_active(), cfg!(feature = "android-frame-profile"));
+    }
+    #[test]
+    fn inside_pass_admission_is_separate_from_encoder_timestamps() {
+        assert!(inside_pass_timestamps_admitted(wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES));
+        assert!(!inside_pass_timestamps_admitted(FEATURES));
     }
 }

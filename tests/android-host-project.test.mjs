@@ -70,9 +70,28 @@ test('debug-only airAndroidFrameProfile forwards --frame-profile and validates n
   assert.match(app, /if \(airAndroidFrameProfile\) builderArgs \+= "--frame-profile"/);
   assert.match(app, /report\["frameProfile"\] == airAndroidFrameProfile/);
   const profile = read('native/src/gfx/frame_profile.rs');
+  const transport = read('native/src/gfx/pro_transport.rs');
   assert.match(profile, /feature = "android-frame-profile"/);
   assert.match(profile, /cfg!\(target_os = "android"\)/);
+  assert.match(profile, /android_glass_stage_timestamps_active/);
+  assert.match(profile, /glass_stage_timestamps_env_active/);
+  assert.match(profile, /inside_pass_timestamps_admitted/);
+  assert.match(profile, /stage sums disabled/);
+  assert.match(transport, /glass_stage_attribution_ready/);
+  assert.match(transport, /super::super::frame_profile::glass_stage_slot/);
   assert.doesNotMatch(profile, /debug_assertions/);
+});
+
+test('android glass stage sums use compile-time frame profile without shell env or new Cargo flags', () => {
+  const profile = read('native/src/gfx/frame_profile.rs');
+  assert.match(profile, /NativeActivity does not inherit adb shell env/);
+  assert.match(profile, /if cfg!\(target_os = "android"\)/);
+  assert.match(profile, /feature = "android-frame-profile"/);
+  assert.doesNotMatch(profile, /android-frame-profile-glass/);
+  assert.match(
+    profile,
+    /detail_enabled,\s*\n\s*details:/,
+  );
 });
 
 test('debug-only airAndroidOpenXrGameplay forwards --openxr-gameplay and validates native-build-report', () => {

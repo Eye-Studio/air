@@ -84,6 +84,14 @@ pub fn aggregate_uniform_binding_bytes() -> u32 {
     .unwrap_or(512)
 }
 
+/// Every manifest stage id must map to a fixed `frame_profile` bucket or profiling is disabled.
+fn glass_stage_attribution_ready(stages: &[Stage]) -> bool {
+    !stages.is_empty()
+        && stages
+            .iter()
+            .all(|stage| super::frame_profile::glass_stage_slot(&stage.id).is_some())
+}
+
 /// Widest Pro transport target layout (`specular` in `ray-resource-contract.json` group 1).
 const AGGREGATE_STORAGE_TEXTURES_PER_STAGE: u32 = 7;
 const PRO_TRANSPORT_STORAGE_TEXTURES_PER_STAGE: u32 = 5;
@@ -725,9 +733,8 @@ impl ProTransportPass {
         }
         let resources = &targets.plans[&key];
         let profile = profile.filter(|p| {
-            self.stages
-                .iter()
-                .all(|stage| super::frame_profile::glass_stage_slot(&stage.id).is_some())
+            self.kind == TransportKind::Glass
+                && glass_stage_attribution_ready(&self.stages)
                 && p.glass_admits(resources.plan.tiles.len(), self.stages.len())
         });
         let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
@@ -800,6 +807,25 @@ mod limit_contract_tests {
         supported.max_storage_textures_per_shader_stage = 6;
         let message = describe_renderer_limit_shortfall(&required, &supported);
         assert!(message.contains("max_storage_textures_per_shader_stage"));
+    }
+
+    #[test]
+    fn dry_glass_manifest_stage_ids_match_frame_profile_buckets() {
+        for id in [
+            "glassPrepare",
+            "glassExpand",
+            "glassLighting",
+            "glassSolarLighting",
+            "glassCompose",
+            "glassSkyLighting",
+        ] {
+            assert!(
+                super::super::frame_profile::glass_stage_slot(id).is_some(),
+                "{id}"
+            );
+        }
+        assert!(super::super::frame_profile::glass_stage_slot("specularCooperativeSky").is_none());
+        assert!(super::super::frame_profile::glass_stage_slot("directPrepare").is_none());
     }
 }
 
