@@ -35,6 +35,19 @@ function wgslTokens(source) {
     .trim();
 }
 
+function historicalSolarTokens(source) {
+  const tokens = wgslTokens(source);
+  // a3d118fbb added these declarations to the shared prelude after the GPU A/B.
+  const names = /\b(?:OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN|OVERVIEW_PARENT_GRAZING_FOOTPRINT_SCALE_MAX)\b/g;
+  const delta = 'const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN: f32 = 0.04; '
+    + 'const OVERVIEW_PARENT_GRAZING_FOOTPRINT_SCALE_MAX: f32 = 64.0; ';
+  if (!tokens.match(names)) return tokens;
+  assert.equal(tokens.split(delta).length, 2, 'expected exactly one reviewed overview prelude delta');
+  const historical = tokens.replace(delta, '');
+  assert.doesNotMatch(historical, names, 'overview constants must not be used by the solar stage');
+  return historical;
+}
+
 function assembleToTemp(envExtra = {}) {
   const outDir = mkdtempSync(join(tmpdir(), 'air-native-directional-shadow-'));
   const env = { ...process.env, ...envExtra };
@@ -176,7 +189,7 @@ for (const [kind, file] of SOLAR_FILES) {
       const rel = `ray-profiles/${RELIEF_PROFILE}/${file}`;
       const generated = readFileSync(join(run.outDir, rel), 'utf8');
       assert.equal(
-        createHash('sha256').update(wgslTokens(generated)).digest('hex'),
+        createHash('sha256').update(historicalSolarTokens(generated)).digest('hex'),
         VALIDATED_SOLAR_HASHES[kind],
         'validated shader fingerprint',
       );
