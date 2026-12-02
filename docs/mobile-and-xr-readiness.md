@@ -8,24 +8,47 @@ this is not an Android Gradle application or installable package.
 
 ## Clone On Mac
 
+### Historical baseline (dated inventory, origin/main256561f0f era)
+
+That snapshot had **no** checked-in iOS Xcode project. The paragraphs below about
+open iPhone host work still describe gates that are **not** closed by source
+presence alone. Do **not** infer current `main` HEAD from this file without
+re-running `sourceReadiness()` in `tools/mobile-preflight.mjs` on the revision
+you actually cloned.
+
+### Current iOS integration handoff (`codex/native-earth-overview-runtime-qa`)
+
+Checked-in thin UIKit host and `platform/ios/Ground.xcodeproj` (scheme **Ground**,
+bundle id `ru.eye-studio.ground`, iOS16 arm64, device family iPhone). This is
+**not** an accepted iPhone build, TestFlight/IPA, or verified Metal gameplay.
+Steps and build phases: [platform/ios/README.md](../platform/ios/README.md).
+
 ```sh
-git clone --branch main https://github.com/Eye-Studio/air.git
+git clone --branch codex/native-earth-overview-runtime-qa https://github.com/Eye-Studio/air.git
 cd air
 node tools/mobile-preflight.mjs
-node --test tests/mobile-preflight.test.mjs
+node --test tests/ios-native-host.test.mjs tests/mobile-preflight.test.mjs
 ```
 
-Use a current Node LTS. The inventory command deliberately exits2 while native
-installability is unaccepted. It does not install SDKs, change signing/runtime,
-connect devices or download assets. JSON lists Xcode/SDK availability on Mac,
-Android SDK/NDK/AVDs and installed Rust targets. It is not a build command.
+Use a current Node LTS on any OS for the tests above. On macOS, the preflight CLI
+also records `xcodebuild -version`, iOS/simulator SDK versions, and
+`rustup target list --installed`. The inventory command deliberately **exits 2**
+while `nativeMobileAccepted` remains false. It does not install SDKs, change
+signing, connect devices, or download assets. JSON field `source.iosProject` and
+`source.iosHostSource` are true on this integration branch when
+`platform/ios/Ground.xcodeproj/project.pbxproj`, `platform/ios/main.m`, and
+`air_ios_main` in `native/src/lib.rs` are present. That is source inventory, not
+Mac compile or run acceptance.
 
-There is currently NO iOS Xcode project or IPA in this release branch. Android
-now has a thin Gradle NativeActivity host and an actual ARM64 internal debug APK;
-see docs/android-host-main-2026-11-06.md for exact artifact and open runtime gates.
-Cloning does not make `cargo run` an iPhone installer.
-The browser route is https://airengine.tech/ground/; this is NOT native Metal,
-offline installation or a verified mobile/touch game. Do not ship a WebView
+Coordinator source check (Windows, Xcode unavailable): **16/16** passes on
+`tests/ios-native-host.test.mjs` and `tests/mobile-preflight.test.mjs`. No
+`xcodebuild`, simulator launch, or device imagery is claimed from that host.
+
+Android on integration successors still has a thin Gradle NativeActivity host
+and ARM64 internal debug packaging witnesses; see
+docs/android-host-main-2026-11-06.md. Cloning does not make `cargo run` an iPhone
+installer. The browser route is https://airengine.tech/ground/; this is NOT native
+Metal, offline installation, or a verified mobile/touch game. Do not ship a WebView
 wrapper under the name of the native engine port.
 
 ## Native Port Work Still Required
@@ -38,9 +61,12 @@ platform hosts, not a second game or platform-specific shader copies.
   touch/controller input and actual pause/resume/image/thermal acceptance.
   Thin Gradle host, native-Jolt ARM64 linking and debug APK packaging are now
   integrated; publisher signing and physical-device execution remain open.
-- iPhone: Xcode application host, Rust static library + narrow C ABI, Metal
-  surface/lifecycle, arm64 device + Apple-Silicon simulator targets; bundled
-  resources; safe-area/touch UI; background/resume; Team/bundle ID/signing.
+- iPhone: on `codex/native-earth-overview-runtime-qa`, checked-in Xcode host +
+  `libair_native.a` build script, staged `air-runtime` bundle, and
+  `UIApplicationSceneManifest` wiring exist; **runtime gates remain open**
+  (Metal frame budget, touch/safe area, background/resume, physical device,
+  signing outside Git, publisher IPA). Historical baseline had no checked-in
+  `.xcodeproj`; do not conflate the two.
 - Desktop filesystem mount integrated2026-11-05: texture/character/rocket
   readers select assets beside the executable, macOS bundle Resources or an
   explicit AIR_RESOURCE_ROOT. Checkout fallback is debug-only. See
