@@ -26,6 +26,10 @@ const primarySkyDeferredParams = {
   ...clearParams,
   primarySkyDeferred: true,
 };
+const primarySkyDeferredNoReliefParams = {
+  ...primarySkyDeferredParams,
+  globalRelief: false,
+};
 const context = { window: { EngineRayPassManifest: manifest } };
 vm.runInNewContext(await readFile(resolve(root, 'rhi/webgpu-pro-pipelines.js'), 'utf8'), context);
 const contracts = context.window.EngineWebGPUProPipelines.getProResourceContracts();
@@ -90,11 +94,35 @@ if (deferredDirect === clearDirect) {
 if (/cloudPrimaryRadialPixelCoverage/.test(deferredDirect) || /fn cloudFbm/.test(deferredDirect)) {
   throw new Error('primary-sky-deferred must retain matched clear cloudTransport=false direct graph');
 }
+const deferredDirectNoRelief = manifest.buildDirectTransportWGSL(ray, primarySkyDeferredNoReliefParams).files['direct-prepare.wgsl'];
+const deferredAtmosphereNoRelief = manifest.buildRayPassWGSL(ray, 'atmosphere', primarySkyDeferredNoReliefParams);
+if (!/if \(hit\.t < 0\.0\) \{ color = vec3f\(0\.0\);/.test(deferredDirectNoRelief)) {
+  throw new Error('primary-sky-deferred-no-relief direct prepare must keep deferred MISS seed');
+}
+if (/fn intersectGlobalReliefDistance/.test(deferredDirectNoRelief)) {
+  throw new Error('primary-sky-deferred-no-relief direct prepare must not retain relief marcher');
+}
+if (/fn intersectGlobalReliefDistance/.test(deferredAtmosphereNoRelief)) {
+  throw new Error('primary-sky-deferred-no-relief atmosphere must drop global relief marcher');
+}
+if (!/fn opticalDepthToSun/.test(deferredAtmosphereNoRelief) || !/fn integrateAtmosphereSegment/.test(deferredAtmosphereNoRelief)) {
+  throw new Error('primary-sky-deferred-no-relief atmosphere must retain terrain-aware solar quadrature');
+}
+if (!/intersectGravityBody\(/.test(deferredAtmosphereNoRelief)) {
+  throw new Error('primary-sky-deferred-no-relief atmosphere must retain gravity-body solar queries');
+}
+if (!/quantizeToF16\(getPrimarySkyColor\(rd\)\)/.test(deferredAtmosphereNoRelief)) {
+  throw new Error('primary-sky-deferred-no-relief atmosphere missing terminal primary sky reconstruction');
+}
+if (deferredAtmosphereNoRelief.length >= deferredAtmosphere.length) {
+  throw new Error('primary-sky-deferred-no-relief atmosphere must shrink versus relief-on deferred closure');
+}
 const staged = [
   ['clear-clouds-production.json', clearParams],
   ['cloud-footprint-production.json', cloudFootprintParams],
   ['cloud-footprint-control-production.json', cloudFootprintControlParams],
   ['primary-sky-deferred-production.json', primarySkyDeferredParams],
+  ['primary-sky-deferred-no-relief-production.json', primarySkyDeferredNoReliefParams],
 ];
 for (const [name, params] of staged) {
   await writeFile(
@@ -105,23 +133,29 @@ for (const [name, params] of staged) {
 console.log(
   JSON.stringify({
     staged: true,
-    profiles: ['clear-clouds', 'cloud-footprint', 'cloud-footprint-control', 'primary-sky-deferred'],
+    profiles: ['clear-clouds', 'cloud-footprint', 'cloud-footprint-control', 'primary-sky-deferred', 'primary-sky-deferred-no-relief'],
     bytes: {
       clearDirect: clearDirect.length,
       footprintDirect: footprint.length,
       controlDirect: controlDirect.length,
       deferredDirect: deferredDirect.length,
       deferredAtmosphere: deferredAtmosphere.length,
+      deferredAtmosphereNoRelief: deferredAtmosphereNoRelief.length,
     },
     sha256: {
       clearDirect: createHash('sha256').update(clearDirect).digest('hex'),
       controlDirect: createHash('sha256').update(controlDirect).digest('hex'),
       deferredDirect: createHash('sha256').update(deferredDirect).digest('hex'),
+      deferredAtmosphere: createHash('sha256').update(deferredAtmosphere).digest('hex'),
+      deferredAtmosphereNoRelief: createHash('sha256').update(deferredAtmosphereNoRelief).digest('hex'),
     },
     callgraph: {
       clearDirectPrimaryMiss: 'getPrimarySkyColor(rd)',
       deferredDirectPrimaryMiss: 'vec3f(0.0)',
       deferredAtmospherePrimary: 'quantizeToF16(getPrimarySkyColor(rd))',
+      terrainAwareSolarQueries: ['opticalDepthToSun', 'integrateAtmosphereSegment', 'intersectGravityBody'],
+      reliefCompileIsolation: 'globalRelief:false drops intersectGlobalReliefDistance only',
+      feasibleProducerConsumer: 'skyQueries.x=bodyBlockRay, skyQueries.y=sunViewOd via getPrimarySkyColorResolved (cooperative OFF)',
     },
     defaultsChanged: false,
   }),
