@@ -1014,13 +1014,32 @@ impl ApplicationHandler for App {
             }
         }
 
-        let (gpu, ui) = pollster::block_on(gfx::GpuRenderer::new(window.clone()))
-            .expect("failed to initialize GPU");
-
-        self.window = Some(window);
-        self.gpu = Some(gpu);
-        self.ui = Some(ui);
-        self.last_frame = Instant::now();
+        let gpu_init = pollster::block_on(gfx::GpuRenderer::new(window.clone()));
+        #[cfg(target_os = "android")]
+        {
+            let (gpu, ui) = match gpu_init {
+                Ok(pair) => pair,
+                Err(error) => {
+                    log::error!("GPU init failed: {error}");
+                    self.gameplay_error = Some(error);
+                    self.window = Some(window);
+                    self.mode = AppMode::SceneMenu;
+                    return;
+                }
+            };
+            self.window = Some(window);
+            self.gpu = Some(gpu);
+            self.ui = Some(ui);
+            self.last_frame = Instant::now();
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let (gpu, ui) = gpu_init.expect("failed to initialize GPU");
+            self.window = Some(window);
+            self.gpu = Some(gpu);
+            self.ui = Some(ui);
+            self.last_frame = Instant::now();
+        }
 
         // Explicit desktop --scene uses the same menu entrypoint once GPU exists.
         if let Some(kind) = self.startup_scene.take() {

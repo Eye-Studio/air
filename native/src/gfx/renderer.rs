@@ -321,6 +321,20 @@ fn validate_presentation_encode(frame: &FrameState) -> Result<(), String> {
     Ok(())
 }
 
+fn validate_window_surface_extent(
+    width: u32,
+    height: u32,
+    limits: &wgpu::Limits,
+) -> Result<(), String> {
+    let max_dim = limits.max_texture_dimension_2d;
+    if width > max_dim || height > max_dim {
+        return Err(format!(
+            "Window surface ({width},{height}) exceeds device max_texture_dimension_2d ({max_dim})"
+        ));
+    }
+    Ok(())
+}
+
 struct RendererSharedGpu {
     max_texture_dim: u32,
     scene_buffers: SceneBuffers,
@@ -342,12 +356,16 @@ impl GpuRenderer {
         }
     }
 
+    fn required_device_features(adapter: &wgpu::Adapter) -> wgpu::Features {
+        ProTransportPass::required_features()
+            | super::frame_profile::optional_features(adapter.features())
+    }
+
     /// Desktop device request after the adapter is chosen (adds optional frame-profile features).
     pub fn device_descriptor(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
         wgpu::DeviceDescriptor {
             label: Some("gl-native-device"),
-            required_features: ProTransportPass::required_features()
-                | super::frame_profile::optional_features(adapter.features()),
+            required_features: Self::required_device_features(adapter),
             required_limits: ProTransportPass::aggregate_limits(),
             memory_hints: wgpu::MemoryHints::Performance,
         }
@@ -503,6 +521,11 @@ impl GpuRenderer {
             .await
             .ok_or_else(|| "no compatible GPU adapter".to_string())?;
 
+        ProTransportPass::admit_renderer_contract(
+            &adapter,
+            Self::required_device_features(&adapter),
+        )?;
+
         let backend_name = format!("{:?}", adapter.get_info().backend);
         let adapter_name = adapter.get_info().name.clone();
         if adapter.get_info().backend == wgpu::Backend::Dx12 {
@@ -537,11 +560,14 @@ impl GpuRenderer {
                 wgpu::TextureUsages::RENDER_ATTACHMENT
             }
         };
+        let width = size.width.max(1);
+        let height = size.height.max(1);
+        validate_window_surface_extent(width, height, &device.limits())?;
         let config = wgpu::SurfaceConfiguration {
             usage: surface_usage,
             format,
-            width: size.width.max(1),
-            height: size.height.max(1),
+            width,
+            height,
             present_mode: wgpu::PresentMode::AutoVsync,
             alpha_mode: caps.alpha_modes[0],
             view_formats: vec![],
@@ -752,6 +778,9 @@ impl GpuRenderer {
         }
 
         let size = window.inner_size();
+        let width = size.width.max(1);
+        let height = size.height.max(1);
+        validate_window_surface_extent(width, height, &self.device.limits())?;
         let alpha_mode = if caps.alpha_modes.contains(&self.config.alpha_mode) {
             self.config.alpha_mode
         } else if caps.alpha_modes.contains(&wgpu::CompositeAlphaMode::Opaque) {
@@ -1333,6 +1362,10 @@ impl GpuRenderer {
 
     pub fn resize(&mut self, width: u32, height: u32, settings: &Settings) {
         if width == 0 || height == 0 {
+            return;
+        }
+        if let Err(error) = validate_window_surface_extent(width, height, &self.device.limits()) {
+            log::error!("resize: {error}");
             return;
         }
         self.config.width = width;
@@ -2842,6 +2875,67 @@ mod gameplay_encoding_tests {
         let desc = GpuRenderer::vulkan_openxr_device_descriptor();
         let limits = ProTransportPass::aggregate_limits();
         assert!(desc.required_limits.check_limits(&limits));
+    }
+
+    #[test]
+    fn aggregate_uniform_binding_tracks_scene_abi_not_wgpu_default() {
+        let limits = ProTransportPass::aggregate_limits();
+        assert_eq!(
+            limits.max_uniform_buffer_binding_size,
+            crate::gfx::pro_transport::aggregate_uniform_binding_bytes()
+        );
+        assert!(
+            limits.max_uniform_buffer_binding_size < 16 * 1024,
+            "contract must not inherit wgpu Default 64 KiB uniform request"
+        );
+    }
+
+    #[test]
+    fn aggregate_limits_admit_16kib_uniform_adapter() {
+        let required = ProTransportPass::aggregate_limits();
+        let mut supported = required.clone();
+        supported.max_uniform_buffer_binding_size = 16 * 1024;
+        assert!(required.check_limits(&supported));
+    }
+
+    #[test]
+    fn aggregate_limits_reject_undersized_uniform_and_storage_texture_caps() {
+        let required = ProTransportPass::aggregate_limits();
+        let mut too_small_uniform = required.clone();
+        too_small_uniform.max_uniform_buffer_binding_size = 256;
+        assert!(!required.check_limits(&too_small_uniform));
+
+        let mut too_few_storage_textures = required.clone();
+        too_few_storage_textures.max_storage_textures_per_shader_stage = 6;
+        assert!(!required.check_limits(&too_few_storage_textures));
+    }
+
+    #[test]
+    fn window_surface_admits_tall_phone_extent_on_capable_adapter() {
+        assert!(validate_window_surface_extent(
+            1080,
+            2400,
+            &wgpu::Limits {
+                max_texture_dimension_2d: 4096,
+                ..Default::default()
+            },
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn window_surface_rejects_extent_above_adapter_limit() {
+        let err = validate_window_surface_extent(
+            1080,
+            2400,
+            &wgpu::Limits {
+                max_texture_dimension_2d: 2048,
+                ..Default::default()
+            },
+        )
+        .unwrap_err();
+        assert!(err.contains("max_texture_dimension_2d"));
+        assert!(err.contains("2400"));
     }
 
     #[test]

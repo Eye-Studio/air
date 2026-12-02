@@ -70,21 +70,103 @@ impl ProTransportTargets {
     }
 }
 
+/// Largest `min_binding_size` across native uniform slots (frame ABI, post, character, blit).
+pub fn aggregate_uniform_binding_bytes() -> u32 {
+    use crate::constants::{post_abi, UNIFORM_BUFFER_SIZE};
+    [
+        UNIFORM_BUFFER_SIZE as u32,
+        post_abi::SIZE_BYTES as u32,
+        512, // `character_pass` binding layout
+        32,  // presentation blit layout
+    ]
+    .into_iter()
+    .max()
+    .unwrap_or(512)
+}
+
+/// Widest Pro transport target layout (`specular` in `ray-resource-contract.json` group 1).
+const AGGREGATE_STORAGE_TEXTURES_PER_STAGE: u32 = 7;
+const PRO_TRANSPORT_STORAGE_TEXTURES_PER_STAGE: u32 = 5;
+
+fn renderer_contract_base() -> wgpu::Limits {
+    wgpu::Limits {
+        max_uniform_buffer_binding_size: aggregate_uniform_binding_bytes(),
+        ..Default::default()
+    }
+}
+
+fn describe_renderer_limit_shortfall(required: &wgpu::Limits, supported: &wgpu::Limits) -> String {
+    let mut gaps = Vec::new();
+    if required.max_uniform_buffer_binding_size > supported.max_uniform_buffer_binding_size {
+        gaps.push(format!(
+            "max_uniform_buffer_binding_size required {} > adapter {}",
+            required.max_uniform_buffer_binding_size, supported.max_uniform_buffer_binding_size
+        ));
+    }
+    if required.max_storage_textures_per_shader_stage
+        > supported.max_storage_textures_per_shader_stage
+    {
+        gaps.push(format!(
+            "max_storage_textures_per_shader_stage required {} > adapter {} (e.g. SwiftShader GLES fallback reports 4; widest Pro transport image layout needs {})",
+            required.max_storage_textures_per_shader_stage,
+            supported.max_storage_textures_per_shader_stage,
+            AGGREGATE_STORAGE_TEXTURES_PER_STAGE
+        ));
+    }
+    if gaps.is_empty() {
+        "unspecified wgpu::Limits mismatch (see adapter.limits())".into()
+    } else {
+        gaps.join("; ")
+    }
+}
+
+#[cfg(test)]
+fn adapter_fixture_limits() -> wgpu::Limits {
+    let mut limits = ProTransportPass::aggregate_limits();
+    limits.max_uniform_buffer_binding_size = 16 * 1024;
+    limits
+}
+
 impl ProTransportPass {
     pub fn required_features() -> wgpu::Features {
         wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES
     }
     pub fn required_limits() -> wgpu::Limits {
-        wgpu::Limits {
-            max_storage_textures_per_shader_stage: 5,
-            ..Default::default()
-        }
+        let mut limits = renderer_contract_base();
+        limits.max_storage_textures_per_shader_stage = PRO_TRANSPORT_STORAGE_TEXTURES_PER_STAGE;
+        limits
     }
     pub fn aggregate_limits() -> wgpu::Limits {
-        wgpu::Limits {
-            max_storage_textures_per_shader_stage: 7,
-            ..Default::default()
+        let mut limits = renderer_contract_base();
+        limits.max_storage_textures_per_shader_stage = AGGREGATE_STORAGE_TEXTURES_PER_STAGE;
+        limits
+    }
+
+    /// Pre-flight before `request_device`; surfaces adapter shortfalls without panicking.
+    pub fn admit_renderer_contract(
+        adapter: &wgpu::Adapter,
+        required_features: wgpu::Features,
+    ) -> Result<(), String> {
+        let info = adapter.get_info();
+        let supported_features = adapter.features();
+        if !supported_features.contains(required_features) {
+            let missing = required_features - supported_features;
+            return Err(format!(
+                "GPU adapter {:?} ({}) missing required wgpu features: {:?}",
+                info.backend, info.name, missing
+            ));
         }
+        let required = Self::aggregate_limits();
+        let supported = adapter.limits();
+        if !required.check_limits(&supported) {
+            return Err(format!(
+                "GPU adapter {:?} ({}) limits below renderer contract: {}",
+                info.backend,
+                info.name,
+                describe_renderer_limit_shortfall(&required, &supported)
+            ));
+        }
+        Ok(())
     }
     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
         Self::new_for_profile(device, ShaderProfile::Full).await
@@ -545,6 +627,40 @@ impl ProTransportPass {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod limit_contract_tests {
+    use super::*;
+
+    #[test]
+    fn uniform_contract_is_abi_derived_not_default_64k() {
+        assert_eq!(aggregate_uniform_binding_bytes(), 512);
+        let limits = ProTransportPass::aggregate_limits();
+        assert_eq!(limits.max_uniform_buffer_binding_size, 512);
+        assert!(limits.max_uniform_buffer_binding_size < 16 * 1024);
+        assert_eq!(
+            limits.max_texture_dimension_2d,
+            wgpu::Limits::default().max_texture_dimension_2d,
+            "device request must not inherit downlevel 2048 presentation cap"
+        );
+    }
+
+    #[test]
+    fn sixteen_kib_uniform_adapter_meets_aggregate_contract() {
+        let required = ProTransportPass::aggregate_limits();
+        let supported = adapter_fixture_limits();
+        assert!(required.check_limits(&supported));
+    }
+
+    #[test]
+    fn missing_genuine_capability_is_reported() {
+        let required = ProTransportPass::aggregate_limits();
+        let mut supported = adapter_fixture_limits();
+        supported.max_storage_textures_per_shader_stage = 6;
+        let message = describe_renderer_limit_shortfall(&required, &supported);
+        assert!(message.contains("max_storage_textures_per_shader_stage"));
     }
 }
 
