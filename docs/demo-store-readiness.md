@@ -30,6 +30,18 @@ The native host uses wgpu24; Cargo descriptions alone are not support evidence.
   authored asset closure and existing notices, audits PE imports and records
   hashes. It does not supply missing runtime DLLs or clear redistribution rights;
   `publicationReady` remains false. See `docs/windows-demo-package-2026-11-06.md`.
+  **2026-12-02 offline BMNG receipt (`a707b2cb1`, docs/handoff only):** release
+  Cargo offline with `native-jolt` and `openxr-vulkan`; staged manifest total
+  1,085,320,273 B; BMNG metadata+JPEG 44,205 files / 975,057,361 B; JPEG
+  43,688 / 967,641,715 B; manifest SHA-256
+  `6c8df0166ea5bebd64af74e35a1b99fec591f4af9ce2b5f81563a8a8eccb07e7`.
+  Reported package-local `GROUND.exe` Earth descent QA (Vulkan RTX 3060 Ti, no
+  resource/BMNG env) published z3–z7; CPU upload-submit 0.548–0.963 ms only.
+  `DependencyAudit` lists dynamic CRT (`msvcp140.dll`, `vcruntime140.dll`,
+  `vcruntime140_1.dll`; `staticVcImportsAbsent=false`); DXC dynamic load not
+  inspected. No FPS, visual acceptance, network-offline proof, clean machine,
+  or store upload. Next: static CRT or prerequisites doc plus clean-machine
+  Vulkan/DX12 smoke. Handoff: `docs/agent-status.md` (same date section).
 - [ ] Exclude source trees, credentials, SDKs, caches and developer-only files from distribution.
 - [ ] Install on a clean Windows machine without the checkout, Rust/Node or developer caches.
 - [ ] Test non-admin launch, paths with spaces/non-ASCII, arbitrary working directory and writable saves/logs.
@@ -83,3 +95,8 @@ Sony's public route starts with registration/project plan, approval and the GDPA
 For each gate retain owner, dated evidence, artifact/build identity, tested environment and open failures.
 Source/template readiness, portable execution, store delivery, performance and certification are separate outcomes.
 All runtime/store gates above remain unaccepted by this document; mobile/preflight/VR work belongs to the coordinator.
+
+**2026-12-02 Windows BMNG offline package (reported):** build `a707b2cb1`; package
+hashes/sizes as Gate 1 note; GPU witness limited to indexed publication timing on
+one Vulkan host; `publicationReady=false`. Open: CRT/prerequisites closure, clean
+machine, frame percentiles, rights, Steam/VK/PS gates unchanged.

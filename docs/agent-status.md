@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Windows offline BMNG demo package receipt (2026-12-02)
+
+Revision `a707b2cb1`: full release `cargo build --offline` succeeded with
+`native-jolt` and `openxr-vulkan`. Staged package manifest total
+1,085,320,273 bytes: BMNG metadata plus JPEG 44,205 files / 975,057,361 bytes;
+JPEG alone 43,688 files / 967,641,715 bytes. Pinned manifest SHA-256
+`6c8df0166ea5bebd64af74e35a1b99fec591f4af9ce2b5f81563a8a8eccb07e7`.
+
+Relocated `GROUND.exe`, `--scene earth`, with no `AIR_RESOURCE_ROOT`,
+`AIR_NATIVE_BMNG_DATA_ROOT`, or other BMNG overrides; opt-in descent QA on
+Vulkan RTX 3060 Ti used package-local assets and published z3–z7 with
+0.548–0.963 ms CPU upload-submit only. No compositor FPS, offline
+network-disconnection proof, visual acceptance, public data staging path,
+clean-machine install, or store/release claim in this receipt.
+
+`DependencyAudit`: normal imports `msvcp140.dll`, `vcruntime140.dll`,
+`vcruntime140_1.dll`; `staticVcImportsAbsent=false`; dynamic DXC not inspected;
+`publicationReady=false`. Next gate: static CRT or documented VC++ prerequisites
+plus clean-machine Vulkan/DX12 smoke. This worktree records docs only; no
+pack, build, launch, publish, or deploy.
+
 ## Chrome idle cadence coordinator run on b6af4ada5 (2026-12-02)
 
 Desktop Chrome, loopback HTTP `127.0.0.1`, 64x64 backing and CSS, tab
