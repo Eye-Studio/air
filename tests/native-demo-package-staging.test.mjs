@@ -374,6 +374,50 @@ test('default staging omits Earth spawn imagery; opt-in adds manifest and quarte
   );
 });
 
+test('default staging omits bmng tiles-lod pyramid', async t => {
+  const f = await fixture(t);
+  const manifest = await stageNativeDemo(f);
+  assert.equal(manifest.bmngTilesLod, null);
+  assert.equal(manifest.entries.filter(entry => entry.kind === 'bmng-tiles-lod').length, 0);
+  await assert.rejects(
+    lstat(path.join(f.destination, 'assets/world/imagery/nasa-bmng-august/tiles-lod/manifest.json')),
+    { code: 'ENOENT' },
+  );
+});
+
+test('bmng tiles-lod opt-in rejects overlap and invalid sources before output', async t => {
+  const f = await fixture(t);
+  const packDir = path.join(f.directory, 'bmng-pack');
+  await mkdir(packDir, { recursive: true });
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(packDir, 'nested-package'),
+      bmngTilesLodDir: packDir,
+    }),
+    /overlap|Pyramid|Incomplete|bmng tiles-lod/,
+  );
+  await assertAbsent(path.join(packDir, 'nested-package'));
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-bmng-relative'),
+      bmngTilesLodDir: 'relative/tiles-lod',
+    }),
+    /absolute path when provided/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-bmng-relative'));
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-bmng-empty'),
+      bmngTilesLodDir: packDir,
+    }),
+    /Pyramid|Incomplete|ENOENT|bmng tiles-lod/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-bmng-empty'));
+});
+
 test('earth spawn opt-in fails closed when quartet is incomplete', async t => {
   const f = await fixture(t);
   await assert.rejects(

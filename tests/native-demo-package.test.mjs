@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assetId, nativeRuntimeAssets, nativeReleaseArtifact, assertWindowsX64 } from '../tools/native-demo-package.mjs';
+import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  absolutePathsOverlap,
+  assertBmngTilesLodStagingPathsDisjoint,
+  assetId,
+  BMNG_TILES_LOD_PACKAGE_REL,
+  nativeRuntimeAssets,
+  nativeReleaseArtifact,
+  assertWindowsX64,
+  packageMemberPath,
+  parseNativeDemoCli,
+  stageBmngTilesLodPack,
+} from '../tools/native-demo-package.mjs';
 
 function sources() {
   return [{ version: 5, mesh: { attributes: Object.fromEntries(
@@ -64,6 +78,80 @@ test('incomplete, foreign, debug, no-Jolt and ambiguous Cargo reports fail close
     const rows = cargo(); mutate(rows);
     assert.throws(() => nativeReleaseArtifact(rows, '/project/native/Cargo.toml'));
   }
+});
+
+test('bmng tiles-lod package rel pins indexed pyramid layout', () => {
+  assert.equal(BMNG_TILES_LOD_PACKAGE_REL, 'assets/world/imagery/nasa-bmng-august/tiles-lod');
+  assert.equal(packageMemberPath('manifest.json'), `${BMNG_TILES_LOD_PACKAGE_REL}/manifest.json`);
+  assert.equal(packageMemberPath('7/0/0.jpg'), `${BMNG_TILES_LOD_PACKAGE_REL}/7/0/0.jpg`);
+});
+
+test('bmng tiles-lod CLI rejects relative, duplicate and missing flag values before resolve', () => {
+  const abs = path.resolve('C:/tiles-lod');
+  const base = ['node', 'tools/native-demo-package.mjs', 'cargo.jsonl', 'C:/out'];
+  assert.throws(
+    () => parseNativeDemoCli([...base, '--bmng-tiles-lod', 'relative/tiles-lod']),
+    /absolute/,
+  );
+  assert.throws(
+    () => parseNativeDemoCli([...base, '--bmng-tiles-lod']),
+    /Missing value for --bmng-tiles-lod/,
+  );
+  assert.throws(
+    () => parseNativeDemoCli([...base, '--bmng-tiles-lod', abs, '--bmng-tiles-lod', abs]),
+    /Duplicate --bmng-tiles-lod/,
+  );
+  const cli = parseNativeDemoCli([...base, '--bmng-tiles-lod', abs]);
+  assert.equal(cli.bmngTilesLodDir, path.resolve(abs));
+});
+
+test('bmng tiles-lod staging matches verifyBmngPyramidPack JPEG totals with metadata present', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'bmng-demo-pack-'));
+  t.after(async () => rm(root, { recursive: true, force: true }));
+  const packDir = path.join(root, 'pack');
+  const destination = path.join(root, 'out');
+  await mkdir(path.join(packDir, 'levels'), { recursive: true });
+  await mkdir(path.join(packDir, 'columns/1'), { recursive: true });
+  await mkdir(path.join(packDir, '1/0'), { recursive: true });
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9, 0x00]);
+  await writeFile(path.join(packDir, '1/0/0.jpg'), jpeg);
+  await writeFile(path.join(packDir, 'manifest.json'), '{"version":3}\n');
+  await writeFile(path.join(packDir, 'base-manifest.json'), '{}\n');
+  await writeFile(path.join(packDir, 'levels/1.json'), '{}\n');
+  await writeFile(path.join(packDir, 'columns/1/0.json'), '{}\n');
+  const packRoot = await realpath(packDir);
+  const verified = {
+    files: 1,
+    totalBytes: jpeg.length,
+    bytes: 12,
+    sha256: 'b'.repeat(64),
+  };
+  const staged = await stageBmngTilesLodPack({
+    packSourceDir: packRoot,
+    destination,
+    admitted: { packSourceDir: packRoot, verified },
+  });
+  assert.equal(staged.jpegFiles, verified.files);
+  assert.equal(staged.jpegBytes, verified.totalBytes);
+  assert.equal(staged.pyramidJpegFiles, verified.files);
+  assert.equal(staged.pyramidJpegBytes, verified.totalBytes);
+  assert.ok(staged.files > staged.jpegFiles);
+  assert.ok(staged.totalBytes > staged.jpegBytes);
+  assert.ok(!('packSourceDir' in staged));
+});
+
+test('bmng tiles-lod staging rejects overlapping absolute paths', () => {
+  const root = path.resolve('C:/pack/a');
+  assert.ok(absolutePathsOverlap(root, path.join(root, 'nested')));
+  assert.ok(!absolutePathsOverlap('C:/pack/a', 'C:/pack/b'));
+  assert.throws(() => assertBmngTilesLodStagingPathsDisjoint({
+    packSourceDir: root,
+    destination: path.join(root, 'out'),
+  }), /overlap/);
+  assert.throws(() => assertBmngTilesLodStagingPathsDisjoint({
+    packSourceDir: 'pack',
+    destination: 'C:/out',
+  }), /absolute/);
 });
 
 test('Windows package rejects non-PE, truncated, non-x64 and non-PE32+ artifacts', () => {

@@ -14,6 +14,13 @@ import {
   stageEarthSpawnImagery,
   verifyEarthSpawnImageryForPackage,
 } from './helpers/earth-spawn-imagery-package.mjs';
+import {
+  assertBmngTilesLodStagingPathsDisjoint,
+  assertBmngTilesLodSourceDir,
+  BMNG_TILES_LOD_PACKAGE_REL,
+  stageBmngTilesLodPack,
+  verifyBmngTilesLodForDemoPackage,
+} from './helpers/native-bmng-pyramid-stage.mjs';
 
 export { assetId, nativeRuntimeAssets };
 export {
@@ -24,6 +31,14 @@ export {
   stageEarthSpawnImagery,
   verifyEarthSpawnImageryForPackage,
 } from './helpers/earth-spawn-imagery-package.mjs';
+export {
+  assertBmngTilesLodStagingPathsDisjoint,
+  absolutePathsOverlap,
+  BMNG_TILES_LOD_PACKAGE_REL,
+  packageMemberPath,
+  stageBmngTilesLodPack,
+  verifyBmngTilesLodForDemoPackage,
+} from './helpers/native-bmng-pyramid-stage.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function nativeReleaseArtifact(messages, manifestPath) {
@@ -60,10 +75,15 @@ export async function stageNativeDemo({
   orbitDerivativesDir = undefined,
   orbitJpegOnly = false,
   earthSpawnImagery = false,
+  bmngTilesLodDir = undefined,
 }) {
   if (typeof requireStaticCrt !== 'boolean') throw Error('Static CRT requirement must be boolean');
   if (typeof orbitJpegOnly !== 'boolean') throw Error('orbitJpegOnly must be boolean');
   if (typeof earthSpawnImagery !== 'boolean') throw Error('earthSpawnImagery must be boolean');
+  if (bmngTilesLodDir !== undefined
+    && (typeof bmngTilesLodDir !== 'string' || !path.isAbsolute(bmngTilesLodDir))) {
+    throw Error('bmngTilesLodDir must be an absolute path when provided');
+  }
   if (orbitJpegOnly && orbitDerivativesDir !== undefined) {
     throw Error('orbitJpegOnly cannot combine with orbitDerivativesDir');
   }
@@ -72,6 +92,18 @@ export async function stageNativeDemo({
     throw Error('orbitDerivativesDir must be an absolute path when provided');
   }
   sourceRoot = await realpath(sourceRoot);
+  destination = path.resolve(destination);
+  let bmngTilesLodResolved;
+  let bmngTilesLodAdmitted;
+  if (bmngTilesLodDir !== undefined) {
+    bmngTilesLodResolved = await assertBmngTilesLodSourceDir(bmngTilesLodDir);
+    assertBmngTilesLodStagingPathsDisjoint({
+      packSourceDir: bmngTilesLodResolved,
+      destination,
+      extraRoots: [path.join(sourceRoot, BMNG_TILES_LOD_PACKAGE_REL)],
+    });
+    bmngTilesLodAdmitted = await verifyBmngTilesLodForDemoPackage(bmngTilesLodResolved);
+  }
   const messages = (await readFile(cargoReport, 'utf8')).trim().split(/\r?\n/).map(line => JSON.parse(line));
   const { artifact, generated } = nativeReleaseArtifact(messages, path.join(sourceRoot, 'native/Cargo.toml'));
   const executableBytes = await readFile(artifact.executable);
@@ -111,7 +143,6 @@ export async function stageNativeDemo({
   const earthSpawnImageryAdmitted = earthSpawnImagery
     ? await verifyEarthSpawnImageryForPackage(sourceRoot)
     : undefined;
-  destination = path.resolve(destination);
   await mkdir(destination); // Existing destinations fail; no merge, overwrite or recursive deletion.
   const orbitWorldTextureDerivatives = orbitExportDir === undefined
     ? undefined
@@ -122,6 +153,13 @@ export async function stageNativeDemo({
     });
   const earthSpawnImageryPack = earthSpawnImagery
     ? await stageEarthSpawnImagery({ sourceRoot, destination, admitted: earthSpawnImageryAdmitted })
+    : undefined;
+  const bmngTilesLodPack = bmngTilesLodDir !== undefined
+    ? await stageBmngTilesLodPack({
+      packSourceDir: bmngTilesLodResolved,
+      destination,
+      admitted: bmngTilesLodAdmitted,
+    })
     : undefined;
   const entries = [];
   for (const entry of sourceFiles) {
@@ -156,6 +194,14 @@ export async function stageNativeDemo({
       });
     }
   }
+  if (bmngTilesLodPack) {
+    entries.push({
+      path: bmngTilesLodPack.packageRel,
+      kind: 'bmng-tiles-lod',
+      bytes: bmngTilesLodPack.totalBytes,
+      sha256: bmngTilesLodPack.manifestSha256,
+    });
+  }
   const manifest = { schemaVersion: 1, kind: 'ground-windows-demo-staging', publicationReady: false,
     dependencyAudit:{...dependencyAudit,normalImports:imports.imports,delayImports:imports.delayImports},
     stagingRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8' }).trim(),
@@ -168,16 +214,18 @@ export async function stageNativeDemo({
       'Store owner approval and platform delivery'],
     orbitWorldTextureDerivatives: orbitWorldTextureDerivatives ?? null,
     earthSpawnImagery: earthSpawnImageryPack ?? null,
+    bmngTilesLod: bmngTilesLodPack ?? null,
     entries };
   await writeFile(path.join(destination, 'package-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }
 
-function parseNativeDemoCli(argv) {
+export function parseNativeDemoCli(argv) {
   let requireStaticCrt = false;
   let orbitJpegOnly = false;
   let earthSpawnImagery = false;
   let orbitDerivativesDir;
+  let bmngTilesLodDir;
   const positional = [];
   for (let i = 2; i < argv.length; i++) {
     const token = argv[i];
@@ -185,8 +233,15 @@ function parseNativeDemoCli(argv) {
     else if (token === '--orbit-jpeg-only') orbitJpegOnly = true;
     else if (token === '--earth-spawn-imagery') earthSpawnImagery = true;
     else if (token === '--orbit-derivatives-dir') {
+      if (orbitDerivativesDir !== undefined) throw Error('Duplicate --orbit-derivatives-dir');
       if (i + 1 >= argv.length) throw Error('Missing value for --orbit-derivatives-dir');
       orbitDerivativesDir = path.resolve(argv[++i]);
+    } else if (token === '--bmng-tiles-lod') {
+      if (bmngTilesLodDir !== undefined) throw Error('Duplicate --bmng-tiles-lod');
+      if (i + 1 >= argv.length) throw Error('Missing value for --bmng-tiles-lod');
+      const raw = argv[++i];
+      if (!path.isAbsolute(raw)) throw Error('bmng tiles-lod path must be absolute');
+      bmngTilesLodDir = path.resolve(raw);
     } else if (token.startsWith('--')) throw Error(`Unknown CLI flag: ${token}`);
     else positional.push(token);
   }
@@ -194,7 +249,7 @@ function parseNativeDemoCli(argv) {
     throw Error('Cannot combine --orbit-jpeg-only with --orbit-derivatives-dir');
   }
   if (positional.length !== 2) {
-    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>]');
+    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>] [--bmng-tiles-lod <absolute-verified-tiles-lod-dir>]');
   }
   return {
     cargoReport: positional[0],
@@ -203,18 +258,21 @@ function parseNativeDemoCli(argv) {
     orbitJpegOnly,
     earthSpawnImagery,
     orbitDerivativesDir,
+    bmngTilesLodDir,
   };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const cli = parseNativeDemoCli(process.argv);
   const manifest = await stageNativeDemo(cli);
-  console.log(JSON.stringify({
+  const summary = {
     files: manifest.entries.length,
     bytes: manifest.entries.reduce((n, e) => n + e.bytes, 0),
     publicationReady: manifest.publicationReady,
     openGates: manifest.openGates,
     orbitWorldTextureDerivatives: manifest.orbitWorldTextureDerivatives,
     earthSpawnImagery: manifest.earthSpawnImagery,
-  }, null, 2));
+  };
+  if (manifest.bmngTilesLod != null) summary.bmngTilesLod = manifest.bmngTilesLod;
+  console.log(JSON.stringify(summary, null, 2));
 }

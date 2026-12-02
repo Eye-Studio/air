@@ -132,6 +132,16 @@ loopback TLS smoke served a real external JPEG and the ordinary index
   mirrors `imageryWindowAt` tile order and `terrain_tile` ABI for tests.
 - Contract tests: `native/src/world/indexed_bmng_imagery.rs` (`#[cfg(test)]`, labeled
   temp fixtures) and `tests/native-indexed-bmng-imagery-contract.test.mjs`.
+- Windows demo packaging (opt-in, offline): `tools/native-demo-package.mjs`
+  `--bmng-tiles-lod <absolute verified tiles-lod dir>` copies only the
+  `verifyBmngPyramidPack` layout into the staged package at
+  `assets/world/imagery/nasa-bmng-august/tiles-lod`. Default staging omits the
+  pyramid (preserves package size). `package-manifest.json` records bounded
+  `files` / `totalBytes` (all release assets), `jpegFiles` / `jpegBytes` (audited
+  against `verifyBmngPyramidPack`), and manifest v3 identity — not per-tile
+  hashes or pack source absolute paths. Overlap
+  between pack source and output is rejected before `mkdir`. Helper:
+  `tools/helpers/native-bmng-pyramid-stage.mjs`.
 - `native/src/world/indexed_bmng_imagery_residency.rs` — `imagery_window_at_z7` camera
   plan (same geometry as `imageryWindowAt`), published-window hysteresis, one inflight
   admission tagged by scene activation + grid anchor, verified atlas + `terrain_tile`
