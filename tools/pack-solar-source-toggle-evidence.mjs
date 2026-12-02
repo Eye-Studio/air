@@ -8,18 +8,35 @@ import {zipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {solarSourcePacket} from '../tests/helpers/solar-source-packet.mjs';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
+const lf=s=>s.toString().replaceAll('\r\n','\n');
 
-export async function verifySolarSourceToggle(read) {
+export const SOLAR_ARCHIVED_HISTORICAL_PARENT='4c6b8f30f^';
+/** Byte-identical to `git show 4c6b8f30f^:<path>` for the four sources that drifted after capture. */
+export const SOLAR_ARCHIVED_SOURCE_MANIFEST={
+  'rhi/webgpu-uniforms.js':'01b44d783c65cd223ea67ff53371f5255f2c6ff4dae7578277b22aaffca0751c',
+  'shaders/webgpu/ray-atmosphere-cooperative.js':'d7f78ca2d64aee935ed116eb28321c473bbf75d2a69ea4722f87337ed3af910f',
+  'shaders/webgpu/ray-sky.js':'cf41570e4a8062f911a14e8e5c690ab3474a8f8d9805603c7ffe7b935838a7db',
+  'shaders/webgpu/ray-header.js':'1f71fdc0d35bcc63de19f4b5b1497541c762a4d4f758fbda42a3471f85042f5d',
+};
+export const SOLAR_OUTPUT_WITNESS='Solar source toggle output witnesses';
+export const SOLAR_ARCHIVED_ZIP_SHA256='8eae27f0c122e444f1beb927380c34b6932ad768d2bf17e88fa3fce76ba45b0c';
+
+export async function verifySolarSourceToggle(read,{archivedReplay=false}={}) {
+  assert.equal(typeof archivedReplay,'boolean');
+  assert.equal(Object.keys(SOLAR_ARCHIVED_SOURCE_MANIFEST).length,4);
   const owner=JSON.parse(await read('owner.json')),report=JSON.parse(await read('probe/report.json'));
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
   assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);
   for(const [name,pin]of Object.entries(report.pins)) {
     const bytes=await read('probe/'+name);assert.equal(bytes.length,pin.bytes,name);assert.equal(sha(bytes),pin.sha256,name);
-    if(name.startsWith('source-')) {
-      const path=name.slice(7).replaceAll('__','/');
-      const current=await readFile(new URL('../'+path,import.meta.url));
-      assert.equal(bytes.toString().replaceAll('\r\n','\n'),current.toString().replaceAll('\r\n','\n'),path);
+    if(!name.startsWith('source-'))continue;
+    const path=name.slice(7).replaceAll('__','/');
+    if(archivedReplay&&Object.hasOwn(SOLAR_ARCHIVED_SOURCE_MANIFEST,path)) {
+      assert.equal(sha(lf(bytes)),SOLAR_ARCHIVED_SOURCE_MANIFEST[path],`Archived snapshot ${path}`);
+      continue;
     }
+    const current=lf(await readFile(new URL('../'+path,import.meta.url)));
+    if(lf(bytes)!==current)assert.fail(`Fresh capture requires current source snapshot: ${path}`);
   }
   const h=await loadRayTransport('direct'),raw=h.ray,ray=createHistoricalRadiometricV2Provider(raw);
   const scalar=(await read('probe/scalar.wgsl')).toString(),coop=(await read('probe/cooperative.wgsl')).toString();
@@ -43,30 +60,30 @@ export async function verifySolarSourceToggle(read) {
     }
     let oldOffDifference=0,extinctionWitnesses=0,solarWitnesses=0;
     for(const name of ['scalar','cooperative']) {
-      assert.deepEqual(output['off-'+name],output['zero-'+name]);
-      assert.deepEqual(output['on-'+name],output['old-on-'+name]);
+      assert.deepEqual(output['off-'+name],output['zero-'+name],`${SOLAR_OUTPUT_WITNESS}: off-zero identity (${scene}-${name})`);
+      assert.deepEqual(output['on-'+name],output['old-on-'+name],`${SOLAR_OUTPUT_WITNESS}: on-old-on identity (${scene}-${name})`);
     }
     for(let i=0;i<4;i++)for(let k=0;k<4;k++) {
       const at=i*48+k*4,off=output['off-scalar'].readFloatLE(at),on=output['on-scalar'].readFloatLE(at);
-      assert.ok(Number.isFinite(off)&&Number.isFinite(on));
-      assert.ok(Math.abs(off-output['off-cooperative'].readFloatLE(at))<2e-6);
-      assert.ok(Math.abs(on-output['on-cooperative'].readFloatLE(at))<2e-6);
-      if(k===3){assert.equal(off,on);if(off>0)extinctionWitnesses++;}
-      else{assert.equal(off,0);if(on>0)solarWitnesses++;}
+      assert.ok(Number.isFinite(off)&&Number.isFinite(on),`${SOLAR_OUTPUT_WITNESS}: finite samples (${scene})`);
+      assert.ok(Math.abs(off-output['off-cooperative'].readFloatLE(at))<2e-6,`${SOLAR_OUTPUT_WITNESS}: scalar-cooperative off (${scene})`);
+      assert.ok(Math.abs(on-output['on-cooperative'].readFloatLE(at))<2e-6,`${SOLAR_OUTPUT_WITNESS}: scalar-cooperative on (${scene})`);
+      if(k===3){assert.equal(off,on,`${SOLAR_OUTPUT_WITNESS}: extinction channel (${scene})`);if(off>0)extinctionWitnesses++;}
+      else{assert.equal(off,0,`${SOLAR_OUTPUT_WITNESS}: disabled solar RGB (${scene})`);if(on>0)solarWitnesses++;}
     }
     for(let i=0;i<4;i++)for(let k=0;k<3;k++) {
       const at=i*48+16+k*4,v=output['off-scalar'].readFloatLE(at);
-      assert.ok(Number.isFinite(v)&&v>0);
+      assert.ok(Number.isFinite(v)&&v>0,`${SOLAR_OUTPUT_WITNESS}: off atmosphere (${scene})`);
       const alpha=output['off-scalar'].readFloatLE(i*48+12);
-      assert.ok(Math.abs(v-[.1,.3,.7][k]*(1-alpha))<1e-6);
-      assert.ok(Math.abs(v-output['off-scalar'].readFloatLE(at+16))<2e-6);
+      assert.ok(Math.abs(v-[.1,.3,.7][k]*(1-alpha))<1e-6,`${SOLAR_OUTPUT_WITNESS}: off extinction shape (${scene})`);
+      assert.ok(Math.abs(v-output['off-scalar'].readFloatLE(at+16))<2e-6,`${SOLAR_OUTPUT_WITNESS}: off channel symmetry (${scene})`);
       oldOffDifference=Math.max(oldOffDifference,Math.abs(v-output['old-off-scalar'].readFloatLE(at)));
     }
-    assert.ok(oldOffDifference>.01);
-    if(scene==='ground'){assert.equal(extinctionWitnesses,4);assert.equal(solarWitnesses,12);}
+    assert.ok(oldOffDifference>.01,`${SOLAR_OUTPUT_WITNESS}: old-off HDR delta (${scene})`);
+    if(scene==='ground'){assert.equal(extinctionWitnesses,4,`${SOLAR_OUTPUT_WITNESS}: ground extinction`);assert.equal(solarWitnesses,12,`${SOLAR_OUTPUT_WITNESS}: ground solar`);}
     results.push({scene,oldOffDifference,extinctionWitnesses,solarWitnesses});
   }
-  assert.deepEqual(results,report.results);return results;
+  assert.deepEqual(results,report.results,`${SOLAR_OUTPUT_WITNESS}: summary ledger`);return results;
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
