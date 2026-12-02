@@ -2740,6 +2740,80 @@ fn resolve_warmup_profile_and_relief_with_loader(
     Ok((profile, relief))
 }
 
+/// Production presentation trace inputs shared by opt-in stereo eye GPU gates.
+#[cfg(test)]
+pub(crate) struct PresentationTracePacket {
+    pub view_state: ViewState,
+    pub eye_projection: EyeProjection,
+    pub world_eye: crate::math::Vec3,
+    pub anchor: crate::math::Vec3,
+}
+
+#[cfg(test)]
+pub(crate) fn validate_presentation_trace_frame(frame: &FrameState) -> Result<(), String> {
+    validate_presentation_encode(frame)
+}
+
+#[cfg(test)]
+pub(crate) fn pack_presentation_trace_view(
+    camera_view: &crate::presentation::CameraView,
+    render_origin_world: crate::math::Vec3,
+    scene: &ActiveScene,
+    render_w: u32,
+    render_h: u32,
+) -> PresentationTracePacket {
+    use crate::math::{CameraBasis, Vec3};
+    let synthetic =
+        GpuRenderer::camera_for_presentation(camera_view, render_origin_world, scene);
+    let basis = CameraBasis {
+        forward: Vec3::new(
+            camera_view.forward[0],
+            camera_view.forward[1],
+            camera_view.forward[2],
+        )
+        .normalize(),
+        right: Vec3::new(
+            camera_view.right[0],
+            camera_view.right[1],
+            camera_view.right[2],
+        )
+        .normalize(),
+        up: Vec3::new(camera_view.up[0], camera_view.up[1], camera_view.up[2]).normalize(),
+    };
+    let world_eye = render_origin_world.add(Vec3::new(
+        camera_view.position[0],
+        camera_view.position[1],
+        camera_view.position[2],
+    ));
+    let view_state = ViewState {
+        orbital_coordinates: Some(super::uniforms::OrbitalCoordinates::from_body_relative(
+            world_eye.sub(scene.body_center_world()),
+            scene.gravity_body_radius_f64(),
+        )),
+        ray_y_sign: -1.0,
+        coverage_sample_index: 0,
+        resolution_width: render_w as f32,
+        resolution_height: render_h as f32,
+        eye_offset_x: 0.0,
+        cam_pos: [0.0; 3],
+        cam_yaw: synthetic.yaw as f32,
+        cam_pitch: synthetic.pitch as f32,
+        cam_roll: 0.0,
+        body_center: scene.body_center_at(world_eye),
+        camera_height: synthetic.height_above_surface(scene) as f32,
+        render_origin: world_eye.as_f32(),
+        cam_forward: Some(basis.forward.as_f32()),
+        cam_right: Some(basis.right.as_f32()),
+        cam_up: Some(basis.up.as_f32()),
+    };
+    PresentationTracePacket {
+        view_state,
+        eye_projection: camera_view.projection,
+        world_eye,
+        anchor: scene.render_origin(),
+    }
+}
+
 #[cfg(test)]
 mod gameplay_encoding_tests {
     use super::*;
@@ -3051,3 +3125,7 @@ mod relief_admission_tests {
         assert!(relief.is_some());
     }
 }
+
+#[cfg(test)]
+#[path = "openxr_eye_gpu_tests.rs"]
+mod openxr_eye_gpu_tests;
