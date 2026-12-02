@@ -786,6 +786,34 @@ impl GpuRenderer {
         self.ray_warmup.failed_message()
     }
 
+    /// Presentation stereo path rejects motion blur, DOF, and lens optics (see `validate_presentation_encode`).
+    pub fn admit_presentation_settings(settings: &crate::settings::Settings) -> Result<(), &'static str> {
+        if settings.motion_blur > 0.0001 {
+            return Err("Presentation encode: motion blur is gated");
+        }
+        if settings.dof_mode > 0.5 {
+            return Err("Presentation encode: DOF optional pass is gated");
+        }
+        if settings.enable_lens_ghosts || settings.enable_lens_streak {
+            return Err("Presentation encode: lens optics are gated");
+        }
+        Ok(())
+    }
+
+    /// Fail closed before an OpenXR stereo transaction if background workers may touch the session queue.
+    pub fn attest_openxr_queue_exclusive(&self) -> Result<(), &'static str> {
+        if self.ray_warmup.is_running() {
+            return Err("ray warmup thread still running");
+        }
+        if self.optional_job.is_some() {
+            return Err("optional shader worker in flight");
+        }
+        if self.queued_warmup {
+            return Err("queued warmup pending");
+        }
+        Ok(())
+    }
+
     fn render_size(&self, settings: &Settings) -> (u32, u32) {
         let scale = settings.pixel_scale.clamp(1.0, 4.0).round() as u32;
         let w = (self.config.width / scale).max(1);
@@ -1298,11 +1326,10 @@ impl GpuRenderer {
                 return Ok(OpenXrStereoGameplayOutcome::Skipped);
             }
             Some(Err(reason)) => {
-                log::warn!("OpenXR locate skip: {reason}");
                 frame
                     .finish_skip()
                     .map_err(OpenXrStereoGameplayError::OpenXr)?;
-                return Ok(OpenXrStereoGameplayOutcome::Skipped);
+                return Err(OpenXrStereoGameplayError::Presentation(reason));
             }
             Some(Ok(located)) => located,
         };
@@ -1368,7 +1395,9 @@ impl GpuRenderer {
                 unsafe {
                     let _ = bridge.release_stereo(imported);
                 }
-                let _ = frame.finish_skip();
+                frame
+                    .finish_skip()
+                    .map_err(OpenXrStereoGameplayError::OpenXr)?;
                 return Err(OpenXrStereoGameplayError::Encode(error));
             }
         };
@@ -2337,6 +2366,19 @@ mod gameplay_encoding_tests {
         let mut frame = FrameState::default();
         frame.motion_blur_amount = 0.1;
         assert!(validate_presentation_encode(&frame).is_err());
+    }
+
+    #[test]
+    fn presentation_settings_gate_matches_frame_encode() {
+        let mut settings = crate::settings::Settings::default();
+        settings.motion_blur = 0.1;
+        assert!(GpuRenderer::admit_presentation_settings(&settings).is_err());
+        settings.motion_blur = 0.0;
+        settings.dof_mode = 1.0;
+        assert!(GpuRenderer::admit_presentation_settings(&settings).is_err());
+        settings.dof_mode = 0.0;
+        settings.enable_lens_ghosts = true;
+        assert!(GpuRenderer::admit_presentation_settings(&settings).is_err());
     }
 
     #[test]

@@ -8,6 +8,8 @@ use crate::scene::GameSceneKind;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NativeLaunchArgs {
     pub scene: Option<GameSceneKind>,
+    /// Opt-in Windows OpenXR gameplay loop (`openxr-vulkan` build only).
+    pub vr: bool,
 }
 
 /// Parse argv tokens after the program name.
@@ -20,9 +22,14 @@ where
     S: AsRef<str>,
 {
     let mut scene = None;
+    let mut vr = false;
     let mut iter = args.into_iter();
     while let Some(raw) = iter.next() {
         let arg = raw.as_ref();
+        if arg == "--vr" {
+            vr = true;
+            continue;
+        }
         if arg == "--scene" {
             let value = iter
                 .next()
@@ -32,12 +39,12 @@ where
             scene = Some(parse_scene_value(value)?);
         } else {
             return Err(format!(
-                "Unknown argument {arg:?}; expected optional --scene <id> where <id> is one of: {}",
+                "Unknown argument {arg:?}; expected optional --vr and/or --scene <id> where <id> is one of: {}",
                 GameSceneKind::STABLE_IDS.join(", ")
             ));
         }
     }
-    Ok(NativeLaunchArgs { scene })
+    Ok(NativeLaunchArgs { scene, vr })
 }
 
 fn parse_scene_value(value: &str) -> Result<GameSceneKind, String> {
@@ -69,7 +76,24 @@ mod tests {
 
     #[test]
     fn absent_scene_keeps_menu_default() {
-        assert_eq!(parse(&[]).unwrap(), NativeLaunchArgs { scene: None });
+        assert_eq!(
+            parse(&[]).unwrap(),
+            NativeLaunchArgs {
+                scene: None,
+                vr: false
+            }
+        );
+    }
+
+    #[test]
+    fn vr_flag_without_scene() {
+        assert_eq!(
+            parse(&["--vr"]).unwrap(),
+            NativeLaunchArgs {
+                scene: None,
+                vr: true
+            }
+        );
     }
 
     #[test]
@@ -77,7 +101,8 @@ mod tests {
         assert_eq!(
             parse(&["--scene", "orbit"]).unwrap(),
             NativeLaunchArgs {
-                scene: Some(GameSceneKind::Orbit)
+                scene: Some(GameSceneKind::Orbit),
+                vr: false
             }
         );
     }
@@ -95,7 +120,10 @@ mod tests {
             let equals = format!("--scene={id}");
             assert_eq!(
                 parse(&[equals.as_str()]).unwrap(),
-                NativeLaunchArgs { scene: Some(kind) }
+                NativeLaunchArgs {
+                    scene: Some(kind),
+                    vr: false
+                }
             );
             assert_eq!(GameSceneKind::from_stable_id(id), Some(kind));
             assert_eq!(kind.stable_id(), id);

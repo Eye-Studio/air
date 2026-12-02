@@ -10,6 +10,8 @@ mod rocket_plume;
 mod pipelines;
 mod ray_init;
 mod renderer;
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+mod openxr_gameplay_host;
 mod frame_profile;
 mod scene_buffers;
 mod global_relief;
@@ -51,5 +53,7 @@ mod orbital_rib_gpu_tests;
 mod character_line_gpu_tests;
 
 pub use renderer::GpuRenderer;
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+pub use openxr_gameplay_host::{run_vr_launch, OpenXrVrCounters};
 pub use ray_init::SceneActors;
 pub use shader_progress::ShaderLine;

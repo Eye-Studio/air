@@ -10,7 +10,8 @@ mod platform;
 mod player;
 /// Backend-neutral XR pose / asymmetric projection / controller ABI (CPU only).
 /// Optional Windows frame adapter: `platform::openxr_frame` with `--features openxr-frame`.
-/// Mono desktop default unchanged; no runtime init or gfx wiring in this milestone.
+/// Opt-in Windows VR host: `gfx::openxr_gameplay_host` with `--features openxr-vulkan`.
+/// Mono desktop default unchanged when `--vr` is absent.
 pub mod presentation;
 mod rocket;
 mod scene;
@@ -972,10 +973,27 @@ fn run_event_loop(event_loop: EventLoop<()>, startup_scene: Option<GameSceneKind
 /// Desktop entrypoint. Mobile hosts supply their platform-owned event loop.
 #[cfg(not(target_os = "android"))]
 pub fn run() {
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
     let launch = parse_native_launch_args(std::env::args().skip(1)).unwrap_or_else(|error| {
         eprintln!("gl-native: {error}");
         std::process::exit(2);
     });
+    if launch.vr {
+        #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+        {
+            let scene = launch.scene;
+            if let Err(error) = gfx::run_vr_launch(scene) {
+                eprintln!("gl-native --vr: {error}");
+                std::process::exit(1);
+            }
+            return;
+        }
+        #[cfg(not(all(feature = "openxr-vulkan", target_os = "windows")))]
+        {
+            eprintln!("gl-native: --vr requires Windows build with openxr-vulkan feature");
+            std::process::exit(2);
+        }
+    }
     run_event_loop(
         EventLoop::new().expect("failed to create event loop"),
         launch.scene,
