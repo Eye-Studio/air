@@ -1,6 +1,8 @@
-//! Opt-in Windows Earth BMNG descent presentation readback around indexed level publication.
+//! Opt-in Windows Earth BMNG descent presentation readback.
 //! Requires `AIR_NATIVE_BMNG_DESCENT_QA=1` and `AIR_NATIVE_BMNG_DESCENT_CAPTURE=1`.
-//! Copies the already-rendered swapchain in the same submit as the frame (no extra render pass).
+//! Default: before/after PNG pairs on indexed level publication (z3–z7).
+//! Fixed oblique one-shot (`AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON=1` with oblique QA) copies the
+//! swapchain each present but writes one PNG after a bounded warmup, independent of publication.
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
@@ -13,6 +15,57 @@ const MAX_LEVEL_PAIRS: usize = 5;
 const READBACK_RING_LEN: usize = 2;
 const COPY_BYTES_PER_ROW_ALIGNMENT: u32 = 256;
 const PRESENTATION_BASE: wgpu::TextureUsages = wgpu::TextureUsages::RENDER_ATTACHMENT;
+/// Nominal z3 timing on the 35 s descent schedule (Vulkan witness +9 s from ray readiness).
+const DESCENT_DURATION_SECS: f64 = 35.0;
+const Z3_NOMINAL_ELAPSED_SECS: f64 = 9.0;
+const DEFAULT_FIXED_WARMUP_PRESENTS: u64 = 120;
+
+pub fn fixed_horizon_shot_requested() -> bool {
+    requested()
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON").as_deref() == Ok("1")
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_OBLIQUE").as_deref() == Ok("1")
+}
+
+pub fn nominal_z3_altitude_m() -> f64 {
+    altitude_m_at_descent_elapsed_secs(Z3_NOMINAL_ELAPSED_SECS)
+}
+
+pub fn resolved_fixed_altitude_m() -> f64 {
+    if let Ok(raw) = std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_ALTITUDE_M") {
+        if let Ok(value) = raw.parse::<f64>() {
+            if value.is_finite() && value > 0.0 {
+                return value;
+            }
+        }
+    }
+    nominal_z3_altitude_m()
+}
+
+fn altitude_m_at_descent_elapsed_secs(elapsed_secs: f64) -> f64 {
+    let t = (elapsed_secs / DESCENT_DURATION_SECS).clamp(0.0, 1.0);
+    40_000_000_f64 * (10.0_f64 / 40_000_000_f64).powf(t)
+}
+
+fn fixed_warmup_present_limit() -> u64 {
+    std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_WARMUP_PRESENTS")
+        .ok()
+        .and_then(|raw| raw.parse::<u64>().ok())
+        .filter(|&n| n > 0)
+        .unwrap_or(DEFAULT_FIXED_WARMUP_PRESENTS)
+}
+
+fn indexed_bmng_env_enabled() -> bool {
+    std::env::var("AIR_NATIVE_INDEXED_BMNG_IMAGERY").as_deref() == Ok("1")
+}
+
+pub(super) fn fixed_one_shot_ready(
+    fixed_mode: bool,
+    shot_written: bool,
+    present_serial: u64,
+    warmup_presents: u64,
+) -> bool {
+    fixed_mode && !shot_written && present_serial >= warmup_presents
+}
 
 fn aligned_copy_bytes_per_row(width: u32, format: wgpu::TextureFormat) -> u32 {
     let block = format.block_copy_size(None).unwrap_or(4);
@@ -121,6 +174,11 @@ pub struct EarthDescentCapture {
     present_serial: u64,
     pending_level: Option<(BmngLevelPublicationWitness, u64)>,
     finished: bool,
+    fixed_shot_mode: bool,
+    fixed_warmup_presents: u64,
+    fixed_altitude_m: f64,
+    fixed_shot_written: bool,
+    last_publication_witness: Option<BmngLevelPublicationWitness>,
 }
 
 impl EarthDescentCapture {
@@ -137,11 +195,22 @@ impl EarthDescentCapture {
             buffer: make_readback_buffer(device, buffer_bytes, index),
             map_pending: None,
         });
-        log::info!(
-            "Earth BMNG descent capture: dir={} format={format:?} size={width}x{height} bytes_per_row={bytes_per_row} trace_arm={} readback_ring={READBACK_RING_LEN}",
-            output_dir.display(),
-            trace_arm_label()
-        );
+        let fixed_shot_mode = fixed_horizon_shot_requested();
+        let fixed_warmup_presents = fixed_warmup_present_limit();
+        let fixed_altitude_m = resolved_fixed_altitude_m();
+        if fixed_shot_mode {
+            log::info!(
+                "Earth BMNG fixed-horizon oblique capture: dir={} altitude_m={fixed_altitude_m:.3} warmup_presents={fixed_warmup_presents} trace_arm={} readback_ring={READBACK_RING_LEN}",
+                output_dir.display(),
+                trace_arm_label()
+            );
+        } else {
+            log::info!(
+                "Earth BMNG descent capture: dir={} format={format:?} size={width}x{height} bytes_per_row={bytes_per_row} trace_arm={} readback_ring={READBACK_RING_LEN}",
+                output_dir.display(),
+                trace_arm_label()
+            );
+        }
         Ok(Self {
             output_dir,
             trace_arm: trace_arm_label().to_owned(),
@@ -157,6 +226,11 @@ impl EarthDescentCapture {
             present_serial: 0,
             pending_level: None,
             finished: false,
+            fixed_shot_mode,
+            fixed_warmup_presents,
+            fixed_altitude_m,
+            fixed_shot_written: false,
+            last_publication_witness: None,
         })
     }
 
@@ -172,6 +246,16 @@ impl EarthDescentCapture {
     }
 
     pub fn note_level_publication(&mut self, witness: BmngLevelPublicationWitness, present_serial: u64) {
+        if self.fixed_shot_mode {
+            self.last_publication_witness = Some(witness.clone());
+            log::info!(
+                "Earth BMNG fixed-horizon capture: level publication observed zoom={} window={} frame={} (no pair)",
+                witness.zoom,
+                witness.window_key,
+                present_serial
+            );
+            return;
+        }
         if self.finished || self.pairs_written >= MAX_LEVEL_PAIRS {
             return;
         }
@@ -190,7 +274,10 @@ impl EarthDescentCapture {
         texture: &wgpu::Texture,
         device: &wgpu::Device,
     ) -> bool {
-        if self.finished || self.pairs_written >= MAX_LEVEL_PAIRS {
+        if self.finished
+            || (!self.fixed_shot_mode && self.pairs_written >= MAX_LEVEL_PAIRS)
+            || (self.fixed_shot_mode && self.fixed_shot_written)
+        {
             return false;
         }
         if texture.format() != self.format
@@ -337,6 +424,17 @@ impl EarthDescentCapture {
     }
 
     fn ingest_mapped_frame(&mut self, frame: MappedFrame) {
+        if self.fixed_shot_mode {
+            if fixed_one_shot_ready(
+                true,
+                self.fixed_shot_written,
+                frame.present_serial,
+                self.fixed_warmup_presents,
+            ) {
+                self.write_fixed_horizon_shot(frame);
+            }
+            return;
+        }
         if let Some((witness, publication_serial)) = self.pending_level.take() {
             if publication_serial == frame.present_serial {
                 if let Some(before) = self.prior_presented.take() {
@@ -357,6 +455,60 @@ impl EarthDescentCapture {
             }
         }
         self.prior_presented = Some(frame);
+    }
+
+    fn write_fixed_horizon_shot(&mut self, frame: MappedFrame) {
+        if self.fixed_shot_written {
+            return;
+        }
+        let path = self
+            .output_dir
+            .join(format!("fixed_horizon_oblique_f{}.png", frame.present_serial));
+        if let Err(error) = write_png(&path, self.width, self.height, &frame.rgba) {
+            log::warn!("Earth BMNG fixed-horizon capture: png: {error}");
+            return;
+        }
+        let bmng_env = indexed_bmng_env_enabled();
+        let publication_zoom = self
+            .last_publication_witness
+            .as_ref()
+            .map(|w| w.zoom);
+        let publication_window = self
+            .last_publication_witness
+            .as_ref()
+            .map(|w| w.window_key.as_str())
+            .unwrap_or("");
+        let manifest = self.output_dir.join("fixed_horizon.jsonl");
+        let line = format!(
+            "{{\"mode\":\"fixed_horizon_oblique\",\"present_serial\":{},\"wall_ms\":{},\"altitude_m\":{:.6},\"bmng_indexed_env\":{},\"bmng_publication_zoom\":{},\"bmng_publication_window\":\"{}\",\"warmup_presents\":{},\"trace_arm\":\"{}\",\"png\":\"{}\",\"swapchain_format\":\"{:?}\",\"queue_order\":\"render+ui_then_copy_same_submit\"}}\n",
+            frame.present_serial,
+            frame.wall_ms,
+            self.fixed_altitude_m,
+            bmng_env,
+            publication_zoom
+                .map(|z| z.to_string())
+                .unwrap_or_else(|| "null".into()),
+            publication_window,
+            self.fixed_warmup_presents,
+            self.trace_arm,
+            path.file_name().and_then(|s| s.to_str()).unwrap_or(""),
+            self.format,
+        );
+        if let Err(error) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&manifest)
+            .and_then(|mut file| std::io::Write::write_all(&mut file, line.as_bytes()))
+        {
+            log::warn!("Earth BMNG fixed-horizon capture: manifest: {error}");
+        }
+        self.fixed_shot_written = true;
+        self.finished = true;
+        log::info!(
+            "Earth BMNG fixed-horizon capture: wrote one-shot png serial={} altitude_m={:.3} bmng_indexed_env={bmng_env} publication_zoom={publication_zoom:?}; capture stopped",
+            frame.present_serial,
+            self.fixed_altitude_m
+        );
     }
 
     fn write_pair(&mut self, before: MappedFrame, after: MappedFrame, witness: &BmngLevelPublicationWitness) {
@@ -528,5 +680,22 @@ mod tests {
         let row = aligned_copy_bytes_per_row(640, wgpu::TextureFormat::Bgra8Unorm);
         assert_eq!(row % COPY_BYTES_PER_ROW_ALIGNMENT, 0);
         assert!(row >= 640 * 4);
+    }
+
+    #[test]
+    fn nominal_z3_altitude_matches_35s_schedule_at_nine_seconds() {
+        let alt = nominal_z3_altitude_m();
+        assert!(alt > 100_000.0 && alt < 2_000_000.0);
+        let t = Z3_NOMINAL_ELAPSED_SECS / DESCENT_DURATION_SECS;
+        let expected = 40_000_000_f64 * (10.0_f64 / 40_000_000_f64).powf(t);
+        assert!((alt - expected).abs() < 1.0);
+    }
+
+    #[test]
+    fn fixed_one_shot_waits_for_warmup_then_allows_single_write() {
+        assert!(!fixed_one_shot_ready(true, false, 119, 120));
+        assert!(fixed_one_shot_ready(true, false, 120, 120));
+        assert!(!fixed_one_shot_ready(true, true, 200, 120));
+        assert!(!fixed_one_shot_ready(false, false, 200, 120));
     }
 }

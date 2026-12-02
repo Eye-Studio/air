@@ -58,10 +58,36 @@ enum AppMode {
 const BMNG_DESCENT_QA_LAT_RAD: f64 = 23_f64.to_radians();
 /// Degrees below sphere tangent horizon (overview `near_horizon` QA offset).
 const BMNG_DESCENT_OBLIQUE_PITCH_DEG: f64 = -0.85;
+const BMNG_DESCENT_DURATION_SECS: f64 = 35.0;
+/// Vulkan descent witness: first z3 publication ~+9 s after ray readiness on the moving route.
+const BMNG_DESCENT_Z3_NOMINAL_SECS: f64 = 9.0;
 
 fn bmng_descent_oblique_requested() -> bool {
     cfg!(target_os = "windows")
         && std::env::var("AIR_NATIVE_BMNG_DESCENT_OBLIQUE").as_deref() == Ok("1")
+}
+
+fn bmng_descent_fixed_horizon_requested() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1")
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON").as_deref() == Ok("1")
+        && bmng_descent_oblique_requested()
+}
+
+fn bmng_descent_altitude_at_elapsed_secs(elapsed_secs: f64) -> f64 {
+    let t = (elapsed_secs / BMNG_DESCENT_DURATION_SECS).clamp(0.0, 1.0);
+    40_000_000_f64 * (10.0_f64 / 40_000_000_f64).powf(t)
+}
+
+fn bmng_descent_fixed_altitude_m() -> f64 {
+    if let Ok(raw) = std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_ALTITUDE_M") {
+        if let Ok(value) = raw.parse::<f64>() {
+            if value.is_finite() && value > 0.0 {
+                return value;
+            }
+        }
+    }
+    bmng_descent_altitude_at_elapsed_secs(BMNG_DESCENT_Z3_NOMINAL_SECS)
 }
 
 fn bmng_descent_radial_position(center: math::Vec3, altitude: f64) -> math::Vec3 {
@@ -640,15 +666,27 @@ impl App {
         {
             let mut camera = self.camera.clone();
             if self.bmng_descent_enabled && scene.kind() == GameSceneKind::Planet && draw_scene && ray_ready {
-                let started = self.bmng_descent_started.get_or_insert_with(|| {
-                    log::info!("BMNG descent QA: 40,000 km to 10 m in 35 seconds");
+                let center = scene.body_center_world();
+                let fixed_horizon = bmng_descent_fixed_horizon_requested();
+                let _started = self.bmng_descent_started.get_or_insert_with(|| {
+                    if fixed_horizon {
+                        let altitude_m = bmng_descent_fixed_altitude_m();
+                        log::info!(
+                            "BMNG descent QA: fixed oblique horizon hold at altitude_m={altitude_m:.3} (35s z3 nominal +{BMNG_DESCENT_Z3_NOMINAL_SECS}s unless AIR_NATIVE_BMNG_DESCENT_FIXED_ALTITUDE_M)"
+                        );
+                    } else {
+                        log::info!("BMNG descent QA: 40,000 km to 10 m in 35 seconds");
+                    }
                     Instant::now()
                 });
-                let t = (started.elapsed().as_secs_f64() / 35.0).clamp(0.0, 1.0);
-                let altitude = 40_000_000_f64 * (10.0_f64 / 40_000_000.0).powf(t);
-                let center = scene.body_center_world();
-                camera.pos = bmng_descent_radial_position(center, altitude);
                 let oblique = bmng_descent_oblique_requested();
+                let altitude = if fixed_horizon {
+                    bmng_descent_fixed_altitude_m()
+                } else {
+                    let t = (_started.elapsed().as_secs_f64() / BMNG_DESCENT_DURATION_SECS).clamp(0.0, 1.0);
+                    bmng_descent_altitude_at_elapsed_secs(t * BMNG_DESCENT_DURATION_SECS)
+                };
+                camera.pos = bmng_descent_radial_position(center, altitude);
                 let (target, body) = bmng_descent_camera_aim(camera.pos, center, oblique);
                 camera.look_at(target, body);
             }
@@ -1297,5 +1335,12 @@ mod host_lifecycle_tests {
         assert!((bmng_descent_tangent_pitch_deg(pos_high, center) + 82.103).abs() < 0.01);
         let pos_low = bmng_descent_radial_position(center, 10.0);
         assert!((bmng_descent_tangent_pitch_deg(pos_low, center) + 0.102).abs() < 0.01);
+    }
+
+    #[test]
+    fn bmng_descent_fixed_altitude_defaults_to_z3_nominal_on_35s_curve() {
+        let nominal = bmng_descent_altitude_at_elapsed_secs(BMNG_DESCENT_Z3_NOMINAL_SECS);
+        assert_eq!(bmng_descent_fixed_altitude_m(), nominal);
+        assert!(nominal > 100_000.0 && nominal < 2_000_000.0);
     }
 }

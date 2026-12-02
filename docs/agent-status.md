@@ -1,5 +1,38 @@
 # Current Agent Handoff
 
+## Earth fixed-altitude oblique horizon one-shot capture (2026-12-02)
+
+Worktree `earth-fixed-horizon-ab-22e68ab5`. **Scope:** `native/src/gfx/earth_descent_capture.rs`,
+`native/src/lib.rs`, `docs/agent-status.md` only.
+
+Windows opt-in **fixed oblique pose** for A/B bitmap QA (BMNG indexed on/off) at the same
+camera pose near observed **z3** on the existing 35 s curve: default altitude is
+`40 000 km × (10 m/40 000 km)^(9/35)` (~+9 s witness). Override with
+`AIR_NATIVE_BMNG_DESCENT_FIXED_ALTITUDE_M`. Requires moving-route flags plus
+`AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON=1` and `AIR_NATIVE_BMNG_DESCENT_OBLIQUE=1`; same
+`AIR_NATIVE_BMNG_DESCENT_QA=1`, `AIR_NATIVE_BMNG_DESCENT_CAPTURE=1`,
+`AIR_NATIVE_BMNG_DESCENT_CAPTURE_DIR`, swapchain `COPY_SRC` admission, and 2-slot readback ring.
+After `AIR_NATIVE_BMNG_DESCENT_FIXED_WARMUP_PRESENTS` (default **120**) presents, writes exactly
+one `fixed_horizon_oblique_f<serial>.png` + `fixed_horizon.jsonl` (altitude, serial,
+`AIR_NATIVE_INDEXED_BMNG_IMAGERY`, optional publication zoom) and stops capture. Default z3–z7
+before/after pairs unchanged when fixed flag is unset.
+
+```powershell
+$env:AIR_NATIVE_BMNG_DESCENT_QA = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_OBLIQUE = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_CAPTURE = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_CAPTURE_DIR = "D:\qa-captures"
+$env:AIR_NATIVE_INDEXED_BMNG_IMAGERY = "1"   # A run; omit or "0" for B run
+$env:AIR_NATIVE_BMNG_DATA_ROOT = "<pack asset root>"
+.\GROUND.exe --scene earth
+```
+
+**Checks (this worker):** unit tests added — `gfx::earth_descent_capture::tests::{fixed_one_shot_waits_for_warmup_then_allows_single_write,nominal_z3_altitude_matches_35s_schedule_at_nine_seconds}`,
+`host_lifecycle_tests::bmng_descent_fixed_altitude_defaults_to_z3_nominal_on_35s_curve`. **No**
+`cargo` run per task gate. **Open:** live Vulkan oblique fixed shot vs moving z3 horizon dashes;
+visual A/B acceptance; MetalFX/runtime GPU claims.
+
 ## Earth BMNG descent oblique tangent camera QA (2026-12-02)
 
 Worktree `earth-horizon-tangent-correction-7e8ffc74`. **Scope:** `native/src/lib.rs`,
