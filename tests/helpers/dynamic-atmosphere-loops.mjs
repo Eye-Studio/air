@@ -61,6 +61,8 @@ export function dynamicAtmosphereFrame(source) {
   const matches = [...source.matchAll(pattern)];
   if (matches.length !== 1 || !matches[0][0].includes('prevCamUp: vec4f,'))
     throw Error('Actual frame ABI missing');
+  if (!matches[0][0].includes('eyeProjectionTangents: vec4f,'))
+    throw Error('Atmosphere frame policy changed');
   return source.replace(
     matches[0][0],
     matches[0][0].slice(0, -1) + '  transportSamples: vec4f,\n}',

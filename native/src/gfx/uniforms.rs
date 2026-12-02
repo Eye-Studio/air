@@ -1,5 +1,6 @@
 use crate::constants::UNIFORM_BUFFER_SIZE;
 use crate::math::{camera_basis, Vec3};
+use crate::presentation::EyeProjection;
 use crate::scene::ActiveScene;
 use crate::settings::Settings;
 
@@ -660,6 +661,128 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
         ),
     ] {
         uniform_data[slot..slot + 4].copy_from_slice(&value);
+    }
+}
+
+/// Packed `EyeProjection` tangents for `FrameUniforms.eyeProjectionTangents` (left, right, down, up).
+pub fn pack_eye_projection_tangents(projection: Option<EyeProjection>) -> [f32; 4] {
+    match projection {
+        Some(p) => {
+            let [left, right, down, up] = p.tangents();
+            [left as f32, right as f32, down as f32, up as f32]
+        }
+        None => [0.0; 4],
+    }
+}
+
+pub fn apply_eye_projection_tangents(
+    uniform_data: &mut [f32],
+    projection: Option<EyeProjection>,
+) {
+    use crate::constants::scene_abi::frame_uniforms as abi;
+    assert_eq!(uniform_data.len(), UNIFORM_BUFFER_SIZE / 4);
+    let tangents = pack_eye_projection_tangents(projection);
+    uniform_data[abi::EYE_PROJECTION_TANGENTS..abi::EYE_PROJECTION_TANGENTS + 4]
+        .copy_from_slice(&tangents);
+}
+
+#[cfg(test)]
+mod eye_projection_tangent_tests {
+    use super::*;
+    use crate::math::{camera_basis, CameraBasis};
+    use crate::presentation::EyeProjection;
+
+    fn world_ray_legacy(base_uv: [f64; 2], fov_deg: f64, basis: &CameraBasis) -> Vec3 {
+        let scale = (fov_deg.to_radians() * 0.5).tan();
+        basis
+            .forward
+            .add(basis.right.scale(base_uv[0] * scale))
+            .add(basis.up.scale(base_uv[1] * scale))
+            .normalize()
+    }
+
+    fn world_ray_wgsl(base_uv: [f64; 2], width: f64, height: f64, projection: EyeProjection, basis: &CameraBasis) -> Vec3 {
+        let [left, right, down, up] = projection.tangents();
+        let u = base_uv[0] * height / width + 0.5;
+        let v = 0.5 - base_uv[1];
+        let x = left + u * (right - left);
+        let y = up - v * (up - down);
+        basis
+            .forward
+            .add(basis.right.scale(x))
+            .add(basis.up.scale(y))
+            .normalize()
+    }
+
+    fn presentation_world(uv: [f64; 2], projection: EyeProjection, basis: &CameraBasis) -> Vec3 {
+        let eye = projection.ray(uv).expect("finite uv");
+        basis
+            .right
+            .scale(eye[0])
+            .add(basis.up.scale(eye[1]))
+            .add(basis.forward.scale(-eye[2]))
+            .normalize()
+    }
+
+    fn pro_base_uv(px: f64, py: f64, width: f64, height: f64) -> [f64; 2] {
+        let uv_x = (px + 0.5 - width * 0.5) / height;
+        let uv_y = -((py + 0.5 - height * 0.5) / height);
+        [uv_x, uv_y]
+    }
+
+    #[test]
+    fn pack_eye_projection_tangents_zero_sentinel_and_order() {
+        assert_eq!(pack_eye_projection_tangents(None), [0.0; 4]);
+        let projection = EyeProjection::from_angles(-0.9, 0.6, -0.7, 0.8).unwrap();
+        let [left, right, down, up] = projection.tangents();
+        assert_eq!(
+            pack_eye_projection_tangents(Some(projection)),
+            [left as f32, right as f32, down as f32, up as f32],
+        );
+    }
+
+    #[test]
+    fn asymmetric_corners_and_center_match_presentation_rays() {
+        let projection = EyeProjection::from_angles(-0.85, 0.55, -0.65, 0.75).unwrap();
+        let basis = camera_basis(12.0, -8.0, 5.0);
+        let (width, height) = (1280.0, 720.0);
+        for (px, py) in [
+            (width * 0.5 - 0.5, height * 0.5 - 0.5),
+            (0.0, 0.0),
+            (width - 1.0, height - 1.0),
+            (220.0, 140.0),
+        ] {
+            let base_uv = pro_base_uv(px, py, width, height);
+            let u = base_uv[0] * height / width + 0.5;
+            let v = 0.5 - base_uv[1];
+            let wgsl = world_ray_wgsl(base_uv, width, height, projection, &basis);
+            let reference = presentation_world([u, v], projection, &basis);
+            assert!(
+                (wgsl.x - reference.x).abs() < 1e-6
+                    && (wgsl.y - reference.y).abs() < 1e-6
+                    && (wgsl.z - reference.z).abs() < 1e-6,
+                "pixel ({px},{py})"
+            );
+        }
+    }
+
+    #[test]
+    fn zero_packed_tangents_imply_legacy_fov_center() {
+        assert_eq!(pack_eye_projection_tangents(None), [0.0; 4]);
+        let basis = camera_basis(0.0, 0.0, 0.0);
+        let center = world_ray_legacy([0.0, 0.0], 60.0, &basis);
+        assert!((center.dot(basis.forward) - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn apply_eye_projection_tangents_writes_tail_slot() {
+        let projection = EyeProjection::from_angles(-0.5, 0.5, -0.5, 0.5).unwrap();
+        let mut words = vec![f32::NAN; UNIFORM_BUFFER_SIZE / 4];
+        apply_eye_projection_tangents(&mut words, Some(projection));
+        let expected = pack_eye_projection_tangents(Some(projection));
+        assert_eq!(&words[124..128], expected.as_slice());
+        apply_eye_projection_tangents(&mut words, None);
+        assert_eq!(&words[124..128], &[0.0; 4]);
     }
 }
 

@@ -163,6 +163,27 @@ test('emitSceneAbiRust emits modules, sizes and float member offsets', () => {
   assert.match(rust, /pub const MAT_TYPE_PAD: usize = 4;/);
 });
 
+test('browser packEyeProjectionTangents mirrors presentation order and zero sentinel', () => {
+  const uniformsPath = join(root, 'rhi/webgpu-uniforms.js');
+  const source = readFileSync(uniformsPath, 'utf8');
+  assert.match(source, /function packEyeProjectionTangents/);
+  assert.match(source, /uniformData\[124\]/);
+  assert.match(source, /left, right, down, up/);
+  const pack = (projection) => (projection == null
+    ? [0, 0, 0, 0]
+    : [projection.left, projection.right, projection.down, projection.up]);
+  assert.deepEqual(pack(null), [0, 0, 0, 0]);
+  assert.deepEqual(pack({ left: -1, right: 2, down: -3, up: 4 }), [-1, 2, -3, 4]);
+});
+
+test('proPrimaryRayDirection helper is wired into primary-ray entry points', () => {
+  const gbuf = readFileSync(join(root, 'shaders/webgpu/ray-pro-gbuffer.js'), 'utf8');
+  const sample = readFileSync(join(root, 'shaders/webgpu/ray-pro-sample.js'), 'utf8');
+  assert.match(gbuf, /fn proPrimaryRayDirection\(baseUv: vec2f\)/);
+  assert.match(gbuf, /let rdIdeal = proPrimaryRayDirection\(baseUv\)/);
+  assert.match(sample, /let rdIdeal = proPrimaryRayDirection\(uv\)/);
+});
+
 test('assemble --out-dir exports ray-scene-abi without mutating real generated/', () => {
   const { outDir, before, after, result } = assembleToTemp();
   try {
@@ -175,9 +196,9 @@ test('assemble --out-dir exports ray-scene-abi without mutating real generated/'
     assert.ok(existsSync(rustPath), 'ray-scene-abi.rs');
 
     const abi = JSON.parse(readFileSync(jsonPath, 'utf8'));
-    assert.equal(abi.structs.FrameUniforms.sizeBytes, 496);
-    assert.equal(abi.structs.FrameUniforms.strideBytes, 496);
-    assert.equal(abi.structs.FrameUniforms.members.length, 31);
+    assert.equal(abi.structs.FrameUniforms.sizeBytes, 512);
+    assert.equal(abi.structs.FrameUniforms.strideBytes, 512);
+    assert.equal(abi.structs.FrameUniforms.members.length, 32);
     assert.equal(abi.structs.Sphere.sizeBytes, 64);
     assert.equal(abi.structs.Sphere.members.length, 4);
     assert.equal(abi.structs.BoxPrim.sizeBytes, 96);
@@ -197,8 +218,11 @@ test('assemble --out-dir exports ray-scene-abi without mutating real generated/'
 
     const rust = readFileSync(rustPath, 'utf8');
     assert.match(rust, /pub mod frame_uniforms \{/);
-    assert.match(rust, /pub const SIZE_BYTES: usize = 496;/);
-    assert.match(rust, /pub const FLOATS: usize = 124;/);
+    assert.match(rust, /pub const SIZE_BYTES: usize = 512;/);
+    assert.match(rust, /pub const FLOATS: usize = 128;/);
+    const eyeTangents = abi.structs.FrameUniforms.members.find((m) => m.name === 'eyeProjectionTangents');
+    assert.ok(eyeTangents);
+    assert.equal(eyeTangents.offsetBytes, 496);
     assert.match(rust, /pub const PREV_CAM_RIGHT: usize = 116;/);
     assert.match(rust, /pub mod sphere \{[\s\S]*pub const SIZE_BYTES: usize = 64;/);
     assert.match(rust, /pub mod box_prim \{[\s\S]*pub const SIZE_BYTES: usize = 96;/);

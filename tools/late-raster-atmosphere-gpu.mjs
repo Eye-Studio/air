@@ -10,6 +10,8 @@ import {createLateRasterAtmosphereWGSL} from '../shaders/webgpu/late-raster-atmo
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {decodeHalf} from './helpers/half-float.mjs';
 
+// canonical.wgsl = dynamically assembled atmosphere transport; executed.wgsl = late-raster wrapper on that source (pins, not fixture edits).
+
 export async function run([dawn,output]){
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,b)=>{b=typeof b==='string'?Buffer.from(b):Buffer.from(b.buffer??b,b.byteOffset??0,b.byteLength??b.length);await writeFile(join(output,name),b,{flag:'wx'});pins[name]={bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')};};
@@ -29,7 +31,7 @@ export async function run([dawn,output]){
    device.pushErrorScope('validation');scoped=true;
    const started=performance.now();owner=await createLateRasterAtmospherePass(device,{root,maxSpheres:32});const compileMs=performance.now()-started;
    const contract=root.EngineWebGPUProPipelines.getProResourceContracts(),sceneLayout=device.createBindGroupLayout({entries:contract.sceneLayout}),targetLayout=device.createBindGroupLayout({entries:contract.layouts.atmosphere});
-   const uniform=own(device.createBuffer({size:496,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));
+   const uniform=own(device.createBuffer({size:512,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));
    const dummy=own(device.createBuffer({size:1024*1024,usage:GPUBufferUsage.STORAGE}));
    const white=own(device.createTexture({size:[1,1],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING})),sampler=device.createSampler();
    const scene=device.createBindGroup({layout:sceneLayout,entries:contract.sceneLayout.map(e=>({binding:e.binding,resource:e.buffer?{buffer:e.binding===0?uniform:dummy}:e.sampler?sampler:white.createView()}))});
@@ -43,7 +45,7 @@ export async function run([dawn,output]){
    device.queue.writeTexture({texture:textures.get(0)},hit,{bytesPerRow:W*16},[W,H]);
    device.queue.writeTexture({texture:textures.get(2)},mat,{bytesPerRow:W*8},[W,H]);
    device.queue.writeTexture({texture:textures.get(9)},base,{bytesPerRow:W*8},[W,H]);
-   const f=new Float32Array(124);f.set([viewW,viewH,offset,0]);f[7]=60;f.set([0,1,0,8],40);f.set([1,.00465,1,1],44);f[48]=1;f.set([0,-6371100,0,100],56);f.set([0,0,1],72);f.set([1,0,0],76);f.set([0,1,0],80);f[89]=6371000;f[119]=-1;
+   const f=new Float32Array(128);f.set([viewW,viewH,offset,0]);f[7]=60;f.set([0,1,0,8],40);f.set([1,.00465,1,1],44);f[48]=1;f.set([0,-6371100,0,100],56);f.set([0,0,1],72);f.set([1,0,0],76);f.set([0,1,0],80);f[89]=6371000;f[119]=-1;
    const raw={};
    for(const enabled of [false,true]){
     f[46]=enabled?1:0;device.queue.writeBuffer(uniform,0,f);device.queue.writeTexture({texture:textures.get(5)},poison,{bytesPerRow:W*8},[W,H]);

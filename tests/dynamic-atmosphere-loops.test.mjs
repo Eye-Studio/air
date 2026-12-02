@@ -34,13 +34,14 @@ test('candidate frame appends one named vec4 and preserves every existing ABI of
   const extended = dynamicAtmosphereFrame(original);
   const before = deriveSceneAbi(original),
     after = deriveSceneAbi(extended);
-  assert.equal(after.structs.FrameUniforms.sizeBytes, 512);
+  assert.equal(before.structs.FrameUniforms.sizeBytes, 512);
+  assert.equal(after.structs.FrameUniforms.sizeBytes, 528);
   assert.deepEqual(
     after.structs.FrameUniforms.members.slice(0, -1),
     before.structs.FrameUniforms.members,
   );
   assert.equal(after.structs.FrameUniforms.members.at(-1).name, 'transportSamples');
-  assert.equal(after.structs.FrameUniforms.members.at(-1).offsetBytes, 496);
+  assert.equal(after.structs.FrameUniforms.members.at(-1).offsetBytes, 512);
   assert.throws(() => dynamicAtmosphereFrame(extended), /policy changed/);
 });
 

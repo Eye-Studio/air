@@ -453,7 +453,7 @@ async function createWebGPURHI(canvas, {
       else device.lost.then(notifyDeviceLost).catch(() => { /* ignore */ });
     }
 
-    const uniformBufferSize = 31 * 16;
+    const uniformBufferSize = 32 * 16;
     const uniformData = new Float32Array(uniformBufferSize / 4);
     const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
       size: uniformBufferSize,

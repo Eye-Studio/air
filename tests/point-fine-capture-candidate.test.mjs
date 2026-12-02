@@ -34,7 +34,7 @@ function decode(bytes) {
   return { meta: JSON.parse(bytes.subarray(16, 16 + length)), payload: bytes.subarray(16 + length) };
 }
 function capture(graph = plain) {
-  const uniformBytes = 31 * 16, reliefOffset = uniformBytes + 16;
+  const uniformBytes = 32 * 16, reliefOffset = uniformBytes + 16;
   const allocationBytes = packet.byteLength + 64 + 32;
   const guardOffset = reliefOffset + allocationBytes;
   const payload = Buffer.alloc(guardOffset + 32, 0x5a);
@@ -151,6 +151,19 @@ test('resource uniqueness, extents and input/output write aliases fail closed', 
   }
 });
 
+test('legacy 496-byte uniform captures reject deterministically', () => {
+  rejected(c => {
+    const legacy = 31 * 16;
+    c.meta.inputs[0].descriptor.size = legacy;
+    c.meta.inputs[0].parts[0].byteLength = legacy;
+    c.payload = Buffer.alloc(c.reliefOffset + c.allocationBytes + 32, 0x5a);
+    c.payload.fill(0, 0, legacy);
+    c.payload.writeFloatLE(fixture.radius, 22 * 16 + 4);
+    const words = new Uint32Array(packet.buffer, packet.byteOffset, packet.length);
+    for (let i = 0; i < words.length; i++) c.payload.writeFloatLE(words[i], c.reliefOffset + i * 4);
+  }, /Legacy frame uniform capture unsupported/);
+});
+
 test('schema, required stages, dry stride, full uniform ABI and radius reject on drift', () => {
   for (const mutation of [
     c => { c.meta.schemaVersion = 2; }, c => { c.meta.validationErrors.push('GPU error'); },
@@ -164,7 +177,7 @@ test('schema, required stages, dry stride, full uniform ABI and radius reject on
   ]) rejected(mutation, /Specular stage identity/);
   for (const mutation of [
     c => { c.meta.manifest.stages[0].code = c.meta.manifest.stages[0].code.replace('characterParams: vec4f', 'characterParams: vec3f'); },
-    c => { c.meta.inputs[0].descriptor.size -= 16; c.meta.inputs[0].parts[0].byteLength -= 16; },
+    c => { c.meta.inputs[0].descriptor.size -= 4; c.meta.inputs[0].parts[0].byteLength -= 4; },
     c => { c.meta.manifest.stages[1].code = c.meta.manifest.stages[1].code.replace('return u.characterParams.y;', 'return u.characterParams.x;'); },
   ]) rejected(mutation, /Captured uniform ABI/);
   for (const radius of [NaN, Infinity, 99999]) {

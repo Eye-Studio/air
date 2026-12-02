@@ -76,7 +76,20 @@ Neither default nor feature-gated checks open an OpenXR session or test a headse
 | Mono (default) | `NativeCharacter::prepare`, `NativeRigid::prepare` / `prepare_static` | `character::frame::pack_actor_view_projection(None, …)` → legacy Pro symmetric matrix |
 | Presentation opt-in | `prepare_with_camera_view`, `prepare_static_with_camera_view` | `pack_actor_view_projection(Some(&CameraView), …)` → rolled basis + asymmetric `EyeProjection` + wgpu depth, **view translation cleared** (actor model/rocket/static packs are already eye-relative) |
 
-Shared packer: [`native/src/character/frame.rs`](native/src/character/frame.rs) (`pack_actor_view_projection`). Unit tests cover `None` parity, zero-position presentation packing, per-eye offset landmark agreement with `CameraView::ray`, and unchanged eye-relative model rows for shadow/refit. **Not** wired from `renderer.rs` here; ray ABI tangents and `settings.fov` ray path remain a parent batch.
+Shared packer: [`native/src/character/frame.rs`](native/src/character/frame.rs) (`pack_actor_view_projection`). Unit tests cover `None` parity, zero-position presentation packing, per-eye offset landmark agreement with `CameraView::ray`, and unchanged eye-relative model rows for shadow/refit.
+
+## Pro primary-ray tangents (this slice)
+
+| Piece | Path | Behavior |
+| --- | --- | --- |
+| WGSL tail | `shaders/webgpu/ray-header.js` | `FrameUniforms.eyeProjectionTangents` (left, right, down, up); all zero → legacy symmetric `uFov()` |
+| Primary helper | `shaders/webgpu/ray-pro-gbuffer.js` | `proPrimaryRayDirection(baseUv)` maps height-normalized Pro `baseUv` through presentation UV → tangents; used by `proCameraRay` and `proSampleRay` only |
+| Browser pack | `rhi/webgpu-uniforms.js` | `packEyeProjectionTangents`; `uniformData[124..128]`; default `fill(0)` keeps mono |
+| Buffer size | `rhi/webgpu.js` | `32 * 16` bytes (512) scene uniform arena |
+| Native pack | `native/src/gfx/uniforms.rs` | `pack_eye_projection_tangents`, `apply_eye_projection_tangents` (`Option<EyeProjection>`); mono `write_uniforms` leaves zero sentinel |
+| ABI | assemble → `ray-scene-abi.rs` | 512B `FrameUniforms`; coordinator regenerates before `cargo` |
+
+**Not covered:** motion/reprojection `proScreenUv` consumers without `proPrimaryRayDirection`, ray footprint, headset wiring, post uniforms, actor `prepare_with_camera_view` auto-pack from renderer.
 
 ## Next integration hook (coordinator)
 

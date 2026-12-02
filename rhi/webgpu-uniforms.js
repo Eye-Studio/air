@@ -22,6 +22,15 @@
     return index;
   }
 
+  /** presentation EyeProjection order: left, right, down, up; omit or zero => legacy symmetric FOV rays. */
+  function packEyeProjectionTangents(projection) {
+    if (projection == null) {
+      return [0, 0, 0, 0];
+    }
+    const { left, right, down, up } = projection;
+    return [left, right, down, up];
+  }
+
   function writeWebGPUUniforms(options) {
     const { device, viewCameraBasis, uniformData, frame, view, buffer, terrainTileUniform } = options;
     packCoverageSampleIndex(view.coverageSampleIndex);
@@ -170,9 +179,14 @@
     }
     // prevCamUp.w is independent of camera history; zero retains legacy time sampling.
     uniformData[123] = stochasticSampleTick;
+    const eyeTangents = packEyeProjectionTangents(options.eyeProjection ?? null);
+    uniformData[124] = eyeTangents[0];
+    uniformData[125] = eyeTangents[1];
+    uniformData[126] = eyeTangents[2];
+    uniformData[127] = eyeTangents[3];
     device.queue.writeBuffer(buffer, 0, uniformData);
   }
 
   window.EngineWebGPUUniforms = { writeWebGPUUniforms, packCoverageSampleIndex,
-    packStochasticSampleTick, nextStochasticSampleTick };
+    packStochasticSampleTick, nextStochasticSampleTick, packEyeProjectionTangents };
 })();
