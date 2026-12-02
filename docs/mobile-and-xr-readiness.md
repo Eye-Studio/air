@@ -120,3 +120,57 @@ Every route needs both tracked asymmetric eyes, controller actions, correct
 scale/world anchor, menu/focus/recenter/reconnect, single simulation step, no
 camera DOF/shake/desktop blur by default and sustained headset frame budget.
 Do not advertise VR support in store metadata before those gates pass.
+
+## Windows OpenXR launch helper (prep, not VR acceptance)
+
+[`tools/launch-windows-openxr.ps1`](../tools/launch-windows-openxr.ps1) is a narrow
+**foreground** wrapper for packaged `GROUND.exe --vr`. The operator supplies
+**drive-absolute, trusted, local** files only (not `IsPathRooted` shortcuts: no
+`C:relative`, root-relative, or UNC paths):
+
+- `GROUND.exe` (`.exe`) built with `openxr-vulkan` (demo package name; dev tree may use
+  `gl-native.exe` with the same CLI flags).
+- Vendor **runtime manifest** JSON on disk (`.json`; for example SteamVR
+  `.../SteamVR/steamapps/common/SteamVR/bin/vrmanifest/vrmanifest.json` or the
+  runtime's published `active_runtime.json`). The helper sets Khronos **process-only**
+  [`XR_RUNTIME_JSON`](https://registry.khronos.org/OpenXR/specs/1.1/loader.html#runtime-override)
+  to that file for the child process. It does **not** change the active runtime in
+  registry, Steam settings, or global defaults.
+- Optional **`openxr_loader.dll`** (`.dll`): `-OpenXrLoader <absolute>` or
+  `-UseCallerOpenXrLoader` after the caller sets a validated
+  `AIR_NATIVE_OPENXR_LOADER_PATH` in the **caller** process (same contract as
+  [`openxr_gameplay_host.rs`](../native/src/gfx/openxr_gameplay_host.rs)).
+  Inherited `AIR_NATIVE_OPENXR_LOADER_PATH` is **cleared** in the child unless one of
+  those opt-in paths validates a loader DLL. No PATH edits, no DLL copy, no download,
+  no loader search.
+
+`-Scene` accepts only stable native ids (`earth`, `lab-room`, `orbit`, `lake`,
+`rocket`, `forest`; default `lab-room`) so PowerShell 5.1 does not need fragile
+quoting for scene tokens.
+
+The script validates paths and file types, starts the game with `UseShellExecute=$false`
+and an argument list (no shell interpolation), copies the caller **process** environment,
+clears stray `AIR_NATIVE_OPENXR_LOADER_PATH`, then overrides only `XR_RUNTIME_JSON` and
+optionally validated `AIR_NATIVE_OPENXR_LOADER_PATH`, waits in the foreground, and exits
+with the child's code.
+
+**Installed non-Steam / streaming prerequisites (documentation only, not accepted):**
+
+| Prerequisite | Role | Accepted in clean main? |
+| --- | --- | --- |
+| User-installed OpenXR PC runtime + manifest JSON you trust | Loader target via `XR_RUNTIME_JSON` | Opt-in local QA only; no sustained visible-HMD gate |
+| Pico Connect / Virtual Desktop / other PC→headset streamers | Transport layer separate from OpenXR loader | **Not tested**; no custom streamer in repo |
+| Packaged `GROUND.exe` + Vulkan GPU + runtime/loader the user already installed | Execute `--vr` | Build/package gates elsewhere; not store VR |
+| Registry "default OpenXR runtime", SteamVR auto-launch, silent runtime switch | System-wide orchestration | **Out of scope** — helper refuses to implement |
+
+**Automated stub verification (no vendor software, no real game in agent runs):**
+
+- `node --test tests/windows-openxr-launch.test.mjs` (Windows): parser check,
+  harmless compiled child stub `.exe` in owned temp, rejection of bad paths/scene ids,
+  child env/args boundaries, exit code 42, parent `AIR_NATIVE_OPENXR_LOADER_PATH` unchanged.
+
+Do not use this helper to start SteamVR, Pico Connect, or an unreviewed download without
+your own trusted vendor prerequisites on disk.
+
+Unresolved runtime gates unchanged: sustained `VISIBLE` HMD frames, compositor layout,
+install/packaging acceptance, non-Steam streaming proof, Android/iOS XR hosts.
