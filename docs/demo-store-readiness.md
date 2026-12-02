@@ -64,6 +64,22 @@ The native host uses wgpu24; Cargo descriptions alone are not support evidence.
   1.15 s (Vulkan) and 7.25 s (DX12), with uncontrolled caches. This is
   same-machine startup evidence, not clean-machine, image, FPS, or store
   acceptance. `publicationReady` remains false.
+  **2026-12-02 Khronos OpenXR loader (opt-in, tooling only):** flag
+  `--openxr-khronos-loader-nupkg <absolute-OpenXR.Loader.1.1.65.nupkg>` on
+  `tools/native-demo-package.mjs` accepts **only** a local
+  `OpenXR.Loader.1.1.65.nupkg` with pinned SHA-256
+  `05638c526f07ba3a5f1084bbc3308d654d5167f844ffa1e35515325cb72e0c34`,
+  extracts **only** `native/x64/release/bin/openxr_loader.dll`, stages
+  `openxr_loader.dll` beside `GROUND.exe`, and stages a verified Apache-2.0
+  license notice under `notices/third-party/khronos-openxr-loader/1.1.65/` when
+  the archive contains a supported license member. Requires Cargo artifact
+  features to include `openxr-vulkan`; rejects vendor/Steam `.dll` inputs and
+  any nupkg basename/hash/archive-path mismatch; no download or
+  `publicationReady` change. Default staging omits the loader. Logic:
+  `tools/windows-openxr-loader-package.mjs`;
+  `node --test tests/windows-openxr-loader-package.test.mjs` (fixtures only;
+  no real nupkg, install, runtime, or CI). Prior reported loader+PICO runtime
+  used Steam-provided DLL—not packaged here and not headset acceptance.
   **2026-12-02 DXC pair staging (tooling only):** opt-in
   `--dxc-runtime-dir <absolute-redist-directory>` on
   `tools/native-demo-package.mjs` validates caller-supplied

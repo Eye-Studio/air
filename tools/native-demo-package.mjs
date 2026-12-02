@@ -27,6 +27,14 @@ import {
   stageDxcRuntimePair,
   verifyDxcPairForDemoPackage,
 } from './helpers/native-dxc-pair-stage.mjs';
+import {
+  OPENXR_LOADER_DLL_NAME,
+  OPENXR_LOADER_LICENSE_PACKAGE_REL,
+  assertOpenXrLoaderStagingPathsDisjoint,
+  assertOpenXrVulkanCargoArtifact,
+  stageOpenXrKhronosLoader,
+  verifyOpenXrKhronosLoaderForDemoPackage,
+} from './windows-openxr-loader-package.mjs';
 
 export { assetId, nativeRuntimeAssets };
 export {
@@ -52,6 +60,16 @@ export {
   assertWindowsX64Dll,
   verifyDxcPairForDemoPackage,
 } from './helpers/native-dxc-pair-stage.mjs';
+export {
+  KHRONOS_OPENXR_LOADER_NUPKG_BASENAME,
+  KHRONOS_OPENXR_LOADER_NUPKG_SHA256,
+  KHRONOS_OPENXR_LOADER_ARCHIVE_MEMBER,
+  OPENXR_LOADER_DLL_NAME,
+  OPENXR_LOADER_LICENSE_PACKAGE_REL,
+  assertOpenXrVulkanCargoArtifact,
+  buildFixtureOpenXrLoaderNupkg,
+  verifyKhronosOpenXrLoaderLicenseText,
+} from './windows-openxr-loader-package.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function nativeReleaseArtifact(messages, manifestPath) {
@@ -90,6 +108,8 @@ export async function stageNativeDemo({
   earthSpawnImagery = false,
   bmngTilesLodDir = undefined,
   dxcRuntimeDir = undefined,
+  openXrKhronosLoaderNupkg = undefined,
+  openXrKhronosLoaderNupkgVerifyOptions = undefined,
 }) {
   if (typeof requireStaticCrt !== 'boolean') throw Error('Static CRT requirement must be boolean');
   if (typeof orbitJpegOnly !== 'boolean') throw Error('orbitJpegOnly must be boolean');
@@ -101,6 +121,10 @@ export async function stageNativeDemo({
   if (dxcRuntimeDir !== undefined
     && (typeof dxcRuntimeDir !== 'string' || !path.isAbsolute(dxcRuntimeDir))) {
     throw Error('dxcRuntimeDir must be an absolute path when provided');
+  }
+  if (openXrKhronosLoaderNupkg !== undefined
+    && (typeof openXrKhronosLoaderNupkg !== 'string' || !path.isAbsolute(openXrKhronosLoaderNupkg))) {
+    throw Error('openXrKhronosLoaderNupkg must be an absolute path when provided');
   }
   if (orbitJpegOnly && orbitDerivativesDir !== undefined) {
     throw Error('orbitJpegOnly cannot combine with orbitDerivativesDir');
@@ -131,6 +155,18 @@ export async function stageNativeDemo({
   }
   const messages = (await readFile(cargoReport, 'utf8')).trim().split(/\r?\n/).map(line => JSON.parse(line));
   const { artifact, generated } = nativeReleaseArtifact(messages, path.join(sourceRoot, 'native/Cargo.toml'));
+  let openXrKhronosLoaderAdmitted;
+  if (openXrKhronosLoaderNupkg !== undefined) {
+    assertOpenXrVulkanCargoArtifact(artifact);
+    assertOpenXrLoaderStagingPathsDisjoint({
+      nupkgPath: openXrKhronosLoaderNupkg,
+      destination,
+    });
+    openXrKhronosLoaderAdmitted = await verifyOpenXrKhronosLoaderForDemoPackage(
+      openXrKhronosLoaderNupkg,
+      openXrKhronosLoaderNupkgVerifyOptions,
+    );
+  }
   const executableBytes = await readFile(artifact.executable);
   assertWindowsX64(executableBytes);
   const imports = inspectWindowsImports(executableBytes);
@@ -189,6 +225,9 @@ export async function stageNativeDemo({
   const dxcRuntimePair = dxcRuntimeDir !== undefined
     ? await stageDxcRuntimePair({ destination, admitted: dxcRuntimeAdmitted })
     : undefined;
+  const openXrKhronosLoader = openXrKhronosLoaderNupkg !== undefined
+    ? await stageOpenXrKhronosLoader({ destination, admitted: openXrKhronosLoaderAdmitted })
+    : undefined;
   const entries = [];
   for (const entry of sourceFiles) {
     const target = path.join(destination, entry.target);
@@ -240,6 +279,22 @@ export async function stageNativeDemo({
       });
     }
   }
+  if (openXrKhronosLoader) {
+    entries.push({
+      path: OPENXR_LOADER_DLL_NAME,
+      kind: 'openxr-khronos-loader',
+      bytes: openXrKhronosLoader.loader.bytes,
+      sha256: openXrKhronosLoader.loader.sha256,
+    });
+    if (openXrKhronosLoader.license) {
+      entries.push({
+        path: OPENXR_LOADER_LICENSE_PACKAGE_REL,
+        kind: 'openxr-khronos-loader-license',
+        bytes: openXrKhronosLoader.license.bytes,
+        sha256: openXrKhronosLoader.license.sha256,
+      });
+    }
+  }
   const manifest = { schemaVersion: 1, kind: 'ground-windows-demo-staging', publicationReady: false,
     dependencyAudit:{...dependencyAudit,normalImports:imports.imports,delayImports:imports.delayImports},
     stagingRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8' }).trim(),
@@ -254,6 +309,7 @@ export async function stageNativeDemo({
     earthSpawnImagery: earthSpawnImageryPack ?? null,
     bmngTilesLod: bmngTilesLodPack ?? null,
     dxcRuntimePair: dxcRuntimePair ?? null,
+    openXrKhronosLoader: openXrKhronosLoader ?? null,
     entries };
   await writeFile(path.join(destination, 'package-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
@@ -266,6 +322,7 @@ export function parseNativeDemoCli(argv) {
   let orbitDerivativesDir;
   let bmngTilesLodDir;
   let dxcRuntimeDir;
+  let openXrKhronosLoaderNupkg;
   const positional = [];
   for (let i = 2; i < argv.length; i++) {
     const token = argv[i];
@@ -288,6 +345,13 @@ export function parseNativeDemoCli(argv) {
       const raw = argv[++i];
       if (!path.isAbsolute(raw)) throw Error('dxc runtime dir must be absolute');
       dxcRuntimeDir = path.resolve(raw);
+    } else if (token === '--openxr-khronos-loader-nupkg') {
+      if (openXrKhronosLoaderNupkg !== undefined) throw Error('Duplicate --openxr-khronos-loader-nupkg');
+      if (i + 1 >= argv.length) throw Error('Missing value for --openxr-khronos-loader-nupkg');
+      const raw = argv[++i];
+      if (!path.isAbsolute(raw)) throw Error('openxr khronos loader nupkg path must be absolute');
+      if (/\.dll$/i.test(raw)) throw Error('openxr khronos loader input must be Khronos nupkg, not a vendor DLL');
+      openXrKhronosLoaderNupkg = path.resolve(raw);
     } else if (token.startsWith('--')) throw Error(`Unknown CLI flag: ${token}`);
     else positional.push(token);
   }
@@ -295,7 +359,7 @@ export function parseNativeDemoCli(argv) {
     throw Error('Cannot combine --orbit-jpeg-only with --orbit-derivatives-dir');
   }
   if (positional.length !== 2) {
-    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>] [--bmng-tiles-lod <absolute-verified-tiles-lod-dir>] [--dxc-runtime-dir <absolute-redist-directory>]');
+    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>] [--bmng-tiles-lod <absolute-verified-tiles-lod-dir>] [--dxc-runtime-dir <absolute-redist-directory>] [--openxr-khronos-loader-nupkg <absolute-OpenXR.Loader.1.1.65.nupkg>]');
   }
   return {
     cargoReport: positional[0],
@@ -306,6 +370,7 @@ export function parseNativeDemoCli(argv) {
     orbitDerivativesDir,
     bmngTilesLodDir,
     dxcRuntimeDir,
+    openXrKhronosLoaderNupkg,
   };
 }
 
@@ -322,5 +387,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   };
   if (manifest.bmngTilesLod != null) summary.bmngTilesLod = manifest.bmngTilesLod;
   if (manifest.dxcRuntimePair != null) summary.dxcRuntimePair = manifest.dxcRuntimePair;
+  if (manifest.openXrKhronosLoader != null) summary.openXrKhronosLoader = manifest.openXrKhronosLoader;
   console.log(JSON.stringify(summary, null, 2));
 }
