@@ -6,20 +6,41 @@ import { spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/** Historical mobile-XR alias in Cargo (`xr = [...]`). Not Windows desktop openxr-* features. */
+export function cargoHasLegacyMobileXrFeature(cargo) {
+  return /^xr\s*=\s*\[/m.test(cargo);
+}
+
+/** Opt-in Windows OpenXR feature flags in Cargo (desktop VR scaffolding, not mobile XR). */
+export function cargoHasWindowsOpenXrFeatures(cargo) {
+  return /^openxr-frame\s*=/m.test(cargo) && /^openxr-vulkan\s*=/m.test(cargo);
+}
+
 export function sourceReadiness(base = root) {
   const cargo = readFileSync(join(base, 'native/Cargo.toml'), 'utf8');
   const libraryPath = join(base, 'native/src/lib.rs');
   const library = existsSync(libraryPath) ? readFileSync(libraryPath, 'utf8') : '';
+  const iosMainPath = join(base, 'platform/ios/main.m');
+  const iosMain = existsSync(iosMainPath) ? readFileSync(iosMainPath, 'utf8') : '';
+  const iosProject = existsSync(join(base, 'platform/ios/Ground.xcodeproj/project.pbxproj'));
+  const iosRustEntrypoint = library.includes('fn air_ios_main(')
+    && library.includes('RawWindowHandle::UiKit');
+  const iosHostSource = iosProject
+    && iosMain.includes('air_ios_main')
+    && iosRustEntrypoint;
   return {
     sharedNativeLibrary: /\[lib\][\s\S]*?name\s*=\s*"air_native"/.test(cargo)
       && library.includes('fn run_event_loop('),
     androidRustEntrypoint: library.includes('pub fn android_main(')
       && library.includes('.with_android_app(app)'),
     androidProject: existsSync(join(base, 'platform/android/settings.gradle.kts')),
-    iosProject: existsSync(join(base, 'platform/ios/Ground.xcodeproj/project.pbxproj')),
-    openXrFeature: /^xr\s*=\s*\[/m.test(cargo),
+    iosProject,
+    iosHostSource,
+    // Schema v1 name kept: false means no legacy mobile-XR Cargo alias (not install/runtime XR).
+    openXrFeature: cargoHasLegacyMobileXrFeature(cargo),
+    openXrWindowsFeatures: cargoHasWindowsOpenXrFeatures(cargo),
     nativeMobileAccepted: false,
-    note: 'Project presence is not build, signing, device or performance acceptance.',
+    note: 'Source tree presence is not build, signing, device, desktop OpenXR runtime or performance acceptance.',
   };
 }
 
@@ -39,9 +60,10 @@ export function collectEnvironment() {
   const suffix = process.platform === 'win32' ? '.exe' : '';
   const adb = sdk && join(sdk, `platform-tools/adb${suffix}`);
   const emulator = sdk && join(sdk, `emulator/emulator${suffix}`);
+  const source = sourceReadiness();
   return {
     schema: 'air-mobile-preflight-v1', platform: process.platform,
-    source: sourceReadiness(),
+    source,
     android: {
       sdk: sdk || null,
       ndkVersions: sdk && existsSync(join(sdk, 'ndk')) ? readdirSync(join(sdk, 'ndk')) : [],
