@@ -1431,6 +1431,8 @@ impl GpuRenderer {
             })?;
         let (render_w, render_h) = (prepared.render_w, prepared.render_h);
         let ray_ready = self.is_ray_ready();
+        let pending_stochastic_tick =
+            self.begin_gameplay_submission_stochastic_sample_tick(draw_scene, ray_ready);
         #[cfg(target_os = "windows")]
         if let Some(capture) = self.earth_descent_capture.as_mut() {
             let planet_draw = draw_scene
@@ -1504,6 +1506,7 @@ impl GpuRenderer {
         }
         let encoded_at = std::time::Instant::now();
         self.queue.submit(Some(encoder.finish()));
+        self.commit_gameplay_submission_stochastic_sample_tick(pending_stochastic_tick);
         #[cfg(target_os = "windows")]
         if let (Some(capture), Some(serial)) = (
             self.earth_descent_capture.as_mut(),
@@ -1620,6 +1623,8 @@ impl GpuRenderer {
                 false,
             )
             .map_err(|message| GameplayEncodeError::Encode(message))?;
+        let pending_stochastic_tick =
+            self.begin_gameplay_submission_stochastic_sample_tick(true, true);
         let mut encoder = self
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
@@ -1646,6 +1651,7 @@ impl GpuRenderer {
             p.resolve(&mut encoder, slot);
         }
         let submission_index = self.queue.submit(Some(encoder.finish()));
+        self.commit_gameplay_submission_stochastic_sample_tick(pending_stochastic_tick);
         self.commit_gameplay_frame_state(&prepared, true);
         Ok(GameplayEncodeOutput { submission_index })
     }
@@ -1880,6 +1886,8 @@ impl GpuRenderer {
             });
         }
         let (render_w, render_h) = self.render_size(settings);
+        let pending_stochastic_tick =
+            self.begin_gameplay_submission_stochastic_sample_tick(true, true);
 
         let mut encoder = self
             .device
@@ -1939,6 +1947,7 @@ impl GpuRenderer {
         }
 
         let submission_index = self.queue.submit(Some(encoder.finish()));
+        self.commit_gameplay_submission_stochastic_sample_tick(pending_stochastic_tick);
         if let Some(prepared) = last_prepared {
             self.commit_gameplay_frame_state(&prepared, true);
         }
@@ -2301,6 +2310,48 @@ impl GpuRenderer {
         })
     }
 
+    fn next_stochastic_sample_tick(committed: u32) -> u32 {
+        if committed < 0x00ff_ffff {
+            committed + 1
+        } else {
+            1
+        }
+    }
+
+    /// Frame tick for uniforms during this submission; `Some` value commits only after a successful queue submit.
+    fn plan_gameplay_submission_stochastic_sample_tick(
+        committed: u32,
+        draw_scene: bool,
+        ray_ready: bool,
+    ) -> (u32, Option<u32>) {
+        if draw_scene && ray_ready {
+            let tick = Self::next_stochastic_sample_tick(committed);
+            (tick, Some(tick))
+        } else {
+            (committed, None)
+        }
+    }
+
+    fn begin_gameplay_submission_stochastic_sample_tick(
+        &mut self,
+        draw_scene: bool,
+        ray_ready: bool,
+    ) -> Option<u32> {
+        let (frame_tick, pending) = Self::plan_gameplay_submission_stochastic_sample_tick(
+            self.stochastic_sample_tick,
+            draw_scene,
+            ray_ready,
+        );
+        self.frame_state.stochastic_sample_tick = frame_tick;
+        pending
+    }
+
+    fn commit_gameplay_submission_stochastic_sample_tick(&mut self, pending: Option<u32>) {
+        if let Some(tick) = pending {
+            self.stochastic_sample_tick = tick;
+        }
+    }
+
     fn commit_gameplay_frame_state(&mut self, prepared: &GameplayFramePrepared, draw_scene: bool) {
         let ray_ready = self.is_ray_ready();
         if draw_scene && ray_ready && prepared.update_shared_temporal {
@@ -2410,12 +2461,6 @@ impl GpuRenderer {
                     }
                 }
             }
-            self.stochastic_sample_tick = if self.stochastic_sample_tick < 0x00ff_ffff {
-                self.stochastic_sample_tick + 1
-            } else {
-                1
-            };
-            self.frame_state.stochastic_sample_tick = self.stochastic_sample_tick;
             self.frame_targets.begin_frame();
             self.frame_targets
                 .write_blit(&self.queue, settings.show_crosshair, settings.enable_aa);
@@ -3061,6 +3106,44 @@ mod gameplay_encoding_tests {
         let desc = GpuRenderer::vulkan_openxr_device_descriptor();
         assert!(!desc.required_features.is_empty() || desc.required_limits.max_texture_dimension_2d > 0);
         assert_eq!(desc.label, Some("gl-native-device"));
+    }
+}
+
+#[cfg(test)]
+mod stochastic_submission_tick_tests {
+    use super::GpuRenderer;
+
+    #[test]
+    fn next_stochastic_sample_tick_is_nonzero_and_bounded() {
+        assert_eq!(GpuRenderer::next_stochastic_sample_tick(0), 1);
+        assert_eq!(GpuRenderer::next_stochastic_sample_tick(1), 2);
+        assert_eq!(GpuRenderer::next_stochastic_sample_tick(0x00ff_ffff - 1), 0x00ff_ffff);
+        assert_eq!(GpuRenderer::next_stochastic_sample_tick(0x00ff_ffff), 1);
+    }
+
+    #[test]
+    fn submission_tick_plans_once_and_commits_only_after_success() {
+        let (frame, pending) = GpuRenderer::plan_gameplay_submission_stochastic_sample_tick(4, true, true);
+        assert_eq!(frame, 5);
+        assert_eq!(pending, Some(5));
+        let (menu_frame, menu_pending) =
+            GpuRenderer::plan_gameplay_submission_stochastic_sample_tick(4, false, true);
+        assert_eq!(menu_frame, 4);
+        assert_eq!(menu_pending, None);
+        let (warming_frame, warming_pending) =
+            GpuRenderer::plan_gameplay_submission_stochastic_sample_tick(9, true, false);
+        assert_eq!(warming_frame, 9);
+        assert_eq!(warming_pending, None);
+    }
+
+    #[test]
+    fn stereo_submission_reuses_one_planned_tick_for_both_eyes() {
+        let first =
+            GpuRenderer::plan_gameplay_submission_stochastic_sample_tick(10, true, true);
+        let second =
+            GpuRenderer::plan_gameplay_submission_stochastic_sample_tick(10, true, true);
+        assert_eq!(first, second);
+        assert_eq!(first.0, 11);
     }
 }
 

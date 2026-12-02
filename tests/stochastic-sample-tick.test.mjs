@@ -102,7 +102,7 @@ test('drawView upload overrides absent/default/stale ticks after compare packet 
   assert.throws(() => pack({}, {}, max + 1), /stochasticSampleTick/);
 });
 
-test('native source contract: renderer owns one bounded real-frame serial before snapshot', () => {
+test('native source contract: submission transaction owns bounded serial, not the encoder', () => {
   const uniforms = read('native/src/gfx/uniforms.rs');
   const renderer = read('native/src/gfx/renderer.rs');
   const trace = read('native/src/gfx/pro_trace.rs');
@@ -111,9 +111,48 @@ test('native source contract: renderer owns one bounded real-frame serial before
   assert.match(uniforms, /assert!\(frame.stochastic_sample_tick <= 0x00ff_ffff\)/);
   assert.match(uniforms, /abi::PREV_CAM_UP,[\s\S]*?vector\(up, frame.stochastic_sample_tick as f32\)[\s\S]*?vector\(p.cam_up, frame.stochastic_sample_tick as f32\)/);
   assert.match(renderer, /stochastic_sample_tick: 0,/);
-  assert.match(renderer, /if draw_scene && ray_ready \{\s*\/\/[^\n]*\n\s*self.stochastic_sample_tick = if self.stochastic_sample_tick < 0x00ff_ffff \{\s*self.stochastic_sample_tick \+ 1\s*\} else \{\s*1\s*\};\s*self.frame_state.stochastic_sample_tick = self.stochastic_sample_tick;\s*self.frame_targets.begin_frame\(\);/);
+  assert.match(renderer, /fn next_stochastic_sample_tick\(committed: u32\) -> u32/);
+  assert.match(renderer, /fn begin_gameplay_submission_stochastic_sample_tick/);
+  assert.match(renderer, /fn commit_gameplay_submission_stochastic_sample_tick/);
+  const encoderFn = renderer.slice(renderer.indexOf('fn encode_gameplay_into_encoder('), renderer.indexOf('fn publish_staged_relief_at_frame_boundary'));
+  assert.doesNotMatch(encoderFn, /self\.stochastic_sample_tick\s*=/);
   assert.equal((renderer.match(/self\.stochastic_sample_tick = /g) || []).length, 1);
-  assert.ok(renderer.indexOf('self.frame_state.stochastic_sample_tick =') < renderer.indexOf('graph.trace.capture_view('));
+  assert.match(renderer, /commit_gameplay_submission_stochastic_sample_tick\(pending_stochastic_tick\)/);
+  const windowPath = renderer.slice(renderer.indexOf('pub fn render('), renderer.indexOf('pub fn encode_gameplay_into_color_target'));
+  assert.ok(windowPath.indexOf('begin_gameplay_submission_stochastic_sample_tick') < windowPath.indexOf('encode_gameplay_into_encoder'));
+  assert.ok(windowPath.indexOf('commit_gameplay_submission_stochastic_sample_tick') > windowPath.indexOf('queue.submit'));
+  const monoPath = renderer.slice(renderer.indexOf('pub fn encode_gameplay_into_color_target'), renderer.indexOf('submit_openxr_stereo_gameplay_frame'));
+  assert.ok(monoPath.indexOf('begin_gameplay_submission_stochastic_sample_tick') < monoPath.indexOf('encode_gameplay_into_encoder'));
+  assert.ok(monoPath.indexOf('commit_gameplay_submission_stochastic_sample_tick') > monoPath.indexOf('queue.submit'));
+  const stereoFn = renderer.slice(renderer.indexOf('fn encode_openxr_stereo_into_imported'), renderer.indexOf('fn camera_for_presentation'));
+  const stereoBegin = stereoFn.indexOf('begin_gameplay_submission_stochastic_sample_tick');
+  const stereoLoop = stereoFn.indexOf('for (eye');
+  const stereoCommit = stereoFn.indexOf('commit_gameplay_submission_stochastic_sample_tick');
+  assert.ok(stereoBegin < stereoLoop && stereoCommit > stereoFn.indexOf('queue.submit'));
+  assert.equal((stereoFn.match(/begin_gameplay_submission_stochastic_sample_tick/g) || []).length, 1);
   assert.match(trace, /write_uniforms\(&mut words, frame, view\)/);
   assert.doesNotMatch(trace, /stochastic_sample_tick\s*=/);
+});
+
+test('native submission tick planner matches browser bounded serial progression', () => {
+  const renderer = read('native/src/gfx/renderer.rs');
+  assert.match(renderer, /if draw_scene && ray_ready \{\s*let tick = Self::next_stochastic_sample_tick\(committed\);\s*\(tick, Some\(tick\)\)\s*\} else \{\s*\(committed, None\)\s*\}/);
+  const plan = (committed, draw_scene, ray_ready) => {
+    if (draw_scene && ray_ready) {
+      const tick = nextStochasticSampleTick(committed);
+      return [tick, tick];
+    }
+    return [committed, null];
+  };
+  let committed = 0;
+  for (const [draw_scene, ray_ready, expectedFrame, shouldCommit] of [
+    [true, true, 1, true], [false, true, 1, false], [true, true, 2, true], [true, false, 2, false], [true, true, 3, true],
+  ]) {
+    const [frame, pending] = plan(committed, draw_scene, ray_ready);
+    assert.equal(frame, expectedFrame);
+    assert.equal(pending, shouldCommit ? expectedFrame : null);
+    if (shouldCommit) committed = pending;
+  }
+  assert.equal(nextStochasticSampleTick(max - 1), max);
+  assert.equal(nextStochasticSampleTick(max), 1);
 });
