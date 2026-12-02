@@ -78,7 +78,7 @@ test('core compiler rejection waits for siblings, including falsey failures', as
   const end = code.indexOf('    const corePreparation =', start);
   assert.ok(start > 0 && end > start);
   const slow = deferred();
-  const context = { corePassOrder: ['fail', 'slow'],
+  const context = { progressiveCore: false, corePassOrder: ['fail', 'slow'],
     reportStage: (_, work) => work(), compilePass: id => id === 'fail' ? Promise.reject(null) : slow.promise };
   const creation = vm.runInNewContext(`(async () => { ${code.slice(start, end)} await prepareCanonicalCore(); })()`, context);
   let settled = false;
