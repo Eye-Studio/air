@@ -66,6 +66,12 @@ Do not commit signing keys, Apple credentials or closed console SDKs.
 
 ## Android Emulator Witness
 
+Revision **`88b97f15a`** (2026-12-02, coordinator): x86_64 emulator Orbit with
+Glass/Specular ready, HOME/HOT surface detach/reattach on same PID; ARM64 debug APK
+packaging checks only (no phone). Internal receipt:
+[android-88b97f15-runtime-2026-12-02.md](android-88b97f15-runtime-2026-12-02.md).
+Does not close physical ARM64, touch, thermal, FPS, or store gates.
+
 Current-main successor2026-11-06: docs/android-main-emulator-2026-11-06.md.
 Actual x86_64 APK installed and rendered Lab,16shader rows ready, retained Jolt
 across HOME/HOTresume; emulator shut down afterward. Earlier inventory below

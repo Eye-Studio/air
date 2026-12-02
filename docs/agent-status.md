@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Android `88b97f15a` Orbit emulator + ARM64 packaging (2026-12-02)
+
+Worktree `android-88b97f15-runtime-handoff-5bfa8cc3`. **Internal docs only** — no build,
+commit, public manual, or artifact copy. Public `website/docs` already matches `88b97f15a`.
+
+Coordinator-read evidence under `D:\AirBmngSeamQA\`:
+`android-88b97f15-{orbit,build,arm64-build}.log` and Orbit PNG. x86_64 APK SHA-256
+`644338D2F0362099952880593A652C11A688E692EF8DE6410261F8142E02E3A7`: API 36.1 AVD,
+Goldfish GFXStream (RTX 3060 Ti), 1080×2400, menu → Orbit with astronaut/rings,
+Glass/Specular ready, HOME/HOT same **PID 4495** with detach/reattach logs. One HUD
+**12 FPS** is diagnostic only. ARM64 debug APK SHA-256
+`7B9CEF9FFDC0BEB5109B7EEC386BFBE2B40486978539DA172193AA4D7ED82A7C`: v2 signature,
+16 KiB zipalign and AArch64 LOAD **0x4000** checks pass; **no** physical device.
+Artifacts: `GROUND-88b97f15a-android-{x86_64,arm64}-debug.apk`. Prior **18** Rust + **24**
+JS focused checks reported pass on this revision (not re-run here).
+
+Detail and next physical QA steps:
+[android-88b97f15-runtime-2026-12-02.md](android-88b97f15-runtime-2026-12-02.md).
+iOS, XR, and store gates remain open per [mobile-and-xr-readiness.md](mobile-and-xr-readiness.md).
+
 ## Native indexed BMNG local-pyramid runtime witness (2026-12-02)
 
 Worktree `earth-bmng-relief-evidence-bed92554`. **Docs/skill handoff only** — no code,
