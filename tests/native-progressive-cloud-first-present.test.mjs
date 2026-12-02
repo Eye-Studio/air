@@ -133,3 +133,23 @@ test('rejected progressive canonical publish records failure once without target
   assert.match(poll, /record_progressive_cloud_failure_once/);
   assert.match(poll, /graph\.revision\(\) > revision_before/);
 });
+
+test('orbit reentry wait cloud QA requires second guard and preserves default 360-frame quit', () => {
+  const lib = readFileSync(fileURLToPath(new URL('../native/src/lib.rs', import.meta.url)), 'utf8');
+  assert.match(lib, /AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA/);
+  assert.match(lib, /orbit_reentry_wait_cloud_qa_requested/);
+  assert.match(lib, /orbit_reentry_qa_requested/);
+  assert.match(lib, /360 if !self\.orbit_reentry_wait_cloud_qa => actions\.quit = true/);
+  assert.match(lib, /ORBIT_REENTRY_WAIT_CLOUD_QA_TIMEOUT_SECS/);
+});
+
+test('canonical cloud present witness requires live graph owner not pending optional job', () => {
+  const renderer = readRust('renderer.rs');
+  const frame = readRust('pro_frame.rs');
+  assert.match(renderer, /fn witness_orbit_reentry_canonical_cloud_present/);
+  assert.match(renderer, /graph_session_matches\(&self\.graph_session\)/);
+  assert.match(renderer, /OptionalKind::ProgressiveCloudCanonical/);
+  assert.match(renderer, /active_owner_matches_targets/);
+  assert.match(frame, /fn active_owner_matches_targets/);
+  assert.match(frame, /Arc::ptr_eq\(&self\.owner, &targets\.owner\)/);
+});

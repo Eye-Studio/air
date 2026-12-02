@@ -654,6 +654,11 @@ impl ProFrameGraph {
     pub fn revision(&self) -> u64 {
         self.revision
     }
+
+    /// QA: gameplay encode must use the same graph owner and pipeline revision.
+    pub(crate) fn active_owner_matches_targets(&self, targets: &ProFrameTargets) -> bool {
+        std::sync::Arc::ptr_eq(&self.owner, &targets.owner) && targets.revision == self.revision
+    }
     pub fn create_targets(
         &self,
         device: &wgpu::Device,

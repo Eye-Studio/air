@@ -61,6 +61,18 @@ const BMNG_DESCENT_OBLIQUE_PITCH_DEG: f64 = -0.85;
 const BMNG_DESCENT_DURATION_SECS: f64 = 35.0;
 /// Vulkan descent witness: first z3 publication ~+9 s after ray readiness on the moving route.
 const BMNG_DESCENT_Z3_NOMINAL_SECS: f64 = 9.0;
+/// Bounded wait after returned Orbit gameplay for canonical cloud present (not compile-only).
+const ORBIT_REENTRY_WAIT_CLOUD_QA_TIMEOUT_SECS: u64 = 120;
+
+fn orbit_reentry_qa_requested() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_NATIVE_ORBIT_REENTRY_QA").as_deref() == Ok("1")
+}
+
+fn orbit_reentry_wait_cloud_qa_requested() -> bool {
+    orbit_reentry_qa_requested()
+        && std::env::var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA").as_deref() == Ok("1")
+}
 
 fn bmng_descent_oblique_requested() -> bool {
     cfg!(target_os = "windows")
@@ -204,6 +216,8 @@ struct App {
     bmng_descent_enabled: bool,
     bmng_descent_started: Option<Instant>,
     orbit_reentry_qa_frames: Option<u32>,
+    orbit_reentry_wait_cloud_qa: bool,
+    orbit_reentry_wait_cloud_deadline: Option<Instant>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -279,10 +293,12 @@ impl App {
                 && startup_scene == Some(GameSceneKind::Planet)
                 && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1"),
             bmng_descent_started: None,
-            orbit_reentry_qa_frames: (cfg!(target_os = "windows")
-                && startup_scene == Some(GameSceneKind::Orbit)
-                && std::env::var("AIR_NATIVE_ORBIT_REENTRY_QA").as_deref() == Ok("1"))
-                .then_some(0),
+            orbit_reentry_qa_frames: (startup_scene == Some(GameSceneKind::Orbit)
+                && orbit_reentry_qa_requested())
+            .then_some(0),
+            orbit_reentry_wait_cloud_qa: startup_scene == Some(GameSceneKind::Orbit)
+                && orbit_reentry_wait_cloud_qa_requested(),
+            orbit_reentry_wait_cloud_deadline: None,
             loading_started: None,
             player: None,
             rocket: None,
@@ -841,8 +857,31 @@ impl App {
                         1 | 121 | 241 => log::info!("Orbit reentry QA: presented {:?}", scene.kind()),
                         120 => actions.pick_scene = Some(GameSceneKind::Planet),
                         240 => actions.pick_scene = Some(GameSceneKind::Orbit),
-                        360 => actions.quit = true,
+                        360 if !self.orbit_reentry_wait_cloud_qa => actions.quit = true,
                         _ => {}
+                    }
+                    if self.orbit_reentry_wait_cloud_qa
+                        && *frames >= 241
+                        && scene.kind() == GameSceneKind::Orbit
+                    {
+                        let deadline = self.orbit_reentry_wait_cloud_deadline.get_or_insert_with(|| {
+                            Instant::now()
+                                + std::time::Duration::from_secs(ORBIT_REENTRY_WAIT_CLOUD_QA_TIMEOUT_SECS)
+                        });
+                        if let Some(gpu) = self.gpu.as_ref() {
+                            if gpu.witness_orbit_reentry_canonical_cloud_present() {
+                                log::info!(
+                                    "Orbit reentry wait cloud QA: canonical cloud gameplay present witnessed"
+                                );
+                                actions.quit = true;
+                            } else if Instant::now() >= *deadline {
+                                log::error!(
+                                    "Orbit reentry wait cloud QA: timed out after {} s waiting for canonical cloud gameplay present",
+                                    ORBIT_REENTRY_WAIT_CLOUD_QA_TIMEOUT_SECS
+                                );
+                                actions.quit = true;
+                            }
+                        }
                     }
                 }
             }
@@ -1410,5 +1449,26 @@ mod host_lifecycle_tests {
         let nominal = bmng_descent_altitude_at_elapsed_secs(BMNG_DESCENT_Z3_NOMINAL_SECS);
         assert_eq!(bmng_descent_fixed_altitude_m(), nominal);
         assert!(nominal > 100_000.0 && nominal < 2_000_000.0);
+    }
+
+    #[test]
+    fn orbit_reentry_wait_cloud_qa_defaults_off_and_requires_reentry_guard() {
+        let reentry = std::env::var("AIR_NATIVE_ORBIT_REENTRY_QA").ok();
+        let wait = std::env::var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA").ok();
+        std::env::remove_var("AIR_NATIVE_ORBIT_REENTRY_QA");
+        std::env::remove_var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA");
+        assert!(!orbit_reentry_wait_cloud_qa_requested());
+        std::env::set_var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA", "1");
+        assert!(!orbit_reentry_wait_cloud_qa_requested());
+        std::env::set_var("AIR_NATIVE_ORBIT_REENTRY_QA", "1");
+        assert!(orbit_reentry_wait_cloud_qa_requested());
+        match reentry {
+            Some(value) => std::env::set_var("AIR_NATIVE_ORBIT_REENTRY_QA", value),
+            None => std::env::remove_var("AIR_NATIVE_ORBIT_REENTRY_QA"),
+        }
+        match wait {
+            Some(value) => std::env::set_var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA", value),
+            None => std::env::remove_var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA"),
+        }
     }
 }

@@ -81,11 +81,54 @@ Run `node native/tools/assemble-shaders.mjs` before a binary that embeds generat
 
 **This worker:** docs only; **no** `cargo`/`npm`/`node --test`, **no** runtime launch.
 
+## Orbit reentry wait-cloud QA (Windows, c2119273a)
+
+Windowed DX12 on RTX 3060 Ti: the route discarded the initial Orbit cloud completion
+on Planet, reused the pending base on return to Orbit, and witnessed a canonical
+cloud gameplay present about 10 seconds after the returned Orbit frame. It exited
+normally. This proves the exercised route, not injected compiler failure handling.
+
+Second guard on the existing orbit reentry automation (`AIR_NATIVE_ORBIT_REENTRY_QA=1`,
+`--scene orbit` on Windows). Does **not** change default, XR, or reentry-only (360-frame)
+quit unless both guards are set.
+
+| Env | Effect |
+| --- | --- |
+| `AIR_NATIVE_ORBIT_REENTRY_QA=1` | Orbit → Planet → Orbit; auto-quit at frame 360 (unchanged) |
+| `AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA=1` | Requires prior row; after returned Orbit (frame ≥ 241), wait for canonical cloud **gameplay present** then quit |
+
+Requires progressive cloud admission:
+
+`AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT=1`
+
+Witness (`renderer.rs` → `witness_orbit_reentry_canonical_cloud_present`): canonical
+Direct+Atmosphere attached on the **live** `graph_session` (not a pending
+`ProgressiveCloudCanonical` optional job), no progressive-canonical failure recorded,
+`ProFrameGraph` owner matches `ProFrameTargets` for the presented frame. Shader progress
+rows alone are insufficient.
+
+Bounded wait: **120 s** after returned Orbit gameplay; failure logs
+`Orbit reentry wait cloud QA: timed out…` and exits. Success logs
+`canonical cloud gameplay present witnessed`.
+
+```powershell
+$env:AIR_NATIVE_ORBIT_REENTRY_QA = "1"
+$env:AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA = "1"
+$env:AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT = "1"
+$env:AIR_RESOURCE_ROOT = "<assembled shaders>"
+.\GROUND.exe --scene orbit
+```
+
+**Limitations:** windowed WorldDryRelief only; no GPU/visual validation in this worker;
+unset wait guard or non-Windows startup preserves prior routes; without progressive cloud
+opt-in the wait arm times out.
+
 ## Open gates
 
 Controlled cold startup A/B vs default relief; visual acceptance (cloud limb/transition);
 Metal/Android/browser parity; compositor FPS; explicit GPU failure and scene re-entry;
-promotion under driver-cache sweep; ship decision and merge from owner-admission branch.
+promotion under driver-cache sweep; ship decision and merge from owner-admission branch;
+runtime GPU witness for wait-cloud QA on coordinator hardware.
 
 Public summary: [website/docs/mechanisms.md](../website/docs/mechanisms.md) (progressive
 cloud subsection). Browser `progressiveCore` Preview is unrelated.

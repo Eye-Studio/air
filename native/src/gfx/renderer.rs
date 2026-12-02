@@ -1046,6 +1046,45 @@ impl GpuRenderer {
                 .is_some_and(|g| g.profile == self.requested_warmup.profile)
     }
 
+    /// Windows orbit-reentry wait-cloud QA: canonical Direct+Atmosphere attached on the live
+    /// graph session, optional publish finished, and this frame's targets match graph owner.
+    pub fn witness_orbit_reentry_canonical_cloud_present(&self) -> bool {
+        if !ShaderProfile::native_progressive_cloud_first_present_for_window_presentation() {
+            return false;
+        }
+        if self
+            .optional_job
+            .as_ref()
+            .is_some_and(|(_, kind, _, job_session)| {
+                *kind == OptionalKind::ProgressiveCloudCanonical
+                    && std::sync::Arc::ptr_eq(job_session, &self.graph_session)
+            })
+        {
+            return false;
+        }
+        if self.optional_failures.iter().any(|(kind, _)| {
+            *kind == OptionalKind::ProgressiveCloudCanonical
+        }) {
+            return false;
+        }
+        let Some(graph) = &self.graph else {
+            return false;
+        };
+        if !graph.graph_session_matches(&self.graph_session) {
+            return false;
+        }
+        if graph.needs_progressive_cloud_canonical() {
+            return false;
+        }
+        if !graph.has(OptionalKind::ProgressiveCloudCanonical) {
+            return false;
+        }
+        let Some(targets) = &self.graph_targets else {
+            return false;
+        };
+        graph.active_owner_matches_targets(targets)
+    }
+
     pub fn cancel_queued_warmup(&mut self) {
         self.queued_warmup = false;
     }
