@@ -46,10 +46,13 @@ test('desktop and Android entrypoints feed the same event loop implementation', 
     library,
     /#\[cfg\(not\(target_os = "android"\)\)\]\s*pub fn run\(\)\s*\{[\s\S]*?parse_native_launch_args\([\s\S]*?run_event_loop\(\s*EventLoop::new\(\)\.expect\("[^"]*"\),\s*launch\.scene,\s*\);\s*\}/,
   );
-  assert.match(
-    library,
-    /#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main\(app: winit::platform::android::activity::AndroidApp\)\s*\{\s*use winit::platform::android::EventLoopBuilderExtAndroid;\s*platform::android_assets::prepare\(&app\)\.expect\("[^"]*"\);\s*let event_loop = EventLoop::builder\(\)\s*\.with_android_app\(app\)\s*\.build\(\)\s*\.expect\("[^"]*"\);\s*run_event_loop\(event_loop, None\);\s*\}/,
-  );
+  const android = library.match(/#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main\(app: winit::platform::android::activity::AndroidApp\)\s*\{[\s\S]*?^\}/m)?.[0];
+  assert.ok(android, 'one Android entrypoint');
+  assert.match(android, /platform::android_assets::prepare\(&app\)\.expect\("[^"]*"\);\s*#\[cfg\(feature = "openxr-android-gameplay"\)\]/);
+  assert.match(android, /match platform::android_openxr::run_android_openxr_gameplay_activity_host\(app\)\s*\{\s*Ok\(\(\)\) => return,\s*Err\(error\) => \{[\s\S]*?return;\s*\}/);
+  assert.match(android, /#\[cfg\(all\(feature = "openxr-android", not\(feature = "openxr-android-gameplay"\)\)\)\]\s*\{[^{}]*platform::android_openxr::run_startup_hmd_diagnostic\(&app\);\s*\}/);
+  assert.match(android, /#\[cfg\(not\(feature = "openxr-android-gameplay"\)\)\]\s*\{\s*let event_loop = EventLoop::builder\(\)\s*\.with_android_app\(app\)\s*\.build\(\)\s*\.expect\("[^"]*"\);\s*run_event_loop\(event_loop, None\);\s*\}\s*\}$/);
+  assert.equal(count(android, /\brun_event_loop\(/g), 1);
   assert.match(
     library,
     /#\[cfg\(target_os = "ios"\)\]\s*#\[no_mangle\]\s*pub unsafe extern "C" fn air_ios_main\([\s\S]*?let event_loop = EventLoop::new\(\)\.expect\("[^"]*"\);\s*run_event_loop\(event_loop, None\);\s*0/,
