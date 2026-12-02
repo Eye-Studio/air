@@ -49,19 +49,14 @@ test('native indexed BMNG camera residency mirrors bounded spawn host contracts'
   assert.match(profile, /AIR_NATIVE_INDEXED_BMNG_IMAGERY/);
 
   assert.match(renderer, /indexed_bmng_imagery_residency/);
-  assert.match(renderer, /indexed BMNG residency takes precedence/);
+  assert.match(renderer, /let spawn_imagery_opt_in = spawn_imagery_env && on_planet && !indexed_imagery_env;/);
   assert.match(renderer, /IndexedBmngImageryLiveContext/);
   assert.match(renderer, /adopt_warmup_terrain_mips\(None\)/);
   assert.match(renderer, /ready_warmup == Some\(self\.requested_warmup\)/);
   assert.match(renderer, /block_warmup_terrain_mips_unavailable/);
-  const indexedFrameDrain = renderer.match(
-    /if self\.indexed_bmng_imagery_residency\.env_session_active\(\) \{[\s\S]*?poll_admission/,
-  )?.[0];
-  assert.ok(indexedFrameDrain, 'indexed poll_admission must run under env session');
-  assert.doesNotMatch(
-    indexedFrameDrain ?? '',
-    /env_session_active\(\)\s*&&\s*self\.indexed_bmng_imagery_residency\.owner\(\)\.enabled\(\)/,
-  );
+  assert.match(renderer,
+    /if self\.indexed_bmng_imagery_residency\.env_session_active\(\) \{\s*self\.indexed_bmng_imagery_residency\.poll_admission\(\);\s*if self\.indexed_bmng_imagery_residency\.owner\(\)\.enabled\(\) \{/,
+    'drain an active transport before checking the publication gate');
   assert.match(host, /block_warmup_terrain_mips_unavailable/);
   assert.match(host, /clear_satellite_gpu_publish_block/);
   assert.doesNotMatch(host, /else if self\.owner\.enabled\(\)/);
