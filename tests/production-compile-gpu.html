@@ -5,8 +5,8 @@
 const out=document.querySelector('#result'),results=[];let device;
 try{
   const profile=new URLSearchParams(location.search).get('profile');
-  if(profile!==null&&!['clear-clouds','specular-visibility','specular-sky-visibility'].includes(profile))throw Error('Unknown bounded compile profile');
-  const response=await fetch(profile==='specular-sky-visibility'?'./specular-sky-solar-visibility-production.json':profile==='specular-visibility'?'./specular-solar-visibility-production.json':profile==='clear-clouds'?'./clear-clouds-production.json':'./dynamic-atmosphere-production.json');if(!response.ok)throw Error('Exact candidate source fixture missing');
+  if(profile!==null&&!['clear-clouds','cloud-footprint','specular-visibility','specular-sky-visibility'].includes(profile))throw Error('Unknown bounded compile profile');
+  const response=await fetch(profile==='specular-sky-visibility'?'./specular-sky-solar-visibility-production.json':profile==='specular-visibility'?'./specular-solar-visibility-production.json':profile==='cloud-footprint'?'./cloud-footprint-production.json':profile==='clear-clouds'?'./clear-clouds-production.json':'./dynamic-atmosphere-production.json');if(!response.ok)throw Error('Exact candidate source fixture missing');
   const data=await response.json(),adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
   device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)}});
   const errors=[];device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
@@ -30,6 +30,7 @@ try{
   if(errors.length)throw Error(errors.join('\n'));
   out.textContent=JSON.stringify({status:'PASS',params:data.params,results,errors,
     scope:profile?.startsWith('specular-')?'Candidate Specular split of actual clear-cloud planetary production source; all terrain retained and record strides unchanged. Sky trial excludes already-measured identical visibility compilation; include that cost in totals. Driver cache/foreground uncontrolled; not ordinary startup, numeric equivalence or FPS proof.'
+      :profile==='cloud-footprint'?'Exact manifest dry-Earth Direct prepare with cloudTransport=true, proPrimarySkyMiss and full cloud radial footprint source; real shade continuation layouts only. Driver cache/foreground uncontrolled; not orbital image acceptance or FPS proof.'
       :profile==='clear-clouds'?'Exact explicit cloudTransport=false production capability; original clear-air/terrain/ABI retained. Driver cache/foreground uncontrolled; not scene acceptance or a license to drop enabled clouds.'
       :'Exact production candidate modules/layouts, 12x4 uniform quadrature, no terrain removed. Driver cache/foreground uncontrolled; not ordinary startup or FPS proof.'},null,2);
 }catch(error){out.textContent=JSON.stringify({status:'FAIL',results,error:error.stack||String(error)},null,2);}

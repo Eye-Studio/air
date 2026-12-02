@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 const root = resolve(import.meta.dirname, '..');
 const { ray, manifest } = await loadRayTransport('direct');
-const params = {
+const clearParams = {
   maxSpheres: 32,
   worldGeometry: true,
   primaryWater: false,
@@ -12,38 +12,60 @@ const params = {
   globalRelief: true,
   cloudTransport: false,
 };
-const direct = manifest.buildDirectTransportWGSL(ray, params).files['direct-prepare.wgsl'];
-const atmosphere = manifest.buildRayPassWGSL(ray, 'atmosphere', params);
+const cloudFootprintParams = {
+  ...clearParams,
+  cloudTransport: true,
+  proPrimarySkyMiss: true,
+};
 const context = { window: { EngineRayPassManifest: manifest } };
 vm.runInNewContext(await readFile(resolve(root, 'rhi/webgpu-pro-pipelines.js'), 'utf8'), context);
+const contracts = context.window.EngineWebGPUProPipelines.getProResourceContracts();
+function buildPasses(params) {
+  const direct = manifest.buildDirectTransportWGSL(ray, params).files['direct-prepare.wgsl'];
+  const atmosphere = manifest.buildRayPassWGSL(ray, 'atmosphere', params);
+  return [
+    {
+      id: 'directPrepare',
+      layout: 'shade',
+      entryPoint: 'directMain',
+      continuation: true,
+      code: direct,
+    },
+    {
+      id: 'atmosphere',
+      layout: 'atmosphere',
+      entryPoint: 'atmosphereMain',
+      continuation: false,
+      code: atmosphere,
+    },
+  ];
+}
 await mkdir(resolve(root, 'dist/tests'), { recursive: true });
 await copyFile(
   resolve(root, 'tests/production-compile-gpu.html'),
   resolve(root, 'dist/tests/production-compile-gpu.html'),
 );
-await writeFile(
-  resolve(root, 'dist/tests/clear-clouds-production.json'),
-  JSON.stringify({
-    params,
-    contracts: context.window.EngineWebGPUProPipelines.getProResourceContracts(),
-    passes: [
-      {
-        id: 'directPrepare',
-        layout: 'shade',
-        entryPoint: 'directMain',
-        continuation: true,
-        code: direct,
-      },
-      {
-        id: 'atmosphere',
-        layout: 'atmosphere',
-        entryPoint: 'atmosphereMain',
-        continuation: false,
-        code: atmosphere,
-      },
-    ],
-  }),
-);
+for (const [name, params] of [
+  ['clear-clouds-production.json', clearParams],
+  ['cloud-footprint-production.json', cloudFootprintParams],
+]) {
+  await writeFile(
+    resolve(root, 'dist/tests', name),
+    JSON.stringify({ params, contracts, passes: buildPasses(params) }),
+  );
+}
+const footprint = manifest.buildDirectTransportWGSL(ray, cloudFootprintParams).files['direct-prepare.wgsl'];
+if (!/cloudPrimaryRadialPixelCoverage/.test(footprint) || !/getPrimarySkyColorFromProMiss/.test(footprint)) {
+  throw new Error('cloud-footprint fixture missing expected cloud footprint or primary-sky MISS symbols');
+}
 console.log(
-  'Staged actual cloudTransport=false capability pipelines; no server/tab or default host change',
+  JSON.stringify({
+    staged: true,
+    profiles: ['clear-clouds', 'cloud-footprint'],
+    bytes: {
+      clearDirect: manifest.buildDirectTransportWGSL(ray, clearParams).files['direct-prepare.wgsl'].length,
+      footprintDirect: footprint.length,
+    },
+    defaultsChanged: false,
+  }),
 );
