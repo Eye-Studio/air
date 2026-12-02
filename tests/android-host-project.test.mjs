@@ -40,6 +40,17 @@ test('manifest is code-free, permission-free, Vulkan 1.1 required and launchable
   }
 });
 
+test('debug-only airAndroidOpenXrProbe forwards --openxr-probe and validates native-build-report', () => {
+  assert.match(app, /gradleProperty\("airAndroidOpenXrProbe"\)/);
+  assert.match(app, /null, "0" -> false/);
+  assert.match(app, /"1" -> true/);
+  assert.match(app, /airAndroidOpenXrProbe must be 0 or 1/);
+  assert.match(app, /airAndroidOpenXrProbe is debug-only/);
+  assert.match(app, /if \(airAndroidOpenXrProbe\) builderArgs \+= "--openxr-probe"/);
+  assert.match(app, /native-build-report\.json/);
+  assert.match(app, /report\["openXrProbe"\] == airAndroidOpenXrProbe/);
+});
+
 test('only the two supported ABIs can reach the coordinator Node builder', () => {
   assert.match(app, /gradleProperty\("airAndroidAbi"\).orElse\("arm64-v8a"\)/);
   assert.match(app, /require\(airAndroidAbi in setOf\("arm64-v8a", "x86_64"\)\)/);

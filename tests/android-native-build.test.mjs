@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { androidBuildPlan, assertAndroidElf, prepareAndroidOutput, NDK_VERSION, ANDROID_API } from '../tools/build-android-native.mjs';
+import {
+  androidBuildPlan, assertAndroidArtifactFeatures, assertAndroidElf, androidCargoFeatureToken,
+  parseBuildAndroidNativeCliArgs, prepareAndroidOutput, NDK_VERSION, ANDROID_API,
+} from '../tools/build-android-native.mjs';
 
 test('native Android plan pins toolchain/API and builds full Jolt release library', () => {
   const plan = androidBuildPlan({ abi: 'arm64-v8a', ndkRoot: path.resolve('sdk/ndk', NDK_VERSION),
@@ -18,6 +21,30 @@ test('native Android plan pins toolchain/API and builds full Jolt release librar
   assert.equal(searchPaths[0], `${searchPaths[1]}${path.sep}29`);
   for (const flag of ['--locked', '--offline', '--lib', '--release', 'native-jolt']) assert.ok(plan.cargoArgs.includes(flag));
   assert.match(plan.sharedCpp, /libc\+\+_shared\.so$/);
+});
+
+test('default Android Cargo features stay native-jolt; probe adds only openxr-android', () => {
+  assert.equal(androidCargoFeatureToken(false), 'native-jolt');
+  assert.equal(androidCargoFeatureToken(true), 'native-jolt,openxr-android');
+  const defaultPlan = androidBuildPlan({ abi: 'arm64-v8a', ndkRoot: path.resolve('ndk'), hostTag: 'windows-x86_64' });
+  const probePlan = androidBuildPlan({ abi: 'arm64-v8a', ndkRoot: path.resolve('ndk'), hostTag: 'windows-x86_64', openXrProbe: true });
+  assert.ok(defaultPlan.cargoArgs.includes('native-jolt'));
+  assert.ok(!defaultPlan.cargoArgs.includes('openxr-android'));
+  assert.ok(probePlan.cargoArgs.includes('native-jolt,openxr-android'));
+  assert.throws(() => assertAndroidArtifactFeatures(['openxr-android'], true));
+  assert.throws(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android'], false));
+  assert.doesNotThrow(() => assertAndroidArtifactFeatures(['native-jolt'], false));
+  assert.doesNotThrow(() => assertAndroidArtifactFeatures(['native-jolt', 'openxr-android'], true));
+});
+
+test('build-android-native CLI accepts optional --openxr-probe after fixed args', () => {
+  const out = path.resolve('payload');
+  const parsed = parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'x86_64', '--openxr-probe']);
+  assert.equal(parsed.output, out);
+  assert.equal(parsed.abi, 'x86_64');
+  assert.equal(parsed.openXrProbe, true);
+  assert.equal(parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'arm64-v8a']).openXrProbe, false);
+  assert.throws(() => parseBuildAndroidNativeCliArgs(['--output', out, '--abi', 'arm64-v8a', '--features', 'hack']));
 });
 
 test('emulator plan changes actual target, compiler/linker and machine, not gameplay feature set', () => {

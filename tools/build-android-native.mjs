@@ -14,7 +14,33 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const inside = (root, candidate) => { const relative = path.relative(root, candidate);
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative); };
 
-export function androidBuildPlan({ abi, ndkRoot, hostTag, inherited = {} }) {
+export function androidCargoFeatureToken(openXrProbe) {
+  return openXrProbe ? 'native-jolt,openxr-android' : 'native-jolt';
+}
+
+export function assertAndroidArtifactFeatures(features, openXrProbe) {
+  if (!features?.includes('native-jolt')) throw Error('Missing native-jolt on Android cdylib artifact');
+  if (openXrProbe) {
+    if (!features?.includes('openxr-android')) throw Error('OpenXR probe build requires openxr-android on artifact');
+    return;
+  }
+  if (features.includes('openxr-android')) throw Error('Refusing stale OpenXR-probe library without --openxr-probe');
+}
+
+export function parseBuildAndroidNativeCliArgs(argv) {
+  let openXrProbe = false;
+  const positional = [];
+  for (const token of argv) {
+    if (token === '--openxr-probe') openXrProbe = true;
+    else positional.push(token);
+  }
+  if (positional.length !== 4 || positional[0] !== '--output' || positional[2] !== '--abi') {
+    throw Error('Usage: node tools/build-android-native.mjs --output <generated-directory> --abi <arm64-v8a|x86_64> [--openxr-probe]');
+  }
+  return { output: positional[1], abi: positional[3], openXrProbe };
+}
+
+export function androidBuildPlan({ abi, ndkRoot, hostTag, inherited = {}, openXrProbe = false }) {
   if (!Object.hasOwn(ABIS, abi)) throw Error('Unsupported Android ABI');
   if (!['windows-x86_64', 'linux-x86_64', 'darwin-x86_64'].includes(hostTag)) throw Error('Unsupported NDK host');
   if (!path.isAbsolute(ndkRoot)) throw Error('NDK root must be absolute');
@@ -50,7 +76,7 @@ export function androidBuildPlan({ abi, ndkRoot, hostTag, inherited = {} }) {
   }
   return { abi, target, machine, bin, env, sharedCpp: path.join(libraryDir, 'libc++_shared.so'),
     cargoArgs: ['build', '--locked', '--offline', '--manifest-path', path.join(sourceRoot, 'native/Cargo.toml'),
-      '--lib', '--release', '--features', 'native-jolt', '--target', target, '--message-format=json'] };
+      '--lib', '--release', '--features', androidCargoFeatureToken(openXrProbe), '--target', target, '--message-format=json'] };
 }
 
 export function assertAndroidElf(bytes, machine) {
@@ -94,7 +120,7 @@ export async function prepareAndroidOutput(output, workspace = sourceRoot) {
   return actual;
 }
 
-export async function buildAndroidNative({ output, abi }) {
+export async function buildAndroidNative({ output, abi, openXrProbe = false }) {
   output = path.resolve(output);
   if (!['platform/android/app/build', '.air-agents'].some(dir => inside(path.resolve(sourceRoot, dir), output))) {
     throw Error('Generated output must be inside app/build or .air-agents');
@@ -108,7 +134,7 @@ export async function buildAndroidNative({ output, abi }) {
     throw Error(`Require NDK ${NDK_VERSION}`);
   }
   const hostTag = { win32: 'windows-x86_64', darwin: 'darwin-x86_64', linux: 'linux-x86_64' }[process.platform];
-  const plan = androidBuildPlan({ abi, ndkRoot, hostTag, inherited: process.env });
+  const plan = androidBuildPlan({ abi, ndkRoot, hostTag, inherited: process.env, openXrProbe });
   for (const file of [plan.env.CMAKE_TOOLCHAIN_FILE, plan.sharedCpp]) await lstat(file);
   for (const name of ['cmake', 'ninja']) {
     if (execute(name, ['--version'], plan.env).status !== 0) throw Error(`${name} must be on the process PATH`);
@@ -121,17 +147,20 @@ export async function buildAndroidNative({ output, abi }) {
     if (!(await lstat(reportPath)).isFile() || (await lstat(reportPath)).isSymbolicLink()) throw Error('Invalid prior build report');
     await rm(reportPath);
   }
-  console.log(`Building shared native Android game (${abi}, Jolt enabled, two jobs)...`);
+  console.log(openXrProbe
+    ? `Building shared native Android game (${abi}, Jolt + OpenXR probe, two jobs)...`
+    : `Building shared native Android game (${abi}, Jolt enabled, two jobs)...`);
   const result = execute('cargo', plan.cargoArgs, plan.env);
   await writeFile(path.join(output, 'cargo-build.log'), result.output);
   if (result.status !== 0) throw Error(`Android Cargo build failed; see ${path.join(output, 'cargo-build.log')}`);
   const messages = result.stdout.trim().split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
   if (messages.filter(row => row.reason === 'build-finished').at(-1)?.success !== true) throw Error('Incomplete Cargo build');
   const artifact = messages.filter(row => row.reason === 'compiler-artifact' && row.target?.name === 'air_native'
-    && row.features?.includes('native-jolt') && row.profile?.opt_level === '3'
+    && row.profile?.opt_level === '3'
     && path.resolve(row.manifest_path) === path.resolve(sourceRoot, 'native/Cargo.toml')).at(-1);
   const library = artifact?.filenames?.find(file => path.basename(file) === 'libair_native.so');
   if (!library) throw Error('Missing actual Android cdylib artifact');
+  assertAndroidArtifactFeatures(artifact.features, openXrProbe);
   const generated = messages.filter(row => row.reason === 'build-script-executed'
     && row.package_id === artifact.package_id).at(-1)?.out_dir;
   if (!generated) throw Error('Missing matching generated game data');
@@ -154,7 +183,7 @@ export async function buildAndroidNative({ output, abi }) {
     await rename(path.join(incoming, name), target);
   }
   const report = { schemaVersion: 1, kind: 'air-android-native-build', abi, target: plan.target,
-    ndkVersion: NDK_VERSION, api: ANDROID_API, nativeJolt: true, librarySha256: hash(bytes),
+    ndkVersion: NDK_VERSION, api: ANDROID_API, nativeJolt: true, openXrProbe, librarySha256: hash(bytes),
     cppSha256: hash(cpp), assetManifestSha256: assets.manifestSha256, assetFiles: assets.manifest.files.length,
     apkBuilt: false, publicationReady: false };
   await writeFile(reportPath, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
@@ -162,7 +191,6 @@ export async function buildAndroidNative({ output, abi }) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const args = process.argv.slice(2);
-  if (args.length !== 4 || args[0] !== '--output' || args[2] !== '--abi') throw Error('Usage: node tools/build-android-native.mjs --output <generated-directory> --abi <arm64-v8a|x86_64>');
-  console.log(JSON.stringify(await buildAndroidNative({ output: args[1], abi: args[3] }), null, 2));
+  const cli = parseBuildAndroidNativeCliArgs(process.argv.slice(2));
+  console.log(JSON.stringify(await buildAndroidNative(cli), null, 2));
 }

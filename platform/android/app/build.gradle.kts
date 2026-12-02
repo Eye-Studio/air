@@ -9,6 +9,16 @@ require(airAndroidAbi in setOf("arm64-v8a", "x86_64")) {
     "airAndroidAbi must be arm64-v8a or x86_64"
 }
 
+val airAndroidOpenXrProbe = when (val raw = providers.gradleProperty("airAndroidOpenXrProbe").orNull) {
+    null, "0" -> false
+    "1" -> true
+    else -> error("airAndroidOpenXrProbe must be 0 or 1 (debug OpenXR probe opt-in)")
+}
+val requestedRelease = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+check(!airAndroidOpenXrProbe || !requestedRelease) {
+    "airAndroidOpenXrProbe is debug-only; release packaging is disabled"
+}
+
 val repositoryRoot = rootProject.file("../..")
 val generatedHost = layout.buildDirectory.dir("generated/airAndroid/$airAndroidAbi")
 val ownedPayload = generatedHost.map { it.dir("payload") }
@@ -17,17 +27,28 @@ val generatedAssets = ownedPayload.map { it.dir("apkAssets") }
 
 val buildAirAndroidNative = tasks.register<Exec>("buildAirAndroidNative") {
     workingDir(repositoryRoot)
-    commandLine(
+    val builderArgs = mutableListOf(
         "node", rootProject.file("../../tools/build-android-native.mjs").absolutePath,
         "--output", ownedPayload.get().asFile.absolutePath,
         "--abi", airAndroidAbi
     )
+    if (airAndroidOpenXrProbe) builderArgs += "--openxr-probe"
+    commandLine(builderArgs)
     // Gradle precreates declared outputs; only the builder creates its owned child.
     outputs.dir(generatedHost)
     // Never accept a manually dropped .so or stale payload instead of the builder.
     outputs.upToDateWhen { false }
     outputs.cacheIf { false }
     doLast {
+        val reportFile = ownedPayload.get().file("native-build-report.json").asFile
+        check(reportFile.isFile) { "Missing native build report: $reportFile" }
+        val report = JsonSlurper().parse(reportFile) as Map<*, *>
+        check(report["schemaVersion"] == 1 && report["kind"] == "air-android-native-build") {
+            "Unsupported native build report"
+        }
+        check(report["openXrProbe"] == airAndroidOpenXrProbe) {
+            "native-build-report openXrProbe does not match airAndroidOpenXrProbe"
+        }
         val library = generatedJni.get().file("$airAndroidAbi/libair_native.so").asFile
         check(library.isFile && library.length() > 0) { "Missing native library: $library" }
         val runtime = generatedAssets.get().dir("air-runtime").asFile.canonicalFile
