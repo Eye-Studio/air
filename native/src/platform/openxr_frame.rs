@@ -1,5 +1,6 @@
-//! Windows OpenXR **frame** adapter for the native `presentation` contract.
+//! Graphics-generic OpenXR **frame** adapter for the native `presentation` contract.
 //! Does not create instances/sessions, load runtimes, or submit engine layers.
+//! Android builds compile this module only when `openxr-frame` is enabled; no loader/activity wiring here.
 
 use crate::presentation::{CameraView, EyeProjection, RigidPose};
 use openxr as xr;

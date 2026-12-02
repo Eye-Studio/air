@@ -9,8 +9,8 @@ pub mod physics;
 mod platform;
 mod player;
 /// Backend-neutral XR pose / asymmetric projection / controller ABI (CPU only).
-/// Optional Windows frame adapter: `platform::openxr_frame` with `--features openxr-frame`.
-/// Opt-in Windows VR host: `gfx::openxr_gameplay_host` with `--features openxr-vulkan`.
+/// Optional frame adapter: `platform::openxr_frame` with `--features openxr-frame` (Windows or Android lib compile).
+/// Opt-in Windows VR host only: `gfx::openxr_gameplay_host` with `--features openxr-vulkan`.
 /// Mono desktop default unchanged when `--vr` is absent.
 pub mod presentation;
 mod rocket;

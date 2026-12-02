@@ -25,7 +25,8 @@ cc = "1"
 # Optional real Jolt Physics backend (joltc-sys). Off by default so gl-native
 # stays buildable without CMake/libclang. Not the game/settings default yet.
 native-jolt = ["dep:joltc-sys"]
-# Windows-only OpenXR frame adapter over the presentation CPU contract.
+# Optional OpenXR frame adapter over the presentation CPU contract (graphics-generic).
+# Compiles on Windows and Android when enabled; no loader init, session host, or headset path.
 # Does not enable XR game host, Vulkan enable2, or headset rendering.
 openxr-frame = ["dep:openxr"]
 # Windows-only OpenXR Vulkan session + wgpu HAL import (depends on openxr-frame).
