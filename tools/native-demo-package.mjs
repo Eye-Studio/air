@@ -110,6 +110,8 @@ export async function stageNativeDemo({
   dxcRuntimeDir = undefined,
   openXrKhronosLoaderNupkg = undefined,
   openXrKhronosLoaderNupkgVerifyOptions = undefined,
+  openXrKhronosLoaderLicense = undefined,
+  openXrKhronosLoaderLicenseVerifyOptions = undefined,
 }) {
   if (typeof requireStaticCrt !== 'boolean') throw Error('Static CRT requirement must be boolean');
   if (typeof orbitJpegOnly !== 'boolean') throw Error('orbitJpegOnly must be boolean');
@@ -125,6 +127,13 @@ export async function stageNativeDemo({
   if (openXrKhronosLoaderNupkg !== undefined
     && (typeof openXrKhronosLoaderNupkg !== 'string' || !path.isAbsolute(openXrKhronosLoaderNupkg))) {
     throw Error('openXrKhronosLoaderNupkg must be an absolute path when provided');
+  }
+  if (openXrKhronosLoaderLicense !== undefined
+    && (typeof openXrKhronosLoaderLicense !== 'string' || !path.isAbsolute(openXrKhronosLoaderLicense))) {
+    throw Error('openXrKhronosLoaderLicense must be an absolute path when provided');
+  }
+  if (openXrKhronosLoaderLicense !== undefined && openXrKhronosLoaderNupkg === undefined) {
+    throw Error('openxr khronos loader license requires --openxr-khronos-loader-nupkg');
   }
   if (orbitJpegOnly && orbitDerivativesDir !== undefined) {
     throw Error('orbitJpegOnly cannot combine with orbitDerivativesDir');
@@ -161,10 +170,15 @@ export async function stageNativeDemo({
     assertOpenXrLoaderStagingPathsDisjoint({
       nupkgPath: openXrKhronosLoaderNupkg,
       destination,
+      licensePath: openXrKhronosLoaderLicense,
     });
     openXrKhronosLoaderAdmitted = await verifyOpenXrKhronosLoaderForDemoPackage(
       openXrKhronosLoaderNupkg,
-      openXrKhronosLoaderNupkgVerifyOptions,
+      {
+        ...openXrKhronosLoaderNupkgVerifyOptions,
+        licensePath: openXrKhronosLoaderLicense,
+        licenseVerifyOptions: openXrKhronosLoaderLicenseVerifyOptions,
+      },
     );
   }
   const executableBytes = await readFile(artifact.executable);
@@ -323,6 +337,7 @@ export function parseNativeDemoCli(argv) {
   let bmngTilesLodDir;
   let dxcRuntimeDir;
   let openXrKhronosLoaderNupkg;
+  let openXrKhronosLoaderLicense;
   const positional = [];
   for (let i = 2; i < argv.length; i++) {
     const token = argv[i];
@@ -352,14 +367,23 @@ export function parseNativeDemoCli(argv) {
       if (!path.isAbsolute(raw)) throw Error('openxr khronos loader nupkg path must be absolute');
       if (/\.dll$/i.test(raw)) throw Error('openxr khronos loader input must be Khronos nupkg, not a vendor DLL');
       openXrKhronosLoaderNupkg = path.resolve(raw);
+    } else if (token === '--openxr-khronos-loader-license') {
+      if (openXrKhronosLoaderLicense !== undefined) throw Error('Duplicate --openxr-khronos-loader-license');
+      if (i + 1 >= argv.length) throw Error('Missing value for --openxr-khronos-loader-license');
+      const raw = argv[++i];
+      if (!path.isAbsolute(raw)) throw Error('openxr khronos loader license path must be absolute');
+      openXrKhronosLoaderLicense = path.resolve(raw);
     } else if (token.startsWith('--')) throw Error(`Unknown CLI flag: ${token}`);
     else positional.push(token);
   }
   if (orbitJpegOnly && orbitDerivativesDir !== undefined) {
     throw Error('Cannot combine --orbit-jpeg-only with --orbit-derivatives-dir');
   }
+  if (openXrKhronosLoaderLicense !== undefined && openXrKhronosLoaderNupkg === undefined) {
+    throw Error('openxr khronos loader license requires --openxr-khronos-loader-nupkg');
+  }
   if (positional.length !== 2) {
-    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>] [--bmng-tiles-lod <absolute-verified-tiles-lod-dir>] [--dxc-runtime-dir <absolute-redist-directory>] [--openxr-khronos-loader-nupkg <absolute-OpenXR.Loader.1.1.65.nupkg>]');
+    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>] [--bmng-tiles-lod <absolute-verified-tiles-lod-dir>] [--dxc-runtime-dir <absolute-redist-directory>] [--openxr-khronos-loader-nupkg <absolute-OpenXR.Loader.1.1.65.nupkg>] [--openxr-khronos-loader-license <absolute-Apache-2.0.txt>]');
   }
   return {
     cargoReport: positional[0],
@@ -371,6 +395,7 @@ export function parseNativeDemoCli(argv) {
     bmngTilesLodDir,
     dxcRuntimeDir,
     openXrKhronosLoaderNupkg,
+    openXrKhronosLoaderLicense,
   };
 }
 

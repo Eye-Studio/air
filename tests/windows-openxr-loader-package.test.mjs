@@ -16,8 +16,12 @@ import {
 } from '../tools/native-demo-package.mjs';
 import {
   admitOpenXrKhronosLoaderFromNupkgBytes,
+  admitOpenXrKhronosLoaderLicenseFromBytes,
+  assertOpenXrKhronosLoaderLicensePath,
   assertOpenXrLoaderStagingPathsDisjoint,
   assertOpenXrKhronosLoaderNupkgPath,
+  attachOpenXrKhronosLoaderLicense,
+  KHRONOS_OPENXR_LOADER_APACHE_LICENSE_ORIGIN,
   stageOpenXrKhronosLoader,
   verifyKhronosOpenXrLoaderLicenseText,
   verifyOpenXrKhronosLoaderForDemoPackage,
@@ -71,8 +75,20 @@ function windowsX64DllByteTag(tag) {
 }
 
 function fixtureLoaderNupkg(loaderBody) {
-  const nupkg = buildFixtureOpenXrLoaderNupkg({ loaderBody });
+  const nupkg = buildFixtureOpenXrLoaderNupkg({ loaderBody, omitLicense: true });
   return { nupkg, pin: sha256(nupkg) };
+}
+
+function fixtureApacheLicenseText() {
+  return 'SPDX-License-Identifier: Apache-2.0\n';
+}
+
+function fixtureApacheLicenseBytes(padToBytes = undefined) {
+  let body = Buffer.from(fixtureApacheLicenseText(), 'utf8');
+  if (padToBytes !== undefined) {
+    body = Buffer.concat([body, Buffer.alloc(Math.max(0, padToBytes - body.length), ' ')]);
+  }
+  return body;
 }
 
 test('verifyKhronosOpenXrLoaderLicenseText accepts Apache-2.0 markers only', () => {
@@ -95,7 +111,7 @@ test('admitOpenXrKhronosLoaderFromNupkgBytes fail-closed on hash, member path, a
   const admitted = admitOpenXrKhronosLoaderFromNupkgBytes(nupkg, { sha256Pin: pin });
   assert.equal(admitted.loader.name, OPENXR_LOADER_DLL_NAME);
   assert.equal(admitted.loader.sha256, sha256(loaderBody));
-  assert.ok(admitted.license);
+  assert.equal(admitted.license, null);
   assert.doesNotThrow(() => assertWindowsX64Dll(admitted.loaderBody));
   assert.throws(() => admitOpenXrKhronosLoaderFromNupkgBytes(nupkg), /sha256 mismatch/);
   const wrongMember = buildFixtureOpenXrLoaderNupkg({ loaderBody, wrongLoaderMember: true });
@@ -130,6 +146,54 @@ test('nupkg path policy rejects basename, dll inputs, and overlaps before output
   assert.throws(
     () => assertOpenXrLoaderStagingPathsDisjoint({ nupkgPath: good, destination: path.dirname(good) }),
     /overlap/,
+  );
+});
+
+test('admitOpenXrKhronosLoaderLicenseFromBytes enforces pinned digest and SPDX', () => {
+  const licenseBody = fixtureApacheLicenseBytes(40);
+  const licensePin = sha256(licenseBody);
+  const licenseAdmitted = admitOpenXrKhronosLoaderLicenseFromBytes(licenseBody, {
+    sha256Pin: licensePin,
+    bytesPin: licenseBody.length,
+  });
+  assert.equal(licenseAdmitted.license.origin, KHRONOS_OPENXR_LOADER_APACHE_LICENSE_ORIGIN);
+  assert.equal(licenseAdmitted.license.sha256, licensePin);
+  assert.throws(
+    () => admitOpenXrKhronosLoaderLicenseFromBytes(licenseBody),
+    /byte length mismatch/,
+  );
+  assert.throws(
+    () => admitOpenXrKhronosLoaderLicenseFromBytes(licenseBody, {
+      sha256Pin: '0'.repeat(64),
+      bytesPin: licenseBody.length,
+    }),
+    /sha256 mismatch/,
+  );
+  assert.throws(
+    () => admitOpenXrKhronosLoaderLicenseFromBytes(Buffer.from('Proprietary\n'), {
+      sha256Pin: sha256(Buffer.from('Proprietary\n')),
+      bytesPin: 12,
+    }),
+    /not in supported verified set/,
+  );
+});
+
+test('openxr loader license path rejects symlink, alias, and orphan CLI', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'air-openxr-license-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const licenseBody = fixtureApacheLicenseBytes(48);
+  const licensePath = path.join(root, 'Apache-2.0.txt');
+  await writeFile(licensePath, licenseBody);
+  await assert.doesNotReject(assertOpenXrKhronosLoaderLicensePath(licensePath));
+  await assert.rejects(assertOpenXrKhronosLoaderLicensePath('relative/Apache-2.0.txt'));
+  const base = ['node', 'tools/native-demo-package.mjs', 'cargo.jsonl', 'C:/out'];
+  assert.throws(
+    () => parseNativeDemoCli([...base, '--openxr-khronos-loader-license', licensePath]),
+    /requires --openxr-khronos-loader-nupkg/,
+  );
+  assert.throws(
+    () => parseNativeDemoCli([...base, '--openxr-khronos-loader-license', 'relative/Apache-2.0.txt']),
+    /absolute/,
   );
 });
 
@@ -246,7 +310,7 @@ test('default demo staging omits openxr loader; opt-in requires openxr-vulkan ca
   messages[1].features = ['native-jolt', 'openxr-vulkan'];
   await writeFile(cargoReport, messages.map(row => JSON.stringify(row)).join('\n') + '\n');
   const optInDest = path.join(directory, 'package-openxr');
-  const manifest = await stageNativeDemo({
+  const localQa = await stageNativeDemo({
     sourceRoot,
     cargoReport,
     destination: optInDest,
@@ -254,13 +318,50 @@ test('default demo staging omits openxr loader; opt-in requires openxr-vulkan ca
     openXrKhronosLoaderNupkg: nupkgPath,
     openXrKhronosLoaderNupkgVerifyOptions: { sha256Pin: pinFromDisk },
   });
-  assert.equal(manifest.publicationReady, false);
-  assert.ok(manifest.openXrKhronosLoader);
-  assert.ok(!JSON.stringify(manifest.openXrKhronosLoader).includes(directory));
+  assert.equal(localQa.publicationReady, false);
+  assert.ok(localQa.openXrKhronosLoader);
+  assert.equal(localQa.openXrKhronosLoader.license, null);
+  assert.ok(!JSON.stringify(localQa.openXrKhronosLoader).includes(directory));
   const staged = await readFile(path.join(optInDest, OPENXR_LOADER_DLL_NAME));
   assert.deepEqual(staged, loaderBody);
+  assert.equal(localQa.entries.find(entry => entry.path === OPENXR_LOADER_LICENSE_PACKAGE_REL), undefined);
+
+  const licenseBody = fixtureApacheLicenseBytes(56);
+  const licensePath = path.join(directory, 'Apache-2.0.txt');
+  await writeFile(licensePath, licenseBody);
+  const licenseDest = path.join(directory, 'package-openxr-license');
+  const manifest = await stageNativeDemo({
+    sourceRoot,
+    cargoReport,
+    destination: licenseDest,
+    orbitJpegOnly: true,
+    openXrKhronosLoaderNupkg: nupkgPath,
+    openXrKhronosLoaderNupkgVerifyOptions: { sha256Pin: pinFromDisk },
+    openXrKhronosLoaderLicense: licensePath,
+    openXrKhronosLoaderLicenseVerifyOptions: {
+      sha256Pin: sha256(licenseBody),
+      bytesPin: licenseBody.length,
+    },
+  });
+  assert.equal(manifest.publicationReady, false);
+  assert.ok(manifest.openXrKhronosLoader?.license);
+  assert.equal(manifest.openXrKhronosLoader.license.origin, KHRONOS_OPENXR_LOADER_APACHE_LICENSE_ORIGIN);
   const licenseEntry = manifest.entries.find(entry => entry.path === OPENXR_LOADER_LICENSE_PACKAGE_REL);
   assert.ok(licenseEntry);
+  assert.deepEqual(await readFile(path.join(licenseDest, OPENXR_LOADER_LICENSE_PACKAGE_REL)), licenseBody);
   assert.throws(() => admitOpenXrKhronosLoaderFromNupkgBytes(nupkg), /sha256 mismatch/);
   assert.doesNotThrow(() => admitOpenXrKhronosLoaderFromNupkgBytes(nupkg, { sha256Pin: pinFromDisk }));
+
+  const loaderBody2 = windowsX64DllByteTag('attach-license');
+  const { nupkg: nupkg2, pin: pin2 } = fixtureLoaderNupkg(loaderBody2);
+  const bare = admitOpenXrKhronosLoaderFromNupkgBytes(nupkg2, { sha256Pin: pin2 });
+  const licenseAdmitted = admitOpenXrKhronosLoaderLicenseFromBytes(licenseBody, {
+    sha256Pin: sha256(licenseBody),
+    bytesPin: licenseBody.length,
+  });
+  assert.throws(
+    () => attachOpenXrKhronosLoaderLicense(bare, { license: null }),
+    /license admitted snapshot required/,
+  );
+  assert.ok(attachOpenXrKhronosLoaderLicense(bare, licenseAdmitted).license);
 });

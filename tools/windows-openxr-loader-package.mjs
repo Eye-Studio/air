@@ -16,17 +16,16 @@ export const KHRONOS_OPENXR_LOADER_NUPKG_SHA256 =
 export const KHRONOS_OPENXR_LOADER_ARCHIVE_MEMBER = 'native/x64/release/bin/openxr_loader.dll';
 export const OPENXR_LOADER_DLL_NAME = 'openxr_loader.dll';
 export const OPENXR_LOADER_LICENSE_PACKAGE_REL = 'notices/third-party/khronos-openxr-loader/1.1.65/LICENSE.txt';
+export const KHRONOS_OPENXR_LOADER_APACHE_LICENSE_SHA256 =
+  'd3910dee6fe9fe134856d76268fe82adb1ade1ecf51b3568b7da6b94894b88f3';
+export const KHRONOS_OPENXR_LOADER_APACHE_LICENSE_BYTES = 10283;
+export const KHRONOS_OPENXR_LOADER_APACHE_LICENSE_ORIGIN =
+  'https://raw.githubusercontent.com/KhronosGroup/OpenXR-SDK-Source/release-1.1.65/LICENSES/Apache-2.0.txt';
 const OPENXR_LOADER_KIND = 'khronos-openxr-loader-1.1.65';
 const OPENXR_LOADER_VERSION = '1.1.65';
 export const MAX_OPENXR_LOADER_NUPKG_BYTES = 48 * 1024 * 1024;
 export const MAX_OPENXR_LOADER_DLL_BYTES = 16 * 1024 * 1024;
-
-const LICENSE_ARCHIVE_CANDIDATES = [
-  'LICENSE.txt',
-  'LICENSE.md',
-  'License.txt',
-  'license/LICENSE.txt',
-];
+export const MAX_OPENXR_LOADER_LICENSE_BYTES = KHRONOS_OPENXR_LOADER_APACHE_LICENSE_BYTES;
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -80,10 +79,14 @@ export async function assertOpenXrKhronosLoaderNupkgPath(nupkgPath) {
   return resolved;
 }
 
-export function assertOpenXrLoaderStagingPathsDisjoint({ nupkgPath, destination }) {
+export function assertOpenXrLoaderStagingPathsDisjoint({ nupkgPath, destination, licensePath = undefined }) {
   assert.ok(typeof nupkgPath === 'string' && isAbsolute(nupkgPath), 'openxr loader nupkg path must be absolute');
   assert.ok(typeof destination === 'string' && destination.length > 0, 'destination required');
+  if (licensePath !== undefined) {
+    assert.ok(typeof licensePath === 'string' && isAbsolute(licensePath), 'openxr loader license path must be absolute');
+  }
   const roots = [resolve(nupkgPath), resolve(destination)];
+  if (licensePath !== undefined) roots.push(resolve(licensePath));
   for (let i = 0; i < roots.length; i++) {
     for (let j = i + 1; j < roots.length; j++) {
       if (absolutePathsOverlap(roots[i], roots[j])) {
@@ -103,24 +106,84 @@ function readWhitelistedZipMember(archive, memberPath) {
   return body;
 }
 
-function findVerifiedLicenseInArchive(archive) {
-  const entries = unzipSync(archive);
-  for (const candidate of LICENSE_ARCHIVE_CANDIDATES) {
-    const wanted = assertZipKeySafe(candidate);
-    const matchKey = Object.keys(entries).find(key => normalizeZipKey(key) === wanted);
-    if (!matchKey) continue;
-    const body = Buffer.from(entries[matchKey]);
-    const text = body.toString('utf8');
-    const verification = verifyKhronosOpenXrLoaderLicenseText(text);
-    return {
-      archiveMember: wanted,
-      verification,
-      text,
-      sha256: sha(body),
-      bytes: body.length,
-    };
+export function admitOpenXrKhronosLoaderLicenseFromBytes(
+  licenseBytes,
+  {
+    sha256Pin = KHRONOS_OPENXR_LOADER_APACHE_LICENSE_SHA256,
+    bytesPin = KHRONOS_OPENXR_LOADER_APACHE_LICENSE_BYTES,
+  } = {},
+) {
+  if (!Buffer.isBuffer(licenseBytes)) {
+    throw new Error('openxr loader license bytes required');
   }
-  return null;
+  if (licenseBytes.length !== bytesPin) {
+    throw new Error('openxr loader license byte length mismatch');
+  }
+  if (licenseBytes.length > MAX_OPENXR_LOADER_LICENSE_BYTES) {
+    throw new Error('openxr loader license exceeds size bound');
+  }
+  const licenseSha256 = sha(licenseBytes);
+  if (licenseSha256 !== sha256Pin) {
+    throw new Error('openxr loader license sha256 mismatch');
+  }
+  const text = licenseBytes.toString('utf8');
+  const verification = verifyKhronosOpenXrLoaderLicenseText(text);
+  const license = {
+    stagedPath: OPENXR_LOADER_LICENSE_PACKAGE_REL,
+    origin: KHRONOS_OPENXR_LOADER_APACHE_LICENSE_ORIGIN,
+    verification,
+    bytes: licenseBytes.length,
+    sha256: licenseSha256,
+  };
+  const result = { license, obligations: ['Include staged Apache-2.0 notice from pinned offline license bytes'] };
+  Object.defineProperty(result, 'licenseBody', { value: licenseBytes, enumerable: false });
+  return Object.freeze(result);
+}
+
+export async function assertOpenXrKhronosLoaderLicensePath(licensePath) {
+  assert.ok(typeof licensePath === 'string' && isAbsolute(licensePath), 'openxr loader license path must be absolute');
+  const resolvedInput = resolve(licensePath);
+  const st = await lstat(resolvedInput);
+  if (st.isSymbolicLink()) throw new Error('openxr loader license must be a regular non-link file');
+  if (!st.isFile()) throw new Error('openxr loader license must be a regular file');
+  const resolved = await realpath(resolvedInput);
+  if (resolved !== resolvedInput) {
+    throw new Error('openxr loader license path alias rejected');
+  }
+  if (st.size > MAX_OPENXR_LOADER_LICENSE_BYTES) {
+    throw new Error('openxr loader license exceeds size bound');
+  }
+  return resolved;
+}
+
+export async function verifyOpenXrKhronosLoaderLicenseForDemoPackage(licensePath, options) {
+  const resolved = await assertOpenXrKhronosLoaderLicensePath(licensePath);
+  const licenseBytes = await readFile(resolved);
+  const st = await lstat(resolved);
+  if (licenseBytes.length !== st.size) {
+    throw new Error('openxr loader license size changed during read');
+  }
+  return admitOpenXrKhronosLoaderLicenseFromBytes(licenseBytes, options);
+}
+
+export function attachOpenXrKhronosLoaderLicense(loaderAdmitted, licenseAdmitted) {
+  assertAdmittedOpenXrKhronosLoaderSnapshot(loaderAdmitted);
+  if (!licenseAdmitted?.license || !Buffer.isBuffer(licenseAdmitted.licenseBody)) {
+    throw new Error('openxr loader license admitted snapshot required');
+  }
+  const obligations = [...loaderAdmitted.obligations];
+  const result = {
+    kind: loaderAdmitted.kind,
+    version: loaderAdmitted.version,
+    nupkgBasename: loaderAdmitted.nupkgBasename,
+    nupkgSha256: loaderAdmitted.nupkgSha256,
+    loader: { ...loaderAdmitted.loader },
+    license: { ...licenseAdmitted.license },
+    obligations,
+  };
+  Object.defineProperty(result, 'loaderBody', { value: loaderAdmitted.loaderBody, enumerable: false });
+  Object.defineProperty(result, 'licenseBody', { value: licenseAdmitted.licenseBody, enumerable: false });
+  return Object.freeze(result);
 }
 
 /**
@@ -145,7 +208,6 @@ export function admitOpenXrKhronosLoaderFromNupkgBytes(
     throw new Error('openxr loader dll exceeds size bound');
   }
   assertWindowsX64Dll(loaderBody);
-  const license = findVerifiedLicenseInArchive(nupkgBytes);
   const loaderRow = {
     name: OPENXR_LOADER_DLL_NAME,
     bytes: loaderBody.length,
@@ -158,36 +220,40 @@ export function admitOpenXrKhronosLoaderFromNupkgBytes(
     nupkgBasename: KHRONOS_OPENXR_LOADER_NUPKG_BASENAME,
     nupkgSha256,
     loader: loaderRow,
-    license: license
-      ? {
-        stagedPath: OPENXR_LOADER_LICENSE_PACKAGE_REL,
-        archiveMember: license.archiveMember,
-        verification: license.verification,
-        bytes: license.bytes,
-        sha256: license.sha256,
-      }
-      : null,
+    license: null,
     obligations: [
       'Redistribute only the Khronos OpenXR loader taken from OpenXR.Loader.1.1.65.nupkg',
-      'Include the staged license notice when license verification succeeded',
+      'Include the staged license notice when explicit offline Apache-2.0 license verification succeeded',
       'Do not substitute vendor or Steam openxr_loader.dll in demo packaging',
     ],
   };
   Object.defineProperty(result, 'loaderBody', { value: loaderBody, enumerable: false });
-  if (license) {
-    Object.defineProperty(result, 'licenseBody', { value: Buffer.from(license.text, 'utf8'), enumerable: false });
-  }
   return Object.freeze(result);
 }
 
-export async function verifyOpenXrKhronosLoaderForDemoPackage(nupkgPath, options) {
+export async function verifyOpenXrKhronosLoaderForDemoPackage(
+  nupkgPath,
+  {
+    licensePath = undefined,
+    licenseVerifyOptions = undefined,
+    ...nupkgOptions
+  } = {},
+) {
   const resolved = await assertOpenXrKhronosLoaderNupkgPath(nupkgPath);
   const nupkgBytes = await readFile(resolved);
   const st = await lstat(resolved);
   if (nupkgBytes.length !== st.size) {
     throw new Error('openxr loader nupkg size changed during read');
   }
-  return admitOpenXrKhronosLoaderFromNupkgBytes(nupkgBytes, options);
+  let admitted = admitOpenXrKhronosLoaderFromNupkgBytes(nupkgBytes, nupkgOptions);
+  if (licensePath !== undefined) {
+    const licenseAdmitted = await verifyOpenXrKhronosLoaderLicenseForDemoPackage(
+      licensePath,
+      licenseVerifyOptions,
+    );
+    admitted = attachOpenXrKhronosLoaderLicense(admitted, licenseAdmitted);
+  }
+  return admitted;
 }
 
 export function assertAdmittedOpenXrKhronosLoaderSnapshot(admitted) {

@@ -70,9 +70,14 @@ The native host uses wgpu24; Cargo descriptions alone are not support evidence.
   `OpenXR.Loader.1.1.65.nupkg` with pinned SHA-256
   `05638c526f07ba3a5f1084bbc3308d654d5167f844ffa1e35515325cb72e0c34`,
   extracts **only** `native/x64/release/bin/openxr_loader.dll`, stages
-  `openxr_loader.dll` beside `GROUND.exe`, and stages a verified Apache-2.0
-  license notice under `notices/third-party/khronos-openxr-loader/1.1.65/` when
-  the archive contains a supported license member. Requires Cargo artifact
+  `openxr_loader.dll` beside `GROUND.exe`, and optionally stages a pinned
+  Apache-2.0 notice under `notices/third-party/khronos-openxr-loader/1.1.65/`
+  when the operator passes
+  `--openxr-khronos-loader-license <absolute-Apache-2.0.txt>` (offline bytes
+  only; SHA-256 `d3910dee6fe9fe134856d76268fe82adb1ade1ecf51b3568b7da6b94894b88f3`,
+  10283 B from OpenXR-SDK-Source `release-1.1.65/LICENSES/Apache-2.0.txt`; no
+  download). Loader-only opt-in (no license flag) remains local-QA staging.
+  Requires Cargo artifact
   features to include `openxr-vulkan`; rejects vendor/Steam `.dll` inputs and
   any nupkg basename/hash/archive-path mismatch; no download or
   `publicationReady` change. Default staging omits the loader. Logic:
