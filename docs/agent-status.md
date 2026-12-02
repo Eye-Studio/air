@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Native progressive cloud first-present — public docs (2026-12-02)
+
+Worktree `native-progressive-cloud-evidence-docs-6e792538`. **Docs/skill handoff only** — no
+code, build, deploy, runtime, or artifact copy. Candidate `native-progressive-cloud-owner-admission-c2fb9476`
+remains **not merged** and **default off** (`AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT` unset).
+
+**Mechanism (source-verified on candidate, not main tree):** Windows windowed
+`WorldDryRelief` only; exact `=1` env; boot clear-cloud DirectPrepare+Atmosphere QA WGSL;
+first `present` then optional worker compiles canonical `directPrepare`+`atmosphere` serially;
+session-checked atomic publish + revision/history invalidation; no extra promotion dispatch.
+
+**Coordinator evidence (read, not re-run):** `progressive-owner-admission-*` under internal
+BMNG seam QA store — DX12 base/promotion and Vulkan warm timings, Earth fixed relief HDR/PNG
+pairs (`relief-fixed-{0,1}` @ z3). Cadence/promotion logs only; **no** isolated FPS, jitter,
+device parity, or failure/re-entry GPU proof.
+
+**Checks (this worker):** **No** `cargo`/`npm`. Coordinator on candidate: `cargo check --tests`;
+Rust unit **2**; `native-progressive-cloud-first-present.test.mjs` **8**; debug app built.
+
+**Open:** merge gate, cold controlled startup, visual acceptance, Metal/Android, compositor FPS.
+Detail: [native-progressive-cloud-first-present-2026-12-02.md](native-progressive-cloud-first-present-2026-12-02.md);
+public: `website/docs/mechanisms.md`.
+
 ## Android `88b97f15a` Orbit emulator + ARM64 packaging (2026-12-02)
 
 Worktree `android-88b97f15-runtime-handoff-5bfa8cc3`. **Internal docs only** — no build,
