@@ -1,5 +1,64 @@
 # Current Agent Handoff
 
+## Native indexed BMNG local-pyramid runtime witness (2026-12-02)
+
+Worktree `earth-bmng-relief-evidence-bed92554`. **Docs/skill handoff only** — no code,
+build, deploy, public manual, or artifact copy. Indexed BMNG remains **default off**
+(`AIR_NATIVE_INDEXED_BMNG_IMAGERY` unset/0).
+
+**Data root (coordinator-verified pins, not re-hashed here):** `D:\AirWorldData` →
+`assets/world/imagery/nasa-bmng-august/tiles-lod` — **43 688** JPEGs,
+**967 641 715** JPEG bytes, manifest SHA-256
+`6c8df0166ea5bebd64af74e35a1b99fec591f4af9ce2b5f81563a8a8eccb07e7`. Manifest present
+on disk in this batch; full `verifyBmngPyramidPack` not awaited in docs worker.
+
+**Evidence (read 2026-12-02):** `D:\AirBmngSeamQA\local-pyramid-residency-vulkan.stderr.log`,
+`local-pyramid-residency-dx12.stderr.log`, `local-pyramid-relief-vulkan.stderr.log`,
+`local-pyramid-relief-dx12.stderr.log`, plus matching `earth-bmng-descent-capture-*\pairs.jsonl`
+(one dir per arm/backend). RTX 3060 Ti, windowed **1280×800** capture readback,
+`trace_arm=production`.
+
+**Route:** moving 35 s BMNG descent with `AIR_NATIVE_BMNG_DESCENT_OBLIQUE=1`
+in the launch command. The generic descent log does not report camera aim.
+
+| Arm | Shader profile | Backend | Capture dir suffix | z3→z7 upload-submit (log) |
+| --- | --- | --- | --- | --- |
+| Residency | `world-dry` | Vulkan | `…8107431` | 0.547–0.609 ms |
+| Residency | `world-dry` | DX12 | `…8154834` | 0.657–0.809 ms |
+| Relief | `world-dry-relief` | Vulkan | `…8260938` | 0.621–0.718 ms |
+| Relief | `world-dry-relief` | DX12 | `…8375592` | 0.666–0.811 ms |
+
+Each arm logged five `Indexed BMNG atlas published` events
+(`imagery-window/3/7/2` … `7/127/47`), five before/after PNG pairs, and
+`reached bounded pair limit`. `pairs.jsonl` keys match log upload-ms and window keys
+(sample Vulkan residency: pair_index 0–4, windows z3–z7).
+
+**Startup scope (WorldDryRelief, uncontrolled driver cache):** first Vulkan run logged
+`directPrepare` **16424 ms**, `atmosphere` **7430 ms** before base ready; sequential warm
+Vulkan (`local-pyramid-relief-vulkan-warm.stderr.log`) logged `directPrepare` **8 ms**,
+`atmosphere` **7 ms** (no descent capture in warm log). WorldDry residency Vulkan logged
+`directPrepare` **6 ms** (driver-warm). DX12 relief first run: `directPrepare` **11720 ms**.
+
+**Reproduce (isolated QA process; adjust binary path):**
+
+```powershell
+$env:AIR_RESOURCE_ROOT = "<checkout-with-shaders>"
+$env:AIR_NATIVE_BMNG_DATA_ROOT = "D:\AirWorldData"
+$env:AIR_NATIVE_INDEXED_BMNG_IMAGERY = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_QA = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_CAPTURE = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_CAPTURE_DIR = "D:\AirBmngSeamQA"
+# Relief arms only:
+# $env:AIR_PLANET_GLOBAL_RELIEF = "1"
+$env:WGPU_BACKEND = "vulkan"   # or dx12 for DX12/DXC
+.\GROUND.exe --scene earth
+```
+
+**Checks (this worker):** stderr/pairs.jsonl cross-read only; **no** `cargo`/`npm`, **no**
+PNG image QA, **no** compositor FPS. **Open:**
+visual/worldwide coverage; demo-package parity; cold controlled startup; browser parity.
+Detail: [native-indexed-bmng-imagery-2026-11-30.md](native-indexed-bmng-imagery-2026-11-30.md).
+
 ## Orbital cloud radial footprint filter — public docs draft (2026-12-02)
 
 Worktree `earth-cloud-coverage-docs-056704a8`. Additive `air_docs` notes only; implementation

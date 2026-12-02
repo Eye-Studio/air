@@ -239,6 +239,21 @@ with 10% hysteresis and retains the current atlas until replacement. Real tile
 readback of z7 -> z6 -> z7 passed on RTX 3060 Ti Vulkan and DX12, without an
 overview frame. Oblique-ray footprint and interactive descent remain unverified.
 
+**Runtime handoff (2026-12-02, internal, not public manual):** coordinator verified
+native indexed BMNG on `D:\AirWorldData` (`tiles-lod` pins: **43 688** JPEGs,
+**967 641 715** bytes, manifest SHA
+`6c8df0166ea5bebd64af74e35a1b99fec591f4af9ce2b5f81563a8a8eccb07e7`) with opt-in
+`AIR_NATIVE_INDEXED_BMNG_IMAGERY=1`, `AIR_NATIVE_BMNG_DATA_ROOT`, descent QA+capture
+under `D:\AirBmngSeamQA`. RTX 3060 Ti **Vulkan and DX12** each published z3–z7 on the
+moving oblique 35 s descent with `world-dry` and with `world-dry-relief`
+(`AIR_PLANET_GLOBAL_RELIEF=1`); stderr + `pairs.jsonl` agree on window keys and CPU
+upload-submit (~0.55–0.81 ms). The launch command set the oblique flag.
+WorldDryRelief first Vulkan capture: `directPrepare` **16424 ms** vs warm **8 ms**
+(same profile, uncontrolled cache). Evidence is residency/publication + capture metadata
+only — not worldwide visual parity, not demo-package install proof, not browser streaming.
+Receipt: [../../docs/native-indexed-bmng-imagery-2026-11-30.md](../../docs/native-indexed-bmng-imagery-2026-11-30.md),
+[../../docs/agent-status.md](../../docs/agent-status.md).
+
 This worktree usually lacks the full pyramid on disk; contract tests use labeled
 fixtures. Optional bounded QA install for **two adjacent real z7 windows**
 (columns 127–129, rows 47–48, 232 832 B verified chain):

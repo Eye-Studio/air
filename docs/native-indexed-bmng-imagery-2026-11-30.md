@@ -305,3 +305,56 @@ This is **not** residency-frame proof (`AIR_NATIVE_INDEXED_BMNG_IMAGERY=1` host
 poll/adopt), not browser parity, and not a substitute for staging
 `qa_fixture_admits_west_and_east_windows_from_env` when validating the real column-128
 seam on CPU.
+
+## Runtime witness — local indexed pyramid + descent capture (2026-12-02, internal)
+
+Independent Windows QA on RTX 3060 Ti with **`AIR_NATIVE_BMNG_DATA_ROOT=D:\AirWorldData`**
+(installed global `tiles-lod`; coordinator pins **43 688** JPEGs /
+**967 641 715** bytes, manifest SHA-256
+`6c8df0166ea5bebd64af74e35a1b99fec591f4af9ce2b5f81563a8a8eccb07e7`).
+Default product behavior unchanged; witness is opt-in env only.
+
+**Receipt paths (coordinator machine, not copied into repo):**
+
+- Logs: `D:\AirBmngSeamQA\local-pyramid-residency-vulkan.stderr.log`,
+  `local-pyramid-residency-dx12.stderr.log`, `local-pyramid-relief-vulkan.stderr.log`,
+  `local-pyramid-relief-dx12.stderr.log`
+- Pairs metadata: sibling `earth-bmng-descent-capture-1796208107431` (Vulkan residency),
+  `…8154834` (DX12 residency), `…8260938` (Vulkan relief), `…8375592` (DX12 relief)
+  each with `pairs.jsonl` + ten PNGs (five before/after at zoom transitions).
+
+**What was exercised:** moving oblique `AIR_NATIVE_BMNG_DESCENT_QA` schedule
+(35 s, 23 N / 0 E) with indexed residency on and swapchain capture enabled.
+Warmup profile **`world-dry`** without `AIR_PLANET_GLOBAL_RELIEF`, or
+**`world-dry-relief`** with `AIR_PLANET_GLOBAL_RELIEF=1`. Both backends published
+z3→z7 windows (`imagery-window/3/7/2` through `7/127/47`) with CPU
+upload-submit **~0.55–0.81 ms** in logs; `pairs.jsonl` agrees on window keys and
+per-pair `upload_submit_ms`. Captures are **log/swapchain witness only** — not
+visual acceptance, not worldwide install proof, not browser streaming.
+
+**Startup notes (WorldDryRelief, same adapter):** first Vulkan capture stderr logs
+`directPrepare` **16424 ms** and `atmosphere` **7430 ms** before `Shared Pro base ready`;
+a following warm Vulkan stderr (`local-pyramid-relief-vulkan-warm.stderr.log`) logs
+`directPrepare` **8 ms** / `atmosphere` **7 ms** without a new cold-cache control.
+DX12 relief first capture logs `directPrepare` **11720 ms**. WorldDry residency Vulkan
+logged **6 ms** `directPrepare` on a driver-warm run.
+
+**Reproduce:**
+
+```powershell
+$env:AIR_RESOURCE_ROOT = "<checkout>"
+$env:AIR_NATIVE_BMNG_DATA_ROOT = "D:\AirWorldData"
+$env:AIR_NATIVE_INDEXED_BMNG_IMAGERY = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_QA = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_CAPTURE = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_CAPTURE_DIR = "D:\AirBmngSeamQA"
+$env:AIR_NATIVE_BMNG_DESCENT_OBLIQUE = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON = "0"
+# Optional relief graph: $env:AIR_PLANET_GLOBAL_RELIEF = "1"
+$env:WGPU_BACKEND = "vulkan"   # or dx12
+.\GROUND.exe --scene earth
+```
+
+**Still open:**
+PNG/image QA; compositor FPS; packaged offline demo vs external root parity;
+controlled cold-cache startup comparisons. No change to public `website/docs`.
