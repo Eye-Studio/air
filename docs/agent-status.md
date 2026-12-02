@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Earth fixed-horizon stage isolation overrides (2026-12-02)
+
+Worktree `earth-horizon-post-controls-33ef7d5e`. **Scope:** `native/src/lib.rs`,
+`docs/agent-status.md` only.
+
+Windows **fixed oblique horizon** QA only (`AIR_NATIVE_BMNG_DESCENT_QA=1`,
+`AIR_NATIVE_BMNG_DESCENT_OBLIQUE=1`, `AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON=1`).
+Optional per-render `Settings` clone (not `self.settings`; no menu/shader defaults):
+`AIR_NATIVE_BMNG_DESCENT_FIXED_ATMOSPHERE_OFF=1` → `enable_atmosphere=false`;
+`AIR_NATIVE_BMNG_DESCENT_FIXED_POST_OPTICS_OFF=1` → `motion_blur=0`, `dof_mode=0`,
+`enable_lens_ghosts=false`, `enable_lens_streak=false`, **`compute_sharpness=0`,
+`glow_strength=0`** (extended post stack; same family as lens/DOF clamp).
+One `info!` logs applied values once at fixed-pose arm (incl. sharpness/glow).
+**Unchanged** under isolation: solver, FOV/aperture/exposure/focus, sun and
+reflection/shadow/smart-reflection toggles, atmosphere density/thickness (unless
+atmosphere off), `reflection_max_dist`, AA/crosshair/temporal, DOF noise resample,
+shadow/ambient methods, `pixel_scale`. Moving descent and non-fixed QA unchanged;
+normal render path passes `&settings` with no extra clone.
+
+```powershell
+$env:AIR_NATIVE_BMNG_DESCENT_QA = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_OBLIQUE = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON = "1"
+# Arm C — post optics: $env:AIR_NATIVE_BMNG_DESCENT_FIXED_POST_OPTICS_OFF = "1"
+```
+
+**Checks (this worker):** **No** `cargo`/`npm` per task gate. **Open:** coordinator
+build; live Vulkan fixed-shot A/B; PNG/image QA; MetalFX/runtime GPU claims.
+
 ## Earth fixed-altitude oblique horizon one-shot capture (2026-12-02)
 
 Worktree `earth-fixed-horizon-ab-22e68ab5`. **Scope:** `native/src/gfx/earth_descent_capture.rs`,

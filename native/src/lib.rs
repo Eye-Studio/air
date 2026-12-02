@@ -74,6 +74,34 @@ fn bmng_descent_fixed_horizon_requested() -> bool {
         && bmng_descent_oblique_requested()
 }
 
+fn bmng_descent_fixed_atmosphere_off_requested() -> bool {
+    cfg!(target_os = "windows")
+        && bmng_descent_fixed_horizon_requested()
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_ATMOSPHERE_OFF").as_deref() == Ok("1")
+}
+
+fn bmng_descent_fixed_post_optics_off_requested() -> bool {
+    cfg!(target_os = "windows")
+        && bmng_descent_fixed_horizon_requested()
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_POST_OPTICS_OFF").as_deref() == Ok("1")
+}
+
+fn bmng_descent_apply_fixed_horizon_render_settings(base: &Settings) -> Settings {
+    let mut settings = base.clone();
+    if bmng_descent_fixed_atmosphere_off_requested() {
+        settings.enable_atmosphere = false;
+    }
+    if bmng_descent_fixed_post_optics_off_requested() {
+        settings.motion_blur = 0.0;
+        settings.dof_mode = 0.0;
+        settings.enable_lens_ghosts = false;
+        settings.enable_lens_streak = false;
+        settings.compute_sharpness = 0.0;
+        settings.glow_strength = 0.0;
+    }
+    settings
+}
+
 fn bmng_descent_altitude_at_elapsed_secs(elapsed_secs: f64) -> f64 {
     let t = (elapsed_secs / BMNG_DESCENT_DURATION_SECS).clamp(0.0, 1.0);
     40_000_000_f64 * (10.0_f64 / 40_000_000_f64).powf(t)
@@ -671,8 +699,19 @@ impl App {
                 let _started = self.bmng_descent_started.get_or_insert_with(|| {
                     if fixed_horizon {
                         let altitude_m = bmng_descent_fixed_altitude_m();
+                        let render_settings =
+                            bmng_descent_apply_fixed_horizon_render_settings(&settings);
                         log::info!(
-                            "BMNG descent QA: fixed oblique horizon hold at altitude_m={altitude_m:.3} (35s z3 nominal +{BMNG_DESCENT_Z3_NOMINAL_SECS}s unless AIR_NATIVE_BMNG_DESCENT_FIXED_ALTITUDE_M)"
+                            "BMNG descent QA: fixed oblique horizon hold at altitude_m={altitude_m:.3} (35s z3 nominal +{BMNG_DESCENT_Z3_NOMINAL_SECS}s unless AIR_NATIVE_BMNG_DESCENT_FIXED_ALTITUDE_M); per-render settings enable_atmosphere={} motion_blur={} dof_mode={} enable_lens_ghosts={} enable_lens_streak={} compute_sharpness={} glow_strength={} (opts atmosphere_off={} post_optics_off={})",
+                            render_settings.enable_atmosphere,
+                            render_settings.motion_blur,
+                            render_settings.dof_mode,
+                            render_settings.enable_lens_ghosts,
+                            render_settings.enable_lens_streak,
+                            render_settings.compute_sharpness,
+                            render_settings.glow_strength,
+                            bmng_descent_fixed_atmosphere_off_requested(),
+                            bmng_descent_fixed_post_optics_off_requested(),
                         );
                     } else {
                         log::info!("BMNG descent QA: 40,000 km to 10 m in 35 seconds");
@@ -690,12 +729,20 @@ impl App {
                 let (target, body) = bmng_descent_camera_aim(camera.pos, center, oblique);
                 camera.look_at(target, body);
             }
+            let fixed_horizon_active = self.bmng_descent_enabled
+                && scene.kind() == GameSceneKind::Planet
+                && draw_scene
+                && ray_ready
+                && bmng_descent_fixed_horizon_requested();
+            let render_settings_owned = fixed_horizon_active
+                .then(|| bmng_descent_apply_fixed_horizon_render_settings(&settings));
+            let render_settings = render_settings_owned.as_ref().unwrap_or(&settings);
             let result = gpu.render(
                 ui,
                 elapsed,
                 &camera,
                 scene,
-                &settings,
+                render_settings,
                 draw_scene,
                 snapshot.as_ref(),
                 rocket_snapshot.as_ref(),
