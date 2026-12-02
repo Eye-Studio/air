@@ -222,29 +222,33 @@ impl IndexedBmngImageryResidencyOwner {
         }
         self.target_anchor = Some(anchor.clone());
         let in_target = contains_point_in_z7_window(anchor.bounds, lat, lon);
-        let in_published = self
+        let in_published_coverage = self
             .published_bounds
             .map(|bounds| contains_point_in_z7_window(bounds, lat, lon))
             .unwrap_or(false);
-        let wanted_demand = if self.published_mode == PublishedImageryMode::SpawnSatellite
-            && self.published_bounds.is_some()
-        {
-            in_published
-        } else {
-            in_target
-        };
-        if wanted_demand != self.demand_active {
-            self.demand_active = wanted_demand;
-            if !wanted_demand {
-                if !preserve_inflight {
-                    self.inflight = None;
-                }
-                if self.published_mode == PublishedImageryMode::SpawnSatellite {
-                    self.pending = Some(PendingPublication::Coarse {
-                        scene_activation: self.bound_scene_activation,
-                    });
-                }
+        let inflight_matches_target = self.inflight.is_some_and(|tag| {
+            tag.window_x0 == anchor.x0 && tag.window_y0 == anchor.y0
+        });
+        if in_target != self.demand_active {
+            self.demand_active = in_target;
+            if !in_target && !preserve_inflight && !inflight_matches_target {
+                self.inflight = None;
             }
+        }
+        let satellite_pending_ready = matches!(
+            &self.pending,
+            Some(PendingPublication::Satellite { window_key, .. })
+                if window_key == &anchor.window_key
+        );
+        if in_published_coverage {
+            if matches!(&self.pending, Some(PendingPublication::Coarse { .. })) {
+                self.pending = None;
+            }
+        } else if self.published_mode == PublishedImageryMode::SpawnSatellite && !satellite_pending_ready
+        {
+            self.pending = Some(PendingPublication::Coarse {
+                scene_activation: self.bound_scene_activation,
+            });
         }
     }
 
@@ -259,7 +263,7 @@ impl IndexedBmngImageryResidencyOwner {
             return None;
         }
         let target = self.target_anchor.as_ref()?;
-        if self.published_zoom == Some(target.zoom) {
+        if self.published_window_key.as_deref() == Some(target.window_key.as_str()) {
             return None;
         }
         if self.window_admission_suppressed(&target.window_key) {
@@ -471,6 +475,9 @@ impl IndexedBmngImageryResidencyOwner {
 mod tests {
     use super::*;
     use crate::world::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
+    use crate::world::earth_spawn_imagery_residency::camera_geodetic_degrees;
+
+    const OVERLAP_LON_DEG: f64 = 0.9;
 
     fn stub_atlas() -> SpawnImageryAtlas {
         SpawnImageryAtlas {
@@ -485,6 +492,40 @@ mod tests {
 
     fn spawn_bounds() -> IndexedBmngZ7WindowBounds {
         imagery_window_at_z7(23.0, 0.0).unwrap().bounds
+    }
+
+    fn nadir_cam_deg(lat: f64, lon: f64) -> [f32; 3] {
+        let lat_r = lat.to_radians();
+        let lon_r = lon.to_radians();
+        let unit = [
+            (lon_r.sin() * lat_r.cos()) as f32,
+            lat_r.sin() as f32,
+            (lon_r.cos() * lat_r.cos()) as f32,
+        ];
+        [unit[0] * 1.1, unit[1] * 1.1, unit[2] * 1.1]
+    }
+
+    fn publish_west_window(owner: &mut IndexedBmngImageryResidencyOwner) -> String {
+        let west = imagery_window_at_z7(23.0, 0.0).expect("west anchor");
+        owner.update_camera_demand(nadir_cam_deg(23.0, 0.0), [0.0; 3], false);
+        let start = owner.try_begin_admission().expect("west admission");
+        owner
+            .complete_admission(
+                start.admission_generation,
+                1,
+                start.window_x0,
+                start.window_y0,
+                &west.window_key,
+                west.bounds,
+                stub_atlas(),
+            )
+            .unwrap();
+        owner
+            .publish_frame_boundary(IndexedBmngImageryLiveContext {
+                scene_activation: 1,
+            })
+            .unwrap();
+        west.window_key
     }
 
     #[test]
@@ -712,5 +753,126 @@ mod tests {
                 stub_atlas(),
             )
             .is_err());
+    }
+
+    #[test]
+    fn same_level_overlap_admits_east_while_west_published() {
+        let overlap_lon = OVERLAP_LON_DEG;
+        let west = imagery_window_at_z7(23.0, 0.0).unwrap();
+        let east = imagery_window_at_z7(23.0, overlap_lon).unwrap();
+        assert_ne!(west.window_key, east.window_key);
+        assert!(contains_point_in_z7_window(west.bounds, 23.0, overlap_lon));
+        assert!(contains_point_in_z7_window(east.bounds, 23.0, overlap_lon));
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(1);
+        let west_key = publish_west_window(&mut owner);
+        assert_eq!(owner.published_window_key.as_deref(), Some(west_key.as_str()));
+        owner.update_camera_demand(nadir_cam_deg(23.0, overlap_lon), [0.0; 3], false);
+        assert_eq!(
+            owner.target_window_key(),
+            Some(east.window_key.as_str()),
+            "overlap view must plan the east grid anchor"
+        );
+        assert!(
+            owner.try_begin_admission().is_some(),
+            "same zoom east handoff must admit on full window key, not zoom alone"
+        );
+        assert!(
+            !matches!(&owner.pending, Some(PendingPublication::Coarse { .. })),
+            "overlap must keep published detail, not stage coarse parent"
+        );
+        assert_eq!(owner.published_mode, PublishedImageryMode::SpawnSatellite);
+        let (lat, lon) =
+            camera_geodetic_degrees(nadir_cam_deg(23.0, overlap_lon), [0.0; 3]).unwrap();
+        assert!(contains_point_in_z7_window(west.bounds, lat, lon));
+    }
+
+    #[test]
+    fn overlap_ready_east_replaces_west_at_frame_boundary() {
+        let overlap_lon = OVERLAP_LON_DEG;
+        let east = imagery_window_at_z7(23.0, overlap_lon).unwrap();
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(1);
+        publish_west_window(&mut owner);
+        owner.update_camera_demand(nadir_cam_deg(23.0, overlap_lon), [0.0; 3], false);
+        let start = owner.try_begin_admission().unwrap();
+        owner
+            .complete_admission(
+                start.admission_generation,
+                1,
+                start.window_x0,
+                start.window_y0,
+                &east.window_key,
+                east.bounds,
+                stub_atlas(),
+            )
+            .unwrap();
+        assert_eq!(owner.published_mode, PublishedImageryMode::SpawnSatellite);
+        assert_ne!(
+            owner.published_window_key.as_deref(),
+            Some(east.window_key.as_str())
+        );
+        let published = owner
+            .publish_frame_boundary(IndexedBmngImageryLiveContext {
+                scene_activation: 1,
+            })
+            .unwrap()
+            .expect("east publication");
+        assert_eq!(published.mode, PublishedImageryMode::SpawnSatellite);
+        assert_eq!(
+            owner.published_window_key.as_deref(),
+            Some(east.window_key.as_str())
+        );
+    }
+
+    #[test]
+    fn outside_published_stages_coarse_until_satellite_ready() {
+        let east = imagery_window_at_z7(23.0, 1.6).unwrap();
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(1);
+        publish_west_window(&mut owner);
+        owner.update_camera_demand(nadir_cam_deg(23.0, 1.6), [0.0; 3], false);
+        assert!(
+            matches!(&owner.pending, Some(PendingPublication::Coarse { .. })),
+            "teleport outside published coverage must stage coarse parent"
+        );
+        owner
+            .publish_frame_boundary(IndexedBmngImageryLiveContext {
+                scene_activation: 1,
+            })
+            .unwrap();
+        assert_eq!(owner.published_mode, PublishedImageryMode::CoarseParent);
+        let start = owner.try_begin_admission().expect("east admission after coarse");
+        owner
+            .complete_admission(
+                start.admission_generation,
+                1,
+                start.window_x0,
+                start.window_y0,
+                &east.window_key,
+                east.bounds,
+                stub_atlas(),
+            )
+            .unwrap();
+        assert!(
+            !matches!(&owner.pending, Some(PendingPublication::Coarse { .. })),
+            "pending satellite for current target suppresses a second coarse stage"
+        );
+    }
+
+    #[test]
+    fn coverage_return_cancels_staged_coarse_before_publication() {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(1);
+        publish_west_window(&mut owner);
+        owner.update_camera_demand(nadir_cam_deg(23.0, 1.6), [0.0; 3], false);
+        assert!(matches!(&owner.pending, Some(PendingPublication::Coarse { .. })));
+        owner.update_camera_demand(nadir_cam_deg(23.0, 0.0), [0.0; 3], false);
+        assert!(
+            owner.pending.is_none(),
+            "returning inside published coverage before publish must drop staged coarse"
+        );
+        assert_eq!(owner.published_mode, PublishedImageryMode::SpawnSatellite);
+        assert!(owner.try_begin_admission().is_none());
     }
 }

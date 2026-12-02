@@ -684,12 +684,16 @@ fn native_indexed_bmng_imagery_readback_gpu() {
             radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, overlap_lon as f32),
             ALT_M,
         );
+        // Keep the 1x1 nadir probe's actual footprint consistent with the admission request.
+        frame.fov = (2.0 * (50.0_f32 / ALT_M).atan()).to_degrees();
+        let detail_footprint = super::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint(
+            ALT_M, frame.fov, overlap_view.resolution_height,
+        );
         let west_tile = frame.terrain_tile;
         frame.terrain_tile = [0.0; 4];
         let overlap_coarse_hdr = harness.render(&frame, &overlap_view);
         frame.terrain_tile = west_tile;
         let overlap_hdr_before = harness.render(&frame, &overlap_view);
-        let detail_footprint = 100.0;
         let renderer_like_handoff = |host: &mut NativeIndexedBmngImageryResidencyHost,
                                      frame: &mut FrameState| {
             host.poll_admission();
