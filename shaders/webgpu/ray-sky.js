@@ -4,7 +4,7 @@
     if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
     if (typeof stellarRadiometry !== 'boolean') throw TypeError('Stellar radiometry must be boolean');
     let source = `
-fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
+fn getSkyColorInternal(rd: vec3f, allowClouds: f32, stratifyUv: vec2f) -> vec3f {
   let sunDir = normalize(u.sunDirIntensity.xyz);
   let localUp = normalize(uCamPos() - uBodyCenter());
   let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);
@@ -61,7 +61,7 @@ fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   let sunDisk = sunViewTransmittance * (disk * 12.0 + sunGlare) * u.sunDirIntensity.w;
   var sky = stars * (1.0 - atmosphere.a) + atmosphere.rgb + sunDisk;
   if (allowClouds > 0.5) {
-    let clouds = integrateClouds(rd, -1.0);
+    let clouds = integratePrimarySkyClouds(rd, stratifyUv, -1.0);
     sky = sky * (1.0 - clouds.a) + clouds.rgb;
   }
   sky = sky + orbitalRingSkyGlow(rd, uCamPos());
@@ -69,7 +69,7 @@ fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
 }
 
 fn getSkyColor(rd: vec3f) -> vec3f {
-  return getSkyColorInternal(rd, 0.0);
+  return getSkyColorInternal(rd, 0.0, vec2f(0.0));
 }
 
 fn getDiffuseSkyColor(rd: vec3f) -> vec3f {
@@ -81,7 +81,11 @@ fn getDiffuseSkyColor(rd: vec3f) -> vec3f {
 }
 
 fn getPrimarySkyColor(rd: vec3f) -> vec3f {
-  return getSkyColorInternal(rd, 1.0);
+  return getSkyColorInternal(rd, 1.0, cloudPrimaryStratifyUvFromRay(rd));
+}
+
+fn getPrimarySkyColorAt(rd: vec3f, baseUv: vec2f) -> vec3f {
+  return getSkyColorInternal(rd, 1.0, baseUv);
 }
 
 fn atmosphereVolumeToSurface(rd: vec3f, maxDist: f32) -> vec4f {
@@ -101,14 +105,14 @@ fn getDiffuseSkyColorAt(origin: vec3f, rd: vec3f) -> vec3f {
 `;
     }
     if (!proPrimarySkyMiss) return source;
-    const signature = 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {';
+    const signature = 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32, stratifyUv: vec2f) -> vec3f {';
     const bodyQuery = '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);';
     const start = source.indexOf(signature), end = source.indexOf('\nfn getSkyColor(rd:', start);
     if (start < 0 || end < 0 || source.split(bodyQuery).length !== 2) throw Error('Primary sky ray policy changed');
     // Pro MISS is certified for this exact centre/lens-zero ray, not the
     // legacy outward-biased environment ray. Keep legacy/secondary callers.
     const resolved = source.slice(start, end).replace(signature,
-      'fn getPrimarySkyColorFromProMiss(rd: vec3f) -> vec3f {\n  let allowClouds = 1.0;')
+      'fn getPrimarySkyColorFromProMiss(rd: vec3f) -> vec3f {\n  let allowClouds = 1.0;\n  let stratifyUv = cloudPrimaryStratifyUvFromRay(rd);')
       .replace(bodyQuery, '  var bodyBlockRay = -1.0;\n  if (uGravityBodyRadius() <= 1.0) {\n    bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);\n  }');
     return source + resolved;
   }

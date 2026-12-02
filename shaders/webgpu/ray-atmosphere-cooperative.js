@@ -217,7 +217,7 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     const root = window.EngineShaderChunks.webgpuRay;
     const range = window.EngineWgslModuleSelector.functionRange;
     let sky = range(root.createRaySkyWGSL({stellarRadiometry}), 'getSkyColorInternal').text;
-    const [beforeSky, afterSky] = splitOnce(sky, 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {');
+    const [beforeSky, afterSky] = splitOnce(sky, 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32, stratifyUv: vec2f) -> vec3f {');
     sky = beforeSky + `fn ${functionName}(rd: vec3f, atmosphere: vec4f, skyQueries: vec2f) -> vec3f {` + afterSky;
     const [beforeBody, afterBody] = splitOnce(sky, '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);');
     sky = beforeBody + '  let bodyBlockRay = skyQueries.x;' + afterBody;
@@ -226,7 +226,7 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     const [beforeAtmosphere, afterAtmosphere] = splitOnce(sky, '  // Reuse the identical body query above; positive roots clip the same segment.\n  let atmosphere = integrateAtmosphereSegment(rd, bodyBlockRay, false);\n');
     sky = beforeAtmosphere + afterAtmosphere;
     const cloudBlock = `  if (allowClouds > 0.5) {
-    let clouds = integrateClouds(rd, -1.0);
+    let clouds = integratePrimarySkyClouds(rd, stratifyUv, -1.0);
     sky = sky * (1.0 - clouds.a) + clouds.rgb;
   }`;
     const [beforeClouds, afterClouds] = splitOnce(sky, cloudBlock);

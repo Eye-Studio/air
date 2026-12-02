@@ -15,7 +15,7 @@ const direct = manifest.buildRayPassWGSL(ray, 'direct', options);
 const full = builder.generateDirectContinuations(direct, { primaryWater: false });
 const compact = manifest.buildDirectTransportWGSL(ray, options);
 const helper = 'getPrimarySkyColorFromProMiss';
-const signature = 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {';
+const signature = 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32, stratifyUv: vec2f) -> vec3f {';
 const query = '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);';
 
 test('actual browser RHI defaults admit only scalar world topology, retaining explicit QA control', () => {
@@ -36,12 +36,14 @@ test('actual browser RHI defaults admit only scalar world topology, retaining ex
 test('default and explicit false preserve the reviewed complete legacy sky source', () => {
   assert.equal(ray.createRaySkyWGSL({ proPrimarySkyMiss: false }), legacy);
   assert.equal(createHash('sha256').update(legacy).digest('hex'),
-    '950badab4ee4aa874a81dd7128857ae4e194133738249cc95b95ba1a5fe5d7e4');
+    '4f759d73c3d8fd62889606177eb36004e065d7d6397dc43bd11de8b6513f62ae');
   assert.ok(selected.startsWith(legacy));
   for (const name of ['getSkyColorInternal', 'getSkyColor', 'getPrimarySkyColor',
-    'getDiffuseSkyColor', 'atmosphereVolumeToSurface']) {
+    'getPrimarySkyColorAt', 'getDiffuseSkyColor', 'atmosphereVolumeToSurface']) {
     assert.equal(fn(selected, name), fn(legacy, name));
   }
+  assert.match(fn(legacy, 'getSkyColor'), /getSkyColorInternal\(rd, 0\.0, vec2f\(0\.0\)\)/);
+  assert.match(fn(legacy, 'getSkyColorInternal'), /integratePrimarySkyClouds\(rd, stratifyUv, -1\.0\)/);
   assert.throws(() => ray.createRaySkyWGSL({ proPrimarySkyMiss: 1 }), /boolean/);
 });
 
@@ -49,7 +51,7 @@ test('selected helper derives exactly canonical math except the certified query 
   const canonical = fn(legacy, 'getSkyColorInternal');
   assert.equal(canonical.split(query).length, 2);
   const expected = canonical.replace(signature,
-    `fn ${helper}(rd: vec3f) -> vec3f {\n  let allowClouds = 1.0;`)
+    `fn ${helper}(rd: vec3f) -> vec3f {\n  let allowClouds = 1.0;\n  let stratifyUv = cloudPrimaryStratifyUvFromRay(rd);`)
     .replace(query, '  var bodyBlockRay = -1.0;\n  if (uGravityBodyRadius() <= 1.0) {\n    bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);\n  }');
   assert.equal(fn(selected, helper), expected);
   assert.match(fn(selected, helper), /if \(uGravityBodyRadius\(\) <= 1\.0\) \{\s*bodyBlockRay = intersectGravityBody\(uCamPos\(\) \+ localUp \* SURFACE_RAY_BIAS, rd\);\s*\}/);

@@ -1,12 +1,121 @@
 (function () {
+  const CLOUD_PRIMARY_PIXEL_LAYER_FRAC = 0.42;
+  const CLOUD_PRIMARY_PIXEL_INTERIOR_MU = 0.82;
+  const CLOUD_PRIMARY_PIXEL_LIMB_MU = 0.38;
+  const CLOUD_PRIMARY_PIXEL_INTERIOR_FOOTPRINT_FRAC = 0.25;
+  const CLOUD_PRIMARY_PIXEL_COVERAGE_MIN = 0.35;
+
+  function rayPrimaryAngularSpread(fovYRadians, resolutionY) {
+    const resY = Math.max(Number.isFinite(resolutionY) ? resolutionY : 0, 1);
+    const half = 0.5 * (Number.isFinite(fovYRadians) ? fovYRadians : 0);
+    if (half <= 0 || half >= Math.PI / 2) return 0;
+    return (2 * Math.tan(half)) / resY;
+  }
+
+  function cloudPrimaryPixelFilterGate({
+    camHeightM,
+    cloudBottomM,
+    cloudTopM,
+    fovDeg,
+    resY,
+    rayMuUp,
+    cloudPathM,
+    cloudMidDistM,
+  }) {
+    if (!(cloudPathM > 0) || !(cloudMidDistM > 0)) {
+      return { filterActive: false, pixelCoverage: 1, footprintM: 0 };
+    }
+    const spread = rayPrimaryAngularSpread((fovDeg * Math.PI) / 180, resY);
+    const footprintM = cloudMidDistM * spread;
+    const layerThickness = Math.max(cloudTopM - cloudBottomM, 250);
+    const footprintGate = footprintM > layerThickness * CLOUD_PRIMARY_PIXEL_LAYER_FRAC;
+    const limbContext = camHeightM > cloudBottomM * 0.5 || Math.abs(rayMuUp) < CLOUD_PRIMARY_PIXEL_LIMB_MU;
+    const interiorNadir = camHeightM < cloudTopM
+      && rayMuUp > CLOUD_PRIMARY_PIXEL_INTERIOR_MU
+      && footprintM < layerThickness * CLOUD_PRIMARY_PIXEL_INTERIOR_FOOTPRINT_FRAC;
+    const filterActive = footprintGate && limbContext && !interiorNadir;
+    const gateFootprint = layerThickness * CLOUD_PRIMARY_PIXEL_LAYER_FRAC;
+    const pixelCoverage = filterActive
+      ? Math.min(1, Math.max(
+        CLOUD_PRIMARY_PIXEL_COVERAGE_MIN,
+        gateFootprint / Math.max(footprintM, gateFootprint * 0.25),
+      ))
+      : 1;
+    return {
+      filterActive,
+      pixelCoverage,
+      footprintM,
+      spread,
+      layerThickness,
+      limbContext,
+      interiorNadir,
+      footprintGate,
+    };
+  }
+
+  function cloudPrimaryGateGoldenCases() {
+    const cloudBottom = 2000;
+    const cloudTop = 12_000;
+    const camHeight = 800_000;
+    const fovDeg = 120;
+    const res400 = cloudPrimaryPixelFilterGate({
+      camHeightM: camHeight,
+      cloudBottomM: cloudBottom,
+      cloudTopM: cloudTop,
+      fovDeg,
+      resY: 400,
+      rayMuUp: 0.12,
+      cloudPathM: 18_000,
+      cloudMidDistM: 750_000,
+    });
+    const res1600 = cloudPrimaryPixelFilterGate({
+      camHeightM: camHeight,
+      cloudBottomM: cloudBottom,
+      cloudTopM: cloudTop,
+      fovDeg,
+      resY: 1600,
+      rayMuUp: 0.12,
+      cloudPathM: 18_000,
+      cloudMidDistM: 750_000,
+    });
+    return {
+      orbital800kmRes400: res400,
+      orbital800kmRes1600: res1600,
+      branchBudgetMaxIntegrationsPerPixel: 1,
+      depthSamplesPerIntegration: 3,
+    };
+  }
+
   function createRayCloudsWGSL(cloudTransport = true) {
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (!cloudTransport) return `
 fn cloudDensityAt(pos: vec3f) -> f32 { return 0.0; }
 fn cloudOpticalDepth(pos: vec3f, dir: vec3f, maxDist: f32) -> f32 { return 0.0; }
+fn integrateCloudsAlongRay(rd: vec3f, maxDist: f32) -> vec4f { return vec4f(0.0); }
+fn integratePrimarySkyClouds(rd: vec3f, stratifyUv: vec2f, maxDist: f32) -> vec4f { return vec4f(0.0); }
 fn integrateClouds(rd: vec3f, maxDist: f32) -> vec4f { return vec4f(0.0); }
+fn cloudPrimaryStratifyUvFromRay(rd: vec3f) -> vec2f { return vec2f(0.0); }
 `;
     return `
+const CLOUD_PRIMARY_PIXEL_LAYER_FRAC: f32 = ${CLOUD_PRIMARY_PIXEL_LAYER_FRAC};
+const CLOUD_PRIMARY_PIXEL_INTERIOR_MU: f32 = ${CLOUD_PRIMARY_PIXEL_INTERIOR_MU};
+const CLOUD_PRIMARY_PIXEL_LIMB_MU: f32 = ${CLOUD_PRIMARY_PIXEL_LIMB_MU};
+const CLOUD_PRIMARY_PIXEL_INTERIOR_FOOTPRINT_FRAC: f32 = ${CLOUD_PRIMARY_PIXEL_INTERIOR_FOOTPRINT_FRAC};
+const CLOUD_PRIMARY_PIXEL_COVERAGE_MIN: f32 = ${CLOUD_PRIMARY_PIXEL_COVERAGE_MIN};
+
+fn cloudRadialFiniteOr(value: f32, fallback: f32) -> f32 {
+  return select(fallback, value, (value == value) && (abs(value) < 1.0e30));
+}
+
+fn rayPrimaryAngularSpread(fovYRadians: f32, resolutionY: f32) -> f32 {
+  let resY = max(cloudRadialFiniteOr(resolutionY, 0.0), 1.0);
+  let half = 0.5 * cloudRadialFiniteOr(fovYRadians, 0.0);
+  if (half <= 0.0 || half >= 1.5707963267948966) {
+    return 0.0;
+  }
+  return 2.0 * tan(half) / resY;
+}
+
 fn cloudHash(p: vec3f) -> f32 {
   return fract(sin(dot(p, vec3f(17.17, 113.91, 271.43))) * 43758.5453);
 }
@@ -99,23 +208,13 @@ fn cloudOpticalDepth(pos: vec3f, dir: vec3f, maxDist: f32) -> f32 {
   return od;
 }
 
-fn integrateClouds(rd: vec3f, maxDist: f32) -> vec4f {
-  if (u.atmosphereParams.z < 0.5) {
-    return vec4f(0.0);
-  }
-  if (u.cloudLayer.x < 0.5 || u.cloudLayer.w <= 0.0001) {
-    return vec4f(0.0);
-  }
-  let camHeight = max(heightAboveGravityBody(uCamPos()), 0.0);
+fn cloudPrimaryShellPath(rd: vec3f, maxDist: f32) -> vec3f {
   let cloudBottom = u.cloudLayer.y;
   let cloudTop = max(u.cloudLayer.z, cloudBottom + 250.0);
-  if (maxDist > 0.0 && camHeight < cloudBottom && maxDist < (cloudBottom - camHeight) * 0.75) {
-    return vec4f(0.0);
-  }
   let outerRadius = uGravityBodyRadius() + cloudTop;
   let range = intersectGravityBodyShellRange(uCamPos(), rd, outerRadius);
   if (range.y <= 0.0) {
-    return vec4f(0.0);
+    return vec3f(0.0);
   }
   let localUp = normalize(uCamPos() - uBodyCenter());
   let pathStart = max(range.x, 0.0);
@@ -128,6 +227,87 @@ fn integrateClouds(rd: vec3f, maxDist: f32) -> vec4f {
     pathEnd = min(pathEnd, bodyHit);
   }
   let path = max(pathEnd - pathStart, 0.0);
+  return vec3f(pathStart, path, pathStart + 0.5 * path);
+}
+
+fn cloudPrimaryStratifyUvFromRay(rd: vec3f) -> vec2f {
+  let forward = uCamForward();
+  let right = uCamRight();
+  let up = uCamUp();
+  let tangents = uEyeProjectionTangents();
+  let legacy = max(abs(tangents.x), max(abs(tangents.y), max(abs(tangents.z), abs(tangents.w)))) < 1.0e-8;
+  if (legacy) {
+    let fovScale = max(tan(radians(uFov()) * 0.5), 1.0e-6);
+    let x = dot(rd - forward, right) / fovScale;
+    let y = dot(rd - forward, up) / fovScale;
+    return vec2f(x, -y);
+  }
+  let res = uResolution();
+  let denom = max(dot(forward, rd) * res.y, 1.0e-4);
+  let x = dot(rd - forward, right) * res.x / denom;
+  let y = dot(rd - forward, up) * res.y / denom;
+  return vec2f(x, -y);
+}
+
+fn cloudPrimaryPixelFilterActiveFromShell(rd: vec3f, shell: vec3f) -> bool {
+  if (u.atmosphereParams.z < 0.5 || u.cloudLayer.x < 0.5 || u.cloudLayer.w <= 0.0001) {
+    return false;
+  }
+  let path = shell.y;
+  if (path <= 0.0001) {
+    return false;
+  }
+  let cloudBottom = u.cloudLayer.y;
+  let cloudTop = max(u.cloudLayer.z, cloudBottom + 250.0);
+  let layerThickness = max(cloudTop - cloudBottom, 250.0);
+  let spread = rayPrimaryAngularSpread(radians(uFov()), uResolution().y);
+  let footprintMeters = shell.z * spread;
+  let camHeight = max(heightAboveGravityBody(uCamPos()), 0.0);
+  let localUp = normalize(uCamPos() - uBodyCenter());
+  let rayMuUp = dot(rd, localUp);
+  let footprintGate = footprintMeters > layerThickness * CLOUD_PRIMARY_PIXEL_LAYER_FRAC;
+  let limbContext = camHeight > cloudBottom * 0.5 || abs(rayMuUp) < CLOUD_PRIMARY_PIXEL_LIMB_MU;
+  let interiorNadir = camHeight < cloudTop
+    && rayMuUp > CLOUD_PRIMARY_PIXEL_INTERIOR_MU
+    && footprintMeters < layerThickness * CLOUD_PRIMARY_PIXEL_INTERIOR_FOOTPRINT_FRAC;
+  return footprintGate && limbContext && !interiorNadir;
+}
+
+fn cloudPrimaryRadialPixelCoverage(footprintMeters: f32, layerThickness: f32) -> f32 {
+  let gateFootprint = layerThickness * CLOUD_PRIMARY_PIXEL_LAYER_FRAC;
+  return clamp(
+    gateFootprint / max(footprintMeters, gateFootprint * 0.25),
+    CLOUD_PRIMARY_PIXEL_COVERAGE_MIN,
+    1.0,
+  );
+}
+
+fn cloudPrimaryRepresentativeDirection(rd: vec3f, stratifyUv: vec2f, maxDist: f32) -> vec3f {
+  let spread = rayPrimaryAngularSpread(radians(uFov()), uResolution().y);
+  let delta = (uCamRight() * stratifyUv.x + uCamUp() * stratifyUv.y) * spread * 0.5;
+  return normalize(rd + delta);
+}
+
+fn cloudPremultipliedPixelCoverage(layer: vec4f, coverage: f32) -> vec4f {
+  let cover = clamp(coverage, 0.0, 1.0);
+  return vec4f(layer.rgb * cover, layer.a * cover);
+}
+
+fn integrateCloudsAlongRayWithShell(rd: vec3f, shell: vec3f, maxDist: f32) -> vec4f {
+  if (u.atmosphereParams.z < 0.5) {
+    return vec4f(0.0);
+  }
+  if (u.cloudLayer.x < 0.5 || u.cloudLayer.w <= 0.0001) {
+    return vec4f(0.0);
+  }
+  let camHeight = max(heightAboveGravityBody(uCamPos()), 0.0);
+  let cloudBottom = u.cloudLayer.y;
+  let cloudTop = max(u.cloudLayer.z, cloudBottom + 250.0);
+  if (maxDist > 0.0 && camHeight < cloudBottom && maxDist < (cloudBottom - camHeight) * 0.75) {
+    return vec4f(0.0);
+  }
+  let pathStart = shell.x;
+  let path = shell.y;
   if (path <= 0.0001) {
     return vec4f(0.0);
   }
@@ -167,9 +347,45 @@ fn integrateClouds(rd: vec3f, maxDist: f32) -> vec4f {
   }
   return vec4f(scatter, 1.0 - trans);
 }
+
+fn integrateCloudsAlongRay(rd: vec3f, maxDist: f32) -> vec4f {
+  let shell = cloudPrimaryShellPath(rd, maxDist);
+  return integrateCloudsAlongRayWithShell(rd, shell, maxDist);
+}
+
+fn integratePrimarySkyClouds(rd: vec3f, stratifyUv: vec2f, maxDist: f32) -> vec4f {
+  let shell = cloudPrimaryShellPath(rd, maxDist);
+  if (!cloudPrimaryPixelFilterActiveFromShell(rd, shell)) {
+    return integrateCloudsAlongRayWithShell(rd, shell, maxDist);
+  }
+  let cloudBottom = u.cloudLayer.y;
+  let cloudTop = max(u.cloudLayer.z, cloudBottom + 250.0);
+  let layerThickness = max(cloudTop - cloudBottom, 250.0);
+  let spread = rayPrimaryAngularSpread(radians(uFov()), uResolution().y);
+  let footprintMeters = shell.z * spread;
+  let marchRd = cloudPrimaryRepresentativeDirection(rd, stratifyUv, maxDist);
+  let marchShell = cloudPrimaryShellPath(marchRd, maxDist);
+  let layer = integrateCloudsAlongRayWithShell(marchRd, marchShell, maxDist);
+  let coverage = cloudPrimaryRadialPixelCoverage(footprintMeters, layerThickness);
+  return cloudPremultipliedPixelCoverage(layer, coverage);
+}
+
+fn integrateClouds(rd: vec3f, maxDist: f32) -> vec4f {
+  return integrateCloudsAlongRay(rd, maxDist);
+}
 `;
   }
 
+  const api = {
+    rayPrimaryAngularSpread,
+    cloudPrimaryPixelFilterGate,
+    cloudPrimaryGateGoldenCases,
+    CLOUD_PRIMARY_PIXEL_LAYER_FRAC,
+    CLOUD_PRIMARY_PIXEL_COVERAGE_MIN,
+    createRayCloudsWGSL,
+  };
+
+  window.EngineRayClouds = api;
   window.EngineShaderChunks = window.EngineShaderChunks || {};
   window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRayCloudsWGSL });
 })();

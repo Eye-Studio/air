@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Orbital cloud radial footprint filter — public docs draft (2026-12-02)
+
+Worktree `earth-cloud-coverage-docs-056704a8`. Additive `air_docs` notes only; implementation
+lives in sibling candidate `earth-cloud-single-shell-bd0a52d7` (not merged here).
+
+**Proposed mechanism:** at large orbital altitude and wide pixel footprint on the cloud shell,
+reduce cloud quadrature via projected radial pixel coverage and one representative in-shell
+march; cooperative clear-air path unchanged. Source checks (sibling): `shaders/webgpu/ray-clouds.js`,
+`ray-footprint.js`, `tests/ray-clouds.test.mjs`; 11 Node tests pass, 1 skip; full shader assembly;
+Windows release Naga clean.
+
+**Recorded native A/B (not shipped):** RTX 3060 Ti, 800 km, `uTime=9`, 640×400 internal, four
+sky HDR maxima — Vulkan 0.9092/0.6985/1.3864/1.5340 → 0.4724/0.4345/0.6572/0.6756; DX12
+0.7112/0.5633/1.4922/1.7189 → 0.4364/0.3853/0.6719/0.7358. Observed `directPrepare` compile
+8.410 s (Vulkan) / 5.316 s (DX12); no controlled cold baseline, FPS, browser, or Metal witness.
+
+**Open:** visual acceptance, limb/interior policy, browser WebGPU parity, Metal. No build/deploy
+in this worktree.
+
 ## Earth fixed-horizon LIVE limb ROI + one-shot serial pin (2026-12-02)
 
 Worktree `earth-live-limb-serial-227b23a0`. Integrated allowed candidate from
