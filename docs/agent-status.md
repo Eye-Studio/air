@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Earth overview grazing-gate QA trace generator (2026-12-02)
+
+Opt-in generated shader and fixed-frame test only. Production paths unchanged.
+
+`overviewPositiveResidualRefine` patches the two tolerance early-return
+call sites with 8 forward probes / 512 m cap / 12 bisection steps and exact
+fallback to original `t` / `tNext` when no bracket. Default AB artifact
+`qa/overview-relief-cell-trace.wgsl` gates refinement on normalized radial
+incidence `abs(dot(rd/|rd|, dir)) <= 0.04` at `ro + rd*t`, aligned with
+`overview-relief-cell.wgsl`. No pixel IDs, camera matrix, or 392 m distance
+gate in the default arm. Reproducible unfiltered arm
+`qa/overview-relief-cell-trace-positive-return-unfiltered.wgsl` keeps the
+c5248a0e2 `t >= 392 m` predicate unchanged for comparison. Runtime
+`overview-relief-cell-runtime-trace.wgsl` remains cell-step only (no
+positive-return patch). Production paths unchanged.
+
+Coordinator-recorded unfiltered oblique view (640x400, not re-run here):
+Vulkan **353/353** gained depth shifts, **0** baseline losses, paired Trace
+**+0.240128 ms**; DX12 **352/352**, **+0.277984 ms**; approximately all
+common depths shifted; oblique classification only.
+
+Radial-gated 640x400 ABBA on RTX 3060 Ti (eight pairs per case), in
+`high120`, `oblique120`, `near_horizon` order: Vulkan gained/ETOPO-confirmed
+315/315, 353/353, 3457/3457; DX12 316/316, 352/352, 3453/3453. Both passed
+with zero baseline hits lost and zero earlier crossings in the sampled CPU
+check. Trace paired median deltas against the canonical baseline: Vulkan
++0.111/+0.084/+0.119 ms; DX12 +0.114/+0.086/+0.133 ms. These are isolated pass
+deltas, not FPS or compositor timings. No live descent, visual acceptance,
+or exact old-candidate-versus-new hit-mask comparison.
+
+Reproduce with `AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1`,
+`AIR_OVERVIEW_CELL_TRACE_AB=1`, `AIR_OVERVIEW_CELL_AB_CAMERA_CASE=matrix`,
+`AIR_RESOURCE_ROOT` set to the checkout, and `AIR_GPU_BACKEND=vulkan` or
+`dx12`. Run `cargo test --release --manifest-path native/Cargo.toml --features
+native-jolt --lib gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_global_positive_field_interval_full_scene_ab_gpu -- --ignored --exact --nocapture`.
+
 ## Windows OpenXR local QA package and launch witness (2026-12-02)
 
 Revision `77470dd96`: offline Windows x64 **static CRT** release with `native-jolt`

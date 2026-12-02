@@ -325,6 +325,126 @@ if (positiveFieldBaseline === positiveFieldCandidate) {
 writeWgsl(join(qaDir, 'global-positive-field-interval-baseline.wgsl'), positiveFieldBaseline);
 writeWgsl(join(qaDir, 'global-positive-field-interval-candidate.wgsl'), positiveFieldCandidate);
 const overviewCellSource = readFileSync(new URL('../../shaders/webgpu/overview-relief-cell.wgsl', import.meta.url), 'utf8');
+/** QA-only WGSL; sampled positive->nonpositive bracketing is not a continuous first-root guarantee. */
+const OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_UNFILTERED = `// overview-relief-cell-trace: bounded positive-residual refinement (QA, unfiltered arm)
+const OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET: u32 = 8u;
+const OVERVIEW_POSITIVE_REFINE_FORWARD_M: f32 = 512.0;
+const OVERVIEW_DISTANT_GRAZING_MIN_T_M: f32 = 392.0;
+const OVERVIEW_POSITIVE_REFINE_BISECT_ITERS: i32 = 12;
+
+fn overviewPositiveResidualDistantGrazing(t: f32, f: f32, tol: f32) -> bool {
+  return (f > 0.0) && (abs(f) <= tol) && (t >= OVERVIEW_DISTANT_GRAZING_MIN_T_M);
+}
+
+fn overviewPositiveResidualRefine(
+  ro: vec3f, rd: vec3f, tangentSpeed: f32, t: f32, f: f32, tExit: f32,
+) -> f32 {
+  let tol = max(0.05, abs(t) * 1.0e-6);
+  if (!overviewPositiveResidualDistantGrazing(t, f, tol)) {
+    return t;
+  }
+  let rdLen = max(length(rd), 1.0e-12);
+  let forwardT = min(OVERVIEW_POSITIVE_REFINE_FORWARD_M / rdLen, max(0.0, tExit - t));
+  if (forwardT <= 1.0e-6) {
+    return t;
+  }
+  var tPrev = t;
+  var fPrev = f;
+  var bracketHi = t;
+  var found = false;
+  for (var i = 1u; i <= OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET; i = i + 1u) {
+    let tProbe = t + forwardT * (f32(i) / f32(OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET));
+    let fProbe = globalReliefTraceSample(ro + rd * tProbe, rd, tangentSpeed).x;
+    if (fPrev > 0.0 && fProbe <= 0.0) {
+      bracketHi = tProbe;
+      found = true;
+      break;
+    }
+    if (fProbe <= 0.0) {
+      return t;
+    }
+    tPrev = tProbe;
+    fPrev = fProbe;
+  }
+  if (!found) {
+    return t;
+  }
+  var a = tPrev;
+  var b = bracketHi;
+  for (var j = 0; j < OVERVIEW_POSITIVE_REFINE_BISECT_ITERS; j = j + 1) {
+    let m = 0.5 * (a + b);
+    let fm = globalReliefTraceSample(ro + rd * m, rd, tangentSpeed).x;
+    if (fm > 0.0) {
+      a = m;
+    } else {
+      b = m;
+    }
+  }
+  return 0.5 * (a + b);
+}
+`;
+const OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_RADIAL_GRAZING = `// overview-relief-cell-trace: bounded positive-residual refinement (QA, radial gate)
+const OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET: u32 = 8u;
+const OVERVIEW_POSITIVE_REFINE_FORWARD_M: f32 = 512.0;
+const OVERVIEW_CELL_GRAZING_RADIAL_INCIDENCE: f32 = 0.04;
+const OVERVIEW_POSITIVE_REFINE_BISECT_ITERS: i32 = 12;
+
+fn overviewPositiveResidualRadialGrazing(ro: vec3f, rd: vec3f, t: f32, f: f32, tol: f32) -> bool {
+  if (!(f > 0.0) || abs(f) > tol) {
+    return false;
+  }
+  let dir = globalReliefDirection(ro + rd * t);
+  let rdLen = max(length(rd), 1.0e-12);
+  return abs(dot(rd / rdLen, dir)) <= OVERVIEW_CELL_GRAZING_RADIAL_INCIDENCE;
+}
+
+fn overviewPositiveResidualRefine(
+  ro: vec3f, rd: vec3f, tangentSpeed: f32, t: f32, f: f32, tExit: f32,
+) -> f32 {
+  let tol = max(0.05, abs(t) * 1.0e-6);
+  if (!overviewPositiveResidualRadialGrazing(ro, rd, t, f, tol)) {
+    return t;
+  }
+  let rdLen = max(length(rd), 1.0e-12);
+  let forwardT = min(OVERVIEW_POSITIVE_REFINE_FORWARD_M / rdLen, max(0.0, tExit - t));
+  if (forwardT <= 1.0e-6) {
+    return t;
+  }
+  var tPrev = t;
+  var fPrev = f;
+  var bracketHi = t;
+  var found = false;
+  for (var i = 1u; i <= OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET; i = i + 1u) {
+    let tProbe = t + forwardT * (f32(i) / f32(OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET));
+    let fProbe = globalReliefTraceSample(ro + rd * tProbe, rd, tangentSpeed).x;
+    if (fPrev > 0.0 && fProbe <= 0.0) {
+      bracketHi = tProbe;
+      found = true;
+      break;
+    }
+    if (fProbe <= 0.0) {
+      return t;
+    }
+    tPrev = tProbe;
+    fPrev = fProbe;
+  }
+  if (!found) {
+    return t;
+  }
+  var a = tPrev;
+  var b = bracketHi;
+  for (var j = 0; j < OVERVIEW_POSITIVE_REFINE_BISECT_ITERS; j = j + 1) {
+    let m = 0.5 * (a + b);
+    let fm = globalReliefTraceSample(ro + rd * m, rd, tangentSpeed).x;
+    if (fm > 0.0) {
+      a = m;
+    } else {
+      b = m;
+    }
+  }
+  return 0.5 * (a + b);
+}
+`;
 function withOverviewCellStep(source) {
   const sample = ctx.window.EngineWgslModuleSelector.functionRange(source, 'globalReliefTraceSample');
   if (!sample || !source.includes('// overviewReliefSource:overview-v1-no-fine-no-point')) {
@@ -332,7 +452,55 @@ function withOverviewCellStep(source) {
   }
   return source.slice(0, sample.start) + overviewCellSource + source.slice(sample.end);
 }
-writeWgsl(join(qaDir, 'overview-relief-cell-trace.wgsl'), withOverviewCellStep(positiveFieldBaseline));
+function applyOverviewCellTracePositiveReturnRefinement(source, refinementWgsl) {
+  const injectAt = 'fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> f32 {';
+  if (!source.includes(injectAt)) {
+    throw new Error('Overview positive-return QA patch missing intersectGlobalReliefDistance');
+  }
+  let patched = source.replace(injectAt, `${refinementWgsl}\n${injectAt}`);
+  const entryEarly = `  if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
+    return t;
+  }`;
+  const entryRefine = `  if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
+    return overviewPositiveResidualRefine(ro, rd, tangentSpeed, t, f, tExit);
+  }`;
+  const stepEarly = `    if (abs(fNext) <= tol) {
+      return tNext;
+    }`;
+  const stepRefine = `    if (abs(fNext) <= tol) {
+      return overviewPositiveResidualRefine(ro, rd, tangentSpeed, tNext, fNext, tExit);
+    }`;
+  if (!patched.includes(entryEarly) || !patched.includes(stepEarly)) {
+    throw new Error('Overview positive-return QA patch: expected canonical early-return blocks missing');
+  }
+  if (patched.includes(entryEarly) && patched.includes(stepEarly)) {
+    patched = patched.replace(entryEarly, entryRefine).replace(stepEarly, stepRefine);
+  }
+  const callMarker = 'overviewPositiveResidualRefine(ro, rd, tangentSpeed,';
+  const callSites = patched.split(callMarker).length - 1;
+  if (callSites !== 2) {
+    throw new Error(`Overview positive-return QA patch: expected 2 refine call sites, found ${callSites}`);
+  }
+  if (patched.includes(entryEarly) || patched.includes(stepEarly)) {
+    throw new Error('Overview positive-return QA patch: early-return blocks remain after rewrite');
+  }
+  return patched;
+}
+function buildOverviewCellTraceQaShader(source, refinementWgsl) {
+  return applyOverviewCellTracePositiveReturnRefinement(withOverviewCellStep(source), refinementWgsl);
+}
+const overviewCellTraceBase = withOverviewCellStep(positiveFieldBaseline);
+writeWgsl(
+  join(qaDir, 'overview-relief-cell-trace.wgsl'),
+  buildOverviewCellTraceQaShader(positiveFieldBaseline, OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_RADIAL_GRAZING),
+);
+writeWgsl(
+  join(qaDir, 'overview-relief-cell-trace-positive-return-unfiltered.wgsl'),
+  buildOverviewCellTraceQaShader(positiveFieldBaseline, OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_UNFILTERED),
+);
+if (overviewCellTraceBase === buildOverviewCellTraceQaShader(positiveFieldBaseline, OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_RADIAL_GRAZING)) {
+  throw new Error('Overview radial-grazing trace QA must differ from cell-step-only baseline');
+}
 const reliefProfileParams = NATIVE_PROFILES.find((profile) => profile.id === 'world-dry-relief').params;
 writeWgsl(join(qaDir, 'overview-relief-cell-runtime-trace.wgsl'),
   withOverviewCellStep(manifest.buildRayPassWGSL(ray, 'trace', reliefProfileParams)));

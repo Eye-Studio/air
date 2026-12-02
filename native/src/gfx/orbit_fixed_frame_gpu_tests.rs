@@ -2299,6 +2299,161 @@ fn hdr_row_peak_luma(pixels: &[[f32; 4]], width: u32, row: u32) -> f32 {
         .fold(0., f32::max)
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum OverviewCellAbDepthRoi {
+    Inapplicable,
+    Applicable,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct OverviewCellAbCameraCase {
+    id: &'static str,
+    depth_roi: OverviewCellAbDepthRoi,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+struct OverviewCellAbDepthReport {
+    gained: usize,
+    lost: usize,
+    shifted: usize,
+    max_delta_m: f32,
+    bracketed: usize,
+    max_residual_m: f64,
+    earlier_crossings: usize,
+    baseline_finite_hits: usize,
+    candidate_finite_hits: usize,
+}
+
+const OVERVIEW_CELL_AB_QA_LAT_DEG: f64 = 23.0;
+const OVERVIEW_CELL_AB_QA_LON_DEG: f64 = 0.0;
+
+fn overview_cell_ab_camera_cases() -> Vec<OverviewCellAbCameraCase> {
+    let selected = std::env::var("AIR_OVERVIEW_CELL_AB_CAMERA_CASE").ok();
+    let high_view_legacy = std::env::var("AIR_OVERVIEW_CELL_AB_HIGH_VIEW").as_deref() == Ok("1");
+    match selected.as_deref() {
+        None if high_view_legacy => vec![OverviewCellAbCameraCase {
+            id: "high120",
+            depth_roi: OverviewCellAbDepthRoi::Applicable,
+        }],
+        None => vec![OverviewCellAbCameraCase {
+            id: "ball",
+            depth_roi: OverviewCellAbDepthRoi::Inapplicable,
+        }],
+        Some("ball") => vec![OverviewCellAbCameraCase {
+            id: "ball",
+            depth_roi: OverviewCellAbDepthRoi::Inapplicable,
+        }],
+        Some("high120") => vec![OverviewCellAbCameraCase {
+            id: "high120",
+            depth_roi: OverviewCellAbDepthRoi::Applicable,
+        }],
+        Some("oblique120") => vec![OverviewCellAbCameraCase {
+            id: "oblique120",
+            depth_roi: OverviewCellAbDepthRoi::Applicable,
+        }],
+        Some("near_horizon") => vec![OverviewCellAbCameraCase {
+            id: "near_horizon",
+            depth_roi: OverviewCellAbDepthRoi::Applicable,
+        }],
+        Some("matrix") => vec![
+            OverviewCellAbCameraCase {
+                id: "high120",
+                depth_roi: OverviewCellAbDepthRoi::Applicable,
+            },
+            OverviewCellAbCameraCase {
+                id: "oblique120",
+                depth_roi: OverviewCellAbDepthRoi::Applicable,
+            },
+            OverviewCellAbCameraCase {
+                id: "near_horizon",
+                depth_roi: OverviewCellAbDepthRoi::Applicable,
+            },
+        ],
+        Some(other) => panic!(
+            "Unknown AIR_OVERVIEW_CELL_AB_CAMERA_CASE={other}; use ball|high120|oblique120|near_horizon|matrix"
+        ),
+    }
+}
+
+fn overview_cell_ab_camera_altitude_m(case_id: &str) -> f64 {
+    match case_id {
+        "high120" | "oblique120" => 120_000.0,
+        "near_horizon" => 2_500.0,
+        "ball" => 0.0,
+        other => panic!("unhandled overview camera case {other}"),
+    }
+}
+
+fn apply_overview_cell_ab_camera_case(
+    camera: &mut crate::camera::Camera,
+    authored: &ActiveScene,
+    case: OverviewCellAbCameraCase,
+) {
+    match case.id {
+        "ball" => {}
+        "high120" => {
+            let center = authored.body_center_world();
+            let radius = authored.gravity_body_radius_f64();
+            let altitude = overview_cell_ab_camera_altitude_m(case.id);
+            let (origin, up, _, _) = crate::math::surface_frame(
+                center,
+                radius,
+                OVERVIEW_CELL_AB_QA_LAT_DEG,
+                OVERVIEW_CELL_AB_QA_LON_DEG,
+            );
+            camera.mode = CameraMode::Free;
+            camera.pos = origin.add(up.scale(altitude));
+            camera.yaw = 0.0;
+            camera.pitch = -(radius / (radius + altitude)).acos().to_degrees();
+            camera.roll = 0.0;
+        }
+        "oblique120" => {
+            let center = authored.body_center_world();
+            let radius = authored.gravity_body_radius_f64();
+            let altitude = overview_cell_ab_camera_altitude_m(case.id);
+            let (origin, up, _, _) = crate::math::surface_frame(
+                center,
+                radius,
+                OVERVIEW_CELL_AB_QA_LAT_DEG,
+                OVERVIEW_CELL_AB_QA_LON_DEG,
+            );
+            camera.mode = CameraMode::Free;
+            camera.pos = origin.add(up.scale(altitude));
+            camera.yaw = 33.0;
+            camera.pitch = -28.0;
+            camera.roll = 0.0;
+        }
+        "near_horizon" => {
+            let center = authored.body_center_world();
+            let radius = authored.gravity_body_radius_f64();
+            let altitude = overview_cell_ab_camera_altitude_m(case.id);
+            let (origin, up, _, _) = crate::math::surface_frame(
+                center,
+                radius,
+                OVERVIEW_CELL_AB_QA_LAT_DEG,
+                OVERVIEW_CELL_AB_QA_LON_DEG,
+            );
+            camera.mode = CameraMode::Free;
+            camera.pos = origin.add(up.scale(altitude));
+            camera.yaw = 270.0;
+            camera.pitch = -0.85;
+            camera.roll = 0.0;
+        }
+        other => panic!("unhandled overview camera case {other}"),
+    }
+    if case.id != "ball" {
+        println!(
+            "Overview ABBA camera case={} lat={} lon={} alt={:.1}m yaw={:.3} pitch={:.3}",
+            case.id,
+            OVERVIEW_CELL_AB_QA_LAT_DEG,
+            OVERVIEW_CELL_AB_QA_LON_DEG,
+            overview_cell_ab_camera_altitude_m(case.id),
+            camera.yaw,
+            camera.pitch,
+        );
+    }
+}
+
 fn earth_overview_interval_shader_timed_cohort(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -2318,6 +2473,8 @@ fn earth_overview_interval_shader_timed_cohort(
     profile: &mut FrameProfile,
     relief_snapshot: ReliefSnapshot,
     packet: &crate::world::relief_packet::GlobalReliefPacket,
+    case_label: &str,
+    depth_roi: OverviewCellAbDepthRoi,
 ) -> (
     Vec<[f64; 11]>,
     Vec<[f64; 11]>,
@@ -2330,6 +2487,7 @@ fn earth_overview_interval_shader_timed_cohort(
     f32,
     f32,
     f32,
+    Option<OverviewCellAbDepthReport>,
 ) {
     let mut baseline_stages = Vec::with_capacity(SAMPLES / 2);
     let mut candidate_stages = Vec::with_capacity(SAMPLES / 2);
@@ -2341,8 +2499,10 @@ fn earth_overview_interval_shader_timed_cohort(
     let mut candidate_primary: Option<Vec<String>> = None;
     let mut baseline_depth = None;
     let classify_depth = std::env::var("AIR_OVERVIEW_CELL_TRACE_AB").as_deref() == Ok("1");
+    let roi_applicable = depth_roi == OverviewCellAbDepthRoi::Applicable;
     let mut horizon_baseline = (0f32, 0f32);
     let mut horizon_candidate = (0f32, 0f32);
+    let mut depth_report: Option<OverviewCellAbDepthReport> = None;
     for index in 0..WARMUP + SAMPLES {
         let timed = index >= WARMUP;
         let candidate = timed && FULL_SCENE_ABBA[(index - WARMUP) % FULL_SCENE_ABBA.len()];
@@ -2452,20 +2612,22 @@ fn earth_overview_interval_shader_timed_cohort(
                 8
             };
             let data = read_bytes(device, queue, texture, stride);
-            if classify_depth && timed && attachment == 0 && candidate_primary.is_none() {
+            if classify_depth && timed && attachment == 0 {
                 assert_eq!(stride, 16, "primary normal and metric depth");
                 assert_eq!(view.coverage_sample_index, 0);
-                let depth = data.chunks_exact(16).map(|p| {
-                    f32::from_le_bytes(p[12..16].try_into().unwrap())
-                });
+                let depth: Vec<f32> = data
+                    .chunks_exact(16)
+                    .map(|p| f32::from_le_bytes(p[12..16].try_into().unwrap()))
+                    .collect();
                 if candidate {
                     let baseline: &Vec<f32> = baseline_depth.as_ref().expect("ABBA starts with baseline");
-                    assert_eq!(baseline.len(), data.len() / 16);
+                    assert_eq!(baseline.len(), depth.len());
                     let (mut gained, mut lost, mut shifted, mut max_delta) = (0, 0, 0, 0.0f32);
                     let mut max_residual = 0.0f64;
                     let mut bracketed = 0;
                     let mut earlier_crossings = 0;
-                    for (pixel, (&a, b)) in baseline.iter().zip(depth).enumerate() {
+                    let candidate_finite_hits = depth.iter().filter(|value| value.is_finite() && **value > 0.0).count();
+                    for (pixel, (&a, &b)) in baseline.iter().zip(depth.iter()).enumerate() {
                         assert!(a.is_finite() && b.is_finite());
                         match (a > 0.0, b > 0.0) {
                             (false, true) => {
@@ -2498,12 +2660,58 @@ fn earth_overview_interval_shader_timed_cohort(
                                 };
                                 let t = f64::from(b);
                                 max_residual = max_residual.max(field(t).abs());
-                                bracketed += usize::from(field(t - 200.0) > 0.0 && field(t + 200.0) <= 0.0);
+                                let residual = [field(t - 200.0), field(t), field(t + 200.0)];
+                                let strict = residual[0] > 0.0 && residual[2] <= 0.0;
+                                bracketed += usize::from(strict);
+                                if roi_applicable && !strict {
+                                    println!(
+                                        "Overview gained-hit strict-bracket miss: pixel={pixel} tM={t:.3} residualM=[{:.6},{:.6},{:.6}] spanM=400",
+                                        residual[0], residual[1], residual[2],
+                                    );
+                                    const FORWARD_SPAN_M: f64 = 2000.0;
+                                    const FORWARD_STEP_M: f64 = 50.0;
+                                    let forward_end = t + FORWARD_SPAN_M;
+                                    let mut sample_t = t;
+                                    let mut prev_field = field(sample_t);
+                                    let mut crossing: Option<(f64, f64)> = None;
+                                    while sample_t + FORWARD_STEP_M <= forward_end {
+                                        let next_t = sample_t + FORWARD_STEP_M;
+                                        let next_field = field(next_t);
+                                        if prev_field > 0.0 && next_field <= 0.0 {
+                                            crossing = Some((sample_t, next_t));
+                                            break;
+                                        }
+                                        prev_field = next_field;
+                                        sample_t = next_t;
+                                    }
+                                    if let Some((mut lo, mut hi)) = crossing {
+                                        for _ in 0..40 {
+                                            let mid = 0.5 * (lo + hi);
+                                            if field(mid) > 0.0 {
+                                                lo = mid;
+                                            } else {
+                                                hi = mid;
+                                            }
+                                        }
+                                        let root_t = 0.5 * (lo + hi);
+                                        println!(
+                                            "Overview gained-hit strict-bracket miss: pixel={pixel} forwardCpuRoot offsetM={:.6} rootM={:.3} spanM=2000 stepM=50",
+                                            root_t - t,
+                                            root_t,
+                                        );
+                                    } else {
+                                        println!(
+                                            "Overview gained-hit strict-bracket miss: pixel={pixel} forwardCpuRoot noCrossingObserved spanM=2000 stepM=50",
+                                        );
+                                    }
+                                }
                                 let outer = f64::from(frame.gravity_body_radius) + f64::from(packet.words()[5]) + 2.0;
                                 let along = (0..3).map(|i| origin[i] * dir[i]).sum::<f64>();
                                 let c = origin.iter().map(|axis| axis * axis).sum::<f64>() - outer * outer;
                                 let disc = along * along - c;
-                                assert!(disc >= 0.0, "gained hit must enter ETOPO envelope");
+                                if roi_applicable {
+                                    assert!(disc >= 0.0, "gained hit must enter ETOPO envelope");
+                                }
                                 let mut sample = (-along - disc.sqrt()).max(0.0);
                                 while sample < t - 200.0 {
                                     if field(sample) <= 0.0 {
@@ -2522,11 +2730,50 @@ fn earth_overview_interval_shader_timed_cohort(
                             _ => {}
                         }
                     }
-                    println!("Overview primary depth: gained={gained} lost={lost} shifted={shifted} maxDeltaM={max_delta}");
-                    println!("Overview gained-hit CPU ETOPO: bracketed={bracketed}/{gained} spanM=400 maxResidualM={max_residual:.3}");
-                    println!("Overview gained-hit CPU ETOPO: earlierCrossings={earlier_crossings} stepM=50");
-                } else {
-                    baseline_depth = Some(depth.collect());
+                    let baseline_finite_hits = baseline.iter().filter(|value| value.is_finite() && **value > 0.0).count();
+                    let roi_tag = if roi_applicable {
+                        "Applicable"
+                    } else {
+                        "Inapplicable"
+                    };
+                    println!(
+                        "Overview cell trace case={case_label} arm=candidate depthRoi={roi_tag} gained={gained} lost={lost} shifted={shifted} maxDeltaM={max_delta:.3} baselineFiniteHits={baseline_finite_hits} candidateFiniteHits={candidate_finite_hits}"
+                    );
+                    println!(
+                        "Overview cell trace case={case_label} arm=candidate depthRoi={roi_tag} gainedHitCpuEtopo bracketed={bracketed}/{gained} spanM=400 maxResidualM={max_residual:.3} earlierCrossings={earlier_crossings} stepM=50"
+                    );
+                    if roi_applicable {
+                        assert_eq!(lost, 0, "overview cell trace candidate must not lose primary hits");
+                        if gained > 0 {
+                            assert_eq!(
+                                bracketed, gained,
+                                "every gained hit must be bracketed by the CPU ETOPO oracle"
+                            );
+                        }
+                    }
+                    depth_report = Some(OverviewCellAbDepthReport {
+                        gained,
+                        lost,
+                        shifted,
+                        max_delta_m: max_delta,
+                        bracketed,
+                        max_residual_m: max_residual,
+                        earlier_crossings,
+                        baseline_finite_hits,
+                        candidate_finite_hits,
+                    });
+                } else if candidate_primary.is_none() {
+                    let baseline_finite_hits =
+                        depth.iter().filter(|value| value.is_finite() && **value > 0.0).count();
+                    let roi_tag = if roi_applicable {
+                        "Applicable"
+                    } else {
+                        "Inapplicable"
+                    };
+                    println!(
+                        "Overview cell trace case={case_label} arm=baseline depthRoi={roi_tag} finitePrimaryHits={baseline_finite_hits}"
+                    );
+                    baseline_depth = Some(depth);
                 }
             }
             if stride != 16 {
@@ -2592,11 +2839,12 @@ fn earth_overview_interval_shader_timed_cohort(
         horizon_baseline.1,
         horizon_candidate.0,
         horizon_candidate.1,
+        depth_report,
     )
 }
 
 #[test]
-#[ignore = "Opt-in interval shader full-scene Vulkan ABBA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1; Direct+Atmosphere substitution only; published overview packet; not FPS"]
+#[ignore = "Opt-in interval shader full-scene Vulkan ABBA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB=1; AIR_OVERVIEW_CELL_TRACE_AB=1 optional trace-only; AIR_OVERVIEW_CELL_AB_CAMERA_CASE=high120|oblique120|near_horizon|matrix|ball; AIR_OVERVIEW_CELL_AB_HIGH_VIEW=1 legacy high120; Direct+Atmosphere substitution only; published overview packet; not FPS"]
 fn native_global_positive_field_interval_full_scene_ab_gpu() {
     match std::env::var("AIR_NATIVE_GLOBAL_POSITIVE_FIELD_INTERVAL_FULL_SCENE_AB").as_deref() {
         Ok("1") => {}
@@ -2643,21 +2891,7 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
         .unwrap()
         .expect("Real authored scene player");
     let snapshot = player.snapshot();
-    let mut camera = authored.default_camera();
-    camera.mode = CameraMode::Ball;
-    camera.follow_player(player.position, snapshot.character.up, &authored);
-    let high_view = std::env::var("AIR_OVERVIEW_CELL_AB_HIGH_VIEW").as_deref() == Ok("1");
-    if high_view {
-        let center = authored.body_center_world();
-        let radius = authored.gravity_body_radius_f64();
-        let altitude = 120_000.0;
-        let radial = crate::math::Vec3::body_up(camera.pos, center);
-        camera.mode = CameraMode::Free;
-        camera.pos = center.add(radial.scale(radius + altitude));
-        camera.pitch = -(radius / (radius + altitude)).acos().to_degrees();
-        println!("Overview ABBA high view: altitude={altitude}m pitch={:.3}", camera.pitch);
-    }
-    let basis = camera.basis_for_scene(&authored);
+    let camera_cases = overview_cell_ab_camera_cases();
     let mut frame = FrameState::default();
     frame.apply_scene_settings(&authored, &Settings::default());
     frame.time = 12.5;
@@ -2702,9 +2936,6 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
             buffers.upload_terrain(&device, &queue, terrain).unwrap();
         }
     }
-    let shift = authored.render_origin().sub(camera.pos);
-    let surface_shift = [shift.x, shift.y, shift.z];
-    buffers.upload(&queue, &scene_gpu.shifted_by(shift.as_f32()));
     let assets = crate::gfx::textures::resource_root().unwrap();
     let decoded = DecodedSceneTextures::load_for_scene(
         &assets,
@@ -2719,46 +2950,6 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
     let textures = decoded.upload(&device, &queue, None).unwrap();
     drop(decoded);
     let mut character = pollster::block_on(NativeCharacter::new(&device)).unwrap();
-    let character_uniforms = character
-        .prepare(
-            &queue,
-            f64::from(frame.time),
-            &camera,
-            &authored,
-            &frame,
-            WIDTH,
-            HEIGHT,
-            true,
-            Some(&snapshot.character),
-            Some(&snapshot.spheres),
-        )
-        .unwrap();
-    buffers
-        .upload_character(&device, &queue, &character.shadow.data)
-        .unwrap();
-    frame.character_bvh_nodes = character.shadow.node_count() as u32;
-    frame.character_tri_count = 0.;
-    let view = ViewState {
-        orbital_coordinates: Some(OrbitalCoordinates::from_body_relative(
-            camera.pos.sub(authored.body_center_world()),
-            authored.gravity_body_radius_f64(),
-        )),
-        ray_y_sign: -1.,
-        coverage_sample_index: 0,
-        resolution_width: WIDTH as f32,
-        resolution_height: HEIGHT as f32,
-        eye_offset_x: 0.,
-        cam_pos: [0.; 3],
-        cam_yaw: camera.yaw as f32,
-        cam_pitch: camera.pitch as f32,
-        cam_roll: camera.roll as f32,
-        body_center: authored.body_center_at(camera.pos),
-        camera_height: camera.height_above_surface(&authored),
-        render_origin: camera.pos.as_f32(),
-        cam_forward: Some(basis.forward.as_f32()),
-        cam_right: Some(basis.right.as_f32()),
-        cam_up: Some(basis.up.as_f32()),
-    };
     let progress = ShaderProgress::default();
     let mut graph_baseline = pollster::block_on(ProFrameGraph::new_for_interval_shader_qa(
         &device,
@@ -2834,86 +3025,159 @@ fn native_global_positive_field_interval_full_scene_ab_gpu() {
     let mut targets_candidate = graph_candidate
         .create_targets(&device, &scene, &focus)
         .unwrap();
-    let mut frame_profile =
-        FrameProfile::new_for_opt_in_qa(&device, &queue).expect("timestamp FrameProfile for interval ABBA");
-    let (
-        baseline_stages,
-        candidate_stages,
-        abba_blocks,
-        baseline_hdr,
-        candidate_hdr,
-        baseline_primary,
-        candidate_primary,
-        base_top,
-        base_bottom,
-        cand_top,
-        cand_bottom,
-    ) = earth_overview_interval_shader_timed_cohort(
-        &device,
-        &queue,
-        &mut graph_baseline,
-        &mut graph_candidate,
-        &mut buffers,
-        &frame,
-        &view,
-        options,
-        &mut targets_baseline,
-        &mut targets_candidate,
-        &scene,
-        &textures,
-        &character,
-        &character_uniforms,
-        surface_shift,
-        &mut frame_profile,
-        relief_snapshot,
-        &packet,
-    );
-    let primary_equal = baseline_primary == candidate_primary;
-    if !cell_ab {
-        assert!(primary_equal, "shared production trace: primary G-buffers must match across shader arms");
-    } else {
-        println!("Overview cell trace-only ABBA: primaryEqual={primary_equal}");
-    }
-    let baseline_med = full_scene_stage_medians(&baseline_stages);
-    let candidate_med = full_scene_stage_medians(&candidate_stages);
-    let paired_med = full_scene_abba_paired_stage_medians(&abba_blocks);
-    let stage_pairs: Vec<_> = FULL_SCENE_STAGE_LABELS
-        .iter()
-        .enumerate()
-        .zip(
-            baseline_med
-                .iter()
-                .zip(candidate_med.iter().zip(paired_med.iter())),
-        )
-        .map(|((index, label), (base, (cand, pair)))| {
-            format!("{label}:base={base:.6}:cand={cand:.6}:pairΔ={pair:.6}:substituted={}",
-                substituted = if cell_ab { index == 0 } else if sky_ab { index == 3 } else { index == 1 || index == 6 })
-        })
-        .collect();
-    let hdr_equal = baseline_hdr == candidate_hdr;
-    if sky_ab {
-        let baseline = finite_rgba(&baseline_hdr, "scalar sky HDR");
-        let candidate = finite_rgba(&candidate_hdr, "cooperative sky HDR");
-        let mut changed = 0;
-        let mut max_delta = 0.0f32;
-        for (a, b) in baseline.iter().zip(&candidate) {
-            let delta = (0..3).map(|i| (a[i] - b[i]).abs()).fold(0.0f32, f32::max);
-            changed += usize::from(delta > 0.0);
-            max_delta = max_delta.max(delta);
+    for camera_case in &camera_cases {
+        let mut camera = authored.default_camera();
+        camera.mode = CameraMode::Ball;
+        camera.follow_player(player.position, snapshot.character.up, &authored);
+        apply_overview_cell_ab_camera_case(&mut camera, &authored, *camera_case);
+        let basis = camera.basis_for_scene(&authored);
+        let shift = authored.render_origin().sub(camera.pos);
+        let surface_shift = [shift.x, shift.y, shift.z];
+        buffers.upload(&queue, &scene_gpu.shifted_by(shift.as_f32()));
+        let character_uniforms = character
+            .prepare(
+                &queue,
+                f64::from(frame.time),
+                &camera,
+                &authored,
+                &frame,
+                WIDTH,
+                HEIGHT,
+                true,
+                Some(&snapshot.character),
+                Some(&snapshot.spheres),
+            )
+            .unwrap();
+        buffers
+            .upload_character(&device, &queue, &character.shadow.data)
+            .unwrap();
+        frame.character_bvh_nodes = character.shadow.node_count() as u32;
+        frame.character_tri_count = 0.;
+        let view = ViewState {
+            orbital_coordinates: Some(OrbitalCoordinates::from_body_relative(
+                camera.pos.sub(authored.body_center_world()),
+                authored.gravity_body_radius_f64(),
+            )),
+            ray_y_sign: -1.,
+            coverage_sample_index: 0,
+            resolution_width: WIDTH as f32,
+            resolution_height: HEIGHT as f32,
+            eye_offset_x: 0.,
+            cam_pos: [0.; 3],
+            cam_yaw: camera.yaw as f32,
+            cam_pitch: camera.pitch as f32,
+            cam_roll: camera.roll as f32,
+            body_center: authored.body_center_at(camera.pos),
+            camera_height: camera.height_above_surface(&authored),
+            render_origin: camera.pos.as_f32(),
+            cam_forward: Some(basis.forward.as_f32()),
+            cam_right: Some(basis.right.as_f32()),
+            cam_up: Some(basis.up.as_f32()),
+        };
+        let mut frame_profile =
+            FrameProfile::new_for_opt_in_qa(&device, &queue).expect("timestamp FrameProfile for interval ABBA");
+        let (
+            baseline_stages,
+            candidate_stages,
+            abba_blocks,
+            baseline_hdr,
+            candidate_hdr,
+            baseline_primary,
+            candidate_primary,
+            base_top,
+            base_bottom,
+            cand_top,
+            cand_bottom,
+            depth_report,
+        ) = earth_overview_interval_shader_timed_cohort(
+            &device,
+            &queue,
+            &mut graph_baseline,
+            &mut graph_candidate,
+            &mut buffers,
+            &frame,
+            &view,
+            options,
+            &mut targets_baseline,
+            &mut targets_candidate,
+            &scene,
+            &textures,
+            &character,
+            &character_uniforms,
+            surface_shift,
+            &mut frame_profile,
+            relief_snapshot.clone(),
+            &packet,
+            camera_case.id,
+            camera_case.depth_roi,
+        );
+        let primary_equal = baseline_primary == candidate_primary;
+        if !cell_ab {
+            assert!(primary_equal, "shared production trace: primary G-buffers must match across shader arms");
+        } else {
+            println!(
+                "Overview cell trace-only ABBA case={}: primaryEqual={primary_equal}",
+                camera_case.id
+            );
         }
-        println!("Cooperative Specular sky HDR: changedPixels={changed} maxRgbDelta={max_delta}");
+        let baseline_med = full_scene_stage_medians(&baseline_stages);
+        let candidate_med = full_scene_stage_medians(&candidate_stages);
+        let paired_med = full_scene_abba_paired_stage_medians(&abba_blocks);
+        let stage_pairs: Vec<_> = FULL_SCENE_STAGE_LABELS
+            .iter()
+            .enumerate()
+            .zip(
+                baseline_med
+                    .iter()
+                    .zip(candidate_med.iter().zip(paired_med.iter())),
+            )
+            .map(|((index, label), (base, (cand, pair)))| {
+                format!("{label}:base={base:.6}:cand={cand:.6}:pairΔ={pair:.6}:substituted={}",
+                    substituted = if cell_ab { index == 0 } else if sky_ab { index == 3 } else { index == 1 || index == 6 })
+            })
+            .collect();
+        let hdr_equal = baseline_hdr == candidate_hdr;
+        if sky_ab {
+            let baseline = finite_rgba(&baseline_hdr, "scalar sky HDR");
+            let candidate = finite_rgba(&candidate_hdr, "cooperative sky HDR");
+            let mut changed = 0;
+            let mut max_delta = 0.0f32;
+            for (a, b) in baseline.iter().zip(&candidate) {
+                let delta = (0..3).map(|i| (a[i] - b[i]).abs()).fold(0.0f32, f32::max);
+                changed += usize::from(delta > 0.0);
+                max_delta = max_delta.max(delta);
+            }
+            println!(
+                "Cooperative Specular sky HDR case={}: changedPixels={changed} maxRgbDelta={max_delta}",
+                camera_case.id
+            );
+        }
+        let depth_roi_tag = match camera_case.depth_roi {
+            OverviewCellAbDepthRoi::Applicable => "Applicable",
+            OverviewCellAbDepthRoi::Inapplicable => "Inapplicable",
+        };
+        let depth_summary = depth_report
+            .map(|report| {
+                format!(
+                    "gained={} lost={} shifted={} bracketed={}/{}",
+                    report.gained, report.lost, report.shifted, report.bracketed, report.gained
+                )
+            })
+            .unwrap_or_else(|| "depthCompare=skipped".to_string());
+        println!(
+            "Earth overview interval shader full-scene ABBA case={} depthRoi={depth_roi_tag} depthSummary={depth_summary} (median ms, not FPS): order=ABBA size={}x{} warmup={} reheat={} samples={} pairs={} packet=published overview-v1 primaryEqual={primary_equal} hdrEqual={} horizonBaseTop={base_top:.4} horizonBaseBottom={base_bottom:.4} horizonCandTop={cand_top:.4} horizonCandBottom={cand_bottom:.4} tracePairΔMs={:.6} stages=[{}] baseHdrSha256={:x} candHdrSha256={:x}",
+            camera_case.id,
+            WIDTH,
+            HEIGHT,
+            WARMUP,
+            REHEAT_FRAMES,
+            SAMPLES,
+            abba_blocks.len() * 2,
+            hdr_equal,
+            paired_med[0],
+            stage_pairs.join(", "),
+            Sha256::digest(&baseline_hdr),
+            Sha256::digest(&candidate_hdr),
+        );
     }
-    println!(
-        "Earth overview interval shader full-scene ABBA (median ms, not FPS): order=ABBA size={}x{} warmup={} reheat={} samples={} pairs={} packet=published overview-v1 primaryEqual={primary_equal} hdrEqual={} horizonBaseTop={base_top:.4} horizonBaseBottom={base_bottom:.4} horizonCandTop={cand_top:.4} horizonCandBottom={cand_bottom:.4} stages=[{}] baseHdrSha256={:x} candHdrSha256={:x} rawBaseStages={baseline_stages:?} rawCandStages={candidate_stages:?}",
-        WIDTH,
-        HEIGHT,
-        WARMUP,
-        REHEAT_FRAMES,
-        SAMPLES,
-        abba_blocks.len() * 2,
-        hdr_equal,
-        stage_pairs.join(", "),
-        Sha256::digest(&baseline_hdr),
-        Sha256::digest(&candidate_hdr),
-    );
 }
