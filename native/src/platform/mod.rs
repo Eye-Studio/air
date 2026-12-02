@@ -13,3 +13,8 @@ pub mod openxr_swapchain;
 pub mod packaged_assets;
 #[cfg(target_os = "android")]
 pub mod android_assets;
+#[cfg(any(
+    all(feature = "openxr-android", target_os = "android"),
+    all(test, feature = "openxr-android"),
+))]
+pub mod android_openxr;

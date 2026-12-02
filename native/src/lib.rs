@@ -10,6 +10,7 @@ mod platform;
 mod player;
 /// Backend-neutral XR pose / asymmetric projection / controller ABI (CPU only).
 /// Optional frame adapter: `platform::openxr_frame` with `--features openxr-frame` (Windows or Android lib compile).
+/// Opt-in Android loader/HMD diagnostic: `platform::android_openxr` with `--features openxr-android`.
 /// Opt-in Windows VR host only: `gfx::openxr_gameplay_host` with `--features openxr-vulkan`.
 /// Mono desktop default unchanged when `--vr` is absent.
 pub mod presentation;
@@ -1074,6 +1075,11 @@ pub unsafe extern "C" fn air_ios_main(
 pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
     use winit::platform::android::EventLoopBuilderExtAndroid;
     platform::android_assets::prepare(&app).expect("failed to prepare packaged Android resources");
+    #[cfg(feature = "openxr-android")]
+    {
+        let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
+        platform::android_openxr::run_startup_hmd_diagnostic(&app);
+    }
     let event_loop = EventLoop::builder()
         .with_android_app(app)
         .build()
