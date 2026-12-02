@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Earth BMNG descent oblique tangent camera QA (2026-12-02)
+
+Worktree `earth-horizon-tangent-correction-7e8ffc74`. **Scope:** `native/src/lib.rs`,
+`docs/agent-status.md` only.
+
+Windows Planet descent QA unchanged unless `AIR_NATIVE_BMNG_DESCENT_QA=1`. Optional
+oblique: `AIR_NATIVE_BMNG_DESCENT_OBLIQUE=1` — same 23° radial / 40 000 km→10 m /
+35 s schedule and capture envs; default nadir `look_at(center, center)`. Oblique
+tangent pitch: `pitch = -acos(clamp(BODY_RADIUS / distance_from_center, 0, 1))`,
+then optional `near_horizon` offset **−0.85°** (`BMNG_DESCENT_OBLIQUE_PITCH_DEG`).
+Reference tangent pitches: 40 000 km **−82.103°**, 10 m **−0.102°** (before offset).
+
+**Checks (this worker):** `cargo check --lib` and
+`cargo test --lib host_lifecycle_tests::bmng_descent_oblique_aim_pitch_near_horizon_at_representative_altitudes`
+PASS (8-altitude sweep; tangent-ray closest approach ≈ `BODY_RADIUS`; nadir < −89°).
+**Open:** live Vulkan/DX12 descent with oblique env; visual horizon acceptance; no
+MetalFX or runtime GPU claims.
+
+Scoped smoke:
+
+```powershell
+cargo test --manifest-path native/Cargo.toml --lib host_lifecycle_tests::bmng_descent_oblique_aim_pitch_near_horizon_at_representative_altitudes -- --exact --nocapture
+```
+
 ## Earth BMNG descent capture capability gate (2026-12-02)
 
 Worktree `earth-capture-capability-gate-2f3b34a8`. Integrated five QA-only files from

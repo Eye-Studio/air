@@ -55,6 +55,78 @@ enum AppMode {
     Playing,
 }
 
+const BMNG_DESCENT_QA_LAT_RAD: f64 = 23_f64.to_radians();
+/// Degrees below sphere tangent horizon (overview `near_horizon` QA offset).
+const BMNG_DESCENT_OBLIQUE_PITCH_DEG: f64 = -0.85;
+
+fn bmng_descent_oblique_requested() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_OBLIQUE").as_deref() == Ok("1")
+}
+
+fn bmng_descent_radial_position(center: math::Vec3, altitude: f64) -> math::Vec3 {
+    let radial = math::Vec3::new(0.0, BMNG_DESCENT_QA_LAT_RAD.sin(), BMNG_DESCENT_QA_LAT_RAD.cos());
+    center.add(radial.scale(constants::BODY_RADIUS + altitude))
+}
+
+fn bmng_descent_distance_from_center(pos: math::Vec3, center: math::Vec3) -> f64 {
+    pos.sub(center).length()
+}
+
+fn bmng_descent_tangent_pitch_deg(pos: math::Vec3, center: math::Vec3) -> f64 {
+    let ratio = (constants::BODY_RADIUS / bmng_descent_distance_from_center(pos, center)).clamp(0.0, 1.0);
+    -ratio.acos().to_degrees()
+}
+
+fn bmng_descent_oblique_pitch_deg(pos: math::Vec3, center: math::Vec3) -> f64 {
+    bmng_descent_tangent_pitch_deg(pos, center) + BMNG_DESCENT_OBLIQUE_PITCH_DEG
+}
+
+fn bmng_descent_oblique_look_dir(pos: math::Vec3, center: math::Vec3) -> math::Vec3 {
+    let up = math::Vec3::body_up(pos, center);
+    let (east, _) = math::Vec3::tangent_basis(up);
+    let horizontal = east.normalize();
+    let ratio = (constants::BODY_RADIUS / bmng_descent_distance_from_center(pos, center)).clamp(0.0, 1.0);
+    let alpha = ratio.acos() + (-BMNG_DESCENT_OBLIQUE_PITCH_DEG).to_radians();
+    horizontal
+        .scale(alpha.cos())
+        .sub(up.scale(alpha.sin()))
+        .normalize()
+}
+
+fn bmng_descent_tangent_look_dir(pos: math::Vec3, center: math::Vec3) -> math::Vec3 {
+    let up = math::Vec3::body_up(pos, center);
+    let (east, _) = math::Vec3::tangent_basis(up);
+    let horizontal = east.normalize();
+    let alpha = (constants::BODY_RADIUS / bmng_descent_distance_from_center(pos, center))
+        .clamp(0.0, 1.0)
+        .acos();
+    horizontal
+        .scale(alpha.cos())
+        .sub(up.scale(alpha.sin()))
+        .normalize()
+}
+
+fn bmng_descent_ray_closest_center_distance(
+    pos: math::Vec3,
+    dir: math::Vec3,
+    center: math::Vec3,
+) -> f64 {
+    let oc = pos.sub(center);
+    let t = -oc.dot(dir);
+    pos.add(dir.scale(t)).sub(center).length()
+}
+
+fn bmng_descent_camera_aim(pos: math::Vec3, center: math::Vec3, oblique: bool) -> (math::Vec3, math::Vec3) {
+    if oblique {
+        let look_dir = bmng_descent_oblique_look_dir(pos, center);
+        let target = pos.add(look_dir.scale(constants::BODY_RADIUS));
+        (target, center)
+    } else {
+        (center, center)
+    }
+}
+
 struct App {
     window: Option<Arc<Window>>,
     gpu: Option<gfx::GpuRenderer>,
@@ -575,10 +647,10 @@ impl App {
                 let t = (started.elapsed().as_secs_f64() / 35.0).clamp(0.0, 1.0);
                 let altitude = 40_000_000_f64 * (10.0_f64 / 40_000_000.0).powf(t);
                 let center = scene.body_center_world();
-                let lat = 23_f64.to_radians();
-                let radial = crate::math::Vec3::new(0.0, lat.sin(), lat.cos());
-                camera.pos = center.add(radial.scale(crate::constants::BODY_RADIUS + altitude));
-                camera.look_at(center, center);
+                camera.pos = bmng_descent_radial_position(center, altitude);
+                let oblique = bmng_descent_oblique_requested();
+                let (target, body) = bmng_descent_camera_aim(camera.pos, center, oblique);
+                camera.look_at(target, body);
             }
             let result = gpu.render(
                 ui,
@@ -1162,5 +1234,68 @@ mod host_lifecycle_tests {
         assert!(app.window.is_none() && app.gpu.is_none() && app.ui.is_none());
         assert!(app.mode == AppMode::SceneMenu);
         assert!(app.scene.is_none() && app.player.is_none() && app.rocket.is_none());
+    }
+
+    #[test]
+    fn bmng_descent_oblique_aim_pitch_near_horizon_at_representative_altitudes() {
+        let center = math::Vec3::ZERO;
+        let sweep = [
+            40_000_000.0,
+            10_000_000.0,
+            1_000_000.0,
+            100_000.0,
+            10_000.0,
+            1_000.0,
+            100.0,
+            10.0,
+        ];
+        for altitude in sweep {
+            let pos = bmng_descent_radial_position(center, altitude);
+            let up = math::Vec3::body_up(pos, center);
+            assert!(up.dot(pos.sub(center).normalize()) > 0.999);
+
+            let tangent_dir = bmng_descent_tangent_look_dir(pos, center);
+            let grazing = bmng_descent_ray_closest_center_distance(pos, tangent_dir, center);
+            assert!(
+                (grazing - constants::BODY_RADIUS).abs() < 0.5,
+                "tangent ray miss at {altitude} m: closest {grazing} vs R {}",
+                constants::BODY_RADIUS
+            );
+
+            let mut oblique_cam = Camera::at_planet_spawn(pos);
+            oblique_cam.pos = pos;
+            let (target, body) = bmng_descent_camera_aim(pos, center, true);
+            assert!(body.sub(center).length() < 1e-9);
+            oblique_cam.look_at(target, body);
+            let expected_pitch = bmng_descent_oblique_pitch_deg(pos, center);
+            assert!(
+                oblique_cam.pitch > -89.5 && oblique_cam.pitch < 1.0,
+                "oblique pitch at {altitude} m: {}",
+                oblique_cam.pitch
+            );
+            assert!(
+                (oblique_cam.pitch - expected_pitch).abs() < 0.05,
+                "pitch at {altitude} m: got {} expected {}",
+                oblique_cam.pitch,
+                expected_pitch
+            );
+
+            let mut nadir_cam = Camera::at_planet_spawn(pos);
+            nadir_cam.pos = pos;
+            let (nadir_target, nadir_body) = bmng_descent_camera_aim(pos, center, false);
+            assert!(nadir_target.sub(center).length() < 1e-9);
+            assert!(nadir_body.sub(center).length() < 1e-9);
+            nadir_cam.look_at(nadir_target, nadir_body);
+            assert!(
+                nadir_cam.pitch < -89.0,
+                "nadir pitch at {altitude} m: {}",
+                nadir_cam.pitch
+            );
+        }
+
+        let pos_high = bmng_descent_radial_position(center, 40_000_000.0);
+        assert!((bmng_descent_tangent_pitch_deg(pos_high, center) + 82.103).abs() < 0.01);
+        let pos_low = bmng_descent_radial_position(center, 10.0);
+        assert!((bmng_descent_tangent_pitch_deg(pos_low, center) + 0.102).abs() < 0.01);
     }
 }
