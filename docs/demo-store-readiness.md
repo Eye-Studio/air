@@ -42,6 +42,18 @@ The native host uses wgpu24; Cargo descriptions alone are not support evidence.
   inspected. No FPS, visual acceptance, network-offline proof, clean machine,
   or store upload. Next: static CRT or prerequisites doc plus clean-machine
   Vulkan/DX12 smoke. Handoff: `docs/agent-status.md` (same date section).
+  **Static MSVC CRT (opt-in, build-only wiring 2026-12-02):** set
+  `RUSTFLAGS=-Ctarget-feature=+crt-static` (or equivalent `rustflags` in
+  `.cargo/config.toml`) for the same `gl-native` release/`native-jolt` build;
+  `joltc-sys` then passes `cmake::Config::static_crt(true)` and CMake cache
+  `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded` at configure time when
+  `CARGO_CFG_TARGET_FEATURE` contains `crt-static`, aligning vendored Jolt
+  Release `/MT` with Rust (CMP0091; avoids LNK2038 when only
+  `USE_STATIC_MSVC_RUNTIME_LIBRARY` and cmake-rs `/MT` flags were set without the
+  property). Stage with `node tools/native-demo-package.mjs …
+  --require-static-crt` only after a successful link; the gate checks PE imports
+  (`staticVcImportsAbsent`) and does not prove runtime play, FPS, or clean-machine
+  closure. No static-CRT build was run in this worktree.
   **2026-12-02 DXC pair staging (tooling only):** opt-in
   `--dxc-runtime-dir <absolute-redist-directory>` on
   `tools/native-demo-package.mjs` validates caller-supplied

@@ -11,6 +11,15 @@ fn main() {
     generate_bindings(&flags).unwrap();
 }
 
+fn msvc_rust_links_static_crt() -> bool {
+    let Ok(features) = env::var("CARGO_CFG_TARGET_FEATURE") else {
+        return false;
+    };
+    features
+        .split(',')
+        .any(|feature| feature.trim() == "crt-static")
+}
+
 fn build_joltc() {
     let mut config = cmake::Config::new("JoltC");
 
@@ -19,9 +28,6 @@ fn build_joltc() {
     // On Windows, Rust always links against the non-debug CRT. Using the Debug
     // profile (which the cmake crate will sometimes pick by default) causes
     // Jolt/JoltC to be linked against the debug CRT, causing linker issues.
-    //
-    // Forcing Jolt and JoltC to be compiled with the non-debug CRT (/MT)
-    // doesn't change enough about the build to work.
     //
     // As a nice side effect, this ensures that we build with a known
     // configuration instead of accidentally enabling or disabling extra
@@ -35,6 +41,14 @@ fn build_joltc() {
     let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
     if target_os == "windows" && target_env == "msvc" {
         config.cxxflag("/EHsc");
+    }
+    if target_os == "windows" && target_env == "msvc" && msvc_rust_links_static_crt() {
+        println!("cargo:rerun-if-env-changed=CARGO_CFG_TARGET_FEATURE");
+        config.static_crt(true);
+        // CMP0091: vendored JoltC sets runtime from USE_STATIC_MSVC_RUNTIME_LIBRARY
+        // after cmake_dependent_option() but before project(), so /MT from cmake-rs
+        // alone left Jolt.lib on /MD (LNK2038). Force /MT at configure time.
+        config.define("CMAKE_MSVC_RUNTIME_LIBRARY", "MultiThreaded");
     }
 
     if target_os == "android" {
