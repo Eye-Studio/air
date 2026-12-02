@@ -22,6 +22,119 @@ use crate::settings::Settings;
 
 const SHUTDOWN_POLL_TIMEOUT: Duration = Duration::from_secs(30);
 
+/// Matches native touch virtual-stick policy (`TouchReducer::movement_axes`).
+const THUMBSTICK_RADIAL_DEADZONE: f32 = 0.20;
+
+const GAMEPLAY_ACTION_SET_NAME: &str = "gameplay";
+const MOVE_VECTOR2_ACTION_NAME: &str = "move";
+
+const LEFT_HAND_THUMBSTICK_PATH: &str = "/user/hand/left/input/thumbstick";
+
+/// Core interaction profiles suggested for left-thumbstick locomotion (no extension-only profiles).
+const LEFT_THUMBSTICK_INTERACTION_PROFILES: &[&str] = &[
+    "/interaction_profiles/oculus/touch_controller",
+    "/interaction_profiles/valve/index_controller",
+    "/interaction_profiles/microsoft/motion_controller",
+];
+
+/// Radial deadzone then remap to unit magnitude (continuous, not axis-aligned clip).
+pub(crate) fn apply_thumbstick_radial_deadzone(v: [f32; 2], deadzone: f32) -> [f32; 2] {
+    if v.iter().any(|component| !component.is_finite()) || !deadzone.is_finite() {
+        return [0.0; 2];
+    }
+    let dz = deadzone.clamp(0.0, 0.99);
+    let length = (v[0] * v[0] + v[1] * v[1]).sqrt();
+    if length <= f32::EPSILON {
+        return [0.0; 2];
+    }
+    if length <= dz {
+        return [0.0; 2];
+    }
+    let magnitude = ((length - dz) / (1.0 - dz)).min(1.0);
+    [v[0] / length * magnitude, v[1] / length * magnitude]
+}
+
+/// Map OpenXR thumbstick `VECTOR2F` (+X right, +Y forward per profile convention) to
+/// desktop `InputState::movement_axes` / `GamePlayer::advance` `[strafe, forward]`.
+pub(crate) fn map_thumbstick_to_player_movement_axes(v: [f32; 2]) -> [f64; 2] {
+    let v = apply_thumbstick_radial_deadzone(v, THUMBSTICK_RADIAL_DEADZONE);
+    [f64::from(v[0]), f64::from(v[1])]
+}
+
+/// Fixed locomotion heading from scene spawn (`default_camera().yaw`), matching desktop
+/// `GamePlayer::advance` when the camera is not driven — not head-relative movement.
+pub(crate) fn locomotion_yaw_degrees_from_scene_spawn(scene: &ActiveScene) -> f64 {
+    scene.default_camera().yaw
+}
+
+fn bounded_gameplay_dt_secs(last_tick: &mut Option<Instant>, now: Instant) -> f64 {
+    let dt = last_tick
+        .map(|prev| now.duration_since(prev).as_secs_f64())
+        .unwrap_or(1.0 / 72.0);
+    *last_tick = Some(now);
+    if !dt.is_finite() || dt < 0.0 {
+        0.0
+    } else {
+        dt.min(0.25)
+    }
+}
+
+fn create_and_suggest_gameplay_actions(
+    instance: &xr::Instance,
+) -> Result<(xr::ActionSet, xr::Action<xr::Vector2f>), String> {
+    let action_set = instance
+        .create_action_set(GAMEPLAY_ACTION_SET_NAME, "Gameplay", 0)
+        .map_err(|error| format!("OpenXR gameplay action set: {error:?}"))?;
+    let move_action = action_set
+        .create_action::<xr::Vector2f>(MOVE_VECTOR2_ACTION_NAME, "Move", &[])
+        .map_err(|error| format!("OpenXR move thumbstick action: {error:?}"))?;
+    let binding = instance
+        .string_to_path(LEFT_HAND_THUMBSTICK_PATH)
+        .map_err(|error| format!("OpenXR path {LEFT_HAND_THUMBSTICK_PATH}: {error:?}"))?;
+    for profile_path in LEFT_THUMBSTICK_INTERACTION_PROFILES {
+        let profile = instance
+            .string_to_path(profile_path)
+            .map_err(|error| format!("OpenXR path {profile_path}: {error:?}"))?;
+        match instance.suggest_interaction_profile_bindings(
+            profile,
+            &[xr::Binding::new(&move_action, binding)],
+        ) {
+            Err(xr::sys::Result::ERROR_PATH_UNSUPPORTED) => continue,
+            Err(error) => {
+                return Err(format!("OpenXR suggest {profile_path}: {error:?}"));
+            }
+            Ok(()) => {}
+        }
+    }
+    Ok((action_set, move_action))
+}
+
+fn read_focused_left_thumbstick_axes(
+    session: &xr::Session<xr::Vulkan>,
+    action_set: &xr::ActionSet,
+    move_action: &xr::Action<xr::Vector2f>,
+    session_focused: bool,
+) -> [f64; 2] {
+    if !session_focused {
+        return [0.0; 2];
+    }
+    if session
+        .sync_actions(std::slice::from_ref(&xr::ActiveActionSet::new(action_set)))
+        .is_err()
+    {
+        return [0.0; 2];
+    }
+    let state = match move_action.state(session, xr::Path::NULL) {
+        Ok(state) => state,
+        Err(_) => return [0.0; 2],
+    };
+    if !state.is_active {
+        return [0.0; 2];
+    }
+    let stick = state.current_state;
+    map_thumbstick_to_player_movement_axes([stick.x, stick.y])
+}
+
 /// Opt-in: absolute path to a trusted `openxr_loader.dll` (Windows). Unset → `Entry::load` default search.
 pub(crate) const ENV_OPENXR_LOADER_PATH: &str = "AIR_NATIVE_OPENXR_LOADER_PATH";
 
@@ -167,6 +280,7 @@ fn apply_session_state_event(
     counters: &mut OpenXrVrCounters,
     session: &xr::Session<xr::Vulkan>,
     session_running: &mut bool,
+    session_focused: &mut bool,
     session_terminal: &mut bool,
     state: xr::SessionState,
 ) -> Result<(), String> {
@@ -181,14 +295,18 @@ fn apply_session_state_event(
                 *session_running = true;
             }
         }
+        xr::SessionState::FOCUSED => *session_focused = true,
+        xr::SessionState::VISIBLE | xr::SessionState::SYNCHRONIZED => *session_focused = false,
         xr::SessionState::STOPPING => {
             *session_running = false;
+            *session_focused = false;
             session
                 .end()
                 .map_err(|error| format!("OpenXR session end: {error:?}"))?;
         }
         xr::SessionState::EXITING | xr::SessionState::LOSS_PENDING => {
             *session_running = false;
+            *session_focused = false;
             *session_terminal = true;
         }
         _ => {}
@@ -261,6 +379,12 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         .create_reference_space(xr::ReferenceSpaceType::LOCAL, xr::Posef::IDENTITY)
         .map_err(|error| format!("OpenXR reference space: {error}"))?;
 
+    let (gameplay_action_set, move_thumbstick) = create_and_suggest_gameplay_actions(&instance)?;
+    xr_session
+        .session
+        .attach_action_sets(&[&gameplay_action_set])
+        .map_err(|error| format!("OpenXR attach gameplay action set: {error:?}"))?;
+
     let mut bridge = VulkanOpenXrStereoSwapchainBridge::create(
         &instance,
         system,
@@ -309,16 +433,18 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         render_origin_v.z as f64,
     ];
     let world_from_local = world_from_local_for_scene(&scene)?;
+    let locomotion_yaw = locomotion_yaw_degrees_from_scene_spawn(&scene);
 
     #[cfg(feature = "native-jolt")]
     let mut player = crate::player::gameplay::GamePlayer::new(&scene)
-        .map_err(|error| error.to_string())?
-        .flatten();
+        .map_err(|error| error.to_string())?;
     #[cfg(not(feature = "native-jolt"))]
     let mut player: Option<crate::player::gameplay::GamePlayer> = None;
 
     let start = Instant::now();
     let mut session_running = false;
+    let mut session_focused = false;
+    let mut last_gameplay_tick = None::<Instant>;
     let acquire_timeout = xr_duration_millis(qa.acquire_timeout_ms);
     let mut event_buffer = xr::EventDataBuffer::new();
     let mut session_terminal = false;
@@ -341,6 +467,7 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
                         &mut counters,
                         &xr_session.session,
                         &mut session_running,
+                        &mut session_focused,
                         &mut session_terminal,
                         changed.state(),
                     )?;
@@ -395,9 +522,24 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         }
 
         let time = start.elapsed().as_secs_f32();
+        let now = Instant::now();
+        let frame_dt = bounded_gameplay_dt_secs(&mut last_gameplay_tick, now);
+        let movement_axes = read_focused_left_thumbstick_axes(
+            &xr_session.session,
+            &gameplay_action_set,
+            &move_thumbstick,
+            session_focused,
+        );
         #[cfg(feature = "native-jolt")]
         if let Some(player) = player.as_mut() {
-            let _ = player.advance(1.0 / 72.0, 0.0, [0.0, 0.0], false, false, false);
+            let _ = player.advance(
+                frame_dt,
+                locomotion_yaw,
+                movement_axes,
+                false,
+                session_focused,
+                false,
+            );
         }
 
         let gameplay = player.as_ref().map(|p| p.snapshot());
@@ -462,6 +604,62 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
 
 fn vulkan_openxr_error(error: VulkanOpenXrError) -> String {
     error.to_string()
+}
+
+#[cfg(test)]
+mod thumbstick_mapping_tests {
+    use super::*;
+
+    fn close(a: [f64; 2], b: [f64; 2]) {
+        assert!((a[0] - b[0]).abs() < 1e-6 && (a[1] - b[1]).abs() < 1e-6, "{a:?} vs {b:?}");
+    }
+
+    #[test]
+    fn deadzone_zeros_small_deflection() {
+        let out = apply_thumbstick_radial_deadzone([0.1, 0.0], THUMBSTICK_RADIAL_DEADZONE);
+        assert_eq!(out, [0.0, 0.0]);
+    }
+
+    #[test]
+    fn deadzone_preserves_direction_and_rescales_magnitude() {
+        let v = apply_thumbstick_radial_deadzone([0.0, 1.0], THUMBSTICK_RADIAL_DEADZONE);
+        assert!((v[0]).abs() < 1e-6);
+        assert!((v[1] - 1.0).abs() < 1e-6);
+        let diag = apply_thumbstick_radial_deadzone([1.0, 1.0], THUMBSTICK_RADIAL_DEADZONE);
+        let len = (diag[0] * diag[0] + diag[1] * diag[1]).sqrt();
+        assert!((len - 1.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn invalid_components_neutralize() {
+        assert_eq!(
+            map_thumbstick_to_player_movement_axes([f32::NAN, 0.5]),
+            [0.0, 0.0]
+        );
+        assert_eq!(
+            map_thumbstick_to_player_movement_axes([0.5, f32::INFINITY]),
+            [0.0, 0.0]
+        );
+    }
+
+    #[test]
+    fn maps_xy_to_strafe_and_forward_like_desktop_axes() {
+        close(
+            map_thumbstick_to_player_movement_axes([1.0, 0.0]),
+            [1.0, 0.0],
+        );
+        let forward = map_thumbstick_to_player_movement_axes([0.0, 0.8]);
+        assert!(forward[1] > 0.5 && forward[0].abs() < 1e-6);
+    }
+
+    #[test]
+    fn spawn_yaw_matches_default_camera() {
+        let scene = ActiveScene::new(GameSceneKind::LabRoom);
+        assert!(
+            (locomotion_yaw_degrees_from_scene_spawn(&scene) - scene.default_camera().yaw).abs()
+                < 1e-9
+        );
+    }
 }
 
 #[cfg(test)]

@@ -136,7 +136,7 @@ Before each **`unsafe`** `submit_openxr_stereo_gameplay_frame` and during any in
 | --- | --- | --- |
 | CLI | `native/src/cli.rs` | Optional `--vr` with optional `--scene <id>`; default scene **lab-room** when absent; ordinary desktop launch unchanged without `--vr` |
 | Entry | `native/src/lib.rs` | `--vr` → `gfx::run_vr_launch` (no winit loop); missing feature exits 2 |
-| Orchestration | `native/src/gfx/openxr_gameplay_host.rs` | `load_openxr_entry` (`Entry::load` or opt-in `Entry::load_from` via `AIR_NATIVE_OPENXR_LOADER_PATH`) → instance (`khr_vulkan_enable2`) → `create_session_with_guard` → stereo bridge → `new_from_vulkan_openxr_session` → scene load + Pro warmup → `attest_openxr_queue_exclusive` → `Session::begin` after **Ready** → poll **Ready/STOPPING/EXITING/LOSS_PENDING** (own session only) → per visible frame **`unsafe`** `submit_openxr_stereo_gameplay_frame` (runtime-sized eyes, projection layer, not clear-only) |
+| Orchestration | `native/src/gfx/openxr_gameplay_host.rs` | `load_openxr_entry` (`Entry::load` or opt-in `Entry::load_from` via `AIR_NATIVE_OPENXR_LOADER_PATH`) → instance (`khr_vulkan_enable2`) → `create_session_with_guard` → **`attach_action_sets` once** (gameplay action set + left-thumbstick `VECTOR2F`; suggest Oculus Touch / Valve Index / Microsoft motion profiles bound to `/user/hand/left/input/thumbstick`; optional profiles may return **`XR_ERROR_PATH_UNSUPPORTED`**) → stereo bridge → `new_from_vulkan_openxr_session` → scene load + Pro warmup → `attest_openxr_queue_exclusive` → `Session::begin` after **Ready** → poll **READY/FOCUSED/VISIBLE/STOPPING/EXITING/LOSS_PENDING** (own session only) → on **FOCUSED** frames: `sync_actions`, radial deadzone, map to `GamePlayer::advance` (`advance(dt, yaw, [strafe, forward], sprint, controlled, jump)` with bounded `dt`, fixed spawn `yaw` via `ActiveScene::default_camera` — **not** head-relative) and neutral axes when unfocused/inactive/invalid → per visible frame **`unsafe`** `submit_openxr_stereo_gameplay_frame` (runtime-sized eyes, tracked head poses independent of actor; **no** camera/ball follow — actor locomotion only) |
 | Shutdown | same | QA cap calls **`Session::request_exit`**; poll until **STOPPING** (30 s cap) then **`Session::end` only on STOPPING**; no stereo submit during shutdown pending or after **EXITING**/**LOSS_PENDING**; begin/end/stereo failures return `Err` |
 | LOCAL anchor | `world_from_local_for_scene` | `ActiveScene::default_camera` + `Camera::basis_for_scene` → `RigidPose::looking_at` (lab spawn into room) |
 | Settings | `GpuRenderer::admit_presentation_settings` | Motion blur / DOF / lens gated; host clamps scene defaults before warmup |
@@ -160,16 +160,16 @@ Before each **`unsafe`** `submit_openxr_stereo_gameplay_frame` and during any in
 
 No live OpenXR session, GPU, or imported swapchain image in unit tests.
 
-With `openxr-vulkan` on Windows, `gfx::openxr_gameplay_host::loader_path_tests` cover `admit_trusted_openxr_loader_path` (absolute vs relative, including UNC) — **no** `Entry::load_from` in tests.
+With `openxr-vulkan` on Windows, `gfx::openxr_gameplay_host::loader_path_tests` cover `admit_trusted_openxr_loader_path` (absolute vs relative, including UNC) — **no** `Entry::load_from` in tests. `thumbstick_mapping_tests` cover radial deadzone, invalid neutralization, axis mapping, and spawn-heading helper — **no** live OpenXR session.
 
 ## Remaining gates (not closed here)
 
 | Gate | Owner / notes |
 | --- | --- |
-| **Device** | Session `begin`/event loop; action sets; optional frame-profile features after session adapter known; HMD GPU limits witness beyond CPU descriptor admission |
+| **Device** | Optional frame-profile features after session adapter known; HMD GPU limits witness beyond CPU descriptor admission; field verify left-thumbstick bindings per runtime/profile |
 | **Queue / layout lifecycle** | Post-render **present/compositor** layout before runtime compose not encoded (OpenXR release assumes COLOR_ATTACHMENT_OPTIMAL after wgpu blit); HAL init + wgpu render ordering **documented as host-serialized**, not runtime-verified; no shared HAL queue lock shipped |
 | **Swapchain** | Acquire/wait/init/import/release + projection layer submission wired in gameplay transaction; depth swapchains absent |
 | **Render** | Dual-eye Pro encode on session device shipped via **`unsafe`** `submit_openxr_stereo_gameplay_frame`; visible HMD / `VISIBLE` sustained acceptance not closed |
 | **Runtime** | Installed OpenXR loader/runtime; `VISIBLE` sustained frame gate; focus/recenter/reconnect; visible HMD acceptance |
-| **App** | `--vr` host loop shipped; visible-HMD sustain, install/packaging, registry — **open** |
+| **App** | `--vr` host loop shipped; left-thumbstick actor locomotion only (no right hand, buttons, jump, sprint, menu); tracking anchor / camera follow unchanged; predicted-display-time locomotion + room-scale heading — **open**; visible-HMD sustain, install/packaging, registry — **open** |
 | **Browser / MetalFX** | Out of scope |
