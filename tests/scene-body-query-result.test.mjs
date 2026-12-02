@@ -36,6 +36,7 @@ test('opaque result performs exactly one unconditional body query and preserves 
   assert.match(actual, /return SceneTraceResult\(hit, tBody\);/);
   const projected = actual.replace('traceOpaqueSceneResult(', 'traceOpaqueSceneEx(')
     .replace('-> SceneTraceResult', '-> Hit')
+    .replace('sampleGroundTexture(bodyN, photoFootprint, rd)', 'sampleGroundTexture(bodyN, photoFootprint)')
     .replace('return SceneTraceResult(hit, tBody);', 'return hit;');
   assert.equal(projected, fn(baseline.scene, 'traceOpaqueSceneEx'));
   assert.match(scene, /struct SceneTraceResult\s*\{\s*hit: Hit,\s*bodyDistance: f32,\s*\}/);

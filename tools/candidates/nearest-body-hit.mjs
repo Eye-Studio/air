@@ -38,8 +38,13 @@ export function applyNearestBodyHitGraph(graph, functionRange = range) {
   for (const [name, pin] of Object.entries(PINS)) {
     const found = functionRange(source, name);
     if (!found || source.slice(found.start, found.end) !== found.text) throw Error(`Nearest body invalid range: ${name}`);
+    // a3d118fbb adds the view ray only to material sampling, not hit selection.
+    const groundCall = 'sampleGroundTexture(bodyN, photoFootprint, rd)';
+    const pinSource = name === 'traceOpaqueSceneResult' && found.text.includes(groundCall)
+      ? once(found.text, groundCall, 'sampleGroundTexture(bodyN, photoFootprint)')
+      : found.text;
     let hash = 2166136261;
-    for (const c of found.text) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0;
+    for (const c of pinSource) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0;
     if (hash !== pin) throw Error(`Nearest body canonical drift: ${name}`);
     funcs[name] = found.text;
   }

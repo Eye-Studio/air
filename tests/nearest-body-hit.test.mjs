@@ -25,6 +25,7 @@ test('pure graph transform changes only Expand; full APIs, explicit patches and 
     'intersectGlobalRelief(ro, rd, 0.01, 1.0e12)'), fn(base, 'intersectGravityBodyHit'));
   assert.match(fn(changed, 'nearestBodyReliefDistance'), /let tExit = min\(maxT, shell.y\);/);
   assert.match(fn(changed, 'traceScene'), /nearestBodyScene/);
+  assert.match(fn(changed, 'nearestBodyOpaque'), /sampleGroundTexture\(bodyN, photoFootprint, rd\)/);
   assert.ok(changed.endsWith(base.replace(fn(base, 'traceScene'), fn(changed, 'traceScene'))));
   assert.deepEqual(applyNearestBodyHitGraph(graph).files, candidate.files);
   assert.deepEqual(manifest.buildSpecularTransportWGSL(ray, options).files, graph.files);
