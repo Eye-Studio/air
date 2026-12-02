@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Chrome idle cadence coordinator run on b6af4ada5 (2026-12-02)
+
+Desktop Chrome, loopback HTTP `127.0.0.1`, 64x64 backing and CSS, tab
+active and focused. `schedule=timer&fence=1`: wall clock 8018.3 ms,
+373 completed GPU submissions, 21 RAF callbacks, 0 focus/hidden
+observations; submit-interval median/p95 21.0/25.3 ms; fence completion
+median/p95 3.6/5.9 ms; RAF median/p95 10.0/1004.8 ms. Adapter:
+Nvidia Ampere, non-fallback. Separate 16-interval arms (same host/size):
+Canvas 2D RAF median/p95 10.05/1009.8 ms; WebGPU bitmap RAF 1003.0/1008.8 ms
+with fence median 3.6 ms. Evidence is RAF and queue timing only, not
+compositor-displayed frames. Direct WebGPU canvas is not required to
+reproduce; bitmap is diagnostic, not a workaround. Next: measured
+compositor/displayed presents plus idle control, isolated from user tabs;
+no shipping scheduling change; do not assign Chrome root cause from this
+receipt. QA tab and server closed.
+
 ## Rocket RGB aerial field A/B/A (2026-12-02)
 
 Loopback in-app browser, same stationary launch-pad camera, regional-v1
