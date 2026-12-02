@@ -92,9 +92,10 @@ test('primary sky and direct manifest wire compact coverage, not multi-tap prefi
   assert.match(primaryBody, /cloudPrimaryPixelFilterActiveFromShell\(rd, shell\)/);
 
   const { ray, manifest } = await loadRayTransport('direct');
-  const sky = ray.createRaySkyWGSL();
+  const sky = ray.createRaySkyWGSL({ primarySkyFootprint: true });
   assert.match(sky, /integratePrimarySkyClouds\(rd, stratifyUv, -1\.0\)/);
   assert.match(sky, /fn getPrimarySkyColorAt\(rd: vec3f, baseUv: vec2f\)/);
+  assert.doesNotMatch(ray.createRaySkyWGSL(), /integratePrimarySkyClouds\(rd, stratifyUv/);
 
   const graph = manifest.buildDirectTransportWGSL(ray, {
     maxSpheres: 32,

@@ -3,7 +3,7 @@
     proPrimarySkyMiss = false,
     pointDiffuseSky = false,
     stellarRadiometry = false,
-    primarySkyFootprint = true,
+    primarySkyFootprint = false,
   } = {}) {
     if (typeof proPrimarySkyMiss !== 'boolean') throw TypeError('Pro primary sky must be boolean');
     if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
