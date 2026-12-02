@@ -117,6 +117,8 @@ impl SceneBuffers {
             .is_some_and(|snapshot| snapshot.packet.is_some())
     }
 
+    /// Shadow-BVH packet admission and `queue.write_buffer`. Android frame-profile
+    /// attributes the upload segment immediately after this call in `renderer.rs`.
     pub fn upload_character(
         &mut self,
         device: &wgpu::Device,

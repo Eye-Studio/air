@@ -3,6 +3,23 @@ name: air-character-rendering
 description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning, ray/raster character agreement, depth occlusion, and animated shadow silhouettes in Eye-Studio/air."
 ---
 
+Android Orbit warm CPU attribution (2026-12-03, diagnostic only): emulator
+GFXStream two windows internal 540×1200, BMNG off — reported ~33 ms medians on
+legacy `character.prepare` + `scene_buffers.upload_character` host buckets and
+~45 ms present cadence (separate Glass GPU ~34 ms). No bounded exact CPU
+optimization shipped: exact shadow-refit reuse (+34% moving matrix on synthetic
+probe), constructor-flag fusion (successor 37940882), and refit-only vertex
+dedup (operation-count, not frame-speed) remain rejected; `positions_and_normals`
+fusion already integrated (~4% Earth prep, not phone FPS). Added compile-time
+Android profile splits only: `pose` (mixer sample), `skin` (CPU skin +
+`upload_pose`), `refit` (camera-relative model + full BVH refit), `upload`
+(finite gate + `queue.write_buffer`) via `CharacterPrepareBreakdownClock` → log
+`frame-profile CPU-character {label} n=120 pose/skin/refit/upload median-ms=`.
+Zero `Instant` timers when `android-frame-profile` is off. Invariants unchanged:
+same animation, previous positions, shadow packet layout, finite admission.
+Regression: `breakdown_clock_tests` + `character_shadow_packet_finite_tests`;
+runtime Orbit medians not re-run in this worktree (no build claim).
+
 # Air Character Rendering
 
 Empty legacy prefix: docs/empty-character-upload-2026-11-13.md. Initial/steady

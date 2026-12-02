@@ -31,6 +31,7 @@ struct GpuProfiling {
 }
 
 const PREPARE_CPU: usize = 6;
+const CHARACTER_CPU: usize = 4;
 
 pub struct FrameProfile {
     gpu: Option<GpuProfiling>,
@@ -38,6 +39,8 @@ pub struct FrameProfile {
     cpu_samples: Vec<[f64; 6]>,
     prepare_label: String,
     prepare_samples: Vec<[f64; PREPARE_CPU]>,
+    character_label: String,
+    character_samples: Vec<[f64; CHARACTER_CPU]>,
     previous_present: Option<std::time::Instant>,
     present_intervals_ms: Vec<f64>,
 }
@@ -47,37 +50,75 @@ pub fn android_prepare_breakdown_active() -> bool {
     cfg!(all(target_os = "android", feature = "android-frame-profile")) && requested()
 }
 
-pub(super) struct PrepareBreakdownClock {
-    last: std::time::Instant,
-    out: [f64; PREPARE_CPU],
-    index: usize,
+pub fn android_character_breakdown_active() -> bool {
+    android_prepare_breakdown_active()
 }
 
-impl PrepareBreakdownClock {
-    pub fn start() -> Self {
-        let t0 = std::time::Instant::now();
-        Self {
-            last: t0,
-            out: [0.; PREPARE_CPU],
-            index: 0,
+macro_rules! breakdown_clock {
+    ($name:ident, $slots:expr) => {
+        pub(super) struct $name {
+            last: std::time::Instant,
+            out: [f64; $slots],
+            index: usize,
         }
+
+        impl $name {
+            pub fn start() -> Self {
+                let t0 = std::time::Instant::now();
+                Self {
+                    last: t0,
+                    out: [0.; $slots],
+                    index: 0,
+                }
+            }
+
+            pub fn mark(&mut self) {
+                if self.index >= $slots {
+                    return;
+                }
+                let now = std::time::Instant::now();
+                self.out[self.index] = (now - self.last).as_secs_f64() * 1000.;
+                self.index += 1;
+                self.last = now;
+            }
+
+            pub fn finish(mut self) -> [f64; $slots] {
+                if self.index < $slots {
+                    self.mark();
+                }
+                self.out
+            }
+        }
+    };
+}
+
+breakdown_clock!(PrepareBreakdownClock, PREPARE_CPU);
+breakdown_clock!(CharacterPrepareBreakdownClock, CHARACTER_CPU);
+
+#[cfg(test)]
+mod breakdown_clock_tests {
+    use super::{CharacterPrepareBreakdownClock, PrepareBreakdownClock, CHARACTER_CPU, PREPARE_CPU};
+
+    #[test]
+    fn prepare_breakdown_clock_records_six_segments() {
+        let mut clock = PrepareBreakdownClock::start();
+        for _ in 0..PREPARE_CPU.saturating_sub(1) {
+            clock.mark();
+        }
+        let out = clock.finish();
+        assert_eq!(out.len(), PREPARE_CPU);
+        assert!(out.iter().all(|v| v.is_finite() && *v >= 0.));
     }
 
-    pub fn mark(&mut self) {
-        if self.index >= PREPARE_CPU {
-            return;
+    #[test]
+    fn character_breakdown_clock_records_four_segments() {
+        let mut clock = CharacterPrepareBreakdownClock::start();
+        for _ in 0..CHARACTER_CPU.saturating_sub(1) {
+            clock.mark();
         }
-        let now = std::time::Instant::now();
-        self.out[self.index] = (now - self.last).as_secs_f64() * 1000.;
-        self.index += 1;
-        self.last = now;
-    }
-
-    pub fn finish(mut self) -> [f64; PREPARE_CPU] {
-        if self.index < PREPARE_CPU {
-            self.mark();
-        }
-        self.out
+        let out = clock.finish();
+        assert_eq!(out.len(), CHARACTER_CPU);
+        assert!(out.iter().all(|v| v.is_finite() && *v >= 0.));
     }
 }
 
@@ -143,6 +184,8 @@ impl FrameProfile {
             cpu_samples: Vec::new(),
             prepare_label: String::new(),
             prepare_samples: Vec::new(),
+            character_label: String::new(),
+            character_samples: Vec::new(),
             previous_present: None,
             present_intervals_ms: Vec::with_capacity(WINDOW),
         })
@@ -392,6 +435,21 @@ impl FrameProfile {
             self.prepare_samples.clear();
         }
     }
+
+    pub fn character_cpu(&mut self, label: &str, values: [f64; CHARACTER_CPU]) {
+        if self.character_label != label {
+            self.character_label = label.to_owned();
+            self.character_samples.clear();
+        }
+        self.character_samples.push(values);
+        if self.character_samples.len() == WINDOW {
+            log::info!(
+                "frame-profile CPU-character {label} n={WINDOW} pose/skin/refit/upload median-ms={:?}",
+                medians(&self.character_samples)
+            );
+            self.character_samples.clear();
+        }
+    }
 }
 
 pub(super) fn glass_stage_slot(id: &str) -> Option<usize> {
@@ -518,18 +576,5 @@ mod tests {
         assert!(gpu_timestamps_admitted(FEATURES));
         assert!(!gpu_timestamps_admitted(wgpu::Features::TIMESTAMP_QUERY));
         assert!(!gpu_timestamps_admitted(wgpu::Features::empty()));
-    }
-
-    #[test]
-    fn prepare_breakdown_clock_records_six_segments() {
-        let mut clock = PrepareBreakdownClock::start();
-        clock.mark();
-        clock.mark();
-        clock.mark();
-        clock.mark();
-        clock.mark();
-        let out = clock.finish();
-        assert_eq!(out.len(), PREPARE_CPU);
-        assert!(out.iter().all(|v| v.is_finite() && *v >= 0.));
     }
 }

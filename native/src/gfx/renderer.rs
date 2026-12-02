@@ -275,6 +275,7 @@ struct GameplayFramePrepared {
     fog_frame: Option<[f32; 32]>,
     profile_slot: Option<usize>,
     prepare_cpu_ms: Option<[f64; 6]>,
+    character_cpu_ms: Option<[f64; 4]>,
 }
 
 fn openxr_swapchain_wgpu_formats() -> [wgpu::TextureFormat; 2] {
@@ -1743,6 +1744,9 @@ impl GpuRenderer {
                 if let Some(breakdown) = prepared.prepare_cpu_ms {
                     p.prepare_cpu(&profile_label, breakdown);
                 }
+                if let Some(breakdown) = prepared.character_cpu_ms {
+                    p.character_cpu(&profile_label, breakdown);
+                }
             }
         }
 
@@ -2345,13 +2349,48 @@ impl GpuRenderer {
         if let Some(clock) = prepare_clock.as_mut() {
             clock.mark();
         }
-        let character_uniforms = if draw_scene && ray_ready && !suppress_local_character {
+        let (character_uniforms, character_cpu_ms) = if draw_scene && ray_ready && !suppress_local_character
+        {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
                     character.reset_scene(scene);
                     self.reset_character = false;
                 }
-                let uniforms = if let Some(camera_view) = presentation_view.as_ref() {
+                let mut character_clock = (super::frame_profile::android_character_breakdown_active()
+                    && self.frame_profile.is_some())
+                .then(super::frame_profile::CharacterPrepareBreakdownClock::start);
+                let uniforms = if let Some(clock) = character_clock.as_mut() {
+                    if let Some(camera_view) = presentation_view.as_ref() {
+                        character.prepare_with_camera_view_and_breakdown(
+                            &self.queue,
+                            time as f64,
+                            camera_ref,
+                            scene,
+                            &self.frame_state,
+                            render_w,
+                            render_h,
+                            reset_motion,
+                            gameplay.map(|g| &g.character),
+                            gameplay.map(|g| g.spheres.as_slice()),
+                            camera_view,
+                            clock,
+                        )
+                    } else {
+                        character.prepare_with_breakdown(
+                            &self.queue,
+                            time as f64,
+                            camera_ref,
+                            scene,
+                            &self.frame_state,
+                            render_w,
+                            render_h,
+                            reset_motion,
+                            gameplay.map(|g| &g.character),
+                            gameplay.map(|g| g.spheres.as_slice()),
+                            clock,
+                        )
+                    }
+                } else if let Some(camera_view) = presentation_view.as_ref() {
                     character.prepare_with_camera_view(
                         &self.queue,
                         time as f64,
@@ -2383,14 +2422,18 @@ impl GpuRenderer {
                 self.scene_buffers
                     .upload_character(&self.device, &self.queue, &character.shadow.data)
                     .map_err(|error| format!("Character BVH upload: {error}"))?;
+                let character_cpu_ms = character_clock.map(|mut clock| {
+                    clock.mark();
+                    clock.finish()
+                });
                 self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
                 self.frame_state.character_tri_count = 0.;
-                Some(uniforms)
+                (Some(uniforms), character_cpu_ms)
             } else {
-                None
+                (None, None)
             }
         } else {
-            None
+            (None, None)
         };
         if let Some(clock) = prepare_clock.as_mut() {
             clock.mark();
@@ -2525,6 +2568,7 @@ impl GpuRenderer {
             fog_frame,
             profile_slot,
             prepare_cpu_ms,
+            character_cpu_ms,
         })
     }
 

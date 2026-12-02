@@ -121,6 +121,7 @@ impl NativeCharacter {
             state,
             sphere_positions,
             None,
+            None,
         )
     }
 
@@ -153,6 +154,70 @@ impl NativeCharacter {
             state,
             sphere_positions,
             Some(camera_view),
+            None,
+        )
+    }
+
+    /// Same as [`Self::prepare`] but records Android opt-in character CPU splits.
+    pub(crate) fn prepare_with_breakdown(
+        &mut self,
+        queue: &wgpu::Queue,
+        time: f64,
+        camera: &Camera,
+        scene: &ActiveScene,
+        settings: &FrameState,
+        width: u32,
+        height: u32,
+        reset: bool,
+        state: Option<&crate::player::gameplay::CharacterState>,
+        sphere_positions: Option<&[Vec3]>,
+        breakdown: &mut super::frame_profile::CharacterPrepareBreakdownClock,
+    ) -> Result<[f32; 128], String> {
+        self.prepare_projection(
+            queue,
+            time,
+            camera,
+            scene,
+            settings,
+            width,
+            height,
+            reset,
+            state,
+            sphere_positions,
+            None,
+            Some(breakdown),
+        )
+    }
+
+    /// Same as [`Self::prepare_with_camera_view`] with Android character CPU splits.
+    pub(crate) fn prepare_with_camera_view_and_breakdown(
+        &mut self,
+        queue: &wgpu::Queue,
+        time: f64,
+        camera: &Camera,
+        scene: &ActiveScene,
+        settings: &FrameState,
+        width: u32,
+        height: u32,
+        reset: bool,
+        state: Option<&crate::player::gameplay::CharacterState>,
+        sphere_positions: Option<&[Vec3]>,
+        camera_view: &crate::presentation::CameraView,
+        breakdown: &mut super::frame_profile::CharacterPrepareBreakdownClock,
+    ) -> Result<[f32; 128], String> {
+        self.prepare_projection(
+            queue,
+            time,
+            camera,
+            scene,
+            settings,
+            width,
+            height,
+            reset,
+            state,
+            sphere_positions,
+            Some(camera_view),
+            Some(breakdown),
         )
     }
 
@@ -169,6 +234,7 @@ impl NativeCharacter {
         state: Option<&crate::player::gameplay::CharacterState>,
         sphere_positions: Option<&[Vec3]>,
         camera_view: Option<&crate::presentation::CameraView>,
+        mut breakdown: Option<&mut super::frame_profile::CharacterPrepareBreakdownClock>,
     ) -> Result<[f32; 128], String> {
         if let Some(state) = state {
             self.feet = state.feet;
@@ -177,6 +243,9 @@ impl NativeCharacter {
             self.pose.sample_blended(&self.mesh, &state.samples)?;
         } else {
             self.pose.sample(&self.mesh, "idle", time, true)?;
+        }
+        if let Some(clock) = breakdown.as_deref_mut() {
+            clock.mark();
         }
         self.pose
             .positions_and_normals(&self.mesh, &mut self.positions, &mut self.normals);
@@ -190,6 +259,9 @@ impl NativeCharacter {
         };
         self.pass
             .upload_pose(queue, &self.positions, &self.normals, previous)?;
+        if let Some(clock) = breakdown.as_deref_mut() {
+            clock.mark();
+        }
         let mut u = [0.; 128];
         u[..16].copy_from_slice(&frame::pack_actor_view_projection(
             camera_view,
@@ -275,6 +347,9 @@ impl NativeCharacter {
             u[96..112].copy_from_slice(&model);
         }
         self.shadow.refit(&self.positions, &self.mesh.uvs, &model);
+        if let Some(clock) = breakdown.as_deref_mut() {
+            clock.mark();
+        }
         Ok(u)
     }
 
