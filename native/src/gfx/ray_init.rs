@@ -8,8 +8,8 @@ use super::{
     pro_frame::ProFrameGraph, shader_profile::ShaderProfile, shader_progress::ShaderProgress,
 };
 use crate::gfx::textures::{
-    mipmap::MipmapPass, resource_root, DecodedSceneTextures, SceneTextureRequirements,
-    SceneTextures,
+    earth_overview_mip_qa_requested, mipmap::MipmapPass, resource_root,
+    DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
 };
 
 #[cfg(test)]
@@ -161,6 +161,9 @@ pub fn spawn_ray_warmup(
                     e
                 })?;
                 let reserve_spawn_terrain = request.earth_spawn_imagery;
+                let overview_parent_mip_qa = earth_overview_mip_qa_requested();
+                let needs_terrain_mipmap_pass =
+                    reserve_spawn_terrain || overview_parent_mip_qa;
                 let needs_lab_mipmaps = decoded.needs_lab_mipmaps();
                 let mipmaps = if needs_lab_mipmaps {
                     progress.start("materialMipmaps");
@@ -176,14 +179,22 @@ pub fn spawn_ray_warmup(
                 } else {
                     None
                 };
-                let terrain_mipmaps = if reserve_spawn_terrain {
+                let terrain_mipmaps = if needs_terrain_mipmap_pass {
                     match pollster::block_on(MipmapPass::new_with_format(
                         &device,
                         wgpu::TextureFormat::Rgba8UnormSrgb,
                     )) {
                         Ok(pass) => Some(pass),
                         Err(error) => {
-                            log::warn!("Spawn imagery optional terrain mipmap pass unavailable: {error}");
+                            if reserve_spawn_terrain {
+                                log::warn!(
+                                    "Spawn imagery optional terrain mipmap pass unavailable: {error}"
+                                );
+                            } else {
+                                log::warn!(
+                                    "Overview parent mip QA sRGB mipmap pass unavailable: {error}"
+                                );
+                            }
                             None
                         }
                     }
@@ -300,7 +311,11 @@ pub fn spawn_ray_warmup(
                     } else {
                         earth_spawn_terrain_tile
                     },
-                    spawn_terrain_mipmap_pass: terrain_mipmaps,
+                    spawn_terrain_mipmap_pass: if reserve_spawn_terrain {
+                        terrain_mipmaps
+                    } else {
+                        None
+                    },
                     graph,
                     character,
                     rigid,

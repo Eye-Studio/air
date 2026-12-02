@@ -35,7 +35,8 @@ try {
   textures = await window.EngineWebGPUTextures.createWebGPUSceneTextures(device,
     { surfaceImagery: true, limitBitmapForTexture: async bitmap => bitmap });
   let material = window.EngineShaderChunks.webgpuRay.createRaySceneWGSL();
-  material = material.slice(material.indexOf('fn sampleGroundTexture('), material.indexOf('fn sampleNightTexture('));
+  const materialStart = material.indexOf('const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN');
+  material = material.slice(materialStart, material.indexOf('fn sampleNightTexture('));
   const module = device.createShaderModule({ code: `
 struct Params { terrainTile: vec4f, cameraHeight: f32, rayDistance: f32 };
 @group(0) @binding(0) var<uniform> u: Params;
@@ -52,7 +53,7 @@ ${material}
 @compute @workgroup_size(8) fn main(@builtin(global_invocation_id) id:vec3u) {
   if (id.x < arrayLength(&points)) {
     let footprint = u.rayDistance * tan(radians(uFov())*.5) / uResolution().y;
-    colors[id.x] = vec4f(sampleGroundTexture(points[id.x].xyz, footprint),1.);
+    colors[id.x] = vec4f(sampleGroundTexture(points[id.x].xyz, footprint, vec3f(0.,0.,-1.)),1.);
   }
 }` });
   const diagnostics = await module.getCompilationInfo();

@@ -350,15 +350,44 @@ impl DecodedSceneTextures {
             ..Default::default()
         });
 
+        let overview_mip_qa = earth_overview_mip_qa_requested();
+        let (ground_levels, overview_ground_mips) = if overview_mip_qa {
+            if let Some(pass) = terrain_mipmaps {
+                (
+                    mipmap::mip_level_count(decoded.ground.width, decoded.ground.height)?,
+                    Some(pass),
+                )
+            } else {
+                log::info!(
+                    "AIR_NATIVE_EARTH_OVERVIEW_MIP_QA=1 but no sRGB terrain mipmap pass; parent ground stays single-level"
+                );
+                (1, None)
+            }
+        } else {
+            (1, None)
+        };
         let ground = upload_rgba_format(
             device,
             queue,
             &decoded.ground.pixels,
             decoded.ground.width,
             decoded.ground.height,
-            1,
+            ground_levels,
             wgpu::TextureFormat::Rgba8UnormSrgb,
         );
+        if let Some(pass) = overview_ground_mips {
+            let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("earth-overview-parent-mipmaps"),
+            });
+            pass.encode(device, &mut encoder, &ground)?;
+            queue.submit([encoder.finish()]);
+            log::info!(
+                "Earth overview parent BMNG mip QA: {}x{} / {} sRGB levels (opt-in)",
+                decoded.ground.width,
+                decoded.ground.height,
+                ground.mip_level_count()
+            );
+        }
         let night = upload_decoded(device, queue, &decoded.night);
         let lab_image = |image: &DecodedImage| -> Result<wgpu::Texture, String> {
             let levels = if mipmaps.is_some() {
@@ -955,6 +984,31 @@ pub fn project_root() -> PathBuf {
 
 pub fn resource_root() -> Result<PathBuf, String> {
     Ok(crate::platform::assets::discover()?.root().to_path_buf())
+}
+
+/// Opt-in Planet QA (`AIR_NATIVE_EARTH_OVERVIEW_MIP_QA=1`): build parent BMNG mips
+/// with the shared sRGB terrain mipmap pass when warmup provides it.
+pub(crate) fn earth_overview_mip_qa_requested() -> bool {
+    std::env::var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA").as_deref() == Ok("1")
+}
+
+#[cfg(test)]
+mod earth_overview_mip_qa_tests {
+    use super::*;
+
+    #[test]
+    fn earth_overview_mip_qa_is_strict_opt_in() {
+        let previous = std::env::var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA").ok();
+        std::env::set_var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA", "1");
+        assert!(earth_overview_mip_qa_requested());
+        std::env::set_var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA", "0");
+        assert!(!earth_overview_mip_qa_requested());
+        std::env::remove_var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA");
+        assert!(!earth_overview_mip_qa_requested());
+        if let Some(value) = previous {
+            std::env::set_var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA", value);
+        }
+    }
 }
 
 #[cfg(test)]

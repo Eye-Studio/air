@@ -85,7 +85,7 @@ const IGNORE_CALLS = new Set([
   'mat4x4f', 'mat2x3f', 'Hit', 'LineLightPrim', 'radians', 'degrees', 'length', 'distance', 'faceForward',
   'all', 'any', 'bitcast', 'array', 'atomic', 'workgroupBarrier', 'storageBarrier',
   'textureBarrier', 'dpdx', 'dpdy', 'fma', 'inverseSqrt', 'modf', 'saturate',
-  'textureSampleLevel', 'textureSample', 'textureSampleGrad', 'binding', 'builtin', 'group', 'location',
+  'textureSampleLevel', 'textureSample', 'textureSampleGrad', 'textureNumLevels', 'binding', 'builtin', 'group', 'location',
   'workgroup_size', 'OrbitalTubeFrame',
   'arrayLength', 'exp2', 'ldexp',
 ]);
