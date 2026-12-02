@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Android Orbit emulator and activity resume (2026-12-02)
+
+Revision `d276d4d4f`: offline Gradle 8.13/JDK 21 debug APK for x86_64,
+native Jolt, NDK 28.2.13676358. APK SHA-256
+`4e4a6f517e3342ec445cfded055d5db370f24edd97a84a90182c36f21ae7838d`;
+signature v2, ABI and 16 KiB ZIP alignment verified.
+
+Android 16 AVD: auto GPU/2 GiB produced a LOW_MEMORY exit and then a
+device-init failure (64 KiB requested uniform binding; adapter offered
+16 KiB). Same APK with explicit host GPU/3 GiB chose Goldfish GFXStream
+(RTX 3060 Ti), drew the Orbit scene and reached Glass/Specular readiness.
+HOME returned to launcher; HOT resume retained PID, scene and Jolt state.
+The rebuilt graph reached Specular again after about 13 s, including 10.93 s
+for textures. A post-resume look-pad swipe visibly turned the camera.
+Two HUD snapshots showed 11-12 FPS; not a controlled benchmark or a
+physical Android/ARM64 result. Only the owned emulator was stopped.
+
+Open: rebind the Android surface without invalidating ready GPU assets if
+safe; preserve recovery for incompatible surfaces and lost devices. Actual
+physical install, graphics/performance and XR/store acceptance remain open.
+
 ## Orbit directional shadow QA (2026-12-02)
 
 Draft PR revision `269de9d98` adds build-only
