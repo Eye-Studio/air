@@ -150,6 +150,46 @@ pub struct OpenXrStereoGameplayPrepare<'a> {
     pub cameras: &'a [crate::presentation::CameraView; 2],
 }
 
+/// Host-owned gameplay snapshot plus optional equal world shift for both encode eyes (compositor poses unchanged).
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+pub struct OpenXrStereoGameplayPrepareResult {
+    pub snapshot: crate::player::gameplay::GameSnapshot,
+    pub eye_world_translation: [f64; 3],
+    pub suppress_local_character: bool,
+}
+
+/// Horizontal player displacement relative to spawn; Y stays 0 (lab floor locomotion).
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+pub(crate) fn horizontal_player_eye_translation(
+    spawn: crate::math::Vec3,
+    current: crate::math::Vec3,
+) -> [f64; 3] {
+    let delta = current.sub(spawn);
+    [delta.x, 0.0, delta.z]
+}
+
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+pub(crate) fn admit_openxr_eye_world_translation(
+    translation: [f64; 3],
+) -> Result<[f64; 3], &'static str> {
+    if translation.iter().any(|v| !v.is_finite()) {
+        return Err("OpenXR eye world translation must be finite");
+    }
+    Ok(translation)
+}
+
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+pub(crate) fn render_origin_with_eye_translation(
+    render_origin_world: crate::math::Vec3,
+    translation: [f64; 3],
+) -> crate::math::Vec3 {
+    render_origin_world.add(crate::math::Vec3::new(
+        translation[0],
+        translation[1],
+        translation[2],
+    ))
+}
+
 #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpenXrStereoGameplayOutcome {
@@ -1083,6 +1123,7 @@ impl GpuRenderer {
                 GameplayTemporalPolicy::Window,
                 gameplay,
                 rocket,
+                false,
             )
             .map_err(|error| {
                 log::error!("Gameplay prepare: {error}");
@@ -1252,6 +1293,7 @@ impl GpuRenderer {
                 GameplayTemporalPolicy::IsolatedEye,
                 gameplay,
                 rocket,
+                false,
             )
             .map_err(|message| GameplayEncodeError::Encode(message))?;
         let mut encoder = self
@@ -1303,7 +1345,7 @@ impl GpuRenderer {
         prepare_snapshot: Option<
             &mut dyn FnMut(
                 OpenXrStereoGameplayPrepare<'_>,
-            ) -> Result<crate::player::gameplay::GameSnapshot, String>,
+            ) -> Result<OpenXrStereoGameplayPrepareResult, String>,
         >,
         rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
         acquire_timeout: openxr::Duration,
@@ -1355,10 +1397,22 @@ impl GpuRenderer {
             render_origin[2],
         );
 
-        let gameplay = match prepare_snapshot {
-            None => None,
+        let (gameplay, eye_world_translation, suppress_local_character) = match prepare_snapshot {
+            None => (None, [0.0; 3], false),
             Some(prepare) => match prepare(OpenXrStereoGameplayPrepare { cameras: &cameras }) {
-                Ok(snapshot) => Some(snapshot),
+                Ok(result) => match admit_openxr_eye_world_translation(result.eye_world_translation) {
+                    Ok(translation) => (
+                        Some(result.snapshot),
+                        translation,
+                        result.suppress_local_character,
+                    ),
+                    Err(reason) => {
+                        frame
+                            .finish_skip()
+                            .map_err(OpenXrStereoGameplayError::OpenXr)?;
+                        return Err(OpenXrStereoGameplayError::Presentation(reason));
+                    }
+                },
                 Err(message) => {
                     frame
                         .finish_skip()
@@ -1368,6 +1422,8 @@ impl GpuRenderer {
             },
         };
         let gameplay = gameplay.as_ref();
+        let render_origin_encode =
+            render_origin_with_eye_translation(render_origin_world, eye_world_translation);
 
         let imported = match bridge.try_acquire_ready_pair(acquire_timeout) {
             Ok(Ok(ready)) => match unsafe {
@@ -1406,7 +1462,7 @@ impl GpuRenderer {
         let submission_index = match self.encode_openxr_stereo_into_imported(
             time,
             &cameras,
-            render_origin_world,
+            render_origin_encode,
             &imported,
             presentation_format,
             (left_w, left_h),
@@ -1415,6 +1471,7 @@ impl GpuRenderer {
             settings,
             gameplay,
             rocket,
+            suppress_local_character,
         ) {
             Ok(submission_index) => submission_index,
             Err(error) => {
@@ -1478,6 +1535,7 @@ impl GpuRenderer {
         settings: &Settings,
         gameplay: Option<&crate::player::gameplay::GameSnapshot>,
         rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
+        suppress_local_character: bool,
     ) -> Result<wgpu::SubmissionIndex, GameplayEncodeError> {
         if !self.is_ray_ready() {
             return Err(GameplayEncodeError::NotReady);
@@ -1520,6 +1578,7 @@ impl GpuRenderer {
                     GameplayTemporalPolicy::IsolatedEye,
                     gameplay,
                     rocket,
+                    suppress_local_character,
                 )
                 .map_err(GameplayEncodeError::Encode)?;
             self.encode_gameplay_into_encoder(
@@ -1592,6 +1651,7 @@ impl GpuRenderer {
         temporal: GameplayTemporalPolicy,
         gameplay: Option<&crate::player::gameplay::GameSnapshot>,
         rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
+        suppress_local_character: bool,
     ) -> Result<GameplayFramePrepared, String> {
         self.apply_settings(scene, settings);
         let (render_w, render_h) = self.render_size(settings);
@@ -1733,11 +1793,11 @@ impl GpuRenderer {
         } else {
             self.frame_state.previous_camera = None;
         };
-        if self.character.is_none() {
+        if self.character.is_none() || suppress_local_character {
             self.frame_state.character_bvh_nodes = 0;
             self.frame_state.character_tri_count = 0.;
         }
-        let character_uniforms = if draw_scene && ray_ready {
+        let character_uniforms = if draw_scene && ray_ready && !suppress_local_character {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
                     character.reset_scene(scene);
@@ -2410,6 +2470,40 @@ mod gameplay_encoding_tests {
     #[test]
     fn temporal_policies_stay_distinct_for_history_isolation() {
         assert_ne!(GameplayTemporalPolicy::Window, GameplayTemporalPolicy::IsolatedEye);
+    }
+
+    #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+    mod openxr_lab_eye_translation_tests {
+        use super::*;
+        use crate::math::Vec3;
+
+        #[test]
+        fn horizontal_player_displacement_zeros_vertical() {
+            let t = horizontal_player_eye_translation(
+                Vec3::new(1.0, 2.0, 3.0),
+                Vec3::new(4.0, 9.0, 7.0),
+            );
+            assert_eq!(t, [3.0, 0.0, 4.0]);
+        }
+
+        #[test]
+        fn equal_shift_applies_to_render_origin_once() {
+            let origin = Vec3::new(10.0, 1.0, -2.0);
+            let shifted = render_origin_with_eye_translation(origin, [0.5, 0.0, -1.0]);
+            assert!((shifted.x - 10.5).abs() < 1e-9);
+            assert!((shifted.y - 1.0).abs() < 1e-9);
+            assert!((shifted.z - (-3.0)).abs() < 1e-9);
+        }
+
+        #[test]
+        fn rejects_non_finite_translation() {
+            assert!(admit_openxr_eye_world_translation([f64::NAN, 0.0, 0.0]).is_err());
+            assert!(admit_openxr_eye_world_translation([0.0, f64::INFINITY, 0.0]).is_err());
+            assert_eq!(
+                admit_openxr_eye_world_translation([0.0; 3]).unwrap(),
+                [0.0; 3]
+            );
+        }
     }
 
     #[test]

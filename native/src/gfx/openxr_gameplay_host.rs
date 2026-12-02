@@ -9,8 +9,9 @@ use std::time::{Duration, Instant};
 use openxr as xr;
 
 use crate::gfx::renderer::{
-    GameplayExternalTargetContract, GpuRenderer, OpenXrStereoGameplayHost,
-    OpenXrStereoGameplayError, OpenXrStereoGameplayOutcome, OpenXrStereoGameplayPrepare,
+    horizontal_player_eye_translation, GameplayExternalTargetContract, GpuRenderer,
+    OpenXrStereoGameplayHost, OpenXrStereoGameplayError, OpenXrStereoGameplayOutcome,
+    OpenXrStereoGameplayPrepare, OpenXrStereoGameplayPrepareResult,
 };
 use crate::math::Vec3;
 use crate::player::MoveInput;
@@ -222,6 +223,30 @@ fn read_focused_left_thumbstick_axes(
 
 /// Opt-in: absolute path to a trusted `openxr_loader.dll` (Windows). Unset → `Entry::load` default search.
 pub(crate) const ENV_OPENXR_LOADER_PATH: &str = "AIR_NATIVE_OPENXR_LOADER_PATH";
+pub(crate) const ENV_OPENXR_LAB_LOCOMOTION: &str = "AIR_NATIVE_OPENXR_LAB_LOCOMOTION";
+
+pub(crate) fn openxr_lab_locomotion_env_enabled() -> bool {
+    std::env::var(ENV_OPENXR_LAB_LOCOMOTION).ok().as_deref() == Some("1")
+}
+
+#[cfg(feature = "native-jolt")]
+pub(crate) fn openxr_lab_self_locomotion_active(
+    scene: &ActiveScene,
+    player: Option<&crate::player::gameplay::GamePlayer>,
+) -> bool {
+    scene.kind() == GameSceneKind::LabRoom
+        && openxr_lab_locomotion_env_enabled()
+        && player.is_some()
+}
+
+#[cfg(not(feature = "native-jolt"))]
+pub(crate) fn openxr_lab_self_locomotion_active(
+    scene: &ActiveScene,
+    _player: Option<&crate::player::gameplay::GamePlayer>,
+) -> bool {
+    let _ = scene;
+    false
+}
 
 /// Fail closed on relative paths; does not load a dynamic library (unit-testable).
 pub(crate) fn admit_trusted_openxr_loader_path(path: &Path) -> Result<(), String> {
@@ -400,12 +425,31 @@ fn apply_session_state_event(
     Ok(())
 }
 
-/// Align LOCAL reference space with the scene's default free camera (lab spawn faces into the room).
-fn world_from_local_for_scene(scene: &ActiveScene) -> Result<RigidPose, String> {
+/// Legacy LOCAL anchor: desktop default free camera (lab chase / spawn framing).
+fn world_from_local_legacy_for_scene(scene: &ActiveScene) -> Result<RigidPose, String> {
     let camera = scene.default_camera();
     let basis = camera.basis_for_scene(scene);
     RigidPose::looking_at(
         [camera.pos.x, camera.pos.y, camera.pos.z],
+        [basis.forward.x, basis.forward.y, basis.forward.z],
+        [basis.up.x, basis.up.y, basis.up.z],
+    )
+    .map_err(String::from)
+}
+
+/// First-person LOCAL anchor: GamePlayer capsule spawn + authored eye height; lab heading from `default_camera`.
+pub(crate) fn world_from_local_first_person_lab(
+    capsule_spawn: Vec3,
+    scene: &ActiveScene,
+) -> Result<RigidPose, String> {
+    use crate::camera::Camera;
+    use crate::scene::player_shape;
+    let heading = scene.default_camera();
+    let basis = heading.basis_for_scene(scene);
+    let eye_y = Camera::at_lab_spawn().pos.y - player_shape::RADIUS;
+    let eye = capsule_spawn.add(Vec3::new(0.0, eye_y, 0.0));
+    RigidPose::looking_at(
+        [eye.x, eye.y, eye.z],
         [basis.forward.x, basis.forward.y, basis.forward.z],
         [basis.up.x, basis.up.y, basis.up.z],
     )
@@ -518,7 +562,6 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         render_origin_v.y as f64,
         render_origin_v.z as f64,
     ];
-    let world_from_local = world_from_local_for_scene(&scene)?;
     let spawn_locomotion_yaw = locomotion_yaw_degrees_from_scene_spawn(&scene);
 
     #[cfg(feature = "native-jolt")]
@@ -526,6 +569,21 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         .map_err(|error| error.to_string())?;
     #[cfg(not(feature = "native-jolt"))]
     let mut player: Option<crate::player::gameplay::GamePlayer> = None;
+    let player_spawn_position = player.as_ref().map(|p| p.position);
+
+    #[cfg(feature = "native-jolt")]
+    let lab_self_locomotion = openxr_lab_self_locomotion_active(&scene, player.as_ref());
+    #[cfg(not(feature = "native-jolt"))]
+    let lab_self_locomotion = false;
+
+    let world_from_local = if lab_self_locomotion {
+        world_from_local_first_person_lab(player_spawn_position.unwrap(), &scene)?
+    } else {
+        world_from_local_legacy_for_scene(&scene)?
+    };
+    if lab_self_locomotion {
+        log::info!("OpenXR lab self-locomotion: first-person LOCAL anchor + encode XZ shift");
+    }
 
     let start = Instant::now();
     let mut session_running = false;
@@ -636,9 +694,11 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
             let session_focused = session_focused;
             let spawn_yaw = spawn_locomotion_yaw;
             if let Some(player) = player.as_mut() {
+                let lab_active = lab_self_locomotion;
+                let spawn_capsule = player_spawn_position;
                 let mut prepare_snapshot =
                     |prepare: OpenXrStereoGameplayPrepare<'_>| -> Result<
-                        crate::player::gameplay::GameSnapshot,
+                        OpenXrStereoGameplayPrepareResult,
                         String,
                     > {
                         let yaw = locomotion_yaw_degrees_from_stereo_cameras(
@@ -648,7 +708,20 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
                             spawn_yaw,
                         );
                         player.advance(frame_dt, yaw, movement_axes, false, session_focused, false)?;
-                        Ok(player.snapshot())
+                        let eye_world_translation = if lab_active {
+                            let spawn = spawn_capsule.expect("lab locomotion requires spawn capsule");
+                            horizontal_player_eye_translation(spawn, player.position)
+                        } else {
+                            [0.0; 3]
+                        };
+                        if eye_world_translation.iter().any(|v| !v.is_finite()) {
+                            return Err("lab locomotion eye translation non-finite".into());
+                        }
+                        Ok(OpenXrStereoGameplayPrepareResult {
+                            snapshot: player.snapshot(),
+                            eye_world_translation,
+                            suppress_local_character: lab_active,
+                        })
                     };
                 unsafe {
                     renderer.submit_openxr_stereo_gameplay_frame(
@@ -950,4 +1023,79 @@ mod loader_path_tests {
         }
     }
 
+}
+
+#[cfg(test)]
+mod lab_anchor_tests {
+    use super::*;
+    use crate::camera::Camera;
+    use crate::scene::player_shape;
+
+    #[test]
+    fn legacy_anchor_matches_default_camera_pose() {
+        let scene = ActiveScene::new(GameSceneKind::LabRoom);
+        let legacy = world_from_local_legacy_for_scene(&scene).unwrap();
+        let camera = scene.default_camera();
+        let basis = camera.basis_for_scene(&scene);
+        let expected =
+            RigidPose::looking_at(
+                [camera.pos.x, camera.pos.y, camera.pos.z],
+                [basis.forward.x, basis.forward.y, basis.forward.z],
+                [basis.up.x, basis.up.y, basis.up.z],
+            )
+            .unwrap();
+        let legacy_p = legacy.position();
+        let expected_p = expected.position();
+        assert!((legacy_p[0] - expected_p[0]).abs() < 1e-9);
+        assert!((legacy_p[1] - expected_p[1]).abs() < 1e-9);
+        assert!((legacy_p[2] - expected_p[2]).abs() < 1e-9);
+    }
+
+    #[test]
+    fn first_person_anchor_uses_capsule_spawn_plus_eye_height() {
+        let scene = ActiveScene::new(GameSceneKind::LabRoom);
+        let capsule = scene.render_origin().add(
+            match &scene {
+                ActiveScene::LabRoom(lab) => lab.player_center,
+                _ => panic!("lab only"),
+            },
+        );
+        let fp = world_from_local_first_person_lab(capsule, &scene).unwrap();
+        let fp_p = fp.position();
+        let expected_y = capsule.y + (Camera::at_lab_spawn().pos.y - player_shape::RADIUS);
+        assert!((fp_p[1] - expected_y).abs() < 1e-9);
+        let legacy = world_from_local_legacy_for_scene(&scene).unwrap();
+        assert!(
+            (fp_p[1] - legacy.position()[1]).abs() < 1e-9,
+            "at spawn, eye height should match default_camera eye"
+        );
+    }
+
+    #[test]
+    fn lab_locomotion_inactive_without_game_player() {
+        let scene = ActiveScene::new(GameSceneKind::LabRoom);
+        assert!(!openxr_lab_self_locomotion_active(&scene, None));
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn lab_locomotion_requires_env_and_player() {
+        use crate::player::gameplay::GamePlayer;
+        let scene = ActiveScene::new(GameSceneKind::LabRoom);
+        let player = GamePlayer::new(&scene).unwrap().unwrap();
+        let prev = std::env::var(ENV_OPENXR_LAB_LOCOMOTION).ok();
+        std::env::set_var(ENV_OPENXR_LAB_LOCOMOTION, "1");
+        assert!(openxr_lab_self_locomotion_active(&scene, Some(&player)));
+        std::env::remove_var(ENV_OPENXR_LAB_LOCOMOTION);
+        assert!(!openxr_lab_self_locomotion_active(&scene, Some(&player)));
+        if let Some(value) = prev {
+            std::env::set_var(ENV_OPENXR_LAB_LOCOMOTION, value);
+        }
+    }
+
+    #[test]
+    fn lab_locomotion_inactive_for_non_lab_scene() {
+        let scene = ActiveScene::new(GameSceneKind::Orbit);
+        assert!(!openxr_lab_self_locomotion_active(&scene, None));
+    }
 }
