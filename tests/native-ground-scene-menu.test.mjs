@@ -81,9 +81,9 @@ test('disabled scenes stay hover-only; playable set maps GameSceneKind', () => {
   assert.equal(groundCards.filter(c => c.disabled).length, 1);
   assert.match(glassLiquidBlock ?? '', /kind:\s*None/);
   assert.doesNotMatch(glassLiquidBlock ?? '', /kind: Some\(GameSceneKind::/);
-  assert.match(nativeRs, /card\.kind\.is_some\(\)/);
-  assert.match(nativeRs, /Sense::hover\(\)/);
-  assert.match(nativeRs, /allocate_ui_at_rect/);
+  assert.match(nativeRs, /let enabled = card\.kind\.is_some\(\);/);
+  assert.match(nativeRs, /let \(rect, response\) = ui\.allocate_exact_size\([\s\S]*?if enabled \{\s*Sense::click\(\)\s*\} else \{\s*Sense::hover\(\)\s*\}/);
+  assert.match(nativeRs, /if enabled && response\.clicked\(\) \{\s*actions\.pick_scene = card\.kind;\s*\}/);
 });
 
 test('native menu documents explicit non-parity items', () => {
