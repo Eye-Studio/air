@@ -9,7 +9,6 @@
     if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
     if (typeof stellarRadiometry !== 'boolean') throw TypeError('Stellar radiometry must be boolean');
     if (typeof primarySkyFootprint !== 'boolean') throw TypeError('Primary sky footprint must be boolean');
-    if (proPrimarySkyMiss && !primarySkyFootprint) throw TypeError('Pro primary sky requires primary footprint');
     let source = primarySkyFootprint ? `
 fn getSkyColorInternal(rd: vec3f, allowClouds: f32, stratifyUv: vec2f) -> vec3f {
   let sunDir = normalize(u.sunDirIntensity.xyz);
