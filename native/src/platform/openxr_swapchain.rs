@@ -17,9 +17,12 @@
 //! subsequent acquire returns [`OpenXrSwapchainError::BridgePoisoned`] without reopening stale leases.
 //!
 //! **Image layouts / initialization:** `wgpu::Device::create_texture_from_hal` requires an
-//! initialized HAL texture matching `desc`. Runtime swapchain images are not validated here;
-//! attachment import is `unsafe` and documents caller/runtime preconditions.
+//! initialized HAL texture matching `desc`. On first import of each swapchain image index the
+//! bridge runs an **`unsafe`** Vulkan clear pass (`UNDEFINED`→`COLOR_ATTACHMENT_OPTIMAL`) on the
+//! session HAL queue before `texture_from_raw` (host must serialize queue use). Post-wgpu compositor
+//! layouts remain the gameplay host’s duty.
 
+use std::mem::ManuallyDrop;
 use std::ptr;
 use std::sync::{Arc, Mutex};
 
@@ -103,10 +106,12 @@ impl<'a> StereoReadyPairLease<'a> {
     /// # Safety
     ///
     /// Caller attests each runtime image's content and Vulkan layouts match `desc` for
-    /// `wgpu::create_texture_from_hal` (initialized color attachments).
+    /// `wgpu::create_texture_from_hal` (initialized color attachments), and that no concurrent
+    /// queue work runs on the OpenXR session queue during init/import (see module docs).
     pub unsafe fn import_into_attachments(
         self,
         device: &wgpu::Device,
+        queue: &wgpu::Queue,
     ) -> Result<StereoImportedPair, ImportFailure> {
         let Self {
             bridge,
@@ -119,7 +124,9 @@ impl<'a> StereoReadyPairLease<'a> {
 
         let left_att = match import_attachment_unsafe(
             device,
-            &bridge.left,
+            queue,
+            bridge,
+            StereoEye::Left,
             left_index,
             "xr-left-swapchain",
             bridge.format,
@@ -139,7 +146,9 @@ impl<'a> StereoReadyPairLease<'a> {
         };
         let right_att = match import_attachment_unsafe(
             device,
-            &bridge.right,
+            queue,
+            bridge,
+            StereoEye::Right,
             right_index,
             "xr-right-swapchain",
             bridge.format,
@@ -247,6 +256,8 @@ pub struct VulkanOpenXrStereoSwapchainBridge {
     left: EyeSwapchain,
     right: EyeSwapchain,
     slot: BridgeSlot,
+    /// In-flight Vulkan init retained when fence completion is unknown (see `VulkanInitTerminalHolder`).
+    unknown_init_holders: Vec<VulkanInitTerminalHolder>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -266,6 +277,9 @@ struct EyeSwapchain {
     eye: StereoEye,
     chain: Arc<Mutex<xr::Swapchain<xr::Vulkan>>>,
     vk_images: Vec<vk::Image>,
+    vk_format: vk::Format,
+    /// Per-runtime-image flag: first wgpu import requires a Vulkan clear/init pass.
+    image_initialized: Vec<bool>,
     width: u32,
     height: u32,
     lease: EyeLease,
@@ -276,6 +290,29 @@ enum EyeLease {
     Idle,
     Acquired(u32),
     Ready(u32),
+}
+
+fn dual_ready_release(
+    bridge: &mut VulkanOpenXrStereoSwapchainBridge,
+    left_index: u32,
+    right_index: u32,
+) -> Result<(), OpenXrSwapchainError> {
+    let left = bridge.release_ready_eye_internal(StereoEye::Left, left_index);
+    if let Err(e) = left {
+        bridge.mark_terminal_poison();
+        return Err(e);
+    }
+    let right = bridge.release_ready_eye_internal(StereoEye::Right, right_index);
+    match policy::dual_runtime_release_policy(true, right.is_ok()) {
+        policy::DualReleasePolicy::Success => {
+            bridge.slot = BridgeSlot::Open;
+            Ok(())
+        }
+        policy::DualReleasePolicy::TerminalPoison { .. } => {
+            bridge.mark_terminal_poison();
+            right
+        }
+    }
 }
 
 impl VulkanOpenXrStereoSwapchainBridge {
@@ -308,11 +345,50 @@ impl VulkanOpenXrStereoSwapchainBridge {
             left,
             right,
             slot: BridgeSlot::Open,
+            unknown_init_holders: Vec::new(),
         })
     }
 
     pub fn color_format(&self) -> wgpu::TextureFormat {
         self.format
+    }
+
+    pub fn eye_extent(&self, eye: StereoEye) -> (u32, u32) {
+        match eye {
+            StereoEye::Left => (self.left.width, self.left.height),
+            StereoEye::Right => (self.right.width, self.right.height),
+        }
+    }
+
+    /// Borrow both runtime swapchains while projection layers are built.
+    pub fn with_projection_swapchains<R>(
+        &self,
+        f: impl FnOnce(&xr::Swapchain<xr::Vulkan>, &xr::Swapchain<xr::Vulkan>) -> R,
+    ) -> Result<R, OpenXrSwapchainError> {
+        let left_guard = self
+            .left
+            .chain
+            .lock()
+            .map_err(|_| OpenXrSwapchainError::Message("swapchain mutex poisoned"))?;
+        let right_guard = self
+            .right
+            .chain
+            .lock()
+            .map_err(|_| OpenXrSwapchainError::Message("swapchain mutex poisoned"))?;
+        Ok(f(&left_guard, &right_guard))
+    }
+
+    fn park_unknown_init(
+        &mut self,
+        device: wgpu::Device,
+        swapchain_guard: Arc<Mutex<xr::Swapchain<xr::Vulkan>>>,
+        mut lease: InitSubmitLease,
+    ) {
+        debug_assert!(lease.submitted && !lease.retired);
+        lease.retired = true;
+        self.mark_terminal_poison();
+        self.unknown_init_holders
+            .push(VulkanInitTerminalHolder::new(device, swapchain_guard, lease));
     }
 
     /// One raw acquire + wait per eye. On success returns an exclusive [`StereoReadyPairLease`]
@@ -366,15 +442,21 @@ impl VulkanOpenXrStereoSwapchainBridge {
         &mut self,
         timeout: xr::Duration,
         device: &wgpu::Device,
+        queue: &wgpu::Queue,
     ) -> Result<Result<StereoImportedPair, AcquireTimeout>, AcquireReadyPairError<'_>> {
         match self.try_acquire_ready_pair(timeout) {
             Ok(Ok(lease)) => {
-                let imported = lease.import_into_attachments(device).map_err(|f| match f {
-                    ImportFailure::BridgePoisoned => {
-                        AcquireReadyPairError::Fatal(OpenXrSwapchainError::BridgePoisoned)
+                let imported = match unsafe { lease.import_into_attachments(device, queue) } {
+                    Ok(pair) => pair,
+                    Err(ImportFailure::BridgePoisoned) => {
+                        return Err(AcquireReadyPairError::Fatal(
+                            OpenXrSwapchainError::BridgePoisoned,
+                        ));
                     }
-                    ImportFailure::Recovered(e) => AcquireReadyPairError::Fatal(e),
-                })?;
+                    Err(ImportFailure::Recovered(e)) => {
+                        return Err(AcquireReadyPairError::Fatal(e));
+                    }
+                };
                 Ok(Ok(imported))
             }
             Ok(Err(t)) => Ok(Err(t)),
@@ -438,8 +520,17 @@ impl VulkanOpenXrStereoSwapchainBridge {
         }
 
         let left_result = self.release_ready_eye_internal(StereoEye::Left, left_index);
+        if let Err(e) = &left_result {
+            self.mark_terminal_poison();
+            return Err(OpenXrSwapchainError::PartialRelease {
+                left: match e {
+                    OpenXrSwapchainError::OpenXr(r) => Some(*r),
+                    _ => None,
+                },
+                right: None,
+            });
+        }
         let right_result = self.release_ready_eye_internal(StereoEye::Right, right_index);
-
         match policy::dual_runtime_release_policy(left_result.is_ok(), right_result.is_ok()) {
             policy::DualReleasePolicy::Success => {
                 self.slot = BridgeSlot::Open;
@@ -448,10 +539,7 @@ impl VulkanOpenXrStereoSwapchainBridge {
             policy::DualReleasePolicy::TerminalPoison { .. } => {
                 self.mark_terminal_poison();
                 Err(OpenXrSwapchainError::PartialRelease {
-                    left: left_result.err().and_then(|e| match e {
-                        OpenXrSwapchainError::OpenXr(r) => Some(r),
-                        _ => None,
-                    }),
+                    left: None,
                     right: right_result.err().and_then(|e| match e {
                         OpenXrSwapchainError::OpenXr(r) => Some(r),
                         _ => None,
@@ -510,21 +598,7 @@ impl VulkanOpenXrStereoSwapchainBridge {
                 detail: "abort requires the active ready-pair lease",
             });
         }
-        let left = self.release_ready_eye_internal(StereoEye::Left, left_index);
-        let right = self.release_ready_eye_internal(StereoEye::Right, right_index);
-        match policy::dual_runtime_release_policy(left.is_ok(), right.is_ok()) {
-            policy::DualReleasePolicy::Success => {
-                self.slot = BridgeSlot::Open;
-                left?;
-                right?;
-                Ok(())
-            }
-            policy::DualReleasePolicy::TerminalPoison { .. } => {
-                self.mark_terminal_poison();
-                left?;
-                right
-            }
-        }
+        dual_ready_release(self, left_index, right_index)
     }
 
     fn release_ready_eye(&mut self, eye_side: StereoEye) -> Result<(), OpenXrSwapchainError> {
@@ -596,21 +670,7 @@ impl VulkanOpenXrStereoSwapchainBridge {
         left_index: u32,
         right_index: u32,
     ) -> Result<(), OpenXrSwapchainError> {
-        let left = self.release_ready_eye_internal(StereoEye::Left, left_index);
-        let right = self.release_ready_eye_internal(StereoEye::Right, right_index);
-        match policy::dual_runtime_release_policy(left.is_ok(), right.is_ok()) {
-            policy::DualReleasePolicy::Success => {
-                self.slot = BridgeSlot::Open;
-                left?;
-                right?;
-                Ok(())
-            }
-            policy::DualReleasePolicy::TerminalPoison { .. } => {
-                self.mark_terminal_poison();
-                left?;
-                right
-            }
-        }
+        dual_ready_release(self, left_index, right_index)
     }
 
     fn create_eye_swapchain(
@@ -648,16 +708,28 @@ impl VulkanOpenXrStereoSwapchainBridge {
             ));
         }
 
+        let image_count = vk_images.len();
         let chain = Arc::new(Mutex::new(swapchain));
 
         Ok(EyeSwapchain {
             eye,
             chain,
             vk_images,
+            vk_format,
+            image_initialized: vec![false; image_count],
             width,
             height,
             lease: EyeLease::Idle,
         })
+    }
+}
+
+impl Drop for VulkanOpenXrStereoSwapchainBridge {
+    fn drop(&mut self) {
+        // Unknown-fence init holders retain session device + swapchain until proven quiescent;
+        // process-lifetime quarantine (opt-in diagnostic path), not normal teardown.
+        let holders = std::mem::take(&mut self.unknown_init_holders);
+        std::mem::forget(holders);
     }
 }
 
@@ -773,19 +845,65 @@ fn raw_release_image(
 /// Runtime image must match `hal_desc` / `wgpu_desc` and be initialized for import. See module docs.
 unsafe fn import_attachment_unsafe(
     device: &wgpu::Device,
-    eye: &EyeSwapchain,
+    queue: &wgpu::Queue,
+    bridge: &mut VulkanOpenXrStereoSwapchainBridge,
+    eye_side: StereoEye,
     index: u32,
     label: &'static str,
     format: wgpu::TextureFormat,
 ) -> Result<ImportedAttachment, OpenXrSwapchainError> {
-    admission::admit_image_index(index, eye.vk_images.len())
-        .map_err(OpenXrSwapchainError::Message)?;
-    if !eye.lease.matches_ready(index) {
-        return Err(OpenXrSwapchainError::IllegalTransition {
-            eye: eye.eye,
-            detail: "wgpu import requires a ready swapchain lease for this index",
-        });
+    let init_snapshot = {
+        let eye = match eye_side {
+            StereoEye::Left => &bridge.left,
+            StereoEye::Right => &bridge.right,
+        };
+        admission::admit_image_index(index, eye.vk_images.len())
+            .map_err(OpenXrSwapchainError::Message)?;
+        if !eye.lease.matches_ready(index) {
+            return Err(OpenXrSwapchainError::IllegalTransition {
+                eye: eye.eye,
+                detail: "wgpu import requires a ready swapchain lease for this index",
+            });
+        }
+        let slot = index as usize;
+        if eye.image_initialized.get(slot).copied().unwrap_or(false) {
+            None
+        } else {
+            Some((
+                slot,
+                eye.vk_images[slot],
+                eye.chain.clone(),
+                eye.vk_format,
+                eye.width,
+                eye.height,
+            ))
+        }
+    };
+    if let Some((slot, vk_image, swapchain_guard, vk_format, width, height)) = init_snapshot {
+        unsafe {
+            initialize_runtime_swapchain_image(
+                device,
+                queue,
+                bridge,
+                swapchain_guard,
+                vk_image,
+                vk_format,
+                width,
+                height,
+            )?;
+        }
+        let eye = match eye_side {
+            StereoEye::Left => &mut bridge.left,
+            StereoEye::Right => &mut bridge.right,
+        };
+        if let Some(flag) = eye.image_initialized.get_mut(slot) {
+            *flag = true;
+        }
     }
+    let eye = match eye_side {
+        StereoEye::Left => &mut bridge.left,
+        StereoEye::Right => &mut bridge.right,
+    };
     let vk_image = eye.vk_images[index as usize];
     let texture = import_wgpu_texture(
         device,
@@ -805,6 +923,343 @@ unsafe fn import_attachment_unsafe(
         ..Default::default()
     });
     Ok(ImportedAttachment { texture, view })
+}
+
+/// RAII for Vulkan objects created during swapchain image init; destroys only what was constructed.
+struct VulkanImagePartialInit {
+    raw_device: ash::Device,
+    render_pass: Option<vk::RenderPass>,
+    image_view: Option<vk::ImageView>,
+    framebuffer: Option<vk::Framebuffer>,
+    command_pool: Option<vk::CommandPool>,
+}
+
+impl Drop for VulkanImagePartialInit {
+    fn drop(&mut self) {
+        unsafe {
+            if let Some(pool) = self.command_pool.take() {
+                self.raw_device.destroy_command_pool(pool, None);
+            }
+            if let Some(fb) = self.framebuffer.take() {
+                self.raw_device.destroy_framebuffer(fb, None);
+            }
+            if let Some(iv) = self.image_view.take() {
+                self.raw_device.destroy_image_view(iv, None);
+            }
+            if let Some(rp) = self.render_pass.take() {
+                self.raw_device.destroy_render_pass(rp, None);
+            }
+        }
+    }
+}
+
+struct VulkanImageInitializer {
+    raw_device: ash::Device,
+    render_pass: vk::RenderPass,
+    image_view: vk::ImageView,
+    framebuffer: vk::Framebuffer,
+    command_pool: vk::CommandPool,
+    /// Destroy helpers only after submit/fence are known quiescent (set in `InitSubmitLease::retire`).
+    quiescent: bool,
+}
+
+impl Drop for VulkanImageInitializer {
+    fn drop(&mut self) {
+        if !self.quiescent {
+            return;
+        }
+        unsafe {
+            self.raw_device.destroy_command_pool(self.command_pool, None);
+            self.raw_device.destroy_framebuffer(self.framebuffer, None);
+            self.raw_device.destroy_image_view(self.image_view, None);
+            self.raw_device.destroy_render_pass(self.render_pass, None);
+        }
+    }
+}
+
+struct InitSubmitLease {
+    init: VulkanImageInitializer,
+    cmd: vk::CommandBuffer,
+    fence: vk::Fence,
+    retired: bool,
+    submitted: bool,
+}
+
+impl InitSubmitLease {
+    fn abandon_never_submitted(&mut self) {
+        if self.submitted {
+            return;
+        }
+        unsafe {
+            self.init.raw_device.destroy_fence(self.fence, None);
+            self.init
+                .raw_device
+                .free_command_buffers(self.init.command_pool, &[self.cmd]);
+        }
+        self.init.quiescent = true;
+    }
+
+    fn retire(&mut self) {
+        self.retired = true;
+        unsafe {
+            self.init.raw_device.destroy_fence(self.fence, None);
+            self.init
+                .raw_device
+                .free_command_buffers(self.init.command_pool, &[self.cmd]);
+        }
+        self.init.quiescent = true;
+    }
+}
+
+impl Drop for InitSubmitLease {
+    fn drop(&mut self) {
+        if self.retired {
+            return;
+        }
+        debug_assert!(
+            !self.submitted,
+            "submitted init lease must be parked before drop"
+        );
+        self.abandon_never_submitted();
+    }
+}
+
+/// Retains session `wgpu::Device`, swapchain guard, and raw Vulkan init when fence completion is unknown.
+struct VulkanInitTerminalHolder {
+    _wgpu_device: ManuallyDrop<wgpu::Device>,
+    _swapchain_guard: ManuallyDrop<Arc<Mutex<xr::Swapchain<xr::Vulkan>>>>,
+    submit_lease: ManuallyDrop<InitSubmitLease>,
+}
+
+impl VulkanInitTerminalHolder {
+    fn new(
+        device: wgpu::Device,
+        swapchain_guard: Arc<Mutex<xr::Swapchain<xr::Vulkan>>>,
+        submit_lease: InitSubmitLease,
+    ) -> Self {
+        Self {
+            _wgpu_device: ManuallyDrop::new(device),
+            _swapchain_guard: ManuallyDrop::new(swapchain_guard),
+            submit_lease: ManuallyDrop::new(submit_lease),
+        }
+    }
+}
+
+impl Drop for VulkanInitTerminalHolder {
+    fn drop(&mut self) {
+        // ManuallyDrop: no field drops; no ash destroy until device loss or host-proven quiescence.
+    }
+}
+
+/// One-time UNDEFINED → COLOR_ATTACHMENT_OPTIMAL clear on the OpenXR session queue (via HAL `raw_queue`).
+///
+/// # Safety (queue contract)
+///
+/// Caller must serialize all use of the OpenXR session `VkQueue` / wgpu `Queue` on this device: no
+/// concurrent wgpu submits, `device.poll`, warmup/upload workers, or other raw `VkQueue` submits until
+/// this returns. Ends with fence wait plus `device.poll(Wait)` on success.
+unsafe fn initialize_runtime_swapchain_image(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    bridge: &mut VulkanOpenXrStereoSwapchainBridge,
+    swapchain_guard: Arc<Mutex<xr::Swapchain<xr::Vulkan>>>,
+    image: vk::Image,
+    format: vk::Format,
+    width: u32,
+    height: u32,
+) -> Result<(), OpenXrSwapchainError> {
+    let init = with_vulkan_hal_device(device, |hal_device| {
+        let raw_device = hal_device.raw_device().clone();
+        let mut partial = VulkanImagePartialInit {
+            raw_device: raw_device.clone(),
+            render_pass: None,
+            image_view: None,
+            framebuffer: None,
+            command_pool: None,
+        };
+        let attachment = [vk::AttachmentDescription::default()
+            .format(format)
+            .samples(vk::SampleCountFlags::TYPE_1)
+            .load_op(vk::AttachmentLoadOp::CLEAR)
+            .store_op(vk::AttachmentStoreOp::STORE)
+            .initial_layout(vk::ImageLayout::UNDEFINED)
+            .final_layout(vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL)];
+        let color_ref = [vk::AttachmentReference {
+            attachment: 0,
+            layout: vk::ImageLayout::COLOR_ATTACHMENT_OPTIMAL,
+        }];
+        let subpass = [vk::SubpassDescription::default()
+            .pipeline_bind_point(vk::PipelineBindPoint::GRAPHICS)
+            .color_attachments(&color_ref)];
+        let dependency = [vk::SubpassDependency::default()
+            .src_subpass(vk::SUBPASS_EXTERNAL)
+            .dst_subpass(0)
+            .src_stage_mask(vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT)
+            .dst_stage_mask(vk::PipelineStageFlags::COLOR_ATTACHMENT_OUTPUT)
+            .dst_access_mask(vk::AccessFlags::COLOR_ATTACHMENT_WRITE)];
+        let render_pass = unsafe {
+            partial
+                .raw_device
+                .create_render_pass(
+                    &vk::RenderPassCreateInfo::default()
+                        .attachments(&attachment)
+                        .subpasses(&subpass)
+                        .dependencies(&dependency),
+                    None,
+                )
+                .map_err(|_| OpenXrSwapchainError::Message("Vulkan render pass for XR init failed"))
+        }?;
+        partial.render_pass = Some(render_pass);
+        let image_view = unsafe {
+            partial
+                .raw_device
+                .create_image_view(
+                    &vk::ImageViewCreateInfo::default()
+                        .image(image)
+                        .view_type(vk::ImageViewType::TYPE_2D)
+                        .format(format)
+                        .subresource_range(vk::ImageSubresourceRange {
+                            aspect_mask: vk::ImageAspectFlags::COLOR,
+                            base_mip_level: 0,
+                            level_count: 1,
+                            base_array_layer: 0,
+                            layer_count: 1,
+                        }),
+                    None,
+                )
+                .map_err(|_| OpenXrSwapchainError::Message("Vulkan image view for XR init failed"))
+        }?;
+        partial.image_view = Some(image_view);
+        let framebuffer = unsafe {
+            partial
+                .raw_device
+                .create_framebuffer(
+                    &vk::FramebufferCreateInfo::default()
+                        .render_pass(render_pass)
+                        .attachments(&[image_view])
+                        .width(width)
+                        .height(height)
+                        .layers(1),
+                    None,
+                )
+                .map_err(|_| OpenXrSwapchainError::Message("Vulkan framebuffer for XR init failed"))
+        }?;
+        partial.framebuffer = Some(framebuffer);
+        let command_pool = unsafe {
+            partial
+                .raw_device
+                .create_command_pool(
+                    &vk::CommandPoolCreateInfo::default()
+                        .queue_family_index(hal_device.queue_family_index())
+                        .flags(vk::CommandPoolCreateFlags::TRANSIENT),
+                    None,
+                )
+                .map_err(|_| OpenXrSwapchainError::Message("Vulkan command pool for XR init failed"))
+        }?;
+        partial.command_pool = Some(command_pool);
+        let init = VulkanImageInitializer {
+            raw_device,
+            render_pass,
+            image_view,
+            framebuffer,
+            command_pool,
+            quiescent: true,
+        };
+        std::mem::forget(partial);
+        Ok(init)
+    })?;
+
+    let cmd_bufs = unsafe {
+        init.raw_device
+            .allocate_command_buffers(
+                &vk::CommandBufferAllocateInfo::default()
+                    .command_pool(init.command_pool)
+                    .level(vk::CommandBufferLevel::PRIMARY)
+                    .command_buffer_count(1),
+            )
+            .map_err(|_| OpenXrSwapchainError::Message("XR init command buffer allocation failed"))?
+    };
+    let cmd = cmd_bufs[0];
+    unsafe {
+        init.raw_device
+            .begin_command_buffer(
+                cmd,
+                &vk::CommandBufferBeginInfo::default()
+                    .flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT),
+            )
+            .map_err(|_| OpenXrSwapchainError::Message("XR init command buffer begin failed"))?;
+        let clear = [vk::ClearValue {
+            color: vk::ClearColorValue {
+                float32: [0.0, 0.0, 0.0, 1.0],
+            },
+        }];
+        init.raw_device.cmd_begin_render_pass(
+            cmd,
+            &vk::RenderPassBeginInfo::default()
+                .render_pass(init.render_pass)
+                .framebuffer(init.framebuffer)
+                .render_area(vk::Rect2D {
+                    offset: vk::Offset2D { x: 0, y: 0 },
+                    extent: vk::Extent2D { width, height },
+                })
+                .clear_values(&clear),
+            vk::SubpassContents::INLINE,
+        );
+        init.raw_device.cmd_end_render_pass(cmd);
+        init.raw_device
+            .end_command_buffer(cmd)
+            .map_err(|_| OpenXrSwapchainError::Message("XR init command buffer end failed"))?;
+    }
+    let fence = unsafe {
+        init.raw_device
+            .create_fence(&vk::FenceCreateInfo::default(), None)
+            .map_err(|_| OpenXrSwapchainError::Message("XR init fence create failed"))?
+    };
+    let mut submit_lease = InitSubmitLease {
+        init,
+        cmd,
+        fence,
+        retired: false,
+        submitted: false,
+    };
+    let raw_queue = with_vulkan_hal_device(device, |hal| Ok(unsafe { hal.raw_queue() }))?;
+    let submit_result = unsafe {
+        submit_lease.init.raw_device.queue_submit(
+            raw_queue,
+            &[vk::SubmitInfo::default().command_buffers(&[cmd])],
+            fence,
+        )
+    };
+    if submit_result.is_err() {
+        return Err(OpenXrSwapchainError::Message("XR init queue submit failed"));
+    }
+    submit_lease.submitted = true;
+    submit_lease.init.quiescent = false;
+    let wait_result =
+        unsafe { submit_lease.init.raw_device.wait_for_fences(&[fence], true, u64::MAX) };
+    if wait_result.is_err() {
+        bridge.park_unknown_init(device.clone(), swapchain_guard, submit_lease);
+        return Err(OpenXrSwapchainError::BridgePoisoned);
+    }
+    submit_lease.retire();
+    let _ = queue;
+    device.poll(wgpu::Maintain::Wait);
+    Ok(())
+}
+
+fn with_vulkan_hal_device<R>(
+    device: &wgpu::Device,
+    f: impl FnOnce(&wgpu_hal::vulkan::Device) -> Result<R, OpenXrSwapchainError>,
+) -> Result<R, OpenXrSwapchainError> {
+    match unsafe {
+        device.as_hal::<VulkanHal, _, Option<Result<R, OpenXrSwapchainError>>>(|hal| hal.map(f))
+    } {
+        Some(Ok(value)) => Ok(value),
+        Some(Err(error)) => Err(error),
+        None => Err(OpenXrSwapchainError::Message(
+            "Vulkan HAL device missing on wgpu device",
+        )),
+    }
 }
 
 /// Build HAL texture under `as_hal`, then import outside the device read lock.
@@ -901,6 +1356,28 @@ pub(crate) mod policy {
         } else {
             DualReleasePolicy::TerminalPoison { left_ok, right_ok }
         }
+    }
+
+    #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+    pub enum InitSubmitLifetime {
+        NeverSubmittedDrop,
+        UnknownFencePark,
+        QuiescentRetired,
+    }
+
+    pub fn classify_init_submit_lifetime(submitted: bool, retired: bool) -> InitSubmitLifetime {
+        if retired {
+            InitSubmitLifetime::QuiescentRetired
+        } else if submitted {
+            InitSubmitLifetime::UnknownFencePark
+        } else {
+            InitSubmitLifetime::NeverSubmittedDrop
+        }
+    }
+
+    /// `VulkanImageInitializer` destroys ash helpers on drop only when this is true.
+    pub fn initializer_drop_destroys_helpers(quiescent: bool) -> bool {
+        quiescent
     }
 }
 
@@ -1210,6 +1687,25 @@ mod tests {
             terminal_poison_acquire_gate(true),
             Err(OpenXrSwapchainError::BridgePoisoned)
         ));
+    }
+
+    #[test]
+    fn init_submit_lifetime_transitions() {
+        use super::policy::*;
+        assert_eq!(
+            classify_init_submit_lifetime(false, false),
+            InitSubmitLifetime::NeverSubmittedDrop
+        );
+        assert_eq!(
+            classify_init_submit_lifetime(true, false),
+            InitSubmitLifetime::UnknownFencePark
+        );
+        assert_eq!(
+            classify_init_submit_lifetime(true, true),
+            InitSubmitLifetime::QuiescentRetired
+        );
+        assert!(!initializer_drop_destroys_helpers(false));
+        assert!(initializer_drop_destroys_helpers(true));
     }
 
     #[test]

@@ -437,7 +437,11 @@ pub unsafe fn create_session_with_guard(
 }
 
 /// Re-export frame adapter entry points for hosts that already own `FrameStream`/`FrameWaiter`.
-pub use crate::platform::openxr_frame::{begin_frame, FrameTransaction, TimingGate};
+/// Stereo gameplay submission lives in [`crate::gfx::GpuRenderer::submit_openxr_stereo_gameplay_frame`].
+pub use crate::platform::openxr_frame::{
+    begin_frame, stereo_projection_layer, stereo_projection_views, FrameTransaction,
+    LocatedStereo, StereoEyeSubImage, TimingGate,
+};
 
 #[cfg(test)]
 mod tests {

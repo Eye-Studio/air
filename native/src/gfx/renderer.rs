@@ -131,6 +131,37 @@ pub struct GameplayEncodeOutput {
     pub submission_index: wgpu::SubmissionIndex,
 }
 
+/// Borrowed OpenXR frame + swapchain bridge handles for one stereo gameplay transaction.
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+pub struct OpenXrStereoGameplayHost<'a> {
+    pub frame_waiter: &'a mut openxr::FrameWaiter,
+    pub frame_stream: &'a mut openxr::FrameStream<openxr::Vulkan>,
+    pub blend_mode: openxr::EnvironmentBlendMode,
+    pub session: &'a openxr::Session<openxr::Vulkan>,
+    pub reference_space: &'a openxr::Space,
+    pub bridge: &'a mut crate::platform::openxr_swapchain::VulkanOpenXrStereoSwapchainBridge,
+    pub world_from_local: crate::presentation::RigidPose,
+    pub render_origin: [f64; 3],
+}
+
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OpenXrStereoGameplayOutcome {
+    Skipped,
+    ImageWaitTimeout,
+    Presented,
+}
+
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[derive(Debug)]
+pub enum OpenXrStereoGameplayError {
+    Presentation(&'static str),
+    OpenXr(openxr::sys::Result),
+    Bridge(crate::platform::openxr_swapchain::OpenXrSwapchainError),
+    BridgePoisoned,
+    Encode(GameplayEncodeError),
+}
+
 enum GameplayViewCamera<'a> {
     Window(&'a Camera),
     Presentation(&'a crate::presentation::CameraView, crate::math::Vec3),
@@ -1214,6 +1245,258 @@ impl GpuRenderer {
         let submission_index = self.queue.submit(Some(encoder.finish()));
         self.commit_gameplay_frame_state(&prepared, true);
         Ok(GameplayEncodeOutput { submission_index })
+    }
+
+    /// Host-owned OpenXR stereo display interval: locate, acquire/wait/import, dual-eye Pro encode,
+    /// queue wait, runtime release, projection `xrEndFrame`. Caller must already own a running session.
+    ///
+    /// # Safety
+    ///
+    /// Caller must hold exclusive use of this renderer's `device` and `queue` (the OpenXR session
+    /// Vulkan queue imported into wgpu) for the whole call. Do not interleave `queue.submit`,
+    /// `device.poll`, ray/optional warmup workers, imagery residency uploads, or raw `VkQueue`
+    /// submits on the same `VkDevice` until this returns. The renderer must be the one created via
+    /// `new_from_vulkan_openxr_session` for that session (no second wgpu device on a cloned queue).
+    #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+    pub unsafe fn submit_openxr_stereo_gameplay_frame(
+        &mut self,
+        host: OpenXrStereoGameplayHost<'_>,
+        time: f32,
+        scene: &ActiveScene,
+        settings: &Settings,
+        gameplay: Option<&crate::player::gameplay::GameSnapshot>,
+        rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
+        acquire_timeout: openxr::Duration,
+    ) -> Result<OpenXrStereoGameplayOutcome, OpenXrStereoGameplayError> {
+        use crate::platform::openxr_frame::{
+            begin_frame, stereo_projection_layer, stereo_projection_views, StereoEyeSubImage,
+            TimingGate,
+        };
+        use crate::platform::openxr_swapchain::{AcquireReadyPairError, StereoEye};
+        use openxr as xr;
+
+        let OpenXrStereoGameplayHost {
+            frame_waiter,
+            frame_stream,
+            blend_mode,
+            session,
+            reference_space,
+            bridge,
+            world_from_local,
+            render_origin,
+        } = host;
+
+        let mut gate = TimingGate::default();
+        let frame = begin_frame(frame_waiter, frame_stream, blend_mode)
+            .map_err(OpenXrStereoGameplayError::OpenXr)?;
+
+        let located = match frame.try_locate_stereo(session, reference_space, &mut gate) {
+            None => {
+                frame
+                    .finish_skip()
+                    .map_err(OpenXrStereoGameplayError::OpenXr)?;
+                return Ok(OpenXrStereoGameplayOutcome::Skipped);
+            }
+            Some(Err(reason)) => {
+                log::warn!("OpenXR locate skip: {reason}");
+                frame
+                    .finish_skip()
+                    .map_err(OpenXrStereoGameplayError::OpenXr)?;
+                return Ok(OpenXrStereoGameplayOutcome::Skipped);
+            }
+            Some(Ok(located)) => located,
+        };
+
+        let cameras = located
+            .cameras(world_from_local, render_origin)
+            .map_err(|reason| OpenXrStereoGameplayError::Presentation(reason))?;
+        let render_origin_world = crate::math::Vec3::new(
+            render_origin[0],
+            render_origin[1],
+            render_origin[2],
+        );
+
+        let imported = match bridge.try_acquire_ready_pair(acquire_timeout) {
+            Ok(Ok(ready)) => match unsafe {
+                ready.import_into_attachments(&self.device, &self.queue)
+            } {
+                Ok(pair) => pair,
+                Err(crate::platform::openxr_swapchain::ImportFailure::BridgePoisoned) => {
+                    return Err(OpenXrStereoGameplayError::BridgePoisoned);
+                }
+                Err(crate::platform::openxr_swapchain::ImportFailure::Recovered(e)) => {
+                    return Err(OpenXrStereoGameplayError::Bridge(e));
+                }
+            },
+            Ok(Err(_timeout)) => {
+                frame
+                    .finish_skip()
+                    .map_err(OpenXrStereoGameplayError::OpenXr)?;
+                return Ok(OpenXrStereoGameplayOutcome::ImageWaitTimeout);
+            }
+            Err(AcquireReadyPairError::PartialReady(partial)) => {
+                let _ = partial.abort();
+                frame
+                    .finish_skip()
+                    .map_err(OpenXrStereoGameplayError::OpenXr)?;
+                return Ok(OpenXrStereoGameplayOutcome::ImageWaitTimeout);
+            }
+            Err(AcquireReadyPairError::Fatal(e)) => {
+                return Err(OpenXrStereoGameplayError::Bridge(e));
+            }
+        };
+
+        let presentation_format = self.presentation_color_format;
+        let (left_w, left_h) = bridge.eye_extent(StereoEye::Left);
+        let (right_w, right_h) = bridge.eye_extent(StereoEye::Right);
+
+        let submission_index = match self.encode_openxr_stereo_into_imported(
+            time,
+            &cameras,
+            render_origin_world,
+            &imported,
+            presentation_format,
+            (left_w, left_h),
+            (right_w, right_h),
+            scene,
+            settings,
+            gameplay,
+            rocket,
+        ) {
+            Ok(submission_index) => submission_index,
+            Err(error) => {
+                unsafe {
+                    let _ = bridge.release_stereo(imported);
+                }
+                let _ = frame.finish_skip();
+                return Err(OpenXrStereoGameplayError::Encode(error));
+            }
+        };
+
+        self.device
+            .poll(wgpu::Maintain::WaitForSubmissionIndex(submission_index));
+
+        unsafe {
+            bridge
+                .release_stereo(imported)
+                .map_err(OpenXrStereoGameplayError::Bridge)?;
+        }
+
+        bridge
+            .with_projection_swapchains(|left_chain, right_chain| {
+                let views = stereo_projection_views(
+                    &located,
+                    [
+                        StereoEyeSubImage {
+                            swapchain: left_chain,
+                            width: left_w,
+                            height: left_h,
+                        },
+                        StereoEyeSubImage {
+                            swapchain: right_chain,
+                            width: right_w,
+                            height: right_h,
+                        },
+                    ],
+                )
+                .map_err(OpenXrStereoGameplayError::Presentation)?;
+                let layer = stereo_projection_layer(reference_space, &views);
+                let base: &xr::CompositionLayerBase<'_, xr::Vulkan> = &layer;
+                frame.finish(&[base]).map_err(OpenXrStereoGameplayError::OpenXr)
+            })
+            .map_err(OpenXrStereoGameplayError::Bridge)??;
+
+        Ok(OpenXrStereoGameplayOutcome::Presented)
+    }
+
+    #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+    fn encode_openxr_stereo_into_imported(
+        &mut self,
+        time: f32,
+        cameras: &[crate::presentation::CameraView; 2],
+        render_origin_world: crate::math::Vec3,
+        imported: &crate::platform::openxr_swapchain::StereoImportedPair,
+        format: wgpu::TextureFormat,
+        left_extent: (u32, u32),
+        right_extent: (u32, u32),
+        scene: &ActiveScene,
+        settings: &Settings,
+        gameplay: Option<&crate::player::gameplay::GameSnapshot>,
+        rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
+    ) -> Result<wgpu::SubmissionIndex, GameplayEncodeError> {
+        if !self.is_ray_ready() {
+            return Err(GameplayEncodeError::NotReady);
+        }
+        validate_presentation_encode(&self.frame_state).map_err(GameplayEncodeError::Encode)?;
+
+        if format != self.presentation_color_format {
+            return Err(GameplayEncodeError::FormatMismatch {
+                expected: self.presentation_color_format,
+                actual: format,
+            });
+        }
+        let (render_w, render_h) = self.render_size(settings);
+
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("xr-stereo-gameplay"),
+            });
+        let mut last_prepared = None;
+
+        let targets: [(&wgpu::TextureView, (u32, u32)); 2] = [
+            (&imported.left, left_extent),
+            (&imported.right, right_extent),
+        ];
+        for (eye, &(view, (width, height))) in targets.iter().enumerate() {
+            if width < render_w || height < render_h {
+                return Err(GameplayEncodeError::ExtentMismatch {
+                    internal: (render_w, render_h),
+                    target: (width, height),
+                });
+            }
+            let prepared = self
+                .prepare_gameplay_frame(
+                    time,
+                    GameplayViewCamera::Presentation(&cameras[eye], render_origin_world),
+                    scene,
+                    settings,
+                    true,
+                    GameplayTemporalPolicy::IsolatedEye,
+                    gameplay,
+                    rocket,
+                )
+                .map_err(GameplayEncodeError::Encode)?;
+            self.encode_gameplay_into_encoder(
+                &mut encoder,
+                &prepared,
+                &GameplayColorTarget {
+                    color: view,
+                    width,
+                    height,
+                    format: Some(format),
+                },
+                scene,
+                settings,
+                true,
+                GameplayTemporalPolicy::IsolatedEye,
+            )
+            .map_err(GameplayEncodeError::Encode)?;
+            last_prepared = Some(prepared);
+        }
+
+        if let Some(slot) = last_prepared.as_ref().and_then(|p| p.profile_slot) {
+            self.frame_profile.as_ref().unwrap().stamp(&mut encoder, 10);
+            let p = self.frame_profile.as_ref().unwrap();
+            p.stamp(&mut encoder, 11);
+            p.resolve(&mut encoder, slot);
+        }
+
+        let submission_index = self.queue.submit(Some(encoder.finish()));
+        if let Some(prepared) = last_prepared {
+            self.commit_gameplay_frame_state(&prepared, true);
+        }
+        Ok(submission_index)
     }
 
     fn camera_for_presentation(

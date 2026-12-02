@@ -52,13 +52,15 @@ pub fn stereo_eye_poses(views: &[xr::View]) -> Result<[RigidPose; 2], &'static s
     Ok([convert(left)?, convert(right)?])
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 pub struct LocatedStereo {
     pub display_time: xr::Time,
     pub display_period: xr::Duration,
     pub projections: [EyeProjection; 2],
     /// Eye pose in the caller's OpenXR reference space (input to `CameraView::from_local_eye`).
     pub eye_poses: [RigidPose; 2],
+    /// Runtime view poses/FOVs for OpenXR composition layers (same predicted sample as projections).
+    pub composition_views: [xr::View; 2],
 }
 
 impl LocatedStereo {
@@ -90,12 +92,62 @@ pub fn locate_stereo<G: xr::Graphics>(
         .map_err(|_| "OpenXR locate_views failed")?;
     let projections = stereo_projections(flags, &views)?;
     let eye_poses = stereo_eye_poses(&views)?;
+    let [left, right] = views.as_slice() else {
+        return Err("Primary stereo requires exactly two located views");
+    };
     Ok(LocatedStereo {
         display_time,
         display_period,
         projections,
         eye_poses,
+        composition_views: [*left, *right],
     })
+}
+
+/// Submitted color per eye for one `CompositionLayerProjection`.
+#[derive(Clone, Copy)]
+pub struct StereoEyeSubImage<'a, G: xr::Graphics> {
+    pub swapchain: &'a xr::Swapchain<G>,
+    pub width: u32,
+    pub height: u32,
+}
+
+/// Owned projection view slots (left then right); borrow at the same call site as `FrameTransaction::finish`.
+pub fn stereo_projection_views<'a, G: xr::Graphics>(
+    located: &LocatedStereo,
+    eyes: [StereoEyeSubImage<'a, G>; 2],
+) -> Result<[xr::CompositionLayerProjectionView<'a, G>; 2], &'static str> {
+    for eye in &eyes {
+        if eye.width == 0 || eye.height == 0 {
+            return Err("composition sub-image extent must be non-zero");
+        }
+    }
+    Ok(std::array::from_fn(|i| {
+        let view = located.composition_views[i];
+        xr::CompositionLayerProjectionView::new()
+            .pose(view.pose)
+            .fov(view.fov)
+            .sub_image(
+                xr::SwapchainSubImage::new()
+                    .swapchain(eyes[i].swapchain)
+                    .image_array_index(0)
+                    .image_rect(xr::Rect2Di {
+                        offset: xr::Offset2Di { x: 0, y: 0 },
+                        extent: xr::Extent2Di {
+                            width: eyes[i].width as i32,
+                            height: eyes[i].height as i32,
+                        },
+                    }),
+            )
+    }))
+}
+
+/// Build one projection layer referencing caller-owned `views` (same stack frame as `finish`).
+pub fn stereo_projection_layer<'a, G: xr::Graphics>(
+    space: &'a xr::Space,
+    views: &'a [xr::CompositionLayerProjectionView<'a, G>; 2],
+) -> xr::CompositionLayerProjection<'a, G> {
+    xr::CompositionLayerProjection::new().space(space).views(views)
 }
 
 /// Predicted timing gate used before binding swapchains or advancing simulation.
@@ -305,6 +357,7 @@ mod tests {
             display_period: xr::Duration::from_nanos(11_111_111),
             projections,
             eye_poses,
+            composition_views: [view, view],
         };
         let anchor = RigidPose::new([1e9, 2e9, 3e9], [0.0, 0.0, 0.0, 1.0]).unwrap();
         let origin = anchor.position();

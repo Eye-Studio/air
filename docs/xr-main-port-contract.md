@@ -1,6 +1,6 @@
 # XR Main Port Contract — presentation ABI + frame adapter + Vulkan session owner
 
-Status: **CPU presentation ABI**, **optional Windows OpenXR frame adapter**, and an **opt-in Windows OpenXR Vulkan session/device owner** in this worktree. Not OpenXR runtime install, not stereo GPU submission to swapchains, not MetalFX, not SteamVR, not installable XR. Default `gl-native` build is unchanged.
+Status: **CPU presentation ABI**, **optional Windows OpenXR frame adapter**, **opt-in Windows OpenXR Vulkan session/device owner**, and a **gameplay stereo transaction API** in `GpuRenderer` (feature-gated; host must wire the loop). Not OpenXR runtime install, not visible-HMD acceptance, not MetalFX, not SteamVR, not installable XR. Default `gl-native` build is unchanged.
 
 ## Scope shipped here
 
@@ -10,9 +10,9 @@ Status: **CPU presentation ABI**, **optional Windows OpenXR frame adapter**, and
 | Rigid pose + `CameraView` | `native/src/presentation/pose.rs` | Unit quat, right-handed looking-at, origin rebase before eye offset |
 | Controller frame | `native/src/presentation/controllers.rs` | Grip/aim left/right, tracking flags, same rebase as eyes |
 | Lib surface | `native/src/lib.rs` | `pub mod presentation` on `air_native` |
-| OpenXR frame adapter | `native/src/platform/openxr_frame.rs` | Feature `openxr-frame`, **Windows only**; maps two located views → `EyeProjection` / `RigidPose` / `CameraView`; `begin_frame` = one `wait` + one `begin`; skip ends with **zero layers**; RAII `end` if caller forgets |
+| OpenXR frame adapter | `native/src/platform/openxr_frame.rs` | Feature `openxr-frame`, **Windows only**; maps two located views → `EyeProjection` / `RigidPose` / `CameraView`; retains `composition_views`; owned `stereo_projection_views` + borrowing `stereo_projection_layer` at `finish`; `begin_frame` = one `wait` + one `begin`; skip ends with **zero layers**; RAII `end` if caller forgets |
 | OpenXR Vulkan owner | `native/src/platform/openxr_vulkan.rs` | Feature `openxr-vulkan` (**depends on `openxr-frame`**), **Windows only**; `XR_KHR_vulkan_enable2` graphics requirements; runtime-selected `VkPhysicalDevice`; one queue family with **GRAPHICS+COMPUTE**; OpenXR-created `VkInstance`/`VkDevice` imported into **wgpu 24** via HAL `from_raw` / `device_from_raw` / `create_*_from_hal`; `create_session_with_guard` exposes `session`, `frame_waiter`, `frame_stream`, `device`, `queue`, `blend_mode`; accepts caller `wgpu::DeviceDescriptor` (renderer contract, not a forked shader path) |
-| OpenXR Vulkan stereo swapchain bridge | `native/src/platform/openxr_swapchain.rs` | Same feature, **Windows only**; **two** runtime color swapchains (`array_size = 1` per eye); recommended extents + `R8G8B8A8_SRGB` / `B8G8R8A8_SRGB` ↔ wgpu sRGB; per-eye **raw** `acquire_swapchain_image` / `wait_swapchain_image` via `instance().fp()` (OpenXR 0.22 wrapper `wait_image` must not be used — positive `TIMEOUT_EXPIRED` corrupts wrapper `waited`); per-eye [`EyeLease`]; `TIMEOUT_EXPIRED` stays `Acquired` (retry wait, no re-acquire from `Ready`); exclusive [`StereoReadyPairLease`] after both waits → raw `VkImage` + extents before **`unsafe`** import; [`StereoPartialReadyLease`] for left-ready/right-incomplete (abort only, no forged indices); [`StereoImportedPair`] carries per-bridge `Arc` identity (indices alone cannot cross bridges) and is consumed by **`unsafe`** `release_stereo` on the issuing bridge (caller-proven queue completion — no concrete fence here); import/abort cleanup failure, dual `PartialRelease`, or swapchain mutex poison → **terminal** `BridgePoisoned` (no further acquire); HAL `texture_from_raw` outside nested `as_hal` |
+| OpenXR Vulkan stereo swapchain bridge | `native/src/platform/openxr_swapchain.rs` | Same feature, **Windows only**; **two** runtime color swapchains; raw acquire/wait; first-use **`unsafe`** Vulkan clear init (`UNDEFINED`→`COLOR_ATTACHMENT_OPTIMAL`) via HAL `raw_queue`+fence before `texture_from_raw` (host-serialized queue); `StereoReadyPairLease` / `StereoImportedPair` / **`unsafe` `release_stereo`** after gameplay `WaitForSubmissionIndex`; `with_projection_swapchains`; terminal `BridgePoisoned` on partial release or poisoned mutex; **unknown fence** parks init in `unknown_init_holders` (`ManuallyDrop` fields — no implicit `Device`/swapchain/`InitSubmitLease` drop); bridge `Drop` **forgets** parked holders (process-lifetime quarantine, not normal recovery); pre-submit errors set `quiescent` and RAII-destroy helpers |
 
 **Units / handedness:** metres; radians for frustum angles; quaternions xyzw;
 axes **+X right, +Y up, −Z forward**; right-handed `looking_at`; UV (0,0) top-left;
@@ -53,7 +53,7 @@ pose rejection, timing gate, and rebase — **no live OpenXR session**.
 
 With `openxr-vulkan`, unit tests in `platform::openxr_vulkan::admission` cover enable2, API version window, queue-family policy, and renderer feature/limit admission — **no live OpenXR session**.
 
-With `openxr-vulkan`, unit tests in `platform::openxr_swapchain` cover extent/format/index admission, wrapper vs raw wait classification, pure lease phase transitions, imported-pair bridge identity (`Arc` pointer match), and terminal-poison acquire / partial dual-release policy — **no live OpenXR session or GPU**.
+With `openxr-vulkan`, unit tests in `platform::openxr_swapchain` cover extent/format/index admission, wrapper vs raw wait classification, pure lease phase transitions, imported-pair bridge identity (`Arc` pointer match), terminal-poison acquire / partial dual-release policy, init-submit lifetime classification, and `quiescent` gating for initializer destroy — **no live OpenXR session or GPU**.
 
 **Offline checks (coordinator; when cache has deps):**
 
@@ -111,6 +111,7 @@ view translation.
 | OpenXR renderer | `GpuRenderer::new_from_vulkan_openxr_session` | **Feature `openxr-vulkan`**, Windows only; clones session `device`/`queue` (`admit_renderer_session_device_queue`); windowless `GameplayExternalTargetContract` only (`Rgba8UnormSrgb` / `Bgra8UnormSrgb`, extent vs `device.limits.max_texture_dimension_2d`); no mirror `Window` until deliberate separate presentation |
 | Desktop window | `render` | Requires `surface`; `GameplayTemporalPolicy::Window`; post history |
 | External eye | `encode_gameplay_into_color_target` | `IsolatedEye`, `SubmissionIndex`, extent/format vs `presentation_color_format`, optic gates |
+| Stereo XR transaction | **`unsafe`** `submit_openxr_stereo_gameplay_frame` | `OpenXrStereoGameplayHost`; locate → bridge acquire/import → dual-eye encoder → `WaitForSubmissionIndex` → `release_stereo` → `stereo_projection_views` + `stereo_projection_layer` + `finish`; outcomes `Skipped` / `ImageWaitTimeout` / `Presented`; **caller-exclusive session queue** |
 | Eye tangents | `ProTracePass::capture_view_with_eye_projection` | From `CameraView.projection` on `IsolatedEye`; mono uses `capture_view` |
 | Actors | `prepare_with_camera_view` / `prepare_static_with_camera_view` | Wired from renderer on presentation path |
 
@@ -118,13 +119,24 @@ Primary G-buffer bindings and formats unchanged (`ray-resource-contract.json` fo
 
 Post/blit format on OpenXR path follows the external swapchain wgpu format (`presentation_color_format`); desktop mirror present is not wired (HMD sRGB vs monitor surface format/extent differ).
 
+### Host queue serialization (caller obligations)
+
+`GpuRenderer` built from `VulkanOpenXrSession` shares one wgpu `Device`/`Queue` backed by the OpenXR `VkQueue`. There is **no** internal HAL-wide mutex across wgpu and raw Vulkan.
+
+Before each **`unsafe`** `submit_openxr_stereo_gameplay_frame` and during any in-flight import that runs swapchain **Vulkan init** (`initialize_runtime_swapchain_image`):
+
+1. **Single queue owner per interval:** no concurrent `queue.submit`, `device.poll`, optional/ray warmup threads, earth/BMNG residency uploads, or other raw `VkQueue` submits on the same `VkDevice` / session queue (including cloned `wgpu::Queue` handles aimed at the same device).
+2. **Warmup:** finish or park `start_ray_warmup` / `poll_ray_warmup` and optional shader workers so they do not submit while the stereo transaction or init path runs.
+3. **Fence ambiguity:** if init **queue submit fails**, `InitSubmitLease` never-submitted drop destroys helpers (`quiescent`). Pre-submit build errors use the same `quiescent` path via `PreSubmitInitGuard`. If submit succeeds but **fence wait fails**, the bridge returns `BridgePoisoned`, poisons acquire, and parks init in `unknown_init_holders` (**no** ash destroy; fields `ManuallyDrop`). Bridge teardown **forgets** parked holders (process-lifetime quarantine) — do not destroy the session `VkDevice` until device loss or host-proven quiescence.
+4. **Import safety:** `import_into_attachments` calls **`unsafe`** init; attestation covers layouts **and** queue exclusivity for that interval.
+
 ## Next integration hook (coordinator)
 
 1. `Entry::load` → OpenXR instance (`khr_vulkan_enable2`) → `create_session_with_guard(..., &GpuRenderer::vulkan_openxr_device_descriptor(), ...)`.
-2. Swapchain bridge → per-eye `GameplayExternalTargetContract` (bridge-mapped sRGB + extent admission).
-3. `GpuRenderer::new_from_vulkan_openxr_session` → shared Pro warmup on session queue.
-4. Per frame: `begin_frame` → acquire/wait/import → `encode_gameplay_into_color_target` → `SubmissionIndex` → **`unsafe` release_stereo** after queue proven (host).
-5. Keep mono `GpuRenderer::new` desktop bootstrap unchanged; windowless OpenXR must not call `render()`.
+2. `VulkanOpenXrStereoSwapchainBridge::create` → `GameplayExternalTargetContract` from bridge format/extents.
+3. `GpuRenderer::new_from_vulkan_openxr_session` → shared Pro warmup on session queue; `Session::begin` + event loop (host).
+4. Per frame (shipped): **`unsafe`** `GpuRenderer::submit_openxr_stereo_gameplay_frame(OpenXrStereoGameplayHost { ... })` — internal `begin_frame` → locate → acquire/wait → init+import → dual-eye `encode_openxr_stereo_into_imported` (one queue submit) → `WaitForSubmissionIndex` → **`unsafe` release_stereo** → `stereo_projection_layer` → `finish`.
+5. Mono `GpuRenderer::new` / `render()` unchanged; windowless OpenXR must not call `render()`.
 
 ## CPU contract tests (this slice)
 
@@ -140,9 +152,9 @@ No live OpenXR session, GPU, or imported swapchain image in unit tests.
 | Gate | Owner / notes |
 | --- | --- |
 | **Device** | Session `begin`/event loop; action sets; optional frame-profile features after session adapter known; HMD GPU limits witness beyond CPU descriptor admission |
-| **Queue / layout lifecycle** | `SubmissionIndex` from renderer queue is not wired to `release_stereo` fence proof; **Vulkan image layout** transitions around imported swapchain + blit remain unverified on HMD |
-| **Swapchain** | CPU bridge shipped; acquire/wait/import legal only with session queue submissions; composition layers still missing |
-| **Render** | Shared gameplay graph on session device shipped; composition layers, depth, dual-view loop, visible HMD acceptance |
+| **Queue / layout lifecycle** | Post-render **present/compositor** layout before runtime compose not encoded (OpenXR release assumes COLOR_ATTACHMENT_OPTIMAL after wgpu blit); HAL init + wgpu render ordering **documented as host-serialized**, not runtime-verified; no shared HAL queue lock shipped |
+| **Swapchain** | Acquire/wait/init/import/release + projection layer submission wired in gameplay transaction; depth swapchains absent |
+| **Render** | Dual-eye Pro encode on session device shipped via **`unsafe`** `submit_openxr_stereo_gameplay_frame`; visible HMD / `VISIBLE` sustained acceptance not closed |
 | **Runtime** | Installed OpenXR loader/runtime; `VISIBLE` sustained frame gate; focus/recenter/reconnect; visible HMD acceptance |
 | **App** | CLI/`--vr`, launcher, user session — **out of scope** |
 | **Browser / MetalFX** | Out of scope |
