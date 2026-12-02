@@ -20,7 +20,8 @@ test('Cargo regenerates demand from canonical JS and host uses it for admission'
   const frame = await readFile(new URL('../native/src/gfx/pro_frame.rs', import.meta.url), 'utf8');
   assert.match(frame, /let mask = shared::MASKS\[facts\]/);
   assert.match(frame, /if use_specular \{\s*specular_pass\.encode/);
-  assert.match(frame, /else \{ &r\.atmosphere_glass \}/);
+  assert.match(frame, /let glass_image = r\.glass\.as_ref\(\)\.map\(\|g\| g\.output\(\)\)\.unwrap_or\(targets\.direct\.output\(\)\);/);
+  assert.match(frame, /atmosphere = if use_specular \{\s*atmosphere_input = r\.specular\.output\(\);\s*&r\.atmosphere_specular\s*\} else \{\s*atmosphere_input = glass_image;\s*&r\.atmosphere_glass\s*\};/);
   const renderer = await readFile(new URL('../native/src/gfx/renderer.rs', import.meta.url), 'utf8');
   assert.match(renderer, /let reflections = options\.needs_reflection_pipelines\(graph\.profile\)/);
 });
