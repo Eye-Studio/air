@@ -35,7 +35,7 @@ sentinel); OpenXR modules are not called without feature host wiring.
 - Cargo feature: `openxr-vulkan` → `openxr-frame` + `ash` + patched `wgpu-hal` (`vulkan` only).
 - Host must load OpenXR (`Entry::load` / linked) and create an `Instance` with `khr_vulkan_enable2` (see `enabled_instance_extensions()`).
 - **Does not** call `Session::begin`, poll session events, attach action sets, or create swapchains (swapchain bridge is a separate module the host must construct).
-- **Does not** write registry keys or choose/install a runtime (loads the loader default only).
+- **Does not** write registry keys or choose/install a runtime (loads the loader default only, unless host passes an explicit loader DLL path — still does not override active runtime selection).
 - Vulkan loader version is checked via `ash::Entry::try_enumerate_instance_version` before instance creation; instance API version is clamped to OpenXR graphics requirements and loader capability.
 - Vulkan instance extensions follow `wgpu_hal::vulkan::Instance::desired_extensions` (names kept alive as `Vec<*const c_char>` across `create_vulkan_instance`); device extensions follow `required_device_extensions(required_features)` with the same pointer-stable pattern.
 - OpenXR-created `VkInstance`/`VkDevice` are imported with wgpu-hal `from_raw` / `device_from_raw` using **drop callbacks** (no HAL-owned destroy). `Arc<VulkanXrGpuOwner>` performs a **single** Vulkan destroy when the last session/HAL/session-guard reference drops; wgpu-hal queue families use `InstanceShared::raw_instance()` (no private fields).
@@ -136,11 +136,12 @@ Before each **`unsafe`** `submit_openxr_stereo_gameplay_frame` and during any in
 | --- | --- | --- |
 | CLI | `native/src/cli.rs` | Optional `--vr` with optional `--scene <id>`; default scene **lab-room** when absent; ordinary desktop launch unchanged without `--vr` |
 | Entry | `native/src/lib.rs` | `--vr` → `gfx::run_vr_launch` (no winit loop); missing feature exits 2 |
-| Orchestration | `native/src/gfx/openxr_gameplay_host.rs` | `Entry::load` → instance (`khr_vulkan_enable2`) → `create_session_with_guard` → stereo bridge → `new_from_vulkan_openxr_session` → scene load + Pro warmup → `attest_openxr_queue_exclusive` → `Session::begin` after **Ready** → poll **Ready/STOPPING/EXITING/LOSS_PENDING** (own session only) → per visible frame **`unsafe`** `submit_openxr_stereo_gameplay_frame` (runtime-sized eyes, projection layer, not clear-only) |
+| Orchestration | `native/src/gfx/openxr_gameplay_host.rs` | `load_openxr_entry` (`Entry::load` or opt-in `Entry::load_from` via `AIR_NATIVE_OPENXR_LOADER_PATH`) → instance (`khr_vulkan_enable2`) → `create_session_with_guard` → stereo bridge → `new_from_vulkan_openxr_session` → scene load + Pro warmup → `attest_openxr_queue_exclusive` → `Session::begin` after **Ready** → poll **Ready/STOPPING/EXITING/LOSS_PENDING** (own session only) → per visible frame **`unsafe`** `submit_openxr_stereo_gameplay_frame` (runtime-sized eyes, projection layer, not clear-only) |
 | Shutdown | same | QA cap calls **`Session::request_exit`**; poll until **STOPPING** (30 s cap) then **`Session::end` only on STOPPING**; no stereo submit during shutdown pending or after **EXITING**/**LOSS_PENDING**; begin/end/stereo failures return `Err` |
 | LOCAL anchor | `world_from_local_for_scene` | `ActiveScene::default_camera` + `Camera::basis_for_scene` → `RigidPose::looking_at` (lab spawn into room) |
 | Settings | `GpuRenderer::admit_presentation_settings` | Motion blur / DOF / lens gated; host clamps scene defaults before warmup |
 | QA env | `AIR_NATIVE_OPENXR_VR_MAX_FRAMES`, `AIR_NATIVE_OPENXR_VR_ACQUIRE_MS` | QA cap triggers **request_exit**; acquire timeout 1–5000 ms (default 50 ms) |
+| Loader path (opt-in) | `AIR_NATIVE_OPENXR_LOADER_PATH` | If set: **absolute** path to trusted `openxr_loader.dll` only → `Entry::load_from` (`openxr` 0.22 `loaded`). Relative paths rejected; missing file errors before `load_from`. Unset → unchanged `Entry::load` (platform default search). **No** PATH/registry/runtime-override edits, copy/register, or automatic search beyond the explicit string |
 | Counters | `OpenXrVrCounters` | presented / skipped / image_wait_timeouts / encode / bridge / queue_exclusive / session_state_events |
 
 ## Stereo frame path (coordinator reference)
@@ -158,6 +159,8 @@ Before each **`unsafe`** `submit_openxr_stereo_gameplay_frame` and during any in
 | `openxr_vulkan::admission` | enable2, queue family, session/queue identity (no `GpuRenderer` cross-module tests) |
 
 No live OpenXR session, GPU, or imported swapchain image in unit tests.
+
+With `openxr-vulkan` on Windows, `gfx::openxr_gameplay_host::loader_path_tests` cover `admit_trusted_openxr_loader_path` (absolute vs relative, including UNC) — **no** `Entry::load_from` in tests.
 
 ## Remaining gates (not closed here)
 

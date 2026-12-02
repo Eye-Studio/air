@@ -3,6 +3,7 @@
 
 #![cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
 
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 use openxr as xr;
@@ -20,6 +21,68 @@ use crate::scene::{ActiveScene, GameSceneKind};
 use crate::settings::Settings;
 
 const SHUTDOWN_POLL_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Opt-in: absolute path to a trusted `openxr_loader.dll` (Windows). Unset → `Entry::load` default search.
+pub(crate) const ENV_OPENXR_LOADER_PATH: &str = "AIR_NATIVE_OPENXR_LOADER_PATH";
+
+/// Fail closed on relative paths; does not load a dynamic library (unit-testable).
+pub(crate) fn admit_trusted_openxr_loader_path(path: &Path) -> Result<(), String> {
+    if path.as_os_str().is_empty() {
+        return Err(format!(
+            "{ENV_OPENXR_LOADER_PATH} must be a non-empty absolute path to the OpenXR loader DLL"
+        ));
+    }
+    if !path.is_absolute() {
+        return Err(format!(
+            "{ENV_OPENXR_LOADER_PATH} must be an absolute path to the OpenXR loader DLL; \
+             relative paths are rejected (got {})",
+            path.display()
+        ));
+    }
+    Ok(())
+}
+
+fn resolve_trusted_openxr_loader_path_from_env() -> Result<Option<PathBuf>, String> {
+    let Some(raw) = std::env::var(ENV_OPENXR_LOADER_PATH)
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+    else {
+        return Ok(None);
+    };
+    let path = PathBuf::from(raw);
+    admit_trusted_openxr_loader_path(&path)?;
+    if !path.is_file() {
+        return Err(format!(
+            "{ENV_OPENXR_LOADER_PATH} does not refer to an existing file: {}. \
+             Point it at the trusted loader DLL only (e.g. SteamVR \
+             ...\\SteamVR\\bin\\win64\\openxr_loader.dll); do not add directories to PATH.",
+            path.display()
+        ));
+    }
+    Ok(Some(path))
+}
+
+fn load_openxr_entry() -> Result<xr::Entry, String> {
+    match resolve_trusted_openxr_loader_path_from_env()? {
+        Some(loader_path) => {
+            log::info!(
+                "OpenXR loader: explicit path {} (runtime selection unchanged; no PATH/registry edits)",
+                loader_path.display()
+            );
+            unsafe { xr::Entry::load_from(&loader_path, &()) }.map_err(|error| format!(
+                "OpenXR loader load_from ({}): {error}. Confirm the file is an OpenXR loader DLL; \
+                 active runtime is still chosen by the loader, not by this path.",
+                loader_path.display()
+            ))
+        }
+        None => unsafe { xr::Entry::load(&()) }.map_err(|error| format!(
+            "OpenXR loader: {error}. Default search could not load openxr_loader.dll. To use a \
+             known loader without changing PATH or registry, set {ENV_OPENXR_LOADER_PATH} to an \
+             absolute path (e.g. SteamVR bin\\win64\\openxr_loader.dll) and retry."
+        )),
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct OpenXrVrCounters {
@@ -158,8 +221,7 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         qa.acquire_timeout_ms
     );
 
-    let entry =
-        unsafe { xr::Entry::load(&()) }.map_err(|error| format!("OpenXR loader: {error}"))?;
+    let entry = load_openxr_entry()?;
     let extensions = enabled_instance_extensions();
     admission::admit_extension_set(&extensions).map_err(String::from)?;
 
@@ -400,4 +462,39 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
 
 fn vulkan_openxr_error(error: VulkanOpenXrError) -> String {
     error.to_string()
+}
+
+#[cfg(test)]
+mod loader_path_tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn rejects_relative_loader_paths() {
+        for relative in [
+            "openxr_loader.dll",
+            r"bin\openxr_loader.dll",
+            r".\openxr_loader.dll",
+            "SteamVR/bin/win64/openxr_loader.dll",
+        ] {
+            let err = admit_trusted_openxr_loader_path(Path::new(relative))
+                .expect_err("relative path must be rejected");
+            assert!(
+                err.contains("absolute"),
+                "unexpected message for {relative}: {err}"
+            );
+        }
+    }
+
+    #[test]
+    fn accepts_absolute_paths_without_loading_dll() {
+        for absolute in [
+            r"C:\Program Files (x86)\Steam\steamapps\common\SteamVR\bin\win64\openxr_loader.dll",
+            r"\\localhost\C$\Steam\SteamVR\bin\win64\openxr_loader.dll",
+        ] {
+            admit_trusted_openxr_loader_path(Path::new(absolute))
+                .unwrap_or_else(|e| panic!("absolute path should pass admit: {absolute}: {e}"));
+        }
+    }
+
 }
