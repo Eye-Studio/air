@@ -83,10 +83,47 @@ struct App {
 impl App {
     fn suspend_surface(&mut self) {
         self.input = InputState::default();
+        #[cfg(target_os = "android")]
+        {
+            if let Some(gpu) = self.gpu.as_mut() {
+                if gpu.detach_presentation_for_suspend().is_ok() {
+                    self.ui = None;
+                    self.window = None;
+                    self.last_frame = Instant::now();
+                    return;
+                }
+            }
+        }
         self.ui = None;
         self.gpu = None;
         self.window = None;
         self.last_frame = Instant::now();
+    }
+
+    /// After GPU presentation exists, restore gameplay without resetting a warm scene graph (Android HOT).
+    fn resume_retained_scene_after_gpu_ready(&mut self, hot_presentation: bool) {
+        if self.mode == AppMode::Playing {
+            if let (Some(gpu), Some(scene)) = (self.gpu.as_mut(), self.scene.as_ref()) {
+                if hot_presentation {
+                    if !gpu.is_ray_ready() {
+                        gpu.start_ray_warmup();
+                    }
+                    return;
+                }
+                if let Err(error) = gpu.load_scene(scene, &self.settings) {
+                    self.gameplay_error = Some(error);
+                    self.return_to_menu();
+                    return;
+                }
+                if !gpu.is_ray_ready() {
+                    gpu.start_ray_warmup();
+                }
+            }
+        } else if self.mode == AppMode::Loading {
+            if let Some(kind) = self.pending_scene {
+                self.begin_scene_load(kind);
+            }
+        }
     }
 
     fn new(startup_scene: Option<GameSceneKind>) -> Self {
@@ -795,6 +832,27 @@ impl ApplicationHandler for App {
             }
         }
 
+        #[cfg(target_os = "android")]
+        if let Some(gpu) = self.gpu.as_mut() {
+            match pollster::block_on(gpu.reattach_presentation(window.clone(), &self.settings)) {
+                Ok(ui) => {
+                    self.window = Some(window);
+                    self.ui = Some(ui);
+                    self.last_frame = Instant::now();
+                    if let Some(kind) = self.startup_scene.take() {
+                        self.begin_scene_load(kind);
+                        return;
+                    }
+                    self.resume_retained_scene_after_gpu_ready(true);
+                    return;
+                }
+                Err(error) => {
+                    log::warn!("Android HOT resume reattach failed ({error}); cold GPU init");
+                    self.gpu = None;
+                }
+            }
+        }
+
         let (gpu, ui) = pollster::block_on(gfx::GpuRenderer::new(window.clone()))
             .expect("failed to initialize GPU");
 
@@ -810,22 +868,7 @@ impl ApplicationHandler for App {
         }
 
         // A replacement native surface must not respawn the actor or reset the camera.
-        if self.mode == AppMode::Playing {
-            if let (Some(gpu), Some(scene)) = (self.gpu.as_mut(), self.scene.as_ref()) {
-                if let Err(error) = gpu.load_scene(scene, &self.settings) {
-                    self.gameplay_error = Some(error);
-                    self.return_to_menu();
-                    return;
-                }
-                if !gpu.is_ray_ready() {
-                    gpu.start_ray_warmup();
-                }
-            }
-        } else if self.mode == AppMode::Loading {
-            if let Some(kind) = self.pending_scene {
-                self.begin_scene_load(kind);
-            }
-        }
+        self.resume_retained_scene_after_gpu_ready(false);
     }
 
     fn suspended(&mut self, event_loop: &ActiveEventLoop) {

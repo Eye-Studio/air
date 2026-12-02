@@ -1,4 +1,6 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
+use std::sync::Arc;
 use std::thread;
 use std::time::Instant;
 
@@ -406,6 +408,117 @@ mod tests {
             "lab mipmaps remain mandatory when spawn imagery is also opt-in"
         );
     }
+
+    #[test]
+    fn suspend_presentation_eligibility_tracks_worker_state() {
+        assert!(!suspend_presentation_eligible(true, false, false));
+        assert!(!suspend_presentation_eligible(false, true, false));
+        assert!(!suspend_presentation_eligible(false, false, true));
+        assert!(suspend_presentation_eligible(false, false, false));
+    }
+
+    #[test]
+    fn presentation_device_lost_flag_blocks_before_poll() {
+        assert!(PresentationDeviceHealth::lost_for_test().is_lost());
+    }
+
+    #[test]
+    fn presentation_device_health_starts_unlost() {
+        assert!(!PresentationDeviceHealth::unset_for_test().is_lost());
+    }
+}
+
+/// Android surface suspend/reattach: wgpu 24 `set_device_lost_callback` + scoped poll before transactions.
+#[derive(Clone)]
+pub struct PresentationDeviceHealth {
+    lost: Arc<AtomicBool>,
+}
+
+impl PresentationDeviceHealth {
+    pub fn install(device: &wgpu::Device) -> Self {
+        let lost = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&lost);
+        device.set_device_lost_callback(move |reason, message| {
+            log::warn!("presentation GPU device lost ({reason:?}): {message}");
+            flag.store(true, Ordering::Release);
+        });
+        Self { lost }
+    }
+
+    #[cfg(test)]
+    pub fn unset_for_test() -> Self {
+        Self {
+            lost: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
+    #[cfg(test)]
+    pub fn lost_for_test() -> Self {
+        Self {
+            lost: Arc::new(AtomicBool::new(true)),
+        }
+    }
+
+    pub fn is_lost(&self) -> bool {
+        self.lost.load(Ordering::Acquire)
+    }
+
+    pub fn poll_before_presentation_transaction(
+        device: &wgpu::Device,
+        health: &Self,
+    ) -> Result<(), String> {
+        if health.is_lost() {
+            return Err("GPU device lost".into());
+        }
+        device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+        device.push_error_scope(wgpu::ErrorFilter::Internal);
+        device.poll(wgpu::Maintain::Poll);
+        if health.is_lost() {
+            drain_presentation_error_scopes(device, 2);
+            return Err("GPU device lost".into());
+        }
+        if let Some(error) = pollster::block_on(device.pop_error_scope()) {
+            drain_presentation_error_scopes(device, 1);
+            return Err(format!("GPU device internal: {error}"));
+        }
+        if let Some(error) = pollster::block_on(device.pop_error_scope()) {
+            return Err(format!("GPU device OOM: {error}"));
+        }
+        Ok(())
+    }
+
+    pub fn configure_presentation_surface(
+        device: &wgpu::Device,
+        health: &Self,
+        configure: impl FnOnce(),
+    ) -> Result<(), String> {
+        device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+        device.push_error_scope(wgpu::ErrorFilter::Internal);
+        device.push_error_scope(wgpu::ErrorFilter::Validation);
+        configure();
+        let validation = pollster::block_on(device.pop_error_scope());
+        let internal = pollster::block_on(device.pop_error_scope());
+        let oom = pollster::block_on(device.pop_error_scope());
+        if let Some(error) = validation.or(internal).or(oom) {
+            return Err(format!("reattach surface configure: {error}"));
+        }
+        Self::poll_before_presentation_transaction(device, health)
+    }
+}
+
+fn drain_presentation_error_scopes(device: &wgpu::Device, count: usize) {
+    for _ in 0..count {
+        let _ = pollster::block_on(device.pop_error_scope());
+    }
+}
+
+/// Android HOT resume may park the renderer only when no worker holds the session queue.
+pub fn suspend_presentation_eligible(
+    ray_warmup_running: bool,
+    optional_shader_in_flight: bool,
+    queued_warmup: bool,
+) -> bool {
+    !ray_warmup_running && !optional_shader_in_flight && !queued_warmup
 }
 
 pub fn poll_ray_warmup(state: &mut RayWarmupState) -> Option<Result<RayWarmupResult, String>> {

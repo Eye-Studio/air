@@ -26,7 +26,8 @@ use crate::gfx::textures::project_root;
 use crate::world::earth_spawn_imagery_residency::EarthSpawnImageryLiveContext;
 use crate::world::indexed_bmng_imagery_residency::IndexedBmngImageryLiveContext;
 use crate::gfx::ray_init::{
-    poll_ray_warmup, spawn_ray_warmup, RayWarmupState, SceneActors, WarmupRequest,
+    poll_ray_warmup, spawn_ray_warmup, PresentationDeviceHealth, RayWarmupState, SceneActors,
+    WarmupRequest,
 };
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::world::relief_packet::GlobalReliefPacket;
@@ -40,6 +41,12 @@ use crate::ui::UiLayer;
 pub struct GpuRenderer {
     window: Option<Arc<Window>>,
     surface: Option<wgpu::Surface<'static>>,
+    #[cfg(target_os = "android")]
+    instance: Option<wgpu::Instance>,
+    #[cfg(target_os = "android")]
+    presentation_adapter: Option<wgpu::Adapter>,
+    #[cfg(target_os = "android")]
+    presentation_device_health: PresentationDeviceHealth,
     device: wgpu::Device,
     queue: wgpu::Queue,
     config: wgpu::SurfaceConfiguration,
@@ -374,10 +381,17 @@ impl GpuRenderer {
         backend_name: String,
         adapter_name: String,
         shared: RendererSharedGpu,
+        #[cfg(target_os = "android")] presentation_device_health: PresentationDeviceHealth,
     ) -> Self {
         Self {
             window,
             surface,
+            #[cfg(target_os = "android")]
+            instance: None,
+            #[cfg(target_os = "android")]
+            presentation_adapter: None,
+            #[cfg(target_os = "android")]
+            presentation_device_health,
             device,
             queue,
             config,
@@ -497,8 +511,11 @@ impl GpuRenderer {
         log::info!("Surface {format:?} {}x{}", config.width, config.height);
         log::info!("Scene texture cap: {}px", shared.max_texture_dim);
 
+        #[cfg(target_os = "android")]
+        let presentation_device_health = PresentationDeviceHealth::install(&device);
+
         let ui = UiLayer::new(&window, &device, format);
-        let renderer = Self::fresh_renderer_state(
+        let mut renderer = Self::fresh_renderer_state(
             Some(window),
             Some(surface),
             device,
@@ -508,7 +525,14 @@ impl GpuRenderer {
             backend_name,
             adapter_name,
             shared,
+            #[cfg(target_os = "android")]
+            presentation_device_health,
         );
+        #[cfg(target_os = "android")]
+        {
+            renderer.instance = Some(instance);
+            renderer.presentation_adapter = Some(adapter);
+        }
 
         Ok((renderer, ui))
     }
@@ -574,12 +598,149 @@ impl GpuRenderer {
             backend_name,
             adapter_name,
             shared,
+            #[cfg(target_os = "android")]
+            PresentationDeviceHealth::install(&session.device),
         );
         Ok((renderer, None))
     }
 
     pub fn has_window_surface(&self) -> bool {
         self.surface.is_some()
+    }
+
+    /// True when Android may drop the platform surface but keep device-local scene graphs.
+    pub fn can_detach_presentation_for_suspend(&self) -> bool {
+        self.surface.is_some()
+            && super::ray_init::suspend_presentation_eligible(
+                self.ray_warmup.is_running(),
+                self.optional_job.is_some(),
+                self.queued_warmup,
+            )
+    }
+
+    /// Release window/surface owners before the native window is destroyed. Scene GPU stays live.
+    #[cfg(target_os = "android")]
+    pub fn detach_presentation_for_suspend(&mut self) -> Result<(), &'static str> {
+        if self.surface.is_none() {
+            return Err("no window surface to detach");
+        }
+        self.attest_openxr_queue_exclusive()?;
+        if !super::ray_init::suspend_presentation_eligible(
+            self.ray_warmup.is_running(),
+            self.optional_job.is_some(),
+            self.queued_warmup,
+        ) {
+            return Err("shader workers still active");
+        }
+        if let Err(error) = PresentationDeviceHealth::poll_before_presentation_transaction(
+            &self.device,
+            &self.presentation_device_health,
+        ) {
+            log::warn!("Android detach blocked: {error}");
+            if self.presentation_device_health.is_lost() {
+                return Err("GPU device lost");
+            }
+            return Err("GPU device unusable");
+        }
+        self.window = None;
+        self.surface = None;
+        log::info!("Android presentation detached; GPU device and scene graph retained");
+        Ok(())
+    }
+
+    /// Bind a replacement window after suspend. Falls back to cold `GpuRenderer::new` on failure.
+    #[cfg(target_os = "android")]
+    pub async fn reattach_presentation(
+        &mut self,
+        window: Arc<Window>,
+        settings: &Settings,
+    ) -> Result<UiLayer, String> {
+        if self.surface.is_some() {
+            return Err("presentation already attached".into());
+        }
+        PresentationDeviceHealth::poll_before_presentation_transaction(
+            &self.device,
+            &self.presentation_device_health,
+        )?;
+        let instance = self
+            .instance
+            .as_ref()
+            .ok_or_else(|| "missing wgpu instance for reattach".to_string())?;
+        let adapter = self
+            .presentation_adapter
+            .as_ref()
+            .ok_or_else(|| "missing presentation adapter for reattach".to_string())?;
+
+        let surface = instance
+            .create_surface(window.clone())
+            .map_err(|e| format!("reattach create_surface: {e}"))?;
+
+        let caps = surface.get_capabilities(adapter);
+        let format = self.presentation_color_format;
+        if !caps.formats.contains(&format) {
+            return Err(format!(
+                "surface rejects retained presentation format {format:?}; supported {:?}",
+                caps.formats
+            ));
+        }
+
+        let size = window.inner_size();
+        let alpha_mode = if caps.alpha_modes.contains(&self.config.alpha_mode) {
+            self.config.alpha_mode
+        } else if caps.alpha_modes.contains(&wgpu::CompositeAlphaMode::Opaque) {
+            wgpu::CompositeAlphaMode::Opaque
+        } else {
+            return Err(format!(
+                "surface has no compatible alpha mode; offered {:?}",
+                caps.alpha_modes
+            ));
+        };
+        let present_mode = if caps.present_modes.contains(&self.config.present_mode) {
+            self.config.present_mode
+        } else if caps.present_modes.contains(&wgpu::PresentMode::Fifo) {
+            // AutoVsync is resolved by wgpu; backends advertise only concrete modes.
+            wgpu::PresentMode::AutoVsync
+        } else {
+            return Err(format!(
+                "surface has no compatible present mode; offered {:?}",
+                caps.present_modes
+            ));
+        };
+
+        let config = wgpu::SurfaceConfiguration {
+            usage: self.config.usage,
+            format,
+            width: size.width.max(1),
+            height: size.height.max(1),
+            present_mode,
+            alpha_mode,
+            view_formats: self.config.view_formats.clone(),
+            desired_maximum_frame_latency: self.config.desired_maximum_frame_latency,
+        };
+
+        let device = &self.device;
+        let health = &self.presentation_device_health;
+        PresentationDeviceHealth::configure_presentation_surface(device, health, || {
+            surface.configure(device, &config);
+        })?;
+
+        self.config = config;
+        self.window = Some(window.clone());
+        self.surface = Some(surface);
+        self.ensure_render_size(settings);
+        let (rw, rh) = self.render_size(settings);
+        self.frame_state.render_width = rw as f32;
+        self.frame_state.render_height = rh as f32;
+
+        let ui = UiLayer::new(&window, &self.device, format);
+        log::info!(
+            "Android presentation reattached {:?} {}x{} (adapter {})",
+            format,
+            self.config.width,
+            self.config.height,
+            self.adapter_name,
+        );
+        Ok(ui)
     }
 
     pub fn start_ray_warmup(&mut self) {
