@@ -539,7 +539,10 @@ impl GpuRenderer {
 
     /// Real gameplay renderer on the OpenXR session `Device`/`Queue` (Vulkan import). Windowless
     /// external color contract only (no desktop mirror surface until separate presentation exists).
-    #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+    #[cfg(all(
+        feature = "openxr-vulkan",
+        any(target_os = "windows", target_os = "android")
+    ))]
     pub fn new_from_vulkan_openxr_session(
         session: &crate::platform::openxr_vulkan::VulkanOpenXrSession,
         external: GameplayExternalTargetContract,

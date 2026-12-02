@@ -1,4 +1,5 @@
-//! Windows OpenXR Vulkan session + wgpu 24 HAL import (opt-in `openxr-vulkan` feature).
+//! OpenXR Vulkan session + wgpu 24 HAL import (opt-in `openxr-vulkan` feature).
+//! Windows and Android compile this module; stereo swapchain and desktop `--vr` host are Windows-only.
 //! Does not wire the game loop, swapchains, or composition layers.
 
 use std::sync::{Arc, Mutex};
@@ -191,6 +192,15 @@ pub mod admission {
         xr::Version::new(1, 2, 0)
     }
 
+    /// Load the platform Vulkan loader for enable2 session construction.
+    ///
+    /// Uses `ash` with the `loaded` feature (`Entry::load`). Windows resolves `vulkan-1.dll`;
+    /// Android resolves `libvulkan.so` from the process namespace (NDK stub or device loader).
+    /// Hosts must ensure `libvulkan.so` is available before calling `create_session_with_guard`.
+    pub fn load_vulkan_entry() -> Result<ash::Entry, super::VulkanOpenXrError> {
+        unsafe { ash::Entry::load() }.map_err(|e| super::VulkanOpenXrError::Ash(e.to_string()))
+    }
+
     /// Hosts must pass [`crate::gfx::GpuRenderer::vulkan_openxr_device_descriptor`] into session creation
     /// and build the gameplay renderer from the returned `device`/`queue` without a second adapter request.
     pub fn admit_renderer_session_device_queue(
@@ -252,7 +262,7 @@ pub unsafe fn create_session_with_guard(
         .map_err(VulkanOpenXrError::OpenXr)?;
     admission::admit_graphics_requirements(&requirements, vk_target).map_err(VulkanOpenXrError::Message)?;
 
-    let vk_entry = ash::Entry::load().map_err(|e| VulkanOpenXrError::Ash(e.to_string()))?;
+    let vk_entry = admission::load_vulkan_entry()?;
     let loader_version =
         admission::admit_vulkan_loader_version(&vk_entry, &requirements).map_err(VulkanOpenXrError::Message)?;
 

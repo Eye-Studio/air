@@ -5,7 +5,10 @@ pub mod assets;
     any(target_os = "windows", target_os = "android")
 ))]
 pub mod openxr_frame;
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 pub mod openxr_vulkan;
 #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
 pub mod openxr_swapchain;
