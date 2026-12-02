@@ -139,7 +139,10 @@ pub struct GameplayEncodeOutput {
 }
 
 /// Borrowed OpenXR frame + swapchain bridge handles for one stereo gameplay transaction.
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 pub struct OpenXrStereoGameplayHost<'a> {
     pub frame_waiter: &'a mut openxr::FrameWaiter,
     pub frame_stream: &'a mut openxr::FrameStream<openxr::Vulkan>,
@@ -152,13 +155,19 @@ pub struct OpenXrStereoGameplayHost<'a> {
 }
 
 /// Validated predicted-time stereo cameras from one `begin_frame` locate (no duplicate locate).
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 pub struct OpenXrStereoGameplayPrepare<'a> {
     pub cameras: &'a [crate::presentation::CameraView; 2],
 }
 
 /// Host-owned gameplay snapshot plus optional equal world shift for both encode eyes (compositor poses unchanged).
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 pub struct OpenXrStereoGameplayPrepareResult {
     pub snapshot: crate::player::gameplay::GameSnapshot,
     pub eye_world_translation: [f64; 3],
@@ -166,7 +175,10 @@ pub struct OpenXrStereoGameplayPrepareResult {
 }
 
 /// Horizontal player displacement relative to spawn; Y stays 0 (lab floor locomotion).
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 pub(crate) fn horizontal_player_eye_translation(
     spawn: crate::math::Vec3,
     current: crate::math::Vec3,
@@ -175,7 +187,10 @@ pub(crate) fn horizontal_player_eye_translation(
     [delta.x, 0.0, delta.z]
 }
 
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 pub(crate) fn admit_openxr_eye_world_translation(
     translation: [f64; 3],
 ) -> Result<[f64; 3], &'static str> {
@@ -185,7 +200,10 @@ pub(crate) fn admit_openxr_eye_world_translation(
     Ok(translation)
 }
 
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 pub(crate) fn render_origin_with_eye_translation(
     render_origin_world: crate::math::Vec3,
     translation: [f64; 3],
@@ -197,7 +215,10 @@ pub(crate) fn render_origin_with_eye_translation(
     ))
 }
 
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpenXrStereoGameplayOutcome {
     Skipped,
@@ -205,7 +226,10 @@ pub enum OpenXrStereoGameplayOutcome {
     Presented,
 }
 
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 #[derive(Debug)]
 pub enum OpenXrStereoGameplayError {
     Presentation(&'static str),
@@ -1511,7 +1535,10 @@ impl GpuRenderer {
     /// `device.poll`, ray/optional warmup workers, imagery residency uploads, or raw `VkQueue`
     /// submits on the same `VkDevice` until this returns. The renderer must be the one created via
     /// `new_from_vulkan_openxr_session` for that session (no second wgpu device on a cloned queue).
-    #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+    #[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
     pub unsafe fn submit_openxr_stereo_gameplay_frame(
         &mut self,
         host: OpenXrStereoGameplayHost<'_>,
@@ -1697,7 +1724,10 @@ impl GpuRenderer {
         Ok(OpenXrStereoGameplayOutcome::Presented)
     }
 
-    #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+    #[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
     fn encode_openxr_stereo_into_imported(
         &mut self,
         time: f32,
@@ -2648,7 +2678,10 @@ mod gameplay_encoding_tests {
         assert_ne!(GameplayTemporalPolicy::Window, GameplayTemporalPolicy::IsolatedEye);
     }
 
-    #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+    #[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
     mod openxr_lab_eye_translation_tests {
         use super::*;
         use crate::math::Vec3;

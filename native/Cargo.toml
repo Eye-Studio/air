@@ -33,7 +33,9 @@ openxr-frame = ["dep:openxr"]
 # Requires a packaged libopenxr_loader.so; no session, swapchain, or game-loop VR wiring.
 openxr-android = ["dep:openxr"]
 # Opt-in OpenXR Vulkan session + wgpu HAL import (depends on openxr-frame).
-# Compiles on Windows and Android when enabled; stereo swapchain and `--vr` host stay Windows-only.
+# Compiles on Windows and Android when enabled: platform/openxr_swapchain,
+# GpuRenderer::submit_openxr_stereo_gameplay_frame, and VulkanOpenXrSession bootstrap on both;
+# desktop gl-native --vr and gfx/openxr_gameplay_host stay Windows-only (#[cfg(windows)]).
 # Default Android APK Cargo features (`native-jolt` / `openxr-android` probe) do not enable this.
 openxr-vulkan = ["openxr-frame", "dep:ash", "dep:wgpu-hal"]
 

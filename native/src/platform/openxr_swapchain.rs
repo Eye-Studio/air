@@ -1,4 +1,5 @@
-//! Windows OpenXR Vulkan **stereo swapchain bridge** for `VulkanOpenXrSession`.
+//! OpenXR Vulkan **stereo swapchain bridge** for `VulkanOpenXrSession` (opt-in `openxr-vulkan`;
+//! compiles on Windows and Android ARM64). Desktop `gl-native --vr` host remains Windows-only.
 //! Two runtime-owned color swapchains (one per eye), wgpu texture import with HAL drop
 //! callbacks that retain the OpenXR swapchain — runtime `VkImage` handles are never destroyed here.
 //! Does not submit composition layers or drive the game loop.

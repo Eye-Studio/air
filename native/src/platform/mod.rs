@@ -10,7 +10,10 @@ pub mod openxr_frame;
     any(target_os = "windows", target_os = "android")
 ))]
 pub mod openxr_vulkan;
-#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#[cfg(all(
+    feature = "openxr-vulkan",
+    any(target_os = "windows", target_os = "android")
+))]
 pub mod openxr_swapchain;
 #[cfg(any(target_os = "android", test))]
 pub mod packaged_assets;
