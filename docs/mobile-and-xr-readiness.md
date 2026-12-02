@@ -65,6 +65,20 @@ platform hosts, not a second game or platform-specific shader copies.
   (release-optimized library, not `debug_assertions`); CPU/present-cadence only when
   GPU timestamp features are absent. Default APK and desktop `AIR_FRAME_PROFILE=1`
   unchanged. Emulator/GPU acceptance for profiled builds is OPEN.
+  **CPU-prepare breakdown (Android profile builds only):** `prepare_gameplay_frame`
+  emits a second 120-sample window on the same frame label —
+  `settings/scene/remaining/character/world/profile` medians
+  ([`frame_profile::prepare_cpu`](native/src/gfx/frame_profile.rs)). Legacy
+  `frame-profile CPU … prepare/character/…` columns are unchanged; the
+  `character` bucket still spans full `prepare_gameplay_frame` host time.
+  **Experiment (not device FPS):** headless GFXStream Orbit warm 540×1200,
+  120 frames — present-cadence median ~77–103 ms; legacy CPU `character`
+  median ~58–78 ms; GPU `glass` ~32 ms when timestamp features admit. Treat as
+  host scheduling experiment only.
+  **Minimal safe exact-glass A/B (not implemented):** paired 120-frame windows,
+  fixed label and scene settings, compare aggregate GPU `glass` median against
+  opt-in `AIR_FRAME_PROFILE_GLASS=1` stage sums on adapters that admit
+  `TIMESTAMP_QUERY_INSIDE_PASSES`; do not toggle transport math or defaults.
 - iPhone: on `codex/native-earth-overview-runtime-qa`, checked-in Xcode host +
   `libair_native.a` build script, staged `air-runtime` bundle, and
   `UIApplicationSceneManifest` wiring exist; **runtime gates remain open**

@@ -30,12 +30,55 @@ struct GpuProfiling {
     detail_samples: Vec<[f64; 6]>,
 }
 
+const PREPARE_CPU: usize = 6;
+
 pub struct FrameProfile {
     gpu: Option<GpuProfiling>,
     cpu_label: String,
     cpu_samples: Vec<[f64; 6]>,
+    prepare_label: String,
+    prepare_samples: Vec<[f64; PREPARE_CPU]>,
     previous_present: Option<std::time::Instant>,
     present_intervals_ms: Vec<f64>,
+}
+
+/// Android compile-time frame profile: subdivide `prepare_gameplay_frame` without extra host timers.
+pub fn android_prepare_breakdown_active() -> bool {
+    cfg!(all(target_os = "android", feature = "android-frame-profile")) && requested()
+}
+
+pub(super) struct PrepareBreakdownClock {
+    last: std::time::Instant,
+    out: [f64; PREPARE_CPU],
+    index: usize,
+}
+
+impl PrepareBreakdownClock {
+    pub fn start() -> Self {
+        let t0 = std::time::Instant::now();
+        Self {
+            last: t0,
+            out: [0.; PREPARE_CPU],
+            index: 0,
+        }
+    }
+
+    pub fn mark(&mut self) {
+        if self.index >= PREPARE_CPU {
+            return;
+        }
+        let now = std::time::Instant::now();
+        self.out[self.index] = (now - self.last).as_secs_f64() * 1000.;
+        self.index += 1;
+        self.last = now;
+    }
+
+    pub fn finish(mut self) -> [f64; PREPARE_CPU] {
+        if self.index < PREPARE_CPU {
+            self.mark();
+        }
+        self.out
+    }
 }
 
 /// Desktop activation gate (`AIR_FRAME_PROFILE=1` only).
@@ -98,6 +141,8 @@ impl FrameProfile {
             gpu,
             cpu_label: String::new(),
             cpu_samples: Vec::new(),
+            prepare_label: String::new(),
+            prepare_samples: Vec::new(),
             previous_present: None,
             present_intervals_ms: Vec::with_capacity(WINDOW),
         })
@@ -332,6 +377,21 @@ impl FrameProfile {
             self.cpu_samples.clear();
         }
     }
+
+    pub fn prepare_cpu(&mut self, label: &str, values: [f64; PREPARE_CPU]) {
+        if self.prepare_label != label {
+            self.prepare_label = label.to_owned();
+            self.prepare_samples.clear();
+        }
+        self.prepare_samples.push(values);
+        if self.prepare_samples.len() == WINDOW {
+            log::info!(
+                "frame-profile CPU-prepare {label} n={WINDOW} settings/scene/remaining/character/world/profile median-ms={:?}",
+                medians(&self.prepare_samples)
+            );
+            self.prepare_samples.clear();
+        }
+    }
 }
 
 pub(super) fn glass_stage_slot(id: &str) -> Option<usize> {
@@ -458,5 +518,18 @@ mod tests {
         assert!(gpu_timestamps_admitted(FEATURES));
         assert!(!gpu_timestamps_admitted(wgpu::Features::TIMESTAMP_QUERY));
         assert!(!gpu_timestamps_admitted(wgpu::Features::empty()));
+    }
+
+    #[test]
+    fn prepare_breakdown_clock_records_six_segments() {
+        let mut clock = PrepareBreakdownClock::start();
+        clock.mark();
+        clock.mark();
+        clock.mark();
+        clock.mark();
+        clock.mark();
+        let out = clock.finish();
+        assert_eq!(out.len(), PREPARE_CPU);
+        assert!(out.iter().all(|v| v.is_finite() && *v >= 0.));
     }
 }

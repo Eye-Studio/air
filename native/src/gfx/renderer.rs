@@ -274,6 +274,7 @@ struct GameplayFramePrepared {
     plume_frame: Option<super::rocket_plume::PlumeFrame>,
     fog_frame: Option<[f32; 32]>,
     profile_slot: Option<usize>,
+    prepare_cpu_ms: Option<[f64; 6]>,
 }
 
 fn openxr_swapchain_wgpu_formats() -> [wgpu::TextureFormat; 2] {
@@ -1739,6 +1740,9 @@ impl GpuRenderer {
                     self.indexed_bmng_imagery_residency.env_session_active()
                         && previous_bmng_bounds != self.frame_state.terrain_tile,
                 );
+                if let Some(breakdown) = prepared.prepare_cpu_ms {
+                    p.prepare_cpu(&profile_label, breakdown);
+                }
             }
         }
 
@@ -2185,6 +2189,9 @@ impl GpuRenderer {
         rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
         suppress_local_character: bool,
     ) -> Result<GameplayFramePrepared, String> {
+        let mut prepare_clock = (super::frame_profile::android_prepare_breakdown_active()
+            && self.frame_profile.is_some())
+        .then(super::frame_profile::PrepareBreakdownClock::start);
         self.apply_settings(scene, settings);
         let (render_w, render_h) = self.render_size(settings);
         let anchor = scene.render_origin();
@@ -2264,8 +2271,14 @@ impl GpuRenderer {
         self.frame_state.line_light_count = scene_gpu.line_light_count as f32;
         self.frame_state.render_width = render_w as f32;
         self.frame_state.render_height = render_h as f32;
+        if let Some(clock) = prepare_clock.as_mut() {
+            clock.mark();
+        }
         if draw_scene {
             self.scene_buffers.upload(&self.queue, &scene_gpu);
+        }
+        if let Some(clock) = prepare_clock.as_mut() {
+            clock.mark();
         }
         let ray_ready = self.is_ray_ready();
         let cam_roll = if presentation_view.is_some() {
@@ -2329,6 +2342,9 @@ impl GpuRenderer {
             self.frame_state.character_bvh_nodes = 0;
             self.frame_state.character_tri_count = 0.;
         }
+        if let Some(clock) = prepare_clock.as_mut() {
+            clock.mark();
+        }
         let character_uniforms = if draw_scene && ray_ready && !suppress_local_character {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
@@ -2376,6 +2392,9 @@ impl GpuRenderer {
         } else {
             None
         };
+        if let Some(clock) = prepare_clock.as_mut() {
+            clock.mark();
+        }
         let rigid_frame = if draw_scene && ray_ready {
             self.rigid
                 .as_ref()
@@ -2474,6 +2493,9 @@ impl GpuRenderer {
         } else {
             None
         };
+        if let Some(clock) = prepare_clock.as_mut() {
+            clock.mark();
+        }
         let profile_slot = if draw_scene && ray_ready {
             self.frame_profile
                 .as_mut()
@@ -2481,6 +2503,10 @@ impl GpuRenderer {
         } else {
             None
         };
+        if let Some(clock) = prepare_clock.as_mut() {
+            clock.mark();
+        }
+        let prepare_cpu_ms = prepare_clock.map(super::frame_profile::PrepareBreakdownClock::finish);
         Ok(GameplayFramePrepared {
             render_w,
             render_h,
@@ -2498,6 +2524,7 @@ impl GpuRenderer {
             plume_frame,
             fog_frame,
             profile_slot,
+            prepare_cpu_ms,
         })
     }
 
