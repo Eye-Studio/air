@@ -1,7 +1,10 @@
-//! Windows OpenXR VR launch orchestration (opt-in `openxr-vulkan` only).
+//! OpenXR VR gameplay host (opt-in `openxr-vulkan`): shared session/warmup/render loop after
+//! `xr::Instance` creation, plus Windows desktop loader/`--vr` wrapper.
 //! Host-only: session/events, warmup quiescence, stereo submit — no registry or runtime install.
+//! Android Activity wiring is out of scope; call [`run_openxr_gameplay_after_instance`] with a
+//! platform continuation poll when the native JNI host owns the instance.
 
-#![cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+#![cfg(feature = "openxr-vulkan")]
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -222,7 +225,8 @@ fn read_focused_left_thumbstick_axes(
 }
 
 /// Opt-in: absolute path to a trusted `openxr_loader.dll` (Windows). Unset → `Entry::load` default search.
-pub(crate) const ENV_OPENXR_LOADER_PATH: &str = "AIR_NATIVE_OPENXR_LOADER_PATH";
+#[cfg(target_os = "windows")]
+pub const ENV_OPENXR_LOADER_PATH: &str = "AIR_NATIVE_OPENXR_LOADER_PATH";
 pub(crate) const ENV_OPENXR_LAB_LOCOMOTION: &str = "AIR_NATIVE_OPENXR_LAB_LOCOMOTION";
 
 pub(crate) fn openxr_lab_locomotion_env_enabled() -> bool {
@@ -249,7 +253,8 @@ pub(crate) fn openxr_lab_self_locomotion_active(
 }
 
 /// Fail closed on relative paths; does not load a dynamic library (unit-testable).
-pub(crate) fn admit_trusted_openxr_loader_path(path: &Path) -> Result<(), String> {
+#[cfg(target_os = "windows")]
+pub fn admit_trusted_openxr_loader_path(path: &Path) -> Result<(), String> {
     if path.as_os_str().is_empty() {
         return Err(format!(
             "{ENV_OPENXR_LOADER_PATH} must be a non-empty absolute path to the OpenXR loader DLL"
@@ -265,6 +270,7 @@ pub(crate) fn admit_trusted_openxr_loader_path(path: &Path) -> Result<(), String
     Ok(())
 }
 
+#[cfg(target_os = "windows")]
 fn resolve_trusted_openxr_loader_path_from_env() -> Result<Option<PathBuf>, String> {
     let Some(raw) = std::env::var(ENV_OPENXR_LOADER_PATH)
         .ok()
@@ -286,6 +292,7 @@ fn resolve_trusted_openxr_loader_path_from_env() -> Result<Option<PathBuf>, Stri
     Ok(Some(path))
 }
 
+#[cfg(target_os = "windows")]
 fn load_openxr_entry() -> Result<xr::Entry, String> {
     match resolve_trusted_openxr_loader_path_from_env()? {
         Some(loader_path) => {
@@ -316,6 +323,78 @@ pub struct OpenXrVrCounters {
     pub encode_failures: u64,
     pub bridge_failures: u64,
     pub queue_exclusive_failures: u64,
+}
+
+/// Platform continuation polled during Pro warmup, pre-`READY` idle, and the stereo loop.
+/// Android hosts should return [`RequestShutdown`] when the Activity lifecycle requires ending
+/// the OpenXR session (pause/destroy); the runner drains session state before returning.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OpenXrPlatformPoll {
+    Continue,
+    RequestShutdown,
+}
+
+/// Whether a `READY` session-state event may call `Session::begin` (CPU policy, unit-tested).
+pub(crate) fn openxr_ready_may_begin_session(
+    session_running: bool,
+    shutdown_latched: bool,
+    shutdown_pending: bool,
+) -> bool {
+    !session_running && !shutdown_latched && !shutdown_pending
+}
+
+/// Whether the stereo loop may issue `submit_openxr_stereo_gameplay_frame` this iteration.
+pub(crate) fn openxr_stereo_may_submit(
+    session_running: bool,
+    session_terminal: bool,
+    shutdown_pending: bool,
+    shutdown_latched: bool,
+) -> bool {
+    session_running && !session_terminal && !shutdown_pending && !shutdown_latched
+}
+
+fn request_platform_shutdown(
+    session: &xr::Session<xr::Vulkan>,
+    session_running: bool,
+    session_terminal: &mut bool,
+    shutdown_pending: &mut bool,
+    shutdown_deadline: &mut Option<Instant>,
+) -> Result<(), String> {
+    if *session_terminal || *shutdown_pending {
+        return Ok(());
+    }
+    if session_running {
+        match session.request_exit() {
+            Ok(()) => {
+                *shutdown_pending = true;
+                *shutdown_deadline = Some(Instant::now() + SHUTDOWN_POLL_TIMEOUT);
+                log::info!("OpenXR platform continuation requested shutdown; requested exit");
+            }
+            Err(xr::sys::Result::ERROR_SESSION_NOT_RUNNING) => *session_terminal = true,
+            Err(error) => return Err(format!("OpenXR request_exit: {error:?}")),
+        }
+    } else {
+        *session_terminal = true;
+    }
+    Ok(())
+}
+
+fn latch_platform_shutdown(
+    shutdown_latched: &mut bool,
+    session: &xr::Session<xr::Vulkan>,
+    session_running: bool,
+    session_terminal: &mut bool,
+    shutdown_pending: &mut bool,
+    shutdown_deadline: &mut Option<Instant>,
+) -> Result<(), String> {
+    *shutdown_latched = true;
+    request_platform_shutdown(
+        session,
+        session_running,
+        session_terminal,
+        shutdown_pending,
+        shutdown_deadline,
+    )
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -366,13 +445,23 @@ fn clamp_presentation_settings(settings: &mut Settings) -> Result<(), String> {
     GpuRenderer::admit_presentation_settings(settings).map_err(String::from)
 }
 
-fn drain_warmup_until_queue_exclusive(renderer: &mut GpuRenderer) -> Result<(), String> {
+fn drain_warmup_until_queue_exclusive(
+    renderer: &mut GpuRenderer,
+    platform_poll: &mut impl FnMut() -> OpenXrPlatformPoll,
+) -> Result<(), String> {
     renderer.cancel_queued_warmup();
     if !renderer.is_ray_ready() {
         return Err("Pro warmup not ready after host drain".into());
     }
     let deadline = Instant::now() + Duration::from_secs(180);
     loop {
+        if matches!(platform_poll(), OpenXrPlatformPoll::RequestShutdown) {
+            log::info!(
+                "OpenXR platform continuation shutdown during queue exclusivity wait \
+                 (session may not have reached READY)"
+            );
+            return Ok(());
+        }
         if renderer.attest_openxr_queue_exclusive().is_ok() {
             return Ok(());
         }
@@ -393,13 +482,16 @@ fn apply_session_state_event(
     session_running: &mut bool,
     session_focused: &mut bool,
     session_terminal: &mut bool,
+    shutdown_latched: bool,
+    shutdown_pending: bool,
     state: xr::SessionState,
 ) -> Result<(), String> {
     counters.session_state_events += 1;
     log::info!("OpenXR session state {:?}", state);
     match state {
         xr::SessionState::READY => {
-            if !*session_running {
+            if openxr_ready_may_begin_session(*session_running, shutdown_latched, shutdown_pending)
+            {
                 session
                     .begin(admission::VIEW_CONFIGURATION)
                     .map_err(|error| format!("OpenXR session begin: {error:?}"))?;
@@ -456,37 +548,25 @@ pub(crate) fn world_from_local_first_person_lab(
     .map_err(String::from)
 }
 
-/// Opt-in `--vr` entry: load the default OpenXR runtime, run one gameplay scene (default lab),
-/// and submit stereo Pro geometry through `submit_openxr_stereo_gameplay_frame`.
-pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
+/// Shared OpenXR gameplay/session loop after a loaded instance (Windows desktop or future
+/// Android JNI host). Owns Vulkan session creation through stereo submit, Pro warmup, and
+/// pre-`READY` event polling. Invokes `platform_poll` during warmup idle, pre-present waits,
+/// and each outer loop iteration; [`OpenXrPlatformPoll::RequestShutdown`] triggers the same
+/// `request_exit` / event-drain path as QA max-frame shutdown (no stereo submits after stop).
+pub fn run_openxr_gameplay_after_instance(
+    instance: xr::Instance,
+    scene_kind: Option<GameSceneKind>,
+    mut platform_poll: impl FnMut() -> OpenXrPlatformPoll,
+) -> Result<(), String> {
     let qa = OpenXrVrQaControls::from_env();
     let mut counters = OpenXrVrCounters::default();
     let kind = scene_kind.unwrap_or(GameSceneKind::LabRoom);
     log::info!(
-        "OpenXR VR launch scene={} qa_max_presented={:?} acquire_ms={}",
+        "OpenXR VR gameplay scene={} qa_max_presented={:?} acquire_ms={}",
         kind.stable_id(),
         qa.max_presented_frames,
         qa.acquire_timeout_ms
     );
-
-    let entry = load_openxr_entry()?;
-    let extensions = enabled_instance_extensions();
-    admission::admit_extension_set(&extensions).map_err(String::from)?;
-
-    let instance = entry
-        .create_instance(
-            &xr::ApplicationInfo {
-                application_name: "gl-native",
-                application_version: 0,
-                engine_name: "air",
-                engine_version: 0,
-                api_version: xr::Version::new(1, 0, 34),
-            },
-            &extensions,
-            &[],
-            &(),
-        )
-        .map_err(|error| format!("OpenXR instance: {error}"))?;
 
     admission::admit_vulkan_enable2_loaded(&instance).map_err(String::from)?;
 
@@ -545,6 +625,13 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
     renderer.start_ray_warmup();
     let warmup_deadline = Instant::now() + Duration::from_secs(300);
     while !renderer.is_ray_ready() {
+        if matches!(platform_poll(), OpenXrPlatformPoll::RequestShutdown) {
+            renderer.cancel_queued_warmup();
+            log::info!(
+                "OpenXR platform continuation shutdown during Pro warmup (session may not have reached READY)"
+            );
+            return Ok(());
+        }
         if Instant::now() >= warmup_deadline {
             return Err("Pro ray warmup timed out before OpenXR stereo loop".into());
         }
@@ -554,7 +641,7 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         let _ = renderer.poll_ray_warmup();
         std::thread::sleep(Duration::from_millis(20));
     }
-    drain_warmup_until_queue_exclusive(&mut renderer)?;
+    drain_warmup_until_queue_exclusive(&mut renderer, &mut platform_poll)?;
 
     let render_origin_v = scene.render_origin();
     let render_origin = [
@@ -593,10 +680,22 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
     let mut event_buffer = xr::EventDataBuffer::new();
     let mut session_terminal = false;
     let mut shutdown_pending = false;
+    let mut shutdown_latched = false;
     let mut shutdown_deadline = None::<Instant>;
     let own_session = xr_session.session.as_raw();
 
     while !session_terminal {
+        if matches!(platform_poll(), OpenXrPlatformPoll::RequestShutdown) {
+            latch_platform_shutdown(
+                &mut shutdown_latched,
+                &xr_session.session,
+                session_running,
+                &mut session_terminal,
+                &mut shutdown_pending,
+                &mut shutdown_deadline,
+            )?;
+        }
+
         while let Some(event) = instance
             .poll_event(&mut event_buffer)
             .map_err(|error| format!("OpenXR poll_event: {error:?}"))?
@@ -613,6 +712,8 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
                         &mut session_running,
                         &mut session_focused,
                         &mut session_terminal,
+                        shutdown_latched,
+                        shutdown_pending,
                         changed.state(),
                     )?;
                     if matches!(changed.state(), xr::SessionState::STOPPING) {
@@ -633,6 +734,7 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         {
             match xr_session.session.request_exit() {
                 Ok(()) => {
+                    shutdown_latched = true;
                     shutdown_pending = true;
                     shutdown_deadline = Some(Instant::now() + SHUTDOWN_POLL_TIMEOUT);
                     log::info!("OpenXR VR QA max presented frames reached; requested exit");
@@ -653,7 +755,12 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
             }
         }
 
-        if session_terminal || shutdown_pending || !session_running {
+        if !openxr_stereo_may_submit(
+            session_running,
+            session_terminal,
+            shutdown_pending,
+            shutdown_latched,
+        ) {
             std::thread::sleep(Duration::from_millis(5));
             continue;
         }
@@ -817,6 +924,32 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
     );
 
     Ok(())
+}
+
+/// Windows opt-in `--vr` entry: load the platform OpenXR runtime, create `xr::Instance`, then
+/// run [`run_openxr_gameplay_after_instance`] with a no-op continuation poll.
+#[cfg(target_os = "windows")]
+pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
+    let entry = load_openxr_entry()?;
+    let extensions = enabled_instance_extensions();
+    admission::admit_extension_set(&extensions).map_err(String::from)?;
+
+    let instance = entry
+        .create_instance(
+            &xr::ApplicationInfo {
+                application_name: "gl-native",
+                application_version: 0,
+                engine_name: "air",
+                engine_version: 0,
+                api_version: xr::Version::new(1, 0, 34),
+            },
+            &extensions,
+            &[],
+            &(),
+        )
+        .map_err(|error| format!("OpenXR instance: {error}"))?;
+
+    run_openxr_gameplay_after_instance(instance, scene_kind, || OpenXrPlatformPoll::Continue)
 }
 
 fn vulkan_openxr_error(error: VulkanOpenXrError) -> String {
@@ -991,6 +1124,33 @@ mod locomotion_heading_tests {
 }
 
 #[cfg(test)]
+mod lifecycle_decision_tests {
+    use super::*;
+
+    #[test]
+    fn ready_begin_suppressed_when_shutdown_latched() {
+        assert!(!openxr_ready_may_begin_session(false, true, false));
+        assert!(!openxr_ready_may_begin_session(false, true, true));
+    }
+
+    #[test]
+    fn ready_begin_suppressed_when_shutdown_pending_or_running() {
+        assert!(!openxr_ready_may_begin_session(true, false, false));
+        assert!(!openxr_ready_may_begin_session(false, false, true));
+        assert!(openxr_ready_may_begin_session(false, false, false));
+    }
+
+    #[test]
+    fn stereo_submit_blocked_while_draining_shutdown() {
+        assert!(!openxr_stereo_may_submit(true, false, true, false));
+        assert!(!openxr_stereo_may_submit(true, false, false, true));
+        assert!(!openxr_stereo_may_submit(false, false, false, false));
+        assert!(!openxr_stereo_may_submit(true, true, false, false));
+        assert!(openxr_stereo_may_submit(true, false, false, false));
+    }
+}
+
+#[cfg(all(test, target_os = "windows"))]
 mod loader_path_tests {
     use super::*;
     use std::path::Path;
