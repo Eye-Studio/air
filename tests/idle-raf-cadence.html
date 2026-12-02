@@ -10,6 +10,7 @@
 <button id="bitmapSample" type="button">Sample 16 bitmap presentation intervals</button>
 <button id="animationSample" type="button">Sample 16 canvas intervals with DOM animation</button>
 <button id="cpuCanvasSample" type="button">Sample 16 Canvas 2D intervals</button>
+<button id="timerCanvasSample" type="button" hidden>Sample timer-scheduled WebGPU canvas (wall-bounded)</button>
 <pre id="result" aria-live="polite">Ready. No renderer or GPU device.</pre>
 <div id="animationMarker" hidden style="width: 12px; height: 12px; background: orange"></div>
 <canvas width="2195" height="1140" style="width: 100%; max-height: 65vh" hidden></canvas>
@@ -25,10 +26,13 @@
   const animationButton = document.querySelector('#animationSample');
   const animationMarker = document.querySelector('#animationMarker');
   const cpuCanvasButton = document.querySelector('#cpuCanvasSample');
+  const timerCanvasButton = document.querySelector('#timerCanvasSample');
   const cpuCanvas = document.querySelector('#cpuCanvas');
   const bitmapCanvas = document.querySelector('#bitmapCanvas');
   const canvas = document.querySelector('canvas');
   const params = new URLSearchParams(location.search);
+  const scheduleTimer = params.get('schedule') === 'timer';
+  if (scheduleTimer) timerCanvasButton.hidden = false;
   const singleSubmit = params.get('singleSubmit') === '1';
   const fence = params.get('fence') === '1';
   const constantColor = params.get('constantColor') === '1';
@@ -47,7 +51,24 @@
     button.disabled = canvasButton.disabled = offscreenButton.disabled = alternateButton.disabled = bitmapButton.disabled = busy;
     animationButton.disabled = busy;
     cpuCanvasButton.disabled = busy;
+    if (scheduleTimer) timerCanvasButton.disabled = busy;
   };
+  const percentile = (sorted, p) => {
+    if (!sorted.length) return null;
+    const idx = Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1);
+    return sorted[idx];
+  };
+  const timing = values => {
+    const sorted = values.slice().sort((a, b) => a - b);
+    const n = sorted.length;
+    return n ? {
+      samples: n,
+      medianMs: (sorted[(n - 1) >> 1] + sorted[n >> 1]) / 2,
+      p95Ms: percentile(sorted, 0.95),
+      maxMs: sorted[n - 1],
+    } : null;
+  };
+  const PRESENT_DISCLAIMER = 'WebGPU queue submit and requestAnimationFrame callbacks are not verified compositor presents or Viz BeginFrames.';
   async function sampleGpu(present, alternate = false, bitmap = false, animate = false) {
     setBusy(true);
     let device, context, texture, animation, heartbeatId;
@@ -131,12 +152,6 @@
       if (error) throw error;
       intervals.sort((a, b) => a - b);
       const bounds = (bitmap ? bitmapCanvas : canvas).getBoundingClientRect();
-      const timing = values => {
-        const sorted = values.slice().sort((a, b) => a - b);
-        const n = sorted.length;
-        return n ? { samples: n, medianMs: (sorted[(n - 1) >> 1] + sorted[n >> 1]) / 2,
-          maxMs: sorted[n - 1] } : null;
-      };
       result.textContent = JSON.stringify({ mode: bitmap ? 'webgpu-bitmap' : present ? 'webgpu-canvas-clear' : 'webgpu-texture-clear', format, animate, samples: intervals.length,
         width: canvas.width, height: canvas.height,
         submissions: singleSubmit ? 1 : 17, fence, constantColor,
@@ -156,6 +171,198 @@
       device?.destroy();
       setBusy(false);
     }
+  }
+  async function sampleGpuTimerCadence() {
+    setBusy(true);
+    const REQUESTED_INTERVAL_MS = 16;
+    const WALL_MIN_MS = 6_000;
+    const WALL_MAX_MS = 10_000;
+    const parsedRun = Number(params.get('runWallMs') || 8_000);
+    const runWallMs = Math.min(WALL_MAX_MS, Math.max(WALL_MIN_MS, Number.isFinite(parsedRun) ? parsedRun : 8_000));
+    const maxWallMs = Number(params.get('maxWallMs') || Math.max(runWallMs + 5_000, 15_000));
+    let device, context, heartbeatId, pendingTimerId, runDeadlineId, hardStopId;
+    let rafRunning = false;
+    let finished = false;
+    let submitInFlight = false;
+    let focusVisibilityTeardown;
+    const cancel = () => {
+      rafRunning = false;
+      if (pendingTimerId !== undefined) clearTimeout(pendingTimerId);
+      if (runDeadlineId !== undefined) clearTimeout(runDeadlineId);
+      if (hardStopId !== undefined) clearTimeout(hardStopId);
+      focusVisibilityTeardown?.();
+    };
+    const finish = async (reason) => {
+      if (finished) return;
+      finished = true;
+      cancel();
+      clearInterval(heartbeatId);
+      const bounds = canvas.getBoundingClientRect();
+      result.textContent = JSON.stringify({
+        mode: 'webgpu-canvas-clear-timer',
+        schedule: 'timer',
+        endReason: reason,
+        presentDisclaimer: PRESENT_DISCLAIMER,
+        format, fence: true, constantColor, singleSubmit,
+        requestedIntervalMs: REQUESTED_INTERVAL_MS,
+        runWallMs, maxWallMs,
+        submissionsCompleted: submissionsDone,
+        rafCallbacks: rafCallbackCount,
+        submitErrors,
+        fenceErrors,
+        visibleAndFocusedEnd: document.visibilityState === 'visible' && document.hasFocus(),
+        visibilityHiddenObservations: visibilityHiddenCount,
+        focusLossObservations: focusLossCount,
+        submitInterval: timing(submitIntervals),
+        queueCompletionWait: timing(queueCompletionWaits),
+        rafCadence: timing(rafIntervals),
+        heartbeat: timing(heartbeatWaits),
+        adapter: adapterInfo,
+        width: canvas.width, height: canvas.height,
+        cssWidth: bounds.width, cssHeight: bounds.height,
+        wallElapsedMs: performance.now() - wallStart,
+      }, null, 2);
+      try {
+        const error = await device?.popErrorScope();
+        if (error) result.textContent = 'WebGPU control failed: ' + error.message;
+      } catch {}
+      context?.unconfigure();
+      device?.destroy();
+      setBusy(false);
+    };
+    let adapterInfo, format, wallStart;
+    let rafPrevious;
+    const submitIntervals = [];
+    const queueCompletionWaits = [];
+    const rafIntervals = [];
+    const heartbeatWaits = [];
+    const submitErrors = [];
+    const fenceErrors = [];
+    let visibilityHiddenCount = 0;
+    let focusLossCount = 0;
+    let submissionsDone = 0;
+    let submitPrevious;
+    let rafCallbackCount = 0;
+    try {
+      result.textContent = 'Initializing timer-scheduled clear-only WebGPU (RAF observer only)';
+      const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
+      if (!adapter) throw new Error('No WebGPU adapter');
+      const info = adapter.info;
+      adapterInfo = info ? {
+        vendor: info.vendor, architecture: info.architecture,
+        device: info.device, description: info.description,
+        fallback: info.isFallbackAdapter ?? null,
+      } : null;
+      device = await adapter.requestDevice();
+      format = navigator.gpu.getPreferredCanvasFormat();
+      device.pushErrorScope('validation');
+      context = canvas.getContext('webgpu');
+      context.configure({ device, format, alphaMode: 'opaque' });
+      canvas.hidden = false;
+      bitmapCanvas.hidden = cpuCanvas.hidden = true;
+      const onVisibility = () => {
+        if (document.visibilityState !== 'visible') visibilityHiddenCount += 1;
+      };
+      const onBlur = () => { focusLossCount += 1; };
+      document.addEventListener('visibilitychange', onVisibility);
+      window.addEventListener('blur', onBlur);
+      if (heartbeat) {
+        let last = performance.now();
+        heartbeatId = setInterval(() => {
+          const now = performance.now();
+          heartbeatWaits.push(now - last);
+          last = now;
+          if (heartbeatWaits.length >= 1200) clearInterval(heartbeatId);
+        }, 50);
+      }
+      wallStart = performance.now();
+      runDeadlineId = setTimeout(() => { void finish('runWallComplete'); }, runWallMs);
+      hardStopId = setTimeout(() => { void finish('wallClockTimeout'); }, maxWallMs);
+      rafRunning = true;
+      const observeRaf = time => {
+        if (!rafRunning) return;
+        rafCallbackCount += 1;
+        if (rafPrevious !== undefined) rafIntervals.push(time - rafPrevious);
+        rafPrevious = time;
+        requestAnimationFrame(observeRaf);
+      };
+      requestAnimationFrame(observeRaf);
+      const scheduleNextSubmit = () => {
+        if (finished || submitInFlight) return;
+        if (performance.now() - wallStart >= runWallMs) return;
+        if (singleSubmit && submissionsDone >= 1) return;
+        pendingTimerId = setTimeout(() => { void runSubmit(); }, REQUESTED_INTERVAL_MS);
+      };
+      const runSubmit = async () => {
+        if (finished) return;
+        if (performance.now() - wallStart >= runWallMs) return;
+        if (singleSubmit && submissionsDone >= 1) return;
+        if (submitInFlight) return;
+        submitInFlight = true;
+        pendingTimerId = undefined;
+        const tickAt = performance.now();
+        if (submitPrevious !== undefined) submitIntervals.push(tickAt - submitPrevious);
+        submitPrevious = tickAt;
+        const frame = submissionsDone;
+        try {
+          const encoder = device.createCommandEncoder();
+          encoder.beginRenderPass({ colorAttachments: [{
+            view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store',
+            clearValue: { r: constantColor ? 0 : frame % 2 / 4, g: 0.1, b: 0.25, a: 1 },
+          }] }).end();
+          device.queue.submit([encoder.finish()]);
+        } catch (error) {
+          submitErrors.push(error?.message ?? String(error));
+          submitInFlight = false;
+          void finish('submitError');
+          return;
+        }
+        const submittedAt = performance.now();
+        try {
+          await device.queue.onSubmittedWorkDone();
+        } catch (error) {
+          fenceErrors.push(error?.message ?? String(error));
+          submitInFlight = false;
+          void finish('fenceError');
+          return;
+        }
+        if (finished) {
+          submitInFlight = false;
+          return;
+        }
+        queueCompletionWaits.push(performance.now() - submittedAt);
+        submissionsDone += 1;
+        submitInFlight = false;
+        if (performance.now() - wallStart < runWallMs && !(singleSubmit && submissionsDone >= 1)) {
+          scheduleNextSubmit();
+        }
+      };
+      scheduleNextSubmit();
+      const pumpSubmits = setInterval(() => {
+        if (finished) {
+          clearInterval(pumpSubmits);
+          return;
+        }
+        if (!submitInFlight && performance.now() - wallStart < runWallMs && !(singleSubmit && submissionsDone >= 1)) {
+          if (pendingTimerId === undefined) scheduleNextSubmit();
+        }
+      }, REQUESTED_INTERVAL_MS);
+      focusVisibilityTeardown = () => {
+        document.removeEventListener('visibilitychange', onVisibility);
+        window.removeEventListener('blur', onBlur);
+        clearInterval(pumpSubmits);
+      };
+    } catch (error) {
+      cancel();
+      clearInterval(heartbeatId);
+      result.textContent = 'WebGPU timer control failed: ' + error.message;
+      context?.unconfigure();
+      device?.destroy();
+      setBusy(false);
+    }
+  }
+  if (scheduleTimer) {
+    timerCanvasButton.addEventListener('click', () => sampleGpuTimerCadence());
   }
   canvasButton.addEventListener('click', () => sampleGpu(true));
   offscreenButton.addEventListener('click', () => sampleGpu(false));
