@@ -411,7 +411,13 @@ impl GpuRenderer {
         );
         let frame_profile = super::frame_profile::FrameProfile::new(device, queue);
         if super::frame_profile::requested() {
-            log::info!("frame-profile enabled={}", frame_profile.is_some());
+            log::info!(
+                "frame-profile enabled={} gpu={}",
+                frame_profile.is_some(),
+                frame_profile
+                    .as_ref()
+                    .is_some_and(|p| p.gpu_timestamps_enabled())
+            );
         }
         RendererSharedGpu {
             max_texture_dim,

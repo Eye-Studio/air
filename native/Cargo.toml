@@ -35,6 +35,9 @@ openxr-android = ["dep:openxr"]
 # Android-only OpenXR gameplay: shared `run_openxr_gameplay_after_instance` on the Activity
 # thread with JNI loader init (not default APK / probe Gradle graphs).
 openxr-android-gameplay = ["openxr-vulkan", "openxr-android"]
+# Android debug APK only: compile-time opt-in frame diagnostics. Not enabled in default
+# `native-jolt` graphs; pairs with Gradle `airAndroidFrameProfile=1` (not debug_assertions).
+android-frame-profile = []
 # Opt-in OpenXR Vulkan session + wgpu HAL import (depends on openxr-frame).
 # Compiles on Windows and Android when enabled: platform/openxr_swapchain,
 # GpuRenderer::submit_openxr_stereo_gameplay_frame, and VulkanOpenXrSession bootstrap on both;

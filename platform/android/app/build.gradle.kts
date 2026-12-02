@@ -19,6 +19,11 @@ val airAndroidOpenXrGameplay = when (val raw = providers.gradleProperty("airAndr
     "1" -> true
     else -> error("airAndroidOpenXrGameplay must be 0 or 1 (debug OpenXR gameplay opt-in)")
 }
+val airAndroidFrameProfile = when (val raw = providers.gradleProperty("airAndroidFrameProfile").orNull) {
+    null, "0" -> false
+    "1" -> true
+    else -> error("airAndroidFrameProfile must be 0 or 1 (debug frame-profile opt-in)")
+}
 check(!(airAndroidOpenXrProbe && airAndroidOpenXrGameplay)) {
     "airAndroidOpenXrProbe and airAndroidOpenXrGameplay are mutually exclusive"
 }
@@ -28,6 +33,9 @@ check(!airAndroidOpenXrProbe || !requestedRelease) {
 }
 check(!airAndroidOpenXrGameplay || !requestedRelease) {
     "airAndroidOpenXrGameplay is debug-only; release packaging is disabled"
+}
+check(!airAndroidFrameProfile || !requestedRelease) {
+    "airAndroidFrameProfile is debug-only; release packaging is disabled"
 }
 
 val repositoryRoot = rootProject.file("../..")
@@ -45,6 +53,7 @@ val buildAirAndroidNative = tasks.register<Exec>("buildAirAndroidNative") {
     )
     if (airAndroidOpenXrProbe) builderArgs += "--openxr-probe"
     if (airAndroidOpenXrGameplay) builderArgs += "--openxr-gameplay"
+    if (airAndroidFrameProfile) builderArgs += "--frame-profile"
     commandLine(builderArgs)
     // Gradle precreates declared outputs; only the builder creates its owned child.
     outputs.dir(generatedHost)
@@ -63,6 +72,9 @@ val buildAirAndroidNative = tasks.register<Exec>("buildAirAndroidNative") {
         }
         check(report["openXrGameplay"] == airAndroidOpenXrGameplay) {
             "native-build-report openXrGameplay does not match airAndroidOpenXrGameplay"
+        }
+        check(report["frameProfile"] == airAndroidFrameProfile) {
+            "native-build-report frameProfile does not match airAndroidFrameProfile"
         }
         val library = generatedJni.get().file("$airAndroidAbi/libair_native.so").asFile
         check(library.isFile && library.length() > 0) { "Missing native library: $library" }

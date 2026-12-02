@@ -61,6 +61,10 @@ platform hosts, not a second game or platform-specific shader copies.
   touch/controller input and actual pause/resume/image/thermal acceptance.
   Thin Gradle host, native-Jolt ARM64 linking and debug APK packaging are now
   integrated; publisher signing and physical-device execution remain open.
+  Debug-only Gradle `-PairAndroidFrameProfile=1` enables Cargo `android-frame-profile`
+  (release-optimized library, not `debug_assertions`); CPU/present-cadence only when
+  GPU timestamp features are absent. Default APK and desktop `AIR_FRAME_PROFILE=1`
+  unchanged. Emulator/GPU acceptance for profiled builds is OPEN.
 - iPhone: on `codex/native-earth-overview-runtime-qa`, checked-in Xcode host +
   `libair_native.a` build script, staged `air-runtime` bundle, and
   `UIApplicationSceneManifest` wiring exist; **runtime gates remain open**

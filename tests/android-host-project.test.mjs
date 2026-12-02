@@ -62,6 +62,19 @@ test('OpenXR probe or gameplay pins Khronos openxr_loader_for_android 1.1.65 AAR
   assert.doesNotMatch(app, /openxr_loader_for_android:(?!1\.1\.65)/);
 });
 
+test('debug-only airAndroidFrameProfile forwards --frame-profile and validates native-build-report', () => {
+  assert.match(app, /gradleProperty\("airAndroidFrameProfile"\)/);
+  assert.match(app, /null, "0" -> false/);
+  assert.match(app, /airAndroidFrameProfile must be 0 or 1/);
+  assert.match(app, /airAndroidFrameProfile is debug-only/);
+  assert.match(app, /if \(airAndroidFrameProfile\) builderArgs \+= "--frame-profile"/);
+  assert.match(app, /report\["frameProfile"\] == airAndroidFrameProfile/);
+  const profile = read('native/src/gfx/frame_profile.rs');
+  assert.match(profile, /feature = "android-frame-profile"/);
+  assert.match(profile, /cfg!\(target_os = "android"\)/);
+  assert.doesNotMatch(profile, /debug_assertions/);
+});
+
 test('debug-only airAndroidOpenXrGameplay forwards --openxr-gameplay and validates native-build-report', () => {
   assert.match(app, /gradleProperty\("airAndroidOpenXrGameplay"\)/);
   assert.match(app, /airAndroidOpenXrGameplay must be 0 or 1/);
@@ -69,6 +82,14 @@ test('debug-only airAndroidOpenXrGameplay forwards --openxr-gameplay and validat
   assert.match(app, /airAndroidOpenXrGameplay is debug-only/);
   assert.match(app, /if \(airAndroidOpenXrGameplay\) builderArgs \+= "--openxr-gameplay"/);
   assert.match(app, /report\["openXrGameplay"\] == airAndroidOpenXrGameplay/);
+});
+
+test('android frame-profile builder token and stale-feature gate', () => {
+  const builder = read('tools/build-android-native.mjs');
+  assert.match(builder, /android-frame-profile/);
+  assert.match(builder, /frameProfile/);
+  assert.match(builder, /Refusing stale frame-profile library/);
+  assert.match(builder, /'--frame-profile'/);
 });
 
 test('only the two supported ABIs can reach the coordinator Node builder', () => {

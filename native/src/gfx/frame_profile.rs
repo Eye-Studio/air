@@ -18,28 +18,45 @@ struct Slot {
     details: Vec<(u32, usize)>,
 }
 
-pub struct FrameProfile {
+struct GpuProfiling {
     query: wgpu::QuerySet,
     resolve: wgpu::Buffer,
     slots: Vec<Slot>,
     period: f64,
     gpu_label: String,
     gpu_samples: Vec<[f64; 11]>,
-    cpu_label: String,
-    cpu_samples: Vec<[f64; 6]>,
-    previous_present: Option<std::time::Instant>,
-    present_intervals_ms: Vec<f64>,
     detail_enabled: bool,
     details: RefCell<Vec<(u32, usize)>>,
     detail_samples: Vec<[f64; 6]>,
 }
 
+pub struct FrameProfile {
+    gpu: Option<GpuProfiling>,
+    cpu_label: String,
+    cpu_samples: Vec<[f64; 6]>,
+    previous_present: Option<std::time::Instant>,
+    present_intervals_ms: Vec<f64>,
+}
+
+/// Desktop activation gate (`AIR_FRAME_PROFILE=1` only).
+pub fn desktop_env_active(value: std::result::Result<String, std::env::VarError>) -> bool {
+    value.as_deref() == Ok("1")
+}
+
 pub fn requested() -> bool {
-    std::env::var("AIR_FRAME_PROFILE").as_deref() == Ok("1")
+    if cfg!(target_os = "android") {
+        cfg!(feature = "android-frame-profile")
+    } else {
+        desktop_env_active(std::env::var("AIR_FRAME_PROFILE"))
+    }
+}
+
+pub fn gpu_timestamps_admitted(device_features: wgpu::Features) -> bool {
+    device_features.contains(FEATURES)
 }
 
 pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
-    if requested() && supported.contains(FEATURES) {
+    if requested() && gpu_timestamps_admitted(supported) {
         FEATURES
             | if std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1") {
                 supported & wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES
@@ -52,23 +69,41 @@ pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
 }
 
 impl FrameProfile {
+    pub fn gpu_timestamps_enabled(&self) -> bool {
+        self.gpu.is_some()
+    }
+
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
         if !requested() {
             return None;
         }
-        Self::create(device, queue)
+        Self::create(device, queue, false)
     }
 
     /// Opt-in QA owner for matched fixed-frame A/B totals. Ignores `AIR_FRAME_PROFILE`;
     /// ordinary windowed profiling still goes through `new` / `requested`.
     pub(crate) fn new_for_opt_in_qa(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
-        Self::create(device, queue)
+        Self::create(device, queue, true)
     }
 
-    fn create(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
-        if !device.features().contains(FEATURES) {
+    fn create(device: &wgpu::Device, queue: &wgpu::Queue, require_gpu: bool) -> Option<Self> {
+        let gpu = if gpu_timestamps_admitted(device.features()) {
+            Some(Self::create_gpu(device, queue)?)
+        } else if require_gpu {
             return None;
-        }
+        } else {
+            None
+        };
+        Some(Self {
+            gpu,
+            cpu_label: String::new(),
+            cpu_samples: Vec::new(),
+            previous_present: None,
+            present_intervals_ms: Vec::with_capacity(WINDOW),
+        })
+    }
+
+    fn create_gpu(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<GpuProfiling> {
         let query = device.create_query_set(&wgpu::QuerySetDescriptor {
             label: Some("frame-profile"),
             ty: wgpu::QueryType::Timestamp,
@@ -93,17 +128,13 @@ impl FrameProfile {
                 details: Vec::new(),
             })
             .collect();
-        Some(Self {
+        Some(GpuProfiling {
             query,
             resolve,
             slots,
             period: queue.get_timestamp_period() as f64,
             gpu_label: String::new(),
             gpu_samples: Vec::new(),
-            cpu_label: String::new(),
-            cpu_samples: Vec::new(),
-            previous_present: None,
-            present_intervals_ms: Vec::with_capacity(WINDOW),
             detail_enabled: std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1")
                 && device
                     .features()
@@ -120,8 +151,9 @@ impl FrameProfile {
         device: &wgpu::Device,
         slot: usize,
     ) -> Option<[f64; 11]> {
+        let gpu = self.gpu.as_mut()?;
         device.poll(wgpu::Maintain::Wait);
-        let slot = self.slots.get_mut(slot)?;
+        let slot = gpu.slots.get_mut(slot)?;
         let receiver = slot.pending.take()?;
         receiver
             .recv_timeout(std::time::Duration::from_secs(30))
@@ -135,13 +167,14 @@ impl FrameProfile {
             .map(|b| u64::from_ne_bytes(b.try_into().unwrap()))
             .collect();
         slot.readback.unmap();
-        timestamp_intervals(&values[..QUERIES as usize], self.period)
+        timestamp_intervals(&values[..QUERIES as usize], gpu.period)
     }
 
     pub fn begin(&mut self, device: &wgpu::Device) -> Option<usize> {
+        let gpu = self.gpu.as_mut()?;
         device.poll(wgpu::Maintain::Poll);
         let mut ready = Vec::new();
-        for slot in &mut self.slots {
+        for slot in &mut gpu.slots {
             let Some(receiver) = &slot.pending else {
                 continue;
             };
@@ -156,12 +189,12 @@ impl FrameProfile {
                             .map(|b| u64::from_ne_bytes(b.try_into().unwrap()))
                             .collect();
                         if let Some(ms) =
-                            timestamp_intervals(&values[..QUERIES as usize], self.period)
+                            timestamp_intervals(&values[..QUERIES as usize], gpu.period)
                         {
                             ready.push((
                                 slot.label.clone(),
                                 ms,
-                                detail_intervals(&values, &slot.details, self.period),
+                                detail_intervals(&values, &slot.details, gpu.period),
                             ));
                         }
                         slot.readback.unmap();
@@ -178,73 +211,85 @@ impl FrameProfile {
             }
         }
         for (label, values, details) in ready {
-            if self.gpu_label != label {
-                self.gpu_label = label;
-                self.gpu_samples.clear();
-                self.detail_samples.clear();
+            if gpu.gpu_label != label {
+                gpu.gpu_label = label;
+                gpu.gpu_samples.clear();
+                gpu.detail_samples.clear();
             }
-            self.gpu_samples.push(values);
+            gpu.gpu_samples.push(values);
             if let Some(values) = details {
-                self.detail_samples.push(values);
+                gpu.detail_samples.push(values);
             }
-            if self.gpu_samples.len() == WINDOW {
+            if gpu.gpu_samples.len() == WINDOW {
                 log::info!(
                     "frame-profile GPU {} n={} trace/direct/glass/specular/glossy/indirect/atmosphere/character/output/post/ui median-ms={:?}",
-                    self.gpu_label,
+                    gpu.gpu_label,
                     WINDOW,
-                    medians(&self.gpu_samples)
+                    medians(&gpu.gpu_samples)
                 );
-                self.gpu_samples.clear();
+                gpu.gpu_samples.clear();
             }
-            if self.detail_samples.len() == WINDOW {
+            if gpu.detail_samples.len() == WINDOW {
                 log::info!("frame-profile glass-stages {} n={} prepare/expand/lighting/sky/solar/compose summed-tile-median-ms={:?}",
-                    self.gpu_label, WINDOW, medians(&self.detail_samples));
-                self.detail_samples.clear();
+                    gpu.gpu_label, WINDOW, medians(&gpu.detail_samples));
+                gpu.detail_samples.clear();
             }
         }
-        self.details.borrow_mut().clear();
-        self.slots.iter().position(|slot| slot.pending.is_none())
+        gpu.details.borrow_mut().clear();
+        gpu.slots.iter().position(|slot| slot.pending.is_none())
     }
 
     pub fn glass_pair(&self, stage_id: &str) -> Option<(&wgpu::QuerySet, u32)> {
+        let gpu = self.gpu.as_ref()?;
         let stage = glass_stage_slot(stage_id)?;
-        if !self.detail_enabled {
+        if !gpu.detail_enabled {
             return None;
         }
-        let mut details = self.details.borrow_mut();
+        let mut details = gpu.details.borrow_mut();
         let start = QUERIES + details.len() as u32 * 2;
         if start + 1 >= CAPACITY {
             return None;
         }
         details.push((start, stage));
-        Some((&self.query, start))
+        Some((&gpu.query, start))
     }
 
     pub fn glass_admits(&self, tiles: usize, stages: usize) -> bool {
-        self.detail_enabled
+        let Some(gpu) = self.gpu.as_ref() else {
+            return false;
+        };
+        gpu.detail_enabled
             && tiles
                 .checked_mul(stages)
                 .and_then(|n| n.checked_mul(2))
                 .and_then(|n| n.checked_add(QUERIES as usize))
                 .is_some_and(|n| n <= CAPACITY as usize)
-            && self.details.borrow().is_empty()
+            && gpu.details.borrow().is_empty()
     }
 
     pub fn stamp(&self, encoder: &mut wgpu::CommandEncoder, index: u32) {
-        encoder.write_timestamp(&self.query, index);
+        if let Some(gpu) = self.gpu.as_ref() {
+            encoder.write_timestamp(&gpu.query, index);
+        }
     }
 
     pub fn resolve(&self, encoder: &mut wgpu::CommandEncoder, slot: usize) {
-        let count = QUERIES + self.details.borrow().len() as u32 * 2;
-        encoder.resolve_query_set(&self.query, 0..count, &self.resolve, 0);
-        encoder.copy_buffer_to_buffer(&self.resolve, 0, &self.slots[slot].readback, 0, BYTES);
+        let Some(gpu) = self.gpu.as_ref() else {
+            return;
+        };
+        let count = QUERIES + gpu.details.borrow().len() as u32 * 2;
+        encoder.resolve_query_set(&gpu.query, 0..count, &gpu.resolve, 0);
+        encoder.copy_buffer_to_buffer(&gpu.resolve, 0, &gpu.slots[slot].readback, 0, BYTES);
     }
 
     pub fn submitted(&mut self, slot: usize, label: &str) {
-        let slot = &mut self.slots[slot];
+        let Some(gpu) = self.gpu.as_mut() else {
+            return;
+        };
+        let slot = &mut gpu.slots[slot];
         let (tx, rx) = mpsc::channel();
         slot.label = label.to_owned();
-        slot.details = self.details.borrow().clone();
+        slot.details = gpu.details.borrow().clone();
         slot.pending = Some(rx);
         slot.readback
             .slice(..)
@@ -398,5 +443,20 @@ mod tests {
             detail_intervals(&[1, 2, 3, 5], &[(0, 3), (2, 4)], 1e6),
             Some([0., 0., 0., 1., 2., 0.])
         );
+    }
+    #[test]
+    fn desktop_env_activation_is_exact_opt_in() {
+        use std::env::VarError;
+        assert!(!desktop_env_active(Ok("0".into())));
+        assert!(!desktop_env_active(Ok("".into())));
+        assert!(!desktop_env_active(Ok("true".into())));
+        assert!(!desktop_env_active(Err(VarError::NotPresent)));
+        assert!(desktop_env_active(Ok("1".into())));
+    }
+    #[test]
+    fn gpu_timestamp_admission_requires_both_features() {
+        assert!(gpu_timestamps_admitted(FEATURES));
+        assert!(!gpu_timestamps_admitted(wgpu::Features::TIMESTAMP_QUERY));
+        assert!(!gpu_timestamps_admitted(wgpu::Features::empty()));
     }
 }
