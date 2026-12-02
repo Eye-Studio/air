@@ -365,6 +365,27 @@ const INDEXED_BMNG_QA_INSIDE_LON: f64 = 0.0;
 /// Longitude inside both west/east z7 window bounds on the shared column-128 overlap seam.
 const INDEXED_BMNG_QA_OVERLAP_LON: f64 = 0.9;
 const INDEXED_BMNG_OVERLAP_HANDOFF_WAIT_SECS: u64 = 5;
+/// West→east longitude samples: west interior, overlap seam, east exit (adjacent z7 QA fixtures).
+const INDEXED_BMNG_MOVING_CAMERA_LONS: &[f64] = &[-0.35, 0.0, 0.45, INDEXED_BMNG_QA_OVERLAP_LON, 1.2, 1.6];
+const INDEXED_BMNG_MOVING_CAMERA_HANDOFF_WAIT_SECS: u64 = 8;
+const INDEXED_BMNG_MOVING_CAMERA_MAX_RESIDENCY_FRAMES: u32 = 96;
+
+fn bmng_headless_coverage_label(
+    lat: f64,
+    lon: f64,
+    terrain_tile: [f32; 4],
+) -> &'static str {
+    if terrain_tile == [0.0; 4] {
+        return "fallback";
+    }
+    let [lat_max, lon_min, lon_max, lat_min] = terrain_tile.map(f64::from);
+    let published = crate::world::indexed_bmng_imagery::IndexedBmngZ7WindowBounds {
+        lat_min, lat_max, lon_min, lon_max,
+    };
+    assert!(contains_point_in_z7_window(published, lat, lon),
+        "published atlas does not cover moving camera ({lat}, {lon}): {terrain_tile:?}");
+    "valid"
+}
 
 #[test]
 #[ignore = "Opt-in indexed BMNG GPU HDR QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1; AIR_INDEXED_BMNG_QA_FIXTURE project root with staged 11-file tiles-lod; optional AIR_INDEXED_BMNG_GPU_OVERLAP_FRAME_ACCEPTANCE=1 same-level west->east overlap handoff (distinct from default lon-1.6 teleport fallback); production admit_indexed_bmng_z7_window_atlas + publish_spawn_imagery_atlas (not spawn quartet); primary-only WorldDry"]
@@ -797,4 +818,344 @@ fn native_indexed_bmng_imagery_readback_gpu() {
     let delta_east = rgb_l1(east_off, east_on);
     assert!(delta_east > COLOR_MIN_DELTA, "east window HDR delta={delta_east}");
     println!("Indexed BMNG imagery transition: west -> coarse -> east; east HDR delta={delta_east}");
+}
+
+#[test]
+#[ignore = "Opt-in indexed BMNG moving-camera headless trace; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1; AIR_INDEXED_BMNG_GPU_MOVING_CAMERA_HEADLESS=1; AIR_INDEXED_BMNG_QA_FIXTURE west/east adjacent z7 fixtures; headless 1x1 WorldDry poll/observe/publish (frame elapsed is not FPS)"]
+fn native_indexed_bmng_imagery_moving_camera_headless_gpu() {
+    match std::env::var("AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1 for this opt-in indexed BMNG GPU readback"),
+    }
+    match std::env::var("AIR_INDEXED_BMNG_GPU_MOVING_CAMERA_HEADLESS").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_INDEXED_BMNG_GPU_MOVING_CAMERA_HEADLESS=1 for this moving-camera headless BMNG route"),
+    }
+    let qa_fixture_root = PathBuf::from(
+        std::env::var_os("AIR_INDEXED_BMNG_QA_FIXTURE")
+            .expect("Set AIR_INDEXED_BMNG_QA_FIXTURE to the staged project root"),
+    );
+    let pack_rel = indexed_bmng_pack_root_rel();
+    assert!(
+        qa_fixture_root.join(pack_rel).join("manifest.json").is_file(),
+        "QA fixture root must contain {pack_rel}/manifest.json"
+    );
+    let admission_root = match std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT") {
+        Some(external_root) => {
+            assert_eq!(PathBuf::from(external_root), qa_fixture_root);
+            qa_fixture_root.join("qa-missing-default-bmng-root")
+        }
+        None => qa_fixture_root.clone(),
+    };
+
+    let west_window = imagery_window_at_z7(INDEXED_BMNG_QA_INSIDE_LAT, INDEXED_BMNG_QA_INSIDE_LON)
+        .expect("west z7 QA window");
+    assert_eq!(west_window.window_key, "imagery-window/7/127/47");
+    let east_window = imagery_window_at_z7(INDEXED_BMNG_QA_INSIDE_LAT, 1.6).expect("east z7 QA window");
+    assert_eq!(east_window.window_key, "imagery-window/7/128/47");
+
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    println!(
+        "Indexed BMNG moving-camera headless adapter: {:?}; compiler={:?}",
+        adapter.get_info(),
+        setup.compiler_note
+    );
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES
+        | ProTransportPass::required_features();
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+
+    let root = project_root();
+    let decoded = DecodedSceneTextures::load_for_scene(&root, 4096, SceneTextureRequirements::WORLD_ONLY)
+        .expect("coarse parent BMNG ground texture");
+    let mipmaps = pollster::block_on(MipmapPass::new_with_format(
+        &device,
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+    ))
+    .expect("sRGB terrain mipmap pass");
+    let (textures, tile_abi) = DecodedSceneTextures::upload_with_spawn(
+        &device,
+        &queue,
+        &decoded,
+        None,
+        Some(&mipmaps),
+        None,
+        true,
+    )
+    .expect("reserved spawn terrain slot");
+    assert_eq!(tile_abi, None);
+
+    let progress = ShaderProgress::default();
+    let graph =
+        pollster::block_on(ProFrameGraph::new(&device, ShaderProfile::WorldDry, &progress)).unwrap();
+    let buffers = SceneBuffers::new_with_water_capability(&device, false);
+    buffers.upload(&queue, &pack_scene_gpu(&[], &[], &[]));
+    let scene = pro_resources::image(
+        &device,
+        "indexed-bmng-moving-camera-scene",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        &device,
+        "indexed-bmng-moving-camera-focus",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let harness = ImageryHarness {
+        device,
+        queue,
+        graph,
+        buffers,
+        textures,
+        scene,
+        focus,
+    };
+
+    let mut frame = FrameState {
+        gravity_body_radius: BODY_RADIUS as f32,
+        render_width: WIDTH as f32,
+        render_height: HEIGHT as f32,
+        enable_atmosphere: 0.0,
+        enable_reflections: 0.0,
+        enable_aa: 0.0,
+        aperture: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+    frame.fov = (2.0 * (50.0_f32 / ALT_M).atan()).to_degrees();
+    let detail_footprint =
+        super::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint(
+            ALT_M,
+            frame.fov,
+            HEIGHT as f32,
+        );
+
+    let mut coarse_baselines: Vec<([f32; 4], f64)> = Vec::new();
+    let saved_tile = frame.terrain_tile;
+    frame.terrain_tile = [0.0; 4];
+    for &lon in INDEXED_BMNG_MOVING_CAMERA_LONS {
+        let view = geodetic_nadir_view(
+            radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, lon as f32),
+            ALT_M,
+        );
+        coarse_baselines.push((harness.render(&frame, &view), lon));
+    }
+    frame.terrain_tile = saved_tile;
+
+    let mut residency = NativeIndexedBmngImageryResidencyHost::new(true);
+    residency.bind_planet_scene(1);
+    residency.adopt_warmup_terrain_mips(Some(mipmaps));
+
+    let publish = |host: &mut NativeIndexedBmngImageryResidencyHost, frame: &mut FrameState| {
+        host.publish_frame_boundary(
+            &harness.device,
+            &harness.queue,
+            &harness.textures,
+            frame,
+            IndexedBmngImageryLiveContext { scene_activation: 1 },
+        )
+        .expect("indexed runtime frame-boundary publication");
+    };
+
+    let west_radial =
+        radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, INDEXED_BMNG_QA_INSIDE_LON as f32);
+    let west_view = geodetic_nadir_view(west_radial, ALT_M);
+    residency.observe_projected_camera(
+        west_view.cam_pos,
+        west_view.body_center,
+        admission_root.clone(),
+        detail_footprint,
+        BODY_RADIUS as f32,
+    );
+    assert_eq!(
+        residency.owner().target_window_key(),
+        Some(west_window.window_key.as_str()),
+    );
+    let bootstrap_deadline =
+        std::time::Instant::now() + std::time::Duration::from_secs(INDEXED_BMNG_MOVING_CAMERA_HANDOFF_WAIT_SECS);
+    while (residency.has_admission_transport() || residency.owner().has_pending_publication())
+        && std::time::Instant::now() < bootstrap_deadline
+    {
+        residency.poll_admission();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(
+        !residency.has_admission_transport(),
+        "west bootstrap admission must finish within handoff wait"
+    );
+    assert!(
+        residency.owner().has_pending_publication(),
+        "west bootstrap must stage a pending publication"
+    );
+    publish(&mut residency, &mut frame);
+    assert_eq!(frame.terrain_tile, west_window.terrain_tile);
+
+    let mut publication_count: u32 = 0;
+    let mut residency_frames: u32 = 0;
+    let mut receipts: Vec<(f64, String, String, f32, f64, Option<f64>)> = Vec::new();
+    let mut last_west_valid = false;
+    let mut last_overlap_valid = false;
+    let mut last_east_owner: Option<String> = None;
+
+    for &lon in INDEXED_BMNG_MOVING_CAMERA_LONS {
+        let view = geodetic_nadir_view(
+            radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, lon as f32),
+            ALT_M,
+        );
+        let planned = imagery_window_at_z7(INDEXED_BMNG_QA_INSIDE_LAT, lon)
+            .ok()
+            .map(|w| w.window_key.clone())
+            .unwrap_or_else(|| "none".into());
+        let coarse_hdr = coarse_baselines
+            .iter()
+            .find(|(_, sample_lon)| (*sample_lon - lon).abs() < f64::EPSILON)
+            .map(|(hdr, _)| *hdr)
+            .expect("coarse baseline per longitude sample");
+        let sample_deadline = std::time::Instant::now()
+            + std::time::Duration::from_secs(INDEXED_BMNG_MOVING_CAMERA_HANDOFF_WAIT_SECS);
+        let mut sample_done = false;
+        let mut settled_owner = String::new();
+        let mut settled_coverage = "fallback";
+        while !sample_done && std::time::Instant::now() < sample_deadline {
+            residency_frames += 1;
+            assert!(
+                residency_frames <= INDEXED_BMNG_MOVING_CAMERA_MAX_RESIDENCY_FRAMES,
+                "bounded moving-camera trace exceeded {INDEXED_BMNG_MOVING_CAMERA_MAX_RESIDENCY_FRAMES} residency frames"
+            );
+            let frame_started = std::time::Instant::now();
+            residency.poll_admission();
+            residency.observe_projected_camera(
+                view.cam_pos,
+                view.body_center,
+                admission_root.clone(),
+                detail_footprint,
+                BODY_RADIUS as f32,
+            );
+            let owner_key = residency
+                .owner()
+                .target_window_key()
+                .unwrap_or("none")
+                .to_string();
+            publish(&mut residency, &mut frame);
+            let upload_submit_ms = residency.take_level_publication_witness().map(|w| {
+                publication_count += 1;
+                w.upload_submit_ms
+            });
+            let hdr = harness.render(&frame, &view);
+            let coverage = bmng_headless_coverage_label(
+                INDEXED_BMNG_QA_INSIDE_LAT,
+                lon,
+                frame.terrain_tile,
+            );
+            let hdr_delta = rgb_l1(hdr, coarse_hdr);
+            assert_ne!(coverage, "fallback", "unexpected coarse frame at lon={lon}");
+            if lon == INDEXED_BMNG_QA_OVERLAP_LON {
+                assert!(hdr_delta > COLOR_MIN_DELTA, "overlap HDR must differ from coarse");
+            }
+            let frame_elapsed_ms = frame_started.elapsed().as_secs_f64() * 1000.0;
+            receipts.push((
+                lon,
+                planned.clone(),
+                owner_key.clone(),
+                frame.terrain_tile[0],
+                frame_elapsed_ms,
+                upload_submit_ms,
+            ));
+            println!(
+                "BMNG moving-camera headless frame lon={lon:.3} planned={planned} owner={owner_key} coverage={coverage} hdr_delta={hdr_delta:.6} terrain_tile.x={:.6} publication_count={publication_count} frame_elapsed_ms={frame_elapsed_ms:.3} upload_submit_ms={}",
+                frame.terrain_tile[0],
+                upload_submit_ms
+                    .map(|v| format!("{v:.3}"))
+                    .unwrap_or_else(|| "none".into()),
+            );
+            sample_done = !residency.has_admission_transport()
+                && !residency.owner().has_inflight_admission()
+                && !residency.owner().has_pending_publication();
+            if sample_done {
+                settled_owner = owner_key;
+                settled_coverage = coverage;
+            }
+            if !sample_done {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        }
+        assert!(sample_done, "moving-camera sample lon={lon} did not settle within handoff wait");
+        if lon < INDEXED_BMNG_QA_OVERLAP_LON {
+            assert_eq!(
+                settled_owner,
+                west_window.window_key,
+                "settled owner footprint must match west z7 window (lon={lon})"
+            );
+        } else {
+            assert_eq!(
+                settled_owner,
+                east_window.window_key,
+                "settled owner footprint must match east/overlap z7 window (lon={lon})"
+            );
+        }
+        assert_eq!(
+            settled_owner, planned,
+            "shader owner footprint must match z7 plan at lon={lon}"
+        );
+        if lon == INDEXED_BMNG_QA_INSIDE_LON {
+            last_west_valid = settled_coverage == "valid";
+        }
+        if (lon - INDEXED_BMNG_QA_OVERLAP_LON).abs() < f64::EPSILON {
+            last_overlap_valid = settled_coverage == "valid";
+        }
+        if lon >= 1.6 {
+            last_east_owner = Some(settled_owner);
+        }
+    }
+
+    assert_eq!(publication_count, 2, "expected the west and east atlas publications");
+    assert!(last_west_valid, "west interior lon=0 must reach valid detail coverage");
+    assert!(
+        last_overlap_valid,
+        "overlap lon={INDEXED_BMNG_QA_OVERLAP_LON} must remain valid detail (not parent fallback)"
+    );
+    assert_eq!(
+        last_east_owner.as_deref(),
+        Some(east_window.window_key.as_str()),
+        "east exit must plan the east adjacent z7 window"
+    );
+    let trace_wall_ms: f64 = receipts.iter().map(|r| r.4).sum();
+    println!(
+        "Indexed BMNG moving-camera headless trace: samples={} residency_frames={} publication_count={} trace_frame_elapsed_sum_ms={trace_wall_ms:.3} (synchronized headless elapsed; not FPS)",
+        INDEXED_BMNG_MOVING_CAMERA_LONS.len(),
+        residency_frames,
+        publication_count,
+    );
 }
