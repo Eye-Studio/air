@@ -37,6 +37,13 @@ struct AdmissionComplete {
     result: Result<(SpawnImageryAtlas, crate::world::indexed_bmng_imagery::IndexedBmngZ7WindowBounds), String>,
 }
 
+#[derive(Clone, Debug)]
+pub struct BmngLevelPublicationWitness {
+    pub zoom: u32,
+    pub window_key: String,
+    pub upload_submit_ms: f64,
+}
+
 pub struct NativeIndexedBmngImageryResidencyHost {
     owner: IndexedBmngImageryResidencyOwner,
     admission_rx: Option<mpsc::Receiver<AdmissionComplete>>,
@@ -48,6 +55,12 @@ pub struct NativeIndexedBmngImageryResidencyHost {
     installed_pack_admitted: Option<bool>,
     projected_detail: bool,
     projected_zoom: Option<u32>,
+    last_level_publication: Option<BmngLevelPublicationWitness>,
+}
+
+fn zoom_from_imagery_window_key(window_key: &str) -> Option<u32> {
+    let rest = window_key.strip_prefix("imagery-window/")?;
+    rest.split('/').next()?.parse().ok()
 }
 
 pub(super) fn indexed_bmng_nadir_footprint(height: f32, fov_deg: f32, render_height: f32) -> f32 {
@@ -131,7 +144,12 @@ impl NativeIndexedBmngImageryResidencyHost {
             installed_pack_admitted: None,
             projected_detail: false,
             projected_zoom: None,
+            last_level_publication: None,
         }
+    }
+
+    pub fn take_level_publication_witness(&mut self) -> Option<BmngLevelPublicationWitness> {
+        self.last_level_publication.take()
     }
 
     /// Planet/Orbit mount: probe pinned manifest once under the resolved resource root (no JPEG I/O).
@@ -400,10 +418,18 @@ impl NativeIndexedBmngImageryResidencyHost {
                     return Ok(());
                 }
                 frame_state.terrain_tile = publication.terrain_tile;
+                let upload_submit_ms = upload_started.elapsed().as_secs_f64() * 1000.0;
+                let window_key = publication.window_key.clone().unwrap_or_else(|| "unknown".into());
+                let zoom = zoom_from_imagery_window_key(&window_key).unwrap_or_else(|| {
+                    self.projected_zoom.unwrap_or(0)
+                });
+                self.last_level_publication = Some(BmngLevelPublicationWitness {
+                    zoom,
+                    window_key: window_key.clone(),
+                    upload_submit_ms,
+                });
                 log::info!(
-                    "Indexed BMNG atlas published: window={} upload-submit-ms={:.3}",
-                    publication.window_key.as_deref().unwrap_or("unknown"),
-                    upload_started.elapsed().as_secs_f64() * 1000.0,
+                    "Indexed BMNG atlas published: zoom={zoom} window={window_key} upload-submit-ms={upload_submit_ms:.3}"
                 );
             }
             None => {

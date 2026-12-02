@@ -100,6 +100,8 @@ pub struct GpuRenderer {
     spawn_imagery_residency: NativeEarthSpawnImageryResidencyHost,
     indexed_bmng_imagery_residency: NativeIndexedBmngImageryResidencyHost,
     spawn_terrain_mipmap_pass: Option<MipmapPass>,
+    #[cfg(target_os = "windows")]
+    earth_descent_capture: Option<super::earth_descent_capture::EarthDescentCapture>,
 }
 
 /// Extent and wgpu format for imported OpenXR per-eye color targets (windowless bootstrap).
@@ -478,6 +480,8 @@ impl GpuRenderer {
             spawn_imagery_residency: NativeEarthSpawnImageryResidencyHost::new(false),
             indexed_bmng_imagery_residency: NativeIndexedBmngImageryResidencyHost::new(false),
             spawn_terrain_mipmap_pass: None,
+            #[cfg(target_os = "windows")]
+            earth_descent_capture: None,
         }
     }
 
@@ -523,8 +527,18 @@ impl GpuRenderer {
             .find(|f| !f.is_srgb())
             .unwrap_or(caps.formats[0]);
 
+        let surface_usage = {
+            #[cfg(target_os = "windows")]
+            {
+                super::earth_descent_capture::presentation_surface_usage(caps.usages)
+            }
+            #[cfg(not(target_os = "windows"))]
+            {
+                wgpu::TextureUsages::RENDER_ATTACHMENT
+            }
+        };
         let config = wgpu::SurfaceConfiguration {
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            usage: surface_usage,
             format,
             width: size.width.max(1),
             height: size.height.max(1),
@@ -562,6 +576,26 @@ impl GpuRenderer {
         {
             renderer.instance = Some(instance);
             renderer.presentation_adapter = Some(adapter);
+        }
+        #[cfg(target_os = "windows")]
+        {
+            if super::earth_descent_capture::requested() {
+                if super::earth_descent_capture::capture_admitted(surface_usage) {
+                    renderer.earth_descent_capture = Some(
+                        super::earth_descent_capture::EarthDescentCapture::new(
+                            &renderer.device,
+                            format,
+                            renderer.config.width,
+                            renderer.config.height,
+                        )?,
+                    );
+                } else {
+                    log::warn!(
+                        "Earth BMNG descent capture: surface caps usage={:?} lacks COPY_SRC; continuing without capture",
+                        caps.usages
+                    );
+                }
+            }
         }
 
         Ok((renderer, ui))
@@ -1312,6 +1346,10 @@ impl GpuRenderer {
         let (rw, rh) = self.render_size(settings);
         self.frame_state.render_width = rw as f32;
         self.frame_state.render_height = rh as f32;
+        #[cfg(target_os = "windows")]
+        if let Some(capture) = self.earth_descent_capture.as_mut() {
+            capture.resize(&self.device, width.max(1), height.max(1));
+        }
     }
 
     pub fn render(
@@ -1328,6 +1366,18 @@ impl GpuRenderer {
         hud_label: &str,
     ) -> Result<(), wgpu::SurfaceError> {
         let profile_start = std::time::Instant::now();
+        let descent_capture_serial = {
+            #[cfg(target_os = "windows")]
+            {
+                self.earth_descent_capture
+                    .as_mut()
+                    .map(|capture| capture.begin_present_frame(&self.device))
+            }
+            #[cfg(not(target_os = "windows"))]
+            {
+                None::<u64>
+            }
+        };
         let previous_bmng_bounds = self.frame_state.terrain_tile;
         let prepared_at = std::time::Instant::now();
         let prepared = self
@@ -1378,6 +1428,7 @@ impl GpuRenderer {
             settings,
             draw_scene,
             GameplayTemporalPolicy::Window,
+            descent_capture_serial,
         )
         .map_err(|error| {
             log::error!("Pro frame admission: {error}");
@@ -1397,6 +1448,15 @@ impl GpuRenderer {
             build_ui,
         );
 
+        #[cfg(target_os = "windows")]
+        let descent_copied = self
+            .earth_descent_capture
+            .as_mut()
+            .map(|capture| {
+                capture.encode_swapchain_copy(&mut encoder, &output.texture, &self.device)
+            })
+            .unwrap_or(false);
+
         if let Some(slot) = profile_slot {
             let p = self.frame_profile.as_ref().unwrap();
             p.stamp(&mut encoder, 11);
@@ -1404,6 +1464,13 @@ impl GpuRenderer {
         }
         let encoded_at = std::time::Instant::now();
         self.queue.submit(Some(encoder.finish()));
+        #[cfg(target_os = "windows")]
+        if let (Some(capture), Some(serial)) = (
+            self.earth_descent_capture.as_mut(),
+            descent_capture_serial,
+        ) {
+            capture.submitted_frame(&self.device, descent_copied, serial);
+        }
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
             format!(
@@ -1526,6 +1593,7 @@ impl GpuRenderer {
             settings,
             true,
             GameplayTemporalPolicy::IsolatedEye,
+            None,
         )
         .map_err(GameplayEncodeError::Encode)?;
         let profile_slot = prepared.profile_slot;
@@ -1817,6 +1885,7 @@ impl GpuRenderer {
                 settings,
                 true,
                 GameplayTemporalPolicy::IsolatedEye,
+                None,
             )
             .map_err(GameplayEncodeError::Encode)?;
             last_prepared = Some(prepared);
@@ -2218,6 +2287,7 @@ impl GpuRenderer {
         settings: &Settings,
         draw_scene: bool,
         temporal: GameplayTemporalPolicy,
+        descent_capture_serial: Option<u64>,
     ) -> Result<(), String> {
         let render_w = prepared.render_w;
         let render_h = prepared.render_h;
@@ -2267,6 +2337,15 @@ impl GpuRenderer {
                         },
                     ) {
                         return Err(format!("Indexed BMNG imagery publication: {error}"));
+                    }
+                    #[cfg(target_os = "windows")]
+                    if let (Some(capture), Some(serial), Some(witness)) = (
+                        self.earth_descent_capture.as_mut(),
+                        descent_capture_serial,
+                        self.indexed_bmng_imagery_residency
+                            .take_level_publication_witness(),
+                    ) {
+                        capture.note_level_publication(witness, serial);
                     }
                 }
             }

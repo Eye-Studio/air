@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Earth BMNG descent capture capability gate (2026-12-02)
+
+Worktree `earth-capture-capability-gate-2f3b34a8`. Integrated five QA-only files from
+read-only candidate `earth-live-transition-readback-fix-eed476e1` (descent swapchain
+readback ring, BMNG publication witness, renderer wiring). **New guard:** window
+`surface.configure` usage is `presentation_surface_usage(caps.usages)` — adds
+`COPY_SRC` only when capture is requested **and** `caps.usages` already allows it;
+`EarthDescentCapture` is constructed only when the configured usage contains
+`COPY_SRC`; otherwise `warn` and ordinary presentation. OpenXR/isolated-eye paths
+unchanged (`RENDER_ATTACHMENT` only). Unit test `presentation_usage_intersects_caps_before_copy_src`.
+
+**Prior candidate runtime (before this gate):** RTX 3060 Ti published adjacent
+z3–z7 frame pairs on Vulkan (cell-step and radial arms) and on DX12 (cell-step);
+level publication and upload-submit logs only — **no** visual horizon acceptance,
+**no** compositor FPS or image QA.
+
+**Checks (this worker):** offline `cargo check --lib` PASS; `gfx::earth_descent_capture::tests`
+6/6 PASS. **No** live descent, PNG image QA, or caps-deny runtime witness.
+
+**Open:** coordinator compile + Vulkan/DX12 descent with
+`AIR_NATIVE_BMNG_DESCENT_CAPTURE=1` on a surface that reports `COPY_SRC`; PNG pair
+image QA; explicit caps-deny degradation witness.
+
 ## Windows overview cell runtime trace: radial positive-return opt-in (2026-12-02)
 
 Native Planet QA only. Same admitted overview residency gate as
