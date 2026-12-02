@@ -9,7 +9,9 @@ use crate::gfx::textures::{
 };
 use crate::gfx::uniforms::FrameState;
 use crate::world::earth_spawn_imagery::SpawnImageryAtlas;
-use crate::world::indexed_bmng_imagery::{admit_indexed_bmng_window_atlas, indexed_bmng_pack_root_rel};
+use crate::world::indexed_bmng_imagery::{
+    admit_indexed_bmng_window_atlas, indexed_bmng_pack_root_rel, probe_installed_indexed_bmng_pack,
+};
 use crate::world::indexed_bmng_imagery_residency::{
     IndexedBmngImageryAdmissionStart, IndexedBmngImageryLiveContext,
     IndexedBmngImageryResidencyOwner,
@@ -43,6 +45,7 @@ pub struct NativeIndexedBmngImageryResidencyHost {
     env_session: bool,
     inflight_window_key: Option<String>,
     data_root: Option<PathBuf>,
+    installed_pack_admitted: Option<bool>,
     projected_detail: bool,
     projected_zoom: Option<u32>,
 }
@@ -125,9 +128,29 @@ impl NativeIndexedBmngImageryResidencyHost {
             env_session: enabled,
             inflight_window_key: None,
             data_root,
+            installed_pack_admitted: None,
             projected_detail: false,
             projected_zoom: None,
         }
+    }
+
+    /// Planet/Orbit mount: probe pinned manifest once under the resolved resource root (no JPEG I/O).
+    pub fn admit_installed_pack_from_resource_root(&mut self, resource_root: &std::path::Path) -> bool {
+        if let Some(admitted) = self.installed_pack_admitted {
+            return admitted;
+        }
+        let admitted = probe_installed_indexed_bmng_pack(resource_root);
+        self.installed_pack_admitted = Some(admitted);
+        if admitted {
+            if !self.env_session {
+                self.begin_env_session();
+            }
+            log::info!(
+                "Indexed BMNG pack admitted from installed tiles-lod at {}",
+                resource_root.display()
+            );
+        }
+        admitted
     }
 
     pub fn env_session_active(&self) -> bool {

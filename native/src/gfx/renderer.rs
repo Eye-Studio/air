@@ -923,10 +923,22 @@ impl GpuRenderer {
             planet_relief_qa,
         )?;
         let spawn_imagery_env = ShaderProfile::native_earth_satellite_imagery_enabled();
-        let indexed_imagery_env = ShaderProfile::native_indexed_bmng_imagery_enabled();
+        let indexed_admission = ShaderProfile::native_indexed_bmng_imagery_admission();
+        let indexed_imagery_env = match indexed_admission {
+            crate::gfx::shader_profile::NativeIndexedBmngImageryAdmission::EnvOn => true,
+            crate::gfx::shader_profile::NativeIndexedBmngImageryAdmission::ForcedOff => false,
+            crate::gfx::shader_profile::NativeIndexedBmngImageryAdmission::DeferInstalledPack => {
+                matches!(
+                    scene.kind(),
+                    crate::scene::GameSceneKind::Planet | crate::scene::GameSceneKind::Orbit
+                ) && self
+                    .indexed_bmng_imagery_residency
+                    .admit_installed_pack_from_resource_root(&project_root())
+            }
+        };
         if spawn_imagery_env && indexed_imagery_env {
             log::info!(
-                "Both AIR_NATIVE_EARTH_SATELLITE_IMAGERY and AIR_NATIVE_INDEXED_BMNG_IMAGERY set; indexed BMNG residency takes precedence"
+                "Both AIR_NATIVE_EARTH_SATELLITE_IMAGERY and indexed BMNG residency enabled; indexed BMNG takes precedence"
             );
         }
         let scene_kind = scene.kind();

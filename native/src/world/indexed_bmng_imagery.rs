@@ -491,6 +491,15 @@ fn pack_dir(project_root: &Path, pack_rel: &str) -> Result<PathBuf, String> {
     Ok(pack)
 }
 
+/// One-shot manifest admission for an installed pinned `tiles-lod` tree under a resource root.
+/// Reads at most pinned `manifest.json` within the metadata byte budget (no JPEG I/O).
+pub fn probe_installed_indexed_bmng_pack(project_root: &Path) -> bool {
+    let Ok(pack) = pack_dir(project_root, PACK_ROOT_REL) else {
+        return false;
+    };
+    load_manifest_v3(&pack, true).is_ok()
+}
+
 fn resolve_z7_tile_metadata_impl(
     project_root: &Path,
     pack_rel: &str,
@@ -838,6 +847,18 @@ mod tests {
         y: u32,
     ) -> Result<IndexedBmngZ7Tile, String> {
         resolve_z7_tile_metadata_test_seam(root, pack_rel, x, y, false)
+    }
+
+    #[test]
+    fn probe_installed_pack_is_false_when_missing_or_invalid() {
+        let root = temp_fixture_dir("probe-missing");
+        remove_fixture_dir(&root);
+        assert!(!probe_installed_indexed_bmng_pack(&root));
+        let pack_rel = PACK_ROOT_REL;
+        let pack = root.join(pack_rel);
+        write_v3_z7_fixture(&pack, |_| {});
+        assert!(!probe_installed_indexed_bmng_pack(&root));
+        remove_fixture_dir(&root);
     }
 
     #[test]

@@ -34,9 +34,16 @@ this is not GPU completion latency or isolated FPS (Orbit was also running).
   no bulk directory scan, no download).
 - Optional `load_verified_z7_tile_jpeg` performs a single bounded JPEG read after
   metadata resolution.
-- Opt-in native Planet camera residency (`AIR_NATIVE_INDEXED_BMNG_IMAGERY=1`, default
-  OFF; separate from `AIR_NATIVE_EARTH_SATELLITE_IMAGERY`) reuses the spawn GPU publish
-  ABI (`terrain_tile` + 1024² RGBA mips) with no WGSL change.
+- Native Planet/Orbit camera residency reuses the spawn GPU publish ABI (`terrain_tile` +
+  1024² RGBA mips) with no WGSL change. **Enablement precedence** (no new settings):
+  1. `AIR_NATIVE_INDEXED_BMNG_IMAGERY=0` — always off (overrides auto and data root).
+  2. `AIR_NATIVE_INDEXED_BMNG_IMAGERY=1` — on for Earth/Rocket/Orbit when loaded.
+  3. Absolute `AIR_NATIVE_BMNG_DATA_ROOT` when the flag is unset — same as (2) for BMNG I/O only.
+  4. Otherwise **auto** on first Earth/Orbit `load_scene`: one manifest-only probe under the
+     resolved resource root at `INDEXED_BMNG_PACK_ROOT_REL` (pinned bytes/SHA, ≤64 KiB read;
+     no JPEG decode, no per-frame probe, no retry if missing/invalid). Lab and other scenes
+     never probe. Missing pack keeps coarse parent overview and does not request spawn warmup
+     imagery compile. Separate from `AIR_NATIVE_EARTH_SATELLITE_IMAGERY`.
 - Pinned root identity (`manifest.json` bytes/SHA from the build export) is enforced on
   every `resolve_z7_tile_metadata` call regardless of `pack_rel`; install path only
   selects which on-disk tree to open. Labeled `#[cfg(test)]` fixtures opt out via an
@@ -90,14 +97,16 @@ detail delta. One headless test passed in 5.45 s. This verifies the actual
 host threshold and frame-boundary GPU transition, not the live camera
 footprint calculation or presented FPS.
 
-An absolute `AIR_NATIVE_BMNG_DATA_ROOT` also opts in to indexed BMNG unless
-`AIR_NATIVE_INDEXED_BMNG_IMAGERY` is set explicitly (only `1` enables it).
-The native residency host reads `AIR_NATIVE_BMNG_DATA_ROOT` at renderer
-creation. When set to an absolute directory, only indexed BMNG reads use
-that directory, with the same `assets/world/imagery/nasa-bmng-august/tiles-lod`
-relative layout and pinned hashes. Other scene assets still use the ordinary
-resource root. Invalid relative overrides log a warning and use the default
-root. No tiles are downloaded, copied, or installed by this switch.
+An absolute `AIR_NATIVE_BMNG_DATA_ROOT` opts in to indexed BMNG when
+`AIR_NATIVE_INDEXED_BMNG_IMAGERY` is unset (explicit `0` still disables). The
+native residency host reads `AIR_NATIVE_BMNG_DATA_ROOT` at renderer creation.
+When set to an absolute directory, only indexed BMNG reads use that directory,
+with the same `assets/world/imagery/nasa-bmng-august/tiles-lod` relative layout
+and pinned hashes. Other scene assets still use the ordinary resource root.
+Invalid relative overrides log a warning and use the default root. With no env
+flags, Earth/Orbit auto-admit uses the resolved resource root + default pack rel
+via `probe_installed_indexed_bmng_pack` once per process at scene mount.
+No tiles are downloaded, copied, or installed by these switches.
 
 Local HTTPS can use the same project-layout store with
 `AIR_WEB_BMNG_DATA_ROOT`. The external mount validates the pinned manifest
@@ -114,7 +123,8 @@ loopback TLS smoke served a real external JPEG and the ordinary index
 
 ## Implementation
 
-- `native/src/world/indexed_bmng_imagery.rs` — `resolve_z7_tile_metadata`,
+- `native/src/world/indexed_bmng_imagery.rs` — `probe_installed_indexed_bmng_pack`,
+  `resolve_z7_tile_metadata`,
   `load_verified_z7_tile_jpeg`, `admit_indexed_bmng_z7_window_atlas` (one manifest +
   `levels/7.json` read per call; only window columns/rows + four JPEGs verified; CPU
   1024² RGBA via shared `stitch_tile_rgba8_into_atlas`).
@@ -129,8 +139,9 @@ loopback TLS smoke served a real external JPEG and the ordinary index
   parent when opt-in off or admission fails.
 - `native/src/gfx/indexed_bmng_imagery_residency_host.rs` — bounded off-frame
   `admit_indexed_bmng_z7_window_atlas` thread; `publish_spawn_imagery_atlas` upload.
-- `native/src/gfx/renderer.rs` — when both satellite env vars are set, indexed BMNG
-  wins; spawn fixed-window host stays idle.
+- `native/src/gfx/renderer.rs` — env/auto admission at `load_scene`, indexed BMNG
+  wins over spawn satellite; auto skips warmup when probe fails.
+- `native/src/gfx/shader_profile.rs` — `NativeIndexedBmngImageryAdmission` precedence.
 - Behavioral tests: `tests/native-indexed-bmng-imagery-residency.test.mjs`, Rust unit
   tests in residency + `imagery_window_at_z7`.
 - Opt-in GPU HDR gate (`0b8fb5ab7`): `native/src/gfx/earth_spawn_imagery_gpu_tests.rs`,

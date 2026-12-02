@@ -76,11 +76,20 @@ impl ShaderProfile {
         std::env::var("AIR_NATIVE_EARTH_SATELLITE_IMAGERY").as_deref() == Ok("1")
     }
 
-    /// Opt-in indexed BMNG camera residency; an explicit data mount also enables it.
+    /// Env/data-root indexed BMNG opt-in (`1`, or absolute `AIR_NATIVE_BMNG_DATA_ROOT` when unset).
     pub fn native_indexed_bmng_imagery_enabled() -> bool {
-        let flag = std::env::var_os("AIR_NATIVE_INDEXED_BMNG_IMAGERY");
-        let root = std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT");
-        indexed_bmng_requested(flag.as_deref(), root.as_deref())
+        matches!(
+            Self::native_indexed_bmng_imagery_admission(),
+            NativeIndexedBmngImageryAdmission::EnvOn
+        )
+    }
+
+    /// Env precedence for indexed BMNG; install auto-admit is deferred to Planet/Orbit scene mount.
+    pub fn native_indexed_bmng_imagery_admission() -> NativeIndexedBmngImageryAdmission {
+        indexed_bmng_admission(
+            std::env::var_os("AIR_NATIVE_INDEXED_BMNG_IMAGERY").as_deref(),
+            std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT").as_deref(),
+        )
     }
 
     pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
@@ -289,10 +298,28 @@ impl ShaderProfile {
     }
 }
 
-fn indexed_bmng_requested(flag: Option<&std::ffi::OsStr>, root: Option<&std::ffi::OsStr>) -> bool {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NativeIndexedBmngImageryAdmission {
+    ForcedOff,
+    EnvOn,
+    DeferInstalledPack,
+}
+
+fn indexed_bmng_admission(
+    flag: Option<&std::ffi::OsStr>,
+    root: Option<&std::ffi::OsStr>,
+) -> NativeIndexedBmngImageryAdmission {
     match flag {
-        Some(value) => value == "1",
-        None => root.is_some_and(|value| std::path::Path::new(value).is_absolute()),
+        Some(value) if value == "0" => NativeIndexedBmngImageryAdmission::ForcedOff,
+        Some(value) if value == "1" => NativeIndexedBmngImageryAdmission::EnvOn,
+        Some(_) => NativeIndexedBmngImageryAdmission::ForcedOff,
+        None => {
+            if root.is_some_and(|value| std::path::Path::new(value).is_absolute()) {
+                NativeIndexedBmngImageryAdmission::EnvOn
+            } else {
+                NativeIndexedBmngImageryAdmission::DeferInstalledPack
+            }
+        }
     }
 }
 
@@ -301,16 +328,38 @@ mod tests {
     use super::*;
 
     #[test]
-    fn indexed_bmng_mount_is_opt_in_unless_explicitly_disabled() {
+    fn indexed_bmng_admission_precedence_env_data_root_and_auto_defer() {
         use std::{env::temp_dir, ffi::OsStr};
         let absolute = temp_dir();
         let root = Some(absolute.as_os_str());
-        assert!(indexed_bmng_requested(None, root));
-        assert!(!indexed_bmng_requested(None, None));
-        assert!(!indexed_bmng_requested(None, Some(OsStr::new("relative"))));
-        assert!(!indexed_bmng_requested(Some(OsStr::new("0")), root));
-        assert!(!indexed_bmng_requested(Some(OsStr::new("invalid")), root));
-        assert!(indexed_bmng_requested(Some(OsStr::new("1")), None));
+        assert_eq!(
+            indexed_bmng_admission(None, root),
+            NativeIndexedBmngImageryAdmission::EnvOn
+        );
+        assert_eq!(
+            indexed_bmng_admission(None, None),
+            NativeIndexedBmngImageryAdmission::DeferInstalledPack
+        );
+        assert_eq!(
+            indexed_bmng_admission(None, Some(OsStr::new("relative"))),
+            NativeIndexedBmngImageryAdmission::DeferInstalledPack
+        );
+        assert_eq!(
+            indexed_bmng_admission(Some(OsStr::new("0")), root),
+            NativeIndexedBmngImageryAdmission::ForcedOff
+        );
+        assert_eq!(
+            indexed_bmng_admission(Some(OsStr::new("invalid")), root),
+            NativeIndexedBmngImageryAdmission::ForcedOff
+        );
+        assert_eq!(
+            indexed_bmng_admission(Some(OsStr::new("1")), None),
+            NativeIndexedBmngImageryAdmission::EnvOn
+        );
+        assert_eq!(
+            indexed_bmng_admission(Some(OsStr::new("0")), None),
+            NativeIndexedBmngImageryAdmission::ForcedOff
+        );
     }
 
     #[test]
