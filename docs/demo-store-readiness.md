@@ -42,6 +42,18 @@ The native host uses wgpu24; Cargo descriptions alone are not support evidence.
   inspected. No FPS, visual acceptance, network-offline proof, clean machine,
   or store upload. Next: static CRT or prerequisites doc plus clean-machine
   Vulkan/DX12 smoke. Handoff: `docs/agent-status.md` (same date section).
+  **2026-12-02 DXC pair staging (tooling only):** opt-in
+  `--dxc-runtime-dir <absolute-redist-directory>` on
+  `tools/native-demo-package.mjs` validates caller-supplied
+  `dxcompiler.dll` + `dxil.dll` (x64 PE32+ DLL, bounded size, SHA-256) before
+  creating output and stages exact bytes beside `GROUND.exe` per
+  `native/src/gfx/dxc_discovery.rs`. Manifest records names/size/hash only
+  (`dxcRuntimePair`); no SDK auto-find, download, or `publicationReady` change.
+  Reported DX12 `WGPU_BACKEND=dx12` with SDK DXC published BMNG z3–z7
+  (`docs/agent-status.md`, upload-submit ~1.3–1.5 ms CPU); without packaged DXC,
+  FXC fallback can stall shader work (~55s cap observed before Earth descent
+  proceeds—clean machine, redistribution rights, and sustained DX12/DXC play
+  remain open). No real redist copy, build, launch, or CI in this worktree.
 - [ ] Exclude source trees, credentials, SDKs, caches and developer-only files from distribution.
 - [ ] Install on a clean Windows machine without the checkout, Rust/Node or developer caches.
 - [ ] Test non-admin launch, paths with spaces/non-ASCII, arbitrary working directory and writable saves/logs.

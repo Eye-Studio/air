@@ -21,6 +21,12 @@ import {
   stageBmngTilesLodPack,
   verifyBmngTilesLodForDemoPackage,
 } from './helpers/native-bmng-pyramid-stage.mjs';
+import {
+  assertDxcStagingPathsDisjoint,
+  assertDxcRuntimeSourceDir,
+  stageDxcRuntimePair,
+  verifyDxcPairForDemoPackage,
+} from './helpers/native-dxc-pair-stage.mjs';
 
 export { assetId, nativeRuntimeAssets };
 export {
@@ -39,6 +45,13 @@ export {
   stageBmngTilesLodPack,
   verifyBmngTilesLodForDemoPackage,
 } from './helpers/native-bmng-pyramid-stage.mjs';
+export {
+  DXC_COMPILER_DLL,
+  DXC_VALIDATOR_DLL,
+  assertDxcStagingPathsDisjoint,
+  assertWindowsX64Dll,
+  verifyDxcPairForDemoPackage,
+} from './helpers/native-dxc-pair-stage.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export function nativeReleaseArtifact(messages, manifestPath) {
@@ -76,6 +89,7 @@ export async function stageNativeDemo({
   orbitJpegOnly = false,
   earthSpawnImagery = false,
   bmngTilesLodDir = undefined,
+  dxcRuntimeDir = undefined,
 }) {
   if (typeof requireStaticCrt !== 'boolean') throw Error('Static CRT requirement must be boolean');
   if (typeof orbitJpegOnly !== 'boolean') throw Error('orbitJpegOnly must be boolean');
@@ -83,6 +97,10 @@ export async function stageNativeDemo({
   if (bmngTilesLodDir !== undefined
     && (typeof bmngTilesLodDir !== 'string' || !path.isAbsolute(bmngTilesLodDir))) {
     throw Error('bmngTilesLodDir must be an absolute path when provided');
+  }
+  if (dxcRuntimeDir !== undefined
+    && (typeof dxcRuntimeDir !== 'string' || !path.isAbsolute(dxcRuntimeDir))) {
+    throw Error('dxcRuntimeDir must be an absolute path when provided');
   }
   if (orbitJpegOnly && orbitDerivativesDir !== undefined) {
     throw Error('orbitJpegOnly cannot combine with orbitDerivativesDir');
@@ -103,6 +121,13 @@ export async function stageNativeDemo({
       extraRoots: [path.join(sourceRoot, BMNG_TILES_LOD_PACKAGE_REL)],
     });
     bmngTilesLodAdmitted = await verifyBmngTilesLodForDemoPackage(bmngTilesLodResolved);
+  }
+  let dxcRuntimeResolved;
+  let dxcRuntimeAdmitted;
+  if (dxcRuntimeDir !== undefined) {
+    dxcRuntimeResolved = await assertDxcRuntimeSourceDir(dxcRuntimeDir);
+    assertDxcStagingPathsDisjoint({ dxcRuntimeDir: dxcRuntimeResolved, destination });
+    dxcRuntimeAdmitted = await verifyDxcPairForDemoPackage(dxcRuntimeResolved);
   }
   const messages = (await readFile(cargoReport, 'utf8')).trim().split(/\r?\n/).map(line => JSON.parse(line));
   const { artifact, generated } = nativeReleaseArtifact(messages, path.join(sourceRoot, 'native/Cargo.toml'));
@@ -161,6 +186,9 @@ export async function stageNativeDemo({
       admitted: bmngTilesLodAdmitted,
     })
     : undefined;
+  const dxcRuntimePair = dxcRuntimeDir !== undefined
+    ? await stageDxcRuntimePair({ destination, admitted: dxcRuntimeAdmitted })
+    : undefined;
   const entries = [];
   for (const entry of sourceFiles) {
     const target = path.join(destination, entry.target);
@@ -202,6 +230,16 @@ export async function stageNativeDemo({
       sha256: bmngTilesLodPack.manifestSha256,
     });
   }
+  if (dxcRuntimePair) {
+    for (const file of dxcRuntimePair.files) {
+      entries.push({
+        path: file.name,
+        kind: 'dxc-runtime',
+        bytes: file.bytes,
+        sha256: file.sha256,
+      });
+    }
+  }
   const manifest = { schemaVersion: 1, kind: 'ground-windows-demo-staging', publicationReady: false,
     dependencyAudit:{...dependencyAudit,normalImports:imports.imports,delayImports:imports.delayImports},
     stagingRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8' }).trim(),
@@ -215,6 +253,7 @@ export async function stageNativeDemo({
     orbitWorldTextureDerivatives: orbitWorldTextureDerivatives ?? null,
     earthSpawnImagery: earthSpawnImageryPack ?? null,
     bmngTilesLod: bmngTilesLodPack ?? null,
+    dxcRuntimePair: dxcRuntimePair ?? null,
     entries };
   await writeFile(path.join(destination, 'package-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
@@ -226,6 +265,7 @@ export function parseNativeDemoCli(argv) {
   let earthSpawnImagery = false;
   let orbitDerivativesDir;
   let bmngTilesLodDir;
+  let dxcRuntimeDir;
   const positional = [];
   for (let i = 2; i < argv.length; i++) {
     const token = argv[i];
@@ -242,6 +282,12 @@ export function parseNativeDemoCli(argv) {
       const raw = argv[++i];
       if (!path.isAbsolute(raw)) throw Error('bmng tiles-lod path must be absolute');
       bmngTilesLodDir = path.resolve(raw);
+    } else if (token === '--dxc-runtime-dir') {
+      if (dxcRuntimeDir !== undefined) throw Error('Duplicate --dxc-runtime-dir');
+      if (i + 1 >= argv.length) throw Error('Missing value for --dxc-runtime-dir');
+      const raw = argv[++i];
+      if (!path.isAbsolute(raw)) throw Error('dxc runtime dir must be absolute');
+      dxcRuntimeDir = path.resolve(raw);
     } else if (token.startsWith('--')) throw Error(`Unknown CLI flag: ${token}`);
     else positional.push(token);
   }
@@ -249,7 +295,7 @@ export function parseNativeDemoCli(argv) {
     throw Error('Cannot combine --orbit-jpeg-only with --orbit-derivatives-dir');
   }
   if (positional.length !== 2) {
-    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>] [--bmng-tiles-lod <absolute-verified-tiles-lod-dir>]');
+    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--earth-spawn-imagery] [--orbit-derivatives-dir <absolute-export-dir>] [--bmng-tiles-lod <absolute-verified-tiles-lod-dir>] [--dxc-runtime-dir <absolute-redist-directory>]');
   }
   return {
     cargoReport: positional[0],
@@ -259,6 +305,7 @@ export function parseNativeDemoCli(argv) {
     earthSpawnImagery,
     orbitDerivativesDir,
     bmngTilesLodDir,
+    dxcRuntimeDir,
   };
 }
 
@@ -274,5 +321,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     earthSpawnImagery: manifest.earthSpawnImagery,
   };
   if (manifest.bmngTilesLod != null) summary.bmngTilesLod = manifest.bmngTilesLod;
+  if (manifest.dxcRuntimePair != null) summary.dxcRuntimePair = manifest.dxcRuntimePair;
   console.log(JSON.stringify(summary, null, 2));
 }

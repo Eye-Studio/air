@@ -11,6 +11,10 @@ import {
   nativeRuntimeAssets,
   nativeReleaseArtifact,
   assertWindowsX64,
+  assertWindowsX64Dll,
+  DXC_COMPILER_DLL,
+  DXC_VALIDATOR_DLL,
+  assertDxcStagingPathsDisjoint,
   packageMemberPath,
   parseNativeDemoCli,
   stageBmngTilesLodPack,
@@ -150,6 +154,61 @@ test('bmng tiles-lod staging rejects overlapping absolute paths', () => {
   }), /overlap/);
   assert.throws(() => assertBmngTilesLodStagingPathsDisjoint({
     packSourceDir: 'pack',
+    destination: 'C:/out',
+  }), /absolute/);
+});
+
+test('dxc runtime CLI rejects relative, duplicate and missing flag values before resolve', () => {
+  const abs = path.resolve('C:/dxc-redist');
+  const base = ['node', 'tools/native-demo-package.mjs', 'cargo.jsonl', 'C:/out'];
+  assert.throws(
+    () => parseNativeDemoCli([...base, '--dxc-runtime-dir', 'relative/dxc']),
+    /absolute/,
+  );
+  assert.throws(
+    () => parseNativeDemoCli([...base, '--dxc-runtime-dir']),
+    /Missing value for --dxc-runtime-dir/,
+  );
+  assert.throws(
+    () => parseNativeDemoCli([...base, '--dxc-runtime-dir', abs, '--dxc-runtime-dir', abs]),
+    /Duplicate --dxc-runtime-dir/,
+  );
+  const cli = parseNativeDemoCli([...base, '--dxc-runtime-dir', abs]);
+  assert.equal(cli.dxcRuntimeDir, path.resolve(abs));
+});
+
+test('dxc runtime names match native dxc_discovery pair contract', () => {
+  assert.equal(DXC_COMPILER_DLL, 'dxcompiler.dll');
+  assert.equal(DXC_VALIDATOR_DLL, 'dxil.dll');
+});
+
+test('Windows x64 DLL PE gate rejects executables, wrong machine, and missing DLL flag', () => {
+  const pe = 0x80;
+  const dll = Buffer.alloc(0x500);
+  dll.writeUInt16LE(0x5a4d, 0);
+  dll.writeUInt32LE(pe, 0x3c);
+  dll.writeUInt32LE(0x4550, pe);
+  dll.writeUInt16LE(0x8664, pe + 4);
+  dll.writeUInt16LE(0x2000, pe + 22);
+  dll.writeUInt16LE(0x20b, pe + 24);
+  assert.doesNotThrow(() => assertWindowsX64Dll(dll));
+  assert.throws(() => assertWindowsX64Dll(Buffer.alloc(0)));
+  const exe = Buffer.from(dll);
+  exe.writeUInt16LE(0, pe + 22);
+  assert.throws(() => assertWindowsX64Dll(exe), /IMAGE_FILE_DLL/);
+  const x86 = Buffer.from(dll);
+  x86.writeUInt16LE(0x14c, pe + 4);
+  assert.throws(() => assertWindowsX64Dll(x86), /x64/);
+});
+
+test('dxc runtime staging rejects overlapping absolute paths', () => {
+  const root = path.resolve('C:/dxc/pair');
+  assert.throws(() => assertDxcStagingPathsDisjoint({
+    dxcRuntimeDir: root,
+    destination: path.join(root, 'out'),
+  }), /overlap/);
+  assert.throws(() => assertDxcStagingPathsDisjoint({
+    dxcRuntimeDir: 'pair',
     destination: 'C:/out',
   }), /absolute/);
 });

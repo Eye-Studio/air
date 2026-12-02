@@ -143,6 +143,10 @@ Opt-in только Windows/native Planet: `AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1
 
 Отдельное хранилище для Windows: абсолютный `AIR_NATIVE_BMNG_DATA_ROOT` меняет только корень индексированного BMNG. Внутри нужен тот же путь `assets/world/imagery/nasa-bmng-august/tiles-lod`. Проверки контрольных сумм сохраняются; остальные ресурсы игры остаются на прежнем месте. Переключатель не загружает файлы, а неполный пакет покрывает только установленные окна. Полная offline-пирамида в каталог установки демо — только через `node tools/native-demo-package.mjs … --bmng-tiles-lod <absolute tiles-lod>` ([`native-bmng-pyramid-stage.mjs`](tools/helpers/native-bmng-pyramid-stage.mjs)); без флага демо-пакет не включает tiles-lod.
 
+### Не в поставке — Windows demo DXC redistributable pair (bounded)
+
+Обычный Windows demo package **не** копирует DXC и не ищет Windows SDK. Opt-in: `node tools/native-demo-package.mjs … --dxc-runtime-dir <absolute-redist-directory>` ([`native-dxc-pair-stage.mjs`](tools/helpers/native-dxc-pair-stage.mjs)) — вызывающая сторона указывает **доверенную** пару из одного redistributable-каталога: `dxcompiler.dll` и `dxil.dll` как обычные x64 PE32+ DLL (флаг `IMAGE_FILE_DLL`), с ограничением размера. Оба файла читаются и хэшируются **до** создания каталога вывода; затем записываются **рядом** с `GROUND.exe` под теми же именами, что ожидает `dxc_discovery::required_pair` в [`dxc_discovery.rs`](native/src/gfx/dxc_discovery.rs) (приоритет packaged exe directory над SDK). `package-manifest.json` хранит только `dxcRuntimePair.files[{name,bytes,sha256}]`, без абсолютных путей источника; `publicationReady` остаётся `false`. Без флага на DX12 wgpu может выбрать FXC fallback (`native/src/gfx/instance.rs`) — это не заявление о чистой машине или правах на redistribution. Нет автозагрузки SDK, скачивания, смены default и release approval.
+
 Локальный HTTPS-сервер может читать ту же пирамиду через абсолютный `AIR_WEB_BMNG_DATA_ROOT`. Меняются только запросы манифестов, индексов и JPEG BMNG; остальные ресурсы обслуживаются как обычно. Переключатель проверяет манифест при запуске, но не устанавливает недостающие тайлы.
 
 ## Вода {#water}
