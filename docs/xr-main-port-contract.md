@@ -18,8 +18,8 @@ Status: **CPU presentation ABI**, **optional Windows OpenXR frame adapter**, and
 axes **+X right, +Y up, −Z forward**; right-handed `looking_at`; UV (0,0) top-left;
 clip **+Y up, depth [0,1]** (wgpu).
 
-**Mono path:** unchanged. No `main.rs`, camera, settings, or gfx edits. Desktop
-mono does not call OpenXR modules.
+**Mono path:** desktop `GpuRenderer::render` uses `capture_view` (zero tangent
+sentinel); OpenXR modules are not called without feature host wiring.
 
 ## OpenXR frame adapter (limitations)
 
@@ -89,15 +89,36 @@ Shared packer: [`native/src/character/frame.rs`](native/src/character/frame.rs) 
 | Native pack | `native/src/gfx/uniforms.rs` | `pack_eye_projection_tangents`, `apply_eye_projection_tangents` (`Option<EyeProjection>`); mono `write_uniforms` leaves zero sentinel |
 | ABI | assemble → `ray-scene-abi.rs` | 512B `FrameUniforms`; coordinator regenerates before `cargo` |
 
-**Not covered:** motion/reprojection `proScreenUv` consumers without `proPrimaryRayDirection`, ray footprint, headset wiring, post uniforms, actor `prepare_with_camera_view` auto-pack from renderer.
+| Trace snapshot | `native/src/gfx/pro_trace.rs` | `capture_view` → `capture_view_with_eye_projection(..., None)`; presentation path passes `Some(EyeProjection)` **before** immutable uniform buffer + scene bind group (transports/atomics share the snapshot) |
+
+**Camera-space invariant (presentation):** `prepare_gameplay_frame` rebases scene
+GPU data to the eye world position; `ViewState.cam_pos` stays **`[0,0,0]`** (same
+as mono); `ViewState.render_origin` is the eye **world** position (`world_pos.as_f32()`),
+matching the geometry shift anchor; `ViewState.cam_roll` stays **0** — roll and
+asymmetric frustum come from `CameraView` basis / `eyeProjectionTangents`, not the
+synthetic `Camera` used for actor helpers. Actor packs remain eye-relative with cleared
+view translation.
+
+**Not covered:** motion/reprojection `proScreenUv` consumers without `proPrimaryRayDirection`, ray footprint, headset-visible dual-view loop, composition layers, Vulkan image layouts on HMD.
+
+## Gameplay frame encoding (shipped in `renderer.rs`)
+
+| Item | Path | Behavior |
+| --- | --- | --- |
+| Shared encode core | `encode_gameplay_into_encoder` | Pro trace → post → blit; window + external eyes |
+| Window | `render` | `GameplayTemporalPolicy::Window`; post history |
+| External eye | `encode_gameplay_into_color_target` | `IsolatedEye`, `SubmissionIndex`, extent/format validation, optic gates |
+| Eye tangents | `ProTracePass::capture_view_with_eye_projection` | From `CameraView.projection` on `IsolatedEye`; mono uses `capture_view` |
+| Actors | `prepare_with_camera_view` / `prepare_static_with_camera_view` | Wired from renderer on presentation path |
+
+Primary G-buffer bindings and formats unchanged (`ray-resource-contract.json` four-target primary).
 
 ## Next integration hook (coordinator)
 
-1. Host loads OpenXR, builds `VulkanOpenXrSession` with renderer `DeviceDescriptor`, creates stereo `Space`, then uses `openxr_frame::begin_frame`.
-2. Host constructs `VulkanOpenXrStereoSwapchainBridge` on the session `Device`, calls `try_acquire_ready_pair` (optional caller init on raw handles), **`unsafe`** `import_into_attachments`, renders with queue ownership, then **`unsafe`** `release_stereo` with the consumed `StereoImportedPair` after the exact submission index is complete.
-3. Parent adds composition layers, session state machine (`READY`/`VISIBLE`), dual-view gfx pass wiring and Vulkan image layout barriers; on `Presentation` views call `prepare_with_camera_view` / `prepare_static_with_camera_view` with `LocatedStereo` cameras — coordinate frame graph before gfx changes.
-4. Keep mono single-view identical when features are off.
-5. Do **not** pull dirty `gfx/xr_scene.rs` until ABI review.
+1. Host loads OpenXR, builds `VulkanOpenXrSession`, stereo `Space`, `openxr_frame::begin_frame`.
+2. Per eye: swapchain `CameraView` + host-selected rebase origin → `encode_gameplay_into_color_target` (eye world position in uniforms) → `release_stereo` with returned `SubmissionIndex`.
+3. Vulkan layout barriers around blit — **unverified on HMD**.
+4. Keep mono `render()` off OpenXR paths.
 
 ## Remaining gates (not closed here)
 
@@ -105,7 +126,7 @@ Shared packer: [`native/src/character/frame.rs`](native/src/character/frame.rs) 
 | --- | --- |
 | **Device** | Session `begin`/event loop; action sets; reference space used at runtime; validate full renderer limits/features on physical HMD GPU (compilation only here) |
 | **Swapchain** | CPU bridge shipped; **Vulkan image layouts** after `wait_image` and renderer pass barriers unverified on HMD; composition layers still missing |
-| **Render** | Dual-view frame graph; projection layers; depth composition; gfx hookup to `LocatedStereo::cameras` |
+| **Render** | CPU encode + trace tangents shipped; composition layers, depth, Vulkan layouts, HMD-visible dual-view loop |
 | **Runtime** | Installed OpenXR loader/runtime; `VISIBLE` sustained frame gate; focus/recenter/reconnect; visible HMD acceptance |
 | **App** | CLI/`--vr`, launcher, user session — **out of scope** |
 | **Browser / MetalFX** | Out of scope |

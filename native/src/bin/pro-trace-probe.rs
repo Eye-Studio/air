@@ -1,6 +1,7 @@
 //! Execute the production native compute trace owner and compare its G-buffer.
 //! No fake shading, presentation, FPS or complete native game acceptance.
 #![allow(dead_code)]
+use air_native::presentation;
 #[path = "../world/mod.rs"]
 mod world;
 #[path = "../gfx/global_relief.rs"]
@@ -34,7 +35,7 @@ mod textures;
 #[path = "../gfx/uniforms.rs"]
 mod uniforms;
 mod gfx {
-    pub(crate) use crate::{scene_buffers, textures};
+    pub(crate) use crate::{scene_buffers, textures, uniforms};
 }
 
 use pro_trace::{ProTracePass, ProTraceTargets, ViewRect};

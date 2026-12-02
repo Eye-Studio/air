@@ -6,8 +6,9 @@ use super::shader_profile::{SceneRequirements, ShaderProfile};
 use super::{
     scene_buffers::SceneBuffers,
     textures::SceneTextures,
-    uniforms::{write_uniforms, FrameState, ViewState},
+    uniforms::{apply_eye_projection_tangents, write_uniforms, FrameState, ViewState},
 };
+use crate::presentation::EyeProjection;
 use wgpu::util::DeviceExt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -144,6 +145,7 @@ impl ProTraceTargets {
 }
 
 impl ProTracePass {
+    /// Mono default: legacy symmetric primary rays (`eyeProjectionTangents` all zero).
     pub fn capture_view(
         &self,
         device: &wgpu::Device,
@@ -151,6 +153,19 @@ impl ProTracePass {
         view: &ViewState,
         buffers: &SceneBuffers,
         textures: &SceneTextures,
+    ) -> Result<ProTraceView, String> {
+        self.capture_view_with_eye_projection(device, frame, view, buffers, textures, None)
+    }
+
+    /// Immutable scene-uniform snapshot shared by trace, transports, and atomics.
+    pub fn capture_view_with_eye_projection(
+        &self,
+        device: &wgpu::Device,
+        frame: &FrameState,
+        view: &ViewState,
+        buffers: &SceneBuffers,
+        textures: &SceneTextures,
+        eye_projection: Option<EyeProjection>,
     ) -> Result<ProTraceView, String> {
         let requirements = SceneRequirements::from_frame(frame, buffers);
         self.profile.validate(requirements)?;
@@ -166,6 +181,7 @@ impl ProTracePass {
         let rect = ViewRect::from_view(view)?;
         let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
         write_uniforms(&mut words, frame, view);
+        apply_eye_projection_tangents(&mut words, eye_projection);
         if words.iter().any(|v| !v.is_finite()) {
             return Err("Nonfinite compute view uniform".into());
         }
@@ -425,5 +441,43 @@ mod tests {
         assert!(specs[1..]
             .iter()
             .all(|s| s.format == wgpu::TextureFormat::Rgba16Float));
+    }
+
+    #[test]
+    fn capture_view_with_eye_projection_writes_tail_before_bind_group() {
+        use crate::constants::scene_abi::frame_uniforms as abi;
+        use crate::gfx::uniforms::pack_eye_projection_tangents;
+        let projection = EyeProjection::from_angles(-0.4, 0.4, -0.35, 0.45).unwrap();
+        let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
+        let frame = FrameState::default();
+        let view = ViewState {
+            orbital_coordinates: None,
+            ray_y_sign: -1.0,
+            coverage_sample_index: 0,
+            resolution_width: 640.0,
+            resolution_height: 360.0,
+            eye_offset_x: 0.0,
+            cam_pos: [0.0; 3],
+            cam_yaw: 0.0,
+            cam_pitch: 0.0,
+            cam_roll: 0.0,
+            body_center: [0.0; 3],
+            camera_height: 0.0,
+            render_origin: [0.0; 3],
+            cam_forward: None,
+            cam_right: None,
+            cam_up: None,
+        };
+        write_uniforms(&mut words, &frame, &view);
+        apply_eye_projection_tangents(&mut words, Some(projection));
+        assert_eq!(
+            &words[abi::EYE_PROJECTION_TANGENTS..abi::EYE_PROJECTION_TANGENTS + 4],
+            &pack_eye_projection_tangents(Some(projection)),
+        );
+        apply_eye_projection_tangents(&mut words, None);
+        assert_eq!(
+            &words[abi::EYE_PROJECTION_TANGENTS..abi::EYE_PROJECTION_TANGENTS + 4],
+            &pack_eye_projection_tangents(None),
+        );
     }
 }

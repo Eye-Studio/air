@@ -32,6 +32,7 @@ use crate::gfx::scene_buffers::SceneBuffers;
 use crate::world::relief_packet::GlobalReliefPacket;
 use crate::gfx::textures::SceneTextures;
 use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
+use crate::presentation::EyeProjection;
 use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
@@ -85,6 +86,77 @@ pub struct GpuRenderer {
     spawn_imagery_residency: NativeEarthSpawnImageryResidencyHost,
     indexed_bmng_imagery_residency: NativeIndexedBmngImageryResidencyHost,
     spawn_terrain_mipmap_pass: Option<MipmapPass>,
+}
+
+/// Caller-owned color attachment for extracted gameplay encoding (OpenXR swapchain import).
+pub struct GameplayColorTarget<'a> {
+    pub color: &'a wgpu::TextureView,
+    pub width: u32,
+    pub height: u32,
+    /// When set, must match the renderer surface format (window) or OpenXR bridge sRGB mapping.
+    pub format: Option<wgpu::TextureFormat>,
+}
+
+/// Desktop window path shares temporal post/history; external eyes must not.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GameplayTemporalPolicy {
+    Window,
+    IsolatedEye,
+}
+
+#[derive(Debug)]
+pub enum GameplayEncodeError {
+    NotReady,
+    ExtentMismatch {
+        internal: (u32, u32),
+        target: (u32, u32),
+    },
+    FormatMismatch {
+        expected: wgpu::TextureFormat,
+        actual: wgpu::TextureFormat,
+    },
+    Encode(String),
+}
+
+pub struct GameplayEncodeOutput {
+    pub submission_index: wgpu::SubmissionIndex,
+}
+
+enum GameplayViewCamera<'a> {
+    Window(&'a Camera),
+    Presentation(&'a crate::presentation::CameraView, crate::math::Vec3),
+}
+
+struct GameplayFramePrepared {
+    render_w: u32,
+    render_h: u32,
+    camera_pos: crate::math::Vec3,
+    anchor: crate::math::Vec3,
+    view: ViewState,
+    post_cam: PostCameraState,
+    prev_cam: PostCameraState,
+    reset_motion: bool,
+    update_shared_temporal: bool,
+    presentation_view: Option<crate::presentation::CameraView>,
+    eye_projection: Option<EyeProjection>,
+    character_uniforms: Option<[f32; 128]>,
+    rigid_frame: Option<[f32; 104]>,
+    plume_frame: Option<super::rocket_plume::PlumeFrame>,
+    fog_frame: Option<[f32; 32]>,
+    profile_slot: Option<usize>,
+}
+
+fn validate_presentation_encode(frame: &FrameState) -> Result<(), String> {
+    if frame.motion_blur_amount > 0.0001 {
+        return Err("Presentation encode: motion blur is gated".into());
+    }
+    if frame.dof_mode > 0.5 {
+        return Err("Presentation encode: DOF optional pass is gated".into());
+    }
+    if frame.enable_lens_ghosts > 0.5 || frame.enable_lens_streak > 0.5 {
+        return Err("Presentation encode: lens optics are gated".into());
+    }
+    Ok(())
 }
 
 impl GpuRenderer {
@@ -755,187 +827,26 @@ impl GpuRenderer {
     ) -> Result<(), wgpu::SurfaceError> {
         let profile_start = std::time::Instant::now();
         let previous_bmng_bounds = self.frame_state.terrain_tile;
-        self.apply_settings(scene, settings);
-
-        let (render_w, render_h) = self.render_size(settings);
-        let basis = camera.basis_for_scene(scene);
-        let camera_pos = camera.pos;
-
-        let anchor = scene.render_origin();
-        let shift = anchor.sub(camera_pos).as_f32();
-        let render_origin = camera_pos.as_f32();
-        let cam_local = [0.0, 0.0, 0.0];
-        let mut scene_gpu = self.scene_gpu_base.shifted_by(shift);
-        if let Some(gameplay) = gameplay {
-            if gameplay.spheres.len() != scene_gpu.sphere_count as usize
-                || gameplay.previous_spheres.len() != gameplay.spheres.len()
-            {
-                log::error!("Gameplay/render sphere topology mismatch");
-                return Err(wgpu::SurfaceError::Other);
-            }
-            use crate::constants::scene_abi::sphere as abi;
-            for (i, (position, previous)) in gameplay
-                .spheres
-                .iter()
-                .zip(&gameplay.previous_spheres)
-                .enumerate()
-            {
-                let base = i * abi::FLOATS;
-                scene_gpu.sphere_data[base + abi::CENTER_RADIUS..base + abi::CENTER_RADIUS + 3]
-                    .copy_from_slice(&position.sub(camera_pos).as_f32());
-                scene_gpu.sphere_data[base + abi::PREV_CENTER_PAD..base + abi::PREV_CENTER_PAD + 3]
-                    .copy_from_slice(&previous.sub(camera_pos).as_f32());
-            }
-        }
-
-        self.frame_state.time = time;
-        self.frame_state.sphere_count = scene_gpu.sphere_count as f32;
-        self.frame_state.box_count = scene_gpu.box_count as f32;
-        self.frame_state.line_light_count = scene_gpu.line_light_count as f32;
-        self.frame_state.render_width = render_w as f32;
-        self.frame_state.render_height = render_h as f32;
-
-        if draw_scene {
-            self.scene_buffers.upload(&self.queue, &scene_gpu);
-        }
-
-        let ray_ready = self.is_ray_ready();
-
-        let view = ViewState {
-            orbital_coordinates: Some(super::uniforms::OrbitalCoordinates::from_body_relative(
-                camera_pos.sub(scene.body_center_world()),
-                scene.gravity_body_radius_f64(),
-            )),
-            ray_y_sign: -1.0,
-            coverage_sample_index: 0,
-            resolution_width: render_w as f32,
-            resolution_height: render_h as f32,
-            eye_offset_x: 0.0,
-            cam_pos: cam_local,
-            cam_yaw: camera.yaw as f32,
-            cam_pitch: camera.pitch as f32,
-            cam_roll: camera.roll as f32,
-            body_center: scene.body_center_at(camera_pos),
-            camera_height: camera.height_above_surface(scene),
-            render_origin,
-            cam_forward: Some(basis.forward.as_f32()),
-            cam_right: Some(basis.right.as_f32()),
-            cam_up: Some(basis.up.as_f32()),
-        };
-
-        let post_cam = PostCameraState {
-            fov: self.frame_state.fov,
-            ray_y_sign: -1.0,
-            cam_pos: cam_local,
-            cam_forward: basis.forward.as_f32(),
-            cam_right: basis.right.as_f32(),
-            cam_up: basis.up.as_f32(),
-        };
-        let prev_cam = if self.post_camera_valid {
-            let mut previous = self.prev_post_camera.clone();
-            previous.cam_pos = self
-                .previous_ray_eye
-                .unwrap_or(camera_pos)
-                .sub(camera_pos)
-                .as_f32();
-            previous
-        } else {
-            post_cam.clone()
-        };
-        let reset_motion = !self.post_camera_valid;
-        self.frame_state.previous_camera = if self.post_camera_valid {
-            Some(prev_cam.clone())
-        } else {
-            None
-        };
-
         let prepared_at = std::time::Instant::now();
-        if self.character.is_none() {
-            self.frame_state.character_bvh_nodes = 0;
-            self.frame_state.character_tri_count = 0.;
-        }
-        let character_uniforms = if draw_scene && ray_ready {
-            if let Some(character) = &mut self.character {
-                if self.reset_character {
-                    character.reset_scene(scene);
-                    self.reset_character = false;
-                }
-                let uniforms = character
-                    .prepare(
-                        &self.queue,
-                        time as f64,
-                        camera,
-                        scene,
-                        &self.frame_state,
-                        render_w,
-                        render_h,
-                        reset_motion,
-                        gameplay.map(|g| &g.character),
-                        gameplay.map(|g| g.spheres.as_slice()),
-                    )
-                    .map_err(|error| {
-                        log::error!("Character preparation: {error}");
-                        wgpu::SurfaceError::Other
-                    })?;
-                self.scene_buffers
-                    .upload_character(&self.device, &self.queue, &character.shadow.data)
-                    .map_err(|error| {
-                        log::error!("Character BVH upload: {error}");
-                        wgpu::SurfaceError::Other
-                    })?;
-                self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
-                // Raster owns primary visibility. Full BVH owns shadow visibility;
-                // the separate browser reflection LOD has not been ported yet.
-                self.frame_state.character_tri_count = 0.;
-                Some(uniforms)
-            } else {
-                None
-            }
-        } else {
-            None
-        };
-
-        let character_at = std::time::Instant::now();
-        let rigid_frame = if draw_scene && ray_ready {
-            self.rigid
-                .as_ref()
-                .map(|rigid| {
-                    if let ActiveScene::Planet(p) = scene {
-                        if let Some(forest)=p.forest.as_ref() {
-                            return rigid.prepare_static(forest,camera,scene,&self.frame_state,render_w,render_h,reset_motion).map(Some);
-                        }
-                    }
-                    rocket.map(|pose|rigid.prepare(
-                        pose,
-                        camera,
-                        scene,
-                        &self.frame_state,
-                        render_w,
-                        render_h,
-                        reset_motion,
-                    )).transpose()
-                })
-                .transpose()
-                .map_err(|error| {
-                    log::error!("Rigid preparation: {error}");
-                    wgpu::SurfaceError::Other
-                })?.flatten()
-        } else {
-            None
-        };
-        let plume_frame=self.plume.as_ref().zip(rocket).zip(rigid_frame.as_ref())
-            .map(|((_,pose),frame)|super::native_rigid::NativeRigid::prepare_plume(pose,camera,scene,frame))
-            .transpose().map_err(|error| {
-                log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
+        let prepared = self
+            .prepare_gameplay_frame(
+                time,
+                GameplayViewCamera::Window(camera),
+                scene,
+                settings,
+                draw_scene,
+                GameplayTemporalPolicy::Window,
+                gameplay,
+                rocket,
+            )
+            .map_err(|error| {
+                log::error!("Gameplay prepare: {error}");
+                wgpu::SurfaceError::Other
             })?;
-        let fog_frame = if self.frame_state.enable_atmosphere > 0.5 && draw_scene && ray_ready {
-            match scene {
-                ActiveScene::Planet(p)=>p.forest.as_ref().map(|forest|
-                    super::local_fog::pack_forest_frame(forest,camera,scene,&self.frame_state,render_w,render_h)
-                ).transpose().map_err(|error|{log::error!("Local fog frame: {error}");wgpu::SurfaceError::Other})?,
-                _=>None,
-            }
-        } else {None};
+        let (render_w, render_h) = (prepared.render_w, prepared.render_h);
+        let ray_ready = self.is_ray_ready();
+        let profile_slot = prepared.profile_slot;
+        let character_at = std::time::Instant::now();
         let output = self.surface.get_current_texture()?;
         let acquired_at = std::time::Instant::now();
         let canvas_view = output
@@ -947,227 +858,24 @@ impl GpuRenderer {
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
                 label: Some("frame"),
             });
-
-        let profile_slot = if draw_scene && ray_ready {
-            self.frame_profile
-                .as_mut()
-                .and_then(|p| p.begin(&self.device))
-        } else {
-            None
-        };
-        if profile_slot.is_some() {
-            self.frame_profile.as_ref().unwrap().stamp(&mut encoder, 0);
-        }
-
-        if draw_scene && ray_ready {
-            if let Err(error) = self.publish_staged_relief_at_frame_boundary(scene) {
-                log::error!("Global relief publication: {error}");
-                return Err(wgpu::SurfaceError::Other);
-            }
-            if self.indexed_bmng_imagery_residency.env_session_active() {
-                self.indexed_bmng_imagery_residency.poll_admission();
-                if self.indexed_bmng_imagery_residency.owner().enabled() {
-                    let footprint = indexed_bmng_nadir_footprint(
-                        view.camera_height, self.frame_state.fov, view.resolution_height,
-                    );
-                    self.indexed_bmng_imagery_residency.observe_projected_camera(
-                        camera_pos.as_f32(),
-                        scene.body_center_world().as_f32(),
-                        project_root(),
-                        footprint,
-                        self.frame_state.gravity_body_radius,
-                    );
-                    if let Err(error) = self.indexed_bmng_imagery_residency.publish_frame_boundary(
-                        &self.device,
-                        &self.queue,
-                        &self.scene_textures,
-                        &mut self.frame_state,
-                        IndexedBmngImageryLiveContext {
-                            scene_activation: self.scene_activation,
-                        },
-                    ) {
-                        log::error!("Indexed BMNG imagery publication: {error}");
-                        return Err(wgpu::SurfaceError::Other);
-                    }
-                }
-            }
-            if self.spawn_imagery_residency.env_session_active() {
-                self.spawn_imagery_residency.poll_admission();
-                if self.spawn_imagery_residency.owner().enabled() {
-                    self.spawn_imagery_residency.observe_camera(
-                        camera_pos.as_f32(),
-                        scene.body_center_world().as_f32(),
-                        project_root(),
-                    );
-                    if let Err(error) = self.spawn_imagery_residency.publish_frame_boundary(
-                        &self.device,
-                        &self.queue,
-                        &self.scene_textures,
-                        &mut self.frame_state,
-                        EarthSpawnImageryLiveContext {
-                            scene_activation: self.scene_activation,
-                        },
-                    ) {
-                        log::error!("Earth spawn imagery publication: {error}");
-                        return Err(wgpu::SurfaceError::Other);
-                    }
-                }
-            }
-            // Advance once before view capture, never on menu/preparation frames.
-            self.stochastic_sample_tick = if self.stochastic_sample_tick < 0x00ff_ffff {
-                self.stochastic_sample_tick + 1
-            } else {
-                1
-            };
-            self.frame_state.stochastic_sample_tick = self.stochastic_sample_tick;
-            self.frame_targets.begin_frame();
-            self.frame_targets
-                .write_blit(&self.queue, settings.show_crosshair, settings.enable_aa);
-
-            let graph = self.graph.as_ref().expect("ready Pro graph");
-            let encode_result = (|| -> Result<(), String> {
-                let surface_shift = anchor.sub(camera_pos);
-                self.scene_buffers.encode_surface_rebase(
-                    &self.device,
-                    &mut encoder,
-                    [surface_shift.x, surface_shift.y, surface_shift.z],
-                )?;
-                if self
-                    .graph_targets
-                    .as_ref()
-                    .is_none_or(|t| t.revision != graph.revision())
-                {
-                    self.graph_targets = Some(graph.create_targets(
-                        &self.device,
-                        self.frame_targets.scene_texture(),
-                        self.frame_targets.focus_texture(),
-                    )?);
-                }
-                let captured = graph.trace.capture_view(
-                    &self.device,
-                    &self.frame_state,
-                    &view,
-                    &self.scene_buffers,
-                    &self.scene_textures,
-                )?;
-                graph.encode_scene_fog_profiled(
-                    &self.device,
-                    &mut encoder,
-                    &captured,
-                    self.graph_targets.as_mut().unwrap(),
-                    FrameOptions::from_frame(&self.frame_state),
-                    self.character
-                        .as_ref()
-                        .zip(character_uniforms.as_ref())
-                        .map(|(character, uniforms)| CharacterComposition {
-                            pass: &character.pass,
-                            uniforms,
-                            materials: &self.scene_textures,
-                        }),
-                    self.rigid
-                        .as_ref()
-                        .zip(rigid_frame.as_ref())
-                        .map(|(asset, frame)| RigidComposition {
-                            pass: &asset.pass,
-                            frame,
-                            color: &asset.color,
-                            sampler: &asset.sampler,
-                            plume:self.plume.as_ref().zip(plume_frame.as_ref()),
-                        }),
-                    self.fog.as_mut().zip(fog_frame.as_ref()),
-                    profile_slot.and(self.frame_profile.as_ref()),
-                )
-            })();
-            if let Err(error) = encode_result {
-                log::error!("Pro frame admission: {error}");
-                return Err(wgpu::SurfaceError::Other);
-            }
-            self.frame_targets.mark_view_drawn();
-
-            write_post_uniforms(
-                &mut self.post_uniform_data,
-                render_w as f32,
-                render_h as f32,
-                &self.frame_state,
-                &post_cam,
-                &prev_cam,
-                reset_motion,
-            );
-            self.queue.write_buffer(
-                &self.post_uniform_buffer,
-                0,
-                bytemuck::cast_slice(&self.post_uniform_data),
-            );
-
-            if self.frame_state.motion_blur_amount > 0.0001 {
-                self.frame_targets
-                    .encode_velocity_tiles(&mut encoder, &self.post_pipelines);
-            }
-
-            {
-                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
-                    label: Some("post-pass"),
-                    timestamp_writes: None,
-                });
-                pass.set_pipeline(&self.post_pipelines.post_pipeline);
-                pass.set_bind_group(0, &self.frame_targets.post_bind_group, &[]);
-                let wg_x = (render_w + 7) / 8;
-                let wg_y = (render_h + 7) / 8;
-                pass.dispatch_workgroups(wg_x, wg_y, 1);
-            }
-
-            {
-                let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("blit-pass"),
-                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                        view: &canvas_view,
-                        resolve_target: None,
-                        ops: wgpu::Operations {
-                            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
-                            store: wgpu::StoreOp::Store,
-                        },
-                    })],
-                    depth_stencil_attachment: None,
-                    occlusion_query_set: None,
-                    timestamp_writes: None,
-                });
-                pass.set_pipeline(
-                    if render_w < self.config.width || render_h < self.config.height {
-                        &self.post_pipelines.upscale_pipeline
-                    } else {
-                        &self.post_pipelines.blit_pipeline
-                    },
-                );
-                pass.set_bind_group(0, &self.frame_targets.blit_bind_group, &[]);
-                pass.draw(0..6, 0..1);
-            }
-
-            self.frame_targets.copy_post_to_history(&mut encoder);
-        } else {
-            {
-                let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                    label: Some("menu-clear"),
-                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                        view: &canvas_view,
-                        resolve_target: None,
-                        ops: wgpu::Operations {
-                            load: wgpu::LoadOp::Clear(wgpu::Color {
-                                r: 0.08,
-                                g: 0.09,
-                                b: 0.12,
-                                a: 1.0,
-                            }),
-                            store: wgpu::StoreOp::Store,
-                        },
-                    })],
-                    depth_stencil_attachment: None,
-                    occlusion_query_set: None,
-                    timestamp_writes: None,
-                });
-                drop(pass);
-            }
-        }
-
+        self.encode_gameplay_into_encoder(
+            &mut encoder,
+            &prepared,
+            &GameplayColorTarget {
+                color: &canvas_view,
+                width: self.config.width,
+                height: self.config.height,
+                format: None,
+            },
+            scene,
+            settings,
+            draw_scene,
+            GameplayTemporalPolicy::Window,
+        )
+        .map_err(|error| {
+            log::error!("Pro frame admission: {error}");
+            wgpu::SurfaceError::Other
+        })?;
         if profile_slot.is_some() {
             self.frame_profile.as_ref().unwrap().stamp(&mut encoder, 10);
         }
@@ -1211,17 +919,7 @@ impl GpuRenderer {
                 .unwrap()
                 .submitted(slot, &profile_label);
         }
-        if draw_scene && ray_ready {
-            self.prev_post_camera = post_cam;
-            self.previous_ray_eye = Some(camera_pos);
-            self.post_camera_valid = true;
-        }
-        if let (Some(rigid), Some(frame)) = (&mut self.rigid, rigid_frame) {
-            rigid.commit(frame);
-        }
-        if let (Some(character), Some(uniforms)) = (&mut self.character, character_uniforms) {
-            character.commit(uniforms);
-        }
+        self.commit_gameplay_frame_state(&prepared, draw_scene);
         output.present();
         if draw_scene && ray_ready {
             if let Some(p) = &mut self.frame_profile {
@@ -1256,6 +954,700 @@ impl GpuRenderer {
             self.schedule_optional();
         } else if let Some(p) = &mut self.frame_profile {
             p.idle_present();
+        }
+
+        Ok(())
+    }
+
+    /// Real gameplay encoder for a caller-owned color view and presentation eye camera.
+    pub fn encode_gameplay_into_color_target(
+        &mut self,
+        time: f32,
+        eye: &crate::presentation::CameraView,
+        render_origin_world: crate::math::Vec3,
+        target: GameplayColorTarget<'_>,
+        scene: &ActiveScene,
+        settings: &Settings,
+        gameplay: Option<&crate::player::gameplay::GameSnapshot>,
+        rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
+    ) -> Result<GameplayEncodeOutput, GameplayEncodeError> {
+        if !self.is_ray_ready() {
+            return Err(GameplayEncodeError::NotReady);
+        }
+        validate_presentation_encode(&self.frame_state)
+            .map_err(GameplayEncodeError::Encode)?;
+        if let Some(expected) = target.format {
+            if expected != self.config.format {
+                return Err(GameplayEncodeError::FormatMismatch {
+                    expected: self.config.format,
+                    actual: expected,
+                });
+            }
+        }
+        let (render_w, render_h) = self.render_size(settings);
+        if target.width < render_w || target.height < render_h {
+            return Err(GameplayEncodeError::ExtentMismatch {
+                internal: (render_w, render_h),
+                target: (target.width, target.height),
+            });
+        }
+        let prepared = self
+            .prepare_gameplay_frame(
+                time,
+                GameplayViewCamera::Presentation(eye, render_origin_world),
+                scene,
+                settings,
+                true,
+                GameplayTemporalPolicy::IsolatedEye,
+                gameplay,
+                rocket,
+            )
+            .map_err(|message| GameplayEncodeError::Encode(message))?;
+        let mut encoder = self
+            .device
+            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("frame"),
+            });
+        self.encode_gameplay_into_encoder(
+            &mut encoder,
+            &prepared,
+            &target,
+            scene,
+            settings,
+            true,
+            GameplayTemporalPolicy::IsolatedEye,
+        )
+        .map_err(GameplayEncodeError::Encode)?;
+        let profile_slot = prepared.profile_slot;
+        if profile_slot.is_some() {
+            self.frame_profile.as_ref().unwrap().stamp(&mut encoder, 10);
+        }
+        if let Some(slot) = profile_slot {
+            let p = self.frame_profile.as_ref().unwrap();
+            p.stamp(&mut encoder, 11);
+            p.resolve(&mut encoder, slot);
+        }
+        let submission_index = self.queue.submit(Some(encoder.finish()));
+        self.commit_gameplay_frame_state(&prepared, true);
+        Ok(GameplayEncodeOutput { submission_index })
+    }
+
+    fn camera_for_presentation(
+        view: &crate::presentation::CameraView,
+        render_origin: crate::math::Vec3,
+        scene: &ActiveScene,
+    ) -> Camera {
+        use crate::camera::CameraMode;
+        use crate::math::Vec3;
+        let pos = render_origin.add(Vec3::new(
+            view.position[0],
+            view.position[1],
+            view.position[2],
+        ));
+        let up = Vec3::body_up(pos, scene.body_center_world());
+        let (east, north) = Vec3::tangent_basis(up);
+        let forward = Vec3::new(view.forward[0], view.forward[1], view.forward[2]).normalize();
+        let yaw = forward.dot(east).atan2(forward.dot(north)).to_degrees();
+        let pitch = forward.dot(up).clamp(-1., 1.).asin().to_degrees();
+        Camera {
+            pos,
+            yaw,
+            pitch,
+            // Synthetic window camera only: eye roll lives in CameraView basis / actor VP pack.
+            roll: 0.0,
+            mode: CameraMode::Free,
+            move_speed: 0.0,
+        }
+    }
+
+    fn prepare_gameplay_frame(
+        &mut self,
+        time: f32,
+        camera: GameplayViewCamera<'_>,
+        scene: &ActiveScene,
+        settings: &Settings,
+        draw_scene: bool,
+        temporal: GameplayTemporalPolicy,
+        gameplay: Option<&crate::player::gameplay::GameSnapshot>,
+        rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
+    ) -> Result<GameplayFramePrepared, String> {
+        self.apply_settings(scene, settings);
+        let (render_w, render_h) = self.render_size(settings);
+        let anchor = scene.render_origin();
+        let mut owned_camera = None;
+        let (presentation_view, eye_projection) = match &camera {
+            GameplayViewCamera::Presentation(view, _) => (Some(*view), Some(view.projection)),
+            GameplayViewCamera::Window(_) => (None, None),
+        };
+        let (camera_pos, basis, cam_local, render_origin, camera_ref) = match camera {
+            GameplayViewCamera::Window(camera) => {
+                let basis = camera.basis_for_scene(scene);
+                (
+                    camera.pos,
+                    basis,
+                    [0.0_f32, 0.0, 0.0],
+                    camera.pos.as_f32(),
+                    camera,
+                )
+            }
+            GameplayViewCamera::Presentation(view, render_origin_world) => {
+                owned_camera = Some(Self::camera_for_presentation(
+                    view,
+                    render_origin_world,
+                    scene,
+                ));
+                let camera = owned_camera.as_ref().unwrap();
+                let basis = crate::math::CameraBasis {
+                    forward: crate::math::Vec3::new(
+                        view.forward[0],
+                        view.forward[1],
+                        view.forward[2],
+                    )
+                    .normalize(),
+                    right: crate::math::Vec3::new(view.right[0], view.right[1], view.right[2])
+                        .normalize(),
+                    up: crate::math::Vec3::new(view.up[0], view.up[1], view.up[2]).normalize(),
+                };
+                let world_pos = render_origin_world.add(crate::math::Vec3::new(
+                    view.position[0],
+                    view.position[1],
+                    view.position[2],
+                ));
+                (
+                    world_pos,
+                    basis,
+                    [0.0_f32, 0.0, 0.0],
+                    world_pos.as_f32(),
+                    camera,
+                )
+            }
+        };
+        let shift = anchor.sub(camera_pos).as_f32();
+        let mut scene_gpu = self.scene_gpu_base.shifted_by(shift);
+        if let Some(gameplay) = gameplay {
+            if gameplay.spheres.len() != scene_gpu.sphere_count as usize
+                || gameplay.previous_spheres.len() != gameplay.spheres.len()
+            {
+                return Err("Gameplay/render sphere topology mismatch".into());
+            }
+            use crate::constants::scene_abi::sphere as abi;
+            for (i, (position, previous)) in gameplay
+                .spheres
+                .iter()
+                .zip(&gameplay.previous_spheres)
+                .enumerate()
+            {
+                let base = i * abi::FLOATS;
+                scene_gpu.sphere_data[base + abi::CENTER_RADIUS..base + abi::CENTER_RADIUS + 3]
+                    .copy_from_slice(&position.sub(camera_pos).as_f32());
+                scene_gpu.sphere_data[base + abi::PREV_CENTER_PAD..base + abi::PREV_CENTER_PAD + 3]
+                    .copy_from_slice(&previous.sub(camera_pos).as_f32());
+            }
+        }
+        self.frame_state.time = time;
+        self.frame_state.sphere_count = scene_gpu.sphere_count as f32;
+        self.frame_state.box_count = scene_gpu.box_count as f32;
+        self.frame_state.line_light_count = scene_gpu.line_light_count as f32;
+        self.frame_state.render_width = render_w as f32;
+        self.frame_state.render_height = render_h as f32;
+        if draw_scene {
+            self.scene_buffers.upload(&self.queue, &scene_gpu);
+        }
+        let ray_ready = self.is_ray_ready();
+        let cam_roll = if presentation_view.is_some() {
+            0.0
+        } else {
+            camera_ref.roll as f32
+        };
+        let view = ViewState {
+            orbital_coordinates: Some(super::uniforms::OrbitalCoordinates::from_body_relative(
+                camera_pos.sub(scene.body_center_world()),
+                scene.gravity_body_radius_f64(),
+            )),
+            ray_y_sign: -1.0,
+            coverage_sample_index: 0,
+            resolution_width: render_w as f32,
+            resolution_height: render_h as f32,
+            eye_offset_x: 0.0,
+            cam_pos: cam_local,
+            cam_yaw: camera_ref.yaw as f32,
+            cam_pitch: camera_ref.pitch as f32,
+            cam_roll,
+            body_center: scene.body_center_at(camera_pos),
+            camera_height: camera_ref.height_above_surface(scene),
+            render_origin,
+            cam_forward: Some(basis.forward.as_f32()),
+            cam_right: Some(basis.right.as_f32()),
+            cam_up: Some(basis.up.as_f32()),
+        };
+        let post_cam = PostCameraState {
+            fov: self.frame_state.fov,
+            ray_y_sign: -1.0,
+            cam_pos: cam_local,
+            cam_forward: basis.forward.as_f32(),
+            cam_right: basis.right.as_f32(),
+            cam_up: basis.up.as_f32(),
+        };
+        let update_shared_temporal = temporal == GameplayTemporalPolicy::Window;
+        let reset_motion = !self.post_camera_valid
+            || temporal == GameplayTemporalPolicy::IsolatedEye;
+        let prev_cam = if update_shared_temporal && self.post_camera_valid {
+            let mut previous = self.prev_post_camera.clone();
+            previous.cam_pos = self
+                .previous_ray_eye
+                .unwrap_or(camera_pos)
+                .sub(camera_pos)
+                .as_f32();
+            previous
+        } else {
+            post_cam.clone()
+        };
+        if update_shared_temporal {
+            self.frame_state.previous_camera = if self.post_camera_valid {
+                Some(prev_cam.clone())
+            } else {
+                None
+            };
+        } else {
+            self.frame_state.previous_camera = None;
+        };
+        if self.character.is_none() {
+            self.frame_state.character_bvh_nodes = 0;
+            self.frame_state.character_tri_count = 0.;
+        }
+        let character_uniforms = if draw_scene && ray_ready {
+            if let Some(character) = &mut self.character {
+                if self.reset_character {
+                    character.reset_scene(scene);
+                    self.reset_character = false;
+                }
+                let uniforms = if let Some(camera_view) = presentation_view.as_ref() {
+                    character.prepare_with_camera_view(
+                        &self.queue,
+                        time as f64,
+                        camera_ref,
+                        scene,
+                        &self.frame_state,
+                        render_w,
+                        render_h,
+                        reset_motion,
+                        gameplay.map(|g| &g.character),
+                        gameplay.map(|g| g.spheres.as_slice()),
+                        camera_view,
+                    )
+                } else {
+                    character.prepare(
+                        &self.queue,
+                        time as f64,
+                        camera_ref,
+                        scene,
+                        &self.frame_state,
+                        render_w,
+                        render_h,
+                        reset_motion,
+                        gameplay.map(|g| &g.character),
+                        gameplay.map(|g| g.spheres.as_slice()),
+                    )
+                }
+                .map_err(|error| format!("Character preparation: {error}"))?;
+                self.scene_buffers
+                    .upload_character(&self.device, &self.queue, &character.shadow.data)
+                    .map_err(|error| format!("Character BVH upload: {error}"))?;
+                self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
+                self.frame_state.character_tri_count = 0.;
+                Some(uniforms)
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        let rigid_frame = if draw_scene && ray_ready {
+            self.rigid
+                .as_ref()
+                .map(|rigid| {
+                    if let ActiveScene::Planet(p) = scene {
+                        if let Some(forest) = p.forest.as_ref() {
+                            if let Some(camera_view) = presentation_view.as_ref() {
+                                return rigid
+                                    .prepare_static_with_camera_view(
+                                        forest,
+                                        camera_ref,
+                                        scene,
+                                        &self.frame_state,
+                                        render_w,
+                                        render_h,
+                                        reset_motion,
+                                        camera_view,
+                                    )
+                                    .map(Some);
+                            }
+                            return rigid
+                                .prepare_static(
+                                    forest,
+                                    camera_ref,
+                                    scene,
+                                    &self.frame_state,
+                                    render_w,
+                                    render_h,
+                                    reset_motion,
+                                )
+                                .map(Some);
+                        }
+                    }
+                    rocket
+                        .map(|pose| {
+                            if let Some(camera_view) = presentation_view.as_ref() {
+                                rigid.prepare_with_camera_view(
+                                    pose,
+                                    camera_ref,
+                                    scene,
+                                    &self.frame_state,
+                                    render_w,
+                                    render_h,
+                                    reset_motion,
+                                    camera_view,
+                                )
+                            } else {
+                                rigid.prepare(
+                                    pose,
+                                    camera_ref,
+                                    scene,
+                                    &self.frame_state,
+                                    render_w,
+                                    render_h,
+                                    reset_motion,
+                                )
+                            }
+                        })
+                        .transpose()
+                })
+                .transpose()
+                .map_err(|error| format!("Rigid preparation: {error}"))?
+                .flatten()
+        } else {
+            None
+        };
+        let plume_frame = self
+            .plume
+            .as_ref()
+            .zip(rocket)
+            .zip(rigid_frame.as_ref())
+            .map(|((_, pose), frame)| {
+                super::native_rigid::NativeRigid::prepare_plume(pose, camera_ref, scene, frame)
+            })
+            .transpose()
+            .map_err(|error| format!("Rocket plume preparation: {error}"))?;
+        let fog_frame = if self.frame_state.enable_atmosphere > 0.5 && draw_scene && ray_ready {
+            match scene {
+                ActiveScene::Planet(p) => p
+                    .forest
+                    .as_ref()
+                    .map(|forest| {
+                        super::local_fog::pack_forest_frame(
+                            forest,
+                            camera_ref,
+                            scene,
+                            &self.frame_state,
+                            render_w,
+                            render_h,
+                        )
+                    })
+                    .transpose()
+                    .map_err(|error| format!("Local fog frame: {error}"))?,
+                _ => None,
+            }
+        } else {
+            None
+        };
+        let profile_slot = if draw_scene && ray_ready {
+            self.frame_profile
+                .as_mut()
+                .and_then(|p| p.begin(&self.device))
+        } else {
+            None
+        };
+        Ok(GameplayFramePrepared {
+            render_w,
+            render_h,
+            camera_pos,
+            anchor,
+            view,
+            post_cam,
+            prev_cam,
+            reset_motion,
+            update_shared_temporal,
+            presentation_view: presentation_view.copied(),
+            eye_projection,
+            character_uniforms,
+            rigid_frame,
+            plume_frame,
+            fog_frame,
+            profile_slot,
+        })
+    }
+
+    fn commit_gameplay_frame_state(&mut self, prepared: &GameplayFramePrepared, draw_scene: bool) {
+        let ray_ready = self.is_ray_ready();
+        if draw_scene && ray_ready && prepared.update_shared_temporal {
+            self.prev_post_camera = prepared.post_cam.clone();
+            self.previous_ray_eye = Some(prepared.camera_pos);
+            self.post_camera_valid = true;
+        }
+        if let (Some(rigid), Some(frame)) = (&mut self.rigid, prepared.rigid_frame) {
+            rigid.commit(frame);
+        }
+        if let (Some(character), Some(uniforms)) =
+            (&mut self.character, prepared.character_uniforms)
+        {
+            character.commit(uniforms);
+        }
+    }
+
+    fn encode_gameplay_into_encoder(
+        &mut self,
+        encoder: &mut wgpu::CommandEncoder,
+        prepared: &GameplayFramePrepared,
+        target: &GameplayColorTarget<'_>,
+        scene: &ActiveScene,
+        settings: &Settings,
+        draw_scene: bool,
+        temporal: GameplayTemporalPolicy,
+    ) -> Result<(), String> {
+        let render_w = prepared.render_w;
+        let render_h = prepared.render_h;
+        let ray_ready = self.is_ray_ready();
+        let view = &prepared.view;
+        let post_cam = &prepared.post_cam;
+        let prev_cam = &prepared.prev_cam;
+        let reset_motion = prepared.reset_motion;
+        let character_uniforms = prepared.character_uniforms.as_ref();
+        let rigid_frame = prepared.rigid_frame.as_ref();
+        let plume_frame = prepared.plume_frame.as_ref();
+        let fog_frame = prepared.fog_frame.as_ref();
+        let profile_slot = prepared.profile_slot;
+        let upscale = render_w < target.width || render_h < target.height;
+        let presentation_encode = temporal == GameplayTemporalPolicy::IsolatedEye;
+
+        if profile_slot.is_some() {
+            self.frame_profile.as_ref().unwrap().stamp(encoder, 0);
+        }
+
+        if draw_scene && ray_ready {
+            if let Err(error) = self.publish_staged_relief_at_frame_boundary(scene) {
+                return Err(format!("Global relief publication: {error}"));
+            }
+            if self.indexed_bmng_imagery_residency.env_session_active() {
+                self.indexed_bmng_imagery_residency.poll_admission();
+                if self.indexed_bmng_imagery_residency.owner().enabled() {
+                    let footprint = indexed_bmng_nadir_footprint(
+                        view.camera_height,
+                        self.frame_state.fov,
+                        view.resolution_height,
+                    );
+                    self.indexed_bmng_imagery_residency.observe_projected_camera(
+                        prepared.camera_pos.as_f32(),
+                        scene.body_center_world().as_f32(),
+                        project_root(),
+                        footprint,
+                        self.frame_state.gravity_body_radius,
+                    );
+                    if let Err(error) = self.indexed_bmng_imagery_residency.publish_frame_boundary(
+                        &self.device,
+                        &self.queue,
+                        &self.scene_textures,
+                        &mut self.frame_state,
+                        IndexedBmngImageryLiveContext {
+                            scene_activation: self.scene_activation,
+                        },
+                    ) {
+                        return Err(format!("Indexed BMNG imagery publication: {error}"));
+                    }
+                }
+            }
+            if self.spawn_imagery_residency.env_session_active() {
+                self.spawn_imagery_residency.poll_admission();
+                if self.spawn_imagery_residency.owner().enabled() {
+                    self.spawn_imagery_residency.observe_camera(
+                        prepared.camera_pos.as_f32(),
+                        scene.body_center_world().as_f32(),
+                        project_root(),
+                    );
+                    if let Err(error) = self.spawn_imagery_residency.publish_frame_boundary(
+                        &self.device,
+                        &self.queue,
+                        &self.scene_textures,
+                        &mut self.frame_state,
+                        EarthSpawnImageryLiveContext {
+                            scene_activation: self.scene_activation,
+                        },
+                    ) {
+                        return Err(format!("Earth spawn imagery publication: {error}"));
+                    }
+                }
+            }
+            self.stochastic_sample_tick = if self.stochastic_sample_tick < 0x00ff_ffff {
+                self.stochastic_sample_tick + 1
+            } else {
+                1
+            };
+            self.frame_state.stochastic_sample_tick = self.stochastic_sample_tick;
+            self.frame_targets.begin_frame();
+            self.frame_targets
+                .write_blit(&self.queue, settings.show_crosshair, settings.enable_aa);
+
+            let graph = self.graph.as_ref().expect("ready Pro graph");
+            let surface_shift = prepared.anchor.sub(prepared.camera_pos);
+            self.scene_buffers.encode_surface_rebase(
+                &self.device,
+                encoder,
+                [
+                    surface_shift.x,
+                    surface_shift.y,
+                    surface_shift.z,
+                ],
+            )?;
+            if self
+                .graph_targets
+                .as_ref()
+                .is_none_or(|t| t.revision != graph.revision())
+            {
+                self.graph_targets = Some(graph.create_targets(
+                    &self.device,
+                    self.frame_targets.scene_texture(),
+                    self.frame_targets.focus_texture(),
+                )?);
+            }
+            let eye_projection = if presentation_encode {
+                prepared.eye_projection
+            } else {
+                None
+            };
+            let captured = graph.trace.capture_view_with_eye_projection(
+                &self.device,
+                &self.frame_state,
+                view,
+                &self.scene_buffers,
+                &self.scene_textures,
+                eye_projection,
+            )?;
+            debug_assert!(
+                presentation_encode
+                    .then(|| prepared.eye_projection.is_some())
+                    .unwrap_or(true),
+                "presentation encode expects an eye projection"
+            );
+            graph.encode_scene_fog_profiled(
+                &self.device,
+                encoder,
+                &captured,
+                self.graph_targets.as_mut().unwrap(),
+                FrameOptions::from_frame(&self.frame_state),
+                self.character
+                    .as_ref()
+                    .zip(character_uniforms)
+                    .map(|(character, uniforms)| CharacterComposition {
+                        pass: &character.pass,
+                        uniforms,
+                        materials: &self.scene_textures,
+                    }),
+                self.rigid
+                    .as_ref()
+                    .zip(rigid_frame)
+                    .map(|(asset, frame)| RigidComposition {
+                        pass: &asset.pass,
+                        frame,
+                        color: &asset.color,
+                        sampler: &asset.sampler,
+                        plume: self.plume.as_ref().zip(plume_frame),
+                    }),
+                self.fog.as_mut().zip(fog_frame),
+                profile_slot.and(self.frame_profile.as_ref()),
+            )?;
+            self.frame_targets.mark_view_drawn();
+
+            write_post_uniforms(
+                &mut self.post_uniform_data,
+                render_w as f32,
+                render_h as f32,
+                &self.frame_state,
+                post_cam,
+                prev_cam,
+                reset_motion,
+            );
+            self.queue.write_buffer(
+                &self.post_uniform_buffer,
+                0,
+                bytemuck::cast_slice(&self.post_uniform_data),
+            );
+
+            if self.frame_state.motion_blur_amount > 0.0001 && !presentation_encode {
+                self.frame_targets
+                    .encode_velocity_tiles(encoder, &self.post_pipelines);
+            }
+
+            {
+                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                    label: Some("post-pass"),
+                    timestamp_writes: None,
+                });
+                pass.set_pipeline(&self.post_pipelines.post_pipeline);
+                pass.set_bind_group(0, &self.frame_targets.post_bind_group, &[]);
+                let wg_x = (render_w + 7) / 8;
+                let wg_y = (render_h + 7) / 8;
+                pass.dispatch_workgroups(wg_x, wg_y, 1);
+            }
+
+            {
+                let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("blit-pass"),
+                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                        view: target.color,
+                        resolve_target: None,
+                        ops: wgpu::Operations {
+                            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                            store: wgpu::StoreOp::Store,
+                        },
+                    })],
+                    depth_stencil_attachment: None,
+                    occlusion_query_set: None,
+                    timestamp_writes: None,
+                });
+                pass.set_pipeline(
+                    if upscale {
+                        &self.post_pipelines.upscale_pipeline
+                    } else {
+                        &self.post_pipelines.blit_pipeline
+                    },
+                );
+                pass.set_bind_group(0, &self.frame_targets.blit_bind_group, &[]);
+                pass.draw(0..6, 0..1);
+            }
+
+            if temporal == GameplayTemporalPolicy::Window {
+                self.frame_targets.copy_post_to_history(encoder);
+            }
+        } else {
+            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                label: Some("menu-clear"),
+                color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                    view: target.color,
+                    resolve_target: None,
+                    ops: wgpu::Operations {
+                        load: wgpu::LoadOp::Clear(wgpu::Color {
+                            r: 0.08,
+                            g: 0.09,
+                            b: 0.12,
+                            a: 1.0,
+                        }),
+                        store: wgpu::StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                occlusion_query_set: None,
+                timestamp_writes: None,
+            });
+            drop(pass);
         }
 
         Ok(())
@@ -1403,6 +1795,87 @@ fn resolve_warmup_profile_and_relief_with_loader(
         None
     };
     Ok((profile, relief))
+}
+
+#[cfg(test)]
+mod gameplay_encoding_tests {
+    use super::*;
+    use crate::constants::scene_abi::frame_uniforms as abi;
+    use crate::gfx::uniforms::{apply_eye_projection_tangents, pack_eye_projection_tangents, write_uniforms};
+    use crate::presentation::EyeProjection;
+
+    #[test]
+    fn mono_trace_uniform_snapshot_keeps_zero_tangent_sentinel() {
+        let frame = FrameState::default();
+        let view = ViewState {
+            orbital_coordinates: None,
+            ray_y_sign: -1.0,
+            coverage_sample_index: 0,
+            resolution_width: 640.0,
+            resolution_height: 360.0,
+            eye_offset_x: 0.0,
+            cam_pos: [0.0; 3],
+            cam_yaw: 0.0,
+            cam_pitch: 0.0,
+            cam_roll: 0.0,
+            body_center: [0.0; 3],
+            camera_height: 0.0,
+            render_origin: [0.0; 3],
+            cam_forward: None,
+            cam_right: None,
+            cam_up: None,
+        };
+        let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
+        write_uniforms(&mut words, &frame, &view);
+        apply_eye_projection_tangents(&mut words, None);
+        assert_eq!(
+            &words[abi::EYE_PROJECTION_TANGENTS..abi::EYE_PROJECTION_TANGENTS + 4],
+            &pack_eye_projection_tangents(None),
+        );
+    }
+
+    #[test]
+    fn presentation_trace_uniform_snapshot_packs_eye_projection_tangents() {
+        let projection = EyeProjection::from_angles(-0.5, 0.5, -0.45, 0.55).unwrap();
+        let frame = FrameState::default();
+        let view = ViewState {
+            orbital_coordinates: None,
+            ray_y_sign: -1.0,
+            coverage_sample_index: 0,
+            resolution_width: 800.0,
+            resolution_height: 600.0,
+            eye_offset_x: 0.0,
+            cam_pos: [0.0; 3],
+            cam_yaw: 0.0,
+            cam_pitch: 0.0,
+            cam_roll: 12.0,
+            body_center: [0.0; 3],
+            camera_height: 1.0,
+            render_origin: [10.0, 0.0, 0.0],
+            cam_forward: Some([0.0, 0.0, -1.0]),
+            cam_right: Some([1.0, 0.0, 0.0]),
+            cam_up: Some([0.0, 1.0, 0.0]),
+        };
+        let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
+        write_uniforms(&mut words, &frame, &view);
+        apply_eye_projection_tangents(&mut words, Some(projection));
+        assert_eq!(
+            &words[abi::EYE_PROJECTION_TANGENTS..abi::EYE_PROJECTION_TANGENTS + 4],
+            &pack_eye_projection_tangents(Some(projection)),
+        );
+    }
+
+    #[test]
+    fn presentation_encode_gates_motion_blur() {
+        let mut frame = FrameState::default();
+        frame.motion_blur_amount = 0.1;
+        assert!(validate_presentation_encode(&frame).is_err());
+    }
+
+    #[test]
+    fn temporal_policies_stay_distinct_for_history_isolation() {
+        assert_ne!(GameplayTemporalPolicy::Window, GameplayTemporalPolicy::IsolatedEye);
+    }
 }
 
 #[cfg(test)]

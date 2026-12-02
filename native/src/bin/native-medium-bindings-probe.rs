@@ -1,6 +1,8 @@
 //! Headless GPU check of the production scene layout and disabled medium buffers.
 //! Does not execute the full transport shader or establish water feature parity.
 #![allow(dead_code)]
+#[cfg(all(target_os = "windows", feature = "openxr-frame"))]
+use air_native::presentation;
 #[path = "../world/mod.rs"]
 mod world;
 #[path = "../gfx/global_relief.rs"]
