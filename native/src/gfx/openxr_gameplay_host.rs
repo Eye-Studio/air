@@ -9,9 +9,12 @@ use std::time::{Duration, Instant};
 use openxr as xr;
 
 use crate::gfx::renderer::{
-    GameplayExternalTargetContract, GpuRenderer, OpenXrStereoGameplayHost, OpenXrStereoGameplayError,
-    OpenXrStereoGameplayOutcome,
+    GameplayExternalTargetContract, GpuRenderer, OpenXrStereoGameplayHost,
+    OpenXrStereoGameplayError, OpenXrStereoGameplayOutcome, OpenXrStereoGameplayPrepare,
 };
+use crate::math::Vec3;
+use crate::player::MoveInput;
+use crate::presentation::CameraView;
 use crate::platform::openxr_swapchain::{StereoEye, VulkanOpenXrStereoSwapchainBridge};
 use crate::platform::openxr_vulkan::{
     admission, create_session_with_guard, enabled_instance_extensions, VulkanOpenXrError,
@@ -61,10 +64,92 @@ pub(crate) fn map_thumbstick_to_player_movement_axes(v: [f32; 2]) -> [f64; 2] {
     [f64::from(v[0]), f64::from(v[1])]
 }
 
-/// Fixed locomotion heading from scene spawn (`default_camera().yaw`), matching desktop
-/// `GamePlayer::advance` when the camera is not driven — not head-relative movement.
+/// Scene spawn fallback when head forward is near-vertical in the player tangent frame.
 pub(crate) fn locomotion_yaw_degrees_from_scene_spawn(scene: &ActiveScene) -> f64 {
     scene.default_camera().yaw
+}
+
+/// Cyclops forward from the same predicted-time stereo `CameraView` pair the renderer samples once.
+pub(crate) fn cyclops_forward(cameras: &[CameraView; 2]) -> [f64; 3] {
+    let mut f = [0.0_f64; 3];
+    for camera in cameras {
+        for (acc, axis) in f.iter_mut().zip(camera.forward) {
+            *acc += axis;
+        }
+    }
+    let len = f.iter().map(|v| v * v).sum::<f64>().sqrt();
+    if len.is_finite() && len >= 1e-10 {
+        return f.map(|v| v / len);
+    }
+    cameras[0].forward
+}
+
+/// Locomotion yaw in degrees for `MoveInput::from_axes` / `ball_camera_basis` (east·sin + north·cos).
+pub(crate) fn locomotion_yaw_degrees_from_tangent_forward(
+    tangent_forward: Vec3,
+    player_position: Vec3,
+    body_center: Option<Vec3>,
+) -> Option<f64> {
+    if [tangent_forward.x, tangent_forward.y, tangent_forward.z]
+        .iter()
+        .any(|v| !v.is_finite())
+    {
+        return None;
+    }
+    let center = body_center.unwrap_or(player_position.sub(Vec3::new(0.0, 1.0, 0.0)));
+    let up = Vec3::body_up(player_position, center);
+    let flat = tangent_forward.sub(up.scale(tangent_forward.dot(up)));
+    let len = flat.length();
+    if !len.is_finite() || len < 1e-6 {
+        return None;
+    }
+    let flat = flat.scale(1.0 / len);
+    let (east, north) = Vec3::tangent_basis(up);
+    let yaw_rad = east.dot(flat).atan2(north.dot(flat));
+    if !yaw_rad.is_finite() {
+        return None;
+    }
+    Some(yaw_rad.to_degrees())
+}
+
+pub(crate) fn locomotion_yaw_degrees_from_camera_forward(
+    forward_world: [f64; 3],
+    player_position: Vec3,
+    body_center: Option<Vec3>,
+) -> Option<f64> {
+    locomotion_yaw_degrees_from_tangent_forward(
+        Vec3::new(forward_world[0], forward_world[1], forward_world[2]),
+        player_position,
+        body_center,
+    )
+}
+
+/// Head-relative actor heading from one stereo locate; spawn yaw only when forward is degenerate.
+pub(crate) fn locomotion_yaw_degrees_from_stereo_cameras(
+    cameras: &[CameraView; 2],
+    player_position: Vec3,
+    body_center: Option<Vec3>,
+    spawn_fallback_yaw: f64,
+) -> f64 {
+    locomotion_yaw_degrees_from_camera_forward(cyclops_forward(cameras), player_position, body_center)
+        .unwrap_or(spawn_fallback_yaw)
+}
+
+fn body_center_for_scene(scene: &ActiveScene) -> Option<Vec3> {
+    match scene {
+        ActiveScene::Planet(planet) => Some(planet.body_center),
+        ActiveScene::LabRoom(_) => None,
+    }
+}
+
+#[cfg(feature = "native-jolt")]
+fn reset_gameplay_tick_after_stale_frame(
+    last_tick: &mut Option<Instant>,
+    player: &mut crate::player::gameplay::GamePlayer,
+    spawn_yaw: f64,
+) {
+    *last_tick = None;
+    let _ = player.advance(0.26, spawn_yaw, [0.0, 0.0], false, false, false);
 }
 
 fn bounded_gameplay_dt_secs(last_tick: &mut Option<Instant>, now: Instant) -> f64 {
@@ -244,6 +329,7 @@ fn stereo_error_message(error: OpenXrStereoGameplayError) -> String {
         OpenXrStereoGameplayError::Bridge(error) => format!("swapchain bridge: {error:?}"),
         OpenXrStereoGameplayError::BridgePoisoned => "swapchain bridge poisoned".into(),
         OpenXrStereoGameplayError::Encode(error) => format!("gameplay encode: {error:?}"),
+        OpenXrStereoGameplayError::Gameplay(message) => format!("gameplay snapshot: {message}"),
     }
 }
 
@@ -433,7 +519,7 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
         render_origin_v.z as f64,
     ];
     let world_from_local = world_from_local_for_scene(&scene)?;
-    let locomotion_yaw = locomotion_yaw_degrees_from_scene_spawn(&scene);
+    let spawn_locomotion_yaw = locomotion_yaw_degrees_from_scene_spawn(&scene);
 
     #[cfg(feature = "native-jolt")]
     let mut player = crate::player::gameplay::GamePlayer::new(&scene)
@@ -530,19 +616,6 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
             &move_thumbstick,
             session_focused,
         );
-        #[cfg(feature = "native-jolt")]
-        if let Some(player) = player.as_mut() {
-            let _ = player.advance(
-                frame_dt,
-                locomotion_yaw,
-                movement_axes,
-                false,
-                session_focused,
-                false,
-            );
-        }
-
-        let gameplay = player.as_ref().map(|p| p.snapshot());
         let host = OpenXrStereoGameplayHost {
             frame_waiter: &mut xr_session.frame_waiter,
             frame_stream: &mut xr_session.frame_stream,
@@ -554,22 +627,88 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
             render_origin,
         };
 
+        #[cfg(feature = "native-jolt")]
+        let body_center = body_center_for_scene(&scene);
+        #[cfg(feature = "native-jolt")]
+        let outcome = {
+            let movement_axes = movement_axes;
+            let frame_dt = frame_dt;
+            let session_focused = session_focused;
+            let spawn_yaw = spawn_locomotion_yaw;
+            if let Some(player) = player.as_mut() {
+                let mut prepare_snapshot =
+                    |prepare: OpenXrStereoGameplayPrepare<'_>| -> Result<
+                        crate::player::gameplay::GameSnapshot,
+                        String,
+                    > {
+                        let yaw = locomotion_yaw_degrees_from_stereo_cameras(
+                            prepare.cameras,
+                            player.position,
+                            body_center,
+                            spawn_yaw,
+                        );
+                        player.advance(frame_dt, yaw, movement_axes, false, session_focused, false)?;
+                        Ok(player.snapshot())
+                    };
+                unsafe {
+                    renderer.submit_openxr_stereo_gameplay_frame(
+                        host,
+                        time,
+                        &scene,
+                        &settings,
+                        Some(&mut prepare_snapshot),
+                        None,
+                        acquire_timeout,
+                    )
+                }
+            } else {
+                unsafe {
+                    renderer.submit_openxr_stereo_gameplay_frame(
+                        host,
+                        time,
+                        &scene,
+                        &settings,
+                        None,
+                        None,
+                        acquire_timeout,
+                    )
+                }
+            }
+        };
+        #[cfg(not(feature = "native-jolt"))]
         let outcome = unsafe {
             renderer.submit_openxr_stereo_gameplay_frame(
                 host,
                 time,
                 &scene,
                 &settings,
-                gameplay.as_ref(),
+                None,
                 None,
                 acquire_timeout,
             )
         };
         match outcome {
             Ok(OpenXrStereoGameplayOutcome::Presented) => counters.presented += 1,
-            Ok(OpenXrStereoGameplayOutcome::Skipped) => counters.skipped += 1,
+            Ok(OpenXrStereoGameplayOutcome::Skipped) => {
+                counters.skipped += 1;
+                last_gameplay_tick = None;
+            }
             Ok(OpenXrStereoGameplayOutcome::ImageWaitTimeout) => {
-                counters.image_wait_timeouts += 1
+                counters.image_wait_timeouts += 1;
+                #[cfg(feature = "native-jolt")]
+                if let Some(player) = player.as_mut() {
+                    reset_gameplay_tick_after_stale_frame(
+                        &mut last_gameplay_tick,
+                        player,
+                        spawn_locomotion_yaw,
+                    );
+                } else {
+                    last_gameplay_tick = None;
+                }
+                #[cfg(not(feature = "native-jolt"))]
+                {
+                    last_gameplay_tick = None;
+                }
             }
             Err(OpenXrStereoGameplayError::BridgePoisoned) => {
                 counters.bridge_failures += 1;
@@ -582,6 +721,11 @@ pub fn run_vr_launch(scene_kind: Option<GameSceneKind>) -> Result<(), String> {
             Err(error) => {
                 if matches!(error, OpenXrStereoGameplayError::Encode(_)) {
                     counters.encode_failures += 1;
+                }
+                last_gameplay_tick = None;
+                #[cfg(feature = "native-jolt")]
+                if let Some(player) = player.as_mut() {
+                    let _ = player.advance(0.26, spawn_locomotion_yaw, [0.0, 0.0], false, false, false);
                 }
                 return Err(stereo_error_message(error));
             }
@@ -659,6 +803,117 @@ mod thumbstick_mapping_tests {
             (locomotion_yaw_degrees_from_scene_spawn(&scene) - scene.default_camera().yaw).abs()
                 < 1e-9
         );
+    }
+}
+
+#[cfg(test)]
+mod locomotion_heading_tests {
+    use super::*;
+    use crate::presentation::{CameraView, EyeProjection};
+    use crate::player::gameplay::GamePlayer;
+
+    fn flat_camera_view(forward: [f64; 3]) -> CameraView {
+        let right = {
+            let mut r = forward[2];
+            let mut x = -forward[0];
+            let len = (r * r + x * x).sqrt();
+            if len < 1e-10 {
+                [1.0, 0.0, 0.0]
+            } else {
+                [x / len, 0.0, r / len]
+            }
+        };
+        let up = [
+            forward[1] * right[2] - forward[2] * right[1],
+            forward[2] * right[0] - forward[0] * right[2],
+            forward[0] * right[1] - forward[1] * right[0],
+        ];
+        CameraView {
+            position: [0.0; 3],
+            right,
+            up,
+            forward,
+            projection: EyeProjection::from_angles(-0.5, 0.5, -0.5, 0.5).unwrap(),
+        }
+    }
+
+    fn stereo_pair(forward: [f64; 3]) -> [CameraView; 2] {
+        let view = flat_camera_view(forward);
+        [view, view]
+    }
+
+    #[test]
+    fn cardinal_headings_match_move_input_forward_axis() {
+        let position = Vec3::new(0.0, 1.7, 0.0);
+        let scenes_yaw = 0.0_f64;
+        for (forward, label) in [
+            ([1.0, 0.0, 0.0], "east"),
+            ([0.0, 0.0, -1.0], "north"),
+            ([-1.0, 0.0, 0.0], "west"),
+            ([0.0, 0.0, 1.0], "south"),
+        ] {
+            let cameras = stereo_pair(forward);
+            let yaw = locomotion_yaw_degrees_from_stereo_cameras(
+                &cameras,
+                position,
+                None,
+                scenes_yaw,
+            );
+            let input = MoveInput::from_axes(position, None, yaw, 1.0, 0.0, false, true);
+            let flat = input
+                .forward
+                .sub(input.up.scale(input.forward.dot(input.up)))
+                .normalize();
+            let head = Vec3::new(forward[0], forward[1], forward[2])
+                .sub(input.up.scale(Vec3::new(forward[0], forward[1], forward[2]).dot(input.up)))
+                .normalize();
+            assert!(
+                flat.dot(head) > 0.999,
+                "{label}: move forward {flat:?} vs head tangent {head:?} at yaw {yaw}"
+            );
+        }
+    }
+
+    #[test]
+    fn near_vertical_forward_falls_back_to_spawn_yaw() {
+        let scene = ActiveScene::new(GameSceneKind::LabRoom);
+        let spawn_yaw = locomotion_yaw_degrees_from_scene_spawn(&scene);
+        let cameras = stereo_pair([0.0, 1.0, 0.0]);
+        let yaw = locomotion_yaw_degrees_from_stereo_cameras(
+            &cameras,
+            Vec3::new(0.0, 1.0, 0.0),
+            None,
+            spawn_yaw,
+        );
+        assert!(
+            (yaw - spawn_yaw).abs() < 1e-9,
+            "vertical gaze should keep spawn yaw {spawn_yaw}, got {yaw}"
+        );
+    }
+
+    #[test]
+    fn cyclops_averages_stereo_forward() {
+        let left = flat_camera_view([1.0, 0.0, 0.0]);
+        let right = flat_camera_view([0.0, 0.0, -1.0]);
+        let f = cyclops_forward(&[left, right]);
+        let len = (f[0] * f[0] + f[2] * f[2]).sqrt();
+        assert!(len > 1e-6);
+        assert!((f[0] / len - std::f64::consts::FRAC_1_SQRT_2).abs() < 1e-6);
+        assert!((-f[2] / len - std::f64::consts::FRAC_1_SQRT_2).abs() < 1e-6);
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn reset_gameplay_tick_clears_accumulator() {
+        let scene = ActiveScene::new(GameSceneKind::LabRoom);
+        let mut player = GamePlayer::new(&scene)
+            .expect("construct")
+            .expect("lab player");
+        let _ = player.advance(1.0 / 60.0, 0.0, [1.0, 0.0], false, true, true);
+        let mut tick = Some(Instant::now());
+        reset_gameplay_tick_after_stale_frame(&mut tick, &mut player, 0.0);
+        assert!(tick.is_none());
+        let _ = player.advance(1.0 / 60.0, 0.0, [0.0, 0.0], false, true, false);
     }
 }
 

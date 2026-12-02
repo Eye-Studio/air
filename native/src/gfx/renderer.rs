@@ -144,6 +144,12 @@ pub struct OpenXrStereoGameplayHost<'a> {
     pub render_origin: [f64; 3],
 }
 
+/// Validated predicted-time stereo cameras from one `begin_frame` locate (no duplicate locate).
+#[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+pub struct OpenXrStereoGameplayPrepare<'a> {
+    pub cameras: &'a [crate::presentation::CameraView; 2],
+}
+
 #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpenXrStereoGameplayOutcome {
@@ -160,6 +166,8 @@ pub enum OpenXrStereoGameplayError {
     Bridge(crate::platform::openxr_swapchain::OpenXrSwapchainError),
     BridgePoisoned,
     Encode(GameplayEncodeError),
+    /// Host gameplay callback failed after view validation; frame already ended with zero layers.
+    Gameplay(String),
 }
 
 enum GameplayViewCamera<'a> {
@@ -1292,7 +1300,11 @@ impl GpuRenderer {
         time: f32,
         scene: &ActiveScene,
         settings: &Settings,
-        gameplay: Option<&crate::player::gameplay::GameSnapshot>,
+        prepare_snapshot: Option<
+            &mut dyn FnMut(
+                OpenXrStereoGameplayPrepare<'_>,
+            ) -> Result<crate::player::gameplay::GameSnapshot, String>,
+        >,
         rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
         acquire_timeout: openxr::Duration,
     ) -> Result<OpenXrStereoGameplayOutcome, OpenXrStereoGameplayError> {
@@ -1342,6 +1354,20 @@ impl GpuRenderer {
             render_origin[1],
             render_origin[2],
         );
+
+        let gameplay = match prepare_snapshot {
+            None => None,
+            Some(prepare) => match prepare(OpenXrStereoGameplayPrepare { cameras: &cameras }) {
+                Ok(snapshot) => Some(snapshot),
+                Err(message) => {
+                    frame
+                        .finish_skip()
+                        .map_err(OpenXrStereoGameplayError::OpenXr)?;
+                    return Err(OpenXrStereoGameplayError::Gameplay(message));
+                }
+            },
+        };
+        let gameplay = gameplay.as_ref();
 
         let imported = match bridge.try_acquire_ready_pair(acquire_timeout) {
             Ok(Ok(ready)) => match unsafe {
