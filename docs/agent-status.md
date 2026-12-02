@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Orbit directional shadow QA (2026-12-02)
+
+Draft PR revision `269de9d98` adds build-only
+`AIR_NATIVE_DIRECTIONAL_SHADOW_QA=1` for two WorldDryRelief SolarLighting
+modules. Default export is byte-identical; 19 focused Node checks and native
+offline Cargo checks with and without the flag passed. Fixed 640x400 Orbit
+HDR and primary buffers matched on RTX 3060 Ti / Vulkan and DX12-DXC for
+hard (0) and sampled (2). Sampled GPU medians were 18.92/18.98 ms (Vulkan)
+and 16.45/16.63 ms (DX12), baseline/candidate. No windowed FPS claim.
+
+A Vulkan release launch with the flag reached base, Glass and Specular
+readiness at about 23, 44 and 59 s after adapter discovery. A warm sequential
+Vulkan pair reached Specular in 1.11/1.07 s, below the 250 ms poll resolution;
+both SolarLighting passes reported 8 ms in both binaries. Driver caches were
+not controlled. Leave the flag off by default; do not promote it from these
+numbers. A credible startup claim requires a controlled cold comparison.
+
 ## Windows offline BMNG demo package receipt (2026-12-02)
 
 Revision `a707b2cb1`: full release `cargo build --offline` succeeded with
