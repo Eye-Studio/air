@@ -16,11 +16,36 @@ test('cloud capability defaults to the exact full source, and rejects ambiguous 
   assert.equal(ray.createRayCloudsWGSL(), ray.createRayCloudsWGSL(true));
   for (const value of [0, 1, 'false', null, {}])
     assert.throws(() => ray.createRayCloudsWGSL(value), /boolean/);
+  assert.equal(
+    ray.createRayCloudsWGSL(true),
+    ray.createRayCloudsWGSL({ cloudTransport: true, primarySkyFootprint: true }),
+  );
+  assert.equal(
+    ray.createRayCloudsWGSL(false),
+    ray.createRayCloudsWGSL({ cloudTransport: false, primarySkyFootprint: true }),
+  );
+  for (const value of [
+    {},
+    { cloudTransport: true },
+    { primarySkyFootprint: false },
+    { cloudTransport: 1, primarySkyFootprint: true },
+    { cloudTransport: true, primarySkyFootprint: null },
+    { cloudTransport: 'true', primarySkyFootprint: true },
+  ]) assert.throws(() => ray.createRayCloudsWGSL(value), /boolean/);
   const clear = ray.createRayCloudsWGSL(false);
   assert.doesNotMatch(clear, /cloudFbm|cloudNoise|intersectGravityBody|opticalDepthToSun/);
   assert.match(clear, /fn cloudDensityAt[^\n]+return 0\.0/);
   assert.match(clear, /fn cloudOpticalDepth[^\n]+return 0\.0/);
   assert.match(clear, /fn integrateClouds[^\n]+return vec4f\(0\.0\)/);
+});
+
+test('manifest passes both cloud option fields through createRayCloudsWGSL wiring', () => {
+  const direct = manifest.buildDirectTransportWGSL(ray, params);
+  const atmosphere = manifest.buildRayPassWGSL(ray, 'atmosphere', params);
+  assert.match(direct.files['direct-prepare.wgsl'], /integratePrimarySkyClouds\(/);
+  assert.match(direct.files['direct-prepare.wgsl'], /fn cloudFbm/);
+  assert.doesNotMatch(atmosphere, /integratePrimarySkyClouds\(/);
+  assert.match(atmosphere, /fn cloudFbm/);
 });
 
 test('explicit clear capability removes cloud dependency graphs without removing atmospheric terrain', () => {

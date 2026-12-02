@@ -93,9 +93,15 @@
     if (!cloudTransportOrOptions || typeof cloudTransportOrOptions !== 'object') {
       throw TypeError('cloudTransport must be boolean');
     }
-    const cloudTransport = cloudTransportOrOptions.cloudTransport !== false;
+    if (!Object.hasOwn(cloudTransportOrOptions, 'cloudTransport')) {
+      throw TypeError('cloudTransport must be boolean');
+    }
+    const cloudTransport = cloudTransportOrOptions.cloudTransport;
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
-    const primarySkyFootprint = cloudTransportOrOptions.primarySkyFootprint !== false;
+    if (!Object.hasOwn(cloudTransportOrOptions, 'primarySkyFootprint')) {
+      throw TypeError('Primary sky footprint must be boolean');
+    }
+    const primarySkyFootprint = cloudTransportOrOptions.primarySkyFootprint;
     if (typeof primarySkyFootprint !== 'boolean') throw TypeError('Primary sky footprint must be boolean');
     return { cloudTransport, primarySkyFootprint };
   }
