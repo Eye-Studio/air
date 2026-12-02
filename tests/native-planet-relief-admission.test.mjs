@@ -112,13 +112,17 @@ test('QA Planet frame transaction stages before scene mutation and preserves loc
   assert.ok(loadEnd > loadStart);
   const load = rendererRs.slice(loadStart, loadEnd);
   const preparePlanet = load.indexOf('prepare_planet_relief_frame_transaction');
-  const warmupSwap = load.indexOf('if request != self.requested_warmup');
+  const warmupSwap = load.indexOf('warmup_request_changed = request != self.requested_warmup');
+  const replacementBuffers = load.indexOf('prepare_replacement_scene_buffers(');
+  const sceneMutation = load.indexOf('self.scene_gpu_base = scene_gpu_base;');
+  const warmupMutation = load.indexOf('self.requested_warmup = request;');
   assert.ok(preparePlanet >= 0 && warmupSwap > preparePlanet);
+  assert.ok(replacementBuffers > warmupSwap && sceneMutation > replacementBuffers && warmupMutation > sceneMutation);
   const commitRelief = load.indexOf('commit_scene_global_relief');
   const terrainUpload = load.indexOf('p.terrain_packet()');
   assert.ok(commitRelief >= 0 && terrainUpload > commitRelief);
   const publishCall = rendererRs.indexOf('self.publish_staged_relief_at_frame_boundary(scene)');
-  const captureView = rendererRs.indexOf('.capture_view(');
+  const captureView = rendererRs.indexOf('capture_view_with_eye_projection');
   assert.ok(publishCall >= 0 && captureView > publishCall);
   assert.match(load, /upload_terrain\([\s\S]*terrain::HEADER_FLOATS/s);
   assert.match(sceneBuffersRs, /upload_terrain/);
@@ -143,7 +147,7 @@ test('QA Planet packet read/validation failure falls back before WarmupRequest; 
   const loadEnd = rendererRs.indexOf('\n    pub fn apply_settings', loadStart);
   const load = rendererRs.slice(loadStart, loadEnd);
   const resolveCall = load.indexOf('resolve_warmup_profile_and_relief(');
-  const warmupRequest = load.indexOf('WarmupRequest { profile, actors }');
+  const warmupRequest = load.search(/let request = WarmupRequest \{[\s\S]*?profile,[\s\S]*?actors,/);
   assert.ok(resolveCall >= 0 && warmupRequest > resolveCall);
 
   const admitStart = rendererRs.indexOf('fn resolve_warmup_profile_and_relief_with_loader');
