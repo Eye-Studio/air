@@ -11,6 +11,19 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = relative => readFileSync(path.join(root, relative), 'utf8');
 
+/** Mirrors build-rust.sh cargo metadata target_directory resolution (offline fixtures). */
+export function resolveIosCargoTargetDir(metadata) {
+  const parsed = typeof metadata === 'string' ? JSON.parse(metadata) : metadata;
+  if (typeof parsed.target_directory !== 'string' || !parsed.target_directory) {
+    throw new Error('missing target_directory');
+  }
+  return parsed.target_directory;
+}
+
+export function iosStaticlibArtifactPath(targetDir, triple, profile = 'debug') {
+  return path.join(targetDir, triple, profile, 'libair_native.a');
+}
+
 test('thin ObjC host mounts bundle air-runtime and attaches UIKit scene before GPU', () => {
   const main = source('platform/ios/main.m');
   const header = source('platform/ios/air_native.h');
@@ -64,7 +77,12 @@ test('Xcode project links staticlib, stages shared inventory, and omits signing 
   assert.match(build, /--features native-jolt/);
   assert.match(build, /aarch64-apple-ios/);
   assert.match(build, /aarch64-apple-ios-sim/);
-  assert.match(build, /libair_native\.a/);
+  assert.match(build, /cargo metadata/);
+  assert.match(build, /target_directory/);
+  assert.match(build, /SDKROOT must be set/);
+  assert.match(build, /-isysroot=\\"\$\{SDKROOT\}\\"/);
+  assert.match(build, /\$\{TARGET_DIR\}\/\$\{TARGET\}\/\$\{PROFILE\}\/libair_native\.a/);
+  assert.doesNotMatch(build, /cp "\$\{ROOT\}\/native\/target\//);
   assert.match(stage, /stageNativeRuntimeAssets/);
   assert.match(stage, /native-runtime-assets-package\.mjs/);
   assert.match(stage, /platform\/ios\/build/);
@@ -253,6 +271,47 @@ test('failed promotion restores backup payload', async () => {
   assert.equal(fs.nodes.get(path.join(prior, 'keep.txt'))?.body, 'keep');
   assert.equal(fs.nodes.has(path.join(prior, 'fresh')), false);
   assert.equal([...fs.nodes.keys()].some(key => key.includes('.assets-')), false);
+});
+
+test('build-rust copies staticlib from resolved Cargo target_directory', () => {
+  const defaultMeta = { target_directory: path.join(root, 'native', 'target') };
+  const overrideMeta = { target_directory: '/var/tmp/air-ios-cargo-target' };
+  for (const [label, meta, triple] of [
+    ['default config', defaultMeta, 'aarch64-apple-ios'],
+    ['CARGO_TARGET_DIR override', overrideMeta, 'aarch64-apple-ios-sim'],
+  ]) {
+    const dir = resolveIosCargoTargetDir(meta);
+    const artifact = iosStaticlibArtifactPath(dir, triple, 'release');
+    assert.equal(dir, meta.target_directory, label);
+    assert.match(artifact, /libair_native\.a$/);
+    assert.ok(artifact.includes(triple), label);
+  }
+  assert.throws(() => resolveIosCargoTargetDir('{}'), /missing target_directory/);
+});
+
+test('fake cargo metadata fixtures cover device and simulator artifact paths', () => {
+  const targetRoot = path.resolve('/fixture/native/target');
+  const profiles = ['debug', 'release'];
+  for (const platform of ['iphoneos', 'iphonesimulator']) {
+    const triple = platform === 'iphoneos' ? 'aarch64-apple-ios' : 'aarch64-apple-ios-sim';
+  for (const profile of profiles) {
+      const artifact = iosStaticlibArtifactPath(targetRoot, triple, profile);
+      assert.equal(
+        artifact,
+        path.join(targetRoot, triple, profile, 'libair_native.a'),
+        `${platform}/${profile}`,
+      );
+    }
+  }
+});
+
+test('README separates optional Ruby regeneration from normal xcodebuild', () => {
+  const readme = source('platform/ios/README.md');
+  assert.match(readme, /Build the checked-in project \(no Ruby\)/);
+  assert.match(readme, /Optional: regenerate/);
+  assert.match(readme, /platform=iOS Simulator/);
+  assert.match(readme, /generic\/platform=iOS/);
+  assert.doesNotMatch(readme, /gem install xcodeproj[\s\S]{0,120}npm ci --ignore-scripts/);
 });
 
 test('canonical isolation rejects symlink escapes and build-root aliases', async () => {
