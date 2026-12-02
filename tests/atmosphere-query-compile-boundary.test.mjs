@@ -8,7 +8,7 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
-const { ray, manifest, builder } = await loadRayTransport('direct');
+const { ray, manifest, builder, window } = await loadRayTransport('direct');
 const fn = (source, name) => builder.functionRange(source, name).text;
 
 const clearEarth = {
@@ -124,7 +124,7 @@ test('pruned atmosphere modules validate through Naga when validator is configur
   skip: !process.env.AIR_WGSL_VALIDATOR,
 }, () => {
   for (const [name, params] of [['relief', deferredRelief], ['no-relief', deferredNoRelief]]) {
-    const selected = builder.selectStageModuleSource(prunedAtmosphere(params), 'atmosphereMain');
+    const selected = window.EngineWgslModuleSelector.selectStageModuleSource(prunedAtmosphere(params), 'atmosphereMain');
     const digest = createHash('sha256').update(selected).digest('hex');
     const result = spawnSync(process.env.AIR_WGSL_VALIDATOR, [], {
       input: selected, encoding: 'utf8', timeout: 120_000, maxBuffer: 16 * 1024 * 1024,
