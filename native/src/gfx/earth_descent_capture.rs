@@ -3,6 +3,8 @@
 //! Default: before/after PNG pairs on indexed level publication (z3–z7).
 //! Fixed oblique one-shot (`AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON=1` with oblique QA) copies the
 //! swapchain each present but writes one PNG after a bounded warmup, independent of publication.
+//! Optional pro ROI on that shot: limb (`AIR_NATIVE_BMNG_DESCENT_FIXED_LIMB_ROI=1`) or coast
+//! alternate (`AIR_NATIVE_BMNG_DESCENT_FIXED_COAST_ROI=1`); same buffers, encode hook, and report path.
 
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver};
@@ -26,6 +28,14 @@ const LIMB_ROI_PNG_Y0: u32 = 390;
 const LIMB_ROI_PNG_Y1: u32 = 411;
 const LIMB_ROI_PAD: u32 = 2;
 const LIMB_PEAKS_PNG: [(u32, u32); 4] = [(502, 403), (517, 401), (534, 399), (552, 397)];
+/// Observed coastline on 1280×800 fixed-horizon witness PNGs (QA alternate preset).
+const COAST_ROI_PNG_X0: u32 = 900;
+const COAST_ROI_PNG_X1: u32 = 935;
+const COAST_ROI_PNG_Y0: u32 = 456;
+const COAST_ROI_PNG_Y1: u32 = 474;
+const COAST_ROI_PAD: u32 = 2;
+const COAST_INTERIOR_SAMPLE_STEP_X: u32 = 6;
+const COAST_INTERIOR_SAMPLE_STEP_Y: u32 = 4;
 
 pub fn fixed_horizon_shot_requested() -> bool {
     requested()
@@ -72,6 +82,31 @@ pub fn fixed_limb_roi_qa_requested() -> bool {
         && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_LIMB_ROI").as_deref() == Ok("1")
 }
 
+pub fn fixed_coast_roi_qa_requested() -> bool {
+    fixed_horizon_shot_requested()
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_COAST_ROI").as_deref() == Ok("1")
+}
+
+fn fixed_pro_roi_qa_requested() -> bool {
+    fixed_limb_roi_qa_requested() || fixed_coast_roi_qa_requested()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum FixedProRoiPreset {
+    Limb,
+    Coast,
+}
+
+fn active_fixed_pro_roi_preset() -> Option<FixedProRoiPreset> {
+    if fixed_coast_roi_qa_requested() {
+        Some(FixedProRoiPreset::Coast)
+    } else if fixed_limb_roi_qa_requested() {
+        Some(FixedProRoiPreset::Limb)
+    } else {
+        None
+    }
+}
+
 fn indexed_bmng_env_enabled() -> bool {
     std::env::var("AIR_NATIVE_INDEXED_BMNG_IMAGERY").as_deref() == Ok("1")
 }
@@ -95,6 +130,7 @@ pub(crate) struct LimbRoiRenderRect {
     pub png_height: u32,
     pub render_width: u32,
     pub render_height: u32,
+    pub preset: FixedProRoiPreset,
 }
 
 fn map_png_span_to_render(
@@ -114,26 +150,50 @@ fn map_png_span_to_render(
     (origin, end.saturating_sub(origin).max(1))
 }
 
+fn roi_png_span(preset: FixedProRoiPreset) -> (u32, u32, u32, u32, u32) {
+    match preset {
+        FixedProRoiPreset::Limb => (
+            LIMB_ROI_PNG_X0,
+            LIMB_ROI_PNG_X1,
+            LIMB_ROI_PNG_Y0,
+            LIMB_ROI_PNG_Y1,
+            LIMB_ROI_PAD,
+        ),
+        FixedProRoiPreset::Coast => (
+            COAST_ROI_PNG_X0,
+            COAST_ROI_PNG_X1,
+            COAST_ROI_PNG_Y0,
+            COAST_ROI_PNG_Y1,
+            COAST_ROI_PAD,
+        ),
+    }
+}
+
 pub(crate) fn limb_roi_render_rect(
     png_width: u32,
     png_height: u32,
     render_width: u32,
     render_height: u32,
 ) -> LimbRoiRenderRect {
-    let (origin_x, width) = map_png_span_to_render(
-        LIMB_ROI_PNG_X0,
-        LIMB_ROI_PNG_X1,
-        LIMB_ROI_PAD,
+    pro_roi_render_rect(
+        FixedProRoiPreset::Limb,
         png_width,
-        render_width,
-    );
-    let (origin_y, height) = map_png_span_to_render(
-        LIMB_ROI_PNG_Y0,
-        LIMB_ROI_PNG_Y1,
-        LIMB_ROI_PAD,
         png_height,
+        render_width,
         render_height,
-    );
+    )
+}
+
+pub(crate) fn pro_roi_render_rect(
+    preset: FixedProRoiPreset,
+    png_width: u32,
+    png_height: u32,
+    render_width: u32,
+    render_height: u32,
+) -> LimbRoiRenderRect {
+    let (x0, x1, y0, y1, pad) = roi_png_span(preset);
+    let (origin_x, width) = map_png_span_to_render(x0, x1, pad, png_width, render_width);
+    let (origin_y, height) = map_png_span_to_render(y0, y1, pad, png_height, render_height);
     LimbRoiRenderRect {
         origin_x,
         origin_y,
@@ -143,6 +203,54 @@ pub(crate) fn limb_roi_render_rect(
         png_height,
         render_width,
         render_height,
+        preset,
+    }
+}
+
+fn coast_interior_png_samples(x0: u32, x1: u32, y0: u32, y1: u32) -> Vec<(u32, u32)> {
+    let inner_x0 = x0.saturating_add(1);
+    let inner_x1 = x1.saturating_sub(1);
+    let inner_y0 = y0.saturating_add(1);
+    let inner_y1 = y1.saturating_sub(1);
+    if inner_x0 > inner_x1 || inner_y0 > inner_y1 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let mut y = inner_y0;
+    while y <= inner_y1 {
+        let mut x = inner_x0;
+        while x <= inner_x1 {
+            out.push((x, y));
+            x = x.saturating_add(COAST_INTERIOR_SAMPLE_STEP_X);
+        }
+        y = y.saturating_add(COAST_INTERIOR_SAMPLE_STEP_Y);
+    }
+    out
+}
+
+fn pro_roi_png_samples(preset: FixedProRoiPreset) -> Vec<(u32, u32)> {
+    match preset {
+        FixedProRoiPreset::Limb => LIMB_PEAKS_PNG.to_vec(),
+        FixedProRoiPreset::Coast => coast_interior_png_samples(
+            COAST_ROI_PNG_X0,
+            COAST_ROI_PNG_X1,
+            COAST_ROI_PNG_Y0,
+            COAST_ROI_PNG_Y1,
+        ),
+    }
+}
+
+fn pro_roi_manifest_basename(preset: FixedProRoiPreset) -> &'static str {
+    match preset {
+        FixedProRoiPreset::Limb => "fixed_horizon_limb_roi.jsonl",
+        FixedProRoiPreset::Coast => "fixed_horizon_coast_roi.jsonl",
+    }
+}
+
+fn pro_roi_preset_label(preset: FixedProRoiPreset) -> &'static str {
+    match preset {
+        FixedProRoiPreset::Limb => "limb",
+        FixedProRoiPreset::Coast => "coast",
     }
 }
 
@@ -447,7 +555,9 @@ impl EarthDescentCapture {
             log::info!(
                 "Earth BMNG fixed-horizon oblique capture: dir={} altitude_m={fixed_altitude_m:.3} warmup_ray_frames={fixed_warmup_ray_frames} limb_roi={} trace_arm={} readback_ring={READBACK_RING_LEN}",
                 output_dir.display(),
-                fixed_limb_roi_qa_requested(),
+                active_fixed_pro_roi_preset()
+                    .map(pro_roi_preset_label)
+                    .unwrap_or("off"),
                 trace_arm_label()
             );
         } else {
@@ -561,7 +671,7 @@ impl EarthDescentCapture {
         descent_capture_serial.is_some()
             && self.shot_armed_this_present
             && self.shot_pending_serial.is_none()
-            && fixed_limb_roi_qa_requested()
+            && fixed_pro_roi_qa_requested()
             && png_width > 0
             && png_height > 0
             && render_width > 0
@@ -587,6 +697,7 @@ impl EarthDescentCapture {
             if existing.rect.width == rect.width
                 && existing.rect.height == rect.height
                 && existing.rect.render_width == rect.render_width
+                && existing.rect.preset == rect.preset
             {
                 return existing.clone();
             }
@@ -624,7 +735,10 @@ impl EarthDescentCapture {
         ) {
             return false;
         }
-        let rect = limb_roi_render_rect(png_width, png_height, render_width, render_height);
+        let Some(preset) = active_fixed_pro_roi_preset() else {
+            return false;
+        };
+        let rect = pro_roi_render_rect(preset, png_width, png_height, render_width, render_height);
         let buffers = self.ensure_limb_roi_buffers(device, rect);
         stage_limb_roi_encode(LimbRoiEncodeCtx { rect, buffers });
         self.pending_limb_roi_after_shot = true;
@@ -942,11 +1056,16 @@ impl EarthDescentCapture {
         let hit_bytes = blocking_map_buffer(device, &buffers.hit0)?;
         let in_bytes = blocking_map_buffer(device, &buffers.atmos_in)?;
         let out_bytes = blocking_map_buffer(device, &buffers.atmos_out)?;
+        let preset = rect.preset;
+        let sample_pngs = pro_roi_png_samples(preset);
         let mut peaks_json = String::new();
-        for (i, peak) in LIMB_PEAKS_PNG.iter().enumerate() {
+        for (i, peak) in sample_pngs.iter().enumerate() {
             let (rx, ry) = png_peak_to_render(*peak, &rect);
             let lx = rx.saturating_sub(rect.origin_x);
             let ly = ry.saturating_sub(rect.origin_y);
+            if lx >= rect.width || ly >= rect.height {
+                continue;
+            }
             let h = sample_roi_rgba32f(&hit_bytes, buffers.hit0_bytes_per_row, lx, ly);
             let depth_sign = if h[3] > 0.0 {
                 1
@@ -961,36 +1080,75 @@ impl EarthDescentCapture {
             if i > 0 {
                 peaks_json.push(',');
             }
-            peaks_json.push_str(&format!(
-                "{{\"png\":[{},{}],\"render\":[{},{}],\"hit0_w_sign\":{depth_sign},\"hit0_w\":{:.6e},\"atmos_in_rgb\":[{:.6e},{:.6e},{:.6e}],\"atmos_out_rgb\":[{:.6e},{:.6e},{:.6e}],\"luma_in\":{:.6e},\"luma_out\":{:.6e}}}",
-                peak.0,
-                peak.1,
-                rx,
-                ry,
-                h[3],
-                ai[0],
-                ai[1],
-                ai[2],
-                ao[0],
-                ao[1],
-                ao[2],
-                lum(ai),
-                lum(ao),
-            ));
+            match preset {
+                FixedProRoiPreset::Limb => peaks_json.push_str(&format!(
+                    "{{\"png\":[{},{}],\"render\":[{},{}],\"hit0_w_sign\":{depth_sign},\"hit0_w\":{:.6e},\"atmos_in_rgb\":[{:.6e},{:.6e},{:.6e}],\"atmos_out_rgb\":[{:.6e},{:.6e},{:.6e}],\"luma_in\":{:.6e},\"luma_out\":{:.6e}}}",
+                    peak.0,
+                    peak.1,
+                    rx,
+                    ry,
+                    h[3],
+                    ai[0],
+                    ai[1],
+                    ai[2],
+                    ao[0],
+                    ao[1],
+                    ao[2],
+                    lum(ai),
+                    lum(ao),
+                )),
+                FixedProRoiPreset::Coast => peaks_json.push_str(&format!(
+                    "{{\"png\":[{},{}],\"render\":[{},{}],\"hit0_w_sign\":{depth_sign},\"hit0_w\":{:.6e},\"depth_z\":{:.6e},\"atmos_in_rgb\":[{:.6e},{:.6e},{:.6e}],\"atmos_in_a\":{:.6e},\"atmos_out_rgb\":[{:.6e},{:.6e},{:.6e}],\"atmos_out_a\":{:.6e},\"luma_in\":{:.6e},\"luma_out\":{:.6e}}}",
+                    peak.0,
+                    peak.1,
+                    rx,
+                    ry,
+                    h[3],
+                    h[2],
+                    ai[0],
+                    ai[1],
+                    ai[2],
+                    ai[3],
+                    ao[0],
+                    ao[1],
+                    ao[2],
+                    ao[3],
+                    lum(ai),
+                    lum(ao),
+                )),
+            }
         }
-        let manifest = self.output_dir.join("fixed_horizon_limb_roi.jsonl");
-        let line = format!(
-            "{{\"present_serial\":{present_serial},\"ray_ready_drawn_frames\":{},\"png_size\":[{},{}],\"render_size\":[{},{}],\"roi_render_origin\":[{},{}],\"roi_render_size\":[{},{}],\"formats\":{{\"hit0\":\"Rgba32Float\",\"atmos\":\"Rgba16Float\"}},\"samples\":[{peaks_json}],\"queue_order\":\"pro_atmosphere_then_copy_same_submit\"}}\n",
-            self.ray_ready_drawn_frames,
-            rect.png_width,
-            rect.png_height,
-            rect.render_width,
-            rect.render_height,
-            rect.origin_x,
-            rect.origin_y,
-            rect.width,
-            rect.height,
-        );
+        let manifest = self.output_dir.join(pro_roi_manifest_basename(preset));
+        let line = match preset {
+            FixedProRoiPreset::Limb => format!(
+                "{{\"present_serial\":{present_serial},\"ray_ready_drawn_frames\":{},\"png_size\":[{},{}],\"render_size\":[{},{}],\"roi_render_origin\":[{},{}],\"roi_render_size\":[{},{}],\"formats\":{{\"hit0\":\"Rgba32Float\",\"atmos\":\"Rgba16Float\"}},\"samples\":[{peaks_json}],\"queue_order\":\"pro_atmosphere_then_copy_same_submit\"}}\n",
+                self.ray_ready_drawn_frames,
+                rect.png_width,
+                rect.png_height,
+                rect.render_width,
+                rect.render_height,
+                rect.origin_x,
+                rect.origin_y,
+                rect.width,
+                rect.height,
+            ),
+            FixedProRoiPreset::Coast => format!(
+                "{{\"preset\":\"coast\",\"present_serial\":{present_serial},\"ray_ready_drawn_frames\":{},\"png_size\":[{},{}],\"render_size\":[{},{}],\"roi_render_origin\":[{},{}],\"roi_render_size\":[{},{}],\"png_roi\":[{}, {}, {}, {}],\"formats\":{{\"hit0\":\"Rgba32Float\",\"atmos\":\"Rgba16Float\"}},\"samples\":[{peaks_json}],\"queue_order\":\"pro_atmosphere_then_copy_same_submit\"}}\n",
+                self.ray_ready_drawn_frames,
+                rect.png_width,
+                rect.png_height,
+                rect.render_width,
+                rect.render_height,
+                rect.origin_x,
+                rect.origin_y,
+                rect.width,
+                rect.height,
+                COAST_ROI_PNG_X0,
+                COAST_ROI_PNG_X1,
+                COAST_ROI_PNG_Y0,
+                COAST_ROI_PNG_Y1,
+            ),
+        };
         std::fs::OpenOptions::new()
             .create(true)
             .append(true)
@@ -1251,12 +1409,51 @@ mod tests {
     #[test]
     fn limb_roi_maps_png_region_with_padding_to_render() {
         let rect = limb_roi_render_rect(800, 450, 640, 400);
+        assert_eq!(rect.preset, FixedProRoiPreset::Limb);
         assert!(rect.width >= 90 && rect.height >= 18);
         let (x, y) = png_peak_to_render(LIMB_PEAKS_PNG[0], &rect);
         let scale_x = 640.0 / 800.0;
         let scale_y = 400.0 / 450.0;
         assert!((x as f64 - 502.0 * scale_x).abs() < 1.5);
         assert!((y as f64 - 403.0 * scale_y).abs() < 1.5);
+    }
+
+    #[test]
+    fn coast_roi_maps_1280x800_png_span_with_interior_samples() {
+        let rect = pro_roi_render_rect(FixedProRoiPreset::Coast, 1280, 800, 1280, 800);
+        assert_eq!(rect.preset, FixedProRoiPreset::Coast);
+        assert!(rect.width >= 36 && rect.height >= 19);
+        let samples = coast_interior_png_samples(
+            COAST_ROI_PNG_X0,
+            COAST_ROI_PNG_X1,
+            COAST_ROI_PNG_Y0,
+            COAST_ROI_PNG_Y1,
+        );
+        assert!(!samples.is_empty());
+        assert!(samples.iter().all(|(x, y)| {
+            *x > COAST_ROI_PNG_X0
+                && *x < COAST_ROI_PNG_X1
+                && *y > COAST_ROI_PNG_Y0
+                && *y < COAST_ROI_PNG_Y1
+        }));
+        let (rx, ry) = png_peak_to_render(samples[0], &rect);
+        assert!(rx >= rect.origin_x && ry >= rect.origin_y);
+        assert!(rx < rect.origin_x + rect.width && ry < rect.origin_y + rect.height);
+    }
+
+    #[test]
+    fn coast_interior_samples_cover_adjacent_pixels_on_witness_res() {
+        let samples = pro_roi_png_samples(FixedProRoiPreset::Coast);
+        assert!(samples.len() >= 8);
+        assert!(samples.contains(&(901, 457)));
+    }
+
+    #[test]
+    fn pro_roi_preset_manifest_names_distinct() {
+        assert_ne!(
+            pro_roi_manifest_basename(FixedProRoiPreset::Limb),
+            pro_roi_manifest_basename(FixedProRoiPreset::Coast)
+        );
     }
 
     #[derive(Default)]
