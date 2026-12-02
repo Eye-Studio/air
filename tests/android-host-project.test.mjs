@@ -31,7 +31,9 @@ test('NativeActivity metadata matches the generated library and shared runtime n
 test('manifest is code-free, permission-free, Vulkan 1.1 required and launchable', () => {
   assert.match(manifest, /android:hasCode="false"/);
   assert.doesNotMatch(manifest, /uses-permission|WebView|INTERNET|EXTERNAL_STORAGE/i);
-  assert.doesNotMatch(app, /implementation\(|externalNativeBuild|WebView/);
+  assert.doesNotMatch(app, /externalNativeBuild|WebView/);
+  const implCount = (app.match(/implementation\(/g) ?? []).length;
+  assert.ok(implCount === 0 || implCount === 1, 'at most one Gradle implementation coordinate');
   assert.match(app, /java.setSrcDirs\(emptyList<String>\(\)\)/);
   assert.match(manifest, /android.hardware.vulkan.version"\s+android:version="0x00401000" android:required="true"/);
   for (const value of ['android:exported="true"', 'android:configChanges=',
@@ -49,6 +51,15 @@ test('debug-only airAndroidOpenXrProbe forwards --openxr-probe and validates nat
   assert.match(app, /if \(airAndroidOpenXrProbe\) builderArgs \+= "--openxr-probe"/);
   assert.match(app, /native-build-report\.json/);
   assert.match(app, /report\["openXrProbe"\] == airAndroidOpenXrProbe/);
+});
+
+test('airAndroidOpenXrProbe=1 pins Khronos openxr_loader_for_android 1.1.65 AAR only', () => {
+  assert.match(app, /dependencies \{/);
+  assert.match(
+    app,
+    /if \(airAndroidOpenXrProbe\) \{\s+implementation\("org\.khronos\.openxr:openxr_loader_for_android:1\.1\.65"\)/,
+  );
+  assert.doesNotMatch(app, /openxr_loader_for_android:(?!1\.1\.65)/);
 });
 
 test('only the two supported ABIs can reach the coordinator Node builder', () => {

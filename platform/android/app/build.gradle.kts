@@ -95,6 +95,13 @@ android {
     }
 }
 
+// Official Khronos loader AAR (jniLibs merge) only for debug OpenXR probe packaging.
+dependencies {
+    if (airAndroidOpenXrProbe) {
+        implementation("org.khronos.openxr:openxr_loader_for_android:1.1.65")
+    }
+}
+
 // Internal debug APK only. No release packaging or signing contract.
 androidComponents {
     beforeVariants(selector().withBuildType("release")) { it.enable = false }
