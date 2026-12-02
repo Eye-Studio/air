@@ -69,13 +69,25 @@ function undoAcceptedWrapAndFusion(source) {
   return source.slice(0, leaf.start) + historical + source.slice(leaf.end);
 }
 
-test('release Solar matches measured source after reversing only accepted wrap/fusion, with no other stage changes', () => {
+function undoLaterSharedPrelude(source) {
+  // Exact selected-source deltas from 4c6b8f30f and a3d118fbb, including selector padding.
+  return once(once(source,
+    '  // left, right, down, up eye tangents (presentation EyeProjection order); all zero => legacy symmetric uFov().\n'
+    + '  eyeProjectionTangents: vec4f,\n', ''),
+    'const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN: f32 = 0.04;\n'
+    + 'const OVERVIEW_PARENT_GRAZING_FOOTPRINT_SCALE_MAX: f32 = 64.0;\n', '')
+    .replace(/(fn uCamUp\(\) -> vec3f \{ return normalize\(u\.cameraUp\.xyz\); \}\n{6})\n(?=fn makeHit\()/, '$1')
+    .replace(/(\n}\n{11})\n{2}(?=@group\(1\) @binding\(0\) var gbufHit0:)/, '$1')
+    .replace(/(\n}\n{9})\n{3}(?=fn sampleNightTexture\()/, '$1');
+}
+
+test('release Solar matches measured source after reversing reviewed deltas, with no other stage changes', () => {
   const hashes = ['51cf5cc9c2101a68d395c1f82bdc67b8ec24c02d46e76640d2ce3fd22950565b',
     'eb35bd5a32fdc8a0417296fcb0bace1962891526902ea7b02ce2555dd9bebbdc'];
   for (const lineLighting of [false, true]) {
     const params = { ...base, lineLighting }, original = build(params);
     const changed = build({ ...params, solarParentDirectionalBounds: true });
-    const historical = undoAcceptedWrapAndFusion(changed.files[solar]);
+    const historical = undoLaterSharedPrelude(undoAcceptedWrapAndFusion(changed.files[solar]));
     assert.equal(createHash('sha256').update(historical).digest('hex'), hashes[Number(lineLighting)]);
     assert.deepEqual(changed.manifest, original.manifest);
     assert.deepEqual(Object.keys(changed.files), Object.keys(original.files));
