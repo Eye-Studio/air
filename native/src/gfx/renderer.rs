@@ -29,6 +29,10 @@ use crate::gfx::ray_init::{
     poll_ray_warmup, spawn_ray_warmup, PresentationDeviceHealth, RayWarmupState, SceneActors,
     WarmupRequest,
 };
+use super::pro_trace::{
+    log_overview_cell_runtime_trace_arm, resolve_overview_cell_runtime_trace_selection,
+    OverviewCellRuntimeTraceArm,
+};
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::world::relief_packet::GlobalReliefPacket;
 use crate::gfx::textures::SceneTextures;
@@ -70,7 +74,8 @@ pub struct GpuRenderer {
     )>,
     optional_failures: Vec<(OptionalKind, String)>,
     cached_relief_reflections: Option<OptionalPasses>,
-    cached_relief_base: Option<(bool, ProFrameGraph)>,
+    cached_relief_base: Option<(OverviewCellRuntimeTraceArm, ProFrameGraph)>,
+    overview_cell_runtime_trace_arm: OverviewCellRuntimeTraceArm,
     ray_warmup: RayWarmupState,
     max_texture_dim: u32,
     post_pipelines: PostPipelines,
@@ -434,6 +439,7 @@ impl GpuRenderer {
             optional_failures: vec![],
             cached_relief_reflections: None,
             cached_relief_base: None,
+            overview_cell_runtime_trace_arm: OverviewCellRuntimeTraceArm::Production,
             ray_warmup: RayWarmupState::Idle,
             max_texture_dim: shared.max_texture_dim,
             post_pipelines: shared.post_pipelines,
@@ -789,8 +795,8 @@ impl GpuRenderer {
             self.requested_warmup.profile.id()
         );
         let cached_base = if self.requested_warmup.profile == ShaderProfile::WorldDryRelief
-            && self.cached_relief_base.as_ref().is_some_and(|(overview_cell, _)| {
-                *overview_cell == self.requested_warmup.overview_cell
+            && self.cached_relief_base.as_ref().is_some_and(|(arm, _)| {
+                *arm == self.overview_cell_runtime_trace_arm
             })
         {
             self.cached_relief_base.take().map(|(_, graph)| graph)
@@ -1161,16 +1167,24 @@ impl GpuRenderer {
         if !satellite_imagery_opt_in {
             self.spawn_terrain_mipmap_pass = None;
         }
+        let relief_packet = relief.as_deref();
+        let overview_trace_selection = resolve_overview_cell_runtime_trace_selection(
+            planet_relief_qa,
+            on_planet,
+            relief_packet,
+        );
+        log_overview_cell_runtime_trace_arm(
+            overview_trace_selection,
+            planet_relief_qa,
+            on_planet,
+            relief_packet,
+        );
+        let trace_arm = overview_trace_selection.arm();
         let request = WarmupRequest {
             profile,
             actors,
             earth_spawn_imagery: satellite_imagery_opt_in,
-            overview_cell: planet_relief_qa
-                && on_planet
-                && std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE").as_deref() == Ok("1")
-                && relief.as_ref().is_some_and(|packet| {
-                    packet.words()[0] == 1.0 && packet.words()[9] == 0.0
-                }),
+            overview_cell: overview_trace_selection.overview_cell,
         };
         let staged_planet_relief = prepare_planet_relief_frame_transaction(
             &self.device,
@@ -1179,7 +1193,9 @@ impl GpuRenderer {
             relief.as_ref(),
             planet_relief_qa,
         )?;
-        let replacement_buffers = if request != self.requested_warmup {
+        let warmup_request_changed = request != self.requested_warmup;
+        let trace_arm_changed = trace_arm != self.overview_cell_runtime_trace_arm;
+        let replacement_buffers = if warmup_request_changed || trace_arm_changed {
             Some(prepare_replacement_scene_buffers(
                 &self.device,
                 profile,
@@ -1191,9 +1207,10 @@ impl GpuRenderer {
         };
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
-        if request != self.requested_warmup {
-            let previous_request = self.requested_warmup;
+        if warmup_request_changed || trace_arm_changed {
+            let previous_trace_arm = self.overview_cell_runtime_trace_arm;
             self.requested_warmup = request;
+            self.overview_cell_runtime_trace_arm = trace_arm;
             self.ready_warmup = None;
             self.spawn_terrain_mipmap_pass = None;
             self.character = None;
@@ -1205,7 +1222,7 @@ impl GpuRenderer {
                     self.cached_relief_reflections = Some(passes);
                 }
                 graph.reset_to_base();
-                self.cached_relief_base = Some((previous_request.overview_cell, graph));
+                self.cached_relief_base = Some((previous_trace_arm, graph));
             }
             self.graph_targets = None;
             self.optional_failures.clear();

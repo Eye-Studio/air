@@ -502,8 +502,20 @@ if (overviewCellTraceBase === buildOverviewCellTraceQaShader(positiveFieldBaseli
   throw new Error('Overview radial-grazing trace QA must differ from cell-step-only baseline');
 }
 const reliefProfileParams = NATIVE_PROFILES.find((profile) => profile.id === 'world-dry-relief').params;
-writeWgsl(join(qaDir, 'overview-relief-cell-runtime-trace.wgsl'),
-  withOverviewCellStep(manifest.buildRayPassWGSL(ray, 'trace', reliefProfileParams)));
+const overviewCellRuntimeTraceRelief = manifest.buildRayPassWGSL(ray, 'trace', reliefProfileParams);
+const overviewCellRuntimeTraceBase = withOverviewCellStep(overviewCellRuntimeTraceRelief);
+writeWgsl(join(qaDir, 'overview-relief-cell-runtime-trace.wgsl'), overviewCellRuntimeTraceBase);
+const overviewCellRuntimeTraceRadialPositiveReturn = buildOverviewCellTraceQaShader(
+  overviewCellRuntimeTraceRelief,
+  OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_RADIAL_GRAZING,
+);
+writeWgsl(
+  join(qaDir, 'overview-relief-cell-runtime-trace-positive-return-radial-grazing.wgsl'),
+  overviewCellRuntimeTraceRadialPositiveReturn,
+);
+if (overviewCellRuntimeTraceBase === overviewCellRuntimeTraceRadialPositiveReturn) {
+  throw new Error('Overview radial-grazing runtime trace QA must differ from cell-step-only runtime baseline');
+}
 const intervalShaderQaParams = Object.freeze({
   ...reliefProfileParams,
   cloudTransport: false,

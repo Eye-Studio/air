@@ -307,6 +307,8 @@ impl ProFrameGraph {
         overview_cell: bool,
     ) -> Result<Self, String> {
         progress.start("trace");
+        // Runtime trace module choice (cell-step vs radial positive-return) is resolved inside
+        // `ProTracePass::new_for_overview_cell_opt_in` from the same Windows QA env as the renderer.
         let compiled = if overview_cell && profile == ShaderProfile::WorldDryRelief {
             ProTracePass::new_for_overview_cell_opt_in(device).await
         } else {

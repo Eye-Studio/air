@@ -1,5 +1,52 @@
 # Current Agent Handoff
 
+## Windows overview cell runtime trace: radial positive-return opt-in (2026-12-02)
+
+Native Planet QA only. Same admitted overview residency gate as
+`AIR_NATIVE_OVERVIEW_CELL_TRACE=1` (`words[0]==1`, `words[9]==0`; no
+fine/regional). Default and cell-step runtime arms unchanged.
+
+| Arm | Env |
+| --- | --- |
+| Production trace | (no overview cell trace flags) |
+| Cell-step runtime | `AIR_NATIVE_OVERVIEW_CELL_TRACE=1` |
+| Radial positive-return runtime | above + Windows `AIR_NATIVE_OVERVIEW_CELL_TRACE_POSITIVE_RETURN_RADIAL=1` |
+
+Generator emits `qa/overview-relief-cell-runtime-trace.wgsl` (cell-step) and
+`qa/overview-relief-cell-runtime-trace-positive-return-radial-grazing.wgsl`
+(world-dry-relief profile + measured radial gate). Renderer logs the selected
+arm or an ineligibility reason; wrong platform or residency falls back to
+default trace.
+
+A/B live BMNG descent (separate Windows release binary with native Jolt,
+Vulkan RTX 3060 Ti, 640x400 internal): both arms selected the logged shader
+and published z3, z4, z5, z6 and z7 in order during the 35-second descent.
+CPU upload-submit ranges: cell 0.605-0.807 ms, radial 0.547-0.702 ms.
+Median of 120-frame present-call interval window medians: cell 8.547 ms
+(36 windows), radial 8.116 ms (35 windows). One sequential pair with another
+game process open; not compositor FPS, isolated performance, or image QA.
+Only the two QA processes were stopped. Live visual transition remains open.
+
+Reproduce locally:
+
+```powershell
+$env:AIR_RESOURCE_ROOT = "<checkout>"
+$env:AIR_PLANET_GLOBAL_RELIEF = "1"
+$env:AIR_NATIVE_OVERVIEW_CELL_TRACE = "1"
+$env:AIR_NATIVE_BMNG_DESCENT_QA = "1"
+$env:AIR_NATIVE_INDEXED_BMNG_IMAGERY = "1"
+$env:AIR_NATIVE_BMNG_DATA_ROOT = "<directory containing assets/world>"
+$env:AIR_FRAME_PROFILE = "1"
+$env:RUST_LOG = "air_native=info,warn"
+# Arm A (cell-step): omit radial flag
+# Arm B (radial positive-return):
+# $env:AIR_NATIVE_OVERVIEW_CELL_TRACE_POSITIVE_RETURN_RADIAL = "1"
+cargo run --release --manifest-path native/Cargo.toml --features native-jolt --bin gl-native -- --scene earth
+```
+
+Shader assembly must precede a compile that embeds the new runtime WGSL:
+`node native/tools/assemble-shaders.mjs`.
+
 ## Earth overview grazing-gate QA trace generator (2026-12-02)
 
 Opt-in generated shader and fixed-frame test only. Production paths unchanged.
@@ -14,7 +61,8 @@ gate in the default arm. Reproducible unfiltered arm
 `qa/overview-relief-cell-trace-positive-return-unfiltered.wgsl` keeps the
 c5248a0e2 `t >= 392 m` predicate unchanged for comparison. Runtime
 `overview-relief-cell-runtime-trace.wgsl` remains cell-step only (no
-positive-return patch). Production paths unchanged.
+positive-return patch). Opt-in Windows runtime radial patch is a separate
+generated module (see above). Production paths unchanged.
 
 Coordinator-recorded unfiltered oblique view (640x400, not re-run here):
 Vulkan **353/353** gained depth shifts, **0** baseline losses, paired Trace

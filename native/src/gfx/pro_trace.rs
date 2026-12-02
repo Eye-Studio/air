@@ -289,10 +289,14 @@ impl ProTracePass {
 
     /// Opt-in QA only: production relief bindings with an alternate assembled trace module.
     pub(super) async fn new_for_overview_cell_opt_in(device: &wgpu::Device) -> Result<Self, String> {
-        Self::build_for_source(device,
-            include_str!("../../shaders/generated/qa/overview-relief-cell-runtime-trace.wgsl"),
-            ShaderProfile::WorldDryRelief,
-        ).await
+        let source = if overview_cell_runtime_trace_radial_positive_return_arm_selected() {
+            include_str!(
+                "../../shaders/generated/qa/overview-relief-cell-runtime-trace-positive-return-radial-grazing.wgsl"
+            )
+        } else {
+            include_str!("../../shaders/generated/qa/overview-relief-cell-runtime-trace.wgsl")
+        };
+        Self::build_for_source(device, source, ShaderProfile::WorldDryRelief).await
     }
 
     /// Alternate trace for test harnesses.
@@ -303,6 +307,99 @@ impl ProTracePass {
     ) -> Result<Self, String> {
         Self::build_for_source(device, source, ShaderProfile::WorldDryRelief).await
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum OverviewCellRuntimeTraceArm {
+    Production,
+    CellStepOnly,
+    RadialPositiveReturn,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct OverviewCellRuntimeTraceSelection {
+    pub overview_cell: bool,
+    pub radial_positive_return: bool,
+}
+
+impl OverviewCellRuntimeTraceSelection {
+    pub(crate) fn arm(self) -> OverviewCellRuntimeTraceArm {
+        if !self.overview_cell {
+            OverviewCellRuntimeTraceArm::Production
+        } else if self.radial_positive_return {
+            OverviewCellRuntimeTraceArm::RadialPositiveReturn
+        } else {
+            OverviewCellRuntimeTraceArm::CellStepOnly
+        }
+    }
+}
+
+pub(crate) fn overview_cell_runtime_trace_radial_positive_return_arm_selected() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE_POSITIVE_RETURN_RADIAL")
+            .as_deref()
+            == Ok("1")
+}
+
+pub(crate) fn resolve_overview_cell_runtime_trace_selection(
+    planet_relief_qa: bool,
+    on_planet: bool,
+    relief: Option<&crate::world::relief_packet::GlobalReliefPacket>,
+) -> OverviewCellRuntimeTraceSelection {
+    let env_trace =
+        std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE").as_deref() == Ok("1");
+    let env_radial = overview_cell_runtime_trace_radial_positive_return_arm_selected();
+    let overview_residency =
+        relief.is_some_and(|packet| packet.words()[0] == 1.0 && packet.words()[9] == 0.0);
+    let eligible = planet_relief_qa && on_planet && env_trace && overview_residency;
+    OverviewCellRuntimeTraceSelection {
+        overview_cell: eligible,
+        radial_positive_return: eligible && env_radial,
+    }
+}
+
+pub(crate) fn log_overview_cell_runtime_trace_arm(
+    selection: OverviewCellRuntimeTraceSelection,
+    planet_relief_qa: bool,
+    on_planet: bool,
+    relief: Option<&crate::world::relief_packet::GlobalReliefPacket>,
+) {
+    let env_trace =
+        std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE").as_deref() == Ok("1");
+    let env_radial =
+        std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE_POSITIVE_RETURN_RADIAL").as_deref()
+            == Ok("1");
+    match selection.arm() {
+        OverviewCellRuntimeTraceArm::RadialPositiveReturn => {
+            log::info!(
+                "Overview cell runtime trace arm: radial-gated positive-return QA (world-dry-relief profile)"
+            );
+        }
+        OverviewCellRuntimeTraceArm::CellStepOnly => {
+            log::info!("Overview cell runtime trace arm: cell-step only (no positive-return patch)");
+        }
+        OverviewCellRuntimeTraceArm::Production => {
+            if env_trace || env_radial {
+                let reason = if !cfg!(target_os = "windows") && env_radial {
+                    "AIR_NATIVE_OVERVIEW_CELL_TRACE_POSITIVE_RETURN_RADIAL is Windows-only; using default trace"
+                } else if !planet_relief_qa {
+                    "AIR_PLANET_GLOBAL_RELIEF inactive; using default trace"
+                } else if !on_planet {
+                    "not Planet scene; using default trace"
+                } else if !env_trace {
+                    "AIR_NATIVE_OVERVIEW_CELL_TRACE inactive; using default trace"
+                } else if relief.is_none() {
+                    "no published relief packet; using default trace"
+                } else {
+                    "overview residency rejected (need words[0]==1 and words[9]==0; no fine/regional); using default trace"
+                };
+                log::info!("Overview cell runtime trace: {reason}");
+            }
+        }
+    }
+}
+
+impl ProTracePass {
 
     pub fn create_targets(
         &self,
