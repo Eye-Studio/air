@@ -34,7 +34,16 @@ test('fallback is an explicit active leaf without changing preview, resolve or d
   assert.deepEqual(Array.from(manifest.PRO_RENDER_CORE_ORDER), ['trace', 'direct', 'resolve', 'output']);
   assert.deepEqual(Array.from(manifest.PRO_RENDER_REFLECTION_ORDER), ['glass', 'specular', 'glossy', 'indirect', 'atmosphere']);
   assert.ok(!manifest.PRO_RENDER_PASS_ORDER.includes('transmissionFallback'));
-  assert.equal(sha(manifest.buildRayPassWGSL(ray, 'preview', params)),
+  const preview = manifest.buildRayPassWGSL(ray, 'preview', params);
+  // The pinned mono preview predates the shared eye-projection uniform (4c6b8f30f).
+  const projectionTail = '  // left, right, down, up eye tangents (presentation EyeProjection order); all zero => legacy symmetric uFov().\n'
+    + '  eyeProjectionTangents: vec4f,\n';
+  assert.equal(preview.split(projectionTail).length, 2);
+  // The selector blanks the three omitted stereo helper lines.
+  const historicalPreview = preview.replace(projectionTail, '')
+    .replace(/(fn uEyeOffsetX\(\) -> f32 \{ return u\.resolutionEyeTime\.z; \}\n{32})\n(?=\/\/ Shared by active Standard and Pro)/, '$1')
+    .replace(/(\n}\n{11})\n{2}(?=@group\(1\) @binding\(0\) var gbufHit0:)/, '$1');
+  assert.equal(sha(historicalPreview),
     'f4718694dccc616be1c64eff301af3ee28f061026c8bf451590bca0737daa67a');
   assert.equal(ray.createRayResolveEntryWGSL(), `
 @compute @workgroup_size(8, 8)
