@@ -190,6 +190,29 @@ pub mod admission {
     pub fn default_vk_target_version() -> xr::Version {
         xr::Version::new(1, 2, 0)
     }
+
+    /// Hosts must pass [`crate::gfx::GpuRenderer::vulkan_openxr_device_descriptor`] into session creation
+    /// and build the gameplay renderer from the returned `device`/`queue` without a second adapter request.
+    pub fn admit_renderer_session_device_queue(
+        session: &super::VulkanOpenXrSession,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+    ) -> Result<(), &'static str> {
+        if device != &session.device {
+            return Err("renderer device must be VulkanOpenXrSession.device");
+        }
+        if queue != &session.queue {
+            return Err("renderer queue must be VulkanOpenXrSession.queue");
+        }
+        Ok(())
+    }
+
+    pub fn admit_openxr_gameplay_session(session: &super::VulkanOpenXrSession) -> Result<(), &'static str> {
+        if session.wgpu_adapter.get_info().backend != wgpu::Backend::Vulkan {
+            return Err("OpenXR gameplay renderer requires Vulkan wgpu backend");
+        }
+        Ok(())
+    }
 }
 
 /// Build an OpenXR instance with Vulkan enable2 only (pure admission helper for hosts).
@@ -204,6 +227,10 @@ fn hal_instance_drop_callback(owner: Arc<VulkanXrGpuOwner>) -> Option<DropCallba
 }
 
 /// Create `Session` + frame pump + wgpu `Device`/`Queue` on the runtime-selected GPU.
+///
+/// Pass `device_descriptor` from [`crate::gfx::GpuRenderer::vulkan_openxr_device_descriptor`].
+/// Construct gameplay with [`crate::gfx::GpuRenderer::new_from_vulkan_openxr_session`]
+/// using the same `device`/`queue` handles (submissions must target the OpenXR queue).
 ///
 /// # Safety
 ///

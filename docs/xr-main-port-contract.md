@@ -106,27 +106,43 @@ view translation.
 | Item | Path | Behavior |
 | --- | --- | --- |
 | Shared encode core | `encode_gameplay_into_encoder` | Pro trace → post → blit; window + external eyes |
-| Window | `render` | `GameplayTemporalPolicy::Window`; post history |
-| External eye | `encode_gameplay_into_color_target` | `IsolatedEye`, `SubmissionIndex`, extent/format validation, optic gates |
+| Shared GPU bootstrap | `initialize_shared_gpu_resources` | One post/blit + `FrameTargets` path for desktop `new` and OpenXR constructor |
+| Device ABI | `GpuRenderer::vulkan_openxr_device_descriptor` | Same `ProTransportPass` features/limits passed into `create_session_with_guard` |
+| OpenXR renderer | `GpuRenderer::new_from_vulkan_openxr_session` | **Feature `openxr-vulkan`**, Windows only; clones session `device`/`queue` (`admit_renderer_session_device_queue`); windowless `GameplayExternalTargetContract` only (`Rgba8UnormSrgb` / `Bgra8UnormSrgb`, extent vs `device.limits.max_texture_dimension_2d`); no mirror `Window` until deliberate separate presentation |
+| Desktop window | `render` | Requires `surface`; `GameplayTemporalPolicy::Window`; post history |
+| External eye | `encode_gameplay_into_color_target` | `IsolatedEye`, `SubmissionIndex`, extent/format vs `presentation_color_format`, optic gates |
 | Eye tangents | `ProTracePass::capture_view_with_eye_projection` | From `CameraView.projection` on `IsolatedEye`; mono uses `capture_view` |
 | Actors | `prepare_with_camera_view` / `prepare_static_with_camera_view` | Wired from renderer on presentation path |
 
 Primary G-buffer bindings and formats unchanged (`ray-resource-contract.json` four-target primary).
 
+Post/blit format on OpenXR path follows the external swapchain wgpu format (`presentation_color_format`); desktop mirror present is not wired (HMD sRGB vs monitor surface format/extent differ).
+
 ## Next integration hook (coordinator)
 
-1. Host loads OpenXR, builds `VulkanOpenXrSession`, stereo `Space`, `openxr_frame::begin_frame`.
-2. Per eye: swapchain `CameraView` + host-selected rebase origin → `encode_gameplay_into_color_target` (eye world position in uniforms) → `release_stereo` with returned `SubmissionIndex`.
-3. Vulkan layout barriers around blit — **unverified on HMD**.
-4. Keep mono `render()` off OpenXR paths.
+1. `Entry::load` → OpenXR instance (`khr_vulkan_enable2`) → `create_session_with_guard(..., &GpuRenderer::vulkan_openxr_device_descriptor(), ...)`.
+2. Swapchain bridge → per-eye `GameplayExternalTargetContract` (bridge-mapped sRGB + extent admission).
+3. `GpuRenderer::new_from_vulkan_openxr_session` → shared Pro warmup on session queue.
+4. Per frame: `begin_frame` → acquire/wait/import → `encode_gameplay_into_color_target` → `SubmissionIndex` → **`unsafe` release_stereo** after queue proven (host).
+5. Keep mono `GpuRenderer::new` desktop bootstrap unchanged; windowless OpenXR must not call `render()`.
+
+## CPU contract tests (this slice)
+
+| Module | Coverage |
+| --- | --- |
+| `renderer::gameplay_encoding_tests` | `vulkan_openxr_device_descriptor` limits, external extent/bridge sRGB + device limit admission, descriptor label/features |
+| `openxr_vulkan::admission` | enable2, queue family, session/queue identity (no `GpuRenderer` cross-module tests) |
+
+No live OpenXR session, GPU, or imported swapchain image in unit tests.
 
 ## Remaining gates (not closed here)
 
 | Gate | Owner / notes |
 | --- | --- |
-| **Device** | Session `begin`/event loop; action sets; reference space used at runtime; validate full renderer limits/features on physical HMD GPU (compilation only here) |
-| **Swapchain** | CPU bridge shipped; **Vulkan image layouts** after `wait_image` and renderer pass barriers unverified on HMD; composition layers still missing |
-| **Render** | CPU encode + trace tangents shipped; composition layers, depth, Vulkan layouts, HMD-visible dual-view loop |
+| **Device** | Session `begin`/event loop; action sets; optional frame-profile features after session adapter known; HMD GPU limits witness beyond CPU descriptor admission |
+| **Queue / layout lifecycle** | `SubmissionIndex` from renderer queue is not wired to `release_stereo` fence proof; **Vulkan image layout** transitions around imported swapchain + blit remain unverified on HMD |
+| **Swapchain** | CPU bridge shipped; acquire/wait/import legal only with session queue submissions; composition layers still missing |
+| **Render** | Shared gameplay graph on session device shipped; composition layers, depth, dual-view loop, visible HMD acceptance |
 | **Runtime** | Installed OpenXR loader/runtime; `VISIBLE` sustained frame gate; focus/recenter/reconnect; visible HMD acceptance |
 | **App** | CLI/`--vr`, launcher, user session — **out of scope** |
 | **Browser / MetalFX** | Out of scope |

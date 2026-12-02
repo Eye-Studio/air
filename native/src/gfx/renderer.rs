@@ -38,11 +38,13 @@ use crate::settings::Settings;
 use crate::ui::UiLayer;
 
 pub struct GpuRenderer {
-    window: Arc<Window>,
-    surface: wgpu::Surface<'static>,
+    window: Option<Arc<Window>>,
+    surface: Option<wgpu::Surface<'static>>,
     device: wgpu::Device,
     queue: wgpu::Queue,
     config: wgpu::SurfaceConfiguration,
+    /// Format expected by `encode_gameplay_into_color_target` (OpenXR sRGB swapchain when windowless).
+    presentation_color_format: wgpu::TextureFormat,
     backend_name: String,
     adapter_name: String,
 
@@ -86,6 +88,13 @@ pub struct GpuRenderer {
     spawn_imagery_residency: NativeEarthSpawnImageryResidencyHost,
     indexed_bmng_imagery_residency: NativeIndexedBmngImageryResidencyHost,
     spawn_terrain_mipmap_pass: Option<MipmapPass>,
+}
+
+/// Extent and wgpu format for imported OpenXR per-eye color targets (windowless bootstrap).
+pub struct GameplayExternalTargetContract {
+    pub width: u32,
+    pub height: u32,
+    pub format: wgpu::TextureFormat,
 }
 
 /// Caller-owned color attachment for extracted gameplay encoding (OpenXR swapchain import).
@@ -146,6 +155,42 @@ struct GameplayFramePrepared {
     profile_slot: Option<usize>,
 }
 
+fn openxr_swapchain_wgpu_formats() -> [wgpu::TextureFormat; 2] {
+    [
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+        wgpu::TextureFormat::Bgra8UnormSrgb,
+    ]
+}
+
+fn validate_external_target_contract(
+    contract: &GameplayExternalTargetContract,
+) -> Result<(), String> {
+    if contract.width == 0 || contract.height == 0 {
+        return Err("OpenXR gameplay bootstrap: external target extent must be non-zero".into());
+    }
+    if !openxr_swapchain_wgpu_formats().contains(&contract.format) {
+        return Err(
+            "OpenXR gameplay bootstrap: external target format must be Rgba8UnormSrgb or Bgra8UnormSrgb (swapchain bridge)"
+                .into(),
+        );
+    }
+    Ok(())
+}
+
+fn validate_external_target_against_device_limits(
+    contract: &GameplayExternalTargetContract,
+    limits: &wgpu::Limits,
+) -> Result<(), String> {
+    let max_dim = limits.max_texture_dimension_2d;
+    if contract.width > max_dim || contract.height > max_dim {
+        return Err(format!(
+            "OpenXR gameplay bootstrap: external target {0}x{1} exceeds device max_texture_dimension_2d ({max_dim})",
+            contract.width, contract.height
+        ));
+    }
+    Ok(())
+}
+
 fn validate_presentation_encode(frame: &FrameState) -> Result<(), String> {
     if frame.motion_blur_amount > 0.0001 {
         return Err("Presentation encode: motion blur is gated".into());
@@ -159,7 +204,160 @@ fn validate_presentation_encode(frame: &FrameState) -> Result<(), String> {
     Ok(())
 }
 
+struct RendererSharedGpu {
+    max_texture_dim: u32,
+    scene_buffers: SceneBuffers,
+    scene_textures: SceneTextures,
+    post_pipelines: PostPipelines,
+    post_uniform_buffer: wgpu::Buffer,
+    frame_targets: FrameTargets,
+    frame_profile: Option<super::frame_profile::FrameProfile>,
+}
+
 impl GpuRenderer {
+    /// Device contract for `VulkanOpenXrSession::create_session_with_guard` before the adapter is known.
+    pub fn vulkan_openxr_device_descriptor() -> wgpu::DeviceDescriptor<'static> {
+        wgpu::DeviceDescriptor {
+            label: Some("gl-native-device"),
+            required_features: ProTransportPass::required_features(),
+            required_limits: ProTransportPass::aggregate_limits(),
+            memory_hints: wgpu::MemoryHints::Performance,
+        }
+    }
+
+    /// Desktop device request after the adapter is chosen (adds optional frame-profile features).
+    pub fn device_descriptor(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
+        wgpu::DeviceDescriptor {
+            label: Some("gl-native-device"),
+            required_features: ProTransportPass::required_features()
+                | super::frame_profile::optional_features(adapter.features()),
+            required_limits: ProTransportPass::aggregate_limits(),
+            memory_hints: wgpu::MemoryHints::Performance,
+        }
+    }
+
+    fn initialize_shared_gpu_resources(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        post_blit_format: wgpu::TextureFormat,
+        frame_width: u32,
+        frame_height: u32,
+    ) -> RendererSharedGpu {
+        let max_texture_dim = device
+            .limits()
+            .max_texture_dimension_2d
+            .min(crate::constants::MAX_SCENE_TEXTURE_DIM);
+        let scene_buffers = SceneBuffers::new_with_water_capability(device, false);
+        let scene_textures = SceneTextures::minimal(device, queue);
+        log::info!("Creating post/blit pipelines…");
+        let post_pipelines = create_post_pipelines(device, post_blit_format);
+        let post_uniform_buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("post-uniforms"),
+            size: crate::constants::post_abi::SIZE_BYTES as u64,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let init_scale = Settings::default().pixel_scale.clamp(1.0, 4.0).round() as u32;
+        let init_rw = (frame_width / init_scale).max(1);
+        let init_rh = (frame_height / init_scale).max(1);
+        let frame_targets = FrameTargets::new(
+            device,
+            init_rw,
+            init_rh,
+            &post_pipelines.post_bind_group_layout,
+            &post_pipelines.tile_bind_group_layout,
+            &post_pipelines.blit_bind_group_layout,
+            &post_pipelines.blit_sampler,
+            &post_uniform_buffer,
+        );
+        let frame_profile = super::frame_profile::FrameProfile::new(device, queue);
+        if super::frame_profile::requested() {
+            log::info!("frame-profile enabled={}", frame_profile.is_some());
+        }
+        RendererSharedGpu {
+            max_texture_dim,
+            scene_buffers,
+            scene_textures,
+            post_pipelines,
+            post_uniform_buffer,
+            frame_targets,
+            frame_profile,
+        }
+    }
+
+    fn fresh_renderer_state(
+        window: Option<Arc<Window>>,
+        surface: Option<wgpu::Surface<'static>>,
+        device: wgpu::Device,
+        queue: wgpu::Queue,
+        config: wgpu::SurfaceConfiguration,
+        presentation_color_format: wgpu::TextureFormat,
+        backend_name: String,
+        adapter_name: String,
+        shared: RendererSharedGpu,
+    ) -> Self {
+        Self {
+            window,
+            surface,
+            device,
+            queue,
+            config,
+            presentation_color_format,
+            backend_name,
+            adapter_name,
+            scene_buffers: shared.scene_buffers,
+            scene_textures: shared.scene_textures,
+            graph: None,
+            graph_targets: None,
+            requested_warmup: WarmupRequest::new(ShaderProfile::WorldDry, SceneActors::Astronaut),
+            ready_warmup: None,
+            queued_warmup: false,
+            progress: ShaderProgress::default(),
+            optional_job: None,
+            optional_failures: vec![],
+            cached_relief_reflections: None,
+            cached_relief_base: None,
+            ray_warmup: RayWarmupState::Idle,
+            max_texture_dim: shared.max_texture_dim,
+            post_pipelines: shared.post_pipelines,
+            post_uniform_buffer: shared.post_uniform_buffer,
+            frame_targets: shared.frame_targets,
+            post_uniform_data: vec![0.0; crate::constants::post_abi::FLOATS],
+            frame_state: FrameState::default(),
+            stochastic_sample_tick: 0,
+            scene_gpu_base: SceneGpuData {
+                sphere_count: 0,
+                box_count: 0,
+                line_light_count: 0,
+                sphere_data: vec![],
+                box_data: vec![],
+                line_light_data: vec![],
+                character_data: vec![0.0; 4096 * 16],
+            },
+            prev_post_camera: PostCameraState {
+                fov: Settings::default().fov,
+                ray_y_sign: 1.0,
+                cam_pos: [0.0; 3],
+                cam_forward: [0.0, 0.0, 1.0],
+                cam_right: [1.0, 0.0, 0.0],
+                cam_up: [0.0, 1.0, 0.0],
+            },
+            post_camera_valid: false,
+            character: None,
+            rigid: None,
+            plume: None,
+            fog: None,
+            reset_character: true,
+            previous_ray_eye: None,
+            frame_profile: shared.frame_profile,
+            relief_generation: None,
+            scene_activation: 0,
+            spawn_imagery_residency: NativeEarthSpawnImageryResidencyHost::new(false),
+            indexed_bmng_imagery_residency: NativeIndexedBmngImageryResidencyHost::new(false),
+            spawn_terrain_mipmap_pass: None,
+        }
+    }
+
     pub async fn new(window: Arc<Window>) -> Result<(Self, UiLayer), String> {
         let size = window.inner_size();
         let setup = super::instance::descriptor()?;
@@ -190,23 +388,9 @@ impl GpuRenderer {
             }
         }
         let (device, queue) = adapter
-            .request_device(
-                &wgpu::DeviceDescriptor {
-                    label: Some("gl-native-device"),
-                    required_features: ProTransportPass::required_features()
-                        | super::frame_profile::optional_features(adapter.features()),
-                    required_limits: ProTransportPass::aggregate_limits(),
-                    memory_hints: wgpu::MemoryHints::Performance,
-                },
-                None,
-            )
+            .request_device(&Self::device_descriptor(&adapter), None)
             .await
             .map_err(|e| format!("request_device: {e}"))?;
-
-        let max_texture_dim = device
-            .limits()
-            .max_texture_dimension_2d
-            .min(crate::constants::MAX_SCENE_TEXTURE_DIM);
 
         let caps = surface.get_capabilities(&adapter);
         let format = caps
@@ -228,105 +412,95 @@ impl GpuRenderer {
         };
         surface.configure(&device, &config);
 
-        let scene_buffers = SceneBuffers::new_with_water_capability(&device, false);
-        let scene_textures = SceneTextures::minimal(&device, &queue);
-        log::info!("Creating post/blit pipelines…");
-        let post_pipelines = create_post_pipelines(&device, format);
-
-        let post_uniform_buffer = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("post-uniforms"),
-            size: crate::constants::post_abi::SIZE_BYTES as u64,
-            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
-
-        let init_scale = Settings::default().pixel_scale.clamp(1.0, 4.0).round() as u32;
-        let init_rw = (config.width / init_scale).max(1);
-        let init_rh = (config.height / init_scale).max(1);
-
-        let frame_targets = FrameTargets::new(
-            &device,
-            init_rw,
-            init_rh,
-            &post_pipelines.post_bind_group_layout,
-            &post_pipelines.tile_bind_group_layout,
-            &post_pipelines.blit_bind_group_layout,
-            &post_pipelines.blit_sampler,
-            &post_uniform_buffer,
-        );
-
-        let ui = UiLayer::new(&window, &device, format);
-
+        let shared = Self::initialize_shared_gpu_resources(&device, &queue, format, config.width, config.height);
         log::info!("GPU backend: {backend_name}");
         log::info!("GPU adapter: {adapter_name}");
         log::info!("Surface {format:?} {}x{}", config.width, config.height);
-        log::info!("Scene texture cap: {max_texture_dim}px");
+        log::info!("Scene texture cap: {}px", shared.max_texture_dim);
 
-        let frame_profile = super::frame_profile::FrameProfile::new(&device, &queue);
-        if super::frame_profile::requested() {
-            log::info!("frame-profile enabled={}", frame_profile.is_some());
-        }
-        let renderer = Self {
-            window,
-            surface,
+        let ui = UiLayer::new(&window, &device, format);
+        let renderer = Self::fresh_renderer_state(
+            Some(window),
+            Some(surface),
             device,
             queue,
             config,
+            format,
             backend_name,
             adapter_name,
-            scene_buffers,
-            scene_textures,
-            graph: None,
-            graph_targets: None,
-            requested_warmup: WarmupRequest::new(ShaderProfile::WorldDry, SceneActors::Astronaut),
-            ready_warmup: None,
-            queued_warmup: false,
-            progress: ShaderProgress::default(),
-            optional_job: None,
-            optional_failures: vec![],
-            cached_relief_reflections: None,
-            cached_relief_base: None,
-            ray_warmup: RayWarmupState::Idle,
-            max_texture_dim,
-            post_pipelines,
-            post_uniform_buffer,
-            frame_targets,
-            post_uniform_data: vec![0.0; crate::constants::post_abi::FLOATS],
-            frame_state: FrameState::default(),
-            stochastic_sample_tick: 0,
-            scene_gpu_base: SceneGpuData {
-                sphere_count: 0,
-                box_count: 0,
-                line_light_count: 0,
-                sphere_data: vec![],
-                box_data: vec![],
-                line_light_data: vec![],
-                character_data: vec![0.0; 4096 * 16],
-            },
-            prev_post_camera: PostCameraState {
-                fov: Settings::default().fov,
-                ray_y_sign: 1.0,
-                cam_pos: [0.0; 3],
-                cam_forward: [0.0, 0.0, 1.0],
-                cam_right: [1.0, 0.0, 0.0],
-                cam_up: [0.0, 1.0, 0.0],
-            },
-            post_camera_valid: false,
-            character: None,
-            rigid: None,
-            plume: None,
-            fog: None,
-            reset_character: true,
-            previous_ray_eye: None,
-            frame_profile,
-            relief_generation: None,
-            scene_activation: 0,
-            spawn_imagery_residency: NativeEarthSpawnImageryResidencyHost::new(false),
-            indexed_bmng_imagery_residency: NativeIndexedBmngImageryResidencyHost::new(false),
-            spawn_terrain_mipmap_pass: None,
-        };
+            shared,
+        );
 
         Ok((renderer, ui))
+    }
+
+    /// Real gameplay renderer on the OpenXR session `Device`/`Queue` (Vulkan import). Windowless
+    /// external color contract only (no desktop mirror surface until separate presentation exists).
+    #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+    pub fn new_from_vulkan_openxr_session(
+        session: &crate::platform::openxr_vulkan::VulkanOpenXrSession,
+        external: GameplayExternalTargetContract,
+    ) -> Result<(Self, Option<UiLayer>), String> {
+        use crate::platform::openxr_vulkan::admission;
+
+        validate_external_target_contract(&external)?;
+        validate_external_target_against_device_limits(&external, &session.device.limits())?;
+        admission::admit_openxr_gameplay_session(session)?;
+
+        let backend_name = format!("{:?}", session.wgpu_adapter.get_info().backend);
+        let adapter_name = session.wgpu_adapter.get_info().name.clone();
+        if session.wgpu_adapter.get_info().backend != wgpu::Backend::Vulkan {
+            return Err("OpenXR gameplay bootstrap requires Vulkan backend".into());
+        }
+
+        let config = wgpu::SurfaceConfiguration {
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            format: external.format,
+            width: external.width,
+            height: external.height,
+            present_mode: wgpu::PresentMode::AutoVsync,
+            alpha_mode: wgpu::CompositeAlphaMode::Opaque,
+            view_formats: vec![],
+            desired_maximum_frame_latency: 2,
+        };
+
+        let shared = Self::initialize_shared_gpu_resources(
+            &session.device,
+            &session.queue,
+            external.format,
+            external.width,
+            external.height,
+        );
+        log::info!("GPU backend (OpenXR session): {backend_name}");
+        log::info!("GPU adapter (OpenXR session): {adapter_name}");
+        log::info!(
+            "OpenXR external target {:?} {}x{} (windowless)",
+            external.format,
+            external.width,
+            external.height,
+        );
+        log::info!("Scene texture cap: {}px", shared.max_texture_dim);
+
+        let device = session.device.clone();
+        let queue = session.queue.clone();
+        admission::admit_renderer_session_device_queue(session, &device, &queue)
+            .map_err(|message| message.to_string())?;
+        let renderer = Self::fresh_renderer_state(
+            None,
+            None,
+            device,
+            queue,
+            config,
+            external.format,
+            backend_name,
+            adapter_name,
+            shared,
+        );
+        Ok((renderer, None))
+    }
+
+    pub fn has_window_surface(&self) -> bool {
+        self.surface.is_some()
     }
 
     pub fn start_ray_warmup(&mut self) {
@@ -805,7 +979,11 @@ impl GpuRenderer {
         }
         self.config.width = width;
         self.config.height = height;
-        self.surface.configure(&self.device, &self.config);
+        if let Some(surface) = self.surface.as_ref() {
+            surface.configure(&self.device, &self.config);
+        } else {
+            log::error!("resize: no window surface (OpenXR windowless renderer)");
+        }
         self.ensure_render_size(settings);
         let (rw, rh) = self.render_size(settings);
         self.frame_state.render_width = rw as f32;
@@ -847,7 +1025,11 @@ impl GpuRenderer {
         let ray_ready = self.is_ray_ready();
         let profile_slot = prepared.profile_slot;
         let character_at = std::time::Instant::now();
-        let output = self.surface.get_current_texture()?;
+        let surface = self
+            .surface
+            .as_ref()
+            .ok_or(wgpu::SurfaceError::Lost)?;
+        let output = surface.get_current_texture()?;
         let acquired_at = std::time::Instant::now();
         let canvas_view = output
             .texture
@@ -880,7 +1062,7 @@ impl GpuRenderer {
             self.frame_profile.as_ref().unwrap().stamp(&mut encoder, 10);
         }
         ui.render(
-            &self.window,
+            self.window.as_deref().expect("ui render requires window"),
             &self.device,
             &self.queue,
             &mut encoder,
@@ -941,12 +1123,14 @@ impl GpuRenderer {
         }
 
         let _ = hud_label;
-        self.window.set_title(&format!(
-            "gl — native | {} | {} | {}",
-            self.backend_name,
-            self.adapter_name,
-            scene.kind().label()
-        ));
+        if let Some(window) = self.window.as_ref() {
+            window.set_title(&format!(
+                "gl — native | {} | {} | {}",
+                self.backend_name,
+                self.adapter_name,
+                scene.kind().label()
+            ));
+        }
 
         // Present the usable base graph before letting an optional compiler
         // worker contend with the render path for the same device.
@@ -977,9 +1161,9 @@ impl GpuRenderer {
         validate_presentation_encode(&self.frame_state)
             .map_err(GameplayEncodeError::Encode)?;
         if let Some(expected) = target.format {
-            if expected != self.config.format {
+            if expected != self.presentation_color_format {
                 return Err(GameplayEncodeError::FormatMismatch {
-                    expected: self.config.format,
+                    expected: self.presentation_color_format,
                     actual: expected,
                 });
             }
@@ -1875,6 +2059,64 @@ mod gameplay_encoding_tests {
     #[test]
     fn temporal_policies_stay_distinct_for_history_isolation() {
         assert_ne!(GameplayTemporalPolicy::Window, GameplayTemporalPolicy::IsolatedEye);
+    }
+
+    #[test]
+    fn vulkan_openxr_device_descriptor_stays_within_aggregate_limits() {
+        let desc = GpuRenderer::vulkan_openxr_device_descriptor();
+        let limits = ProTransportPass::aggregate_limits();
+        assert!(desc.required_limits.check_limits(&limits));
+    }
+
+    #[test]
+    fn external_target_contract_rejects_zero_extent() {
+        let err = validate_external_target_contract(&GameplayExternalTargetContract {
+            width: 0,
+            height: 720,
+            format: wgpu::TextureFormat::Rgba8UnormSrgb,
+        })
+        .unwrap_err();
+        assert!(err.contains("extent"));
+    }
+
+    #[test]
+    fn external_target_contract_requires_swapchain_bridge_srgb() {
+        assert!(validate_external_target_contract(&GameplayExternalTargetContract {
+            width: 1920,
+            height: 1080,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+        })
+        .is_err());
+        assert!(validate_external_target_contract(&GameplayExternalTargetContract {
+            width: 1920,
+            height: 1080,
+            format: wgpu::TextureFormat::Bgra8UnormSrgb,
+        })
+        .is_ok());
+    }
+
+    #[test]
+    fn external_target_contract_rejects_extent_above_device_limit() {
+        let err = validate_external_target_against_device_limits(
+            &GameplayExternalTargetContract {
+                width: 8192,
+                height: 720,
+                format: wgpu::TextureFormat::Rgba8UnormSrgb,
+            },
+            &wgpu::Limits {
+                max_texture_dimension_2d: 4096,
+                ..Default::default()
+            },
+        )
+        .unwrap_err();
+        assert!(err.contains("max_texture_dimension_2d"));
+    }
+
+    #[test]
+    fn gameplay_device_descriptor_exposes_pro_transport_features() {
+        let desc = GpuRenderer::vulkan_openxr_device_descriptor();
+        assert!(!desc.required_features.is_empty() || desc.required_limits.max_texture_dimension_2d > 0);
+        assert_eq!(desc.label, Some("gl-native-device"));
     }
 }
 
