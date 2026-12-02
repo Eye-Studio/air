@@ -100,8 +100,8 @@ for this tools/docs/test-only preparation.
 | Route | Evidence | Status |
 | --- | --- | --- |
 | PC -> SteamVR -> Pico | Separate primary working tree has optional OpenXR/Vulkan host and real game stereo submission | Experimental; not in clean main; sustained visible-HMD gate FAILED |
-| Standalone Pico/other Android headset | Requires Android package + native OpenXR loader/activity/input/mobile GPU validation | Not implemented/accepted in clean main |
-| PC -> headset without Steam | Requires compatible non-Steam OpenXR runtime and streaming transport | Not tested; no custom streamer implemented |
+| Standalone Pico/other Android headset | ARM64 debug APK candidate `8e9267733` (v2, 16 KiB align); x86_64 emulator Resume then runtime unavailable | Packaging witness only; **no** Pico acceptance |
+| PC -> headset without Steam | PICO Connect 10.6.6 `PicoStreamingXR` via `launch-windows-openxr.ps1` + package Khronos loader 1.1.65 | Opt-in local QA smoke only; **not** headset/stereo proof |
 
 Historical primary-tree receipts are docs/xr-game-application-2026-10-17.md,
 docs/xr-awake-recheck-2026-10-18.md and docs/xr-platform-plan.md. They are NOT
@@ -171,6 +171,18 @@ with the child's code.
 
 Do not use this helper to start SteamVR, Pico Connect, or an unreviewed download without
 your own trusted vendor prerequisites on disk.
+
+**Reproducible milestone (`77470dd96` / `8e9267733`, 2026-12-02, docs only here):**
+Windows static-CRT `openxr-vulkan` package staging verified **25** manifest
+entries (sizes/SHA, no extras). Khronos loader **1.1.65** pinned from local nupkg;
+**no** verified license member in that archive → loader **not** cleared for public
+redistribution until notices are admitted. Launch helper smoke: package-local loader +
+PICO Connect **10.6.6** `PicoStreamingXR` (non-Steam); GROUND + loaders observed,
+SteamVR compositor processes absent, ActiveRuntime unchanged; manual stop—**not** VR
+acceptance. Android APK SHA-256
+`87A7E1E020E0047F6FB1E8F5D2CB9D369825BAAB6FE064D522625DBB436E1AA1`;
+emulator Resume → runtime unavailable; no ANR in bounded smoke. Keep the three routes
+independent; SteamVR remains its own runtime path.
 
 Unresolved runtime gates unchanged: sustained `VISIBLE` HMD frames, compositor layout,
 install/packaging acceptance, non-Steam streaming proof, Android/iOS XR hosts.

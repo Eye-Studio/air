@@ -1,5 +1,31 @@
 # Current Agent Handoff
 
+## Windows OpenXR local QA package and launch witness (2026-12-02)
+
+Revision `77470dd96`: offline Windows x64 **static CRT** release with `native-jolt`
+and `openxr-vulkan`. Staged opt-in QA package: **25** manifest entries, every
+listed size and SHA-256 verified, no unlisted files. Pinned Khronos OpenXR loader
+**1.1.65** (`OpenXR.Loader.1.1.65.nupkg`, SHA pin in
+`tools/windows-openxr-loader-package.mjs`); the nupkg held **no** standalone
+Apache-2.0 license member, so `notices/third-party/khronos-openxr-loader/1.1.65/`
+was **not** written—**public redistribution of the packaged loader remains
+blocked** pending clearance (`publicationReady` unchanged).
+
+`tools/launch-windows-openxr.ps1` with **package-local** `openxr_loader.dll` and
+user-installed **PICO Connect 10.6.6** `PicoStreamingXR` manifest
+(`XR_RUNTIME_JSON`, **non-Steam** route—distinct from SteamVR): GROUND loaded the
+game module, package loader, and Vulkan loader; **vrserver** / **vrcompositor**
+absent; system ActiveRuntime unchanged. Process stopped manually. Loader/runtime
+wiring only—not headset imagery, stereo proof, input, or latency.
+
+Android standalone candidate `8e9267733`: ARM64 APK, signature v2, 16 KiB ZIP
+alignment; SHA-256
+`87A7E1E020E0047F6FB1E8F5D2CB9D369825BAAB6FE064D522625DBB436E1AA1`. x86_64
+emulator reached Activity **Resume**, then OpenXR runtime unavailable and exit;
+bounded smoke **no** ANR. **No** Pico headset acceptance. Open: sustained
+`VISIBLE` HMD, compositor layout, ARM64 device install, SteamVR route evidence.
+Docs-only in this worktree; no build, pack, launch, commit, or deploy here.
+
 ## Android Orbit emulator and activity resume (2026-12-02)
 
 Revision `d276d4d4f`: offline Gradle 8.13/JDK 21 debug APK for x86_64,
