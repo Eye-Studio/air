@@ -362,9 +362,12 @@ fn native_earth_spawn_imagery_readback_gpu() {
 /// West adjacent-z7 QA window (`imagery-window/7/127/47`) per `prepare-indexed-bmng-qa-fixture.mjs`.
 const INDEXED_BMNG_QA_INSIDE_LAT: f64 = 23.0;
 const INDEXED_BMNG_QA_INSIDE_LON: f64 = 0.0;
+/// Longitude inside both west/east z7 window bounds on the shared column-128 overlap seam.
+const INDEXED_BMNG_QA_OVERLAP_LON: f64 = 0.9;
+const INDEXED_BMNG_OVERLAP_HANDOFF_WAIT_SECS: u64 = 5;
 
 #[test]
-#[ignore = "Opt-in indexed BMNG GPU HDR QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1; AIR_INDEXED_BMNG_QA_FIXTURE project root with staged 11-file tiles-lod; production admit_indexed_bmng_z7_window_atlas + publish_spawn_imagery_atlas (not spawn quartet); primary-only WorldDry"]
+#[ignore = "Opt-in indexed BMNG GPU HDR QA; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1; AIR_INDEXED_BMNG_QA_FIXTURE project root with staged 11-file tiles-lod; optional AIR_INDEXED_BMNG_GPU_OVERLAP_FRAME_ACCEPTANCE=1 same-level west->east overlap handoff (distinct from default lon-1.6 teleport fallback); production admit_indexed_bmng_z7_window_atlas + publish_spawn_imagery_atlas (not spawn quartet); primary-only WorldDry"]
 fn native_indexed_bmng_imagery_readback_gpu() {
     match std::env::var("AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU").as_deref() {
         Ok("1") => {}
@@ -655,6 +658,115 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         let delta_reentry = rgb_l1(wrapped_off.unwrap(), harness.render(&frame, &wrapped));
         assert_eq!(delta_reentry, delta_wrapped);
         println!("Indexed BMNG projected footprint: detail -> exact parent -> same detail");
+        return;
+    }
+
+    if std::env::var("AIR_INDEXED_BMNG_GPU_OVERLAP_FRAME_ACCEPTANCE").as_deref() == Ok("1") {
+        let overlap_lon = INDEXED_BMNG_QA_OVERLAP_LON;
+        let east_overlap = imagery_window_at_z7(INDEXED_BMNG_QA_INSIDE_LAT, overlap_lon)
+            .expect("east overlap window plan");
+        assert_eq!(east_overlap.window_key, "imagery-window/7/128/47");
+        assert!(
+            contains_point_in_z7_window(window.bounds, INDEXED_BMNG_QA_INSIDE_LAT, overlap_lon),
+            "overlap witness must lie inside west window bounds {:?}",
+            window.bounds
+        );
+        assert!(
+            contains_point_in_z7_window(
+                east_overlap.bounds,
+                INDEXED_BMNG_QA_INSIDE_LAT,
+                overlap_lon,
+            ),
+            "overlap witness must lie inside east window bounds {:?}",
+            east_overlap.bounds
+        );
+        let overlap_view = geodetic_nadir_view(
+            radial_at_lat_lon_deg(INDEXED_BMNG_QA_INSIDE_LAT as f32, overlap_lon as f32),
+            ALT_M,
+        );
+        let west_tile = frame.terrain_tile;
+        frame.terrain_tile = [0.0; 4];
+        let overlap_coarse_hdr = harness.render(&frame, &overlap_view);
+        frame.terrain_tile = west_tile;
+        let overlap_hdr_before = harness.render(&frame, &overlap_view);
+        let detail_footprint = 100.0;
+        let renderer_like_handoff = |host: &mut NativeIndexedBmngImageryResidencyHost,
+                                     frame: &mut FrameState| {
+            host.poll_admission();
+            host.observe_projected_camera(
+                overlap_view.cam_pos,
+                overlap_view.body_center,
+                admission_root.clone(),
+                detail_footprint,
+                BODY_RADIUS as f32,
+            );
+            publish(host, frame);
+            assert_ne!(
+                frame.terrain_tile,
+                [0.0; 4],
+                "overlap handoff rejected: coarse parent publication"
+            );
+        };
+        residency.observe_projected_camera(
+            overlap_view.cam_pos,
+            overlap_view.body_center,
+            admission_root.clone(),
+            detail_footprint,
+            BODY_RADIUS as f32,
+        );
+        assert_eq!(
+            residency.owner().target_window_key(),
+            Some(east_overlap.window_key.as_str()),
+            "overlap camera must plan the east z7 window"
+        );
+        renderer_like_handoff(&mut residency, &mut frame);
+        if frame.terrain_tile == window.terrain_tile
+            && !residency.has_admission_transport()
+            && !residency.owner().has_inflight_admission()
+            && !residency.owner().has_pending_publication()
+        {
+            panic!(
+                "overlap z7 handoff has no prefetch: east plan {:?} while west tile {:?} remains published",
+                east_overlap.window_key,
+                window.window_key,
+            );
+        }
+        let deadline = std::time::Instant::now()
+            + std::time::Duration::from_secs(INDEXED_BMNG_OVERLAP_HANDOFF_WAIT_SECS);
+        let mut east_reached = false;
+        while std::time::Instant::now() < deadline {
+            renderer_like_handoff(&mut residency, &mut frame);
+            if frame.terrain_tile == east_overlap.terrain_tile
+                && residency.owner().target_window_key() == Some(east_overlap.window_key.as_str())
+            {
+                east_reached = true;
+                break;
+            }
+            if residency.has_admission_transport() {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        }
+        assert!(
+            east_reached,
+            "overlap handoff did not reach east key {:?} within {}s (bounded wait)",
+            east_overlap.window_key,
+            INDEXED_BMNG_OVERLAP_HANDOFF_WAIT_SECS,
+        );
+        let overlap_hdr_after = harness.render(&frame, &overlap_view);
+        assert!(
+            rgb_l1(overlap_hdr_after, overlap_hdr_before) < FALLBACK_EPS,
+            "shared overlap tile HDR must stay stable (before={overlap_hdr_before:?} after={overlap_hdr_after:?})"
+        );
+        assert!(
+            rgb_l1(overlap_hdr_after, overlap_coarse_hdr) > COLOR_MIN_DELTA,
+            "overlap HDR must remain detail, not coarse parent (coarse_off={overlap_coarse_hdr:?} after={overlap_hdr_after:?})"
+        );
+        println!(
+            "Indexed BMNG overlap-frame GPU acceptance: west={} -> east={} lon={overlap_lon} stableΔ={}",
+            window.window_key,
+            east_overlap.window_key,
+            rgb_l1(overlap_hdr_after, overlap_hdr_before),
+        );
         return;
     }
 
