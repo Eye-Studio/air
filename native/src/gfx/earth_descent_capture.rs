@@ -19,6 +19,13 @@ const PRESENTATION_BASE: wgpu::TextureUsages = wgpu::TextureUsages::RENDER_ATTAC
 const DESCENT_DURATION_SECS: f64 = 35.0;
 const Z3_NOMINAL_ELAPSED_SECS: f64 = 9.0;
 const DEFAULT_FIXED_WARMUP_PRESENTS: u64 = 120;
+/// Live PNG space (800km fixed-horizon witness); mapped to render resolution per shot.
+const LIMB_ROI_PNG_X0: u32 = 470;
+const LIMB_ROI_PNG_X1: u32 = 580;
+const LIMB_ROI_PNG_Y0: u32 = 390;
+const LIMB_ROI_PNG_Y1: u32 = 411;
+const LIMB_ROI_PAD: u32 = 2;
+const LIMB_PEAKS_PNG: [(u32, u32); 4] = [(502, 403), (517, 401), (534, 399), (552, 397)];
 
 pub fn fixed_horizon_shot_requested() -> bool {
     requested()
@@ -46,12 +53,23 @@ fn altitude_m_at_descent_elapsed_secs(elapsed_secs: f64) -> f64 {
     40_000_000_f64 * (10.0_f64 / 40_000_000_f64).powf(t)
 }
 
-fn fixed_warmup_present_limit() -> u64 {
+fn fixed_warmup_ray_frame_limit() -> u64 {
     std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_WARMUP_PRESENTS")
         .ok()
         .and_then(|raw| raw.parse::<u64>().ok())
         .filter(|&n| n > 0)
+        .or_else(|| {
+            std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_WARMUP_RAY_FRAMES")
+                .ok()
+                .and_then(|raw| raw.parse::<u64>().ok())
+                .filter(|&n| n > 0)
+        })
         .unwrap_or(DEFAULT_FIXED_WARMUP_PRESENTS)
+}
+
+pub fn fixed_limb_roi_qa_requested() -> bool {
+    fixed_horizon_shot_requested()
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_LIMB_ROI").as_deref() == Ok("1")
 }
 
 fn indexed_bmng_env_enabled() -> bool {
@@ -61,10 +79,230 @@ fn indexed_bmng_env_enabled() -> bool {
 pub(super) fn fixed_one_shot_ready(
     fixed_mode: bool,
     shot_written: bool,
-    present_serial: u64,
-    warmup_presents: u64,
+    ray_ready_drawn_frames: u64,
+    warmup_ray_frames: u64,
 ) -> bool {
-    fixed_mode && !shot_written && present_serial >= warmup_presents
+    fixed_mode && !shot_written && ray_ready_drawn_frames >= warmup_ray_frames
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct LimbRoiRenderRect {
+    pub origin_x: u32,
+    pub origin_y: u32,
+    pub width: u32,
+    pub height: u32,
+    pub png_width: u32,
+    pub png_height: u32,
+    pub render_width: u32,
+    pub render_height: u32,
+}
+
+fn map_png_span_to_render(
+    lo: u32,
+    hi: u32,
+    pad: u32,
+    png_extent: u32,
+    render_extent: u32,
+) -> (u32, u32) {
+    let png_lo = lo.saturating_sub(pad);
+    let png_hi = hi.saturating_add(pad);
+    let scale = render_extent as f64 / png_extent.max(1) as f64;
+    let render_lo = (png_lo as f64 * scale).floor() as u32;
+    let render_hi = ((png_hi as f64 + 1.0) * scale).ceil() as u32;
+    let origin = render_lo.min(render_extent.saturating_sub(1));
+    let end = render_hi.min(render_extent);
+    (origin, end.saturating_sub(origin).max(1))
+}
+
+pub(crate) fn limb_roi_render_rect(
+    png_width: u32,
+    png_height: u32,
+    render_width: u32,
+    render_height: u32,
+) -> LimbRoiRenderRect {
+    let (origin_x, width) = map_png_span_to_render(
+        LIMB_ROI_PNG_X0,
+        LIMB_ROI_PNG_X1,
+        LIMB_ROI_PAD,
+        png_width,
+        render_width,
+    );
+    let (origin_y, height) = map_png_span_to_render(
+        LIMB_ROI_PNG_Y0,
+        LIMB_ROI_PNG_Y1,
+        LIMB_ROI_PAD,
+        png_height,
+        render_height,
+    );
+    LimbRoiRenderRect {
+        origin_x,
+        origin_y,
+        width,
+        height,
+        png_width,
+        png_height,
+        render_width,
+        render_height,
+    }
+}
+
+fn png_peak_to_render(png_xy: (u32, u32), rect: &LimbRoiRenderRect) -> (u32, u32) {
+    let scale_x = rect.render_width as f64 / rect.png_width.max(1) as f64;
+    let scale_y = rect.render_height as f64 / rect.png_height.max(1) as f64;
+    let x = (png_xy.0 as f64 * scale_x).round() as u32;
+    let y = (png_xy.1 as f64 * scale_y).round() as u32;
+    (x, y)
+}
+
+struct LimbRoiBuffers {
+    hit0: wgpu::Buffer,
+    hit0_bytes_per_row: u32,
+    atmos_in: wgpu::Buffer,
+    atmos_in_bytes_per_row: u32,
+    atmos_out: wgpu::Buffer,
+    atmos_out_bytes_per_row: u32,
+    buffer_bytes: u64,
+    rect: LimbRoiRenderRect,
+}
+
+pub(crate) struct LimbRoiEncodeCtx {
+    rect: LimbRoiRenderRect,
+    buffers: std::sync::Arc<LimbRoiBuffers>,
+}
+
+thread_local! {
+    static LIMB_ROI_ENCODE: std::cell::RefCell<Option<LimbRoiEncodeCtx>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+pub(crate) fn stage_limb_roi_encode(ctx: LimbRoiEncodeCtx) {
+    LIMB_ROI_ENCODE.with(|cell| {
+        *cell.borrow_mut() = Some(ctx);
+    });
+}
+
+fn copy_src_admitted(texture: &wgpu::Texture) -> bool {
+    texture
+        .usage()
+        .contains(wgpu::TextureUsages::COPY_SRC)
+}
+
+fn encode_roi_copy(
+    encoder: &mut wgpu::CommandEncoder,
+    texture: &wgpu::Texture,
+    buffer: &wgpu::Buffer,
+    bytes_per_row: u32,
+    rect: &LimbRoiRenderRect,
+    label: &str,
+) -> Result<(), String> {
+    if !copy_src_admitted(texture) {
+        return Err(format!("{label} lacks COPY_SRC"));
+    }
+    if texture.format() == wgpu::TextureFormat::Rgba32Float
+        && texture.width() >= rect.origin_x + rect.width
+        && texture.height() >= rect.origin_y + rect.height
+    {
+        encoder.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo {
+                texture,
+                mip_level: 0,
+                origin: wgpu::Origin3d {
+                    x: rect.origin_x,
+                    y: rect.origin_y,
+                    z: 0,
+                },
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::TexelCopyBufferInfo {
+                buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(bytes_per_row),
+                    rows_per_image: Some(rect.height),
+                },
+            },
+            wgpu::Extent3d {
+                width: rect.width,
+                height: rect.height,
+                depth_or_array_layers: 1,
+            },
+        );
+        return Ok(());
+    }
+    if texture.format() == wgpu::TextureFormat::Rgba16Float
+        && texture.width() >= rect.origin_x + rect.width
+        && texture.height() >= rect.origin_y + rect.height
+    {
+        encoder.copy_texture_to_buffer(
+            wgpu::TexelCopyTextureInfo {
+                texture,
+                mip_level: 0,
+                origin: wgpu::Origin3d {
+                    x: rect.origin_x,
+                    y: rect.origin_y,
+                    z: 0,
+                },
+                aspect: wgpu::TextureAspect::All,
+            },
+            wgpu::TexelCopyBufferInfo {
+                buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(bytes_per_row),
+                    rows_per_image: Some(rect.height),
+                },
+            },
+            wgpu::Extent3d {
+                width: rect.width,
+                height: rect.height,
+                depth_or_array_layers: 1,
+            },
+        );
+        return Ok(());
+    }
+    Err(format!(
+        "{label}: unsupported format {:?} or ROI exceeds texture",
+        texture.format()
+    ))
+}
+
+pub(crate) fn encode_fixed_limb_roi_pro_copies(
+    encoder: &mut wgpu::CommandEncoder,
+    hit0: &wgpu::Texture,
+    atmos_in: &wgpu::Texture,
+    atmos_out: &wgpu::Texture,
+) -> Result<(), String> {
+    LIMB_ROI_ENCODE.with(|cell| {
+        let Some(ctx) = cell.borrow_mut().take() else {
+            return Ok(());
+        };
+        let b = &ctx.buffers;
+        encode_roi_copy(
+            encoder,
+            hit0,
+            &b.hit0,
+            b.hit0_bytes_per_row,
+            &ctx.rect,
+            "gbufHit0",
+        )?;
+        encode_roi_copy(
+            encoder,
+            atmos_in,
+            &b.atmos_in,
+            b.atmos_in_bytes_per_row,
+            &ctx.rect,
+            "atmosphere-input",
+        )?;
+        encode_roi_copy(
+            encoder,
+            atmos_out,
+            &b.atmos_out,
+            b.atmos_out_bytes_per_row,
+            &ctx.rect,
+            "atmosphere-output",
+        )?;
+        Ok(())
+    })
 }
 
 fn aligned_copy_bytes_per_row(width: u32, format: wgpu::TextureFormat) -> u32 {
@@ -175,10 +413,17 @@ pub struct EarthDescentCapture {
     pending_level: Option<(BmngLevelPublicationWitness, u64)>,
     finished: bool,
     fixed_shot_mode: bool,
-    fixed_warmup_presents: u64,
+    fixed_warmup_ray_frames: u64,
     fixed_altitude_m: f64,
     fixed_shot_written: bool,
     last_publication_witness: Option<BmngLevelPublicationWitness>,
+    ray_ready_drawn_frames: u64,
+    shot_armed_this_present: bool,
+    fixed_shot_latched: bool,
+    shot_retry_armed: bool,
+    limb_roi: Option<std::sync::Arc<LimbRoiBuffers>>,
+    pending_limb_roi_after_shot: bool,
+    shot_pending_serial: Option<u64>,
 }
 
 impl EarthDescentCapture {
@@ -196,12 +441,13 @@ impl EarthDescentCapture {
             map_pending: None,
         });
         let fixed_shot_mode = fixed_horizon_shot_requested();
-        let fixed_warmup_presents = fixed_warmup_present_limit();
+        let fixed_warmup_ray_frames = fixed_warmup_ray_frame_limit();
         let fixed_altitude_m = resolved_fixed_altitude_m();
         if fixed_shot_mode {
             log::info!(
-                "Earth BMNG fixed-horizon oblique capture: dir={} altitude_m={fixed_altitude_m:.3} warmup_presents={fixed_warmup_presents} trace_arm={} readback_ring={READBACK_RING_LEN}",
+                "Earth BMNG fixed-horizon oblique capture: dir={} altitude_m={fixed_altitude_m:.3} warmup_ray_frames={fixed_warmup_ray_frames} limb_roi={} trace_arm={} readback_ring={READBACK_RING_LEN}",
                 output_dir.display(),
+                fixed_limb_roi_qa_requested(),
                 trace_arm_label()
             );
         } else {
@@ -227,10 +473,17 @@ impl EarthDescentCapture {
             pending_level: None,
             finished: false,
             fixed_shot_mode,
-            fixed_warmup_presents,
+            fixed_warmup_ray_frames,
             fixed_altitude_m,
             fixed_shot_written: false,
             last_publication_witness: None,
+            ray_ready_drawn_frames: 0,
+            shot_armed_this_present: false,
+            fixed_shot_latched: false,
+            shot_retry_armed: false,
+            limb_roi: None,
+            pending_limb_roi_after_shot: false,
+            shot_pending_serial: None,
         })
     }
 
@@ -241,8 +494,141 @@ impl EarthDescentCapture {
     /// Poll completed maps every present frame; blocks only when the active copy slot is still mapped.
     pub fn begin_present_frame(&mut self, device: &wgpu::Device) -> u64 {
         self.drain_all_slots(device, false);
+        self.shot_armed_this_present = false;
         self.present_serial = self.present_serial.saturating_add(1);
         self.present_serial
+    }
+
+    fn swapchain_readback_in_flight(&self) -> bool {
+        self.shot_pending_serial.is_some()
+            || self
+                .readback_slots
+                .iter()
+                .any(|slot| slot.map_pending.is_some())
+    }
+
+    /// Count only Planet game-scene draws after rays are ready (not loading/menu presents).
+    pub fn note_ray_ready_drawn_frame(&mut self, drawn: bool) {
+        if !self.fixed_shot_mode || self.fixed_shot_written || !drawn {
+            return;
+        }
+        if self.swapchain_readback_in_flight() {
+            return;
+        }
+        self.ray_ready_drawn_frames = self.ray_ready_drawn_frames.saturating_add(1);
+        if !fixed_one_shot_ready(
+            true,
+            self.fixed_shot_written,
+            self.ray_ready_drawn_frames,
+            self.fixed_warmup_ray_frames,
+        ) {
+            return;
+        }
+        if self.shot_retry_armed {
+            self.shot_armed_this_present = true;
+            self.shot_retry_armed = false;
+            log::info!(
+                "Earth BMNG fixed-horizon capture: shot retry armed ray_ready_frames={} present_serial={}",
+                self.ray_ready_drawn_frames,
+                self.present_serial
+            );
+            return;
+        }
+        if self.fixed_shot_latched {
+            return;
+        }
+        self.fixed_shot_latched = true;
+        self.shot_armed_this_present = true;
+        log::info!(
+            "Earth BMNG fixed-horizon capture: first shot armed ray_ready_frames={} present_serial={}",
+            self.ray_ready_drawn_frames,
+            self.present_serial
+        );
+    }
+
+    pub fn shot_armed_this_present(&self) -> bool {
+        self.shot_armed_this_present
+    }
+
+    pub fn should_stage_limb_roi_pro_copy(
+        &self,
+        descent_capture_serial: Option<u64>,
+        png_width: u32,
+        png_height: u32,
+        render_width: u32,
+        render_height: u32,
+    ) -> bool {
+        descent_capture_serial.is_some()
+            && self.shot_armed_this_present
+            && self.shot_pending_serial.is_none()
+            && fixed_limb_roi_qa_requested()
+            && png_width > 0
+            && png_height > 0
+            && render_width > 0
+            && render_height > 0
+    }
+
+    fn ensure_limb_roi_buffers(
+        &mut self,
+        device: &wgpu::Device,
+        rect: LimbRoiRenderRect,
+    ) -> std::sync::Arc<LimbRoiBuffers> {
+        let row32 = aligned_copy_bytes_per_row(rect.width, wgpu::TextureFormat::Rgba32Float);
+        let row16 = aligned_copy_bytes_per_row(rect.width, wgpu::TextureFormat::Rgba16Float);
+        let make = |index: usize, row: u32| {
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some(&format!("earth-bmng-limb-roi-readback-{index}")),
+                size: (row as u64) * (rect.height as u64),
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            })
+        };
+        if let Some(existing) = self.limb_roi.as_ref() {
+            if existing.rect.width == rect.width
+                && existing.rect.height == rect.height
+                && existing.rect.render_width == rect.render_width
+            {
+                return existing.clone();
+            }
+        }
+        let buffers = LimbRoiBuffers {
+            hit0: make(0, row32),
+            hit0_bytes_per_row: row32,
+            atmos_in: make(1, row16),
+            atmos_in_bytes_per_row: row16,
+            atmos_out: make(2, row16),
+            atmos_out_bytes_per_row: row16,
+            buffer_bytes: (row32 as u64) * (rect.height as u64),
+            rect,
+        };
+        let arc = std::sync::Arc::new(buffers);
+        self.limb_roi = Some(arc.clone());
+        arc
+    }
+
+    pub fn stage_limb_roi_pro_copy(
+        &mut self,
+        device: &wgpu::Device,
+        descent_capture_serial: Option<u64>,
+        png_width: u32,
+        png_height: u32,
+        render_width: u32,
+        render_height: u32,
+    ) -> bool {
+        if !self.should_stage_limb_roi_pro_copy(
+            descent_capture_serial,
+            png_width,
+            png_height,
+            render_width,
+            render_height,
+        ) {
+            return false;
+        }
+        let rect = limb_roi_render_rect(png_width, png_height, render_width, render_height);
+        let buffers = self.ensure_limb_roi_buffers(device, rect);
+        stage_limb_roi_encode(LimbRoiEncodeCtx { rect, buffers });
+        self.pending_limb_roi_after_shot = true;
+        true
     }
 
     pub fn note_level_publication(&mut self, witness: BmngLevelPublicationWitness, present_serial: u64) {
@@ -278,6 +664,9 @@ impl EarthDescentCapture {
             || (!self.fixed_shot_mode && self.pairs_written >= MAX_LEVEL_PAIRS)
             || (self.fixed_shot_mode && self.fixed_shot_written)
         {
+            return false;
+        }
+        if self.fixed_shot_mode && !self.shot_armed_this_present {
             return false;
         }
         if texture.format() != self.format
@@ -330,6 +719,24 @@ impl EarthDescentCapture {
     }
 
     pub fn submitted_frame(&mut self, device: &wgpu::Device, copied: bool, present_serial: u64) {
+        if copied && self.shot_armed_this_present {
+            if self.shot_pending_serial.is_none() {
+                self.shot_pending_serial = Some(present_serial);
+                log::info!(
+                    "Earth BMNG fixed-horizon capture: first shot submitted present_serial={present_serial}"
+                );
+            } else {
+                log::warn!(
+                    "Earth BMNG fixed-horizon capture: duplicate submit ignored; pending_serial={:?}",
+                    self.shot_pending_serial
+                );
+                return;
+            }
+        }
+        if self.fixed_shot_mode && self.shot_armed_this_present && !copied {
+            self.shot_retry_armed = true;
+            return;
+        }
         if !copied || self.finished {
             return;
         }
@@ -401,11 +808,17 @@ impl EarthDescentCapture {
                         }
                     };
                     self.readback_slots[slot_index].buffer.unmap();
-                    self.ingest_mapped_frame(frame);
+                    self.ingest_mapped_frame(device, frame);
                     return;
                 }
                 Ok(Err(error)) => {
                     log::warn!("Earth BMNG descent capture: map failed: {error:?}");
+                    if self.fixed_shot_mode
+                        && self.shot_pending_serial == Some(in_flight.present_serial)
+                    {
+                        self.shot_pending_serial = None;
+                        self.shot_retry_armed = true;
+                    }
                     return;
                 }
                 Err(mpsc::TryRecvError::Empty) => {
@@ -417,21 +830,22 @@ impl EarthDescentCapture {
                 }
                 Err(mpsc::TryRecvError::Disconnected) => {
                     log::warn!("Earth BMNG descent capture: map callback disconnected");
+                    if self.fixed_shot_mode
+                        && self.shot_pending_serial == Some(in_flight.present_serial)
+                    {
+                        self.shot_pending_serial = None;
+                        self.shot_retry_armed = true;
+                    }
                     return;
                 }
             }
         }
     }
 
-    fn ingest_mapped_frame(&mut self, frame: MappedFrame) {
+    fn ingest_mapped_frame(&mut self, device: &wgpu::Device, frame: MappedFrame) {
         if self.fixed_shot_mode {
-            if fixed_one_shot_ready(
-                true,
-                self.fixed_shot_written,
-                frame.present_serial,
-                self.fixed_warmup_presents,
-            ) {
-                self.write_fixed_horizon_shot(frame);
+            if self.shot_pending_serial == Some(frame.present_serial) {
+                self.write_fixed_horizon_shot(device, frame);
             }
             return;
         }
@@ -457,7 +871,7 @@ impl EarthDescentCapture {
         self.prior_presented = Some(frame);
     }
 
-    fn write_fixed_horizon_shot(&mut self, frame: MappedFrame) {
+    fn write_fixed_horizon_shot(&mut self, device: &wgpu::Device, frame: MappedFrame) {
         if self.fixed_shot_written {
             return;
         }
@@ -480,8 +894,9 @@ impl EarthDescentCapture {
             .unwrap_or("");
         let manifest = self.output_dir.join("fixed_horizon.jsonl");
         let line = format!(
-            "{{\"mode\":\"fixed_horizon_oblique\",\"present_serial\":{},\"wall_ms\":{},\"altitude_m\":{:.6},\"bmng_indexed_env\":{},\"bmng_publication_zoom\":{},\"bmng_publication_window\":\"{}\",\"warmup_presents\":{},\"trace_arm\":\"{}\",\"png\":\"{}\",\"swapchain_format\":\"{:?}\",\"queue_order\":\"render+ui_then_copy_same_submit\"}}\n",
+            "{{\"mode\":\"fixed_horizon_oblique\",\"present_serial\":{},\"ray_ready_drawn_frames\":{},\"wall_ms\":{},\"altitude_m\":{:.6},\"bmng_indexed_env\":{},\"bmng_publication_zoom\":{},\"bmng_publication_window\":\"{}\",\"warmup_ray_frames\":{},\"trace_arm\":\"{}\",\"png\":\"{}\",\"swapchain_format\":\"{:?}\",\"queue_order\":\"render+ui_then_copy_same_submit\"}}\n",
             frame.present_serial,
+            self.ray_ready_drawn_frames,
             frame.wall_ms,
             self.fixed_altitude_m,
             bmng_env,
@@ -489,7 +904,7 @@ impl EarthDescentCapture {
                 .map(|z| z.to_string())
                 .unwrap_or_else(|| "null".into()),
             publication_window,
-            self.fixed_warmup_presents,
+            self.fixed_warmup_ray_frames,
             self.trace_arm,
             path.file_name().and_then(|s| s.to_str()).unwrap_or(""),
             self.format,
@@ -502,13 +917,87 @@ impl EarthDescentCapture {
         {
             log::warn!("Earth BMNG fixed-horizon capture: manifest: {error}");
         }
+        if self.pending_limb_roi_after_shot {
+            if let Err(error) = self.write_limb_roi_report(device, frame.present_serial) {
+                log::warn!("Earth BMNG fixed-horizon limb ROI: {error}");
+            }
+            self.pending_limb_roi_after_shot = false;
+        }
+        self.shot_pending_serial = None;
         self.fixed_shot_written = true;
         self.finished = true;
         log::info!(
-            "Earth BMNG fixed-horizon capture: wrote one-shot png serial={} altitude_m={:.3} bmng_indexed_env={bmng_env} publication_zoom={publication_zoom:?}; capture stopped",
+            "Earth BMNG fixed-horizon capture: wrote one-shot png serial={} ray_ready_frames={} altitude_m={:.3} bmng_indexed_env={bmng_env} publication_zoom={publication_zoom:?}; capture stopped",
             frame.present_serial,
+            self.ray_ready_drawn_frames,
             self.fixed_altitude_m
         );
+    }
+
+    fn write_limb_roi_report(&mut self, device: &wgpu::Device, present_serial: u64) -> Result<(), String> {
+        let Some(buffers) = self.limb_roi.clone() else {
+            return Err("limb ROI buffers missing".into());
+        };
+        let rect = buffers.rect;
+        let hit_bytes = blocking_map_buffer(device, &buffers.hit0)?;
+        let in_bytes = blocking_map_buffer(device, &buffers.atmos_in)?;
+        let out_bytes = blocking_map_buffer(device, &buffers.atmos_out)?;
+        let mut peaks_json = String::new();
+        for (i, peak) in LIMB_PEAKS_PNG.iter().enumerate() {
+            let (rx, ry) = png_peak_to_render(*peak, &rect);
+            let lx = rx.saturating_sub(rect.origin_x);
+            let ly = ry.saturating_sub(rect.origin_y);
+            let h = sample_roi_rgba32f(&hit_bytes, buffers.hit0_bytes_per_row, lx, ly);
+            let depth_sign = if h[3] > 0.0 {
+                1
+            } else if h[3] < 0.0 {
+                -1
+            } else {
+                0
+            };
+            let ai = sample_roi_rgba16f(&in_bytes, buffers.atmos_in_bytes_per_row, lx, ly);
+            let ao = sample_roi_rgba16f(&out_bytes, buffers.atmos_out_bytes_per_row, lx, ly);
+            let lum = |c: [f32; 4]| 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+            if i > 0 {
+                peaks_json.push(',');
+            }
+            peaks_json.push_str(&format!(
+                "{{\"png\":[{},{}],\"render\":[{},{}],\"hit0_w_sign\":{depth_sign},\"hit0_w\":{:.6e},\"atmos_in_rgb\":[{:.6e},{:.6e},{:.6e}],\"atmos_out_rgb\":[{:.6e},{:.6e},{:.6e}],\"luma_in\":{:.6e},\"luma_out\":{:.6e}}}",
+                peak.0,
+                peak.1,
+                rx,
+                ry,
+                h[3],
+                ai[0],
+                ai[1],
+                ai[2],
+                ao[0],
+                ao[1],
+                ao[2],
+                lum(ai),
+                lum(ao),
+            ));
+        }
+        let manifest = self.output_dir.join("fixed_horizon_limb_roi.jsonl");
+        let line = format!(
+            "{{\"present_serial\":{present_serial},\"ray_ready_drawn_frames\":{},\"png_size\":[{},{}],\"render_size\":[{},{}],\"roi_render_origin\":[{},{}],\"roi_render_size\":[{},{}],\"formats\":{{\"hit0\":\"Rgba32Float\",\"atmos\":\"Rgba16Float\"}},\"samples\":[{peaks_json}],\"queue_order\":\"pro_atmosphere_then_copy_same_submit\"}}\n",
+            self.ray_ready_drawn_frames,
+            rect.png_width,
+            rect.png_height,
+            rect.render_width,
+            rect.render_height,
+            rect.origin_x,
+            rect.origin_y,
+            rect.width,
+            rect.height,
+        );
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&manifest)
+            .and_then(|mut file| std::io::Write::write_all(&mut file, line.as_bytes()))
+            .map_err(|error| error.to_string())?;
+        Ok(())
     }
 
     fn write_pair(&mut self, before: MappedFrame, after: MappedFrame, witness: &BmngLevelPublicationWitness) {
@@ -587,6 +1076,66 @@ impl EarthDescentCapture {
         self.copy_slot = 0;
         self.prior_presented = None;
         log::info!("Earth BMNG descent capture: resized readback to {width}x{height}");
+    }
+}
+
+fn half_bits_to_f32(word: u16) -> f32 {
+    let sign = if word & 0x8000 == 0 { 1.0 } else { -1.0 };
+    let exponent = (word >> 10) & 31;
+    let fraction = word & 1023;
+    match exponent {
+        0 => sign * f32::from(fraction) * 2.0_f32.powi(-24),
+        31 => {
+            if fraction == 0 {
+                sign * f32::INFINITY
+            } else {
+                f32::NAN
+            }
+        }
+        _ => {
+            sign * (1.0 + f32::from(fraction) / 1024.0)
+                * 2.0_f32.powi(i32::from(exponent) - 15)
+        }
+    }
+}
+
+fn sample_roi_rgba32f(mapped: &[u8], bytes_per_row: u32, x: u32, y: u32) -> [f32; 4] {
+    let off = (y * bytes_per_row + x * 16) as usize;
+    std::array::from_fn(|c| {
+        let start = off + c * 4;
+        f32::from_le_bytes(mapped[start..start + 4].try_into().unwrap())
+    })
+}
+
+fn sample_roi_rgba16f(mapped: &[u8], bytes_per_row: u32, x: u32, y: u32) -> [f32; 4] {
+    let off = (y * bytes_per_row + x * 8) as usize;
+    std::array::from_fn(|c| {
+        let start = off + c * 2;
+        half_bits_to_f32(u16::from_le_bytes(mapped[start..start + 2].try_into().unwrap()))
+    })
+}
+
+fn blocking_map_buffer(device: &wgpu::Device, buffer: &wgpu::Buffer) -> Result<Vec<u8>, String> {
+    let (tx, rx) = mpsc::channel();
+    buffer.slice(..).map_async(wgpu::MapMode::Read, move |result| {
+        let _ = tx.send(result);
+    });
+    loop {
+        device.poll(wgpu::Maintain::Wait);
+        match rx.try_recv() {
+            Ok(Ok(())) => {
+                let mapped = buffer.slice(..).get_mapped_range();
+                let bytes = mapped.to_vec();
+                drop(mapped);
+                buffer.unmap();
+                return Ok(bytes);
+            }
+            Ok(Err(error)) => return Err(format!("buffer map failed: {error:?}")),
+            Err(mpsc::TryRecvError::Empty) => continue,
+            Err(mpsc::TryRecvError::Disconnected) => {
+                return Err("buffer map callback disconnected".into());
+            }
+        }
     }
 }
 
@@ -697,5 +1246,76 @@ mod tests {
         assert!(fixed_one_shot_ready(true, false, 120, 120));
         assert!(!fixed_one_shot_ready(true, true, 200, 120));
         assert!(!fixed_one_shot_ready(false, false, 200, 120));
+    }
+
+    #[test]
+    fn limb_roi_maps_png_region_with_padding_to_render() {
+        let rect = limb_roi_render_rect(800, 450, 640, 400);
+        assert!(rect.width >= 90 && rect.height >= 18);
+        let (x, y) = png_peak_to_render(LIMB_PEAKS_PNG[0], &rect);
+        let scale_x = 640.0 / 800.0;
+        let scale_y = 400.0 / 450.0;
+        assert!((x as f64 - 502.0 * scale_x).abs() < 1.5);
+        assert!((y as f64 - 403.0 * scale_y).abs() < 1.5);
+    }
+
+    #[derive(Default)]
+    struct FixedShotPinHarness {
+        ray_frames: u64,
+        latched: bool,
+        pending: Option<u64>,
+        armed: bool,
+        retry: bool,
+        in_flight_map: bool,
+    }
+
+    impl FixedShotPinHarness {
+        fn begin_frame(&mut self) {
+            self.armed = false;
+        }
+
+        fn note_planet_draw(&mut self, warmup: u64) {
+            if self.pending.is_some() || self.in_flight_map {
+                return;
+            }
+            self.ray_frames = self.ray_frames.saturating_add(1);
+            if !fixed_one_shot_ready(true, false, self.ray_frames, warmup) {
+                return;
+            }
+            if self.retry {
+                self.armed = true;
+                self.retry = false;
+                return;
+            }
+            if self.latched {
+                return;
+            }
+            self.latched = true;
+            self.armed = true;
+        }
+
+        fn submit_copy(&mut self, serial: u64) {
+            if self.armed && self.pending.is_none() {
+                self.pending = Some(serial);
+                self.in_flight_map = true;
+            }
+        }
+    }
+
+    #[test]
+    fn fixed_shot_pins_serial_across_two_frame_map_latency() {
+        let warmup = 2u64;
+        let mut h = FixedShotPinHarness::default();
+        h.begin_frame();
+        h.note_planet_draw(warmup);
+        h.begin_frame();
+        h.note_planet_draw(warmup);
+        assert!(h.armed);
+        h.submit_copy(10);
+        assert_eq!(h.pending, Some(10));
+        h.begin_frame();
+        h.note_planet_draw(warmup);
+        assert!(!h.armed, "must not re-arm while map pending");
+        assert_eq!(h.pending, Some(10));
     }
 }

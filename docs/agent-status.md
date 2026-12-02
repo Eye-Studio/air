@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Earth fixed-horizon LIVE limb ROI + one-shot serial pin (2026-12-02)
+
+Worktree `earth-live-limb-serial-227b23a0`. Integrated allowed candidate from
+`earth-live-limb-roi-borrow-fix-93d3b266` (limb ROI pro readback, ray-ready warmup frames).
+**Fix:** fixed one-shot pins `shot_pending_serial` until map/write completes — no re-arm, ROI
+stage, or swapchain copy while pending; retry only after explicit map failure. Warmup counts
+`GameSceneKind::Planet` ray-ready draws only (renderer), not `ActiveScene::Planet` pattern match.
+Logs first `shot armed` / `shot submitted`. Unit tests: `fixed_shot_pins_serial_across_two_frame_map_latency`,
+`limb_roi_maps_png_region_with_padding_to_render`, prior capture tests unchanged for moving pairs.
+
+**Scope:** `native/src/gfx/earth_descent_capture.rs`, `renderer.rs`, `pro_frame.rs`, `lib.rs`,
+`docs/agent-status.md`.
+
+**Checks (this worker):** **No** `cargo`/`npm` per task gate. **Open:** coordinator release build;
+Vulkan fixed-horizon LIVE + limb ROI runtime; PNG QA; MetalFX/runtime GPU claims. Moving z3–z7
+pair capture path unchanged.
+
 ## Earth fixed-horizon stage isolation overrides (2026-12-02)
 
 Worktree `earth-horizon-post-controls-33ef7d5e`. **Scope:** `native/src/lib.rs`,

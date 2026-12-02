@@ -239,6 +239,8 @@ pub struct ProFrameTargets {
     rigid: Option<RigidCompositionTargets>,
     scene: wgpu::Texture,
     focus: wgpu::Texture,
+    /// Opt-in fixed-horizon limb QA: copy gbufHit0 / atmosphere in+out after atmosphere on the PNG shot frame only.
+    pub(crate) limb_roi_shot: bool,
 }
 
 struct CharacterTargets {
@@ -614,6 +616,7 @@ impl ProFrameGraph {
             rigid: None,
             scene: scene.clone(),
             focus: focus.clone(),
+            limb_roi_shot: false,
         })
     }
     pub fn encode(
@@ -729,9 +732,11 @@ impl ProFrameGraph {
             p.stamp(encoder, 2);
         }
         let mut atmosphere = &targets.base_atmosphere;
+        let mut atmosphere_input = targets.direct.output();
         if let (Some(pass), Some((glass, bindings))) = (&self.early_glass, &mut targets.early_glass) {
             pass.encode_profiled(device, encoder, view, glass, profile)?;
             atmosphere = bindings;
+            atmosphere_input = glass.output();
         }
         if let (Some((glass_pass, specular_pass)), Some(ref mut r)) =
             (&self.reflection, &mut targets.reflection)
@@ -749,7 +754,14 @@ impl ProFrameGraph {
             if let Some(p) = profile {
                 p.stamp(encoder, 4);
             }
-            atmosphere = if use_specular { &r.atmosphere_specular } else { &r.atmosphere_glass };
+            let glass_image = r.glass.as_ref().map(|g| g.output()).unwrap_or(targets.direct.output());
+            atmosphere = if use_specular {
+                atmosphere_input = r.specular.output();
+                &r.atmosphere_specular
+            } else {
+                atmosphere_input = glass_image;
+                &r.atmosphere_glass
+            };
             let use_gloss = options.glossy && self.glossy.is_some() && r.glossy.is_some();
             if use_gloss {
                 self.glossy.as_ref().unwrap().encode(
@@ -759,6 +771,7 @@ impl ProFrameGraph {
                     r.glossy.as_mut().unwrap(),
                 )?;
                 atmosphere = r.atmosphere_glossy.as_ref().unwrap();
+                atmosphere_input = r.glossy.as_ref().unwrap().output();
             }
             if let Some(p) = profile {
                 p.stamp(encoder, 5);
@@ -773,6 +786,7 @@ impl ProFrameGraph {
                     .ok_or("Indirect image bindings missing")?;
                     pass.encode(encoder, view, bindings)?;
                     atmosphere = r.atmosphere_indirect.as_ref().unwrap();
+                    atmosphere_input = r._indirect_image.as_ref().expect("indirect image");
                 }
             }
             if let Some(p) = profile {
@@ -784,6 +798,16 @@ impl ProFrameGraph {
             }
         }
         self.atmosphere.encode(encoder, view, atmosphere)?;
+        #[cfg(target_os = "windows")]
+        if targets.limb_roi_shot {
+            super::earth_descent_capture::encode_fixed_limb_roi_pro_copies(
+                encoder,
+                &targets.primary.textures()[0],
+                atmosphere_input,
+                &targets._fx,
+            )?;
+            targets.limb_roi_shot = false;
+        }
         if let (Some(rigid), Some(captured)) = (rigid, rigid_view) {
             let inputs = targets.rigid.as_ref().unwrap();
             let hit = &targets.primary.textures()[0];

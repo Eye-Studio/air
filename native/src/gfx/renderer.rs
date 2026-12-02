@@ -38,7 +38,7 @@ use crate::world::relief_packet::GlobalReliefPacket;
 use crate::gfx::textures::SceneTextures;
 use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
 use crate::presentation::EyeProjection;
-use crate::scene::{ActiveScene, SceneGpuData};
+use crate::scene::{ActiveScene, GameSceneKind, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
 
@@ -1398,6 +1398,13 @@ impl GpuRenderer {
             })?;
         let (render_w, render_h) = (prepared.render_w, prepared.render_h);
         let ray_ready = self.is_ray_ready();
+        #[cfg(target_os = "windows")]
+        if let Some(capture) = self.earth_descent_capture.as_mut() {
+            let planet_draw = draw_scene
+                && ray_ready
+                && scene.kind() == GameSceneKind::Planet;
+            capture.note_ray_ready_drawn_frame(planet_draw);
+        }
         let profile_slot = prepared.profile_slot;
         let character_at = std::time::Instant::now();
         let surface = self
@@ -2421,6 +2428,25 @@ impl GpuRenderer {
                     .unwrap_or(true),
                 "presentation encode expects an eye projection"
             );
+            #[cfg(target_os = "windows")]
+            {
+                if temporal == GameplayTemporalPolicy::Window {
+                    if let (Some(capture), Some(serial)) = (
+                        self.earth_descent_capture.as_mut(),
+                        descent_capture_serial,
+                    ) {
+                        let staged = capture.stage_limb_roi_pro_copy(
+                            &self.device,
+                            Some(serial),
+                            target.width,
+                            target.height,
+                            render_w,
+                            render_h,
+                        );
+                        self.graph_targets.as_mut().unwrap().limb_roi_shot = staged;
+                    }
+                }
+            }
             graph.encode_scene_fog_profiled(
                 &self.device,
                 encoder,

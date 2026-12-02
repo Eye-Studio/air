@@ -67,6 +67,8 @@ fn bmng_descent_oblique_requested() -> bool {
         && std::env::var("AIR_NATIVE_BMNG_DESCENT_OBLIQUE").as_deref() == Ok("1")
 }
 
+/// Windows LIVE fixed-horizon QA: optional limb ROI pro readback (gbufHit0 + atmosphere in/out)
+/// on the single PNG shot submit; see `AIR_NATIVE_BMNG_DESCENT_FIXED_LIMB_ROI=1`.
 fn bmng_descent_fixed_horizon_requested() -> bool {
     cfg!(target_os = "windows")
         && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1")
