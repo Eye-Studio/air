@@ -216,8 +216,11 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     if (typeof stellarRadiometry !== 'boolean') throw TypeError('Stellar radiometry must be boolean');
     const root = window.EngineShaderChunks.webgpuRay;
     const range = window.EngineWgslModuleSelector.functionRange;
-    let sky = range(root.createRaySkyWGSL({stellarRadiometry}), 'getSkyColorInternal').text;
-    const [beforeSky, afterSky] = splitOnce(sky, 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32, stratifyUv: vec2f) -> vec3f {');
+    let sky = range(root.createRaySkyWGSL({ stellarRadiometry, primarySkyFootprint: false }), 'getSkyColorInternal').text;
+    const signature = sky.includes('stratifyUv: vec2f')
+      ? 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32, stratifyUv: vec2f) -> vec3f {'
+      : 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {';
+    const [beforeSky, afterSky] = splitOnce(sky, signature);
     sky = beforeSky + `fn ${functionName}(rd: vec3f, atmosphere: vec4f, skyQueries: vec2f) -> vec3f {` + afterSky;
     const [beforeBody, afterBody] = splitOnce(sky, '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);');
     sky = beforeBody + '  let bodyBlockRay = skyQueries.x;' + afterBody;
@@ -225,10 +228,15 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     sky = beforeSun + '    let sunViewOd = skyQueries.y;' + afterSun;
     const [beforeAtmosphere, afterAtmosphere] = splitOnce(sky, '  // Reuse the identical body query above; positive roots clip the same segment.\n  let atmosphere = integrateAtmosphereSegment(rd, bodyBlockRay, false);\n');
     sky = beforeAtmosphere + afterAtmosphere;
-    const cloudBlock = `  if (allowClouds > 0.5) {
+    const primaryCloudBlock = `  if (allowClouds > 0.5) {
     let clouds = integratePrimarySkyClouds(rd, stratifyUv, -1.0);
     sky = sky * (1.0 - clouds.a) + clouds.rgb;
   }`;
+    const legacyCloudBlock = `  if (allowClouds > 0.5) {
+    let clouds = integrateClouds(rd, -1.0);
+    sky = sky * (1.0 - clouds.a) + clouds.rgb;
+  }`;
+    const cloudBlock = sky.includes('integratePrimarySkyClouds(rd, stratifyUv') ? primaryCloudBlock : legacyCloudBlock;
     const [beforeClouds, afterClouds] = splitOnce(sky, cloudBlock);
     sky = beforeClouds + afterClouds;
     return sky;

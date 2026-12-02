@@ -22,7 +22,7 @@
     { fn: 'createRayCharacterWGSL' },
     { fn: 'createRayStarsWGSL' },
     { fn: 'createRayAtmosphereWGSL', args: ['atmosphereOptions'] },
-    { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
+    { fn: 'createRayCloudsWGSL', args: ['cloudOptions'] },
     { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
     { fn: 'createRayLineLightsWGSL' },
     { fn: 'createRayBoxMaterialsWGSL' },
@@ -48,7 +48,7 @@
 
   const SKY_STACK = [
     { fn: 'createRayAtmosphereWGSL', args: ['atmosphereOptions'] },
-    { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
+    { fn: 'createRayCloudsWGSL', args: ['cloudOptions'] },
     { fn: 'createRayStarsWGSL' },
     { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
   ];
@@ -406,6 +406,7 @@
     }
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
     const pointDiffuseSky = passId === 'indirect' && params?.pointDiffuseSky !== false;
+    const primarySkyFootprint = passId === 'direct';
     const resolvedParams = {
       ...params,
       sceneOptions: { orbitalGeometry: params?.orbitalGeometry !== false },
@@ -413,7 +414,15 @@
       atmosphereOptions: { pointDiffuseSky },
       shadingOptions: { pointDiffuseSky, physicalIndirect: passId === 'indirect' && params?.physicalIndirect !== false,
         renderSampleTick: passId === 'indirect' && params?.renderSampleTick !== false },
-      skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true, pointDiffuseSky },
+      cloudOptions: {
+        cloudTransport: params?.cloudTransport !== false,
+        primarySkyFootprint,
+      },
+      skyOptions: {
+        proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true,
+        pointDiffuseSky,
+        primarySkyFootprint,
+      },
       rayIntersectionsOptions: {
         worldGeometry: params?.worldGeometry,
         globalRelief: POST_TARGET_PASSES.has(passId) ? false : params?.globalRelief,
