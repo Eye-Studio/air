@@ -11,6 +11,21 @@ Active mutation and separate CPU-BVH/GPU-refit paths unchanged.525056bytes saved
 per absent frame at8192tri capacity. Five CPU tests+actual five-state GPU bytes
 pass; upload reduction only, no FPS/queue-tail cause or native parity claim.
 
+Native shadow-packet finite gate (integrated): `native/src/gfx/scene_buffers.rs`
+`upload_character` keeps the same admission contract—nonzero size, device
+capacity limits, identical error text, unchanged shadow-BVH bytes and WGSL
+consumer. Non-finites are rejected through `character_shadow_packet_all_finite`:
+portable 8-word (`CHARACTER_SHADOW_PACKET_FINITE_CHUNK`) IEEE-754 exponent-bit
+chunks, bit-equivalent to per-element `f32::is_finite` (normals, subnormals,
+±0); no `unsafe`, fast-math, or target intrinsics. Unit oracle:
+`character_shadow_packet_finite_tests` in the same module. Diagnostic profiler and
+GPU-refit cost experiments stay isolated; only this validation scan ships.
+Warm Vulkan RTX 3060 Ti Earth `640×400`, fixed pose ~802393 m, B/A/B arms
+`9×120` presented windows: median of window-medians for validation +
+`queue.write_buffer` 1.06465 / 1.5444 / 1.2016 ms (B1 / A / B2). Microbench on
+the upload stage only—not total GPU transfer, not overall FPS/native parity.
+Coordinator A/B stderr: `D:/AirBmngSeamQA/earth-scan-bab-{B1,A,B2}.stderr.log`.
+
 Fallback ownership: ../../docs/character-fallback-owner-release-2026-11-11.md.
 Character pass owns/reuses its two dummy textures through binding replacement,
 destroys only owned textures on disposal. Real two-owner4x8B leak was verified
