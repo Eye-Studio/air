@@ -7,6 +7,7 @@
  *     Write generated outputs under <path> (tests use a temp dir; default is
  *     native/shaders/generated). Never implied by CWD alone.
  */
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -125,6 +126,7 @@ const outDir = resolveOutDir(process.argv);
 const stagedDir = join(outDir, STAGED_SUBDIR);
 
 const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
+ctx.window.EngineDirectionalShadowQaDigest = (text) => createHash('sha256').update(text).digest('hex');
 registerWaterSecondaryGeometry(ctx.window);
 registerOverviewReliefSource(ctx.window);
 registerRegionalReliefSource(ctx.window);
@@ -241,6 +243,23 @@ if (reconstructedGlassQA !== undefined && !['0', '1'].includes(reconstructedGlas
 }
 if (reconstructedGlassQA === '1' && glassSkyStageOptIn) {
   throw Error('Reconstructed Glass QA cannot be combined with Glass Sky');
+}
+
+/** Strict opt-in: unset/empty/0 baseline; 1 rewrites dry-relief Glass/Specular solar-lighting only. */
+function resolveDirectionalShadowQaOptIn() {
+  const raw = process.env.AIR_NATIVE_DIRECTIONAL_SHADOW_QA;
+  if (raw === undefined || raw === '' || raw === '0') return false;
+  if (raw === '1') return true;
+  throw new Error(
+    `Invalid AIR_NATIVE_DIRECTIONAL_SHADOW_QA=${JSON.stringify(raw)}; expected unset, 0, or 1`,
+  );
+}
+const directionalShadowQaOptIn = resolveDirectionalShadowQaOptIn();
+if (directionalShadowQaOptIn && reconstructedGlassQA === '1') {
+  throw new Error('Directional shadow QA cannot be combined with reconstructed Glass QA');
+}
+if (directionalShadowQaOptIn && glassSkyStageOptIn) {
+  throw new Error('Directional shadow QA cannot be combined with Glass Sky stage export');
 }
 
 /**
@@ -543,10 +562,32 @@ for (const profile of NATIVE_PROFILES) {
     const stageList = resolveContractStages(contract, graphParams);
     const reconstructed = reconstructedGlassQA === '1'
       && profile.id === 'world-dry-relief' && contract.id === 'glass';
-    const graph = reconstructed
+    let graph = reconstructed
       ? manifest.buildGlassTransportWGSL(ray, graphParams, { reconstructLeaf: true })
       : contract.build(graphParams);
+    if (directionalShadowQaOptIn
+        && profile.id === 'world-dry-relief'
+        && (contract.id === 'glass' || contract.id === 'specular')) {
+      if (!ctx.window.EngineDirectionalShadowQa?.applyOrbitDirectionalShadowGraph) {
+        throw new Error('Shared directional shadow QA builder missing');
+      }
+      graph = ctx.window.EngineDirectionalShadowQa.applyOrbitDirectionalShadowGraph(
+        graph,
+        ctx.window.EngineGlassTransportBuilder.functionRange,
+        ctx.window.EngineLightingStageBuilder.DIRECTIONAL_SHADOW_QA_SOLAR_FILES,
+      );
+    }
     writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
+    if (directionalShadowQaOptIn && profile.id === 'world-dry-relief') {
+      if (contract.id === 'glass' && graph.files['glass-solar-lighting.wgsl']) {
+        writeWgsl(join(qaDir, 'orbit-directional-shadow-glass-solar-lighting.wgsl'),
+          graph.files['glass-solar-lighting.wgsl']);
+      }
+      if (contract.id === 'specular' && graph.files['specular-solar-lighting.wgsl']) {
+        writeWgsl(join(qaDir, 'orbit-directional-shadow-specular-solar-lighting.wgsl'),
+          graph.files['specular-solar-lighting.wgsl']);
+      }
+    }
     if (profile.id === 'world-dry-relief' && contract.id === 'glass') {
       const compact = manifest.buildGlassTransportWGSL(
         ray, { ...graphParams, glassSkyStage: false }, { reconstructLeaf: true },
