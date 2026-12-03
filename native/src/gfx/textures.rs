@@ -395,7 +395,7 @@ impl DecodedSceneTextures {
 
         let ground_view = ground.create_view(&wgpu::TextureViewDescriptor::default());
         let night_view = night.create_view(&wgpu::TextureViewDescriptor::default());
-        let terrain_view = terrain.create_view(&wgpu::TextureViewDescriptor::default());
+        let terrain_view = terrain.create_view(&terrain_imagery_view_descriptor());
         let lab_floor_view = lab_floor.create_view(&wgpu::TextureViewDescriptor::default());
         let lab_wall_view = lab_wall.create_view(&wgpu::TextureViewDescriptor::default());
         let lab_ceiling_view = lab_ceiling.create_view(&wgpu::TextureViewDescriptor::default());
@@ -718,7 +718,7 @@ impl SceneTextures {
             sampler,
             ground_view: view(),
             night_view: view(),
-            terrain_view: terrain.create_view(&wgpu::TextureViewDescriptor::default()),
+            terrain_view: terrain.create_view(&terrain_imagery_view_descriptor()),
             lab_floor_view: view(),
             lab_wall_view: view(),
             lab_ceiling_view: view(),
@@ -739,6 +739,15 @@ fn create_solid_texture(
     upload_rgba(device, queue, &rgba, 1, 1)
 }
 
+fn terrain_imagery_view_descriptor() -> wgpu::TextureViewDescriptor<'static> {
+    wgpu::TextureViewDescriptor {
+        dimension: Some(wgpu::TextureViewDimension::D2Array),
+        base_array_layer: 0,
+        array_layer_count: Some(1),
+        ..Default::default()
+    }
+}
+
 fn create_terrain_texture(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::Texture {
     let mut pixels = vec![0u8; 256 * 256 * 4];
     for i in 0..(256 * 256) {
@@ -747,7 +756,57 @@ fn create_terrain_texture(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::T
         pixels[i * 4 + 2] = 255;
         pixels[i * 4 + 3] = 255;
     }
-    upload_rgba(device, queue, &pixels, 256, 256)
+    upload_rgba_array_layer(device, queue, &pixels, 256, 256, 0)
+}
+
+fn upload_rgba_array_layer(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    rgba: &[u8],
+    width: u32,
+    height: u32,
+    layer: u32,
+) -> wgpu::Texture {
+    let texture = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("terrain-imagery-array"),
+        size: wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: wgpu::TextureFormat::Rgba8Unorm,
+        usage: wgpu::TextureUsages::TEXTURE_BINDING
+            | wgpu::TextureUsages::COPY_DST
+            | wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+    });
+    queue.write_texture(
+        wgpu::TexelCopyTextureInfo {
+            texture: &texture,
+            mip_level: 0,
+            origin: wgpu::Origin3d {
+                x: 0,
+                y: 0,
+                z: layer,
+            },
+            aspect: wgpu::TextureAspect::All,
+        },
+        rgba,
+        wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(4 * width),
+            rows_per_image: Some(height),
+        },
+        wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+    );
+    texture
 }
 
 fn upload_rgba(

@@ -109,7 +109,9 @@ struct FragmentOutput {
 @group(0) @binding(2) var groundSampler: sampler;
 @group(0) @binding(3) var groundTexture: texture_2d<f32>;
 @group(0) @binding(4) var nightTexture: texture_2d<f32>;
-@group(0) @binding(5) var terrainTexture: texture_2d<f32>;
+// Foundation: one array layer (index 0) until multi-layer BMNG atlas is admitted.
+const TERRAIN_IMAGERY_LAYER: u32 = 0u;
+@group(0) @binding(5) var terrainTexture: texture_2d_array<f32>;
 @group(0) @binding(6) var<storage, read> boxes: array<BoxPrim>;
 @group(0) @binding(7) var<storage, read> characterTris: array<f32>;
 @group(0) @binding(8) var characterColorMap: texture_2d<f32>;

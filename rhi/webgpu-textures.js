@@ -253,7 +253,7 @@
   function createTerrainTexture(device, surfaceImagery) {
     const size = surfaceImagery ? 1024 : 1;
     const texture = device.createTexture({
-      size: [size, size],
+      size: [size, size, 1],
       mipLevelCount: surfaceImagery ? 11 : undefined,
       format: 'rgba8unorm-srgb',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
@@ -266,10 +266,10 @@
       terrainPlaceholder[i * 4 + 3] = 255;
     }
     device.queue.writeTexture(
-      { texture },
+      { texture, origin: { x: 0, y: 0, z: 0 } },
       terrainPlaceholder,
       { bytesPerRow: size * 4 },
-      [size, size]
+      [size, size, 1]
     );
     return texture;
   }
@@ -355,7 +355,7 @@
       terrainTileUniform.fill(0);
       device.queue.copyExternalImageToTexture(
         { source: sample.image },
-        { texture: terrainTexture },
+        { texture: terrainTexture, origin: { x: 0, y: 0, z: 0 } },
         [1024, 1024]
       );
       const checkOpen=()=>{if(imageryDisposed||signal?.aborted||generation!==imageryGeneration)throw Error('Planet imagery upload superseded');};
@@ -374,7 +374,7 @@
       labFloorView: labFloorTexture.createView(),
       labWallView: labWallTexture.createView(),
       labCeilingView: labCeilingTexture.createView(),
-      terrainTextureView: terrainTexture.createView(),
+      terrainTextureView: terrainTexture.createView({ dimension: '2d-array' }),
       characterColorView: characterColorTexture.createView(),
       characterNormalView: characterNormalTexture.createView(),
       characterMetallicView: characterMetallicTexture.createView(),

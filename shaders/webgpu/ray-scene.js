@@ -28,7 +28,7 @@ fn sampleGroundTexture(normal: vec3f, footprint: f32) -> vec3f {
       let metersPerTexel = uGravityBodyRadius() * 3.14159265 / 180.0
         * (u.terrainTile.x-u.terrainTile.w) / tileSize.y;
       let lod = clamp(log2(max(footprint/max(metersPerTexel,0.001),1.0)),0.0,log2(tileSize.y));
-      let child = textureSampleLevel(terrainTexture, groundSampler, pixelUv, lod);
+      let child = textureSampleLevel(terrainTexture, groundSampler, pixelUv, TERRAIN_IMAGERY_LAYER, lod);
       // Missing children are transparent. Linear mip filtering stores coverage-weighted color.
       let imagery = child.rgb / max(child.a, 0.000001);
       let border = min(min(tuv.x, 1.0-tuv.x), min(tuv.y, 1.0-tuv.y));
