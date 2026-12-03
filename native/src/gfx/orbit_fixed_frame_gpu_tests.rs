@@ -426,7 +426,32 @@ fn run_fixed_frame(kind: GameSceneKind) {
         assert!(sky_count > 100, "ETOPO capture must exercise primary sky misses");
         let hdr = expected.unwrap();
         println!("ETOPO HDR: sky={sky_count} sha256={:x}", Sha256::digest(&hdr));
-        std::fs::write(path, hdr).unwrap();
+        let path = std::path::PathBuf::from(path);
+        std::fs::write(&path, hdr).unwrap();
+        if std::env::var("AIR_QA_ETOPO_HDR_TURN").as_deref() == Ok("1") {
+            for (i, yaw) in [-12.0_f64, -8., -4., 4., 8., 12.].into_iter().enumerate() {
+                let mut turned_camera = camera.clone();
+                turned_camera.yaw += yaw;
+                let turned_basis = turned_camera.basis_for_scene(&authored);
+                let turned = ViewState {
+                    cam_yaw: turned_camera.yaw as f32,
+                    cam_forward: Some(turned_basis.forward.as_f32()),
+                    cam_right: Some(turned_basis.right.as_f32()),
+                    cam_up: Some(turned_basis.up.as_f32()),
+                    ..view
+                };
+                let uniforms = character.prepare(
+                    &queue, f64::from(frame.time), &turned_camera, &authored, &frame,
+                    WIDTH, HEIGHT, true, Some(&snapshot.character), Some(&snapshot.spheres),
+                ).unwrap();
+                let pixels = render_fixed_orbit_identity(
+                    &device, &queue, &mut graph, &buffers, &frame, &turned, options,
+                    &mut targets, &scene, &textures, &character, &uniforms, surface_shift,
+                );
+                println!("ETOPO HDR turn {yaw:+}: sha256={:x}", Sha256::digest(&pixels.0));
+                std::fs::write(path.with_extension(format!("turn-{i}.rgba16f")), pixels.0).unwrap();
+            }
+        }
         return;
     }
     let material = finite_rgba(

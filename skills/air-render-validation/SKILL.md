@@ -58,6 +58,12 @@ DX12/DXC same fixed capture: 15/10/6 RGB pixels differ, at most one FP16 step
 each. Absolute maxima 1.22e-4/6.10e-5/1.95e-3; 1/0/6 pixels exceed 1e-4
 after quantization. Compare with `node tools/compare-etopo-hdr.mjs BASE CANDIDATE`.
 Motion, multiple viewpoints, WebGPU and cold startup remain unqualified.
+Set `AIR_QA_ETOPO_HDR_TURN=1` for six additional captures at yaw offsets
+-12/-8/-4/+4/+8/+12 degrees, keeping the camera position and sun fixed.
+At 0-degree sun elevation on Vulkan, 5-14 RGB pixels differed per view,
+at most one FP16 step (max absolute 4.88e-4). Each view refreshes ray and
+character projection. This covers a scripted turn, not continuous play,
+temporal history, translation or moving-terrain publication.
 The common Direct graph now owns this opt-in. The browser Earth URL accepts
 `primarySkyBudgetQA=1`; only scalar, dry, global-relief, cloud-transport-off
 banks can change. Web source routing tests and native Cargo/Naga pass; no
