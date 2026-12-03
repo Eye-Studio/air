@@ -22,6 +22,14 @@ run, reflections ready): Direct Prepare 15.10/15.19 -> 0.186/0.186 ->
 Use `AIR_QA_ETOPO_NO_ATMOSPHERE=1` for the middle run, not as a performance
 fix. This isolates the primary-miss atmospheric sky branch, not the
 individual scattering and solar occlusion operations within it.
+Follow-up attribution: temporarily omit only the body-occlusion branch in
+`opticalDepthToSun` in emitted native `world-dry-relief/direct-prepare.wgsl`.
+Same site, atmosphere on and reflections ready: Prepare 0.545/0.544 ms,
+Direct 1.228/1.233 ms, finite surface atmosphere still about 0.20 ms. This
+is a different shader and visibility result, not a pure per-call timing
+or a valid replacement. Source reverted; do not distribute the temporary
+release executable. A correctness-preserving batched/bounded visibility
+method needs explicit sunrise, terrain-horizon and orbit image gates.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
