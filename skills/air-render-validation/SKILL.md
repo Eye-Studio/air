@@ -59,6 +59,14 @@ degree HDR captures from the same resident graph, without relaunching the
 test for each angle. Both batched DX12/DXC horizon captures matched
 their isolated captures byte-for-byte.
 Keep opt-in pending broader exposure and moving-scene verification.
+Exposure/turn stress test: set `AIR_QA_ETOPO_HDR_EXPOSURE_TURN=1` on
+the horizon fixture at +15-degree Sun. It captures yaw -8/+8 degrees
+at exposure 0.25/4, using the resident graph. Vulkan A/B: at 0.25 both
+pass; at 4 both fail the absolute bound despite one FP16 step. Over-limit
+pixels: 2/5; absolute maxima 2.4414e-4/1.2207e-4. Keep the current
+candidate opt-in. Prefer an exposure-aware admission guard or conservative
+fallback, then retest the strict HDR gate; do not reclassify this as a pass.
+Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
 hit coverage (142 Vulkan-only, 35 DX12-only); all exceed 1e-4 RGB.

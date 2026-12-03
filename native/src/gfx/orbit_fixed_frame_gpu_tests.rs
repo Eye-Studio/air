@@ -551,8 +551,17 @@ fn run_fixed_frame(kind: GameSceneKind) {
             }
             frame.sun_dir = original_sun;
         }
-        if std::env::var("AIR_QA_ETOPO_HDR_TURN").as_deref() == Ok("1") {
-            for (i, yaw) in [-12.0_f64, -8., -4., 4., 8., 12.].into_iter().enumerate() {
+        let exposure_turn = std::env::var("AIR_QA_ETOPO_HDR_EXPOSURE_TURN").as_deref() == Ok("1");
+        if exposure_turn || std::env::var("AIR_QA_ETOPO_HDR_TURN").as_deref() == Ok("1") {
+            let cases: &[(f64, f32)] = if exposure_turn {
+                &[(-8., 0.25), (8., 0.25), (-8., 4.), (8., 4.)]
+            } else {
+                &[(-12., 1.), (-8., 1.), (-4., 1.), (4., 1.), (8., 1.), (12., 1.)]
+            };
+            for (i, &(yaw, exposure)) in cases.iter().enumerate() {
+                if exposure_turn {
+                    frame.exposure = exposure;
+                }
                 let mut turned_camera = camera.clone();
                 turned_camera.yaw += yaw;
                 let turned_basis = turned_camera.basis_for_scene(&authored);
@@ -571,8 +580,9 @@ fn run_fixed_frame(kind: GameSceneKind) {
                     &device, &queue, &mut graph, &buffers, &frame, &turned, options,
                     &mut targets, &scene, &textures, &character, &uniforms, surface_shift,
                 );
-                println!("ETOPO HDR turn {yaw:+}: sha256={:x}", Sha256::digest(&pixels.0));
-                std::fs::write(path.with_extension(format!("turn-{i}.rgba16f")), pixels.0).unwrap();
+                println!("ETOPO HDR turn {yaw:+}, exposure {}: sha256={:x}", frame.exposure, Sha256::digest(&pixels.0));
+                let label = if exposure_turn { "exposure-turn" } else { "turn" };
+                std::fs::write(path.with_extension(format!("{label}-{i}.rgba16f")), pixels.0).unwrap();
             }
         }
         return;
