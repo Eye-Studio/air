@@ -19,6 +19,8 @@ pub struct EarthTerrain {
     pub terrain: Vec<f32>,
     pub global_relief: Option<std::sync::Arc<crate::world::relief_packet::GlobalReliefPacket>>,
     pub fine_relief: Option<std::sync::Arc<crate::world::fine_relief::FineReliefWindow>>,
+    pub fine_tiles: Option<std::sync::Arc<crate::world::fine_relief_tiles::FineReliefTiles>>,
+    pub fine_key: Option<crate::world::fine_relief_tiles::FineWindowKey>,
     #[cfg(feature = "native-jolt")]
     pub contact_center: Option<Vec3>,
 }
@@ -54,6 +56,8 @@ pub(super) fn shared() -> (authoring::PlanetGeometry, Vec3, EarthTerrain) {
             terrain: p.terrain,
             global_relief: None,
             fine_relief: None,
+            fine_tiles: None,
+            fine_key: None,
             #[cfg(feature = "native-jolt")]
             contact_center: None,
         },

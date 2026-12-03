@@ -49,6 +49,14 @@ struct PreparedContactUpdate {
     center: math::Vec3,
     packet: Vec<f32>,
     terrain: physics::jolt::TerrainHeightfieldDesc,
+    window: Option<PreparedWindowUpdate>,
+}
+
+#[cfg(feature = "native-jolt")]
+struct PreparedWindowUpdate {
+    key: Option<world::fine_relief_tiles::FineWindowKey>,
+    field: Option<Arc<world::fine_relief::FineReliefWindow>>,
+    words: Option<Vec<f32>>,
 }
 
 struct App {
@@ -136,8 +144,9 @@ impl App {
         if kind == GameSceneKind::Planet {
             if let Some(site) = std::env::var_os("AIR_QA_ETOPO_SITE") {
                 let fine = std::env::var_os("AIR_QA_FINE_WINDOW").map(std::path::PathBuf::from);
+                let tiles = std::env::var_os("AIR_QA_ETOPO60_ROOT").map(std::path::PathBuf::from);
                 match site.to_str().ok_or_else(|| "Invalid AIR_QA_ETOPO_SITE".to_owned())
-                    .and_then(|site| scene::PlanetScene::etopo_qa_spawn_with_fine(site, fine.as_deref())) {
+                    .and_then(|site| scene::PlanetScene::etopo_qa_spawn_with_tiles(site, fine.as_deref(), tiles.as_deref())) {
                     Ok(planet) => self.prepare_scene_load(ActiveScene::Planet(planet)),
                     Err(error) => {
                         log::error!("ETOPO QA site admission: {error}");
@@ -499,6 +508,16 @@ impl App {
         let (Some(relief), Some(resident)) = (terrain.global_relief.as_ref(), terrain.contact_center)
         else { return };
 
+        let requested_key = if terrain.fine_tiles.is_some() {
+            let Ok((lat, lon)) = world::indexed_bmng_imagery_residency::body_fixed_geodetic_degrees(
+                player.position.sub(scene.body_center),
+            ) else { return };
+            let Ok(key) = world::fine_relief_tiles::FineWindowKey::at(lat, lon) else { return };
+            key
+        } else {
+            terrain.fine_key
+        };
+        let change_window = requested_key != terrain.fine_key;
         if let Some(request) = self.contact_request.as_ref() {
             let result = match request.try_recv() {
                 Ok(result) => result,
@@ -509,13 +528,22 @@ impl App {
             self.next_contact_request = now + Duration::from_millis(500);
             match result {
                 Ok(update) => {
-                    if let Err(error) = gpu.replace_relief_contact_terrain(&update.packet, || {
+                    if update.window.as_ref().map_or(terrain.fine_key, |window| window.key) != requested_key {
+                        return;
+                    }
+                    let words = update.window.as_ref().map(|window| window.words.as_deref());
+                    if let Err(error) = gpu.replace_relief_contact_terrain(&update.packet, words, || {
                         player.replace_relief_contact_terrain(update.terrain)
                     }) {
                         log::debug!("ETOPO contact update retained previous terrain: {error}");
                     } else {
                         terrain.terrain = update.packet;
                         terrain.contact_center = Some(update.center);
+                        if let Some(window) = update.window {
+                            terrain.fine_key = window.key;
+                            terrain.fine_relief = window.field;
+                            log::info!("ETOPO fine window published: {:?}", terrain.fine_key);
+                        }
                         log::debug!("ETOPO contact terrain recentered");
                         if self.etopo_qa_crossings_left > 0 {
                             let gap = player.etopo_contact_support_gap();
@@ -530,7 +558,10 @@ impl App {
                         }
                     }
                 }
-                Err(error) => log::warn!("ETOPO contact update preparation failed: {error}"),
+                Err(error) => {
+                    self.next_contact_request = now + Duration::from_secs(2);
+                    log::warn!("ETOPO contact update preparation failed: {error}");
+                }
             }
             return;
         }
@@ -538,26 +569,36 @@ impl App {
         let up = math::Vec3::body_up(resident, scene.body_center);
         let delta = player.position.sub(resident);
         let lateral = delta.sub(up.scale(delta.dot(up))).length();
-        if now < self.next_contact_request || !lateral.is_finite() || lateral < 192.0 {
+        if now < self.next_contact_request || !lateral.is_finite() || (!change_window && lateral < 192.0) {
             return;
         }
         let (send, receive) = mpsc::sync_channel(1);
         let relief = Arc::clone(relief);
         let fine = terrain.fine_relief.clone();
+        let tiles = terrain.fine_tiles.clone();
         let anchor = scene.render_origin;
         let center = scene.body_center;
         let player_position = player.position;
         let launch = std::thread::Builder::new().name("air-etopo-contact".into()).spawn(move || {
             let convert = |v: math::Vec3| Vec3f64::new(v.x, v.y, v.z);
             let prepared = (|| {
-                let patch = match fine.as_deref() {
+                let window = if change_window {
+                    let tiles = tiles.as_ref().ok_or("Missing fine relief tile source")?;
+                    let field = requested_key.map(|key| tiles.load(relief.clone(), key).map(Arc::new)).transpose()?;
+                    let words = field.as_ref().map(|field| field.trace_words()).transpose()?;
+                    Some(PreparedWindowUpdate { key: requested_key, field, words })
+                } else {
+                    None
+                };
+                let current = window.as_ref().map_or(fine.as_deref(), |window| window.field.as_deref());
+                let patch = match current {
                     Some(window) => build_fine_etopo_contact_patch(window, convert(center), convert(player_position), 32, 32.0)?,
                     None => build_etopo_contact_patch(&relief, convert(center), convert(player_position), 32, 32.0)?,
                 };
                 let packet = pack_contact_patch(&patch, convert(anchor))?;
                 let terrain = scene::surface_packets::jolt_heightfield(&packet, anchor)?;
                 let center = math::Vec3::new(patch.origin.x, patch.origin.y, patch.origin.z);
-                Ok(PreparedContactUpdate { center, packet, terrain })
+                Ok(PreparedContactUpdate { center, packet, terrain, window })
             })();
             let _ = send.send(prepared);
         });

@@ -76,6 +76,12 @@ impl PlanetScene {
 
     #[cfg(feature = "native-jolt")]
     pub(crate) fn etopo_qa_spawn_with_fine(site: &str, fine_root: Option<&std::path::Path>) -> Result<Self, String> {
+        Self::etopo_qa_spawn_with_tiles(site, fine_root, None)
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn etopo_qa_spawn_with_tiles(site: &str, fine_root: Option<&std::path::Path>,
+        tiles_root: Option<&std::path::Path>) -> Result<Self, String> {
         use crate::physics::{
             etopo_contact::{build_etopo_contact_patch, build_fine_etopo_contact_patch, pack_contact_patch},
             jolt::Vec3f64,
@@ -90,8 +96,17 @@ impl PlanetScene {
         let (sin_lon, cos_lon) = lon.rem_euclid(360.0).to_radians().sin_cos();
         let up = Vec3f64::new(cos_lat * sin_lon, sin_lat, cos_lat * cos_lon);
         let center = Vec3f64::new(0.0, -BODY_RADIUS, 0.0);
-        let fine = fine_root.map(|root| crate::world::fine_relief::FineReliefWindow::load(relief.clone(), root)
-            .map(std::sync::Arc::new)).transpose()?;
+        use crate::world::fine_relief_tiles::{FineReliefTiles, FineWindowKey};
+        if fine_root.is_some() && tiles_root.is_some() {
+            return Err("Choose a fixed fine window or an ETOPO tile pack, not both".into());
+        }
+        let fine_tiles = tiles_root.map(FineReliefTiles::open).transpose()?.map(std::sync::Arc::new);
+        let fine_key = if fine_tiles.is_some() { FineWindowKey::at(lat, lon)? } else { None };
+        let fine = match (fine_root, &fine_tiles, fine_key) {
+            (Some(root), _, _) => Some(crate::world::fine_relief::FineReliefWindow::load(relief.clone(), root)?),
+            (_, Some(tiles), Some(key)) => Some(tiles.load(relief.clone(), key)?),
+            _ => None,
+        }.map(std::sync::Arc::new);
         let focus = center.add(up.scale(BODY_RADIUS));
         let patch = match &fine {
             Some(window) => build_fine_etopo_contact_patch(window, center, focus, 32, 32.0)?,
@@ -110,6 +125,8 @@ impl PlanetScene {
                 terrain,
                 global_relief: Some(relief),
                 fine_relief: fine,
+                fine_tiles,
+                fine_key,
                 contact_center: Some(Vec3::new(anchor.x, anchor.y, anchor.z)),
             }),
             ring: None,
@@ -131,6 +148,10 @@ impl PlanetScene {
 
     pub(crate) fn prepared_fine_relief(&self) -> Option<&std::sync::Arc<crate::world::fine_relief::FineReliefWindow>> {
         self.terrain.as_ref()?.fine_relief.as_ref()
+    }
+
+    pub(crate) fn uses_fine_relief_profile(&self) -> bool {
+        self.terrain.as_ref().is_some_and(|t| t.fine_relief.is_some() || t.fine_tiles.is_some())
     }
 
     pub fn terrain_packet(&self) -> Option<&[f32]> {

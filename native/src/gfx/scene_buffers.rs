@@ -244,14 +244,22 @@ impl SceneBuffers {
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         data: &[f32],
+        window_words: Option<Option<&[f32]>>,
         accept_contact: impl FnOnce() -> Result<(), String>,
     ) -> Result<(), String> {
         if !self.global_relief_enabled() {
             return Err("cannot replace terrain without a live relief packet".into());
         }
         let staged = Self::stage_terrain(device, queue, data)?;
+        let field = window_words.map(|words| {
+            let current = self.global_relief.as_ref().ok_or("Missing live relief snapshot")?;
+            GlobalReliefStorage::stage_window(device, current, words)
+        }).transpose()?;
         accept_contact()?;
         self.publish_terrain(staged);
+        if let Some(field) = field {
+            self.global_relief = Some(field);
+        }
         Ok(())
     }
 

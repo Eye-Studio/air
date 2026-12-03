@@ -4,6 +4,16 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Native ETOPO detail QA: `AIR_QA_ETOPO60_ROOT` selects the local indexed
+pack instead of the mutually exclusive fixed `AIR_QA_FINE_WINDOW`.
+`native/src/world/fine_relief_tiles.rs` validates four tiles per actor window;
+`native/src/lib.rs` rejects stale results and publishes GPU field and local
+patch only after Jolt accepts. Free camera does not drive collision residency.
+Windows Vulkan QA at `22.499,179.999`: logging confirmed publication of
+window `71/12` and two accepted contacts (gaps +0.1 and -1.1 mm).
+CPU real-tile overlap and Vulkan/DX12 rejection checks passed. This is not
+a frame-rate fix; polar handoff and visual continuity remain unverified.
+
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
 generation; browser prepared packs reuse it. Dynamic view/source readiness is

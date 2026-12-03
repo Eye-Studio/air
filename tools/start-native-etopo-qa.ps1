@@ -6,10 +6,12 @@ param(
     [ValidateSet('vulkan', 'dx12')][string]$Backend = 'vulkan',
     [string]$ImageryRoot,
     [string]$FineWindow,
+    [string]$TilesRoot,
     [switch]$Profile
 )
 
 $ErrorActionPreference = 'Stop'
+if ($FineWindow -and $TilesRoot) { throw 'Choose either FineWindow or TilesRoot.' }
 $exe = (Get-Item -LiteralPath $Executable).FullName
 $resourcesPath = (Get-Item -LiteralPath $Resources).FullName
 if (!(Test-Path -LiteralPath $exe -PathType Leaf) -or
@@ -21,10 +23,12 @@ $config = @{
     AIR_QA_ETOPO_SITE = $Site
     AIR_QA_ETOPO_NO_ATMOSPHERE = $null
     AIR_QA_FINE_WINDOW = $null
+    AIR_QA_ETOPO60_ROOT = $null
     WGPU_BACKEND = $Backend
 }
 if ($ImageryRoot) { $config.AIR_NATIVE_BMNG_DATA_ROOT = (Get-Item -LiteralPath $ImageryRoot).FullName }
 if ($FineWindow) { $config.AIR_QA_FINE_WINDOW = (Get-Item -LiteralPath $FineWindow).FullName }
+if ($TilesRoot) { $config.AIR_QA_ETOPO60_ROOT = (Get-Item -LiteralPath $TilesRoot).FullName }
 if ($Profile) {
     $config.AIR_FRAME_PROFILE = '1'
     $config.AIR_FRAME_PROFILE_DIRECT = '1'

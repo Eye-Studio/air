@@ -36,6 +36,19 @@ fn check_size(bytes: usize, limits: &wgpu::Limits) -> Result<u64, String> {
 }
 
 impl GlobalReliefStorage {
+    #[cfg(feature = "native-jolt")]
+    pub(super) fn stage_window(
+        device: &wgpu::Device,
+        current: &ReliefSnapshot,
+        fine_words: Option<&[f32]>,
+    ) -> Result<ReliefSnapshot, String> {
+        let packet = current.packet.as_ref().ok_or("Missing global relief parent")?;
+        let generation = current.generation.checked_add(1).ok_or("Global relief generation exhausted")?;
+        let words = fine_words.unwrap_or_else(|| packet.words());
+        check_size(std::mem::size_of_val(words), &device.limits())?;
+        Ok(ReliefSnapshot { buffer: Self::allocate(device, words), packet: Some(packet.clone()), generation })
+    }
+
     pub(crate) fn fine_snapshot(device: &wgpu::Device, fine: &crate::world::fine_relief::FineReliefWindow) -> Result<ReliefSnapshot, String> {
         let words = fine.trace_words()?;
         check_size(std::mem::size_of_val(words.as_slice()), &device.limits())?;

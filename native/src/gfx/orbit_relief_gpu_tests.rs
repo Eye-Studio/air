@@ -380,10 +380,12 @@ fn native_orbit_relief_trace_gpu() {
             // The lifted control fails if tracing only reads the global parent.
             patch.heights.iter_mut().for_each(|height| *height += lift);
             let dem = pack_contact_patch(&patch, patch.origin).unwrap();
-            let result = local.replace_relief_terrain_after(&device, &queue, &dem, || {
+            let previous_field = local.global_relief_buffer().unwrap().clone();
+            let result = local.replace_relief_terrain_after(&device, &queue, &dem, Some(None), || {
                 if accepted { Ok(()) } else { Err("test collision rejection".into()) }
             });
             assert_eq!(result.is_ok(), accepted);
+            assert_eq!(local.global_relief_buffer().unwrap() != &previous_field, accepted);
             let probe = trace.capture_view(&device, &frame, &view, &local, &textures).unwrap();
             let mut encoder = device.create_command_encoder(&Default::default());
             trace.encode(&mut encoder, &probe, &targets).unwrap();

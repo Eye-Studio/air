@@ -498,7 +498,7 @@ impl GpuRenderer {
                 return Err("Fine relief requires its matching shader profile".into());
             }
             Some(SceneBuffers::new_with_fine_relief(&self.device, window)?)
-        } else if request != self.requested_warmup {
+        } else if request != self.requested_warmup || profile == ShaderProfile::WorldDryFineRelief {
             Some(if let Some(packet) = relief {
                 SceneBuffers::new_with_global_relief(&self.device, packet)?
             } else {
@@ -554,10 +554,11 @@ impl GpuRenderer {
     pub(crate) fn replace_relief_contact_terrain(
         &mut self,
         data: &[f32],
+        window_words: Option<Option<&[f32]>>,
         accept_contact: impl FnOnce() -> Result<(), String>,
     ) -> Result<(), String> {
         self.scene_buffers.replace_relief_terrain_after(
-            &self.device, &self.queue, data, accept_contact,
+            &self.device, &self.queue, data, window_words, accept_contact,
         )?;
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;
