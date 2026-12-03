@@ -199,18 +199,45 @@ impl SceneBuffers {
         data: &[f32],
     ) -> Result<(), String> {
         let origins = surface_packets::terrain_origins(data)?;
-        let bytes = std::mem::size_of_val(data) as u64;
-        if bytes > u64::from(device.limits().max_storage_buffer_binding_size)
-            || bytes > device.limits().max_buffer_size
-        {
-            return Err("Terrain packet exceeds device storage limits".into());
+        let bytes = checked_terrain_bytes(device, data)?;
+        self.write_terrain(device, queue, data, bytes, origins);
+        Ok(())
+    }
+
+    /// Validate both surface packets before writing either one to the live owner.
+    pub fn upload_scene_surfaces(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        terrain: &[f32],
+        water: &[f32; water::HEADER_FLOATS],
+    ) -> Result<(), String> {
+        let terrain_origins = surface_packets::terrain_origins(terrain)?;
+        let terrain_bytes = checked_terrain_bytes(device, terrain)?;
+        let water_origin = surface_packets::water_origin(water)?;
+        if water_origin.is_some() && !self.allows_water {
+            return Err("Water cannot be enabled in a water-free scene owner".into());
         }
+        self.write_terrain(device, queue, terrain, terrain_bytes, terrain_origins);
+        queue.write_buffer(&self.water_buffer, 0, bytemuck::cast_slice(water));
+        self.water_enabled = water_origin.is_some();
+        self.water_origin = water_origin;
+        Ok(())
+    }
+
+    fn write_terrain(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &[f32],
+        bytes: u64,
+        origins: Vec<SurfaceOrigin>,
+    ) {
         if self.terrain_buffer.size() < bytes {
             self.terrain_buffer = create_zeroed_storage(device, "terrain-patch-buffer", bytes);
         }
         queue.write_buffer(&self.terrain_buffer, 0, bytemuck::cast_slice(data));
         self.terrain_origins = origins;
-        Ok(())
     }
     pub fn terrain_enabled(&self) -> bool {
         !self.terrain_origins.is_empty()
@@ -272,4 +299,14 @@ impl SceneBuffers {
         }
         Ok(())
     }
+}
+
+fn checked_terrain_bytes(device: &wgpu::Device, data: &[f32]) -> Result<u64, String> {
+    let bytes = std::mem::size_of_val(data) as u64;
+    if bytes > u64::from(device.limits().max_storage_buffer_binding_size)
+        || bytes > device.limits().max_buffer_size
+    {
+        return Err("Terrain packet exceeds device storage limits".into());
+    }
+    Ok(bytes)
 }

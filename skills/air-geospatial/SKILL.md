@@ -169,6 +169,11 @@ or a transaction with the render publication.
 does not publish GPU storage, physics shells or Jolt contacts.
 **Open gate:** atomic relief publication must precede gameplay collision parity;
 GPU QA (`global_relief_gpu_tests.rs`, `0.5 m` gate) remains the shader witness.
+At native scene load, `SceneBuffers::upload_scene_surfaces` validates the
+terrain packet, device storage bound, and water compatibility before writing
+either surface. The Vulkan/DX12 Orbit probe checks that a rejected water
+packet neither installs new terrain nor clears an existing valid DEM.
+This only coordinates the two GPU surface owners, not the Jolt generation.
 
 ## Assets And Acceptance
 

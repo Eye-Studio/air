@@ -482,7 +482,7 @@ impl GpuRenderer {
         } else {
             None
         };
-        let replacement_buffers = if request != self.requested_warmup {
+        let mut replacement_buffers = if request != self.requested_warmup {
             Some(if let Some(packet) = relief {
                 SceneBuffers::new_with_global_relief(&self.device, packet)?
             } else {
@@ -491,6 +491,14 @@ impl GpuRenderer {
         } else {
             None
         };
+        use crate::scene::surface_packets::contract::{terrain, water};
+        let terrain = match scene {
+            ActiveScene::Planet(p) => p.terrain_packet(),
+            _ => None,
+        }.unwrap_or(&[0.0; terrain::HEADER_FLOATS]);
+        let water = lake.map(|lake| &lake.water).unwrap_or(&[0.0; water::HEADER_FLOATS]);
+        replacement_buffers.as_mut().unwrap_or(&mut self.scene_buffers)
+            .upload_scene_surfaces(&self.device, &self.queue, terrain, water)?;
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
         if request != self.requested_warmup {
@@ -506,21 +514,6 @@ impl GpuRenderer {
             self.progress = ShaderProgress::default();
             self.scene_buffers = replacement_buffers.expect("Changed warmup has prepared scene buffers");
         }
-        let terrain=match scene { ActiveScene::Planet(p)=>p.terrain_packet(),_=>None };
-        if let Some(terrain)=terrain {
-            self.scene_buffers
-                .upload_terrain(&self.device, &self.queue, terrain)?;
-        } else {
-            use crate::scene::surface_packets::contract::terrain;
-            self.scene_buffers.upload_terrain(
-                &self.device,
-                &self.queue,
-                &[0.; terrain::HEADER_FLOATS],
-            )?;
-        }
-        if let Some(lake)=lake {self.scene_buffers.upload_water(&self.queue,&lake.water)?;}
-        else {use crate::scene::surface_packets::contract::water;
-            self.scene_buffers.upload_water(&self.queue,&[0.;water::HEADER_FLOATS])?;}
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;
         self.apply_settings(scene, settings);

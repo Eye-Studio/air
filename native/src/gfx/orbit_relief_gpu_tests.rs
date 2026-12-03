@@ -201,7 +201,28 @@ fn native_orbit_relief_trace_gpu() {
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let buffers = SceneBuffers::new_with_global_relief(&device, packet.clone())
         .expect("owned production relief buffer");
-    let missing = SceneBuffers::new_with_water_capability(&device, false);
+    let mut missing = SceneBuffers::new_with_water_capability(&device, false);
+    let earth = crate::scene::ActiveScene::new(crate::scene::GameSceneKind::Planet);
+    let crate::scene::ActiveScene::Planet(earth) = &earth else { unreachable!() };
+    let dem = earth.terrain_packet().expect("authored Earth terrain");
+    let lake = crate::scene::ActiveScene::new(crate::scene::GameSceneKind::Lake);
+    let crate::scene::ActiveScene::Planet(lake) = &lake else { unreachable!() };
+    let water = &lake.lake.as_ref().expect("authored Lake water").water;
+    let before = missing.terrain_buffer.size();
+    assert!(missing.upload_scene_surfaces(&device, &queue, dem, water).is_err());
+    assert_eq!(missing.terrain_buffer.size(), before);
+    assert!(!missing.terrain_enabled() && !missing.water_enabled());
+    use crate::scene::surface_packets::contract::{terrain, water as water_contract};
+    missing.upload_scene_surfaces(
+        &device, &queue, dem, &[0.0; water_contract::HEADER_FLOATS],
+    ).expect("valid dry scene surfaces");
+    let active_size = missing.terrain_buffer.size();
+    assert!(missing.terrain_enabled());
+    assert!(missing.upload_scene_surfaces(
+        &device, &queue, &[0.0; terrain::HEADER_FLOATS], water,
+    ).is_err());
+    assert_eq!(missing.terrain_buffer.size(), active_size);
+    assert!(missing.terrain_enabled() && !missing.water_enabled());
     let textures = SceneTextures::minimal(&device, &queue);
     let frame = FrameState {
         gravity_body_radius: RADIUS,
