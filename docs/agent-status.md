@@ -2,6 +2,18 @@
 
 ## Goal And Release
 
+2026-12-04 local Chrome Rocket pad (`98dbbbb66`, source HTTPS, scale 2,
+1097x570 Ray/free, no launch): later 120-sample window after preview,
+GPU median/p95 25.56/27.00 ms, CPU 2.10/3.80 ms, scene submission interval
+24.45/33.81 ms. Atmosphere 11.96/13.31 ms and Direct 8.72/9.63 ms, both
+120 samples. Regional DEM and Jolt active, ETOPO and BMNG ready; point-relief
+host unavailable and reflections still at `glassPrepare`. This attributes
+the measured GPU cost, not the user's 3 FPS, final reflected frame cost,
+or actual display presents. No-engine Chrome control on the same origin:
+25.013 s, 523 callbacks, RAF median/p95 8.40/1008.30 ms (last 120),
+independent timer lateness 5.60/14.14 ms. DOM reports visible/focused, not
+proof of native foreground. QA tabs closed; user tabs untouched.
+
 Native DX12 warmup QA (`d0872e1d7`, RTX 3060 Ti): after Orbit's
 `world-dry-relief` base compilation started, Escape returned to the menu.
 The checklist retained timings through `directSolarLighting` and showed
