@@ -284,3 +284,12 @@ the browser view packet. The HUD keeps its nonnegative value. Earlier live
 native timings at the negative ETOPO site used a zero-clamped shader
 altitude: do not use them as horizon-image evidence. The explicit radial
 and oblique QA probes already supplied signed altitude independently.
+Matched full-graph horizon QA: set `AIR_QA_ETOPO_HDR_HORIZON=1`,
+`AIR_QA_FINE_WINDOW`, `AIR_QA_SUN_ELEVATION=0` and
+`AIR_QA_ETOPO_HDR_CAPTURE`; run ignored `native_earth_fixed_frame_gpu`
+with native-jolt, rebuilding for directional flag off/on. At 23,-179.999,
+250 m over the detailed terrain, facing east at -3 degrees, Vulkan 640x400
+recovered a visible horizon strip (7,912 sky-to-hit, 0 hit-to-sky, max
+shared depth shift 0.139 m). Use `tools/compare-etopo-horizon.mjs` to
+produce base/candidate/depth panels. One scene/view, not a proof of all
+new intersections or browser/continuous-motion acceptance.

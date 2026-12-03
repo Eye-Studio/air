@@ -115,10 +115,13 @@ fn run_fixed_frame(kind: GameSceneKind) {
     };
     #[cfg(not(feature = "native-jolt"))]
     let sky_capture: Option<std::ffi::OsString> = None;
+    let horizon = sky_capture.is_some() && std::env::var("AIR_QA_ETOPO_HDR_HORIZON").as_deref() == Ok("1");
     let authored = if sky_capture.is_some() {
         #[cfg(feature = "native-jolt")]
         {
-            ActiveScene::Planet(crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap())
+            let fine = horizon.then(|| std::path::PathBuf::from(std::env::var_os("AIR_QA_FINE_WINDOW").unwrap()));
+            let site = if horizon { "23,-179.999" } else { "23,179.999" };
+            ActiveScene::Planet(crate::scene::PlanetScene::etopo_qa_spawn_with_fine(site, fine.as_deref()).unwrap())
         }
         #[cfg(not(feature = "native-jolt"))]
         unreachable!()
@@ -132,9 +135,20 @@ fn run_fixed_frame(kind: GameSceneKind) {
     let mut camera = authored.default_camera();
     camera.mode = CameraMode::Ball;
     camera.follow_player(player.position, snapshot.character.up, &authored);
+    if horizon {
+        camera.mode = CameraMode::Free;
+        camera.pos = authored.render_origin().add(snapshot.character.up.scale(250.));
+        camera.yaw = 90.;
+        camera.pitch = -3.;
+    }
     let basis = camera.basis_for_scene(&authored);
     let mut frame = FrameState::default();
     frame.apply_scene_settings(&authored, &Settings::default());
+    if horizon {
+        assert!(camera.render_altitude(&authored) < -5_000.);
+        assert!((basis.forward.dot(snapshot.character.up) + 3.0_f64.to_radians().sin()).abs() < 0.0001);
+        frame.fov = 24.;
+    }
     if sky_capture.is_some() {
         let elevation = std::env::var("AIR_QA_SUN_ELEVATION").unwrap().parse::<f64>().unwrap();
         assert!(elevation.is_finite() && elevation.abs() <= 90.);
@@ -164,7 +178,13 @@ fn run_fixed_frame(kind: GameSceneKind) {
     } else {
         None
     };
-    let mut buffers = if let Some(packet) = &packet {
+    let fine = match &authored {
+        ActiveScene::Planet(p) => p.prepared_fine_relief(),
+        _ => None,
+    };
+    let mut buffers = if let Some(fine) = fine {
+        SceneBuffers::new_with_fine_relief(&device, fine).unwrap()
+    } else if let Some(packet) = &packet {
         SceneBuffers::new_with_global_relief(&device, packet.clone()).unwrap()
     } else {
         SceneBuffers::new_with_water_capability(&device, profile.capabilities().primary_water)
@@ -428,6 +448,9 @@ fn run_fixed_frame(kind: GameSceneKind) {
         println!("ETOPO HDR: sky={sky_count} sha256={:x}", Sha256::digest(&hdr));
         let path = std::path::PathBuf::from(path);
         std::fs::write(&path, hdr).unwrap();
+        if horizon {
+            std::fs::write(path.with_extension("hit0.rgba32f"), hit_data).unwrap();
+        }
         if std::env::var("AIR_QA_ETOPO_HDR_TURN").as_deref() == Ok("1") {
             for (i, yaw) in [-12.0_f64, -8., -4., 4., 8., 12.].into_iter().enumerate() {
                 let mut turned_camera = camera.clone();
