@@ -238,3 +238,11 @@ against the exact embedded parent. Run the ignored
 browser samples (dateline, blend, outside, pole) agree within 2 cm;
 bad lengths, hashes and nonfinite payloads reject. The CPU decoder is
 not a GPU trace certificate and is not yet attached to a live scene.
+The same bounded contact mesh builder can now sample the fine window.
+The ignored native-jolt `etopo_fine_contact_uses_detail_and_crosses_the_dateline`
+test takes the same `AIR_QA_FINE_WINDOW`, drives a real controller east,
+and replaces two resident meshes through the shared scene packet decoder.
+The initial mesh differs from the overview by more than 10 m; both swaps
+preserve pose/velocity and support within 5 cm. Do not mount this patch
+over an overview-only renderer in gameplay: the outer edge needs the
+same fine field to avoid a height discontinuity.

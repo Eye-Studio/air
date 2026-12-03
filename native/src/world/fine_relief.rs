@@ -29,6 +29,7 @@ pub struct FineReliefWindow {
     x: u32,
     y: u32,
     samples: Vec<f32>,
+    bounds: (f64, f64),
 }
 
 impl FineReliefWindow {
@@ -64,7 +65,15 @@ impl FineReliefWindow {
             }
             samples.push(sample);
         }
-        Ok(Self { parent, x: m.x, y: m.y, samples })
+        Ok(Self { parent, x: m.x, y: m.y, samples, bounds: (h[4].into(), h[5].into()) })
+    }
+
+    pub fn body_radius(&self) -> f64 {
+        self.parent.body_radius()
+    }
+
+    pub fn height_bounds(&self) -> (f64, f64) {
+        self.bounds
     }
 
     pub fn height_at(&self, lat: f64, lon: f64) -> Result<f64, &'static str> {

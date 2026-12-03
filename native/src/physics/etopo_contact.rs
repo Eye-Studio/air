@@ -7,11 +7,12 @@ use crate::world::{
 };
 
 fn sample(packet: &GlobalReliefPacket, relative: Vec3f64) -> Result<f64, String> {
+    sample_at(relative, |lat, lon| packet.coarse_height_at(lat, lon).map(f64::from))
+}
+
+fn sample_at(relative: Vec3f64, height: impl Fn(f64, f64) -> Result<f64, &'static str>) -> Result<f64, String> {
     let (lat, lon) = body_fixed_geodetic_degrees(Vec3::new(relative.x, relative.y, relative.z))?;
-    packet
-        .coarse_height_at(lat, lon)
-        .map(f64::from)
-        .map_err(str::to_owned)
+    height(lat, lon).map_err(str::to_owned)
 }
 
 /// Build one square contact patch, without changing collision or render ownership.
@@ -21,6 +22,30 @@ pub fn build_etopo_contact_patch(
     focus: Vec3f64,
     cells: usize,
     spacing: f64,
+) -> Result<TerrainHeightfieldDesc, String> {
+    build_contact_patch(packet.body_radius(), packet.height_bounds(), center, focus, cells, spacing,
+        |relative| sample(packet, relative))
+}
+
+pub fn build_fine_etopo_contact_patch(
+    window: &crate::world::fine_relief::FineReliefWindow,
+    center: Vec3f64,
+    focus: Vec3f64,
+    cells: usize,
+    spacing: f64,
+) -> Result<TerrainHeightfieldDesc, String> {
+    build_contact_patch(window.body_radius(), window.height_bounds(), center, focus, cells, spacing,
+        |relative| sample_at(relative, |lat, lon| window.height_at(lat, lon)))
+}
+
+fn build_contact_patch(
+    radius: f64,
+    (min_height, max_height): (f64, f64),
+    center: Vec3f64,
+    focus: Vec3f64,
+    cells: usize,
+    spacing: f64,
+    sample: impl Fn(Vec3f64) -> Result<f64, String>,
 ) -> Result<TerrainHeightfieldDesc, String> {
     let half = cells as f64 * spacing * 0.5;
     if !(1..=32).contains(&cells)
@@ -39,10 +64,8 @@ pub fn build_etopo_contact_patch(
     let east = Vec3f64::new(cos_lon, 0.0, -sin_lon);
     let up = focus.normalized();
     let south = Vec3f64::new(sin_lat * sin_lon, -cos_lat, sin_lat * cos_lon);
-    let radius = packet.body_radius();
-    let anchor_radius = radius + sample(packet, focus)?;
+    let anchor_radius = radius + sample(focus)?;
     let origin = center.add(up.scale(anchor_radius));
-    let (min_height, max_height) = packet.height_bounds();
     let mut heights = Vec::with_capacity((cells + 1).pow(2));
     for iz in 0..=cells {
         for ix in 0..=cells {
@@ -62,7 +85,7 @@ pub fn build_etopo_contact_patch(
             for _ in 0..32 {
                 let mid = (lo + hi) * 0.5;
                 let p = tangent.add(up.scale(mid));
-                if p.length() - radius <= sample(packet, p)? {
+                if p.length() - radius <= sample(p)? {
                     lo = mid;
                 } else {
                     hi = mid;
