@@ -13,10 +13,61 @@ import { encloseSparseLiquidVisibleVolume } from '../engine/water/sparse-surface
 import { glassDomainFromPose } from '../engine/water/glass-pose-domain.mjs';
 import { packSparseOracle } from './liquid-sparse-oracle.mjs';
 
+export const FLOOR_WALL_DRAG_PER_S = 12;
+const FLOOR_WALL_DRAG_ANCHOR = 'const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = 0.0;';
+
 export function pourIntent(time) {
   if (time < .75) return { linearVelocity: { x: 0, y: .12, z: 0 } };
   if (time < 2.75) return { angularVelocity: { x: 0, y: 0, z: -Math.PI / 4 } };
   return {};
+}
+
+export function pourDenseAbQueries({ host = 'http://127.0.0.1:4188' } = {}) {
+  const base = `${host}/tests/glass-pour-gpu.html`;
+  return {
+    controlA: `${base}?floorWallDrag=0`,
+    candidateB: `${base}?floorWallDrag=1`,
+    frames: 240,
+    scope: 'Matched dense pour witness; floorWallDrag is boundary tangential dissipation only',
+  };
+}
+
+/** QA admission: enable timestep-scaled floor tangential dissipation in liquid-frame.wgsl */
+export function enableFloorWallDragWitness(frameSource, { rate = FLOOR_WALL_DRAG_PER_S } = {}) {
+  if (frameSource.split(FLOOR_WALL_DRAG_ANCHOR).length !== 2) throw new Error('floor wall drag QA anchor changed');
+  const value = Math.fround(rate);
+  if (!(value > 0)) return frameSource;
+  return frameSource.replace(FLOOR_WALL_DRAG_ANCHOR, `const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = ${value};`);
+}
+
+/**
+ * CPU mirror of liquidFrameApplyAdmissibleFloorWallDrag for negative controls.
+ * Boundary model only: not cohesion, wetting, or conserved visible volume proof.
+ */
+export function applyFloorWallDragReference({
+  position, velocity, dt, tolerance = 1e-6, radius = 0.001,
+  floorEnabled = true, floorHeight = 0, floorClearance = 0, rate = 0,
+  wallActive = false, bottomActive = false,
+  wallNormal = [1, 0, 0], bottomNormal = [0, 1, 0],
+  wallVelocity = [0, 0, 0], bottomVelocity = [0, 0, 0],
+} = {}) {
+  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const vec = [velocity.x, velocity.y, velocity.z];
+  if (!(dt > 0) || !(rate > 0) || !floorEnabled) return { ok: true, velocity: { ...velocity } };
+  if (Math.abs(floorClearance) > tolerance * 8) return { ok: true, velocity: { ...velocity } };
+  const floorN = [0, 1, 0];
+  const damp = Math.min(1, rate * dt);
+  const vn = dot3(vec, floorN);
+  const normalPart = floorN.map(n => n * vn);
+  const finalArr = vec.map((c, i) => vn * floorN[i] + (c - normalPart[i]) * (1 - damp));
+  const finalVelocity = { x: finalArr[0], y: finalArr[1], z: finalArr[2] };
+  const velTol = 1.1920928955078125e-7 * 8 * Math.max(1, Math.hypot(...finalArr));
+  if (dot3(finalArr, floorN) < -velTol) return { ok: false, velocity };
+  if (wallActive && dot3(sub3(finalArr, wallVelocity), wallNormal) < -velTol) return { ok: false, velocity };
+  if (bottomActive && dot3(sub3(finalArr, bottomVelocity), bottomNormal) < -velTol) return { ok: false, velocity };
+  if (position.y - floorHeight - radius < -tolerance) return { ok: false, velocity };
+  return { ok: true, velocity: finalVelocity };
 }
 
 // Diagnostic interpolation only: this is not a conservative volume integral.
@@ -48,7 +99,11 @@ async function run() {
     report.adapter = { vendor: adapter.info.vendor, architecture: adapter.info.architecture };
     device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
     const sources = {};
-    const capillary = new URLSearchParams(window.location.search).get('capillary') === '1';
+    const params = new URLSearchParams(window.location.search);
+    const capillary = params.get('capillary') === '1';
+    const floorWallDragEnabled = params.get('floorWallDrag') === '1';
+    report.floorWallDrag = { enabled: floorWallDragEnabled, ratePerS: floorWallDragEnabled ? FLOOR_WALL_DRAG_PER_S : 0,
+      queries: pourDenseAbQueries({ host: `${location.protocol}//${location.host}` }) };
     const sparseFieldEnabled = new URLSearchParams(window.location.search).get('sparseField') === '1';
     const sparseVolumeEnabled = sparseFieldEnabled && new URLSearchParams(window.location.search).get('sparseVolume') === '1';
     const sparseGpuEnabled = sparseFieldEnabled || new URLSearchParams(window.location.search).get('sparseGpu') === '1';
@@ -61,7 +116,9 @@ async function run() {
         : name === 'kick' ? 'liquid-capillary-kick' : `liquid-${name}`;
       const response = await fetch(`../shaders/compute/${file}.wgsl`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
-      sources[name] = await response.text();
+      let text = await response.text();
+      if (name === 'frame' && floorWallDragEnabled) text = enableFloorWallDragWitness(text);
+      sources[name] = text;
       const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sources[name].replaceAll('\r\n', '\n')));
       report.shaderHashes[name] = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
     }

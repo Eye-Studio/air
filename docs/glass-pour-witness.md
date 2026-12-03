@@ -10,6 +10,45 @@ are diagnostic only, not part of normal rendering. The page reports normalized
 shader hashes, checkpoints and rejected feedback. Unit interpolation/trajectory
 checks: `node --test tests/glass-pour-diagnostic.test.mjs`.
 
+## Floor wall drag QA candidate (2026-12-03)
+
+Dense-spill investigation: `liquidWorldProjectFinalVelocity` removes inward
+normal velocity on the floor but leaves tangential motion, so near-isolated
+particles can glide across the floor without cohesion.
+
+Opt-in witness (default production rate `0` in `liquid-frame.wgsl`):
+
+- After each substep's `liquidWorldProjectFinalVelocity` in `reconstructVelocity`,
+  `liquidFrameApplyAdmissibleFloorWallDrag` applies finite `rate * dt` damping to
+  velocity tangent to the floor normal only when floor contact is admissible
+  (`abs(floorClearance) <= tolerance * 8`). Paused frames (`dt == 0`), disabled
+  floor packets, airborne particles and rate `0` are unchanged. Glass+floor
+  manifolds re-validate wall/bottom non-inward components; failure fails the frame.
+- Browser admission patches only `LIQUID_FLOOR_WALL_DRAG_PER_S` via
+  `enableFloorWallDragWitness` in `tests/glass-pour-gpu.mjs` (`floorWallDrag=1`,
+  rate `12` /s). Canonical `liquid-glass-contact.wgsl` is untouched.
+
+Floor wall drag is a **boundary dissipation model**, not proof of cohesion,
+wetting, conserved visible volume, or physical puddle formation.
+
+### Matched dense A/B (240 frames)
+
+Control A (production drag off):
+
+`http://127.0.0.1:4188/tests/glass-pour-gpu.html?floorWallDrag=0`
+
+Candidate B (witness drag on):
+
+`http://127.0.0.1:4188/tests/glass-pour-gpu.html?floorWallDrag=1`
+
+Compare checkpoint `onFloor`, `centersUnderIso`, `occupiedNodes`, and frame
+shader hash for `frame` at frames 0/29/109/159/239. Coordinator acceptance
+requires WebGPU browser run; worker supplies CPU/source negative controls only.
+
+Tolerance: expect lower mean horizontal speed on floor-contact particles when
+B is enabled; iso-capacity grow rejection may still occur (~frame 197–205).
+Drag does not change pitch, iso, capacity, solver mass, or optics.
+
 ## Actual Browser Evidence (2026-10-04)
 
 RTX3060Ti browser WebGPU, repeat run saved in
