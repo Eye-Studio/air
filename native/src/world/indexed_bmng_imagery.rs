@@ -324,6 +324,22 @@ pub fn indexed_bmng_zoom_for_height(height_m: f64) -> Option<u32> {
     Some(zoom.clamp(f64::from(MIN_ZOOM), f64::from(MAX_ZOOM)) as u32)
 }
 
+pub fn indexed_bmng_stable_zoom(height_m: f64, previous: Option<u32>) -> Option<u32> {
+    let target = indexed_bmng_zoom_for_height(height_m)?;
+    let Some(previous) = previous.filter(|z| (MIN_ZOOM..=MAX_ZOOM).contains(z)) else {
+        return Some(target);
+    };
+    const DEADBAND: f64 = 0.05;
+    if target < previous {
+        let upper = ZOOM_HEIGHT_SCALE_M / f64::from(1u32 << previous);
+        if height_m <= upper * (1.0 + DEADBAND) { return Some(previous); }
+    } else if target > previous {
+        let lower = ZOOM_HEIGHT_SCALE_M / f64::from(1u32 << (previous + 1));
+        if height_m >= lower * (1.0 - DEADBAND) { return Some(previous); }
+    }
+    Some(target)
+}
+
 pub fn indexed_bmng_window_at(latitude: f64, longitude: f64, zoom: u32) -> Result<IndexedBmngImageryWindowAnchor, String> {
     let rows = imagery_level_rows(zoom)?;
     if !latitude.is_finite() || !longitude.is_finite() {

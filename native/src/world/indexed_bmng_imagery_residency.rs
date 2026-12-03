@@ -522,6 +522,23 @@ mod tests {
     }
 
     #[test]
+    fn imagery_zoom_rejects_threshold_chatter_but_allows_large_jumps() {
+        let zoom = super::super::indexed_bmng_imagery::indexed_bmng_stable_zoom;
+        let mut current = zoom(150_000.0, None);
+        for height in [156_251.0, 156_249.0, 160_000.0, 155_000.0] {
+            current = zoom(height, current);
+            assert_eq!(current, Some(7));
+        }
+        current = zoom(165_000.0, current);
+        assert_eq!(current, Some(6));
+        assert_eq!(zoom(155_000.0, current), Some(6));
+        assert_eq!(zoom(148_000.0, current), Some(7));
+        assert_eq!(zoom(4_000_000.0, Some(7)), Some(2));
+        assert_eq!(zoom(0.0, Some(1)), Some(7));
+        assert_eq!(zoom(f64::INFINITY, Some(7)), None);
+    }
+
+    #[test]
     fn loading_phase_layer0_matches_overview_pixels_and_tile() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut residency = IndexedBmngImageryResidency::new(&root, &root);

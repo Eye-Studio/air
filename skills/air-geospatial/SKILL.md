@@ -38,6 +38,9 @@ sphere. `export-indexed-bmng-contract.mjs` transfers the browser's height
 constants to Rust; zoom travels with pending/deferred requests and the
 pinned atlas decoder verifies that level. This remains a single 2x2 atlas,
 without temporal blending or a screen-space tile traversal.
+Native retains the requested zoom inside a 5% band at each altitude
+threshold, resets it on scene change, and uses the ordinary shared target
+after a larger jump. This reduces height-driven decode churn, not lateral churning.
 `native/src/gfx/ray_init.rs` admits existing verified day/night world texture
 derivatives for both dry relief profiles. Same release Vulkan binary at
 `22.499,179.999`: JPEG control spent ~1.57 s resizing the two textures;

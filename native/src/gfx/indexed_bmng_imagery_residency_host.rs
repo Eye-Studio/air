@@ -24,6 +24,7 @@ pub struct IndexedBmngImageryResidencyHost {
     residency: IndexedBmngImageryResidency,
     gpu_window_key: Option<String>,
     last_terrain_tile: Option<[f32; 4]>,
+    requested_zoom: Option<u32>,
 }
 
 impl IndexedBmngImageryResidencyHost {
@@ -41,6 +42,7 @@ impl IndexedBmngImageryResidencyHost {
             residency,
             gpu_window_key: None,
             last_terrain_tile,
+            requested_zoom: None,
         }
     }
 
@@ -57,6 +59,7 @@ impl IndexedBmngImageryResidencyHost {
     }
 
     pub fn on_scene_changed(&mut self, scene: &ActiveScene) {
+        self.requested_zoom = None;
         if !ShaderProfile::native_indexed_bmng_imagery(scene) {
             self.residency.restore_overview();
             self.gpu_window_key = None;
@@ -78,9 +81,10 @@ impl IndexedBmngImageryResidencyHost {
             return;
         };
         let height = body_relative_nadir.length() - scene.gravity_body_radius_f64();
-        let Some(zoom) = crate::world::indexed_bmng_imagery::indexed_bmng_zoom_for_height(height) else {
+        let Some(zoom) = crate::world::indexed_bmng_imagery::indexed_bmng_stable_zoom(height, self.requested_zoom) else {
             return;
         };
+        self.requested_zoom = Some(zoom);
         self.residency.note_interest(lat, lon, zoom);
         self.residency
             .pump_pending_decode_worker(&self.bmng_data_root);
@@ -134,6 +138,7 @@ impl IndexedBmngImageryResidencyHost {
         textures: &SceneTextures,
         frame: &mut FrameState,
     ) {
+        self.requested_zoom = None;
         self.residency.restore_overview();
         if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
             textures.publish_bmng_layer0(queue, rgba);
