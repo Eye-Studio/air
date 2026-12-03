@@ -2,15 +2,16 @@
 
 ## Goal And Release
 
-Native DX12 warmup QA (`d0872e1d7`, RTX 3060 Ti): Orbit reached base and
-reflection readiness; Glass Solar Lighting took 9.12 s and Specular Solar
-Lighting 7.15 s. `M` returned the dedicated QA window to the menu. The
-Lake click followed by immediate Escape did not log a new warmup, and
-the QA process exited. This is not a cancellation or crash reproduction:
-Escape returns to the menu in Loading but exits from uncaptured Menu.
-For acceptance, confirm a different profile has started compiling before
-sending Escape, then check the next stage was skipped and re-entry succeeds.
-No cold-cache or FPS conclusion from this run.
+Native DX12 warmup QA (`d0872e1d7`, RTX 3060 Ti): after Orbit's
+`world-dry-relief` base compilation started, Escape returned to the menu.
+The checklist retained timings through `directSolarLighting` and showed
+`[-]` for `directCompose`, atmosphere and output. The cancelled profile
+did not publish base or reflections. Selecting another scene in the same
+process started `world-dry` and reached `Shared Pro base ready`, then began
+optional specular compilation. The dedicated QA window was closed without
+touching the user's Orbit instance. This verifies base cancellation and
+cross-profile recovery, not same-profile retry, driver-call interruption,
+optional-pass cancellation, cold-cache timing, or FPS.
 
 Full goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
 Reported browser Rocket/Earth3FPS remains OPEN. Do not substitute frozenGPU
