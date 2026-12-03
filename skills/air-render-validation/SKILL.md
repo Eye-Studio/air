@@ -118,6 +118,16 @@ Vulkan RTX 3060 Ti, 640x400 spawn: 167,237 active pixels, 2,006,844 rays,
 8.23M. This is broadly distributed convergent work, not a few capped rays.
 Prioritize tightening the conservative regional step rate or narrowing its
 height bracket, not raising/lowering the iteration cap.
+Signed telemetry: all 190.52M baseline steps had nonnegative field.
+Use nearby coarse bilinear support for the native fine blend bound, with
+wrapped longitude and one-cell precision margin (global fallback >4096
+nodes). Same launch: 164.24M steps (-13.8%), same 2,006,844 rays, no caps.
+The horizon HDR comparison is intentionally not accepted as identical:
+12,084 additional primary hits, zero lost, common depths differ up to
+0.153 m. The existing independent CPU oracle validated 102 recovered
+samples (max surface residual 0.055 m, root delta 1.35 m). The coarse
+support CPU test covers 9,409 samples across the dateline. This is native
+fine QA geometry/cost evidence, not all recovered pixels, DX12, or FPS.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary

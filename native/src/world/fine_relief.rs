@@ -133,9 +133,9 @@ impl FineReliefWindow {
         let fine_slope = (dx / cosine).hypot(dy) / ((1.0_f64 / 60.).to_radians() * inner);
         let parent_slope = (f64::from(base[6]).powi(2) - 1.).max(0.).sqrt()
             * (radius + parent_min) / inner;
-        // The entire parent's height range is a conservative superset of
-        // browser's local support range. No region-specific trust is needed.
-        let difference = (fine_max - parent_min).abs().max((fine_min - parent_max).abs());
+        // Only the coarse samples under this fine window enter the blend.
+        let (support_min, support_max) = self.parent.coarse_support_bounds(self.x, self.y);
+        let difference = (fine_max - support_min).abs().max((fine_min - support_max).abs());
         let blend_slope = 1.5 * (1. / cosine).hypot(1.) * difference / (0.5_f64.to_radians() * inner);
         let bound = ((1. + (fine_slope.max(parent_slope) + blend_slope).powi(2)).sqrt() * 1.0002) as f32;
         let bound = bound.next_up();

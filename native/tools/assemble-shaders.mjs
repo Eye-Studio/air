@@ -488,12 +488,13 @@ for (const profile of NATIVE_PROFILES) {
           throw Error('Atmosphere trace count anchors changed');
         const traced = (trace.slice(0, tail) + '  qaTraceCaps += 1u;\n' + trace.slice(tail))
           .replace('  let miss = -1.0;', '  qaTraceQueries += 1u;\n  let miss = -1.0;')
-          .replace(loop, loop + '\n    qaTraceSteps += 1u;');
+          .replace(loop, loop + '\n    qaTraceSteps += 1u;\n    qaTraceInside += select(0u, 1u, f < 0.0);');
         code = `var<private> qaTraceQueries: u32;
 var<private> qaTraceSteps: u32;
+var<private> qaTraceInside: u32;
 var<private> qaTraceCaps: u32;
 ` + code.replace(trace, traced).replace(store,
-          '  textureStore(fxColor, pixel, vec4f(f32(qaTraceQueries), f32(qaTraceSteps % 1024u), f32(qaTraceSteps / 1024u), f32(qaTraceCaps)));');
+          '  textureStore(fxColor, pixel, vec4f(f32(qaTraceQueries), f32(qaTraceSteps), f32(qaTraceInside), f32(qaTraceCaps)));');
       }
     }
     writeWgsl(join(outDir, file), code);

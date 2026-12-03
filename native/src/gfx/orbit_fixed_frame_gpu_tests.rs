@@ -526,28 +526,30 @@ fn run_fixed_frame(kind: GameSceneKind) {
             let rgb = finite_rgba(&read_bytes(&device, &queue, image, 8), "atmosphere trace counts");
             let mut query_total = 0_u64;
             let mut step_total = 0_u64;
+            let mut inside_total = 0_u64;
             let mut cap_total = 0_u64;
             let mut touched = 0;
             let mut bands = [0_u64; 8];
             let mut peak = 0;
             let mut max_queries = 0_f32;
-            for (i, [queries, lo, hi, caps]) in rgb.into_iter().enumerate() {
+            for (i, [queries, steps, inside, caps]) in rgb.into_iter().enumerate() {
                 assert!(
-                    [queries, lo, hi, caps].into_iter().all(|v| v >= 0. && v.fract() == 0.)
-                        && lo < 1024. && caps <= queries,
-                    "invalid atmosphere trace counters at pixel {i}: {queries}/{lo}/{hi}/{caps}"
+                    [queries, steps, inside, caps].into_iter().all(|v| v >= 0. && v.fract() == 0.)
+                        && steps < 2048. && inside <= steps && caps <= queries,
+                    "invalid or not exactly representable atmosphere counters at pixel {i}: {queries}/{steps}/{inside}/{caps}"
                 );
-                let steps = lo as u32 + 1024 * hi as u32;
+                let steps = steps as u32;
                 touched += usize::from(queries > 0.);
                 query_total += queries as u64;
                 step_total += u64::from(steps);
+                inside_total += inside as u64;
                 cap_total += caps as u64;
                 bands[i / (WIDTH as usize * HEIGHT as usize / 8)] += u64::from(steps);
                 peak = peak.max(steps);
                 max_queries = max_queries.max(queries);
             }
             assert!(query_total > 0 && step_total > 0, "missing atmosphere iteration telemetry");
-            println!("ETOPO atmosphere trace: pixels={touched} queries={query_total} steps={step_total} caps={cap_total} max_queries={max_queries} peak_steps={peak} bands={bands:?}");
+            println!("ETOPO atmosphere trace: pixels={touched} queries={query_total} steps={step_total} inside={inside_total} caps={cap_total} max_queries={max_queries} peak_steps={peak} bands={bands:?}");
             return;
         }
         let hit_data = read_bytes(&device, &queue, &targets.primary.textures()[0], 16);

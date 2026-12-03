@@ -196,6 +196,43 @@ impl GlobalReliefPacket {
         )
     }
 
+    /// Bounds the coarse samples used by the regional blend, including its
+    /// bilinear stencil, antimeridian wrap, and a one-cell precision margin.
+    pub(super) fn coarse_support_bounds(&self, x: u32, y: u32) -> (f64, f64) {
+        let (width, height) = self.dimensions;
+        if x >= 72 || y >= 35 {
+            return self.height_bounds();
+        }
+        let gx = f64::from(x) * width as f64 / 72.0 - 0.5;
+        let gy = f64::from(y) * height as f64 / 36.0 - 0.5;
+        let first = gx.floor() as i32 - 1;
+        let last = (gx + width as f64 / 36.0).floor() as i32 + 2;
+        let top = (gy.floor() as i32 - 1).clamp(0, height as i32 - 1);
+        let bottom = ((gy + height as f64 / 18.0).floor() as i32 + 2)
+            .clamp(0, height as i32 - 1);
+        if (last - first + 1) * (bottom - top + 1) > 4096 {
+            return self.height_bounds();
+        }
+        let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+        let mut include = |v: f32| {
+            lo = lo.min(f64::from(v));
+            hi = hi.max(f64::from(v));
+        };
+        for row in top..=bottom {
+            for col in first..=last {
+                include(texel(&self.words, col, row, width as i32, height as i32, BASE_HEADER_FLOATS));
+            }
+        }
+        if top == 0 {
+            include(self.words[contract::NORTH_POLE_WORD]);
+        }
+        if bottom == height as i32 - 1 {
+            include(self.words[contract::SOUTH_POLE_WORD]);
+        }
+        let pad = 8.0 * f64::from(f32::EPSILON) * lo.abs().max(hi.abs()).max(1.0);
+        (lo - pad, hi + pad)
+    }
+
     /// Shared v1 coarse height in metres (EGM2008). Not wired to Jolt or scene profiles.
     pub fn coarse_height_at(&self, lat: f64, lon: f64) -> Result<f32, &'static str> {
         if !lat.is_finite() || !lon.is_finite() {
@@ -288,6 +325,22 @@ fn canonical_sha256(value: &str) -> bool {
         && value
             .bytes()
             .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+#[test]
+fn regional_coarse_support_covers_bilinear_samples_across_dateline() {
+    let packet = super::default_relief::load_default_relief(6_371_000.).unwrap();
+    let (lo, hi) = packet.coarse_support_bounds(71, 12);
+    let (global_lo, global_hi) = packet.height_bounds();
+    assert!(lo > global_lo && hi < global_hi, "regional support fell back to global extrema");
+    for row in 0..=96 {
+        for col in 0..=96 {
+            let latitude = 30. - f64::from(row) * (10. / 96.);
+            let longitude = 175. + f64::from(col) * (10. / 96.);
+            let height = f64::from(packet.coarse_height_at(latitude, longitude).unwrap());
+            assert!((lo..=hi).contains(&height), "unbounded sample at {latitude},{longitude}");
+        }
+    }
 }
 
 #[cfg(test)]
