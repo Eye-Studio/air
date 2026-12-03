@@ -567,6 +567,16 @@ Canonical shade bodies unchanged, sky/ring guarded, primary attenuation once.
 16B scratch vs816B only for immutable water-free capability; water graph intact.
 Actual numeric GPU exact0 and fixed Lab A/B/A2~3ms GPU reduction, not100FPS.
 
+Direct compact compile investigation: docs/direct-compact-compile-investigation.md.
+Baseline16B Direct compact a0d0a9086… remains existing selection, not rejected.
+REJECT headlamp/line split and1/3 visibility-loop6eba6554… only; >=300s CPU stop
+rule, not wall time alone. Published Rocket internal1097x570 display2195x1140;
+Direct Lighting77.034s no fully warm finish; RAF~1004ms vs GPU42-66ms. Lab~1005ms
+RAF, timer lateness~10.45ms scheduling only. Gates OPEN, no matched cold cache.
+QA33836f63e; generic native prepare matrix not world-dry Rocket match; FXC X3511
+failure not ms. Node22 Naga fixture plus5 sample-loop modules PASS, no numeric
+parity; not scene correctness or Metal/runtime acceptance.
+
 Direct canonical visibility/color split:
 docs/direct-solar-visibility-2026-10-25.md. Same816B ABI/full shadow policy and
 per-pixel loop; depth1, four leaf slots. Scalar byte140 separates traversal from
