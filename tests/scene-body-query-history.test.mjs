@@ -5,11 +5,21 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { restoreSceneBodyQueryHistory } from './helpers/scene-body-query-history.mjs';
 import { restoreSolarZeroVisibilityHistory } from '../tools/solar-zero-visibility-fixture.mjs';
 
-const {ray}=await loadRayTransport('glass');
+const {ray,builder}=await loadRayTransport('glass');
 const baseline=JSON.parse(readFileSync(new URL('./fixtures/scene-body-query-baseline.json',import.meta.url),'utf8'));
 const compact=s=>s.replace(/\s+/g,'');
+const normalizeImageryLayer0=s=>s.replace(
+  /textureSampleLevel\(terrainTexture,groundSampler,pixelUv,TERRAIN_IMAGERY_LAYER,lod\)/g,
+  'textureSampleLevel(terrainTexture,groundSampler,pixelUv,lod)',
+);
 test('historical oracle reverses only exact result routing, with frozen original chunks',()=>{
-  assert.equal(restoreSceneBodyQueryHistory(ray.createRaySceneWGSL()),compact(baseline.scene));
+  const scene=ray.createRaySceneWGSL();
+  assert.match(compact(builder.functionRange(scene,'sampleGroundTexture').text),
+    /textureSampleLevel\(terrainTexture,groundSampler,pixelUv,TERRAIN_IMAGERY_LAYER,lod\)/);
+  assert.equal(
+    normalizeImageryLayer0(restoreSceneBodyQueryHistory(scene)),
+    normalizeImageryLayer0(compact(baseline.scene)),
+  );
   assert.equal(restoreSceneBodyQueryHistory(restoreSolarZeroVisibilityHistory(ray.createRayShadingWGSL())),compact(baseline.shading));
 });
 test('changed root, water ownership and glass distance are not hidden by the inverse',()=>{

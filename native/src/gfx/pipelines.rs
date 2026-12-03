@@ -47,7 +47,7 @@ pub fn create_scene_bind_group_layout_with_relief(
         sampler_binding(2, visibility),
         texture_binding(3, visibility),
         texture_binding(4, visibility),
-        texture_binding(5, visibility),
+        terrain_imagery_binding(5, visibility),
         storage_binding_min(6, visibility, scene_abi::box_prim::STRIDE_BYTES as u64),
         storage_binding(7, visibility),
         texture_binding(8, visibility),
@@ -484,6 +484,22 @@ fn texture_binding(binding: u32, visibility: wgpu::ShaderStages) -> wgpu::BindGr
         ty: wgpu::BindingType::Texture {
             sample_type: wgpu::TextureSampleType::Float { filterable: true },
             view_dimension: wgpu::TextureViewDimension::D2,
+            multisampled: false,
+        },
+        count: None,
+    }
+}
+
+fn terrain_imagery_binding(
+    binding: u32,
+    visibility: wgpu::ShaderStages,
+) -> wgpu::BindGroupLayoutEntry {
+    wgpu::BindGroupLayoutEntry {
+        binding,
+        visibility,
+        ty: wgpu::BindingType::Texture {
+            sample_type: wgpu::TextureSampleType::Float { filterable: true },
+            view_dimension: wgpu::TextureViewDimension::D2Array,
             multisampled: false,
         },
         count: None,

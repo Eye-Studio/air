@@ -100,6 +100,7 @@ capped at entry to both; v4/dual-fine need explicit handling, not geometry loss.
 | Shared global WGSL seam and bound precision | [Longitude portability](../../docs/planet-longitude-seam-2026-10-28.md), [local bound](../../docs/fine-relief-local-bound-2026-11-04.md) |
 | Geographic demand, source cooking and permanent storage | [Global demand](../../docs/planet-global-demand-2026-10-27.md), [data admission](../../docs/planet-data-admission-2026-10-27.md) |
 | Installed imagery, real channels, hierarchy and footprint | [Regional runtime](../../docs/planet-regional-runtime-2026-10-28.md), [physical RGB](../../docs/worldcover-physical-rgb-2026-10-30.md), [terrain footprint](../../docs/planet-terrain-footprint-2026-10-28.md) |
+| BMNG array ABI (foundation) | Shared scene binding 5 `texture_2d_array<f32>`, layer 0 only; `rhi/webgpu-textures.js`, `native/src/gfx/textures.rs`; multi-layer/crossfade NOT active |
 | Partial IO, cancellation, bounded residency and retries | [Progressive acquisition](../../docs/planet-progressive-source-2026-10-28.md), [recovery](../../docs/planet-relief-recovery-2026-10-28.md) |
 
 Implement shared acquisition in `engine/terrain/`; browser files are adapters,

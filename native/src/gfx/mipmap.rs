@@ -117,8 +117,9 @@ impl MipmapPass {
         texture: &wgpu::Texture,
     ) -> Result<(), String> {
         let levels = mip_level_count(texture.width(), texture.height())?;
+        let layers = texture.depth_or_array_layers();
         if texture.dimension() != wgpu::TextureDimension::D2
-            || texture.depth_or_array_layers() != 1
+            || layers != 1
             || texture.sample_count() != 1
             || texture.format() != self.format
             || texture.mip_level_count() != levels
