@@ -10,6 +10,12 @@ tiles (median of 120 frames), not total FPS. On RTX 3060 Ti Vulkan, native
 ETOPO QA at `23,179.999`, Ray, 640x400 with reflections ready: Direct Prepare
 14.90-15.20 ms; each other Direct stage below 0.17 ms. Compare with profiling
 disabled before claiming frame-time gains; the markers add overhead.
+The overview-only outward-ray candidate from `1dcb573f9` did not improve
+this ordinary antimeridian launch: matched reflection-ready Direct Prepare
+samples were 15.208 and 15.200 ms versus 14.896 and 15.197 ms baseline.
+Candidate source removed; the local release executable used for that run
+contains the experiment, not the clean checkout. Measure primary miss sky
+work separately from surface atmosphere before further relief changes.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
