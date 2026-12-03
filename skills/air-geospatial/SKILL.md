@@ -293,3 +293,9 @@ recovered a visible horizon strip (7,912 sky-to-hit, 0 hit-to-sky, max
 shared depth shift 0.139 m). Use `tools/compare-etopo-horizon.mjs` to
 produce base/candidate/depth panels. One scene/view, not a proof of all
 new intersections or browser/continuous-motion acceptance.
+The CPU-only `etopo_horizon_recovered_pixels_match_cpu` check reads the
+paired depth captures via `AIR_QA_HORIZON_BASE` and `AIR_QA_HORIZON_CANDIDATE`
+plus the same fine-window directory. A systematic spread of 102 recovered
+pixels found independent CPU roots, max height residual 0.0524 m and
+first-root distance difference 1.0868 m. This samples the recovered band,
+not every pixel or every horizon angle.

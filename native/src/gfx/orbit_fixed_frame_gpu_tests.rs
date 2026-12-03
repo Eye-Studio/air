@@ -20,6 +20,16 @@ use sha2::{Digest, Sha256};
 
 const WIDTH: u32 = 640;
 const HEIGHT: u32 = 400;
+
+const ETOPO_HORIZON_FOV: f32 = 24.;
+
+fn position_etopo_horizon_camera(camera: &mut crate::camera::Camera, scene: &ActiveScene) {
+    let up = crate::math::Vec3::body_up(scene.render_origin(), scene.body_center_world());
+    camera.mode = CameraMode::Free;
+    camera.pos = scene.render_origin().add(up.scale(250.));
+    camera.yaw = 90.;
+    camera.pitch = -3.;
+}
 const WARMUP: usize = 4;
 const SAMPLES: usize = 16;
 const REHEAT_FRAMES: usize = 16;
@@ -60,6 +70,69 @@ fn native_orbit_png_jpeg_fixed_frame_gpu() {
 #[ignore = "Fixed full Earth GPU replay; AIR_GPU_BACKEND=vulkan or dx12; no other GPU workload"]
 fn native_earth_fixed_frame_gpu() {
     run_fixed_frame(GameSceneKind::Planet);
+}
+
+#[cfg(feature = "native-jolt")]
+#[test]
+#[ignore = "requires matching QA horizon hit0 captures and AIR_QA_FINE_WINDOW"]
+fn etopo_horizon_recovered_pixels_match_cpu() {
+    let read = |key| std::fs::read(std::env::var_os(key).unwrap()).unwrap();
+    let baseline = read("AIR_QA_HORIZON_BASE");
+    let candidate = read("AIR_QA_HORIZON_CANDIDATE");
+    let size = (WIDTH * HEIGHT * 16) as usize;
+    assert_eq!(baseline.len(), size);
+    assert_eq!(candidate.len(), size);
+    let depth = |data: &[u8], i: usize| {
+        f32::from_le_bytes(data[i * 16 + 12..i * 16 + 16].try_into().unwrap())
+    };
+    let root = std::path::PathBuf::from(std::env::var_os("AIR_QA_FINE_WINDOW").unwrap());
+    let planet = crate::scene::PlanetScene::etopo_qa_spawn_with_fine("23,-179.999", Some(&root)).unwrap();
+    let window = planet.prepared_fine_relief().unwrap().clone();
+    let scene = ActiveScene::Planet(planet);
+    let mut camera = scene.default_camera();
+    position_etopo_horizon_camera(&mut camera, &scene);
+    let basis = camera.basis_for_scene(&scene);
+    let scale = (f64::from(ETOPO_HORIZON_FOV).to_radians() * 0.5).tan();
+    let origin = camera.pos.sub(scene.body_center_world());
+    let radius = scene.gravity_body_radius_f64();
+    let mut max_residual = 0.0_f64;
+    let mut max_root_error = 0.0_f64;
+    let mut count = 0;
+    for x in (8..WIDTH).step_by(19) {
+        let hits: Vec<_> = (0..HEIGHT).filter(|y| {
+            let i = (*y * WIDTH + x) as usize;
+            depth(&baseline, i) < 0. && depth(&candidate, i) > 0.
+        }).collect();
+        if hits.len() < 3 { continue; }
+        for y in [hits[1], hits[hits.len() / 2], hits[hits.len() - 2]] {
+            let i = (y * WIDTH + x) as usize;
+            let t = f64::from(depth(&candidate, i));
+            let u = (f64::from(x) + 0.5 - f64::from(WIDTH) * 0.5) / f64::from(HEIGHT);
+            let v = (f64::from(HEIGHT) * 0.5 - f64::from(y) - 0.5) / f64::from(HEIGHT);
+            let dir = basis.forward.add(basis.right.scale(u * scale)).add(basis.up.scale(v * scale)).normalize();
+            let field = |distance| {
+                let p = origin.add(dir.scale(distance));
+                let lat = p.y.atan2(p.x.hypot(p.z)).to_degrees();
+                let lon = p.x.atan2(p.z).to_degrees();
+                p.length() - radius - window.height_at(lat, lon).unwrap()
+            };
+            let mut hi = (1..=12_500).map(|k| f64::from(k) * 8.)
+                .find(|&d| field(d) <= 0.).unwrap_or_else(|| panic!("CPU missed recovered pixel {x},{y}, GPU={t}m"));
+            let mut lo = hi - 8.;
+            for _ in 0..28 {
+                let mid = (lo + hi) * 0.5;
+                if field(mid) <= 0. { hi = mid; } else { lo = mid; }
+            }
+            let residual = field(t).abs();
+            let root_error = (t - hi).abs();
+            assert!(residual < 0.10 && root_error < 2., "pixel {x},{y}: residual={residual}m, GPU={t}m, CPU={hi}m");
+            max_residual = max_residual.max(residual);
+            max_root_error = max_root_error.max(root_error);
+            count += 1;
+        }
+    }
+    assert!(count >= 90, "recovered band is not adequately covered");
+    println!("ETOPO horizon CPU: samples={count}, residual={max_residual:.4}m, root error={max_root_error:.4}m");
 }
 
 fn run_fixed_frame(kind: GameSceneKind) {
@@ -136,10 +209,7 @@ fn run_fixed_frame(kind: GameSceneKind) {
     camera.mode = CameraMode::Ball;
     camera.follow_player(player.position, snapshot.character.up, &authored);
     if horizon {
-        camera.mode = CameraMode::Free;
-        camera.pos = authored.render_origin().add(snapshot.character.up.scale(250.));
-        camera.yaw = 90.;
-        camera.pitch = -3.;
+        position_etopo_horizon_camera(&mut camera, &authored);
     }
     let basis = camera.basis_for_scene(&authored);
     let mut frame = FrameState::default();
@@ -147,7 +217,7 @@ fn run_fixed_frame(kind: GameSceneKind) {
     if horizon {
         assert!(camera.render_altitude(&authored) < -5_000.);
         assert!((basis.forward.dot(snapshot.character.up) + 3.0_f64.to_radians().sin()).abs() < 0.0001);
-        frame.fov = 24.;
+        frame.fov = ETOPO_HORIZON_FOV;
     }
     if sky_capture.is_some() {
         let elevation = std::env::var("AIR_QA_SUN_ELEVATION").unwrap().parse::<f64>().unwrap();
