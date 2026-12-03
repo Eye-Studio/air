@@ -9,6 +9,11 @@ pub(super) const SIZE: usize = 602;
 pub const ENVELOPE_BLOCKS: usize = 20;
 const ENVELOPE_CELLS: usize = 30;
 const ENVELOPE_DEGREES: f64 = 0.5;
+
+fn local_slope_enabled() -> bool {
+    option_env!("AIR_QA_ATMOSPHERE_LOCAL_SLOPE") == Some("1")
+        && std::env::var("AIR_QA_ATMOSPHERE_LOCAL_SLOPE_REFERENCE").as_deref() != Ok("1")
+}
 const BYTES: usize = (BASE_HEADER_FLOATS + SIZE * SIZE) * 4;
 pub(super) const PACK_SHA256: &str = "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844";
 
@@ -150,7 +155,7 @@ impl FineReliefWindow {
             base.len() as f32, SIZE as f32, self.x as f32, self.y as f32, 0.5, 10_800., 0.,
         ]);
         words.extend_from_slice(&self.samples);
-        if option_env!("AIR_QA_ATMOSPHERE_LOCAL_SLOPE") == Some("1") {
+        if local_slope_enabled() {
             words.extend(self.interior_slope_bounds(inner));
         }
         Ok(words)
@@ -332,7 +337,7 @@ mod tests {
         let end = parent.words().len() + SIZE * SIZE;
         assert_eq!(bytemuck::cast_slice::<f32, u8>(&words[parent.words().len()..end]), &bytes[64..]);
         let slopes = &words[end..];
-        if option_env!("AIR_QA_ATMOSPHERE_LOCAL_SLOPE") == Some("1") {
+        if local_slope_enabled() {
             assert_eq!(slopes.len(), ENVELOPE_BLOCKS * ENVELOPE_BLOCKS);
             for (i, &slope) in slopes.iter().enumerate() {
                 let edge = |ix| ix == 0 || ix == ENVELOPE_BLOCKS - 1;

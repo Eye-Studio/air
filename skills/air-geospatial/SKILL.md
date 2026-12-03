@@ -42,7 +42,13 @@ Same candidate executable on DX12/DXC: Atmosphere 3.910/3.911 ms,
 Direct 3.672/3.666 ms, without a matched DX12 baseline or HDR gate.
 Set `WGPU_BACKEND=dx12` for the application; `AIR_GPU_BACKEND` is the
 test fixture selector. Confirm the adapter/backend in logs before scoring.
-Pass timing only; keep opt-in pending DX12 image and motion checks.
+DX12/DXC same-binary HDR A/B: set
+`AIR_QA_ATMOSPHERE_LOCAL_SLOPE_REFERENCE=1` to omit the optional tail;
+unset it or use 0 for the candidate. At the +15-degree buried horizon,
+the four yaw/exposure captures (±8 degrees, exposure 0.25/4) matched
+byte-for-byte as did the primary hit buffer. Packet tests passed in both
+arms. This is a fixed-fixture image gate, not live motion or DX12 speedup
+evidence. Keep opt-in pending those checks.
 
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
