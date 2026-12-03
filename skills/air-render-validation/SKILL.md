@@ -83,6 +83,15 @@ frames exceeded the absolute gate on 7/9 pixels (max 2.4414e-4, one FP16
 step). Tightening a pre-quantization radiance budget does not guarantee
 an absolute post-quantization bound. Source removed; high-exposure guard
 and exact visibility work remain necessary.
+Rejected Native cooperative atmosphere experiment: routed shared dry
+deferred-sky/cooperative WGSL to fine ETOPO with 16x4 lanes and
+`ceil(width/4) x height` groups. Vulkan 640x400, exposure 4,
+reflection-ready: Direct 0.834/0.838 ms, Atmosphere 33.420/33.427 ms.
+Previous scalar edge-block release: Direct 5.167/5.073 ms and Atmosphere
+11.752/11.826 ms. Combined stage cost roughly doubled despite cheaper
+Direct. Native experiment removed; no HDR parity claim. The shared
+cooperative implementation is unchanged and the local release executable
+from this experiment is not the tracked scalar version.
 Rejected fallback experiment: compute unoccluded optical depth first, then
 skip the terrain ray only when its original candidate FP32 addition leaves
 all accumulated scatter channels unchanged. Same exposure-4 Vulkan launch:
