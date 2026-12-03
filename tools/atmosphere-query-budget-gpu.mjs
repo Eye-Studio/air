@@ -6,7 +6,7 @@ import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {runNumericGpuFixture} from './indirect-energy-gpu.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 
-export async function buildAtmosphereQueryBudgetFixture(){
+export async function buildAtmosphereQueryBudgetFixture({primaryMiss=false}={}){
   const h=await loadRayTransport('direct'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
   const atmosphere=ray.createRayAtmosphereWGSL(),effects=ray.createRayProEffectsAtmosWGSL();
   const n=144,stride=28;
@@ -30,6 +30,52 @@ fn setup(i:u32){
 }
 `+ray.createSolarUnitsWGSL()+atmosphere
     +h.builder.functionRange(ray.createRaySkyWGSL(),'atmosphereVolumeToSurface').text+effects;
+  if(primaryMiss){
+    const sky=h.builder.functionRange(ray.createRaySkyWGSL({proPrimarySkyMiss:true}),'getPrimarySkyColorFromProMiss').text;
+    const seed=common+`
+fn sunVisibilityFromCamera(rd:vec3f)->f32{return 1.;}
+fn sunVisibilityFromScene(rd:vec3f)->f32{return 1.;}
+fn uSkyRotation()->f32{return 0.;}
+fn rotateY(rd:vec3f,a:f32)->vec3f{return rd;}
+fn getStarField(rd:vec3f)->vec3f{return vec3f(.001,.002,.003);}
+fn uAperture()->f32{return .06;}
+fn uGlowStrength()->f32{return .2;}
+fn sunInCameraFrame(rd:vec3f)->f32{return 1.;}
+fn orbitalRingSkyGlow(rd:vec3f,ro:vec3f)->vec3f{return vec3f(0.);}
+`+sky;
+    const source=h.window.EngineAtmosphereQueryBudget.build(seed,1e-4,{primaryMiss:true})
+      +'\n'+sky.replace('fn getPrimarySkyColorFromProMiss(', 'fn referenceSky(')+`
+@compute @workgroup_size(8) fn checkMain(@builtin(global_invocation_id) gid:vec3u){
+ let i=gid.x;if(i>=144u){return;}setup(i);
+ let rd=normalize(vec3f(f32(i%3u)*.45,0.,1.));
+ queries=0u;let before=referenceSky(rd);let qa=queries;
+ queries=0u;let after=getPrimarySkyColorFromProMiss(rd);let qb=queries;
+ output[i*2u]=vec4f(before,f32(qa));output[i*2u+1u]=vec4f(after,f32(qb));
+}
+`;
+    const mutant=source.replace('if (all(charge <= remainingBudget)) {','if (true) {')
+      .replace('if (all(potential >= vec3f(0.0)) && all(potential <= vec3f(remainingBudget) / 4294967296.0)) {','if (true) {');
+    assert.notEqual(source,mutant);
+    const compare=values=>{
+      if(values.length!==n*8||!values.every(Number.isFinite))return false;
+      let saved=0,retained=0,maxAbsolute=0;
+      for(let i=0;i<n;i++){
+        const p=i*8,qa=values[p+3],qb=values[p+7];
+        if(!Number.isInteger(qa)||!Number.isInteger(qb)||qb<1||qb>qa)return false;
+        saved+=qa-qb;if(qb>1)retained++;
+        for(let k=0;k<3;k++){
+          const error=Math.abs(values[p+k]-values[p+4+k]);
+          maxAbsolute=Math.max(error,maxAbsolute);
+          if(error>1e-4+Math.abs(values[p+k])*2e-6)return false;
+        }
+      }
+      console.log(JSON.stringify({cases:n,saved,retained,maxAbsolute}));
+      return saved>0&&retained>0;
+    };
+    return {source,mutant,controlName:'unbounded-visibility-control',floatCount:n*8,
+      expected:[],workgroups:n/8,compare,
+      scope:'Primary miss sky HDR before FP16 with controlled ray occlusion; not a full scene.'};
+  }
   let source=h.window.EngineAtmosphereQueryBudget.build(common,1e-4);
   const original=h.builder.functionRange(common,'applyProEffectsAtmos').text.replace('fn applyProEffectsAtmos(', 'fn referenceEffects(');
   source+='\n'+original+`
@@ -72,7 +118,7 @@ fn setup(i:u32){
 }
 const [dawn,destination,child]=process.argv.slice(2);
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  if(child==='child'){await mkdir(destination);await runNumericGpuFixture(resolve(dawn),resolve(destination),await buildAtmosphereQueryBudgetFixture());}
+  if(child==='child'){await mkdir(destination);await runNumericGpuFixture(resolve(dawn),resolve(destination),await buildAtmosphereQueryBudgetFixture({primaryMiss:process.env.AIR_QA_SKY_FIXTURE==='1'}));}
   else{
     assert.ok(dawn&&destination);const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
     const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),'child'],

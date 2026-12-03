@@ -84,6 +84,13 @@ reflections ready. Over 120 samples each, Direct median/p95 was
 9.05/11.88 -> 4.30/6.48 ms; whole GPU median 35.69 -> 24.47 ms in this
 single pair. Unchanged passes varied too; no foreground FPS, Copernicus,
 image parity or causal attribution of the whole-frame delta.
+Pre-FP16 primary sky numeric gate: set `AIR_QA_SKY_FIXTURE=1` and run
+`node tools/atmosphere-query-budget-gpu.mjs DAWN_INDEX ABSOLUTE_NEW_OUTPUT_DIR`.
+Dawn D3D12 ran the generated primary-miss sky against its reference with
+controlled geometry: 144 cases, 230 queries saved, 70 cases retained
+scattering visibility queries, max absolute RGB delta 2.33e-5. The
+unbounded visibility negative control failed the comparator. This is
+not browser full-frame or real terrain pre-FP16 verification.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
