@@ -372,6 +372,7 @@ fn native_direct_gpu() {
             );
             buffers.upload(&queue, &packet);
             let frame = FrameState {
+                orbital_geometry: false,
                 fov: 60.0,
                 sphere_count: 2.0,
                 box_count: if world && frame_index == 3 { 0.0 } else { 1.0 },

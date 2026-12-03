@@ -1,4 +1,4 @@
-//! WorldDry must retain primary ring transmission when Specular has no demand.
+//! Ordinary Orbit must retain primary ring transmission when Specular has no demand.
 use super::{
     gpu_tests::{finite_rgba, read_bytes},
     lake_gpu_tests::gpu,
@@ -15,7 +15,7 @@ use crate::{
 };
 
 #[test]
-#[ignore = "Explicit production WorldDry reflection-demand GPU gate; AIR_GPU_BACKEND required"]
+#[ignore = "Explicit production Orbit reflection-demand GPU gate; AIR_GPU_BACKEND required"]
 fn native_world_dry_reflection_demand_gpu() {
     const WIDTH: u32 = 17;
     const HEIGHT: u32 = 13;
@@ -23,6 +23,8 @@ fn native_world_dry_reflection_demand_gpu() {
     let (device, queue) = gpu();
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let scene = ActiveScene::new(GameSceneKind::Orbit);
+    let profile = ShaderProfile::for_scene(&scene, 0);
+    assert_eq!(profile, ShaderProfile::WorldDryRelief);
     let ActiveScene::Planet(p) = &scene else {
         unreachable!()
     };
@@ -64,18 +66,19 @@ fn native_world_dry_reflection_demand_gpu() {
         cam_up: Some(up.as_f32()),
     };
     let textures = SceneTextures::minimal(&device, &queue);
-    let buffers = SceneBuffers::new_with_water_capability(&device, false);
+    let relief = crate::world::default_relief::load_default_relief(p.body_radius).unwrap();
+    let buffers = SceneBuffers::new_with_global_relief(&device, relief).unwrap();
     let progress = ShaderProgress::default();
     let mut graph = pollster::block_on(ProFrameGraph::new(
         &device,
-        ShaderProfile::WorldDry,
+        profile,
         &progress,
     ))
     .unwrap();
     graph.attach(
         pollster::block_on(OptionalPasses::compile(
             &device,
-            ShaderProfile::WorldDry,
+            profile,
             OptionalKind::Reflections,
             &progress,
         ))

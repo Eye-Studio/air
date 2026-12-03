@@ -47,6 +47,7 @@ fn render_empty_actor_frame(
         ),
     );
     let frame = FrameState {
+        orbital_geometry: false,
         fov: 60.,
         sphere_count: 1.,
         box_count: 0.,

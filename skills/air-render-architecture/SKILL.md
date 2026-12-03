@@ -19,6 +19,12 @@ Windows release DX12 smoke: `--earth-site` reached revision 1 with nonzero
 Specular (~0.90 ms) and zero Glass, with no glass compilation rows. Ordinary
 Orbit on the same binary compiled five Glass stages and drew Glass (~11.5 ms).
 Driver cache was not controlled; this proves demand, not cold-start savings.
+Ordinary authored Earth and Rocket use `world-dry` with the same orbital
+exclusion; Orbit keeps `world-dry-relief`. The ring transmission GPU gate
+selects the actual Orbit profile and binds its global relief packet.
+RTX 3060 Ti Vulkan verified 221 ring pixels and identical color/focus/Glass
+buffers with and without Specular execution under matching OFF uniforms;
+the bypass left poisoned Specular untouched and emitter recovery passed.
 
 Native shader build ownership: Cargo invokes the shared assembler with
 `--out-dir` pointing at its own `OUT_DIR/air-shaders`. Naga validators,

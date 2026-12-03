@@ -610,7 +610,7 @@ fn validate_profile_wgsl(generated: &Path) {
             None => true,
             Some(value) => value.as_bool().expect("strict orbitalGeometry capability"),
         };
-        assert_eq!(orbital_geometry, !matches!(id, "forest" | "world-dry-fine-relief"));
+        assert_eq!(orbital_geometry, !matches!(id, "forest" | "world-dry" | "world-dry-fine-relief"));
         if id == "forest" {
             assert_eq!(profile["params"]["worldGeometry"], true);
             assert_eq!(profile["params"]["primaryWater"], false);

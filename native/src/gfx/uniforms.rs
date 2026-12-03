@@ -217,6 +217,7 @@ impl FrameState {
     }
 
     pub fn apply_planet_scene(&mut self) {
+        self.orbital_geometry = false;
         self.use_lab_materials = 0.0;
         self.ambient_method = 0.0;
         self.enable_sun = 1.0;

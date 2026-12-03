@@ -356,10 +356,12 @@ mod tests {
         let mut flat = FrameState::default();
         flat.gravity_body_radius = 0.;
         flat.line_light_count = 0.;
+        flat.orbital_geometry = false;
         let dry = SceneRequirements::from_surface_state(&flat, true, false, false);
         assert!(dry.world_geometry);
         assert!(ShaderProfile::Lab.validate(dry).is_err());
         assert!(ShaderProfile::WorldDry.validate(dry).is_ok());
+        assert!(ShaderProfile::WorldDry.validate(SceneRequirements { orbital_geometry: true, ..dry }).is_err());
         let wet = SceneRequirements::from_surface_state(&flat, true, true, false);
         assert!(ShaderProfile::WorldDry.validate(wet).is_err());
         assert!(ShaderProfile::WorldWater.validate(wet).is_ok());
@@ -508,6 +510,8 @@ mod tests {
         assert!(ShaderProfile::Forest.validate_orbital_metadata(&serde_json::json!({})).is_err());
         assert!(ShaderProfile::Forest.validate_orbital_metadata(
             &serde_json::json!({"orbitalGeometry":false})).is_ok());
-        assert!(ShaderProfile::WorldDry.validate_orbital_metadata(&serde_json::json!({})).is_ok());
+        assert!(ShaderProfile::WorldDry.validate_orbital_metadata(&serde_json::json!({})).is_err());
+        assert!(ShaderProfile::WorldDry.validate_orbital_metadata(&serde_json::json!({"orbitalGeometry":false})).is_ok());
+        assert!(ShaderProfile::WorldDryRelief.validate_orbital_metadata(&serde_json::json!({})).is_ok());
     }
 }

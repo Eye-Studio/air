@@ -157,7 +157,7 @@ mod reflection_demand_tests {
         assert!(off.encode_specular(true));
         assert!(!off.needs_reflection_pipelines(ShaderProfile::Lab));
         assert!(!off.needs_reflection_pipelines(ShaderProfile::Forest));
-        assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDry));
+        assert!(!off.needs_reflection_pipelines(ShaderProfile::WorldDry));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDryRelief));
         assert!(!off.needs_reflection_pipelines(ShaderProfile::WorldDryFineRelief));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldWater));

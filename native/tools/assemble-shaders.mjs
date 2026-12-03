@@ -56,6 +56,7 @@ const NATIVE_PROFILES = Object.freeze([
       worldGeometry: true,
       primaryWater: false,
       lineLighting: false,
+      orbitalGeometry: false,
     }),
   }),
   Object.freeze({
