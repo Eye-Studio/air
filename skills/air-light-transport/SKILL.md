@@ -39,6 +39,15 @@ separate-build control: Prepare 4.435/4.668 ms vs 4.249/4.430 ms; total
 Direct 5.945/6.188 ms vs 5.746/5.784 ms. Assembler ownership and Naga passed;
 no gain and no HDR claim, so the trial code was removed. Hardware counters
 were not collected: do not infer spills or a precise regression magnitude.
+Primary sky budget default gate FAILED on RTX 3060 Ti Vulkan. Separate
+builds differ only in `AIR_QA_PRIMARY_SKY_BUDGET`; local atmosphere slope
+remains at its fine-profile default in both. At the buried horizon with sun
++15 degrees, control and candidate primary-hit bytes were identical, but
+baseline HDR and the -8-degree turns at 0.25/4 exceeded the `1e-4` absolute
+RGB gate (`tools/compare-etopo-hdr.mjs --gate`). Respectively 7/1/1 pixels
+failed; maxima 0.001953125/0.000244140625/0.00390625. The +8-degree turns
+passed. Do not promote the current primary-miss approximation unchanged;
+rare half-float crossings matter to this strict gate even at low exposure.
 
 Primary budget bug: ../../docs/primary-terrain-budget-discovery-2026-11-11.md.
 Budget exhaustion is incomplete work, not a proven miss. Actual larger scalar
