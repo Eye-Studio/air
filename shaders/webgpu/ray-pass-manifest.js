@@ -406,7 +406,10 @@
     }
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
     const pointDiffuseSky = passId === 'indirect' && params?.pointDiffuseSky !== false;
-    const primarySkyFootprint = passId === 'direct';
+    if (params?.cloudTransport !== undefined && typeof params?.cloudTransport !== 'boolean') {
+      throw TypeError('cloudTransport must be boolean');
+    }
+    const primarySkyFootprint = passId === 'direct' && params?.cloudTransport !== false;
     const resolvedParams = {
       ...params,
       sceneOptions: { orbitalGeometry: params?.orbitalGeometry !== false },

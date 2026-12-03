@@ -68,17 +68,26 @@ test('legacy MISS without footprint clones legacy internal signature and cloud p
 });
 
 test('selected helper derives exactly canonical math except the certified query and guard', () => {
-  const canonical = fn(footprint, 'getSkyColorInternal');
-  assert.equal(canonical.split(query).length, 2);
-  const expected = canonical.replace(footprintSignature,
+  const footprintCanonical = fn(footprint, 'getSkyColorInternal');
+  assert.equal(footprintCanonical.split(query).length, 2);
+  const footprintExpected = footprintCanonical.replace(footprintSignature,
     `fn ${helper}(rd: vec3f) -> vec3f {\n  let allowClouds = 1.0;\n  let stratifyUv = cloudPrimaryStratifyUvFromRay(rd);`)
     .replace(query, '  var bodyBlockRay = -1.0;\n  if (uGravityBodyRadius() <= 1.0) {\n    bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);\n  }');
-  assert.equal(fn(selected, helper), expected);
+  assert.equal(fn(selected, helper), footprintExpected);
   assert.match(fn(selected, helper), /if \(uGravityBodyRadius\(\) <= 1\.0\) \{\s*bodyBlockRay = intersectGravityBody\(uCamPos\(\) \+ localUp \* SURFACE_RAY_BIAS, rd\);\s*\}/);
   assert.doesNotMatch(fn(selected, helper), /getPrimarySkyColor\(/);
   assert.equal(fn(selected, helper).split('intersectGravityBody(').length, 2);
   assert.match(fn(selected, helper), /integrateAtmosphereSegment\(rd, bodyBlockRay, false\)/);
-  assert.equal(fn(direct, helper), expected, 'manifest skyOptions selects the actual helper');
+  const directCloudOn = manifest.buildRayPassWGSL(ray, 'direct', { ...options, cloudTransport: true });
+  assert.equal(fn(directCloudOn, helper), footprintExpected,
+    'manifest skyOptions selects footprint helper when cloudTransport=true');
+  const legacyCanonical = fn(legacy, 'getSkyColorInternal');
+  assert.equal(legacyCanonical.split(query).length, 2);
+  const legacyExpected = legacyCanonical.replace(legacySignature,
+    `fn ${helper}(rd: vec3f) -> vec3f {\n  let allowClouds = 1.0;`)
+    .replace(query, '  var bodyBlockRay = -1.0;\n  if (uGravityBodyRadius() <= 1.0) {\n    bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);\n  }');
+  assert.equal(fn(direct, helper), legacyExpected,
+    'manifest skyOptions selects legacy helper when cloudTransport=false');
   const off = manifest.buildRayPassWGSL(ray, 'direct', { ...options, proPrimarySkyMiss: false });
   assert.doesNotMatch(off, /getPrimarySkyColorFromProMiss/);
 });

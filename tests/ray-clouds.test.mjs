@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -124,4 +125,29 @@ test('primary sky and direct manifest wire compact coverage, not multi-tap prefi
   });
   assert.match(graph.files['direct-prepare.wgsl'], /fn rayPrimaryAngularSpread\(/);
   assert.match(graph.files['direct-prepare.wgsl'], /integratePrimarySkyClouds\(rd, stratifyUv, -1\.0\)/);
+});
+
+test('clear cloudTransport=false keeps mono DirectPrepare bytes without primary sky footprint stubs', async () => {
+  const { ray, manifest } = await loadRayTransport('direct');
+  const params = {
+    maxSpheres: 32,
+    worldGeometry: true,
+    orbitalGeometry: true,
+    primaryWater: false,
+    lineLighting: false,
+    globalRelief: true,
+    cloudTransport: false,
+  };
+  const sha = (source) => createHash('sha256').update(source).digest('hex');
+  const prepare = manifest.buildDirectTransportWGSL(ray, params).files['direct-prepare.wgsl'];
+  assert.equal(prepare.length, 71993);
+  assert.equal(
+    sha(prepare),
+    '81ab346be1a2fe195fd50278ece55d2a20a82731d10acae2b461aef94d5cb5d8',
+  );
+  assert.doesNotMatch(prepare, /integratePrimarySkyClouds|cloudPrimaryStratifyUvFromRay/);
+  assert.doesNotMatch(prepare, /uEyeProjectionTangents/);
+  const withTransport = manifest.buildDirectTransportWGSL(ray, { ...params, cloudTransport: true });
+  assert.match(withTransport.files['direct-prepare.wgsl'], /integratePrimarySkyClouds\(/);
+  assert.match(withTransport.files['direct-prepare.wgsl'], /cloudPrimaryStratifyUvFromRay\(rd\)/);
 });
