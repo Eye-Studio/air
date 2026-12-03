@@ -672,7 +672,7 @@ impl GpuRenderer {
             cam_pitch: camera.pitch as f32,
             cam_roll: camera.roll as f32,
             body_center: scene.body_center_at(camera_pos),
-            camera_height: camera.height_above_surface(scene),
+            camera_height: camera.render_altitude(scene),
             render_origin,
             cam_forward: Some(basis.forward.as_f32()),
             cam_right: Some(basis.right.as_f32()),

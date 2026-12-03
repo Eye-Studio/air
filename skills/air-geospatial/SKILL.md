@@ -279,3 +279,8 @@ agrees within 0.865 m on Vulkan and 0.847 m on DX12; the other oblique
 cases pass. At 23,179.999 on Vulkan, 640x400 with sky budget and reflections,
 two stationary Direct windows went 4.08-4.27 -> 3.84-4.01 ms; Trace stayed
 around 0.65 ms. Default unchanged; broader root/image/runtime gates remain.
+Native render altitude is signed relative to the reference sphere, matching
+the browser view packet. The HUD keeps its nonnegative value. Earlier live
+native timings at the negative ETOPO site used a zero-clamped shader
+altitude: do not use them as horizon-image evidence. The explicit radial
+and oblique QA probes already supplied signed altitude independently.

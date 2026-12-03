@@ -130,7 +130,7 @@ fn native_forest_capture_gpu(){
         orbital_coordinates:Some(OrbitalCoordinates::from_body_relative(camera.pos.sub(authored.body_center_world()),authored.gravity_body_radius_f64())),
         ray_y_sign:-1.,coverage_sample_index:0,resolution_width:WIDTH as f32,resolution_height:HEIGHT as f32,
         eye_offset_x:0.,cam_pos:[0.;3],cam_yaw:camera.yaw as f32,cam_pitch:camera.pitch as f32,cam_roll:camera.roll as f32,
-        body_center:authored.body_center_at(camera.pos),camera_height:camera.height_above_surface(&authored),
+        body_center:authored.body_center_at(camera.pos),camera_height:camera.render_altitude(&authored),
         render_origin:camera.pos.as_f32(),cam_forward:Some(basis.forward.as_f32()),
         cam_right:Some(basis.right.as_f32()),cam_up:Some(basis.up.as_f32()),
     };

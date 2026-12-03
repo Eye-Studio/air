@@ -241,10 +241,14 @@ impl Camera {
     }
 
     pub fn height_above_surface(&self, scene: &ActiveScene) -> f32 {
+        self.render_altitude(scene).max(0.0)
+    }
+
+    /// Relief and atmosphere trace from the signed height over the reference sphere.
+    pub(crate) fn render_altitude(&self, scene: &ActiveScene) -> f32 {
         match scene {
             ActiveScene::Planet(s) => {
-                let dist = self.pos.sub(s.body_center).length();
-                (dist - s.body_radius).max(0.0) as f32
+                (self.pos.sub(s.body_center).length() - s.body_radius) as f32
             }
             ActiveScene::LabRoom(_) => self.pos.y.max(0.) as f32,
         }
@@ -446,6 +450,16 @@ mod tests {
         let mut camera = scene.default_camera();
         camera.pos = Vec3::new(40., 1.65, -45.);
         assert!((camera.height_above_surface(&scene) - 1.65).abs() < 1e-6);
+    }
+
+    #[test]
+    fn terrain_below_reference_radius_keeps_signed_shader_altitude() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Planet);
+        let mut camera = scene.default_camera();
+        let center = scene.body_center_world();
+        camera.pos = center.add(Vec3::new(0.0, 0.0, scene.gravity_body_radius_f64() - 5420.125));
+        assert_eq!(camera.render_altitude(&scene), -5420.125);
+        assert_eq!(camera.height_above_surface(&scene), 0.0);
     }
     #[test]
     fn right_arrow_and_mouse_turn_toward_screen_right() {
