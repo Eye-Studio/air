@@ -135,6 +135,17 @@ Checking residuals is not a first-root proof for every pixel. The new
 Vulkan/DX12 masks still differ on 445 pixels (262 Vulkan-only, 183
 DX12-only); shared hit distances can differ by up to 0.5513 m. Do not
 claim cross-backend visual parity or FPS from these captures.
+Release Vulkan follow-up with local support, at the same stationary fine
+spawn as the guarded exposure baseline: Atmosphere 11.484/11.509 ms at
+exposure 4 versus 13.219/13.245 ms previously (~13% lower), from two
+120-frame reflection-ready windows. Exposure 1 remained at 0.209 ms.
+This compares pass timings across builds, not a simultaneous A/B or
+foreground FPS measurement. The high-exposure cost cliff remains.
+Same release, Vulkan actor walk at exposure 1: the renderer published
+window `71/12`; Jolt accepted both contact updates with +0.1/-1.0 mm
+support gaps. Both opt-in accelerations were enabled. This covers the
+live residency handoff but not high-exposure motion, temporal history,
+or visual proof of seamless terrain blending.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
