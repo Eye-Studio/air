@@ -150,7 +150,41 @@ impl FineReliefWindow {
             base.len() as f32, SIZE as f32, self.x as f32, self.y as f32, 0.5, 10_800., 0.,
         ]);
         words.extend_from_slice(&self.samples);
+        if option_env!("AIR_QA_ATMOSPHERE_LOCAL_SLOPE") == Some("1") {
+            words.extend(self.interior_slope_bounds(inner));
+        }
         Ok(words)
+    }
+
+    fn interior_slope_bounds(&self, inner: f64) -> [f32; ENVELOPE_BLOCKS * ENVELOPE_BLOCKS] {
+        std::array::from_fn(|i| {
+            let (col, row) = (i % ENVELOPE_BLOCKS, i / ENVELOPE_BLOCKS);
+            if col == 0 || row == 0 || col == ENVELOPE_BLOCKS - 1 || row == ENVELOPE_BLOCKS - 1 {
+                return -1.0; // No certificate in the blend belt.
+            }
+            let x0 = col * ENVELOPE_CELLS - 1;
+            let y0 = row * ENVELOPE_CELLS - 1;
+            let x1 = (col + 1) * ENVELOPE_CELLS + 2;
+            let y1 = (row + 1) * ENVELOPE_CELLS + 2;
+            let (mut dx, mut dy) = (0.0_f64, 0.0_f64);
+            for y in y0..=y1 {
+                for x in x0..=x1 {
+                    let index = y * SIZE + x;
+                    let h = f64::from(self.samples[index]);
+                    if x > x0 {
+                        dx = dx.max((h - f64::from(self.samples[index - 1])).abs());
+                    }
+                    if y > y0 {
+                        dy = dy.max((h - f64::from(self.samples[index - SIZE])).abs());
+                    }
+                }
+            }
+            let north = 90.0 - f64::from(self.y) * 5.0 - row as f64 * ENVELOPE_DEGREES;
+            let south = north - ENVELOPE_DEGREES;
+            let cosine = north.abs().max(south.abs()).to_radians().cos();
+            let slope = (dx / cosine).hypot(dy) / ((1.0_f64 / 60.0).to_radians() * inner);
+            ((slope * 1.001 + 0.001) as f32).next_up()
+        })
     }
 
     fn blend_difference_bound(&self) -> f64 {
@@ -295,7 +329,22 @@ mod tests {
             }
         }
         assert_eq!(&words[16..parent.words().len()], &parent.words()[16..]);
-        assert_eq!(bytemuck::cast_slice::<f32, u8>(&words[parent.words().len()..]), &bytes[64..]);
+        let end = parent.words().len() + SIZE * SIZE;
+        assert_eq!(bytemuck::cast_slice::<f32, u8>(&words[parent.words().len()..end]), &bytes[64..]);
+        let slopes = &words[end..];
+        if option_env!("AIR_QA_ATMOSPHERE_LOCAL_SLOPE") == Some("1") {
+            assert_eq!(slopes.len(), ENVELOPE_BLOCKS * ENVELOPE_BLOCKS);
+            for (i, &slope) in slopes.iter().enumerate() {
+                let edge = |ix| ix == 0 || ix == ENVELOPE_BLOCKS - 1;
+                if edge(i % ENVELOPE_BLOCKS) || edge(i / ENVELOPE_BLOCKS) {
+                    assert_eq!(slope, -1.0);
+                } else {
+                    assert!(slope.is_finite() && slope > 0.0);
+                }
+            }
+        } else {
+            assert!(slopes.is_empty());
+        }
         let mut understated = bytes.clone();
         understated[24..28].copy_from_slice(&1.0_f32.to_le_bytes());
         let mut altered: serde_json::Value = serde_json::from_slice(&manifest).unwrap();

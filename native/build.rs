@@ -9,6 +9,7 @@ fn main() {
     println!("cargo:rerun-if-env-changed=AIR_QA_PRIMARY_SKY_BUDGET");
     println!("cargo:rerun-if-env-changed=AIR_QA_FINITE_ATMOSPHERE_ALL_ELEVATIONS");
     println!("cargo:rerun-if-env-changed=AIR_QA_ATMOSPHERE_TRACE_COUNTS");
+    println!("cargo:rerun-if-env-changed=AIR_QA_ATMOSPHERE_LOCAL_SLOPE");
     println!("cargo:rerun-if-env-changed=AIR_QA_FINE_DIRECTIONAL_RATE");
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));

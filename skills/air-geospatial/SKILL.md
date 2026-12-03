@@ -28,6 +28,14 @@ tangent lower bound. On the Vulkan spawn capture the 2,006,844 rays and
 was 78.5 s versus roughly 10 s previously (not cache-controlled or an
 isolated compiler timing). GPU trial removed. Try a coarser one-time ray
 interval bound before the trace loop instead of an in-loop cell probe.
+Native opt-in `AIR_QA_ATMOSPHERE_LOCAL_SLOPE=1`: append 400 interior
+slope bounds to the fine packet; blend-edge blocks have no certificate.
+Only the atmospheric module uses the tail. It gets one angular-cell
+reach and slope bound per ray and limits it by the inner radial shell.
+Vulkan spawn counts: 62,466,694 steps vs 160,890,683 (-61.2%), same
+2,006,844 rays and zero cap exits. In the +15-degree horizon pose,
+both yaw turns at exposures 0.25 and 4 matched the previous HDR bytes.
+Build and packet fixture passed; no release timing or DX12 gate yet.
 
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog

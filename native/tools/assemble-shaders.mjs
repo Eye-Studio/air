@@ -479,6 +479,50 @@ for (const profile of NATIVE_PROFILES) {
           && process.env.AIR_QA_FINITE_ATMOSPHERE_ALL_ELEVATIONS === '1',
       });
       code = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(code, entryPoint);
+      if (profile.id === 'world-dry-fine-relief' && process.env.AIR_QA_ATMOSPHERE_LOCAL_SLOPE === '1') {
+        const trace = ctx.window.EngineWgslModuleSelector.functionRange(code, 'intersectGlobalReliefDistance').text;
+        const start = '  var t = tEnter;';
+        const step = '    let stepT = min(abs(f) / rate * factor, trace.z / rdLen);';
+        if (trace.split(start).length !== 2 || trace.split(step).length !== 2)
+          throw Error('Local slope QA anchors changed');
+        code = code.replace(trace, trace
+          .replace(start, '  let local = qaRegionalSlopeInterval(ro, rd, rdLen, tEnter);\n' + start)
+          .replace(step, `    var limit = trace.z / rdLen;
+    let remaining = local.y - (t - tEnter);
+    if (f > 0.0 && remaining > abs(f) / rate * factor && local.x < rate) {
+      rate = local.x;
+      limit = min(limit, remaining);
+    }
+    let stepT = min(abs(f) / rate * factor, limit);`)) + `
+fn qaRegionalSlopeInterval(ro: vec3f, rd: vec3f, rdLen: f32, start: f32) -> vec2f {
+  let disabled = vec2f(1.0e30, 0.0);
+  if (globalRelief[9] <= 0.0 || globalRelief[10] != 602.0) { return disabled; }
+  let offset = u32(globalRelief[9]) + 602u * 602u;
+  if (arrayLength(&globalRelief) != offset + 400u) { return disabled; }
+  let pos = ro + rd * start;
+  let ll = globalReliefLatLon(globalReliefDirection(pos));
+  let coord = globalReliefFineCoordinate(ll.x, ll.y);
+  if (!all((coord > vec2f(0.5)) & (coord < vec2f(9.5)))) { return disabled; }
+  let ij = vec2u(floor(coord * 2.0));
+  let slope = globalRelief[offset + ij.y * 20u + ij.x];
+  if (!(slope >= 0.0 && slope < 1000.0)) { return disabled; }
+  let radius = uGravityBodyRadius();
+  let inner = radius + globalRelief[4] - 8.0;
+  let outer = (radius + globalRelief[5] + 8.0) * 1.0001;
+  let floorHit = intersectGravityBodyShellRange(pos, rd, inner);
+  if (globalReliefRadialAltitude(pos) <= globalRelief[4] && floorHit.y > 0.0) { return disabled; }
+  let frac = fract(coord * 2.0);
+  let edge = radians(min(frac, vec2f(1.0) - frac) * 0.5);
+  let reach = (inner * min(sin(edge.y), cos(radians(ll.x)) * sin(edge.x)) - 8.0) / rdLen;
+  let limit = min(reach, select(1.0e30, floorHit.x - 8.0 / rdLen, floorHit.x > 0.0));
+  let up = normalize(uCamPos() - uBodyCenter());
+  let rayOrigin = up * (radius + uCameraHeight()) + (ro - uCamPos());
+  let impact = clamp(length(cross(rayOrigin / outer, rd / rdLen)) - 0.0001, 0.0, 1.0);
+  let radialRate = sqrt(max(0.0, 1.0 - impact * impact));
+  return vec2f((radialRate + slope + 0.001) * rdLen, max(0.0, limit));
+}
+`;
+      }
       if (profile.id === 'world-dry-fine-relief' && process.env.AIR_QA_ATMOSPHERE_TRACE_COUNTS === '1') {
         const trace = ctx.window.EngineWgslModuleSelector.functionRange(code, 'intersectGlobalReliefDistance').text;
         const loop = '  for (var i = 0; i < stepLimit; i = i + 1) {';
