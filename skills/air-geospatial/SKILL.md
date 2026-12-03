@@ -231,5 +231,10 @@ with hashes for the parent GPU packet and split payload. For 23,179.999,
 set `AIR_QA_ETOPO60_ROOT` to an installed pack and run
 `node --test tests/native-fine-relief-export.test.mjs`: reconstruction is
 byte-identical to the browser packet across wrapped tile columns 71/0.
-Native runtime decoding, admission and shared fine-field collision are
-not implemented by this exporter.
+`native/src/world/fine_relief.rs` admits the split window for CPU sampling
+against the exact embedded parent. Run the ignored
+`fine_relief_matches_browser_dateline_and_blend_samples` test with
+`AIR_QA_FINE_WINDOW` pointing to the exported directory. Eight real
+browser samples (dateline, blend, outside, pole) agree within 2 cm;
+bad lengths, hashes and nonfinite payloads reject. The CPU decoder is
+not a GPU trace certificate and is not yet attached to a live scene.
