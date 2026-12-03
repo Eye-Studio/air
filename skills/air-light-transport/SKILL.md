@@ -33,6 +33,12 @@ The bounded primary-miss path pays for its unoccluded prepass in this pose;
 removing it wholesale is not a speedup. This does not isolate prepass cost
 or prove image equivalence. If caching its per-step terms, preserve ordered
 F32 accumulation and the budget charges, then check HDR and register cost.
+Rejected per-ray potential cache (up to twelve `vec3f` terms and one validity
+mask, unchanged integration/charge order by construction). Everest DX12
+separate-build control: Prepare 4.435/4.668 ms vs 4.249/4.430 ms; total
+Direct 5.945/6.188 ms vs 5.746/5.784 ms. Assembler ownership and Naga passed;
+no gain and no HDR claim, so the trial code was removed. Hardware counters
+were not collected: do not infer spills or a precise regression magnitude.
 
 Primary budget bug: ../../docs/primary-terrain-budget-discovery-2026-11-11.md.
 Budget exhaustion is incomplete work, not a proven miss. Actual larger scalar
