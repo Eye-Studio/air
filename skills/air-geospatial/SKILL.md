@@ -11,6 +11,12 @@ uses the platform resource mount for `assets/world/terrain/global/tiles-60s`.
 No manifest means coarse relief; an installed but invalid pack fails admission.
 Coordinate mode uses the existing paired ETOPO/Jolt window path. This is a
 desktop launch option, not a mobile or web geography UI.
+Coordinate startup uses one `air-earth-site` worker for file admission and
+contact-packet preparation. The host polls a one-result channel without
+blocking, then uploads the accepted scene and starts Jolt on the normal path.
+Returning to the menu drops the receiver; a late result cannot launch a
+scene, although already running CPU preparation can finish. Surface
+suspension retains the request. The loading UI separates terrain from shaders.
 Windows release Vulkan smoke at `22.499,179.999` reached reflection-ready
 frames with and without the mounted pack, selecting `world-dry-fine-relief`
 and `world-dry-relief` respectively. The unoptimized fine path still cost

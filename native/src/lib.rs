@@ -79,6 +79,8 @@ struct App {
     startup_scene: Option<GameSceneKind>,
     #[cfg(feature = "native-jolt")]
     startup_earth_site: Option<String>,
+    #[cfg(feature = "native-jolt")]
+    earth_site_request: Option<std::sync::mpsc::Receiver<Result<scene::PlanetScene, String>>>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -121,6 +123,8 @@ impl App {
             startup_scene,
             #[cfg(feature = "native-jolt")]
             startup_earth_site: None,
+            #[cfg(feature = "native-jolt")]
+            earth_site_request: None,
             loading_started: None,
             player: None,
             rocket: None,
@@ -147,20 +151,12 @@ impl App {
         #[cfg(feature = "native-jolt")]
         if kind == GameSceneKind::Planet {
             if let Some(site) = self.startup_earth_site.take() {
-                let result = (|| {
+                self.prepare_earth_site_async(move || {
                     let root = platform::assets::discover()?.resolve("assets/world/terrain/global/tiles-60s")?;
                     let available = root.join("manifest.json").try_exists().map_err(|error| error.to_string())?;
                     log::info!("Earth site {site}: {}", if available { "local ETOPO60 detail" } else { "global coarse relief" });
                     scene::PlanetScene::etopo_qa_spawn_with_tiles(&site, None, available.then_some(root.as_path()))
-                })();
-                match result {
-                    Ok(planet) => self.prepare_scene_load(ActiveScene::Planet(planet)),
-                    Err(error) => {
-                        log::error!("Earth site admission: {error}");
-                        self.gameplay_error = Some(error);
-                        self.return_to_menu();
-                    }
-                }
+                });
                 return;
             }
             if let Some(site) = std::env::var_os("AIR_QA_ETOPO_SITE") {
@@ -179,6 +175,47 @@ impl App {
             }
         }
         self.prepare_scene_load(ActiveScene::new(kind));
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn prepare_earth_site_async(
+        &mut self,
+        prepare: impl FnOnce() -> Result<scene::PlanetScene, String> + Send + 'static,
+    ) {
+        let (send, receive) = std::sync::mpsc::sync_channel(1);
+        match std::thread::Builder::new().name("air-earth-site".into()).spawn(move || {
+            let _ = send.send(prepare());
+        }) {
+            Ok(_) => {
+                self.earth_site_request = Some(receive);
+                self.loading_started = Some(Instant::now());
+                self.mode = AppMode::Loading;
+            }
+            Err(error) => self.fail_earth_site(error.to_string()),
+        }
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn poll_earth_site(&mut self) {
+        use std::sync::mpsc::TryRecvError;
+        let Some(request) = &self.earth_site_request else { return };
+        let result = match request.try_recv() {
+            Ok(result) => result,
+            Err(TryRecvError::Empty) => return,
+            Err(TryRecvError::Disconnected) => Err("Earth site worker disconnected".into()),
+        };
+        self.earth_site_request = None;
+        match result {
+            Ok(planet) => self.prepare_scene_load(ActiveScene::Planet(planet)),
+            Err(error) => self.fail_earth_site(error),
+        }
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn fail_earth_site(&mut self, error: String) {
+        log::error!("Earth site admission: {error}");
+        self.gameplay_error = Some(error);
+        self.return_to_menu();
     }
 
     fn initial_scene_settings(scene: &ActiveScene) -> Settings {
@@ -205,6 +242,8 @@ impl App {
     }
 
     fn prepare_scene_load(&mut self, scene: ActiveScene) {
+        #[cfg(feature = "native-jolt")]
+        { self.earth_site_request = None; }
         #[cfg(feature = "native-jolt")]
         {
             self.contact_request = None;
@@ -300,6 +339,7 @@ impl App {
         #[cfg(feature = "native-jolt")]
         {
             self.contact_request = None;
+            self.earth_site_request = None;
         }
         self.input.reset_touch();
         self.player = None;
@@ -376,6 +416,8 @@ impl App {
         }
         self.last_frame = now;
 
+        #[cfg(feature = "native-jolt")]
+        self.poll_earth_site();
         self.poll_ray_warmup();
 
         if self.mode == AppMode::Playing {
@@ -646,10 +688,19 @@ impl App {
         self.apply_mouse_from_input();
         let elapsed = self.start.elapsed().as_secs_f32();
         let draw_scene = self.mode == AppMode::Playing;
-        let warmup_elapsed = self.warmup_elapsed_secs();
+        #[cfg(feature = "native-jolt")]
+        let preparing_earth = self.earth_site_request.is_some();
+        #[cfg(not(feature = "native-jolt"))]
+        let preparing_earth = false;
+        let warmup_elapsed = if preparing_earth {
+            self.loading_started.map_or(0.0, |time| time.elapsed().as_secs_f32())
+        } else {
+            self.warmup_elapsed_secs()
+        };
         let loading_failed = self
             .gpu
             .as_ref()
+            .filter(|_| !preparing_earth)
             .and_then(|gpu| gpu.ray_warmup_failed())
             .map(str::to_owned);
         let ray_ready = self.gpu.as_ref().is_some_and(|g| g.is_ray_ready());
@@ -743,7 +794,7 @@ impl App {
                             draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming)
                         }
                         AppMode::Loading => {
-                            draw_loading(ctx, warmup_elapsed, loading_failed.as_deref(), &mut actions)
+                            draw_loading(ctx, warmup_elapsed, preparing_earth, loading_failed.as_deref(), &mut actions)
                         }
                         AppMode::Playing => {
                             if touch_mode && !settings_open {
@@ -839,7 +890,7 @@ impl App {
                 |ctx| {
                     match mode {
                         AppMode::Loading => {
-                            draw_loading(ctx, warmup_elapsed, loading_failed.as_deref(), &mut actions)
+                            draw_loading(ctx, warmup_elapsed, preparing_earth, loading_failed.as_deref(), &mut actions)
                         }
                         _ => draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming),
                     };
@@ -1192,6 +1243,35 @@ mod host_lifecycle_tests {
         app.finish_enter_scene(prepared);
         assert!(app.mode == AppMode::Playing && app.player.is_some());
         assert!(app.gameplay_error.is_none());
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn geographic_preparation_poll_is_nonblocking_and_cancel_discards_result() {
+        let mut app = App::new(None);
+        let (send, receive) = std::sync::mpsc::sync_channel(1);
+        app.earth_site_request = Some(receive);
+        app.mode = AppMode::Loading;
+        app.poll_earth_site();
+        assert!(app.mode == AppMode::Loading && app.pending_scene.is_none());
+        app.suspend_surface();
+        assert!(app.earth_site_request.is_some());
+        app.return_to_menu();
+        assert!(send.send(Err("stale result".into())).is_err());
+        app.poll_earth_site();
+        assert!(app.mode == AppMode::SceneMenu && app.gameplay_error.is_none());
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn geographic_preparation_hands_off_to_the_scene_load() {
+        let mut app = App::new(None);
+        let (send, receive) = std::sync::mpsc::sync_channel(1);
+        app.earth_site_request = Some(receive);
+        send.send(scene::PlanetScene::etopo_qa_spawn("23,179.999")).unwrap();
+        app.poll_earth_site();
+        assert!(app.earth_site_request.is_none());
+        assert!(matches!(app.pending_scene.as_ref(), Some(ActiveScene::Planet(_))));
     }
 
     #[test]

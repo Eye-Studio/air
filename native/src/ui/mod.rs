@@ -377,11 +377,11 @@ pub fn draw_settings(
         });
 }
 
-pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, error: Option<&str>, actions: &mut UiActions) {
+pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, preparing_earth: bool, error: Option<&str>, actions: &mut UiActions) {
     egui::CentralPanel::default().show(ctx, |ui| {
         ui.vertical_centered(|ui| {
             ui.add_space(80.0);
-            ui.heading("Подготовка базовой сцены…");
+            ui.heading(if preparing_earth { "Загрузка рельефа…" } else { "Подготовка базовой сцены…" });
             ui.add_space(12.0);
             if let Some(err) = error {
                 ui.colored_label(egui::Color32::LIGHT_RED, err);
@@ -389,11 +389,16 @@ pub fn draw_loading(ctx: &egui::Context, elapsed_secs: f32, error: Option<&str>,
             } else {
                 ui.spinner();
                 ui.add_space(8.0);
-                ui.label(format!(
-                    "Прошло {:.0} с — состояние стадий показано справа",
-                    elapsed_secs
-                ));
-                ui.label("Esc — в меню (уже начатую компиляцию драйвера прервать нельзя)");
+                if preparing_earth {
+                    ui.label(format!("Прошло {:.0} с — чтение тайлов и подготовка коллизий", elapsed_secs));
+                    ui.label("Esc — вернуться в меню");
+                } else {
+                    ui.label(format!(
+                        "Прошло {:.0} с — состояние стадий показано справа",
+                        elapsed_secs
+                    ));
+                    ui.label("Esc — в меню (уже начатую компиляцию драйвера прервать нельзя)");
+                }
             }
             if ui.button("В меню").clicked() {
                 actions.back_to_menu = true;
