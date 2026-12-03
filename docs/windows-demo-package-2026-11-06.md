@@ -80,3 +80,20 @@ staged assets, not the release game's image or GPU acceptance.
 
 No browser/shader/default change; this native tooling does not match the web
 deployment path filter. Published web runtime remains7f84e1b8.
+# Windows BMNG QA Checkpoint (2026-12-03)
+
+The single-layer BMNG QA branch built a clean optimized `native-jolt`
+Windows binary from `276c2a0ab`. The staging package contained 29 hashed
+entries (109,716,409 bytes), including the overview manifest and four JPEGs
+but not the full indexed pyramid. Every entry was independently rehashed.
+`GROUND.exe` SHA-256:
+`1112d0176aec4290ab42a3bde068dcfe90fa0acfb91eda8787226426039c7add`.
+
+The relocated binary opened Earth with an external read-only BMNG root.
+On the RTX 3060 Ti Vulkan host, the base graph and Reflections published,
+and two subsequent 120-frame samples were recorded at 640x400, Ray mode.
+Direct medians were 2.77 and 3.21 ms; specular medians were 1.31 and 1.29 ms.
+This was a launch/readiness smoke run, not a clean-cache cold-start benchmark,
+visual streaming proof, or a full install/performance gate. Native HDR
+publication with real indexed tiles passed separately on Vulkan and DX12.
+Only the QA process was closed. Nothing was deployed or submitted to stores.
