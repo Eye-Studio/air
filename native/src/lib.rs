@@ -164,9 +164,21 @@ impl App {
         let settings = scene.default_settings();
         #[cfg(feature = "native-jolt")]
         if matches!(scene, ActiveScene::Planet(p) if p.terrain.as_ref().is_some_and(|t| t.contact_center.is_some()))
-            && std::env::var("AIR_QA_ETOPO_NO_ATMOSPHERE").as_deref() == Ok("1")
         {
-            return Settings { enable_atmosphere: false, ..settings };
+            let mut settings = settings;
+            if std::env::var("AIR_QA_ETOPO_NO_ATMOSPHERE").as_deref() == Ok("1") {
+                settings.enable_atmosphere = false;
+            }
+            if let Ok(value) = std::env::var("AIR_QA_ETOPO_EXPOSURE") {
+                match value.parse::<f32>() {
+                    Ok(exposure) if (0.01..=16.0).contains(&exposure) => {
+                        settings.exposure = exposure;
+                        log::info!("ETOPO QA exposure: {exposure}");
+                    }
+                    _ => log::warn!("Ignoring invalid AIR_QA_ETOPO_EXPOSURE"),
+                }
+            }
+            return settings;
         }
         settings
     }

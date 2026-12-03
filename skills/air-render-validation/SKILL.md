@@ -68,8 +68,13 @@ The guarded QA variant now extends admission only at exposure 0..1 and
 preserves the original grazing predicate at higher exposure. Vulkan rerun:
 both exposure-4 captures match the baseline byte-for-byte, both 0.25
 captures match the earlier passing candidate, and the unit-exposure frame
-passes (20 changed pixels, max 3.052e-5). Keep opt-in pending checks of
-frame cost on both sides of the exposure threshold and live camera motion.
+passes (20 changed pixels, max 3.052e-5). Keep opt-in: the exposure
+guard creates a demonstrated frame-cost cliff. Use `-Exposure` in
+`tools/start-native-etopo-qa.ps1` or `AIR_QA_ETOPO_EXPOSURE` to reproduce.
+Same guarded release binary, Vulkan, fine stationary 640x400 Ray, reflections
+ready: Atmosphere 0.209-0.210 ms at 1.000, 13.238-13.444 ms at 1.001,
+and 13.219-13.245 ms at 4.000; full Direct stays about 5 ms in all arms.
+Prefer accelerating retained occlusion queries rather than moving the cliff.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
