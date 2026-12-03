@@ -66,6 +66,7 @@ pub struct GpuRenderer {
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
+    bmng_imagery: Option<super::indexed_bmng_imagery_residency_host::IndexedBmngImageryResidencyHost>,
 }
 
 impl GpuRenderer {
@@ -138,7 +139,9 @@ impl GpuRenderer {
         surface.configure(&device, &config);
 
         let scene_buffers = SceneBuffers::new_with_water_capability(&device, false);
-        let scene_textures = SceneTextures::minimal(&device, &queue);
+        let bmng_imagery =
+            super::indexed_bmng_imagery_residency_host::IndexedBmngImageryResidencyHost::new();
+        let scene_textures = bmng_imagery.bootstrap_textures(&device, &queue);
         log::info!("Creating post/blit pipelines…");
         let post_pipelines = create_post_pipelines(&device, format);
 
@@ -229,6 +232,7 @@ impl GpuRenderer {
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
+            bmng_imagery: Some(bmng_imagery),
         };
 
         Ok((renderer, ui))
@@ -267,6 +271,13 @@ impl GpuRenderer {
             if let Ok(ready) = result {
                 if ready.request == self.requested_warmup {
                     self.scene_textures = ready.scene_textures;
+                    if let Some(host) = &mut self.bmng_imagery {
+                        host.rebind_after_texture_swap(
+                            &self.queue,
+                            &self.scene_textures,
+                            &mut self.frame_state,
+                        );
+                    }
                     self.graph = Some(ready.graph);
                     self.character = ready.character;
                     self.rigid = ready.rigid;
@@ -513,6 +524,13 @@ impl GpuRenderer {
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;
         self.apply_settings(scene, settings);
+        if let Some(host) = &mut self.bmng_imagery {
+            host.on_scene_changed(scene);
+            if let Some(tile) = host.residency().published_terrain_tile() {
+                self.frame_state.terrain_tile = tile;
+            }
+            host.rebind_after_texture_swap(&self.queue, &self.scene_textures, &mut self.frame_state);
+        }
         Ok(())
     }
 
@@ -559,6 +577,12 @@ impl GpuRenderer {
     ) -> Result<(), wgpu::SurfaceError> {
         let profile_start = std::time::Instant::now();
         self.apply_settings(scene, settings);
+
+        if let Some(host) = &mut self.bmng_imagery {
+            let nadir = camera.pos.sub(scene.body_center_world());
+            host.note_camera_nadir(scene, nadir);
+            host.poll_frame(&self.queue, &self.scene_textures, &mut self.frame_state);
+        }
 
         let (render_w, render_h) = self.render_size(settings);
         let basis = camera.basis_for_scene(scene);

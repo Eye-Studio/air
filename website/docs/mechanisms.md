@@ -123,6 +123,8 @@ Hard проверяет видимость выбранного направле
 
 Снимки высокой детализации в shared WGSL (`shaders/webgpu/ray-header.js`, binding 5): `texture_2d_array<f32>` с одним слоём (`TERRAIN_IMAGERY_LAYER = 0`). Браузер и native создают один array layer, пишут и строят mip только для слоя 0; второй слой BMNG/crossfade не активирован — foundation ABI без многослойного runtime.
 
+**Native indexed NASA BMNG (Earth/Orbit, QA):** CPU-адмиссия — `native/src/world/indexed_bmng_imagery.rs`; residency и офф-рендер decode — `indexed_bmng_imagery_residency*.rs`. Gfx-публикация: один 1024² слой 0, `terrain_tile` в хвосте 528 B, `bmngTerrainBlend`/`bmngTerrainSecondaryBounds` нулевые (без cross-LOD). **Два read-only корня:** абсолютный `AIR_NATIVE_BMNG_DATA_ROOT` — только пирамида `tiles-lod`; упакованный overview — spawn quartet в repo (`native_packaged_imagery_root`), без жёсткой привязки к диску QA. Без env — оба сходятся к упакованному корню. Смена окна по надиру камеры (body-fixed). Один decode, non-blocking drain. CPU `native_publication_path_updates_terrain_tile_and_layer0_cpu` связывает внешний BMNG и packaged overview; GPU HDR `native_publication_changes_hdr_primary_center` требует env + `AIR_GPU_BACKEND`, device через `ProTransportPass::required_features()` / `aggregate_limits()`, сравнение before/inside/outside — не паритет с браузерным atomic crossfade.
+
 Лимиты: filehost/ETOPO fallback и тонкий streaming — отдельные runtime gates; полный глобальный LOD/imagery parity не утверждается. Не публиковать адреса LAN/учётки ключей.
 
 ## Вода {#water}
