@@ -357,4 +357,37 @@ fn native_orbit_relief_trace_gpu() {
             pixels[2]
         );
     }
+
+    #[cfg(feature = "native-jolt")]
+    {
+        use crate::physics::{
+            etopo_contact::{build_etopo_contact_patch, pack_contact_patch},
+            jolt::Vec3f64,
+        };
+        let mut patch = build_etopo_contact_patch(
+            &packet,
+            Vec3f64::new(0.0, 0.0, 0.0),
+            Vec3f64::new(0.0, 0.0, f64::from(RADIUS)),
+            8,
+            32.0,
+        ).unwrap();
+        let mut local = SceneBuffers::new_with_global_relief(&device, packet.clone()).unwrap();
+        let mut view = radial_view([0.0, 0.0, 1.0], 0.0, false);
+        view.cam_pos = [0.0, 0.0, 100.0];
+        view.body_center = [0.0, 0.0, -(patch.origin.z as f32)];
+        view.camera_height = (patch.origin.z - f64::from(RADIUS)) as f32 + 100.0;
+        for lift in [0.0, 2.0] {
+            // The lifted control fails if tracing only reads the global parent.
+            patch.heights.iter_mut().for_each(|height| *height += lift);
+            let dem = pack_contact_patch(&patch, patch.origin).unwrap();
+            local.upload_terrain(&device, &queue, &dem).unwrap();
+            let probe = trace.capture_view(&device, &frame, &view, &local, &textures).unwrap();
+            let mut encoder = device.create_command_encoder(&Default::default());
+            trace.encode(&mut encoder, &probe, &targets).unwrap();
+            queue.submit([encoder.finish()]);
+            let hit = read_pixel(&device, &queue, &targets.textures()[0]);
+            let expected = 100.0 - patch.heights[40];
+            assert!((hit[3] - expected).abs() <= 0.05, "ETOPO contact packet: {hit:?}, expected {expected}");
+        }
+    }
 }

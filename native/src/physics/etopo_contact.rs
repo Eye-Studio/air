@@ -84,6 +84,44 @@ pub fn build_etopo_contact_patch(
     })
 }
 
+/// Serialize the checked triangle lattice using the shared v1 scene ABI.
+pub(crate) fn pack_contact_patch(
+    patch: &TerrainHeightfieldDesc,
+    render_origin: Vec3f64,
+) -> Result<Vec<f32>, String> {
+    use crate::scene::surface_packets::{contract::terrain as t, terrain_origins};
+    if !(1..=32).contains(&patch.cells) || patch.heights.len() != (patch.cells + 1).pow(2) {
+        return Err("invalid contact patch dimensions".into());
+    }
+    let mut data = vec![0.0; t::HEADER_FLOATS];
+    data[t::HDR_VERSION] = t::VERSION as f32;
+    data[t::HDR_ENABLED] = 1.0;
+    data[t::HDR_CELLS] = patch.cells as f32;
+    data[t::HDR_SPACING] = patch.spacing as f32;
+    let span = patch.cells as f64 * patch.spacing;
+    data[t::HDR_MIN_X] = patch.min_x as f32;
+    data[t::HDR_MAX_X] = (patch.min_x + span) as f32;
+    data[t::HDR_MIN_Z] = patch.min_z as f32;
+    data[t::HDR_MAX_Z] = (patch.min_z + span) as f32;
+    data[t::HDR_MIN_Y] = patch.heights.iter().copied().fold(f32::INFINITY, f32::min);
+    data[t::HDR_MAX_Y] = patch
+        .heights
+        .iter()
+        .copied()
+        .fold(f32::NEG_INFINITY, f32::max);
+    for (offset, vector) in [
+        (t::HDR_ORIGIN_X, patch.origin.sub(render_origin).to_array()),
+        (t::HDR_EAST_X, patch.east),
+        (t::HDR_UP_X, patch.up),
+        (t::HDR_SOUTH_X, patch.south),
+    ] {
+        data[offset..offset + 3].copy_from_slice(&vector.map(|v| v as f32));
+    }
+    data.extend_from_slice(&patch.heights);
+    terrain_origins(&data)?;
+    Ok(data)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

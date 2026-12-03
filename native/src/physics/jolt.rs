@@ -2325,6 +2325,10 @@ mod tests {
         let patch = crate::physics::etopo_contact::build_etopo_contact_patch(
             &field, Vec3f64::new(0.0, 0.0, 0.0), origin, 8, 32.0,
         ).unwrap();
+        let packed = crate::physics::etopo_contact::pack_contact_patch(&patch, origin).unwrap();
+        let patch = crate::scene::surface_packets::jolt_heightfield(
+            &packed, crate::math::Vec3::new(origin.x, origin.y, origin.z),
+        ).unwrap();
         let start = origin.add(Vec3f64::new(14.0, -11.0, 5.0));
         let sphere_radius = 0.36;
         let scene = SceneDesc {

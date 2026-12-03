@@ -83,6 +83,29 @@ pub(crate) struct SurfaceOrigin {
     pub float_offset: usize,
     pub position: [f64; 3],
 }
+
+#[cfg(feature = "native-jolt")]
+pub(crate) fn jolt_heightfield(
+    data: &[f32],
+    render_origin: Vec3,
+) -> Result<crate::physics::jolt::TerrainHeightfieldDesc, String> {
+    use crate::physics::jolt::{TerrainHeightfieldDesc, Vec3f64};
+    finite(data)?;
+    let local_origin = terrain_patch(data)?.position;
+    let origin = render_origin.add(Vec3::new(local_origin[0], local_origin[1], local_origin[2]));
+    let vector = |offset| [data[offset], data[offset + 1], data[offset + 2]].map(f64::from);
+    Ok(TerrainHeightfieldDesc {
+        origin: Vec3f64::new(origin.x, origin.y, origin.z),
+        east: vector(t::HDR_EAST_X),
+        up: vector(t::HDR_UP_X),
+        south: vector(t::HDR_SOUTH_X),
+        cells: data[t::HDR_CELLS] as usize,
+        spacing: f64::from(data[t::HDR_SPACING]),
+        min_x: f64::from(data[t::HDR_MIN_X]),
+        min_z: f64::from(data[t::HDR_MIN_Z]),
+        heights: data[t::HEADER_FLOATS..].to_vec(),
+    })
+}
 fn index(value: f32, max: usize) -> Result<usize, String> {
     if !value.is_finite() || value < 0. || value.fract() != 0. || f64::from(value) > max as f64 {
         return Err("Surface packet integer outside its ABI range".into());

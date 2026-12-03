@@ -174,6 +174,14 @@ terrain packet, device storage bound, and water compatibility before writing
 either surface. The Vulkan/DX12 Orbit probe checks that a rejected water
 packet neither installs new terrain nor clears an existing valid DEM.
 This only coordinates the two GPU surface owners, not the Jolt generation.
+For contact-mesh QA, `pack_contact_patch` emits the generated v1 terrain
+ABI and `jolt_heightfield` reads that packet after the canonical terrain
+validator. The GPU probe verifies the packed surface at its true height and
+with a two-metre lifted control to distinguish it from the global parent.
+Vulkan and DX12 pass, as does the real Jolt contact test with the round trip.
+The host retains one prepared scene through warmup and surface suspension,
+avoiding duplicate initial admission before physics starts. Gameplay ETOPO
+selection and live streaming are still separate gates.
 
 ## Assets And Acceptance
 

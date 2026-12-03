@@ -59,7 +59,7 @@ struct App {
     fps: f32,
     fps_samples: f32,
     last_speed: f64,
-    pending_scene: Option<GameSceneKind>,
+    pending_scene: Option<ActiveScene>,
     /// Desktop `--scene` request; applied once after the first GPU surface is ready.
     startup_scene: Option<GameSceneKind>,
     loading_started: Option<Instant>,
@@ -113,8 +113,11 @@ impl App {
     }
 
     fn begin_scene_load(&mut self, kind: GameSceneKind) {
+        self.prepare_scene_load(ActiveScene::new(kind));
+    }
+
+    fn prepare_scene_load(&mut self, scene: ActiveScene) {
         self.input.reset_touch();
-        let scene = ActiveScene::new(kind);
         let settings = scene.default_settings();
         if let Some(gpu) = self.gpu.as_mut() {
             if let Err(error) = gpu.load_scene(&scene, &settings) {
@@ -124,19 +127,19 @@ impl App {
                 return;
             }
             if gpu.is_ray_ready() {
-                self.finish_enter_scene(kind);
+                self.finish_enter_scene(scene);
                 return;
             }
             gpu.start_ray_warmup();
         }
-        self.pending_scene = Some(kind);
+        self.pending_scene = Some(scene);
         self.loading_started = Some(Instant::now());
         self.mode = AppMode::Loading;
     }
 
-    fn finish_enter_scene(&mut self, kind: GameSceneKind) {
+    fn finish_enter_scene(&mut self, scene: ActiveScene) {
         self.input.reset_touch();
-        let scene = ActiveScene::new(kind);
+        let kind = scene.kind();
         self.settings = scene.default_settings();
         self.camera = scene.default_camera();
         self.gameplay_error = None;
@@ -170,14 +173,6 @@ impl App {
         if let Some(window) = &self.window {
             self.input.apply_pointer(window);
         }
-        if let Some(gpu) = self.gpu.as_mut() {
-            if let Err(error) = gpu.load_scene(&scene, &self.settings) {
-                log::error!("Scene data admission: {error}");
-                self.gameplay_error = Some(error);
-                self.return_to_menu();
-                return;
-            }
-        }
         self.scene = Some(scene);
         self.mode = AppMode::Playing;
         self.pending_scene = None;
@@ -192,8 +187,8 @@ impl App {
             .unwrap_or(false);
 
         if became_ready {
-            if let Some(kind) = self.pending_scene.take() {
-                self.finish_enter_scene(kind);
+            if let Some(scene) = self.pending_scene.take() {
+                self.finish_enter_scene(scene);
             } else if let Some(window) = &self.window {
                 window.set_title("gl — native (wgpu)");
             }
@@ -759,8 +754,8 @@ impl ApplicationHandler for App {
                 }
             }
         } else if self.mode == AppMode::Loading {
-            if let Some(kind) = self.pending_scene {
-                self.begin_scene_load(kind);
+            if let Some(scene) = self.pending_scene.take() {
+                self.prepare_scene_load(scene);
             }
         }
     }
@@ -934,6 +929,21 @@ mod host_lifecycle_tests {
     }
 
     #[test]
+    fn prepared_scene_is_preserved_through_loading_and_surface_suspend() {
+        let mut app = App::new(None);
+        let mut scene = ActiveScene::new(GameSceneKind::LabRoom);
+        let ActiveScene::LabRoom(lab) = &mut scene else { unreachable!() };
+        lab.render_origin = math::Vec3::new(120.0, 0.0, -40.0);
+        app.prepare_scene_load(scene);
+        app.suspend_surface();
+        let scene = app.pending_scene.take().expect("prepared scene");
+        app.finish_enter_scene(scene);
+        assert!(app.mode == AppMode::Playing);
+        let origin = app.scene.as_ref().unwrap().render_origin();
+        assert_eq!((origin.x, origin.y, origin.z), (120.0, 0.0, -40.0));
+    }
+
+    #[test]
     fn suspension_preserves_scene_camera_settings_and_pending_load() {
         let mut app = App::new(None);
         app.mode = AppMode::Playing;
@@ -941,7 +951,7 @@ mod host_lifecycle_tests {
         app.camera.pos = math::Vec3::new(12.0, 34.0, 56.0);
         app.camera.yaw = 87.0;
         app.settings.fov = 73.0;
-        app.pending_scene = Some(GameSceneKind::Rocket);
+        app.pending_scene = Some(ActiveScene::new(GameSceneKind::Rocket));
         app.gameplay_error = Some("retained status".into());
         app.input.keys.insert(KeyCode::KeyW);
         app.input.pointer_locked = true;
@@ -954,7 +964,7 @@ mod host_lifecycle_tests {
         assert_eq!(app.camera.pos.z, 56.0);
         assert_eq!(app.camera.yaw, 87.0);
         assert_eq!(app.settings.fov, 73.0);
-        assert!(matches!(app.pending_scene, Some(GameSceneKind::Rocket)));
+        assert!(matches!(app.pending_scene.as_ref().map(ActiveScene::kind), Some(GameSceneKind::Rocket)));
         assert_eq!(app.gameplay_error.as_deref(), Some("retained status"));
         assert!(app.input.keys.is_empty());
         assert!(!app.input.pointer_locked);

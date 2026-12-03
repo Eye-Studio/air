@@ -190,26 +190,9 @@ impl GamePlayer {
             };
             let mut world = JoltWorld::create_with_capacity(capacity)?;
             if let Some(p) = terrain {
-                use crate::scene::surface_packets::contract::terrain as t;
-                let vector =
-                    |offset| [p[offset] as f64, p[offset + 1] as f64, p[offset + 2] as f64];
                 // Terrain and props share the authored render anchor, not the player spawn.
-                let origin = render_anchor.add(Vec3::new(
-                    p[t::HDR_ORIGIN_X] as f64,
-                    p[t::HDR_ORIGIN_Y] as f64,
-                    p[t::HDR_ORIGIN_Z] as f64,
-                ));
-                world.configure_terrain(Some(crate::physics::jolt::TerrainHeightfieldDesc {
-                    origin: Vec3f64::new(origin.x, origin.y, origin.z),
-                    east: vector(t::HDR_EAST_X),
-                    up: vector(t::HDR_UP_X),
-                    south: vector(t::HDR_SOUTH_X),
-                    cells: p[t::HDR_CELLS] as usize,
-                    spacing: p[t::HDR_SPACING] as f64,
-                    min_x: p[t::HDR_MIN_X] as f64,
-                    min_z: p[t::HDR_MIN_Z] as f64,
-                    heights: p[t::HEADER_FLOATS..].to_vec(),
-                }))?;
+                let terrain = crate::scene::surface_packets::jolt_heightfield(p, render_anchor)?;
+                world.configure_terrain(Some(terrain))?;
             }
             if let Some((center, radius)) = body {
                 world.configure_radial_gravity(
