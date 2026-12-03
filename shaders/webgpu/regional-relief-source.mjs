@@ -13,7 +13,7 @@ const cut=(text,first,last)=>{
 
 // Preserve the primary regional field and its fine-dependent normal footprint.
 // Host admission must exclude point/camera packets before publishing this source.
-export function specializeRegionalReliefSource(source,functionRange){
+export function specializeRegionalReliefSource(source,functionRange,{directionalRateQA=false}={}){
   let result=specializeOverviewReliefSource(source,functionRange);
   const get=(text,name)=>functionRange(text,name).text;
   const originalHeader=get(source,'globalReliefHeaderOk');
@@ -36,6 +36,26 @@ export function specializeRegionalReliefSource(source,functionRange){
     normal=cut(normal,'  if (globalRelief[0] >= 3.0 && globalReliefPointDistance(pos) <= 1.0)',
       '  var east = cross(');
     result=once(result,get(result,'globalReliefNormal'),normal);
+  }
+  if(directionalRateQA && result.includes('fn intersectGlobalReliefDistance(')){
+    const original=get(result,'intersectGlobalReliefDistance');
+    let trace=once(original,'let stepLimit = GLOBAL_RELIEF_MAX_STEPS;',`let stepLimit = GLOBAL_RELIEF_MAX_STEPS;
+  // Constant ray impact parameter bounds the radial rate inside the
+  // outer shell. Use only outside the terrain, where angular height
+  // derivatives are bounded by the admitted inner radius.
+  let delta = ro - uCamPos();
+  let skyUp = normalize(uCamPos() - uBodyCenter());
+  let rayOrigin = skyUp * (R + uCameraHeight()) + delta;
+  let outer = (R + maxH) * 1.0001;
+  let impactRatio = clamp(length(cross(rayOrigin / outer, rd / rdLen)) - 0.0001, 0.0, 1.0);
+  let radialUpper = sqrt(max(0.0, 1.0 - impactRatio * impactRatio));
+  let heightSlope = sqrt(max(0.0, globalRelief[6] * globalRelief[6] - 1.0));
+  let directionalRate = (radialUpper + heightSlope + 0.0001) * rdLen;
+  let directionalDomain = abs(uCameraHeight()) <= outer * 3.0 && length(delta) <= outer * 4.0;
+`);
+    trace=once(trace,'var rate = trace.y * rdLen;',`var rate = trace.y * rdLen;
+    if (f > 0.0 && directionalDomain) { rate = min(rate, directionalRate); }`);
+    result=once(result,original,trace);
   }
   return once(result,'// overviewReliefSource:overview-v1-no-fine-no-point',
     '// regionalReliefSource:parent-v1-primary-fine-no-point');

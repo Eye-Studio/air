@@ -72,29 +72,6 @@ fn native_fine_relief_radial_gpu() {
             let limit = "let stepLimit = GLOBAL_RELIEF_MAX_STEPS;";
             assert_eq!(production.matches(limit).count(), 1);
             production.replace(limit, "let stepLimit = 1024;")
-        } else if mode == "directional" {
-            let limit = "let stepLimit = GLOBAL_RELIEF_MAX_STEPS;";
-            let rate = "var rate = trace.y * rdLen;";
-            assert_eq!(production.matches(limit).count(), 1);
-            assert_eq!(production.matches(rate).count(), 1);
-            production.replace(limit, concat!(
-                "let stepLimit = GLOBAL_RELIEF_MAX_STEPS;\n",
-                r#"
-  // The straight ray's impact parameter is constant. Within the outer
-  // shell it bounds the magnitude of the radial derivative. Before a
-  // first hit from above, the radius is at least the inner shell radius.
-  let skyUp = normalize(uCamPos() - uBodyCenter());
-  let rayOrigin = skyUp * (R + uCameraHeight()) + (ro - uCamPos());
-  let outer = (R + maxH) * 1.0001;
-  let impactRatio = max(0.0, length(cross(rayOrigin / outer, rd / rdLen)) - 0.0001);
-  let radialUpper = sqrt(max(0.0, 1.0 - min(impactRatio, 1.0) * min(impactRatio, 1.0)));
-  let heightSlope = sqrt(max(0.0, globalRelief[6] * globalRelief[6] - 1.0));
-  let directionalRate = (radialUpper + heightSlope + 0.0001) * rdLen;
-"#
-            )).replace(rate, concat!(
-                "var rate = trace.y * rdLen;\n",
-                "    if (f > 0.0) { rate = min(rate, directionalRate); }"
-            ))
         } else {
             production.to_owned()
         };

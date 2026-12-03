@@ -271,9 +271,11 @@ and bisects). Both Vulkan and DX12 fail the -3 degree ray at 23,-179.999:
 `AIR_QA_FINE_TRACE_EXTENDED=1` raises the cap to 1,024; both backends
 recover the missed root within 0.87 m. Do not treat the diagnostic as a
 shipping fix or enable a blanket higher cap without cost and quality gates.
-The same probe accepts `AIR_QA_FINE_TRACE_EXTENDED=directional`: keep
-192 steps and tighten the positive-side step bound using constant ray
-impact parameter, the padded outer shell and the admitted height slope.
-The -3 degree root then agrees within 0.865 m on Vulkan and 0.847 m
-on DX12; the two other hits and one miss also pass. This transform is
-probe-only until wider geometry, floating-point, image and cost gates pass.
+Build with `AIR_QA_FINE_DIRECTIONAL_RATE=1` to test the shared regional
+candidate in both the probe and the native QA scene. It keeps 192 steps
+and tightens the positive-side bound using constant ray impact parameter,
+the padded outer shell and the admitted height slope. The -3 degree root
+agrees within 0.865 m on Vulkan and 0.847 m on DX12; the other oblique
+cases pass. At 23,179.999 on Vulkan, 640x400 with sky budget and reflections,
+two stationary Direct windows went 4.08-4.27 -> 3.84-4.01 ms; Trace stayed
+around 0.65 ms. Default unchanged; broader root/image/runtime gates remain.

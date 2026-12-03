@@ -514,7 +514,8 @@
         : window.EnginePointPairReliefSource?.specializePointPairReliefSource;
     const range = window.EngineWgslModuleSelector?.functionRange;
     if (typeof specialize !== 'function' || typeof range !== 'function') throw Error('Shared ' + capability + ' relief source generator missing');
-    return specialize(source, range);
+    return specialize(source, range, capability === 'regional-v1'
+      ? { directionalRateQA: params.regionalDirectionalRateQA === true } : undefined);
   }
 
   function selectReliefSourceCapability(source, params, entryPoint) {

@@ -438,6 +438,9 @@ for (const profile of NATIVE_PROFILES) {
   const profileDir = join(outDir, PROFILE_SUBDIR, profile.id);
   mkdirSync(profileDir, { recursive: true });
   const params = { ...profile.params };
+  if (profile.id === 'world-dry-fine-relief' && process.env.AIR_QA_FINE_DIRECTIONAL_RATE === '1') {
+    params.regionalDirectionalRateQA = true;
+  }
   const filePrefix = `${PROFILE_SUBDIR}/${profile.id}`;
   const traceRel = `${filePrefix}/ray-trace.wgsl`;
   // Compute-only: keep shared Y convention (no legacy monolithic fragment flip).
