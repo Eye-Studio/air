@@ -90,6 +90,14 @@ All remain above the admission guard. Atmosphere 13.12-13.18 ms with both,
 about 5 ms. Bypass changes visibility and is attribution only; code removed,
 local binary is diagnostic. Prioritize a conservative regional height-field
 traversal accelerator, with original masking/fallback and grazing checks.
+Discarded outward monotonic miss check: positive field with an 8 m safety
+margin, radial rate lower bound minus tangential slope greater than 0.01.
+Same diagnostic Vulkan binary, exposure 4 control/5 candidate:
+Atmosphere 13.215/12.977 versus 13.188/13.162 ms. This near-terminator
+view has the default sun about 5.86 degrees below local horizontal;
+the outward-only shortcut did not relieve it. Source removed. Try a
+conservative inward occlusion certificate, including local patch ownership,
+and verify against the canonical solver before changing default behavior.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
