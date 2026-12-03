@@ -119,6 +119,8 @@ Hard проверяет видимость выбранного направле
 
 Поток: DEM/overview грузится отдельно от toggle провайдера; [планетарный поток рельефа](engine/terrain/planet-relief-stream.mjs) и [браузерный владелец](env/browser/terrain-stream.js) управляют готовностью данных. Диагностический провайдер normal/terrarium не равен основному покрытию поверхности и не превращает его в Google Maps.
 
+**Browser BMNG cross-LOD (loopback QA):** на `127.0.0.1`/`localhost` с `framePerf=1&bmngAtomicInactiveLayer=1` terrain binding 5 — двухслойный array; standby грузится в неактивный физический слой, `FrameUniforms` **528 B** (`bmngTerrainBlend` @496, `bmngTerrainSecondaryBounds` @512). Без флагов — прежнее поведение (слой 0, хвост нулевой). Источники: `rhi/webgpu-textures.js`, `shaders/webgpu/ray-scene.js`, `env/browser/planet-imagery.mjs`.
+
 Рельеф задаёт высоты, а снимки — цвет поверхности: это разные наборы данных и разные уровни детализации. В локальных областях используются более подробные данные; вне их нужна родительская планетарная поверхность, а не висящая плоскость. Большие мировые координаты не следует бездумно передавать в float32: физика и рендер используют локальные представления и привязки. Детализация должна зависеть от видимой ошибки и доступного бюджета, но наличие стриминга не означает завершённую оптимизацию каждого масштаба.
 
 Снимки высокой детализации в shared WGSL (`shaders/webgpu/ray-header.js`, binding 5): `texture_2d_array<f32>` с одним слоём (`TERRAIN_IMAGERY_LAYER = 0`). Браузер и native создают один array layer, пишут и строят mip только для слоя 0; второй слой BMNG/crossfade не активирован — foundation ABI без многослойного runtime.

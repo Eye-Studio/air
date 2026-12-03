@@ -58,6 +58,10 @@ struct FrameUniforms {
   prevCamForward: vec4f, // xyz basis, w = correspondence valid
   prevCamRight: vec4f,   // xyz basis, w = rayYSign for motion UV (-1 browser, +1 native)
   prevCamUp: vec4f,
+  // Native opt-in cross-level BMNG: x=weight + 10×primaryPhysical (0|1); y/z/w unused (zero); secondary layer = 1 − primaryPhysical; all-zero weight => single physical layer 0.
+  bmngTerrainBlend: vec4f,
+  // Exact secondary window [latMax, lonMin, lonMax, latMin] when standby is GPU-ready; all-zero => no secondary sampling.
+  bmngTerrainSecondaryBounds: vec4f,
 };
 
 struct LineLightPrim {

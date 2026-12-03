@@ -12,7 +12,10 @@ import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-histor
 import {restoreOrbitalRibFilterHistory} from './helpers/orbital-rib-filter-history.mjs';
 import {restoreRigidRasterHistory} from './helpers/rigid-raster-history.mjs';
 import {restoreLineShadowControlHistory} from './helpers/line-shadow-control-history.mjs';
-import {restorePlanetImageryHistory} from './helpers/planet-imagery-history.mjs';
+import {
+  restorePlanetImageryHistory,
+  undoBmngTerrainSampleArgOrder,
+} from './helpers/planet-imagery-history.mjs';
 import {restoreSkyBodyReuseHistory} from './helpers/sky-body-reuse-history.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
 import { validateCharacterAnyHitTraversal } from '../tools/character-anyhit-fixture.mjs';
@@ -62,7 +65,9 @@ test('shared terrain imagery binding uses texture_2d_array layer 0 on browser an
   const textures = readFileSync(new URL('../rhi/webgpu-textures.js', import.meta.url), 'utf8');
   assert.match(header, /texture_2d_array<f32>/);
   assert.match(header, /TERRAIN_IMAGERY_LAYER: u32 = 0u/);
-  assert.match(scene, /textureSampleLevel\(terrainTexture, groundSampler, pixelUv, TERRAIN_IMAGERY_LAYER, lod\)/);
+  assert.match(scene, /fn bmngPrimaryPhysicalLayer\(\) -> u32/);
+  assert.match(scene, /textureSampleLevel\(terrainTexture, groundSampler, pixelUv, layer, lod\)/);
+  assert.match(scene, /clamp\(round\(u\.bmngTerrainBlend\.x \/ BMNG_PRIMARY_PHYSICAL_SCALE\), 0\.0, 1\.0\)/);
   const sceneBrowser = browserPipelines.match(/function sceneBindGroupLayoutEntries[\s\S]*?^\s{2}\}/m)?.[0];
   assert.match(sceneBrowser, /binding: 5, visibility: stage, texture: \{ sampleType: 'float', viewDimension: '2d-array' \}/);
   const sceneNative = nativePipelines.match(
@@ -132,18 +137,29 @@ const compact = source => source.replace(/\s+/g, '');
 function undoBmngBindingIsolationForFrozenProjection(source) {
   let s = compact(source);
   const foundation = '//Foundation:onearraylayer(index0)untilmulti-layerBMNGatlasisadmitted.';
-  assert.equal(s.split(foundation).length, 2, 'one foundation comment');
-  s = s.split(foundation).join('');
+  if (s.includes(foundation)) {
+    assert.equal(s.split(foundation).length, 2, 'one foundation comment');
+    s = s.split(foundation).join('');
+  }
   const layerConst = 'constTERRAIN_IMAGERY_LAYER:u32=0u;';
-  assert.equal(s.split(layerConst).length, 2, 'one terrain imagery layer const');
-  s = s.split(layerConst).join('');
+  if (s.includes(layerConst)) {
+    assert.equal(s.split(layerConst).length, 2, 'one terrain imagery layer const');
+    s = s.split(layerConst).join('');
+  }
   const arrayDecl = 'varterrainTexture:texture_2d_array<f32>;';
-  assert.equal(s.split(arrayDecl).length, 2, 'one terrain array binding');
-  s = s.replace(arrayDecl, 'varterrainTexture:texture_2d<f32>;');
+  const flatDecl = 'varterrainTexture:texture_2d<f32>;';
   const arraySample = 'clamp(tuv,vec2f(0.0),vec2f(1.0)),0u,0.0)';
   const flatSample = 'clamp(tuv,vec2f(0.0),vec2f(1.0)),0.0)';
-  assert.equal(s.split(arraySample).length, 2, 'one array-layer relief sample');
-  return s.replace(arraySample, flatSample);
+  if (s.includes(arrayDecl)) {
+    assert.equal(s.split(arrayDecl).length, 2, 'one terrain array binding');
+    s = s.replace(arrayDecl, flatDecl);
+    assert.equal(s.split(arraySample).length, 2, 'one array-layer relief sample');
+    return s.replace(arraySample, flatSample);
+  }
+  assert.equal(s.split(flatDecl).length, 2, 'one historical flat terrain binding');
+  assert.equal(s.split(flatSample).length, 2, 'one historical flat relief sample');
+  assert.equal(s.split(arraySample).length, 1, 'relief sample must not double-revert array layer');
+  return s;
 }
 // Intentional radiometry correction is tested independently. Preserve the old
 // projection oracle for every other byte rather than repinning its hashes.
@@ -206,7 +222,7 @@ for (const kind of ['specular', 'glossy']) {
       for (const name of selected.filter(n => !n.endsWith('StagePrepare'))) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
-      let projected = shader;
+      let projected = undoBmngTerrainSampleArgOrder(shader);
       if (kind === 'glossy' && /glossy-(center|rays)\.wgsl/.test(file)) {
         // New stages have no historical entry. Their entire external query/ABI
         // prefix must equal the independently pinned expansion's prefix.
@@ -248,7 +264,20 @@ for (const kind of ['specular', 'glossy']) {
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
         .replace(boundedHeadlampEdge,oldHeadlampEdge);
-      const frozenProjection = restoreSkyBodyReuseHistory(restorePlanetImageryHistory(restoreOrbitalDimensionHistory(restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection,true)),true)));
+      const terrainArrayDecl = '@group(0)@binding(5)varterrainTexture:texture_2d_array<f32>;';
+      const terrain2dDecl = '@group(0)@binding(5)varterrainTexture:texture_2d<f32>;';
+      const withPlanet = restorePlanetImageryHistory(restoreOrbitalDimensionHistory(
+        restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection, true)), true));
+      assert.equal(withPlanet.split(terrainArrayDecl).length, 2, 'one terrain array binding for frozen projection');
+      const bmngTail = compact(
+        '// Native opt-in cross-level BMNG: x=weight + 10\u00d7primaryPhysical (0|1); y/z/w unused (zero); secondary layer = 1 \u2212 primaryPhysical; all-zero weight => single physical layer 0.\n'
+        + 'bmngTerrainBlend: vec4f,\n'
+        + '// Exact secondary window [latMax, lonMin, lonMax, latMin] when standby is GPU-ready; all-zero => no secondary sampling.\n'
+        + 'bmngTerrainSecondaryBounds: vec4f,',
+      );
+      assert.equal(withPlanet.split(bmngTail).length, 2, 'one exact BMNG uniform tail for frozen projection');
+      const frozenProjection = restoreSkyBodyReuseHistory(
+        withPlanet.replace(terrainArrayDecl, terrain2dDecl).replace(bmngTail, ''));
       assert.equal(createHash('sha256').update(undoBmngBindingIsolationForFrozenProjection(frozenProjection)).digest('hex'), projectionHashes[file]);
     });
   }

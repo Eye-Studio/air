@@ -170,6 +170,18 @@
     }
     // prevCamUp.w is independent of camera history; zero retains legacy time sampling.
     uniformData[123] = stochasticSampleTick;
+    // Native cross-level tail at offsets 496/512 B; browser leaves both zero unless RHI overrides.
+    const bmngBlend = options.bmngTerrainBlendUniform ?? frame.bmngTerrainBlend ?? [0, 0, 0, 0];
+    if (bmngBlend.length !== 4) {
+      throw new RangeError('bmngTerrainBlendUniform must be a vec4');
+    }
+    const bmngSecondary =
+      options.bmngTerrainSecondaryBoundsUniform ?? frame.bmngTerrainSecondaryBounds ?? [0, 0, 0, 0];
+    if (bmngSecondary.length !== 4) {
+      throw new RangeError('bmngTerrainSecondaryBoundsUniform must be a vec4');
+    }
+    for (let i = 0; i < 4; i++) uniformData[124 + i] = bmngBlend[i];
+    for (let i = 0; i < 4; i++) uniformData[128 + i] = bmngSecondary[i];
     device.queue.writeBuffer(buffer, 0, uniformData);
   }
 

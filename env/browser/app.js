@@ -1039,6 +1039,73 @@ let orbitalRing = null;
 let sceneMode = ACTIVE_SCENE;
 let terrainPatch = null;
 let planetImagery = null;
+let bmngImagerySceneSession = 0;
+let bmngImageryTransition = null;
+let bmngImageryNadirFootprint = 0;
+const bmngImageryHandoffQA = framePerfEnabled && ['127.0.0.1', 'localhost'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('bmngAtomicInactiveLayer') === '1';
+
+function planetImagerySessionKey(sample) {
+  if (!sample?.key) return '';
+  const zoom = sample.zoom ?? '';
+  return `${bmngImagerySceneSession}:${sample.key}:${zoom}`;
+}
+
+async function publishPlanetSurfaceImagery(sample) {
+  if (sceneClosed || !rhi?.updateSurfaceImagery) return undefined;
+  const sessionKey = sample ? planetImagerySessionKey(sample) : '';
+  let witness;
+  try {
+    witness = await rhi.updateSurfaceImagery(sample ? { ...sample, sessionKey } : null);
+  } catch (error) {
+    if (bmngImageryTransition?.sessionKey === sessionKey) bmngImageryTransition = null;
+    throw error;
+  }
+  if (!sample) {
+    bmngImageryTransition = null;
+    return witness;
+  }
+  if (bmngImageryHandoffQA && sample.coverageMask === 15 && sample.kind === 'satellite-imagery'
+      && !sample.parentPlan && witness?.crossStandby) {
+    bmngImageryTransition = Object.freeze({
+      sessionKey,
+      planKey: sample.key,
+      zoom: sample.zoom,
+      transitionId: witness.transitionId,
+    });
+    return { ...witness, sessionKey, bmngPromoted: false };
+  }
+  if (!witness?.crossStandby) bmngImageryTransition = null;
+  return witness ? { ...witness, sessionKey } : witness;
+}
+
+function dispatchBmngImageryTransitionTerminal() {
+  if (!bmngImageryHandoffQA || !bmngImageryTransition || !planetImagery?.completeTransition || !rhi?.finishBmngImageryTransitionFrame) return;
+  const radius = gravityBody?.radius ?? 6371000;
+  const footprint = bmngImageryNadirFootprint;
+  if (!(footprint > 0)) return;
+  const result = rhi.finishBmngImageryTransitionFrame(footprint, radius);
+  if (result.transitionId !== bmngImageryTransition.transitionId) return;
+  let terminal = result.terminal;
+  if (!terminal && result.transitionId > 0 && result.weight <= 0.0001 && planetImagery.shouldCancelTransition?.()) {
+    terminal = 'cancel';
+  } else if (!terminal) {
+    return;
+  }
+  if (terminal === 'cancel' && !planetImagery.shouldCancelTransition?.()) return;
+  const args = {
+    sessionKey: bmngImageryTransition.sessionKey,
+    planKey: bmngImageryTransition.planKey,
+    transitionId: bmngImageryTransition.transitionId,
+    zoom: bmngImageryTransition.zoom,
+    terminal,
+  };
+  if (terminal === 'cancel') rhi.commitBmngImageryTransitionCancel?.(result.transitionId);
+  if (planetImagery.completeTransition(args)) {
+    bmngImageryTransition = null;
+    forceResetAccumulation = true;
+  }
+}
 let terrainStream = null;
 let terrainPhysicsInterest;
 let globalReliefPayload = null;
@@ -2740,6 +2807,10 @@ function render(timeMs) {
     planetImagery.update({ latitude: imageryInterest.lat, longitude: imageryInterest.lon,
       height: imageryInterest.distance, footprintBounds, allowDetail: footprintBounds !== null,
       metresPerPixel: Math.max(imageryInterest.distance, .01) * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) });
+    if (bmngImageryHandoffQA) {
+      const fovRad = fov * Math.PI / 360;
+      bmngImageryNadirFootprint = Math.max(cameraHeight, 0) * Math.tan(fovRad) * 2 / Math.max(1, renderHeight);
+    }
     if (cpuWorldPhases) cpuWorldPhases.imagery = performance.now() - cpuImageryStart;
   }
   updateTerrainRetryButton();
@@ -3622,7 +3693,9 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
+  });
+  if (!skipSceneRender && planetImagery && bmngImageryHandoffQA) dispatchBmngImageryTransitionTerminal();
+  lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
@@ -4004,15 +4077,17 @@ async function boot() {
       const status = document.createElement('div'); status.id = 'planetImageryStatus';
       status.style.cssText = 'position:fixed;right:12px;bottom:90px;max-width:440px;padding:6px;background:#111b;color:#ddd;font:11px monospace;pointer-events:none;z-index:20';
       document.body.append(status);
+      bmngImagerySceneSession++;
       planetImagery = window.EnginePlanetImagery.create({ signal: sceneLifetime.signal,
+        bmngCrossLevelBlend: bmngImageryHandoffQA,
         indexedPack: window.EnginePlanetImagery.createGlobalPack(),
         detailPack: sceneMode === 'earth' || sceneMode === 'orbit'
           ? window.EnginePlanetImagery.createDetailPack() : null,
         onStatus: text => { status.textContent = text; },
         async onTile(sample) {
-          if (sceneClosed || !rhi?.updateSurfaceImagery) return;
-          await rhi.updateSurfaceImagery(sample);
+          const witness = await publishPlanetSurfaceImagery(sample);
           forceResetAccumulation = true;
+          return witness;
         },
       });
     }

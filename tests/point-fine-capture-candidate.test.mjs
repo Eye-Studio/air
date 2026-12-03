@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { buildPointFineDomainFixture } from '../tools/point-fine-domain-fixture.mjs';
-import { transformPointFineCapture } from '../tools/point-fine-capture-candidate.mjs';
+import { transformPointFineCapture, acceptedCaptureUniformLayout } from '../tools/point-fine-capture-candidate.mjs';
 import { reconstructCapturedFineRelief } from '../tools/captured-fine-relief.mjs';
 import { appendPointFineTraceDomain } from '../engine/terrain/point-fine-trace-domain.mjs';
 
@@ -33,8 +35,8 @@ function decode(bytes) {
   const length = bytes.readUInt32LE(8);
   return { meta: JSON.parse(bytes.subarray(16, 16 + length)), payload: bytes.subarray(16 + length) };
 }
-function capture(graph = plain) {
-  const uniformBytes = 31 * 16, reliefOffset = uniformBytes + 16;
+function capture(graph = plain, { uniformVec4Count = 33 } = {}) {
+  const uniformBytes = uniformVec4Count * 16, reliefOffset = uniformBytes + 16;
   const allocationBytes = packet.byteLength + 64 + 32;
   const guardOffset = reliefOffset + allocationBytes;
   const payload = Buffer.alloc(guardOffset + 32, 0x5a);
@@ -224,4 +226,35 @@ test('duplicate output relief ID cannot bypass candidate-write alias rejection',
         parts: [{ offset: c.reliefOffset + offset, byteLength: 4 }] });
     }, /duplicate|unique|alias/i);
   }
+});
+
+test('capture defaults to 33 vec4 uniform buffer matching generated WGSL', () => {
+  const c = capture();
+  assert.equal(c.meta.inputs.find(r => r.id === 'group0:0').parts[0].byteLength, 33 * 16);
+  const bytes = encode(c.meta, c.payload);
+  const { bytes: transformed } = transformPointFineCapture(bytes, h.builder.functionRange);
+  assert.equal(transformed.readUInt32LE(12), c.payload.length);
+});
+
+test('capture uniform ABI accepts legacy 31 vec4 and exact 33 vec4 BMNG suffix only', () => {
+  const parseLayout = code => code.match(/struct FrameUniforms\s*\{([\s\S]*?)\};/)?.[1]
+    ?.replace(/\/\/[^\n]*/g, '').split(',').map(s => s.trim()).filter(Boolean) ?? [];
+  const headerSrc = readFileSync(fileURLToPath(new URL('../shaders/webgpu/ray-header.js', import.meta.url)), 'utf8');
+  const currentFields = parseLayout(headerSrc);
+  const fiveStageLayouts = fields => ids.map(() => fields);
+  assert.equal(currentFields.length, 33);
+  assert.equal(currentFields[22], 'characterParams: vec4f');
+  const legacyFields = currentFields.slice(0, 31);
+  assert.ok(acceptedCaptureUniformLayout(legacyFields, { size: 31 * 16 }, fiveStageLayouts(legacyFields)));
+  assert.ok(acceptedCaptureUniformLayout(currentFields, { size: 33 * 16 }, fiveStageLayouts(currentFields)));
+  assert.equal(acceptedCaptureUniformLayout(
+    [...legacyFields, 'eyeProjectionTangents: vec4f', 'bmngTerrainSecondaryBounds: vec4f'],
+    { size: 33 * 16 }, fiveStageLayouts(currentFields)), false);
+  assert.equal(acceptedCaptureUniformLayout(currentFields, { size: 32 * 16 }, fiveStageLayouts(currentFields)), false);
+  const legacyCapture = capture(plain, { uniformVec4Count: 31 });
+  assert.equal(legacyCapture.meta.inputs[0].parts[0].byteLength, 31 * 16);
+  const legacyLayout = parseLayout(legacyCapture.meta.manifest.stages[0].code);
+  assert.equal(legacyLayout.length, 33);
+  const legacyFieldsOnly = legacyLayout.slice(0, 31);
+  assert.ok(acceptedCaptureUniformLayout(legacyFieldsOnly, { size: 31 * 16 }, fiveStageLayouts(legacyFieldsOnly)));
 });

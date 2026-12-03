@@ -11,6 +11,30 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const integer = (n, max) => Number.isSafeInteger(n) && n >= 0 && n <= max;
 function requireValue(ok, message) { if (!ok) throw Error(message); }
 
+const LEGACY_UNIFORM_VEC4 = 31;
+const CURRENT_UNIFORM_VEC4 = 33;
+const BMNG_UNIFORM_SUFFIX = [
+  'bmngTerrainBlend: vec4f',
+  'bmngTerrainSecondaryBounds: vec4f',
+];
+
+export function acceptedCaptureUniformLayout(fields, uniforms, layouts) {
+  if (!fields?.every(f => /^\w+:\s*vec4f$/.test(f))) return false;
+  if (fields[22] !== 'characterParams: vec4f') return false;
+  const layoutKey = layout => layout?.join(',');
+  const legacyKey = layoutKey(fields);
+  if (fields.length === LEGACY_UNIFORM_VEC4 && uniforms.size === LEGACY_UNIFORM_VEC4 * 16
+      && layouts.every(layout => layoutKey(layout) === legacyKey)) {
+    return true;
+  }
+  const prefix = fields.slice(0, LEGACY_UNIFORM_VEC4).join(',');
+  if (fields.length !== CURRENT_UNIFORM_VEC4 || uniforms.size !== CURRENT_UNIFORM_VEC4 * 16) return false;
+  if (fields.slice(LEGACY_UNIFORM_VEC4).join(',') !== BMNG_UNIFORM_SUFFIX.join(',')) return false;
+  return layouts.every(layout => layout?.length === CURRENT_UNIFORM_VEC4
+    && layoutKey(layout.slice(0, LEGACY_UNIFORM_VEC4)) === prefix
+    && layoutKey(layout.slice(LEGACY_UNIFORM_VEC4)) === BMNG_UNIFORM_SUFFIX.join(','));
+}
+
 /** Preserve allocation/payload/layouts. Only current logical tail and source change. */
 export function transformPointFineCapture(bytes, functionRange) {
   requireValue(Buffer.isBuffer(bytes) && bytes.length >= 16
@@ -46,9 +70,7 @@ export function transformPointFineCapture(bytes, functionRange) {
   const layouts = stages.map(stage => stage.code.match(/struct FrameUniforms\s*\{([\s\S]*?)\};/)?.[1]
     ?.replace(/\/\/[^\n]*/g, '').split(',').map(s => s.trim()).filter(Boolean));
   const fields = layouts[0];
-  requireValue(fields?.length === 31 && fields.every(f => /^\w+:\s*vec4f$/.test(f))
-    && fields[22] === 'characterParams: vec4f' && uniforms.size === 31 * 16
-    && layouts.every(layout => layout?.join(',') === fields.join(','))
+  requireValue(acceptedCaptureUniformLayout(fields, uniforms, layouts)
     && stages.every(s => !s.code.includes('fn globalReliefTraceSample(')
       || /fn uGravityBodyRadius\(\) -> f32 \{ return u\.characterParams\.y; \}/.test(s.code)), 'Captured uniform ABI');
   const radius = uniforms.bytes.readFloatLE(22 * 16 + 4);

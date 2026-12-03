@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createPlanetImagery, composeImageryWindow } from '../env/browser/planet-imagery.mjs';
+import { createPlanetImagery, composeImageryWindow, adjacentBmngImageryZoom } from '../env/browser/planet-imagery.mjs';
 import { imageryTileAt, imageryTileUrl } from '../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 
@@ -354,6 +354,56 @@ test('one atlas remains alive through awaited GPU upload and closes after lifeti
   assert.equal(closed, 0); h.host.dispose(); finish(); await h.host.settled();
   assert.equal(closed, 1); assert.equal(h.host.stats().activeKey, '');
 });
+test('adjacent bmng zoom predicate matches production residency gate', () => {
+  assert.equal(adjacentBmngImageryZoom(7, 6), true);
+  assert.equal(adjacentBmngImageryZoom(7, 5), false);
+});
+
+test('indexed bmng transition terminal promote commits host active before adjacent zoom admission', async () => {
+  const planZ7 = imageryWindowAt(23, 0, 7);
+  const planZ6 = imageryWindowAt(23, 0, 6);
+  let nextTransitionId = 0;
+  let uploads = 0;
+  const h = harness({
+    bmngCrossLevelBlend: true,
+    indexedPack: {
+      zoomForHeight: height => (height < 100_000 ? 7 : 6),
+      entry: async tile => ({
+        root: '/assets/world/imagery/nasa-bmng-august/tiles',
+        file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+        bytes: jpeg.length,
+        sha256: createHash('sha256').update(jpeg).digest('hex'),
+      }),
+    },
+    onTile: async sample => {
+      uploads++;
+      const witness = sample?.bmngCrossLevelInactive
+        ? { crossStandby: true, transitionId: ++nextTransitionId, sessionKey: `1:${sample.key}:${sample.zoom}` }
+        : sample ? { transitionId: nextTransitionId } : undefined;
+      h.published.push(sample);
+      return witness;
+    },
+  });
+  h.host.update(position(23, 0, 20000));
+  await h.host.settled();
+  assert.equal(h.host.stats().coverageMask, 15);
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  h.host.update(position(23, 0, 200000));
+  await h.host.settled();
+  assert.equal(h.host.stats().crossHandoffKey, planZ6.key);
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  assert.equal(h.host.completeTransition({
+    sessionKey: `1:${planZ6.key}:6`,
+    planKey: planZ6.key,
+    transitionId: 1,
+    terminal: 'promote',
+    zoom: 6,
+  }), true);
+  assert.equal(h.host.stats().activeKey, planZ6.key);
+  assert.ok(uploads >= 2);
+  h.host.dispose();
+});
+
 test('a new release revalidates the manifest rather than pinning an obsolete tile directory in HTTP cache', async () => {
   const requests=[];
   const h=harness({localManifest:undefined,fetch:async(url,options)=>{

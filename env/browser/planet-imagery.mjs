@@ -5,6 +5,24 @@ import { composePlanetDetail } from './planet-detail-imagery.mjs';
 import { createStreamedDetailPack } from './streamed-detail-imagery.mjs';
 
 const MAX_BYTES = 2 * 1024 * 1024;
+
+export function bmngCrossLevelBlendOptIn(page = typeof location === 'undefined' ? null : location) {
+  if (!page?.hostname) return false;
+  if (page.hostname !== '127.0.0.1' && page.hostname !== 'localhost') return false;
+  const params = new URLSearchParams(page.search ?? '');
+  return params.get('framePerf') === '1' && params.get('bmngAtomicInactiveLayer') === '1';
+}
+
+export function adjacentBmngImageryZoom(a, b) {
+  return Number.isInteger(a) && Number.isInteger(b) && Math.abs(a - b) === 1;
+}
+
+export function bmngImageryBoundsOverlap(a, b) {
+  if (!a || !b) return false;
+  if (!(a.latMin < b.latMax && b.latMin < a.latMax)) return false;
+  return a.lonMin < b.lonMax && b.lonMin < a.lonMax;
+}
+
 export async function composeImageryWindow(plan, tiles) {
   const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(plan.width, plan.height)
     : Object.assign(document.createElement('canvas'), { width: plan.width, height: plan.height });
@@ -17,7 +35,8 @@ export async function composeImageryWindow(plan, tiles) {
 export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none' }),
   compose = composeImageryWindow, composeDetail = composePlanetDetail, detailPack,
-  onTile, onStatus = () => {}, signal, maxResident = 8, localManifest, indexedPack } = {}) {
+  onTile, onStatus = () => {}, signal, maxResident = 8, localManifest, indexedPack,
+  bmngCrossLevelBlend = bmngCrossLevelBlendOptIn(typeof location !== 'undefined' ? location : null) } = {}) {
   if (typeof fetchPort !== 'function' || typeof decode !== 'function' || typeof onTile !== 'function') throw TypeError('Imagery host ports required');
   if (typeof compose !== 'function') throw TypeError('Imagery compositor port required');
   if (!Number.isInteger(maxResident) || maxResident < 4 || maxResident > 32) throw RangeError('Imagery residency budget');
@@ -28,10 +47,12 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   let refreshRequested = false;
   let installedStatus = '', lastStatus = '';
   let transferPhase = null;
+  let publishedZoom = null;
+  let publishedBounds = null;
+  let crossHandoffKey = '';
+  let activeTransition = null;
+  let handoffBounds = null;
   const phase = kind => { transferPhase = { kind, since: performance.now() }; };
-  const abort = () => dispose();
-  signal?.addEventListener('abort', abort, { once: true });
-  if (signal?.aborted) dispose();
   const formatStatus = (text, detailed) => detailed
     ? `Planet imagery · ${text}` : `NASA imagery · source 500 m · ${text}`;
   const reportStatus = text => { if (!disposed) { lastStatus = text; onStatus(text); } };
@@ -40,6 +61,109 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     installedStatus = formatStatus(text, detailed);
     if (report) reportStatus(installedStatus);
   };
+
+  function clearImageryTransitionState() {
+    crossHandoffKey = '';
+    activeTransition = null;
+    handoffBounds = null;
+  }
+
+  function wantsCrossLevelInactive(plan) {
+    if (!bmngCrossLevelBlend || !indexedPack || plan.parentPlan) return false;
+    return activeMask === 15
+      && publishedZoom != null
+      && publishedBounds != null
+      && adjacentBmngImageryZoom(plan.zoom, publishedZoom)
+      && bmngImageryBoundsOverlap(plan.bounds, publishedBounds);
+  }
+
+  async function publishSatelliteImagery(plan, image, mask, source,
+    { preparing = false, label, demandKey = plan.key } = {}) {
+    if (disposed || desired?.key !== demandKey) return;
+    if (image.width !== 1024 || image.height !== 1024) throw Error('Invalid imagery atlas dimensions');
+    const crossInactive = mask === 15 && wantsCrossLevelInactive(plan);
+    phase('atlas-upload');
+    const sample = {
+      ...plan,
+      kind: 'satellite-imagery',
+      image,
+      coverageMask: mask,
+      source,
+      zoom: plan.zoom,
+      bmngCrossLevelInactive: crossInactive,
+      primaryZoom: crossInactive ? publishedZoom : undefined,
+    };
+    const witness = await onTile(sample);
+    if (!disposed && desired?.key === demandKey) {
+      if (crossInactive && witness?.crossStandby) {
+        crossHandoffKey = plan.key;
+        handoffBounds = plan.bounds;
+        activeTransition = Object.freeze({
+          sessionKey: witness.sessionKey ?? '',
+          planKey: plan.key,
+          transitionId: witness.transitionId,
+          zoom: plan.zoom,
+        });
+      } else if (!crossInactive) {
+        activeKey = preparing ? `${plan.key}/parents` : plan.key;
+        activeMask = mask;
+        publishedZoom = plan.zoom;
+        publishedBounds = plan.bounds;
+        clearImageryTransitionState();
+      }
+      if (witness?.bmngPromoted) {
+        activeKey = plan.key;
+        activeMask = mask;
+        publishedZoom = plan.zoom;
+        publishedBounds = plan.bounds;
+        clearImageryTransitionState();
+      }
+      if (!crossInactive || witness?.bmngPromoted) {
+        if (preparing) {
+          readyStatus(`${label || source?.label || 'Imagery'} · preparing finer photos`, true);
+        } else {
+          const coverage = mask === 15
+            ? 'ready' : `partial ${mask.toString(2).replaceAll('0', '').length}/4`;
+          readyStatus(`${coverage} ${plan.key} · ${mask === 15
+            ? (indexedPack ? 'NASA BMNG permanent pack' : 'NASA GIBS')
+            : 'global parent for missing children'}`);
+        }
+      }
+    }
+  }
+
+  function shouldCancelTransition() {
+    return !!crossHandoffKey && desired?.key != null && desired.key !== crossHandoffKey;
+  }
+
+  function completeTransition({ sessionKey, planKey, transitionId, terminal, zoom }) {
+    if (disposed || !activeTransition || crossHandoffKey !== planKey) return false;
+    if (activeTransition.sessionKey !== sessionKey
+      || activeTransition.planKey !== planKey
+      || activeTransition.transitionId !== transitionId) return false;
+    if (terminal === 'cancel') {
+      clearImageryTransitionState();
+      return true;
+    }
+    if (terminal !== 'promote') return false;
+    activeKey = planKey;
+    activeMask = 15;
+    publishedZoom = zoom ?? activeTransition.zoom;
+    publishedBounds = handoffBounds ?? publishedBounds;
+    clearImageryTransitionState();
+    installedStatus = formatStatus(`ready ${planKey} · 4/4 · ${indexedPack ? 'NASA BMNG permanent pack' : 'NASA GIBS'}`);
+    reportStatus(installedStatus);
+    return true;
+  }
+
+  function ackPromotion(args) {
+    const transitionId = args.transitionId ?? args.promotionToken;
+    return completeTransition({ ...args, transitionId, terminal: 'promote' });
+  }
+
+  const abort = () => dispose();
+  signal?.addEventListener('abort', abort, { once: true });
+  if (signal?.aborted) dispose();
   const assetRoot='/assets/world/imagery/nasa-blue-marble';
   const manifestReady=indexedPack?Promise.resolve({tiles:{}}):localManifest!==undefined?Promise.resolve(localManifest):(async()=>{
     const controller=new AbortController();
@@ -144,10 +268,10 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
         try {
           if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
           phase('parent-upload');
-          await onTile({ ...plan.parentPlan, kind: 'satellite-imagery', image: parent,
-            coverageMask: 15, source: SOURCE_METADATA.imagery });
-          if (!disposed && desired?.key === plan.key) {
-            activeKey = plan.parentPlan.key; activeMask = 15;
+          await publishSatelliteImagery(plan.parentPlan, parent, 15, SOURCE_METADATA.imagery,
+            { demandKey: plan.key });
+          if (!disposed && desired?.key === plan.key && !crossHandoffKey) {
+            activeKey = plan.parentPlan.key;
             readyStatus(`ready ${activeKey} · 4/4 · ${indexedPack ? 'NASA BMNG permanent pack' : 'NASA GIBS'}`, false, false);
           }
         } finally { parent.close?.(); }
@@ -161,9 +285,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
           if (image.width !== 1024 || image.height !== 1024) throw Error('Detailed imagery atlas dimensions');
           if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
           phase('atlas-upload');
-          await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: 15, source: installedSource });
-          if (!disposed && desired?.key === plan.key) {
-            activeKey = preparing ? `${plan.key}/parents` : plan.key; activeMask = 15;
+          await publishSatelliteImagery(plan, image, 15, installedSource, { preparing, label });
+          if (!disposed && desired?.key === plan.key && !crossHandoffKey) {
             const expectedLayers = plan.expectedLayerCount ?? plan.tiles.length;
             const coverage = details.length < expectedLayers
               ? `partial ${details.length}/${expectedLayers} layers; ${preparing ? 'preparing finer photos' : 'missing detail unavailable'}`
@@ -237,11 +360,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       if (image.width !== plan.width || image.height !== plan.height) throw Error('Invalid imagery atlas dimensions');
       if (disposed || jobSignal.aborted || desired?.key !== plan.key) return;
       phase('atlas-upload');
-      await onTile({ ...plan, kind: 'satellite-imagery', image, coverageMask: mask, source: SOURCE_METADATA.imagery });
-      if (!disposed && desired?.key === plan.key) {
-        activeKey = plan.key; activeMask = mask;
-        readyStatus(`${mask === 15 ? 'ready' : 'partial'} ${plan.key} · ${images.filter(Boolean).length}/4 · ${mask === 15 ? (indexedPack ? 'NASA BMNG permanent pack' : 'NASA GIBS') : 'global parent for missing children'}`);
-      }
+      await publishSatelliteImagery(plan, image, mask, SOURCE_METADATA.imagery);
     } finally {
       image.close?.();
     }
@@ -252,8 +371,17 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     if (height > (indexedPack?.maximumHeight ?? 1000000)) {
       desired = null;
       pendingAbort?.abort(Error('Imagery overview selected'));
-      if (activeKey && !pending) {
-        pending = Promise.resolve().then(()=>onTile(null)).then(() => { activeKey = ''; activeMask = 0; status('global overview'); }).catch(error=>status(error.message)).finally(() => { pending = null; });
+      const needsClear = activeKey || activeMask || crossHandoffKey || activeTransition;
+      if (needsClear && !pending) {
+        pending = Promise.resolve().then(async () => {
+          await onTile(null);
+          activeKey = '';
+          activeMask = 0;
+          publishedZoom = null;
+          publishedBounds = null;
+          clearImageryTransitionState();
+          status('global overview');
+        }).catch(error => status(error.message)).finally(() => { pending = null; });
       }
       return;
     }
@@ -265,6 +393,14 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     desired = plan;
     if (pending) {
       if (pendingKey && pendingKey !== plan.key) pendingAbort?.abort(Error('Imagery camera window changed'));
+      return;
+    }
+    if (crossHandoffKey && plan.key !== crossHandoffKey) {
+      if (installedStatus && lastStatus !== installedStatus) reportStatus(installedStatus);
+      return;
+    }
+    if (crossHandoffKey && plan.key === crossHandoffKey && !pending && !refreshRequested) {
+      if (installedStatus && lastStatus !== installedStatus) reportStatus(installedStatus);
       return;
     }
     if (!refreshRequested && activeKey === plan.key && activeMask === 15) {
@@ -289,6 +425,9 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     disposed = true; lifetime.abort(); pendingAbort?.abort(); signal?.removeEventListener('abort', abort);
     for (const image of resident.values()) image.close?.();
     resident.clear();
+    publishedZoom = null;
+    publishedBounds = null;
+    clearImageryTransitionState();
     indexedPack?.clear?.();
     detailPack?.dispose?.();
   }
@@ -301,13 +440,15 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     refreshRequested = true;
     return true;
   }
-  return Object.freeze({ update, dispose, retry, settled: () => pending || Promise.resolve(),
+  return Object.freeze({ update, dispose, retry, ackPromotion, completeTransition, shouldCancelTransition,
+    settled: () => pending || Promise.resolve(),
     stats: () => {
       const source = detailPack?.stats?.();
       const activity = transferPhase?.kind === 'photo-source' && source?.ioPhase
         ? source.ioPhase : transferPhase;
       return { activeKey, coverageMask: activeMask, resident: resident.size,
         pending: !!pending, failedWindows: failures.size,
+        crossHandoffKey, promotionPending: !!activeTransition,
         phase: activity ? { ...activity, ageMs: Math.max(0, performance.now() - activity.since) }
           : { kind: 'idle', ageMs: 0 },
         sourceUnavailable: source?.unavailable === true || source?.regionalUnavailable === true
