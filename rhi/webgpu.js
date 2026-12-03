@@ -28,6 +28,12 @@
       ? 240 : 96;
   }
 
+  function bmngAtomicInactiveLayerUploadOptIn(page = typeof location === 'undefined' ? null : location) {
+    if (!page || !['localhost', '127.0.0.1', '[::1]'].includes(page.hostname)) return false;
+    const params = new URLSearchParams(page.search || '');
+    return params.get('framePerf') === '1' && params.get('bmngAtomicInactiveLayer') === '1';
+  }
+
   function timestampsToFrameMs(tBegin, tEnd, timestampPeriod) {
     const period = +timestampPeriod;
     if (!Number.isFinite(period) || period <= 0) return NaN;
@@ -273,6 +279,7 @@
     FRAME_GPU_TIMING_SLOTS,
     RESOLVE_SLOT_BYTES,
     framePerfGpuTimingRequested: () => framePerfGpuTimingMode() === 'gpu',
+    bmngAtomicInactiveLayerUploadOptIn,
     timestampsToFrameMs,
     createGpuTimingSlots,
     createGpuFrameTimer,
@@ -291,7 +298,7 @@ async function createWebGPURHI(canvas, {
     lineLighting = true, glassSkyStage = false, reconstructedGlassQA = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
-    characterGpuRefit = false, onCharacterShadowFallback = null,
+    characterGpuRefit = false, onCharacterShadowFallback = null, bmngAtomicInactiveLayerUpload = false,
     initialSpecular = true, initialGlossy = true, forceGlossy = false,
     initialIndirect = true, forceIndirect = false, onStage: reportStage, signal,
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
@@ -324,6 +331,7 @@ async function createWebGPURHI(canvas, {
     if (typeof initialSpecular !== 'boolean') throw new TypeError('Specular settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     if (typeof characterGpuRefit !== 'boolean') throw new TypeError('Character GPU refit capability must be boolean');
+    if (typeof bmngAtomicInactiveLayerUpload !== 'boolean') throw new TypeError('bmngAtomicInactiveLayerUpload must be boolean');
     if (typeof characterMappedUploads !== 'boolean' || typeof characterUploadAdmission !== 'boolean') throw new TypeError('Character upload capabilities must be boolean');
     if (characterUploadAdmission && !characterMappedUploads) throw new Error('Upload admission requires mapped character uploads');
     let uploadAdmissionEnabled = characterUploadAdmission;
@@ -341,6 +349,8 @@ async function createWebGPURHI(canvas, {
     checkOpen();
     await onStage?.('WebGPU · init');
     const gpuTimingMode = framePerfGpuTimingMode();
+    const bmngAtomicInactiveImageryUpload =
+      bmngAtomicInactiveLayerUpload || bmngAtomicInactiveLayerUploadOptIn(typeof location !== 'undefined' ? location : null);
     const wantGpuTiming = gpuTimingMode === 'gpu';
     const qaParams = new URLSearchParams(location.search);
     const offscreenDisplay = gpuTimingMode === 'cpu-only'
@@ -479,6 +489,7 @@ async function createWebGPURHI(canvas, {
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
+      bmngAtomicInactiveLayerUpload: bmngAtomicInactiveImageryUpload,
       groundTextureURL,
       nightTextureURL,
       labTextureURLs,
@@ -1168,6 +1179,8 @@ async function createWebGPURHI(canvas, {
           view,
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
+          bmngTerrainBlendUniform: sceneTextures.bmngTerrainBlendUniform,
+          bmngTerrainSecondaryBoundsUniform: sceneTextures.bmngTerrainSecondaryBoundsUniform,
         });
 
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);

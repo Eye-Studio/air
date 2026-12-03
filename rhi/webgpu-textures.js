@@ -120,6 +120,22 @@
   }
 
   const BMNG_TERRAIN_ACTIVE_LAYER = 0;
+  const BMNG_PRIMARY_PHYSICAL_SCALE = 10;
+
+  function bmngInactivePhysicalLayer(primaryPhysical) {
+    const primary = Math.min(1, Math.max(0, primaryPhysical | 0));
+    return 1 - primary;
+  }
+
+  function packBmngTerrainBlend(weight, primaryPhysical) {
+    const primary = Math.min(1, Math.max(0, primaryPhysical | 0));
+    return [weight + primary * BMNG_PRIMARY_PHYSICAL_SCALE, 0, 0, 0];
+  }
+
+  function bmngPrimaryPhysicalFromBlend(blend) {
+    const x = blend?.[0] ?? 0;
+    return Math.min(1, Math.max(0, Math.round(x / BMNG_PRIMARY_PHYSICAL_SCALE)));
+  }
 
   async function generateLabMipChains(device, labTextures, format, {checkOpen=()=>{}}={}) {
     if(typeof checkOpen!=='function')throw TypeError('Mipmap lifetime check must be a function');
@@ -306,8 +322,10 @@
       onStage,
       signal,
       surfaceImagery = false,
+      bmngAtomicInactiveLayerUpload = false,
     } = options;
     if (typeof surfaceImagery !== 'boolean') throw TypeError('surfaceImagery must be boolean');
+    if (typeof bmngAtomicInactiveLayerUpload !== 'boolean') throw TypeError('bmngAtomicInactiveLayerUpload must be boolean');
     const sampler = device.createSampler({
       addressModeU: 'repeat',
       addressModeV: 'repeat',
@@ -357,33 +375,87 @@
     const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]), 'rgba8unorm', true);
     const terrainTexture = createTerrainTexture(device, surfaceImagery);
     const terrainTileUniform = [0, 0, 0, 0];
+    const bmngTerrainBlendUniform = [0, 0, 0, 0];
+    const bmngTerrainSecondaryBoundsUniform = [0, 0, 0, 0];
+    let bmngPrimaryPhysicalLayer = 0;
     let imageryDisposed = false;
     let imageryGeneration = 0;
+    let imageryUploadSerial = Promise.resolve();
 
-    async function updateSurfaceImagery(sample) {
-      const generation = ++imageryGeneration;
+    function resetBmngImageryPublication() {
+      bmngPrimaryPhysicalLayer = 0;
+      terrainTileUniform.fill(0);
+      bmngTerrainBlendUniform.fill(0);
+      bmngTerrainSecondaryBoundsUniform.fill(0);
+    }
+
+    function publishBmngImageryPrimary(tile, primaryPhysical) {
+      terrainTileUniform.splice(0, 4, tile[0], tile[1], tile[2], tile[3]);
+      bmngPrimaryPhysicalLayer = primaryPhysical;
+      const packed = packBmngTerrainBlend(0, primaryPhysical);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      bmngTerrainSecondaryBoundsUniform.fill(0);
+    }
+
+    async function performSurfaceImageryUpload(sample, generation) {
       if (imageryDisposed || signal?.aborted) throw Error('Planet imagery target disposed');
+      const checkOpen = () => {
+        if (imageryDisposed || signal?.aborted || generation !== imageryGeneration) throw Error('Planet imagery upload superseded');
+      };
+      const atomicInactive = bmngAtomicInactiveLayerUpload && bmngTerrainArrayLayerCount(surfaceImagery) >= 2;
       if (!sample?.image || !sample.bounds) {
-        terrainTileUniform.fill(0);
+        if (atomicInactive) checkOpen();
+        resetBmngImageryPublication();
         return;
       }
-      const {latMin,latMax,lonMin,lonMax}=sample.bounds;
-      if (!surfaceImagery || sample.kind!=='satellite-imagery' || sample.image.width!==1024 || sample.image.height!==1024
-        || ![latMin,latMax,lonMin,lonMax].every(Number.isFinite)
-        || !(latMin>=-90&&latMax<=90&&latMin<latMax&&lonMin>=-180&&lonMax<=360&&lonMin<lonMax&&lonMax-lonMin<=360)) {
+      const { latMin, latMax, lonMin, lonMax } = sample.bounds;
+      if (!surfaceImagery || sample.kind !== 'satellite-imagery' || sample.image.width !== 1024 || sample.image.height !== 1024
+        || ![latMin, latMax, lonMin, lonMax].every(Number.isFinite)
+        || !(latMin >= -90 && latMax <= 90 && latMin < latMax && lonMin >= -180 && lonMax <= 360 && lonMin < lonMax && lonMax - lonMin <= 360)) {
         throw TypeError('Planet imagery dimensions/geographic bounds');
       }
-      // The global image remains valid while a replacement's mip chain is built.
-      terrainTileUniform.fill(0);
+      const tile = [latMax, lonMin, lonMax, latMin];
+      if (!atomicInactive) {
+        terrainTileUniform.fill(0);
+        device.queue.copyExternalImageToTexture(
+          { source: sample.image },
+          { texture: terrainTexture, origin: { x: 0, y: 0, z: BMNG_TERRAIN_ACTIVE_LAYER } },
+          [1024, 1024],
+        );
+        await generateLabMipChains(
+          device,
+          [{ texture: terrainTexture, width: 1024, height: 1024, mipLevelCount: 11, arrayLayer: BMNG_TERRAIN_ACTIVE_LAYER }],
+          'rgba8unorm-srgb',
+          { checkOpen },
+        );
+        checkOpen();
+        publishBmngImageryPrimary(tile, 0);
+        return;
+      }
+      const inactiveLayer = bmngInactivePhysicalLayer(bmngPrimaryPhysicalLayer);
       device.queue.copyExternalImageToTexture(
         { source: sample.image },
-        { texture: terrainTexture, origin: { x: 0, y: 0, z: BMNG_TERRAIN_ACTIVE_LAYER } },
-        [1024, 1024]
+        { texture: terrainTexture, origin: { x: 0, y: 0, z: inactiveLayer } },
+        [1024, 1024],
       );
-      const checkOpen=()=>{if(imageryDisposed||signal?.aborted||generation!==imageryGeneration)throw Error('Planet imagery upload superseded');};
-      await generateLabMipChains(device,[{texture:terrainTexture,width:1024,height:1024,mipLevelCount:11,arrayLayer:BMNG_TERRAIN_ACTIVE_LAYER}],'rgba8unorm-srgb',{checkOpen});
+      await generateLabMipChains(
+        device,
+        [{ texture: terrainTexture, width: 1024, height: 1024, mipLevelCount: 11, arrayLayer: inactiveLayer }],
+        'rgba8unorm-srgb',
+        { checkOpen },
+      );
       checkOpen();
-      terrainTileUniform.splice(0,4,latMax,lonMin,lonMax,latMin);
+      publishBmngImageryPrimary(tile, inactiveLayer);
+    }
+
+    function updateSurfaceImagery(sample) {
+      const generation = ++imageryGeneration;
+      if (!bmngAtomicInactiveLayerUpload || bmngTerrainArrayLayerCount(surfaceImagery) < 2) {
+        return performSurfaceImageryUpload(sample, generation);
+      }
+      const queued = imageryUploadSerial.then(() => performSurfaceImageryUpload(sample, generation));
+      imageryUploadSerial = queued.catch(() => { /* keep serial chain alive after failure */ });
+      return queued;
     }
 
     return {
@@ -402,6 +474,9 @@
       characterMetallicView: characterMetallicTexture.createView(),
       characterRoughnessView: characterRoughnessTexture.createView(),
       terrainTileUniform,
+      bmngTerrainBlendUniform,
+      bmngTerrainSecondaryBoundsUniform,
+      bmngPrimaryPhysicalLayer: () => bmngPrimaryPhysicalLayer,
       updateSurfaceImagery,
       dispose() {
         imageryDisposed = true;
@@ -420,6 +495,15 @@
     };
   }
 
-  window.EngineWebGPUTextures = { createWebGPUSceneTextures,loadBitmap,
-    createMipmappedTexture:createLabMaterialTexture,generateMipChains:generateLabMipChains };
+  window.EngineWebGPUTextures = {
+    BMNG_PRIMARY_PHYSICAL_SCALE,
+    BMNG_TERRAIN_ACTIVE_LAYER,
+    bmngInactivePhysicalLayer,
+    packBmngTerrainBlend,
+    bmngPrimaryPhysicalFromBlend,
+    createWebGPUSceneTextures,
+    loadBitmap,
+    createMipmappedTexture: createLabMaterialTexture,
+    generateMipChains: generateLabMipChains,
+  };
 })();
