@@ -149,7 +149,17 @@ hits relative to whole-window support, loses none, max common-depth delta
 0.137 m. Against the older broad bound, all 13,372 recovered pixels have
 CPU radial residual <=0.058 m; 102 independent first roots agree within
 1.449 m. Export fixture verifies the sampled blend belt and that external
-Lipschitz words remain untrusted. No DX12 or release timing for edge blocks yet.
+Lipschitz words remain untrusted. DX12/DXC adds 1,363 hits relative to
+whole-window support, loses none, and differs by up to 0.134 m on common
+hit depths. Against the older broad bound, all 13,475 recovered hits have
+CPU radial residual <=0.063 m, and 102 independent first roots agree within
+1.446 m. New Vulkan/DX12 masks disagree on 408 pixels and common depths
+differ by up to 0.584 m; cross-backend visual parity is still open.
+Release Vulkan edge-block follow-up, same 640x400 spawn and exposure 4:
+Atmosphere 11.752/11.826 ms versus whole-window 11.484/11.509 ms
+(separate launches/builds, no alternating measurement). The smaller
+iteration count did not translate into a speedup in this run. Keep the
+geometry result separate from the performance result; don't claim FPS.
 Same release, Vulkan actor walk at exposure 1: the renderer published
 window `71/12`; Jolt accepted both contact updates with +0.1/-1.0 mm
 support gaps. Both opt-in accelerations were enabled. This covers the
