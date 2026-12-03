@@ -7,6 +7,20 @@ const h=await loadRayTransport('direct'),ray=h.manifest.createRuntimeRaySourcePr
 const source=h.manifest.buildRayPassWGSL(ray,'atmosphere',{maxSpheres:32,worldGeometry:true,
   globalRelief:true,primaryWater:false,cloudTransport:false});
 const build=h.window.EngineAtmosphereQueryBudget.build;
+test('primary miss budget changes only the sky scattering call',()=>{
+  const graph=h.manifest.buildDirectTransportWGSL(ray,{maxSpheres:32,worldGeometry:true,
+    globalRelief:true,primaryWater:false,proPrimarySkyMiss:true});
+  const input=graph.files['direct-prepare.wgsl'];
+  const original=h.builder.functionRange(input,'getPrimarySkyColorFromProMiss').text;
+  const out=build(input,1e-4,{primaryMiss:true});
+  const expected=original.replace('integrateAtmosphereSegment(rd, bodyBlockRay, false)',
+    'integrateAtmosphereSegmentBounded(rd, bodyBlockRay, false, vec3f(1.00000000e-4))');
+  assert.notEqual(expected,original);
+  assert.equal(h.builder.functionRange(out,'getPrimarySkyColorFromProMiss').text,expected);
+  assert.ok(out.startsWith(input.replace(original,expected)));
+  assert.equal(build(input,0,{primaryMiss:true}),input);
+  assert.throws(()=>build(source,1e-4,{primaryMiss:true}));
+});
 test('default is exact; opt-in changes only finite primary call and adds no bindings or density budget changes',()=>{
   assert.equal(build(source,0),source);
   const out=build(source,1e-4),fn=n=>h.builder.functionRange(out,n).text;

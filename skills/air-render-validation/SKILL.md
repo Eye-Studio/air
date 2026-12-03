@@ -40,8 +40,11 @@ Opt-in follow-up: build native with `AIR_QA_PRIMARY_SKY_BUDGET=1`. The
 shared bounded visibility builder changes only primary-miss scattering
 in the dry-relief Direct Prepare module. Same reflection-ready Vulkan
 scene: Prepare 1.65-1.86 ms, full Direct 2.53-2.62 ms. Default is unchanged.
-Native Cargo/Naga and runtime timing passed; matched HDR, sunrise, horizon,
-multiple views, DX12/WebGPU and cold startup remain unqualified.
+Native Cargo/Naga and runtime timing passed. DX12/DXC candidate also
+reached reflections-ready at the same site, with two 120-frame windows:
+Prepare 1.208 ms, full Direct 1.648 ms. Prepare pipeline reported 7.348 s
+in that launch, not a clean-cache test. No matched DX12 baseline yet.
+HDR, sunrise, horizon, multiple views, WebGPU and cold startup remain unqualified.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
