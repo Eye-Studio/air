@@ -75,6 +75,14 @@ Same guarded release binary, Vulkan, fine stationary 640x400 Ray, reflections
 ready: Atmosphere 0.209-0.210 ms at 1.000, 13.238-13.444 ms at 1.001,
 and 13.219-13.245 ms at 4.000; full Direct stays about 5 ms in all arms.
 Prefer accelerating retained occlusion queries rather than moving the cliff.
+Discarded smooth exposure-budget candidate: divide the finite ledger by
+`max(exposure, 1)^2` and only extend admission when the reserve leaves a
+positive budget. Vulkan horizon A/B at +15-degree Sun with edge bounds:
+0.25 exposure frames were byte-identical; at exposure 4 the -8/+8 yaw
+frames exceeded the absolute gate on 7/9 pixels (max 2.4414e-4, one FP16
+step). Tightening a pre-quantization radiance budget does not guarantee
+an absolute post-quantization bound. Source removed; high-exposure guard
+and exact visibility work remain necessary.
 Rejected fallback experiment: compute unoccluded optical depth first, then
 skip the terrain ray only when its original candidate FP32 addition leaves
 all accumulated scatter channels unchanged. Same exposure-4 Vulkan launch:
