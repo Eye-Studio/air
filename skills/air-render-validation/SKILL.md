@@ -46,7 +46,15 @@ Prepare 1.208 ms, full Direct 1.648 ms. Prepare pipeline reported 7.348 s
 in that launch, not a clean-cache test. Matched default DX12/DXC launch
 without the budget: Prepare 12.678/13.046 ms, all Direct 13.176/13.537 ms.
 This is one stationary comparison at 640x400, not a whole-game FPS claim.
-HDR, sunrise, horizon, multiple views, WebGPU and cold startup remain unqualified.
+Fixed HDR check: run ignored `native_earth_fixed_frame_gpu` with native-jolt,
+`AIR_QA_ETOPO_HDR_CAPTURE` (absolute output path) and
+`AIR_QA_SUN_ELEVATION` (degrees). Build twice with budget 0/1. This writes
+640x400 little-endian RGBA16F after repeated stable full-graph frames with
+resident ETOPO and reflections. Vulkan at -2/0/15 degrees: 96,280 primary
+misses per view, 15/8/5 RGB pixels differ out of 256,000, at most one FP16
+step. Maximum absolute post-rounding deltas 6.10e-5/6.10e-5/4.88e-4;
+not bit-identical and not a pre-quantization error measurement.
+DX12 HDR, motion, multiple viewpoints, WebGPU and cold startup remain unqualified.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros

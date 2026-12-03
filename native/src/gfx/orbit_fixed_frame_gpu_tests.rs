@@ -107,7 +107,24 @@ fn run_fixed_frame(kind: GameSceneKind) {
         None,
     ))
     .unwrap();
-    let authored = ActiveScene::new(kind);
+    #[cfg(feature = "native-jolt")]
+    let sky_capture = if kind == GameSceneKind::Planet {
+        std::env::var_os("AIR_QA_ETOPO_HDR_CAPTURE")
+    } else {
+        None
+    };
+    #[cfg(not(feature = "native-jolt"))]
+    let sky_capture: Option<std::ffi::OsString> = None;
+    let authored = if sky_capture.is_some() {
+        #[cfg(feature = "native-jolt")]
+        {
+            ActiveScene::Planet(crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap())
+        }
+        #[cfg(not(feature = "native-jolt"))]
+        unreachable!()
+    } else {
+        ActiveScene::new(kind)
+    };
     let player = GamePlayer::new(&authored)
         .unwrap()
         .expect("Real authored scene player");
@@ -118,6 +135,14 @@ fn run_fixed_frame(kind: GameSceneKind) {
     let basis = camera.basis_for_scene(&authored);
     let mut frame = FrameState::default();
     frame.apply_scene_settings(&authored, &Settings::default());
+    if sky_capture.is_some() {
+        let elevation = std::env::var("AIR_QA_SUN_ELEVATION").unwrap().parse::<f64>().unwrap();
+        assert!(elevation.is_finite() && elevation.abs() <= 90.);
+        let elevation = elevation.to_radians();
+        let up = snapshot.character.up;
+        let tangent = basis.forward.sub(up.scale(basis.forward.dot(up))).normalize();
+        frame.sun_dir = tangent.scale(elevation.cos()).add(up.scale(elevation.sin())).as_f32();
+    }
     frame.time = 12.5;
     frame.render_width = WIDTH as f32;
     frame.render_height = HEIGHT as f32;
@@ -265,7 +290,8 @@ fn run_fixed_frame(kind: GameSceneKind) {
     let mut expected = None;
     let mut primary_identity = None;
     let mut costs = Vec::new();
-    for index in 0..WARMUP + SAMPLES {
+    let iterations = if sky_capture.is_some() { WARMUP + 1 } else { WARMUP + SAMPLES };
+    for index in 0..iterations {
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         // CPU readback/hash validation can leave the GPU idle long enough to
         // downclock. Reheat continuously, then poison again before the timed draw.
@@ -392,6 +418,16 @@ fn run_fixed_frame(kind: GameSceneKind) {
         if index >= WARMUP {
             costs.push((end - start) as f64 * f64::from(queue.get_timestamp_period()) / 1e6);
         }
+    }
+    if let Some(path) = sky_capture {
+        let hit_data = read_bytes(&device, &queue, &targets.primary.textures()[0], 16);
+        let sky_count = hit_data.chunks_exact(16).filter(|sample|
+            f32::from_le_bytes(sample[12..16].try_into().unwrap()) < 0.).count();
+        assert!(sky_count > 100, "ETOPO capture must exercise primary sky misses");
+        let hdr = expected.unwrap();
+        println!("ETOPO HDR: sky={sky_count} sha256={:x}", Sha256::digest(&hdr));
+        std::fs::write(path, hdr).unwrap();
+        return;
     }
     let material = finite_rgba(
         &read_bytes(&device, &queue, &targets.primary.textures()[2], 8),
