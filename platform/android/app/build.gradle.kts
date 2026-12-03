@@ -120,6 +120,12 @@ android {
         jniLibs.setSrcDirs(listOf(buildAirAndroidNative.map { generatedJni.get().asFile }))
         assets.setSrcDirs(listOf(buildAirAndroidNative.map { generatedAssets.get().asFile }))
     }
+    // XR immersive launcher category: debug-only merge overlay, never replace main manifest.
+    if (airAndroidOpenXrGameplay) {
+        sourceSets.getByName("debug") {
+            manifest.srcFile(file("src/openxrGameplay/AndroidManifest.xml"))
+        }
+    }
 }
 
 // Official Khronos loader AAR (jniLibs merge) only for debug OpenXR probe/gameplay packaging.
