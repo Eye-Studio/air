@@ -442,6 +442,13 @@ for (const profile of NATIVE_PROFILES) {
     const graphParams = resolveContractParams(contract, params);
     const stageList = resolveContractStages(contract, graphParams);
     const graph = contract.build(graphParams);
+    if (process.env.AIR_QA_PRIMARY_SKY_BUDGET === '1'
+        && profile.id === 'world-dry-relief' && contract.id === 'direct') {
+      const file = 'direct-prepare.wgsl';
+      const budget = ctx.window.EngineAtmosphereQueryBudget;
+      graph.files[file] = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+        budget.build(graph.files[file], budget.DEFAULT_ERROR, { primaryMiss: true }), graph.manifest.entryPoint);
+    }
     writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
     const stages = stageRecords(stageList, graph, filePrefix);
     for (const stage of stages) profileSourceFiles.push(stage.file);

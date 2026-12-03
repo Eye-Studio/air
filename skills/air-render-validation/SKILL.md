@@ -36,6 +36,12 @@ versus 15.10-15.31 ms baseline. It skips global only on a confirmed local
 hit and repeats the local query on fallback. No matched image or repeat
 ABBA for this small timing difference. Candidate source removed; the
 last local release executable is an experimental artifact.
+Opt-in follow-up: build native with `AIR_QA_PRIMARY_SKY_BUDGET=1`. The
+shared bounded visibility builder changes only primary-miss scattering
+in the dry-relief Direct Prepare module. Same reflection-ready Vulkan
+scene: Prepare 1.65-1.86 ms, full Direct 2.53-2.62 ms. Default is unchanged.
+Native Cargo/Naga and runtime timing passed; matched HDR, sunrise, horizon,
+multiple views, DX12/WebGPU and cold startup remain unqualified.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros

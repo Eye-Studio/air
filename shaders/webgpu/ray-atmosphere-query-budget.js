@@ -10,7 +10,7 @@
    * reserves accumulation error and most of the requested budget as headroom.
    * actual HDR/runtime gates still qualify finite-precision implementations.
    */
-  function build(source, budget) {
+  function build(source, budget, { primaryMiss = false } = {}) {
     if (typeof source !== 'string' || !Number.isFinite(budget) || budget < 0 || budget > 1e-4)
       throw TypeError('Bounded atmosphere source and budget in 0..1e-4 required');
     if (budget === 0) return source;
@@ -62,6 +62,13 @@
         visible = !(intersectGravityBody(samplePos + sunUp * SURFACE_RAY_BIAS, sunDir) > 0.0);
       }
       if (visible) { scatter = scatter + potential; }`);
+    const helpers = '\n' + optical + '\n' + unoccluded + '\n' + segment;
+    if (primaryMiss) {
+      const sky = range(source, 'getPrimarySkyColorFromProMiss');
+      const text = once(sky.text, 'integrateAtmosphereSegment(rd, bodyBlockRay, false)',
+        `integrateAtmosphereSegmentBounded(rd, bodyBlockRay, false, vec3f(${budget.toExponential(8)}))`);
+      return source.slice(0, sky.start) + text + source.slice(sky.end) + helpers;
+    }
     const apply = range(source, 'applyProEffectsAtmos');
     const call = 'atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, hit1.t);';
     const gain = '1.0 + abs(u.params0.z) * max(max(abs(u.lightColor.x), abs(u.lightColor.y)), abs(u.lightColor.z))';
@@ -72,7 +79,7 @@
       } else {
         ${call}
       }`);
-    return source.slice(0, apply.start) + text + source.slice(apply.end) + '\n' + optical + '\n' + unoccluded + '\n' + segment;
+    return source.slice(0, apply.start) + text + source.slice(apply.end) + helpers;
   }
   window.EngineAtmosphereQueryBudget = Object.freeze({ build, DEFAULT_ERROR: 1e-4 });
 })();
