@@ -13,6 +13,14 @@ proof. Actual12state fullframeABBAAB median/P95PASS, rawHDR/finalframesexact;
 0degground336.658->2.818ms, horizon200.933->93.979ms. Notbrowser100FPS/nativeGPU.
 Use app optout atmosphereQueryBudget=0; preserve cloud/water/orbit/QA admission.
 
+Native Everest `27.98,86.925`, DX12/DXC, 640x400 Ray, exposure 4:
+reflection-ready DirectPrepare 4.14-4.34 ms versus solar visibility
+0.46-0.48 ms and solar lighting 0.64-0.65 ms (summed tile medians).
+The compiled QA DirectPrepare handles primary misses through the bounded
+sky integrator; moving sky to Atmosphere is not itself a net saving.
+`tests/native-primary-sky-admission.test.mjs` now covers the fine-relief
+profile in its assembler A/B, independently of native runtime timing.
+
 Primary budget bug: ../../docs/primary-terrain-budget-discovery-2026-11-11.md.
 Budget exhaustion is incomplete work, not a proven miss. Actual larger scalar
 control diagnoses516old misses; defaultOFF directional candidate restores512,
