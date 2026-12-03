@@ -63,9 +63,13 @@ Exposure/turn stress test: set `AIR_QA_ETOPO_HDR_EXPOSURE_TURN=1` on
 the horizon fixture at +15-degree Sun. It captures yaw -8/+8 degrees
 at exposure 0.25/4, using the resident graph. Vulkan A/B: at 0.25 both
 pass; at 4 both fail the absolute bound despite one FP16 step. Over-limit
-pixels: 2/5; absolute maxima 2.4414e-4/1.2207e-4. Keep the current
-candidate opt-in. Prefer an exposure-aware admission guard or conservative
-fallback, then retest the strict HDR gate; do not reclassify this as a pass.
+pixels: 2/5; absolute maxima 2.4414e-4/1.2207e-4 for the original candidate.
+The guarded QA variant now extends admission only at exposure 0..1 and
+preserves the original grazing predicate at higher exposure. Vulkan rerun:
+both exposure-4 captures match the baseline byte-for-byte, both 0.25
+captures match the earlier passing candidate, and the unit-exposure frame
+passes (20 changed pixels, max 3.052e-5). Keep opt-in pending checks of
+frame cost on both sides of the exposure threshold and live camera motion.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary

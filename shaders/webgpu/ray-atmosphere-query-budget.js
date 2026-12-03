@@ -74,8 +74,12 @@
     const gain = '1.0 + abs(u.params0.z) * max(max(abs(u.lightColor.x), abs(u.lightColor.y)), abs(u.lightColor.z))';
     const reserve = '(max(max(abs(baseColor.x), abs(baseColor.y)), abs(baseColor.z)) * 1e-5 + 1e-8)';
     const boundedCall = `atmosphereLayer = integrateAtmosphereSegmentBounded(rd, hit1.t, false, max(vec3f(0.0), vec3f(${budget.toExponential(8)} / (${gain}) - ${reserve})));`;
-    const text = once(apply.text, call, finiteAllElevationsQA ? boundedCall :
-      `if (abs(dot(normalize(u.sunDirIntensity.xyz), normalize(uCamPos() - uBodyCenter()))) < 0.1) {
+    const grazing = 'abs(dot(normalize(u.sunDirIntensity.xyz), normalize(uCamPos() - uBodyCenter()))) < 0.1';
+    const eligible = finiteAllElevationsQA
+      ? `(u.flags2.y >= 0.0 && u.flags2.y <= 1.0) || ${grazing}`
+      : grazing;
+    const text = once(apply.text, call,
+      `if (${eligible}) {
         ${boundedCall}
       } else {
         ${call}
