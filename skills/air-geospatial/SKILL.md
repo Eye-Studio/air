@@ -224,3 +224,12 @@ At `23,179.999` Vulkan release accepted both while rendering at 640x400
 with reflections, support gaps -0.0004/-0.0006 m and no base ground body.
 This tests live physics/render publication, not visible seam quality or
 default Earth, browser or fine-tile physics parity.
+Fine-window interchange QA: `tools/prepare-native-fine-relief.mjs` uses the
+browser loader with a local file port (verified parent, manifest and four
+tiles). It emits the unchanged 16-word fine header and 602x602 tail,
+with hashes for the parent GPU packet and split payload. For 23,179.999,
+set `AIR_QA_ETOPO60_ROOT` to an installed pack and run
+`node --test tests/native-fine-relief-export.test.mjs`: reconstruction is
+byte-identical to the browser packet across wrapped tile columns 71/0.
+Native runtime decoding, admission and shared fine-field collision are
+not implemented by this exporter.
