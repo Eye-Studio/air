@@ -47,8 +47,17 @@ DX12/DXC same-binary HDR A/B: set
 unset it or use 0 for the candidate. At the +15-degree buried horizon,
 the four yaw/exposure captures (±8 degrees, exposure 0.25/4) matched
 byte-for-byte as did the primary hit buffer. Packet tests passed in both
-arms. This is a fixed-fixture image gate, not live motion or DX12 speedup
-evidence. Keep opt-in pending those checks.
+arms. This is a fixed-fixture image gate, not live motion evidence.
+Stationary DX12/DXC same-binary A/B at `22.499,179.999`, 640x400 Ray,
+exposure 4: reflection-ready (`revision=1`) Atmosphere medians over
+120-frame windows were 9.080/8.963 ms reference vs 3.877/3.926/3.597 ms
+candidate. Direct medians were 3.855/3.776 vs 3.704/3.723/3.498 ms.
+These are GPU pass timings, not application FPS. Keep the candidate opt-in
+pending broader visual and platform validation.
+The same candidate release in Vulkan live walk (`AIR_QA_ETOPO_WALK=1`,
+exposure 4) published window `71/12` and accepted both crossings with
+support gaps +0.1 and -1.1 mm. This verifies collision residency, not
+visual continuity during motion.
 
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
