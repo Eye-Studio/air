@@ -6,6 +6,7 @@ use std::path::Path;
 use std::sync::mpsc;
 use std::thread::{self, JoinHandle};
 
+use crate::constants::BODY_RADIUS;
 use crate::math::Vec3;
 
 use super::earth_spawn_imagery::{SpawnImageryAtlas, SPAWN_ATLAS_SIZE, SPAWN_TERRAIN_TILE};
@@ -65,8 +66,62 @@ pub fn reversible_cross_level_weight(
     }
 }
 
-fn bmng_posting_interval_meters(body_radius: f64) -> f64 {
+/// Mirror `engine/world/bmng-footprint-lod.mjs::bmngFootprintAtCrossWeight`.
+pub fn bmng_footprint_at_cross_weight(
+    body_radius_m: f64,
+    primary_zoom: u32,
+    secondary_zoom: u32,
+    weight: f32,
+) -> f64 {
+    let finer = primary_zoom.max(secondary_zoom);
+    let coarser = primary_zoom.min(secondary_zoom);
+    let posting = bmng_posting_interval_meters(body_radius_m);
+    let foot_finer = posting / f64::from(1u32 << finer);
+    let foot_coarser = posting / f64::from(1u32 << coarser);
+    let log_span = foot_coarser.ln() - foot_finer.ln();
+    let t = if secondary_zoom < primary_zoom {
+        f64::from(weight)
+    } else {
+        f64::from(1.0 - weight)
+    };
+  (foot_finer.ln() + t * log_span).exp()
+}
+
+pub fn bmng_posting_interval_meters(body_radius: f64) -> f64 {
     std::f64::consts::PI * body_radius / 512.0
+}
+
+/// Inverse of `gfx::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint`.
+pub fn indexed_bmng_nadir_height_from_footprint(
+    footprint_m: f64,
+    fov_deg: f32,
+    render_height: f32,
+) -> f64 {
+    let rh = f64::from(render_height.max(1.0));
+    let half_tan = f64::from((fov_deg.to_radians() * 0.5).tan());
+    let denom = 2.0 * half_tan / rh;
+    if !(footprint_m.is_finite() && footprint_m > 0.0) || !(denom > 0.0) {
+        return 0.0;
+    }
+    footprint_m / denom
+}
+
+/// Interior anchor for the east neighbouring z6 window (`col = witness_x0 + 1`).
+pub fn bmng_route_z6_lateral_interior(
+    witness_lat: f64,
+    witness_lon: f64,
+) -> Result<(f64, f64, String), String> {
+    let anchor = indexed_bmng_window_at(witness_lat, witness_lon, 6)?;
+    let rows = 1u32 << 6;
+    let cols = rows * 2;
+    let step = 180.0 / f64::from(rows);
+    let adj_x0 = (anchor.x0 + 1) % cols;
+    let lon_min = -180.0 + f64::from(adj_x0) * step;
+    let lon = lon_min + step;
+    let lat_max = 90.0 - f64::from(anchor.y0) * step;
+    let lat = lat_max - step;
+    let window_key = format!("imagery-window/6/{adj_x0}/{}", anchor.y0);
+    Ok((lat, lon, window_key))
 }
 
 fn bmng_near_published_posting_hold(nadir_footprint: f64, pub_foot: f64) -> bool {
@@ -795,6 +850,265 @@ impl IndexedBmngImageryResidency {
             self.drop_decode_pipe_if_worker_done();
         }
     }
+
+    pub fn resident_window_key(&self) -> Option<&str> {
+        match &self.phase {
+            ResidencyPhase::Resident { window_key } => Some(window_key.as_str()),
+            _ => None,
+        }
+    }
+
+    pub fn requested_window_key(&self) -> Option<&str> {
+        self.wanted_window_key.as_deref()
+    }
+
+    pub fn cross_standby_window_key(&self) -> Option<&str> {
+        self.cross_window_key.as_deref()
+    }
+
+    pub fn route_qa_phase_label(&self) -> &'static str {
+        match &self.phase {
+            ResidencyPhase::Loading { .. } => "loading",
+            ResidencyPhase::Overview => "overview",
+            ResidencyPhase::Resident { .. } if self.cross_level_blend_active() => "cross",
+            ResidencyPhase::Resident { .. } => "resident",
+        }
+    }
+}
+
+/// Opt-in native Earth continuous BMNG route (`AIR_NATIVE_BMNG_ROUTE_QA=1`).
+pub const BMNG_ROUTE_QA_ENV: &str = "AIR_NATIVE_BMNG_ROUTE_QA";
+pub const BMNG_ROUTE_WITNESS_LAT: f64 = 23.0;
+pub const BMNG_ROUTE_WITNESS_LON: f64 = 1.6;
+pub const BMNG_ROUTE_SEGMENT_FRAMES: u32 = 120;
+
+pub fn bmng_route_qa_requested() -> bool {
+    std::env::var(BMNG_ROUTE_QA_ENV).as_deref() == Ok("1")
+}
+
+#[derive(Clone, Copy, Debug)]
+struct BmngRouteQaWaypoint {
+    lat: f64,
+    lon: f64,
+    height_m: f64,
+    label: &'static str,
+}
+
+/// Deterministic 23N/1.6E climb z7→z6, adjacent z6, descend z7; optical footprint from live camera.
+pub struct BmngRouteQaDriver {
+    waypoints: Vec<BmngRouteQaWaypoint>,
+    waypoint_index: usize,
+    frames_in_segment: u32,
+    frame_total: u64,
+    finished: bool,
+    end_logged: bool,
+    calibrated: bool,
+    fov_deg: f32,
+    render_height: f32,
+}
+
+impl BmngRouteQaDriver {
+    pub fn new() -> Self {
+        Self {
+            waypoints: Vec::new(),
+            waypoint_index: 0,
+            frames_in_segment: 0,
+            frame_total: 0,
+            finished: false,
+            end_logged: false,
+            calibrated: false,
+            fov_deg: 0.0,
+            render_height: 0.0,
+        }
+    }
+
+    pub fn is_calibrated(&self) -> bool {
+        self.calibrated
+    }
+
+    /// Rebuild waypoints from effective frame optics (replaces inherited dirty snapshots).
+    pub fn calibrate_from_optics(&mut self, fov_deg: f32, render_height: f32) {
+        if !(fov_deg > 0.0) || !(render_height >= 1.0) {
+            return;
+        }
+        let posting = bmng_posting_interval_meters(BODY_RADIUS);
+        let foot_z7 = posting / 128.0;
+        let foot_z6 = posting / 64.0;
+        let foot_372 = bmng_footprint_at_cross_weight(BODY_RADIUS, 7, 6, 0.285);
+        let foot_501 = bmng_footprint_at_cross_weight(BODY_RADIUS, 7, 6, 0.501);
+        let height_z7 =
+            indexed_bmng_nadir_height_from_footprint(foot_z7, fov_deg, render_height);
+        let height_z6 =
+            indexed_bmng_nadir_height_from_footprint(foot_z6, fov_deg, render_height);
+        let height_372 =
+            indexed_bmng_nadir_height_from_footprint(foot_372, fov_deg, render_height);
+        let height_501 =
+            indexed_bmng_nadir_height_from_footprint(foot_501, fov_deg, render_height);
+        let (adj_lat, adj_lon) = bmng_route_z6_lateral_interior(
+            BMNG_ROUTE_WITNESS_LAT,
+            BMNG_ROUTE_WITNESS_LON,
+        )
+        .map(|(lat, lon, _)| (lat, lon))
+        .unwrap_or((BMNG_ROUTE_WITNESS_LAT, BMNG_ROUTE_WITNESS_LON + 5.625));
+        self.fov_deg = fov_deg;
+        self.render_height = render_height;
+        self.waypoints = vec![
+            BmngRouteQaWaypoint {
+                lat: BMNG_ROUTE_WITNESS_LAT,
+                lon: BMNG_ROUTE_WITNESS_LON,
+                height_m: height_z7,
+                label: "settle_z7",
+            },
+            BmngRouteQaWaypoint {
+                lat: BMNG_ROUTE_WITNESS_LAT,
+                lon: BMNG_ROUTE_WITNESS_LON,
+                height_m: height_z6,
+                label: "climb_z6",
+            },
+            BmngRouteQaWaypoint {
+                lat: BMNG_ROUTE_WITNESS_LAT,
+                lon: BMNG_ROUTE_WITNESS_LON,
+                height_m: height_z6,
+                label: "settle_z6",
+            },
+            BmngRouteQaWaypoint {
+                lat: adj_lat,
+                lon: adj_lon,
+                height_m: height_z6,
+                label: "lateral_z6",
+            },
+            BmngRouteQaWaypoint {
+                lat: BMNG_ROUTE_WITNESS_LAT,
+                lon: BMNG_ROUTE_WITNESS_LON,
+                height_m: height_372,
+                label: "descend_372",
+            },
+            BmngRouteQaWaypoint {
+                lat: BMNG_ROUTE_WITNESS_LAT,
+                lon: BMNG_ROUTE_WITNESS_LON,
+                height_m: height_501,
+                label: "descend_501",
+            },
+            BmngRouteQaWaypoint {
+                lat: BMNG_ROUTE_WITNESS_LAT,
+                lon: BMNG_ROUTE_WITNESS_LON,
+                height_m: height_z7,
+                label: "settle_z7",
+            },
+        ];
+        self.calibrated = true;
+        self.waypoint_index = 0;
+        self.frames_in_segment = 0;
+        self.frame_total = 0;
+        self.finished = false;
+        self.end_logged = false;
+    }
+
+    pub fn segment_count(&self) -> usize {
+        self.waypoints.len()
+    }
+
+    pub fn frame_total(&self) -> u64 {
+        self.frame_total
+    }
+
+    pub fn current_label(&self) -> &'static str {
+        if !self.calibrated || self.waypoints.is_empty() {
+            return "warmup";
+        }
+        self.waypoints[self.waypoint_index.min(self.waypoints.len() - 1)].label
+    }
+
+    pub fn derived_nadir_footprint(&self) -> f64 {
+        if !self.calibrated || !(self.fov_deg > 0.0) || !(self.render_height >= 1.0) {
+            return 0.0;
+        }
+        let (_, _, height_m) = self.sample_nadir();
+        let rh = f64::from(self.render_height);
+        let half_tan = f64::from((self.fov_deg.to_radians() * 0.5).tan());
+        height_m * 2.0 * half_tan / rh
+    }
+
+    fn segment_t(&self) -> f64 {
+        if BMNG_ROUTE_SEGMENT_FRAMES <= 1 {
+            return 1.0;
+        }
+        let max = (BMNG_ROUTE_SEGMENT_FRAMES - 1) as f64;
+        (f64::from(self.frames_in_segment.saturating_sub(1))).clamp(0.0, max) / max
+    }
+
+    fn sample_nadir(&self) -> (f64, f64, f64) {
+        if !self.calibrated || self.waypoints.is_empty() {
+            let posting = bmng_posting_interval_meters(BODY_RADIUS) / 128.0;
+            let fov = if self.fov_deg > 0.0 {
+                self.fov_deg
+            } else {
+                120.0
+            };
+            let rh = self.render_height.max(1.0);
+            return (
+                BMNG_ROUTE_WITNESS_LAT,
+                BMNG_ROUTE_WITNESS_LON,
+                indexed_bmng_nadir_height_from_footprint(posting, fov, rh),
+            );
+        }
+        let t = self.segment_t();
+        let to = &self.waypoints[self.waypoint_index];
+        let from = if self.waypoint_index > 0 {
+            &self.waypoints[self.waypoint_index - 1]
+        } else {
+            to
+        };
+        let lat = from.lat + (to.lat - from.lat) * t;
+        let lon = from.lon + (to.lon - from.lon) * t;
+        let height = from.height_m + (to.height_m - from.height_m) * t;
+        (lat, lon, height)
+    }
+
+    pub fn finished(&self) -> bool {
+        self.finished
+    }
+
+    pub fn end_logged(&self) -> bool {
+        self.end_logged
+    }
+
+    pub fn mark_end_logged(&mut self) {
+        self.end_logged = true;
+    }
+
+    pub fn tick_real_scene_frame(&mut self) {
+        if !self.calibrated || self.finished {
+            return;
+        }
+        self.frame_total = self.frame_total.saturating_add(1);
+        self.frames_in_segment = self.frames_in_segment.saturating_add(1);
+        if self.frames_in_segment < BMNG_ROUTE_SEGMENT_FRAMES {
+            return;
+        }
+        self.frames_in_segment = 0;
+        if self.waypoint_index + 1 < self.waypoints.len() {
+            self.waypoint_index += 1;
+            log::info!(
+                "bmng-route-qa segment -> {} ({}/{})",
+                self.current_label(),
+                self.waypoint_index + 1,
+                self.waypoints.len()
+            );
+        } else if !self.finished {
+            self.finished = true;
+        }
+    }
+
+    pub fn apply_nadir_camera(&self, camera: &mut crate::camera::Camera, body_center: Vec3) {
+        let (lat, lon, height_m) = self.sample_nadir();
+        let (_, up, _, _) = crate::math::surface_frame(body_center, BODY_RADIUS, lat, lon);
+        camera.pos = body_center.add(up.scale(BODY_RADIUS + height_m));
+        camera.yaw = 0.0;
+        camera.pitch = -90.0;
+        camera.roll = 0.0;
+        camera.mode = crate::camera::CameraMode::Free;
+    }
 }
 
 #[cfg(test)]
@@ -902,6 +1216,76 @@ mod tests {
         admit_indexed_bmng_z7_window_atlas, imagery_window_at_z7, indexed_bmng_pack_root_rel,
     };
     use std::path::PathBuf;
+
+    #[test]
+    fn route_qa_driver_has_seven_bounded_segments_at_witness() {
+        const FOV: f32 = 120.0;
+        const RH: f32 = 540.0;
+        let mut driver = BmngRouteQaDriver::new();
+        assert_eq!(driver.current_label(), "warmup");
+        driver.calibrate_from_optics(FOV, RH);
+        assert_eq!(driver.segment_count(), 7);
+        assert_eq!(driver.current_label(), "settle_z7");
+        let foot372 = bmng_footprint_at_cross_weight(BODY_RADIUS, 7, 6, 0.285);
+        assert!((foot372 - 372.0).abs() < 2.0);
+        let posting = bmng_posting_interval_meters(BODY_RADIUS);
+        let foot_z7 = posting / 128.0;
+        assert!(
+            (driver.derived_nadir_footprint() - foot_z7).abs() / foot_z7 < 0.02,
+            "z7 hold footprint"
+        );
+    }
+
+    #[test]
+    fn route_qa_lateral_uses_x0_plus_one_interior_anchor() {
+        let witness = indexed_bmng_window_at(BMNG_ROUTE_WITNESS_LAT, BMNG_ROUTE_WITNESS_LON, 6)
+            .expect("witness z6 anchor");
+        let (lat, lon, key) = bmng_route_z6_lateral_interior(
+            BMNG_ROUTE_WITNESS_LAT,
+            BMNG_ROUTE_WITNESS_LON,
+        )
+        .expect("lateral interior");
+        let rows = 1u32 << 6;
+        let cols = rows * 2;
+        let step = 180.0 / f64::from(rows);
+        let adj_x0 = (witness.x0 + 1) % cols;
+        assert_eq!(key, format!("imagery-window/6/{adj_x0}/{}", witness.y0));
+        let lon_min = -180.0 + f64::from(adj_x0) * step;
+        assert!((lon - (lon_min + step)).abs() < 1e-9);
+        let lat_max = 90.0 - f64::from(witness.y0) * step;
+        assert!((lat - (lat_max - step)).abs() < 1e-9);
+        assert!(lat > BMNG_ROUTE_WITNESS_LAT - 1.0 && lat < BMNG_ROUTE_WITNESS_LAT + 1.0);
+    }
+
+    #[test]
+    fn route_qa_climb_segment_height_monotone() {
+        const FOV: f32 = 120.0;
+        const RH: f32 = 540.0;
+        let mut driver = BmngRouteQaDriver::new();
+        driver.calibrate_from_optics(FOV, RH);
+        driver.waypoint_index = 1;
+        let mut prev = f64::NEG_INFINITY;
+        for frames in 1..=BMNG_ROUTE_SEGMENT_FRAMES {
+            driver.frames_in_segment = frames;
+            let foot = driver.derived_nadir_footprint();
+            assert!(foot >= prev - 1e-6, "footprint must be monotone non-decreasing");
+            prev = foot;
+        }
+        let posting = bmng_posting_interval_meters(BODY_RADIUS);
+        let foot_z6 = posting / 64.0;
+        assert!((prev - foot_z6).abs() / foot_z6 < 0.02);
+    }
+
+    #[test]
+    fn indexed_nadir_height_inverts_footprint() {
+        const FOV: f32 = 120.0;
+        const RH: f32 = 540.0;
+        let foot = 412.5;
+        let h = indexed_bmng_nadir_height_from_footprint(foot, FOV, RH);
+        let half_tan = f64::from((FOV.to_radians() * 0.5).tan());
+        let roundtrip = h * 2.0 * half_tan / f64::from(RH);
+        assert!((roundtrip - foot).abs() < 0.01);
+    }
 
     #[test]
     fn geodetic_matches_spawn_equator() {

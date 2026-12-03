@@ -5,7 +5,8 @@ use std::path::Path;
 use crate::scene::ActiveScene;
 use crate::world::earth_spawn_imagery::CpuRgbaAtlas;
 use crate::world::indexed_bmng_imagery_residency::{
-    bmng_inactive_physical_layer, pack_bmng_terrain_blend, BmngImageryGpuAction, BmngInterestOptics,
+    bmng_cross_level_weight_from_blend, bmng_inactive_physical_layer, bmng_primary_physical_from_blend,
+    bmng_route_qa_requested, pack_bmng_terrain_blend, BmngImageryGpuAction, BmngInterestOptics,
     IndexedBmngImageryPublication, IndexedBmngImageryResidency,
 };
 
@@ -343,5 +344,35 @@ impl IndexedBmngImageryResidencyHost {
             terrain_tile: publication.terrain_tile,
             window_key: publication.window_key,
         })
+    }
+
+    pub fn log_route_qa_frame(
+        &self,
+        route_index: u64,
+        segment: &str,
+        frame: &FrameState,
+        optics: Option<BmngCameraOptics>,
+        cpu_frame_ms: f64,
+        gpu_frame_ms: Option<f64>,
+    ) {
+        if !bmng_route_qa_requested() {
+            return;
+        }
+        let r = self.residency();
+        let foot = optics
+            .map(|o| o.nadir_footprint_m)
+            .unwrap_or(0.0);
+        let weight = bmng_cross_level_weight_from_blend(frame.bmng_terrain_blend);
+        let layer = bmng_primary_physical_from_blend(frame.bmng_terrain_blend);
+        let res = r.resident_window_key().unwrap_or("-");
+        let req = r.requested_window_key().unwrap_or("-");
+        let cross = r.cross_standby_window_key().unwrap_or("-");
+        let gpu = gpu_frame_ms
+            .map(|v| format!("{v:.2}"))
+            .unwrap_or_else(|| "-".into());
+        log::info!(
+            "bmng-route-qa i={route_index} seg={segment} foot={foot:.1} res={res} req={req} cross={cross} w={weight:.4} layer={layer} phase={} cpu={cpu_frame_ms:.2}ms gpu={gpu}ms",
+            r.route_qa_phase_label(),
+        );
     }
 }

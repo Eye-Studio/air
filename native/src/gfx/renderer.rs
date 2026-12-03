@@ -67,6 +67,7 @@ pub struct GpuRenderer {
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
     bmng_imagery: Option<super::indexed_bmng_imagery_residency_host::IndexedBmngImageryResidencyHost>,
+    bmng_route_qa_tag: Option<(u64, String)>,
 }
 
 impl GpuRenderer {
@@ -234,6 +235,7 @@ impl GpuRenderer {
             previous_ray_eye: None,
             frame_profile,
             bmng_imagery: Some(bmng_imagery),
+            bmng_route_qa_tag: None,
         };
 
         Ok((renderer, ui))
@@ -430,6 +432,10 @@ impl GpuRenderer {
         (w, h)
     }
 
+    pub fn effective_render_size(&self, settings: &Settings) -> (u32, u32) {
+        self.render_size(settings)
+    }
+
     fn ensure_render_size(&mut self, settings: &Settings) {
         let (w, h) = self.render_size(settings);
         if self.frame_targets.width() != w || self.frame_targets.height() != h {
@@ -556,6 +562,12 @@ impl GpuRenderer {
         self.ensure_render_size(settings);
     }
 
+    pub fn set_bmng_route_qa_tag(&mut self, route_index: u64, segment: &str) {
+        if crate::world::indexed_bmng_imagery_residency::bmng_route_qa_requested() {
+            self.bmng_route_qa_tag = Some((route_index, segment.to_owned()));
+        }
+    }
+
     pub fn update_lake_weather(&mut self, scene: &ActiveScene) -> Result<(), String> {
         if let ActiveScene::Planet(p) = scene {
             if let Some(lake) = &p.lake {
@@ -596,6 +608,7 @@ impl GpuRenderer {
         self.apply_settings(scene, settings);
 
         let (render_w, render_h) = self.render_size(settings);
+        let mut bmng_route_optics = None;
         if let Some(host) = &mut self.bmng_imagery {
             let nadir = camera.pos.sub(scene.body_center_world());
             let nadir_len = nadir.length();
@@ -615,6 +628,7 @@ impl GpuRenderer {
             } else {
                 None
             };
+            bmng_route_optics = bmng_optics;
             host.note_camera_nadir(scene, nadir, bmng_optics);
             host.poll_frame(
                 scene,
@@ -1062,6 +1076,26 @@ impl GpuRenderer {
             self.adapter_name,
             scene.kind().label()
         ));
+
+        if let Some((route_index, ref segment)) = self.bmng_route_qa_tag {
+            if draw_scene && self.is_ray_ready() && segment != "warmup" {
+                if let Some(host) = &self.bmng_imagery {
+                    let cpu_ms = profile_start.elapsed().as_secs_f64() * 1000.0;
+                    let gpu_ms = self
+                        .frame_profile
+                        .as_ref()
+                        .and_then(|p| p.last_completed_gpu_total_ms());
+                    host.log_route_qa_frame(
+                        route_index,
+                        segment,
+                        &self.frame_state,
+                        bmng_route_optics,
+                        cpu_ms,
+                        gpu_ms,
+                    );
+                }
+            }
+        }
 
         Ok(())
     }

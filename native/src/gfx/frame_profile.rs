@@ -223,6 +223,13 @@ impl FrameProfile {
             self.cpu_samples.clear();
         }
     }
+
+    /// Most recent resolved GPU trace total (ms); async readback may lag several frames.
+    pub fn last_completed_gpu_total_ms(&self) -> Option<f64> {
+        self.gpu_samples
+            .last()
+            .map(|row| row.iter().copied().sum())
+    }
 }
 
 pub(super) fn glass_stage_slot(id: &str) -> Option<usize> {

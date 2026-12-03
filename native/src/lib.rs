@@ -33,6 +33,7 @@ use cli::parse_native_launch_args;
 use input::InputState;
 use scene::{ActiveScene, GameSceneKind};
 use settings::Settings;
+use world::indexed_bmng_imagery_residency::{bmng_route_qa_requested, BmngRouteQaDriver};
 use ui::{
     draw_hud, draw_loading, draw_play_overlay, draw_scene_menu, draw_settings, HudStats, UiActions,
 };
@@ -66,6 +67,7 @@ struct App {
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
     gameplay_error: Option<String>,
+    bmng_route_qa: Option<BmngRouteQaDriver>,
 }
 
 impl App {
@@ -100,6 +102,11 @@ impl App {
             player: None,
             rocket: None,
             gameplay_error: None,
+            bmng_route_qa: if bmng_route_qa_requested() {
+                Some(BmngRouteQaDriver::new())
+            } else {
+                None
+            },
         }
     }
 
@@ -151,6 +158,8 @@ impl App {
                     return;
                 }
             }
+        } else if self.bmng_route_qa.is_some() && kind == GameSceneKind::Planet {
+            self.player = None;
         } else {
             match player::gameplay::GamePlayer::new(&scene) {
                 Ok(player) => self.player = player,
@@ -176,6 +185,17 @@ impl App {
                 self.gameplay_error = Some(error);
                 self.return_to_menu();
                 return;
+            }
+        }
+        if let Some(driver) = self.bmng_route_qa.as_mut() {
+            if matches!(kind, GameSceneKind::Planet) {
+                driver.apply_nadir_camera(&mut self.camera, scene.body_center_world());
+                log::info!(
+                    "bmng-route-qa START witness=23N/1.6E segment_frames={} cross={} blend={} (optics pending scene ready)",
+                    world::indexed_bmng_imagery_residency::BMNG_ROUTE_SEGMENT_FRAMES,
+                    std::env::var("AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND").as_deref() == Ok("1"),
+                    std::env::var("AIR_BMNG_TERRAIN_BLEND").as_deref() == Ok("1"),
+                );
             }
         }
         self.scene = Some(scene);
@@ -278,7 +298,17 @@ impl App {
 
         self.poll_ray_warmup();
 
+        let bmng_route_qa_active = self.bmng_route_qa.is_some();
         if self.mode == AppMode::Playing {
+            if bmng_route_qa_active {
+                if let (Some(driver), Some(scene)) =
+                    (self.bmng_route_qa.as_mut(), self.scene.as_ref())
+                {
+                    if matches!(scene, ActiveScene::Planet(_)) {
+                        driver.apply_nadir_camera(&mut self.camera, scene.body_center_world());
+                    }
+                }
+            }
             if self.input.take_camera_toggle() && !self.settings_open {
                 self.toggle_camera();
             }
@@ -305,7 +335,7 @@ impl App {
 
             if let Some(scene) = self.scene.as_ref() {
                 let prev_pos = self.camera.pos;
-                if !self.settings_open {
+                if !self.settings_open && !bmng_route_qa_active {
                     if let Some(rocket) = &self.rocket {
                         let mut omit = vec![];
                         if rocket.steering {
@@ -400,7 +430,7 @@ impl App {
                         self.camera
                             .follow_player(player.position, player.up(), scene);
                     }
-                } else {
+                } else if !bmng_route_qa_active {
                     self.input.take_jump();
                 }
                 let moved = self.camera.pos.sub(prev_pos);
@@ -502,10 +532,47 @@ impl App {
                 .unwrap_or(0.0),
         };
 
+        let mut bmng_route_logged_end = false;
         if let (Some(gpu), Some(ui), Some(scene)) =
             (self.gpu.as_mut(), self.ui.as_mut(), self.scene.as_ref())
         {
+            let route_scene_ready = draw_scene && ray_ready;
+            if let Some(driver) = self.bmng_route_qa.as_mut() {
+                if matches!(scene, ActiveScene::Planet(_)) {
+                    let (_, render_h) = gpu.effective_render_size(&settings);
+                    if route_scene_ready {
+                        if !driver.is_calibrated() {
+                            driver.calibrate_from_optics(settings.fov, render_h as f32);
+                            log::info!(
+                                "bmng-route-qa optics fov={} render_h={} segments={} climb_z6_end_foot={:.1}",
+                                settings.fov,
+                                render_h,
+                                driver.segment_count(),
+                                driver.derived_nadir_footprint()
+                            );
+                        }
+                        driver.tick_real_scene_frame();
+                        if driver.finished() && !driver.end_logged() {
+                            driver.mark_end_logged();
+                            bmng_route_logged_end = true;
+                        }
+                    }
+                    driver.apply_nadir_camera(&mut self.camera, scene.body_center_world());
+                }
+                let tag_segment = if route_scene_ready && driver.is_calibrated() {
+                    driver.current_label()
+                } else {
+                    "warmup"
+                };
+                let tag_index = if route_scene_ready && driver.is_calibrated() {
+                    driver.frame_total()
+                } else {
+                    0
+                };
+                gpu.set_bmng_route_qa_tag(tag_index, tag_segment);
+            }
             let camera = self.camera.clone();
+            let bmng_end_logged = bmng_route_logged_end;
             if let Err(err) = gpu.render(
                 ui,
                 elapsed,
@@ -600,6 +667,15 @@ impl App {
                 scene_label,
             ) {
                 log::error!("render error: {err}");
+            }
+            if bmng_end_logged {
+                if let Some(driver) = &self.bmng_route_qa {
+                    log::info!(
+                        "bmng-route-qa END frames={} final_seg={}",
+                        driver.frame_total(),
+                        driver.current_label()
+                    );
+                }
             }
         } else if let (Some(gpu), Some(ui)) = (self.gpu.as_mut(), self.ui.as_mut()) {
             let dummy = ActiveScene::new(GameSceneKind::Planet);
@@ -893,9 +969,16 @@ pub fn run() {
         eprintln!("gl-native: {error}");
         std::process::exit(2);
     });
+    let startup_scene = launch.scene.or_else(|| {
+        if bmng_route_qa_requested() {
+            Some(GameSceneKind::Planet)
+        } else {
+            None
+        }
+    });
     run_event_loop(
         EventLoop::new().expect("failed to create event loop"),
-        launch.scene,
+        startup_scene,
     );
 }
 
