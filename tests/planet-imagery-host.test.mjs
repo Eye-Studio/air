@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createPlanetImagery, composeImageryWindow, adjacentBmngImageryZoom } from '../env/browser/planet-imagery.mjs';
+import { createPlanetImagery, composeImageryWindow, adjacentBmngImageryZoom, bmngImageryBoundsOverlap } from '../env/browser/planet-imagery.mjs';
 import { imageryTileAt, imageryTileUrl } from '../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 
@@ -357,6 +357,72 @@ test('one atlas remains alive through awaited GPU upload and closes after lifeti
 test('adjacent bmng zoom predicate matches production residency gate', () => {
   assert.equal(adjacentBmngImageryZoom(7, 6), true);
   assert.equal(adjacentBmngImageryZoom(7, 5), false);
+});
+
+test('bmng imagery bounds overlap aligns unwrapped dateline intervals with strict positive area', () => {
+  const antimeridianZ7 = imageryWindowAt(28, -179, 7).bounds;
+  const antimeridianZ6 = imageryWindowAt(28, -179, 6).bounds;
+  assert.deepEqual([antimeridianZ7.lonMin, antimeridianZ7.lonMax], [-180, -177.1875]);
+  assert.deepEqual([antimeridianZ6.lonMin, antimeridianZ6.lonMax], [177.1875, 182.8125]);
+  assert.equal(bmngImageryBoundsOverlap(antimeridianZ7, antimeridianZ6), true);
+  assert.equal(bmngImageryBoundsOverlap(antimeridianZ6, antimeridianZ7), true);
+  const normalizedZ6 = {
+    ...antimeridianZ6,
+    lonMin: antimeridianZ6.lonMin - 360,
+    lonMax: antimeridianZ6.lonMax - 360,
+  };
+  assert.equal(bmngImageryBoundsOverlap(antimeridianZ7, normalizedZ6), true);
+  const inlandZ7 = imageryWindowAt(23, 0, 7).bounds;
+  const inlandZ6 = imageryWindowAt(23, 0, 6).bounds;
+  assert.equal(bmngImageryBoundsOverlap(inlandZ7, inlandZ6), true);
+  const farZ6 = imageryWindowAt(23, 90, 6).bounds;
+  assert.equal(bmngImageryBoundsOverlap(inlandZ7, farZ6), false);
+  const touchLon = { latMin: 0, latMax: 1, lonMin: 0, lonMax: 1 };
+  const touchLonB = { latMin: 0, latMax: 1, lonMin: 1, lonMax: 2 };
+  assert.equal(bmngImageryBoundsOverlap(touchLon, touchLonB), false);
+  assert.equal(bmngImageryBoundsOverlap(null, inlandZ7), false);
+  assert.equal(bmngImageryBoundsOverlap(
+    { latMin: 0, latMax: 1, lonMin: 10, lonMax: 10 }, inlandZ7), false);
+});
+
+test('antimeridian adjacent bmng zoom admits cross-level standby without manual lon shift', async () => {
+  const planZ7 = imageryWindowAt(28, -179, 7);
+  const planZ6 = imageryWindowAt(28, -179, 6);
+  assert.equal(bmngImageryBoundsOverlap(planZ7.bounds, planZ6.bounds), true);
+  let nextTransitionId = 0;
+  const samples = [];
+  const h = harness({
+    bmngCrossLevelBlend: true,
+    indexedPack: {
+      zoomForHeight: height => (height < 100_000 ? 7 : 6),
+      entry: async tile => ({
+        root: '/assets/world/imagery/nasa-bmng-august/tiles',
+        file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+        bytes: jpeg.length,
+        sha256: createHash('sha256').update(jpeg).digest('hex'),
+      }),
+    },
+    onTile: async sample => {
+      const witness = sample?.bmngCrossLevelInactive
+        ? { crossStandby: true, transitionId: ++nextTransitionId, sessionKey: `1:${sample.key}:${sample.zoom}` }
+        : sample ? { transitionId: nextTransitionId } : undefined;
+      samples.push({ witness, sample });
+      h.published.push(sample);
+      return witness;
+    },
+  });
+  h.host.update(position(28, -179, 20000));
+  await h.host.settled();
+  assert.equal(h.host.stats().coverageMask, 15);
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  h.host.update(position(28, -179, 200000));
+  await h.host.settled();
+  assert.equal(h.host.stats().crossHandoffKey, planZ6.key);
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  const standby = samples.find(entry => entry.sample?.bmngCrossLevelInactive);
+  assert.ok(standby?.witness?.crossStandby);
+  assert.equal(standby.sample.zoom, 6);
+  h.host.dispose();
 });
 
 test('indexed bmng transition terminal promote commits host active before adjacent zoom admission', async () => {

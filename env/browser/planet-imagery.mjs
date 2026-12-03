@@ -17,10 +17,20 @@ export function adjacentBmngImageryZoom(a, b) {
   return Number.isInteger(a) && Number.isInteger(b) && Math.abs(a - b) === 1;
 }
 
+function bmngImageryBoundsPositive(a) {
+  return a
+    && Number.isFinite(a.latMin) && Number.isFinite(a.latMax)
+    && Number.isFinite(a.lonMin) && Number.isFinite(a.lonMax)
+    && a.latMin < a.latMax && a.lonMin < a.lonMax;
+}
+
 export function bmngImageryBoundsOverlap(a, b) {
-  if (!a || !b) return false;
+  if (!bmngImageryBoundsPositive(a) || !bmngImageryBoundsPositive(b)) return false;
   if (!(a.latMin < b.latMax && b.latMin < a.latMax)) return false;
-  return a.lonMin < b.lonMax && b.lonMin < a.lonMax;
+  const shift = 360 * Math.round((a.lonMin + a.lonMax - b.lonMin - b.lonMax) / 720);
+  const lonMin = b.lonMin + shift;
+  const lonMax = b.lonMax + shift;
+  return a.lonMin < lonMax && lonMin < a.lonMax;
 }
 
 export async function composeImageryWindow(plan, tiles) {

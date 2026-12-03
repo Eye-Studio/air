@@ -101,6 +101,7 @@ capped at entry to both; v4/dual-fine need explicit handling, not geometry loss.
 | Geographic demand, source cooking and permanent storage | [Global demand](../../docs/planet-global-demand-2026-10-27.md), [data admission](../../docs/planet-data-admission-2026-10-27.md) |
 | Installed imagery, real channels, hierarchy and footprint | [Regional runtime](../../docs/planet-regional-runtime-2026-10-28.md), [physical RGB](../../docs/worldcover-physical-rgb-2026-10-30.md), [terrain footprint](../../docs/planet-terrain-footprint-2026-10-28.md) |
 | BMNG array ABI (foundation) | Binding 5 `texture_2d_array<f32>`; default layer 0; optional loopback cross-LOD via `?framePerf=1&bmngAtomicInactiveLayer=1`; `FrameUniforms` 528 B tail `bmngTerrainBlend`@496, `bmngTerrainSecondaryBounds`@512; `rhi/webgpu-textures.js`, `shaders/webgpu/ray-scene.js` |
+| BMNG cross-LOD host admission | `env/browser/planet-imagery.mjs::bmngImageryBoundsOverlap` aligns ascending unwrapped lon intervals with `360·round(Δcenter/720)` before strict `<` overlap; requires positive-area lat/lon; malformed/zero-width bounds reject; dateline z7/z6 plans overlap without per-endpoint ±360 hacks |
 | Partial IO, cancellation, bounded residency and retries | [Progressive acquisition](../../docs/planet-progressive-source-2026-10-28.md), [recovery](../../docs/planet-relief-recovery-2026-10-28.md) |
 
 Implement shared acquisition in `engine/terrain/`; browser files are adapters,
