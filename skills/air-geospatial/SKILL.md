@@ -38,6 +38,10 @@ sphere. `export-indexed-bmng-contract.mjs` transfers the browser's height
 constants to Rust; zoom travels with pending/deferred requests and the
 pinned atlas decoder verifies that level. This remains a single 2x2 atlas,
 without temporal blending or a screen-space tile traversal.
+Loading or rejecting a replacement retains the last verified atlas and its
+bounds; the shader uses the global map outside those bounds. A scene reset
+still restores the packaged overview. Publication and residency share the
+CPU atlas via `Arc`, avoiding a full RGBA clone on the frame thread.
 Windows release Vulkan published `7/255/47` at the geographic ground site
 and `6/95/31` at the authored orbit spawn; both rendered reflection-ready
 frames. A CPU regression covers discarding a result from a superseded zoom.
