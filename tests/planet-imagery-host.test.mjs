@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createPlanetImagery, composeImageryWindow } from '../env/browser/planet-imagery.mjs';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { createPlanetImagery, composeImageryWindow, adjacentBmngImageryZoom } from '../env/browser/planet-imagery.mjs';
 import { imageryTileAt, imageryTileUrl } from '../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 
@@ -354,6 +356,198 @@ test('one atlas remains alive through awaited GPU upload and closes after lifeti
   assert.equal(closed, 0); h.host.dispose(); finish(); await h.host.settled();
   assert.equal(closed, 1); assert.equal(h.host.stats().activeKey, '');
 });
+test('indexed bmng transition terminal promote commits host active before adjacent zoom admission', async () => {
+  const planZ7 = imageryWindowAt(23, 0, 7);
+  const planZ6 = imageryWindowAt(23, 0, 6);
+  const planZ5 = imageryWindowAt(23, 0, 5);
+  let nextTransitionId = 0;
+  let uploads = 0;
+  const bridge = [];
+  const h = harness({
+    bmngCrossLevelBlend: true,
+    indexedPack: {
+      zoomForHeight: height => (height < 100_000 ? 7 : height < 800_000 ? 6 : 5),
+      entry: async tile => ({
+        root: '/assets/world/imagery/nasa-bmng-august/tiles',
+        file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+        bytes: jpeg.length,
+        sha256: createHash('sha256').update(jpeg).digest('hex'),
+      }),
+    },
+    onTile: async sample => {
+      uploads++;
+      const witness = sample?.bmngCrossLevelInactive
+        ? { crossStandby: true, transitionId: ++nextTransitionId, sessionKey: `1:${sample.key}:${sample.zoom}` }
+        : sample ? { transitionId: nextTransitionId } : undefined;
+      bridge.push({ sample, witness });
+      h.published.push(sample);
+      return witness;
+    },
+  });
+  h.host.update(position(23, 0, 20000));
+  await h.host.settled();
+  assert.equal(h.host.stats().coverageMask, 15);
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  h.host.update(position(23, 0, 200000));
+  await h.host.settled();
+  assert.equal(h.host.stats().crossHandoffKey, planZ6.key);
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  assert.equal(h.host.completeTransition({
+    sessionKey: `1:${planZ6.key}:6`,
+    planKey: planZ6.key,
+    transitionId: 1,
+    terminal: 'promote',
+    zoom: 6,
+  }), true);
+  assert.equal(h.host.stats().activeKey, planZ6.key);
+  assert.equal(h.host.stats().promotionPending, false);
+  h.host.update(position(23, 0, 1_000_000));
+  await h.host.settled();
+  assert.equal(h.host.stats().activeKey, planZ6.key);
+  assert.ok(uploads >= 2);
+  h.host.dispose();
+});
+
+test('overview clear resets host transition and invokes onTile null', async () => {
+  let cleared = 0;
+  const h = harness({
+    bmngCrossLevelBlend: true,
+    indexedPack: {
+      zoomForHeight: height => (height < 100_000 ? 7 : 6),
+      entry: async tile => ({
+        root: '/assets/world/imagery/nasa-bmng-august/tiles',
+        file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+        bytes: jpeg.length,
+        sha256: createHash('sha256').update(jpeg).digest('hex'),
+      }),
+    },
+    onTile: async sample => {
+      if (sample === null) cleared++;
+      return sample?.bmngCrossLevelInactive
+        ? { crossStandby: true, transitionId: 1, sessionKey: `1:${sample.key}:${sample.zoom}` }
+        : {};
+    },
+  });
+  h.host.update(position(23, 0, 20000));
+  await h.host.settled();
+  h.host.update(position(23, 0, 500_000));
+  await h.host.settled();
+  assert.ok(h.host.stats().crossHandoffKey || h.host.stats().promotionPending);
+  h.host.update(position(23, 0, 2_000_000));
+  await h.host.settled();
+  assert.equal(cleared, 1);
+  assert.equal(h.host.stats().activeKey, '');
+  assert.equal(h.host.stats().crossHandoffKey, '');
+  assert.equal(h.host.stats().promotionPending, false);
+  const planZ7 = imageryWindowAt(23, 0, 7);
+  h.host.update(position(23, 0, 20000));
+  await h.host.settled();
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  h.host.dispose();
+});
+
+test('cancel terminal applies only when desired plan differs from standby', () => {
+  const h = harness({ bmngCrossLevelBlend: true });
+  h.host.update(position(23, 0, 20000));
+  h.host.update(position(30, 40, 20000));
+  assert.equal(h.host.shouldCancelTransition(), false);
+  h.host.dispose();
+});
+
+test('adjacent bmng zoom predicate matches production residency gate', () => {
+  assert.equal(adjacentBmngImageryZoom(7, 6), true);
+  assert.equal(adjacentBmngImageryZoom(7, 5), false);
+});
+
+test('late transition complete after dispose is ignored', () => {
+  const h = harness({ bmngCrossLevelBlend: true });
+  h.host.dispose();
+  assert.equal(h.host.completeTransition({
+    sessionKey: '1:imagery-window/6/64/23:6',
+    planKey: 'imagery-window/6/64/23',
+    transitionId: 1,
+    terminal: 'promote',
+    zoom: 6,
+  }), false);
+});
+
+test('app boot onTile returns witness; dispatch cancels zero-weight changed demand once', async () => {
+  const appSource = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  const start = appSource.indexOf('function planetImagerySessionKey');
+  const end = appSource.indexOf('let terrainStream = null');
+  assert.ok(start >= 0 && end > start);
+  let cancelCommits = 0;
+  const bridge = {
+    sceneClosed: false,
+    rhi: null,
+    bmngImageryTransition: null,
+    bmngImageryHandoffQA: true,
+    bmngImagerySceneSession: 1,
+    bmngImageryNadirFootprint: 1,
+    planetImagery: null,
+    gravityBody: { radius: 6_371_000 },
+    forceResetAccumulation: false,
+    Object,
+  };
+  vm.createContext(bridge);
+  vm.runInContext(appSource.slice(start, end), bridge);
+  const onTileBoot = async sample => {
+    const witness = await bridge.publishPlanetSurfaceImagery(sample);
+    bridge.forceResetAccumulation = true;
+    return witness;
+  };
+  const h = harness({
+    bmngCrossLevelBlend: true,
+    indexedPack: {
+      zoomForHeight: height => (height < 100_000 ? 7 : 6),
+      entry: async tile => ({
+        root: '/assets/world/imagery/nasa-bmng-august/tiles',
+        file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+        bytes: jpeg.length,
+        sha256: createHash('sha256').update(jpeg).digest('hex'),
+      }),
+    },
+    onTile: onTileBoot,
+  });
+  bridge.planetImagery = h.host;
+  bridge.rhi = {
+    updateSurfaceImagery: async sample => {
+      if (!sample) return undefined;
+      if (sample.bmngCrossLevelInactive) {
+        return {
+          crossStandby: true,
+          transitionId: 1,
+          sessionKey: `1:${sample.key}:${sample.zoom}`,
+        };
+      }
+      return { transitionId: 0 };
+    },
+    finishBmngImageryTransitionFrame: () => ({
+      transitionId: 1,
+      terminal: null,
+      weight: 0,
+      promoted: false,
+    }),
+    commitBmngImageryTransitionCancel: id => { cancelCommits++; return id; },
+  };
+  h.host.update(position(23, 0, 20000));
+  await h.host.settled();
+  h.host.update(position(23, 0, 200000));
+  await h.host.settled();
+  assert.ok(h.host.stats().crossHandoffKey);
+  assert.ok(bridge.bmngImageryTransition);
+  h.host.update(position(30, 40, 20000));
+  assert.equal(h.host.shouldCancelTransition(), true);
+  bridge.dispatchBmngImageryTransitionTerminal();
+  assert.equal(cancelCommits, 1);
+  assert.equal(bridge.bmngImageryTransition, null);
+  assert.equal(h.host.stats().crossHandoffKey, '');
+  assert.equal(h.host.stats().promotionPending, false);
+  bridge.dispatchBmngImageryTransitionTerminal();
+  assert.equal(cancelCommits, 1);
+  h.host.dispose();
+});
+
 test('a new release revalidates the manifest rather than pinning an obsolete tile directory in HTTP cache', async () => {
   const requests=[];
   const h=harness({localManifest:undefined,fetch:async(url,options)=>{

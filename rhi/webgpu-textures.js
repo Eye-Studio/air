@@ -137,6 +137,27 @@
     return Math.min(1, Math.max(0, Math.round(x / BMNG_PRIMARY_PHYSICAL_SCALE)));
   }
 
+  function packBmngSecondaryBounds(tile) {
+    return [tile[0], tile[1], tile[2], tile[3]];
+  }
+
+  function bmngCrossLevelWeightFromBlend(blend) {
+    const primary = bmngPrimaryPhysicalFromBlend(blend);
+    return Math.min(1, Math.max(0, (blend[0] ?? 0) - primary * BMNG_PRIMARY_PHYSICAL_SCALE));
+  }
+
+  function reversibleCrossLevelWeight(footprint, radius, primaryZoom, secondaryZoom) {
+    const posting = Math.PI * radius / 512.0;
+    const finerZoom = Math.max(primaryZoom, secondaryZoom);
+    const coarserZoom = Math.min(primaryZoom, secondaryZoom);
+    const footFiner = posting / (2 ** finerZoom);
+    const footCoarser = posting / (2 ** coarserZoom);
+    const logF = Math.log(Math.max(footprint, Number.MIN_VALUE));
+    const logSpan = Math.max(Math.log(footCoarser) - Math.log(footFiner), Number.MIN_VALUE);
+    const t = Math.min(1, Math.max(0, (logF - Math.log(footFiner)) / logSpan));
+    return secondaryZoom < primaryZoom ? t : 1 - t;
+  }
+
   async function generateLabMipChains(device, labTextures, format, {checkOpen=()=>{}}={}) {
     if(typeof checkOpen!=='function')throw TypeError('Mipmap lifetime check must be a function');
     checkOpen();
@@ -381,12 +402,39 @@
     let imageryDisposed = false;
     let imageryGeneration = 0;
     let imageryUploadSerial = Promise.resolve();
+    let crossBlendStandby = false;
+    let crossPrimaryZoom = null;
+    let crossSecondaryZoom = null;
+    let crossSecondaryTile = null;
+    let crossStandbySessionKey = '';
+    let nextTransitionId = 0;
+    let activeTransitionId = 0;
+    let crossBlendAppliedWeight = 0;
+    let transitionObserverFrame = -1;
+    let lastTransitionObservation = { transitionId: 0, terminal: null, weight: 0, promoted: false };
+
+    function clearCrossBlendState() {
+      crossBlendStandby = false;
+      crossPrimaryZoom = null;
+      crossSecondaryZoom = null;
+      crossSecondaryTile = null;
+      crossStandbySessionKey = '';
+      activeTransitionId = 0;
+      crossBlendAppliedWeight = 0;
+    }
+
+    function crossBlendMidWeight() {
+      if (!crossBlendStandby) return false;
+      const weight = bmngCrossLevelWeightFromBlend(bmngTerrainBlendUniform);
+      return weight > 0.0001 && weight < 0.999;
+    }
 
     function resetBmngImageryPublication() {
       bmngPrimaryPhysicalLayer = 0;
       terrainTileUniform.fill(0);
       bmngTerrainBlendUniform.fill(0);
       bmngTerrainSecondaryBoundsUniform.fill(0);
+      clearCrossBlendState();
     }
 
     function publishBmngImageryPrimary(tile, primaryPhysical) {
@@ -395,6 +443,72 @@
       const packed = packBmngTerrainBlend(0, primaryPhysical);
       bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
       bmngTerrainSecondaryBoundsUniform.fill(0);
+      clearCrossBlendState();
+    }
+
+    function publishBmngCrossStandby(secondaryTile, sessionKey) {
+      const bounds = packBmngSecondaryBounds(secondaryTile);
+      bmngTerrainSecondaryBoundsUniform.splice(0, 4, bounds[0], bounds[1], bounds[2], bounds[3]);
+      const packed = packBmngTerrainBlend(0, bmngPrimaryPhysicalLayer);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      crossBlendStandby = true;
+      crossSecondaryTile = [...secondaryTile];
+      crossStandbySessionKey = typeof sessionKey === 'string' ? sessionKey : '';
+      activeTransitionId = ++nextTransitionId;
+      crossBlendAppliedWeight = 0;
+    }
+
+    function commitCrossLevelGpuPromotion() {
+      bmngPrimaryPhysicalLayer = bmngInactivePhysicalLayer(bmngPrimaryPhysicalLayer);
+      if (crossSecondaryTile) {
+        terrainTileUniform.splice(0, 4, crossSecondaryTile[0], crossSecondaryTile[1],
+          crossSecondaryTile[2], crossSecondaryTile[3]);
+      }
+      const packed = packBmngTerrainBlend(0, bmngPrimaryPhysicalLayer);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      bmngTerrainSecondaryBoundsUniform.fill(0);
+      const endedTransitionId = activeTransitionId;
+      clearCrossBlendState();
+      return endedTransitionId;
+    }
+
+    function abandonCrossBlendStandby(transitionId) {
+      if (!crossBlendStandby || (transitionId && transitionId !== activeTransitionId)) return false;
+      const packed = packBmngTerrainBlend(0, bmngPrimaryPhysicalLayer);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      bmngTerrainSecondaryBoundsUniform.fill(0);
+      const ended = activeTransitionId;
+      clearCrossBlendState();
+      return ended;
+    }
+
+    function finishBmngImageryTransitionFrame(footprint, radius, frameSerial) {
+      if (frameSerial != null && frameSerial === transitionObserverFrame) return lastTransitionObservation;
+      if (frameSerial != null) transitionObserverFrame = frameSerial;
+      if (!bmngAtomicInactiveLayerUpload || !crossBlendStandby
+        || crossPrimaryZoom == null || crossSecondaryZoom == null) {
+        lastTransitionObservation = { transitionId: activeTransitionId, terminal: null, weight: 0, promoted: false };
+        return lastTransitionObservation;
+      }
+      const weight = reversibleCrossLevelWeight(footprint, radius, crossPrimaryZoom, crossSecondaryZoom);
+      const packed = packBmngTerrainBlend(weight, bmngPrimaryPhysicalLayer);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      let terminal = null;
+      let promoted = false;
+      const transitionId = activeTransitionId;
+      if (weight >= 0.999) {
+        commitCrossLevelGpuPromotion();
+        terminal = 'promote';
+        promoted = true;
+        lastTransitionObservation = { transitionId, terminal, weight: 1, promoted: true };
+        return lastTransitionObservation;
+      }
+      if (crossBlendAppliedWeight > 0.0001 && weight <= 0.0001) {
+        terminal = 'cancel';
+      }
+      crossBlendAppliedWeight = weight;
+      lastTransitionObservation = { transitionId, terminal, weight, promoted };
+      return lastTransitionObservation;
     }
 
     async function performSurfaceImageryUpload(sample, generation) {
@@ -430,7 +544,23 @@
         );
         checkOpen();
         publishBmngImageryPrimary(tile, 0);
-        return;
+        return undefined;
+      }
+      const crossInactive = sample.bmngCrossLevelInactive === true
+        && Number.isInteger(sample.zoom)
+        && Number.isInteger(sample.primaryZoom)
+        && Math.abs(sample.zoom - sample.primaryZoom) === 1;
+      if (crossBlendMidWeight()) {
+        throw Error('Planet imagery upload blocked during cross-level blend');
+      }
+      if (crossBlendStandby && !crossInactive) {
+        throw Error('Planet imagery upload deferred during active cross standby');
+      }
+      if (crossBlendStandby && crossInactive
+        && crossStandbySessionKey && sample.sessionKey !== crossStandbySessionKey) {
+        imageryGeneration++;
+        checkOpen();
+        abandonCrossBlendStandby(activeTransitionId);
       }
       const inactiveLayer = bmngInactivePhysicalLayer(bmngPrimaryPhysicalLayer);
       device.queue.copyExternalImageToTexture(
@@ -445,7 +575,19 @@
         { checkOpen },
       );
       checkOpen();
+      if (crossInactive) {
+        crossPrimaryZoom = sample.primaryZoom;
+        crossSecondaryZoom = sample.zoom;
+        publishBmngCrossStandby(tile, sample.sessionKey);
+        return {
+          crossStandby: true,
+          primaryPhysical: bmngPrimaryPhysicalLayer,
+          transitionId: activeTransitionId,
+          sessionKey: sample.sessionKey ?? '',
+        };
+      }
       publishBmngImageryPrimary(tile, inactiveLayer);
+      return undefined;
     }
 
     function updateSurfaceImagery(sample) {
@@ -477,10 +619,15 @@
       bmngTerrainBlendUniform,
       bmngTerrainSecondaryBoundsUniform,
       bmngPrimaryPhysicalLayer: () => bmngPrimaryPhysicalLayer,
+      bmngImageryTransitionId: () => activeTransitionId,
+      bmngCrossPromotionToken: () => activeTransitionId,
+      finishBmngImageryTransitionFrame,
+      commitBmngImageryTransitionCancel: abandonCrossBlendStandby,
       updateSurfaceImagery,
       dispose() {
         imageryDisposed = true;
         imageryGeneration++;
+        clearCrossBlendState();
         groundTexture.destroy();
         nightTexture.destroy();
         labFloorTexture.destroy();
@@ -500,7 +647,10 @@
     BMNG_TERRAIN_ACTIVE_LAYER,
     bmngInactivePhysicalLayer,
     packBmngTerrainBlend,
+    packBmngSecondaryBounds,
     bmngPrimaryPhysicalFromBlend,
+    bmngCrossLevelWeightFromBlend,
+    reversibleCrossLevelWeight,
     createWebGPUSceneTextures,
     loadBitmap,
     createMipmappedTexture: createLabMaterialTexture,

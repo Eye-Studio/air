@@ -254,19 +254,20 @@ only — not worldwide visual parity, not demo-package install proof, not browse
 Receipt: [../../docs/native-indexed-bmng-imagery-2026-11-30.md](../../docs/native-indexed-bmng-imagery-2026-11-30.md),
 [../../docs/agent-status.md](../../docs/agent-status.md).
 
-Browser **atomic inactive-layer** imagery upload (first stage, 2026-12-03): production
-`updateSurfaceImagery` still clears `terrain_tile` and overwrites physical layer **0**
-during mips. Opt-in QA only: loopback `?framePerf=1&bmngAtomicInactiveLayer=1` or host
-`bmngAtomicInactiveLayerUpload: true` on `createWebGPURHI`. Owner uploads to
-`1 - primaryPhysical`, completes mips, then atomically publishes bounds +
-`bmngTerrainBlend.x` (`weight + 10×primary`, weight **0** here) with serialized writers;
-no pre-mip clear, no copy-on-promote, failed/superseded uploads keep prior bounds; null
-still clears when current. Opt-in null/dispose mutations guard `imageryGeneration` so a
-queued null superseded by another request cannot clear publication. Legacy path bypasses
-the serial queue and retains immediate pre-mip clear. Cross-level secondary bounds/animation
-unchanged. Node tests only (`tests/webgpu-textures.test.mjs`,
-`tests/planet-imagery-texture-array.test.mjs`): stale-null+invalid, legitimate null,
-legacy immediate clear. Visual GPU verification not run in this slice.
+Browser **single BMNG transition lifecycle** (2026-12-03, QA-only): production default
+still clears `terrain_tile` and overwrites physical layer **0** during mips. Opt-in:
+loopback `?framePerf=1&bmngAtomicInactiveLayer=1` (`bmngImageryHandoffQA` in
+`env/browser/app.js`; default **off**). Adjacent |Δz|=1 full windows stage on inactive
+physical layer; immutable `transitionId` returns from `updateSurfaceImagery` standby;
+`onTile` returns that witness to the host. **one**
+`finishBmngImageryTransitionFrame` per RHI frame serial (after `presentFrame`, not
+per `drawView`); exactly one terminal `promote`|`cancel` per transition;
+`dispatchBmngImageryTransitionTerminal` → `planetImagery.completeTransition`. Cancel gated
+by `shouldCancelTransition` (desired ≠ standby), including null GPU terminal when
+weight≤0.0001. Overview `onTile(null)` resets host + RHI. Mid-blend blocks third CROSS upload.
+Serialized writers; stale-null guards preserved. Node:
+`tests/webgpu-textures.test.mjs`, `tests/planet-imagery-host.test.mjs`. No browser
+GPU/visual acceptance in this slice.
 
 This worktree usually lacks the full pyramid on disk; contract tests use labeled
 fixtures. Optional bounded QA install for **two adjacent real z7 windows**

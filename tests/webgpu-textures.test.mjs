@@ -242,3 +242,190 @@ test('legacy default upload still clears before mip and targets layer 0', async 
   assert.deepEqual(mipTrace.uploads, [0]);
   assert.deepEqual([...tiles.bmngTerrainBlendUniform], [0, 0, 0, 0]);
 });
+
+test('reversible cross-level weight mirrors native endpoints and role reversal', () => {
+  const api = loadTexturesApi();
+  const radius = 6_371_000;
+  const posting = Math.PI * radius / 512;
+  const footZ7 = posting / 128;
+  const footZ6 = posting / 64;
+  const wFineCoarser = api.reversibleCrossLevelWeight(footZ7, radius, 7, 6);
+  const wCoarseEnd = api.reversibleCrossLevelWeight(footZ6, radius, 7, 6);
+  assert.ok(Math.abs(wFineCoarser) < 1e-5);
+  assert.ok(Math.abs(wCoarseEnd - 1) < 1e-5);
+  const wMirroredFine = api.reversibleCrossLevelWeight(footZ7, radius, 6, 7);
+  const wMirroredCoarse = api.reversibleCrossLevelWeight(footZ6, radius, 6, 7);
+  assert.ok(Math.abs(wMirroredFine - 1) < 1e-5);
+  assert.ok(Math.abs(wMirroredCoarse) < 1e-5);
+  const packed = api.packBmngTerrainBlend(0.35, 0);
+  assert.ok(Math.abs(api.bmngCrossLevelWeightFromBlend(packed) - 0.35) < 1e-6);
+});
+
+test('cross-level inactive upload retains primary bounds and publishes secondary ABI', async () => {
+  const api = loadTexturesApi();
+  const mipTrace = { uploads: [], holdFence: false };
+  const { device } = makeImageryDevice(mipTrace);
+  const tiles = await api.createWebGPUSceneTextures(device, {
+    surfaceImagery: true,
+    bmngAtomicInactiveLayerUpload: true,
+    groundTextureURL: 'x',
+    nightTextureURL: 'x',
+    labTextureURLs: {},
+    characterTextureURLs: {},
+    limitBitmapForTexture: async () => null,
+  });
+  const primary = { latMin: 0, latMax: 1, lonMin: 0, lonMax: 1 };
+  const secondary = { latMin: 0, latMax: 2, lonMin: 0, lonMax: 2 };
+  await tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024, tag: 'base' },
+    bounds: primary,
+    zoom: 6,
+    sessionKey: 's:base:6',
+  });
+  const primaryTile = [...tiles.terrainTileUniform];
+  const witness = await tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024, tag: 'cross' },
+    bounds: secondary,
+    zoom: 7,
+    primaryZoom: 6,
+    bmngCrossLevelInactive: true,
+    sessionKey: 's:cross:7',
+  });
+  assert.equal(witness.transitionId, 1);
+  assert.deepEqual([...tiles.terrainTileUniform], primaryTile);
+  assert.deepEqual([...tiles.bmngTerrainSecondaryBoundsUniform], [2, 0, 2, 0]);
+  assert.equal(tiles.bmngPrimaryPhysicalLayer(), 1);
+  assert.deepEqual(mipTrace.uploads, [1, 0]);
+});
+
+test('cross-level promotion swaps primary physical without texture copy', async () => {
+  const api = loadTexturesApi();
+  const radius = 6_371_000;
+  const posting = Math.PI * radius / 512;
+  const footFine = posting / 128;
+  const footCoarse = posting / 64;
+  const footMid = Math.sqrt(footFine * footCoarse);
+  const mipTrace = { uploads: [], holdFence: false };
+  const { device } = makeImageryDevice(mipTrace);
+  const tiles = await api.createWebGPUSceneTextures(device, {
+    surfaceImagery: true,
+    bmngAtomicInactiveLayerUpload: true,
+    groundTextureURL: 'x',
+    nightTextureURL: 'x',
+    labTextureURLs: {},
+    characterTextureURLs: {},
+    limitBitmapForTexture: async () => null,
+  });
+  await tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024 },
+    bounds: { latMin: 0, latMax: 1, lonMin: 0, lonMax: 1 },
+    zoom: 6,
+    sessionKey: 's:6',
+  });
+  const witness = await tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024 },
+    bounds: { latMin: 0, latMax: 2, lonMin: 0, lonMax: 2 },
+    zoom: 7,
+    primaryZoom: 6,
+    bmngCrossLevelInactive: true,
+    sessionKey: 's:7',
+  });
+  assert.equal(witness.transitionId, 1);
+  const first = tiles.finishBmngImageryTransitionFrame(footMid, radius, 1);
+  const second = tiles.finishBmngImageryTransitionFrame(footMid, radius, 1);
+  assert.deepEqual(first, second, 'one frame observer per serial');
+  const { promoted, terminal } = tiles.finishBmngImageryTransitionFrame(footFine, radius, 2);
+  assert.equal(promoted, true);
+  assert.equal(terminal, 'promote');
+  assert.equal(tiles.bmngPrimaryPhysicalLayer(), 0);
+  assert.deepEqual([...tiles.terrainTileUniform], [2, 0, 2, 0]);
+  assert.equal(tiles.bmngImageryTransitionId(), 0);
+});
+
+test('third upload rejects mid-blend overwrite of referenced standby', async () => {
+  const api = loadTexturesApi();
+  const radius = 6_371_000;
+  const posting = Math.PI * radius / 512;
+  const mipTrace = { uploads: [], holdFence: false };
+  const { device } = makeImageryDevice(mipTrace);
+  const tiles = await api.createWebGPUSceneTextures(device, {
+    surfaceImagery: true,
+    bmngAtomicInactiveLayerUpload: true,
+    groundTextureURL: 'x',
+    nightTextureURL: 'x',
+    labTextureURLs: {},
+    characterTextureURLs: {},
+    limitBitmapForTexture: async () => null,
+  });
+  await tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024 },
+    bounds: { latMin: 0, latMax: 1, lonMin: 0, lonMax: 1 },
+    zoom: 7,
+    sessionKey: 's:7',
+  });
+  await tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024 },
+    bounds: { latMin: 0, latMax: 2, lonMin: 0, lonMax: 2 },
+    zoom: 6,
+    primaryZoom: 7,
+    bmngCrossLevelInactive: true,
+    sessionKey: 's:6',
+  });
+  const midFoot = Math.sqrt((posting / 128) * (posting / 64));
+  tiles.finishBmngImageryTransitionFrame(midFoot, radius, 1);
+  const uploadsBefore = mipTrace.uploads.length;
+  await assert.rejects(tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024 },
+    bounds: { latMin: 0, latMax: 3, lonMin: 0, lonMax: 3 },
+    zoom: 5,
+    sessionKey: 's:5',
+  }), /blocked during cross-level blend/);
+  assert.equal(mipTrace.uploads.length, uploadsBefore);
+});
+
+test('blend reversal exposes cancel terminal once per transition frame serial', async () => {
+  const api = loadTexturesApi();
+  const radius = 6_371_000;
+  const posting = Math.PI * radius / 512;
+  const footFine = posting / 128;
+  const footWide = posting / 64;
+  const { device } = makeImageryDevice({ uploads: [] });
+  const tiles = await api.createWebGPUSceneTextures(device, {
+    surfaceImagery: true,
+    bmngAtomicInactiveLayerUpload: true,
+    groundTextureURL: 'x',
+    nightTextureURL: 'x',
+    labTextureURLs: {},
+    characterTextureURLs: {},
+    limitBitmapForTexture: async () => null,
+  });
+  await tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024 },
+    bounds: { latMin: 0, latMax: 1, lonMin: 0, lonMax: 1 },
+    zoom: 7,
+    sessionKey: 's:7',
+  });
+  const witness = await tiles.updateSurfaceImagery({
+    kind: 'satellite-imagery',
+    image: { width: 1024, height: 1024 },
+    bounds: { latMin: 0, latMax: 2, lonMin: 0, lonMax: 2 },
+    zoom: 6,
+    primaryZoom: 7,
+    bmngCrossLevelInactive: true,
+    sessionKey: 's:6',
+  });
+  const midFoot = Math.sqrt((posting / 128) * (posting / 64));
+  tiles.finishBmngImageryTransitionFrame(midFoot, radius, 1);
+  const cancel = tiles.finishBmngImageryTransitionFrame(footFine, radius, 2);
+  assert.equal(cancel.terminal, 'cancel');
+  assert.equal(cancel.transitionId, witness.transitionId);
+  assert.equal(tiles.commitBmngImageryTransitionCancel(cancel.transitionId), witness.transitionId);
+});

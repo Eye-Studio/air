@@ -721,6 +721,7 @@ async function createWebGPURHI(canvas, {
     checkOpen();
 
     let frame = null;
+    let bmngImageryFrameSerial = 0;
     let stochasticSampleTick = 0;
     let primaryFrame = null, primaryViews = null, primaryFrameSerial = 0;
     let lastAerialSelection = null;
@@ -1020,6 +1021,24 @@ async function createWebGPURHI(canvas, {
         if(disposed)throw Error('Renderer disposed');
         return sceneTextures.updateSurfaceImagery(sample);
       },
+      getBmngImageryFrameSerial() {
+        return bmngImageryFrameSerial;
+      },
+      finishBmngImageryTransitionFrame(footprint, radius) {
+        if (disposed) return { transitionId: 0, terminal: null, weight: 0, promoted: false };
+        return sceneTextures.finishBmngImageryTransitionFrame?.(footprint, radius, bmngImageryFrameSerial)
+          ?? { transitionId: 0, terminal: null, weight: 0, promoted: false };
+      },
+      commitBmngImageryTransitionCancel(transitionId) {
+        if (disposed) return false;
+        return sceneTextures.commitBmngImageryTransitionCancel?.(transitionId) ?? false;
+      },
+      bmngImageryTransitionId() {
+        return sceneTextures.bmngImageryTransitionId?.() ?? 0;
+      },
+      bmngCrossPromotionToken() {
+        return sceneTextures.bmngCrossPromotionToken?.() ?? 0;
+      },
       setScene(scene) {
         if (disposed || !encoder) throw new Error('Character scene requires active RHI frame');
         if (!lineLighting && (scene.lineLightCount ?? 0) !== 0) {
@@ -1088,6 +1107,7 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (bmngAtomicInactiveImageryUpload) bmngImageryFrameSerial++;
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
