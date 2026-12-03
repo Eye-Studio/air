@@ -51,13 +51,14 @@ No component changed more than one FP16 step or 3.052e-5 absolute.
 All five horizon primary hit buffers were byte-identical.
 Use `node tools/compare-etopo-hdr.mjs BASE CANDIDATE --gate` to enforce
 the single-step and absolute RGB thresholds independently.
-DX12/DXC spawn A/B passed at -2/+15/+45 degrees: 0/4/13 changed
-RGB pixels, at most one FP16 step and 3.815e-6 absolute.
+DX12/DXC A/B passed at -2/+15/+45 degrees: 0/4/13 changed RGB pixels
+at spawn and 0/16/14 at the grazing horizon. At most one FP16 step
+and 6.104e-5 absolute; all three horizon primary buffers byte-identical.
 For future matrix runs, `AIR_QA_ETOPO_HDR_DAY_SWEEP=1` adds +15/+45
 degree HDR captures from the same resident graph, without relaunching the
-test for each angle. All-target native-jolt check covers the harness;
-validate the batched output against individual captures before relying on it.
-Keep opt-in pending DX12, broader exposure and moving-scene verification.
+test for each angle. Both batched DX12/DXC horizon captures matched
+their isolated captures byte-for-byte.
+Keep opt-in pending broader exposure and moving-scene verification.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
 hit coverage (142 Vulkan-only, 35 DX12-only); all exceed 1e-4 RGB.
