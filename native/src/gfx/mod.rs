@@ -53,6 +53,9 @@ mod glass_compact_gpu_tests;
 mod orbital_rib_gpu_tests;
 #[cfg(test)]
 mod character_line_gpu_tests;
+#[cfg(test)]
+#[path = "indexed_shadow_owner_tests.rs"]
+mod indexed_shadow_owner_tests;
 
 pub use renderer::GpuRenderer;
 #[cfg(feature = "openxr-vulkan")]

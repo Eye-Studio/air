@@ -2,16 +2,26 @@
 use super::{character_pass::CharacterPass, uniforms::FrameState};
 use crate::{
     camera::Camera,
-    character::{bvh::Bvh, frame, pose::Pose, Character},
+    character::{bvh::{Bvh, IndexedShadowBvhCpuOwner}, frame, pose::Pose, Character},
     math::Vec3,
     scene::ActiveScene,
 };
+
+/// Per-character shadow BVH CPU preparation mode (default legacy ship path).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum CharacterShadowBvhPrep {
+    #[default]
+    Legacy,
+    Indexed,
+}
 
 pub struct NativeCharacter {
     pub pass: CharacterPass,
     mesh: Character,
     pose: Pose,
     pub shadow: Bvh,
+    shadow_prep: CharacterShadowBvhPrep,
+    indexed_shadow: Option<IndexedShadowBvhCpuOwner>,
     positions: Vec<[f32; 3]>,
     normals: Vec<[f32; 3]>,
     previous_positions: Vec<[f32; 3]>,
@@ -50,6 +60,8 @@ impl NativeCharacter {
             mesh,
             pose,
             shadow,
+            shadow_prep: CharacterShadowBvhPrep::Legacy,
+            indexed_shadow: None,
             previous_positions: positions.clone(),
             positions,
             normals,
@@ -59,6 +71,115 @@ impl NativeCharacter {
             up: Vec3::new(0., 1., 0.),
             forward: Vec3::new(0., 0., -1.),
         })
+    }
+
+    pub fn character_shadow_bvh_prep(&self) -> CharacterShadowBvhPrep {
+        self.shadow_prep
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    pub const INDEXED_SHADOW_BVH_LIVE_QA_ENV: &str = "AIR_NATIVE_INDEXED_SHADOW_BVH_LIVE_QA";
+
+    /// Requires `AIR_NATIVE_INDEXED_SHADOW_BVH_RUNTIME=1` at build **and** live QA env at process start (non-Android).
+    /// Android: live QA is on only when `AIR_NATIVE_INDEXED_SHADOW_BVH_ANDROID_QA_ARM=legacy|indexed` was set at compile time.
+    #[cfg(all(air_native_indexed_shadow_bvh_runtime, not(target_os = "android")))]
+    pub fn indexed_shadow_bvh_live_qa_enabled() -> bool {
+        std::env::var(Self::INDEXED_SHADOW_BVH_LIVE_QA_ENV).as_deref() == Ok("1")
+    }
+
+    #[cfg(all(air_native_indexed_shadow_bvh_runtime, target_os = "android"))]
+    pub fn indexed_shadow_bvh_live_qa_enabled() -> bool {
+        cfg!(feature = "android-frame-profile")
+            && matches!(
+                option_env!("AIR_NATIVE_INDEXED_SHADOW_BVH_ANDROID_QA_ARM"),
+                Some("legacy" | "indexed")
+            )
+    }
+
+    /// A/B arm for windowed Orbit live QA (`legacy` vs default `indexed` character slab).
+    #[cfg(all(air_native_indexed_shadow_bvh_runtime, not(target_os = "android")))]
+    pub fn indexed_shadow_bvh_live_arm_indexed() -> bool {
+        !matches!(
+            std::env::var("AIR_NATIVE_INDEXED_SHADOW_BVH_LIVE_ARM").as_deref(),
+            Ok("legacy")
+        )
+    }
+
+    #[cfg(all(air_native_indexed_shadow_bvh_runtime, target_os = "android"))]
+    pub fn indexed_shadow_bvh_live_arm_indexed() -> bool {
+        matches!(
+            option_env!("AIR_NATIVE_INDEXED_SHADOW_BVH_ANDROID_QA_ARM"),
+            Some("indexed")
+        )
+    }
+
+    /// Opt-in indexed CPU owner; clears lazy owner when returning to legacy. Gameplay stays legacy unless QA selects indexed.
+    pub fn set_character_shadow_bvh_prep(
+        &mut self,
+        prep: CharacterShadowBvhPrep,
+    ) -> Result<(), String> {
+        if prep == CharacterShadowBvhPrep::Legacy {
+            self.indexed_shadow = None;
+        } else if self.indexed_shadow.is_none() {
+            self.indexed_shadow = Some(IndexedShadowBvhCpuOwner::from_bvh(&self.shadow));
+        }
+        self.shadow_prep = prep;
+        Ok(())
+    }
+
+    /// Legacy `characterTris` f32 packet (`shadow.data`). Refused while indexed prep is active.
+    pub fn legacy_shadow_bvh_packet(&self) -> Result<&[f32], String> {
+        if self.shadow_prep == CharacterShadowBvhPrep::Indexed {
+            return Err("legacy shadow BVH packet unavailable while indexed prep is active".into());
+        }
+        Ok(&self.shadow.data)
+    }
+
+    /// One-time indexed seed: full shared pack (header + current dynamic + topology). Requires indexed prep after prepare.
+    pub fn indexed_shadow_bvh_seed_pack(&self) -> Result<Vec<f32>, String> {
+        if self.shadow_prep != CharacterShadowBvhPrep::Indexed {
+            return Err("indexed shadow seed pack requires CharacterShadowBvhPrep::Indexed".into());
+        }
+        let indexed = self
+            .indexed_shadow
+            .as_ref()
+            .ok_or_else(|| {
+                String::from("indexed shadow owner missing; call prepare while indexed")
+            })?;
+        Ok(indexed.pack_character_tris_shared())
+    }
+
+    /// Static topology tail (`escape`…`indices`) for resident GPU suffix; separate from per-frame dynamic.
+    pub fn indexed_shadow_topology_suffix(&self) -> Result<Vec<f32>, String> {
+        if self.shadow_prep != CharacterShadowBvhPrep::Indexed {
+            return Err("indexed topology suffix requires CharacterShadowBvhPrep::Indexed".into());
+        }
+        let indexed = self.indexed_shadow.as_ref().ok_or_else(|| {
+            String::from("indexed shadow owner missing; call prepare while indexed")
+        })?;
+        Ok(indexed.topology_suffix_from_shared_pack())
+    }
+
+    /// Per-frame contiguous dynamic borrow (AABBs then render-relative vertices) into caller storage.
+    pub fn fill_indexed_shadow_dynamic_contiguous(&self, out: &mut [f32]) -> Result<(), String> {
+        if self.shadow_prep != CharacterShadowBvhPrep::Indexed {
+            return Err("indexed dynamic fill requires CharacterShadowBvhPrep::Indexed".into());
+        }
+        let indexed = self
+            .indexed_shadow
+            .as_ref()
+            .ok_or_else(|| {
+                String::from("indexed shadow owner missing; call prepare while indexed")
+            })?;
+        indexed
+            .fill_dynamic_contiguous(out)
+            .map_err(|reason| reason.to_string())
+    }
+
+    fn ensure_indexed_shadow_owner(&mut self) {
+        if self.indexed_shadow.is_none() {
+            self.indexed_shadow = Some(IndexedShadowBvhCpuOwner::from_bvh(&self.shadow));
+        }
     }
 
     pub fn reset_scene(&mut self, scene: &ActiveScene) {
@@ -346,7 +467,18 @@ impl NativeCharacter {
             u.copy_within(..16, 80);
             u[96..112].copy_from_slice(&model);
         }
-        self.shadow.refit(&self.positions, &self.mesh.uvs, &model);
+        match self.shadow_prep {
+            CharacterShadowBvhPrep::Legacy => {
+                self.shadow
+                    .refit(&self.positions, &self.mesh.uvs, &model);
+            }
+            CharacterShadowBvhPrep::Indexed => {
+                self.ensure_indexed_shadow_owner();
+                if let Some(indexed) = self.indexed_shadow.as_mut() {
+                    indexed.refit_dynamic(&self.positions, &model);
+                }
+            }
+        }
         if let Some(clock) = breakdown.as_deref_mut() {
             clock.mark();
         }
@@ -357,6 +489,14 @@ impl NativeCharacter {
         self.previous_positions.clone_from(&self.positions);
         self.previous_uniforms = Some(uniforms);
     }
+
+    /// Opt-in fixed Orbit GPU QA: same pose/model as `prepare`, indexed `characterTris` slab.
+    #[cfg(test)]
+    pub fn pack_indexed_shadow_bvh_for_model(&self, model: &[f32; 16]) -> Vec<f32> {
+        let mut indexed = IndexedShadowBvhCpuOwner::from_bvh(&self.shadow);
+        indexed.refit(&self.positions, &self.mesh.uvs, model);
+        indexed.pack_character_tris_shared()
+    }
 }
 
 #[cfg(test)]
@@ -364,6 +504,28 @@ mod tests {
     use super::*;
     use crate::character::frame;
     use crate::presentation::{CameraView, EyeProjection, RigidPose};
+
+    #[test]
+    fn indexed_shadow_seed_requires_prep_refit_before_first_pack() {
+        let positions = vec![[0_f32, 0., 0.], [1., 0., 0.], [0., 1., 0.]];
+        let indices = vec![0_u32, 1, 2];
+        let shadow = Bvh::new(positions.as_flattened(), &indices);
+        let mut owner = IndexedShadowBvhCpuOwner::from_bvh(&shadow);
+        assert_eq!(
+            owner.pack_character_tris_shared()[2],
+            0.,
+            "fresh indexed owner must not seed before dynamic refit"
+        );
+        let model = [
+            1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1., 0., 0., 0., 0., 1.,
+        ];
+        owner.refit_dynamic(&positions, &model);
+        let vertices = owner.pack_character_tris_shared()[2];
+        assert!(
+            vertices > 0. && vertices == vertices.floor(),
+            "post-refit seed header must publish a positive exact vertex count"
+        );
+    }
 
     #[test]
     fn production_packet_keeps_eye_relative_model_with_camera_view() {

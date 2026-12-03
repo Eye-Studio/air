@@ -1,7 +1,11 @@
+#[path = "../indexed_shadow_bvh_abi.rs"]
+pub(crate) mod indexed_shadow_bvh_abi;
+
 use self::surface_packets::{
     contract::{terrain, water},
     SurfaceOrigin,
 };
+use indexed_shadow_bvh_abi::{parse_indexed_shadow_bvh_layout, IndexedShadowBvhLayout};
 use super::global_relief::{GlobalReliefStorage, ReliefSnapshot};
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 pub(crate) use crate::scene::surface_packets;
@@ -63,6 +67,12 @@ pub struct SceneBuffers {
     terrain_origins: Vec<SurfaceOrigin>,
     water_origin: Option<SurfaceOrigin>,
     global_relief: Option<ReliefSnapshot>,
+    /// When set, `upload` must not write the zeroed scene-prefix into `character_buffer`.
+    character_scene_upload_guard: bool,
+    #[cfg(any(test, air_native_indexed_shadow_bvh_runtime))]
+    resident_indexed_shadow: Option<ResidentIndexedShadowBvhOwner>,
+    #[cfg(any(test, air_native_indexed_shadow_bvh_runtime))]
+    resident_indexed_shadow_admitted: bool,
 }
 
 fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
@@ -190,7 +200,99 @@ impl SceneBuffers {
             terrain_origins: Vec::new(),
             water_origin: None,
             global_relief: None,
+            character_scene_upload_guard: false,
+            #[cfg(any(test, air_native_indexed_shadow_bvh_runtime))]
+            resident_indexed_shadow: None,
+            #[cfg(any(test, air_native_indexed_shadow_bvh_runtime))]
+            resident_indexed_shadow_admitted: false,
         }
+    }
+
+    pub(crate) fn set_character_scene_upload_guard(&mut self, guard: bool) {
+        self.character_scene_upload_guard = guard;
+    }
+
+    /// GPU binding target for `characterTris` when resident indexed shadow BVH is admitted.
+    pub(crate) fn active_character_buffer(&self) -> &wgpu::Buffer {
+        &self.character_buffer
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    pub(crate) fn clear_indexed_shadow_live_admission(&mut self) {
+        self.resident_indexed_shadow_admitted = false;
+        if let Some(owner) = self.resident_indexed_shadow.as_mut() {
+            owner.invalidate();
+        }
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    pub(crate) fn indexed_shadow_live_admitted(&self) -> bool {
+        self.resident_indexed_shadow_admitted
+            && self
+                .resident_indexed_shadow
+                .as_ref()
+                .is_some_and(|owner| owner.seeded())
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    pub(crate) fn indexed_shadow_owner_token(&self) -> Option<std::sync::Arc<()>> {
+        self.resident_indexed_shadow
+            .as_ref()
+            .filter(|owner| owner.seeded())
+            .map(|owner| owner.owner_token().clone())
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    pub(crate) fn admit_indexed_shadow_resident_seed(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        packet: &[f32],
+    ) -> Result<IndexedShadowBvhLiveAdmission, String> {
+        let owner = self
+            .resident_indexed_shadow
+            .get_or_insert_with(|| ResidentIndexedShadowBvhOwner::new(device.clone()));
+        owner.seed_character_binding(device, queue, &mut self.character_buffer, packet)?;
+        self.resident_indexed_shadow_admitted = true;
+        Ok(IndexedShadowBvhLiveAdmission {
+            packet_bytes: owner.packet_bytes(),
+            dynamic_upload_bytes: owner.dynamic_upload_bytes(),
+            topology_suffix_words: owner.topology_suffix_words(),
+        })
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    pub(crate) fn indexed_shadow_resident_dynamic_words(&self) -> Option<usize> {
+        self.resident_indexed_shadow
+            .as_ref()
+            .and_then(|owner| owner.layout().map(|layout| layout.dynamic_words))
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    pub(crate) fn indexed_shadow_resident_dynamic_staging_mut(
+        &mut self,
+        owner_token: &std::sync::Arc<()>,
+    ) -> Result<&mut [f32], String> {
+        self.resident_indexed_shadow
+            .as_mut()
+            .ok_or_else(|| String::from("Indexed shadow resident owner missing"))?
+            .borrow_dynamic_staging_mut(owner_token)
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    pub(crate) fn upload_indexed_shadow_resident_dynamic_staging(
+        &mut self,
+        queue: &wgpu::Queue,
+        owner_token: &std::sync::Arc<()>,
+    ) -> Result<(), String> {
+        let owner = self
+            .resident_indexed_shadow
+            .as_mut()
+            .ok_or_else(|| String::from("Indexed shadow resident owner missing"))?;
+        if owner.seeded_buffer().is_some() {
+            return Err("Indexed shadow resident dynamic upload buffer identity mismatch".into());
+        }
+        owner.upload_dynamic_direct_binding(queue, &self.character_buffer, owner_token)
     }
 
     pub fn upload(&self, queue: &wgpu::Queue, scene: &SceneGpuData) {
@@ -205,11 +307,13 @@ impl SceneBuffers {
             0,
             bytemuck::cast_slice(&scene.line_light_data),
         );
-        queue.write_buffer(
-            &self.character_buffer,
-            0,
-            bytemuck::cast_slice(&scene.character_data),
-        );
+        if !self.character_scene_upload_guard {
+            queue.write_buffer(
+                &self.character_buffer,
+                0,
+                bytemuck::cast_slice(&scene.character_data),
+            );
+        }
     }
 
     pub(crate) fn water_buffer(&self) -> &wgpu::Buffer {
@@ -315,6 +419,253 @@ impl SceneBuffers {
                 12,
             );
         }
+        Ok(())
+    }
+}
+
+/// Resident `characterTris` slab for indexed shadow BVH: one seed, then dynamic refit uploads
+/// without touching the topology suffix or clobbering the header via scene upload.
+#[cfg(any(test, air_native_indexed_shadow_bvh_runtime))]
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct IndexedShadowBvhLiveAdmission {
+    pub packet_bytes: u64,
+    pub dynamic_upload_bytes: u64,
+    pub topology_suffix_words: usize,
+}
+
+/// One seed, then dynamic refit uploads without touching the topology suffix.
+#[cfg(any(test, air_native_indexed_shadow_bvh_runtime))]
+pub(crate) struct ResidentIndexedShadowBvhOwner {
+    owner: std::sync::Arc<()>,
+    device: wgpu::Device,
+    buffer: Option<wgpu::Buffer>,
+    layout: Option<IndexedShadowBvhLayout>,
+    topology_suffix: Vec<f32>,
+    dynamic_staging: Vec<f32>,
+    seeded: bool,
+}
+
+#[cfg(any(test, air_native_indexed_shadow_bvh_runtime))]
+impl ResidentIndexedShadowBvhOwner {
+    pub(crate) fn new(device: wgpu::Device) -> Self {
+        Self {
+            owner: std::sync::Arc::new(()),
+            device,
+            buffer: None,
+            layout: None,
+            topology_suffix: Vec::new(),
+            dynamic_staging: Vec::new(),
+            seeded: false,
+        }
+    }
+
+    pub(crate) fn dynamic_staging_mut(&mut self) -> &mut [f32] {
+        self.dynamic_staging.as_mut_slice()
+    }
+
+    pub(crate) fn owner_token(&self) -> &std::sync::Arc<()> {
+        &self.owner
+    }
+
+    pub(crate) fn seeded_buffer(&self) -> Option<&wgpu::Buffer> {
+        self.buffer.as_ref()
+    }
+
+    pub(crate) fn borrow_dynamic_staging_mut(
+        &mut self,
+        owner_token: &std::sync::Arc<()>,
+    ) -> Result<&mut [f32], String> {
+        self.require_owner_token(owner_token)?;
+        let layout = self
+            .layout
+            .as_ref()
+            .ok_or_else(|| "Resident indexed shadow BVH layout missing".to_string())?;
+        if self.dynamic_staging.len() != layout.dynamic_words {
+            return Err("Indexed shadow dynamic staging length mismatch".into());
+        }
+        Ok(self.dynamic_staging.as_mut_slice())
+    }
+
+    pub(crate) fn layout(&self) -> Option<&IndexedShadowBvhLayout> {
+        self.layout.as_ref()
+    }
+
+    pub(crate) fn buffer(&self) -> Option<&wgpu::Buffer> {
+        if self.seeded { self.buffer.as_ref() } else { None }
+    }
+
+    pub(crate) fn seeded(&self) -> bool {
+        self.seeded
+    }
+
+    pub(crate) fn topology_suffix_words(&self) -> usize {
+        self.layout
+            .map(|layout| layout.topology_suffix_words)
+            .unwrap_or(0)
+    }
+
+    pub(crate) fn dynamic_upload_bytes(&self) -> u64 {
+        self.layout
+            .map(|layout| (layout.dynamic_words * 4) as u64)
+            .unwrap_or(0)
+    }
+
+    pub(crate) fn packet_bytes(&self) -> u64 {
+        self.layout
+            .map(|layout| (layout.words * 4) as u64)
+            .unwrap_or(0)
+    }
+
+    pub(crate) fn invalidate(&mut self) {
+        self.seeded = false;
+        self.buffer = None;
+        self.layout = None;
+        self.topology_suffix.clear();
+        self.dynamic_staging.clear();
+        self.owner = std::sync::Arc::new(());
+    }
+
+    fn require_owner_token(
+        &self,
+        owner_token: &std::sync::Arc<()>,
+    ) -> Result<(), String> {
+        if !self.seeded {
+            return Err("Resident indexed shadow BVH requires seed before dynamic upload".into());
+        }
+        if !std::sync::Arc::ptr_eq(owner_token, &self.owner) {
+            return Err("Indexed shadow BVH owner token mismatch".into());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn seed(
+        &mut self,
+        queue: &wgpu::Queue,
+        packet: &[f32],
+    ) -> Result<(), String> {
+        let device = self.device.clone();
+        let layout = parse_indexed_shadow_bvh_layout(packet)?;
+        let bytes = (layout.words * 4) as u64;
+        if bytes > u64::from(device.limits().max_storage_buffer_binding_size)
+            || bytes > device.limits().max_buffer_size
+        {
+            return Err("Indexed shadow BVH packet exceeds device storage limits".into());
+        }
+        let mut dedicated = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("resident-indexed-shadow-bvh"),
+            size: bytes,
+            usage: wgpu::BufferUsages::STORAGE
+                | wgpu::BufferUsages::COPY_DST
+                | wgpu::BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        self.seed_character_binding(&device, queue, &mut dedicated, packet)?;
+        self.buffer = Some(dedicated);
+        Ok(())
+    }
+
+    pub(crate) fn seed_character_binding(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        character_buffer: &mut wgpu::Buffer,
+        packet: &[f32],
+    ) -> Result<(), String> {
+        if !character_shadow_packet_all_finite(packet) {
+            return Err("Indexed shadow BVH seed rejected nonfinite geometry".into());
+        }
+        let layout = parse_indexed_shadow_bvh_layout(packet)?;
+        let bytes = (layout.words * 4) as u64;
+        let limits = device.limits();
+        if bytes > u64::from(limits.max_storage_buffer_binding_size)
+            || bytes > limits.max_buffer_size
+        {
+            return Err("Indexed shadow BVH packet exceeds device storage limits".into());
+        }
+        if character_buffer.size() < bytes {
+            *character_buffer = create_zeroed_storage(device, "full-character-shadow-bvh", bytes);
+        }
+        queue.write_buffer(character_buffer, 0, bytemuck::cast_slice(packet));
+        self.topology_suffix = packet[layout.escape_base..].to_vec();
+        self.dynamic_staging = vec![0.0; layout.dynamic_words];
+        self.buffer = None;
+        self.layout = Some(layout);
+        self.owner = std::sync::Arc::new(());
+        self.seeded = true;
+        Ok(())
+    }
+
+    /// Contiguous dynamic slab only (AABBs + render-rel vertices); topology/header stay resident.
+    pub(crate) fn upload_dynamic_direct(
+        &self,
+        queue: &wgpu::Queue,
+        owner_token: &std::sync::Arc<()>,
+    ) -> Result<(), String> {
+        let buffer = self
+            .buffer
+            .as_ref()
+            .ok_or_else(|| "Resident indexed shadow BVH buffer missing".to_string())?;
+        self.upload_dynamic_direct_binding(queue, buffer, owner_token)
+    }
+
+    pub(crate) fn upload_dynamic_direct_binding(
+        &self,
+        queue: &wgpu::Queue,
+        character_buffer: &wgpu::Buffer,
+        owner_token: &std::sync::Arc<()>,
+    ) -> Result<(), String> {
+        self.require_owner_token(owner_token)?;
+        let dynamic = self.dynamic_staging.as_slice();
+        let layout = self
+            .layout
+            .as_ref()
+            .ok_or_else(|| "Resident indexed shadow BVH layout missing".to_string())?;
+        if dynamic.len() != layout.dynamic_words {
+            return Err("Indexed shadow BVH direct dynamic upload size mismatch".into());
+        }
+        if character_buffer.size() < (layout.words * 4) as u64 {
+            return Err("Indexed shadow BVH direct dynamic upload buffer identity mismatch".into());
+        }
+        if !character_shadow_packet_all_finite(dynamic) {
+            return Err("Indexed shadow BVH direct dynamic upload rejected nonfinite geometry".into());
+        }
+        let offset = (layout.aabb_base * 4) as u64;
+        queue.write_buffer(character_buffer, offset, bytemuck::cast_slice(dynamic));
+        Ok(())
+    }
+
+    /// Full-packet control path: revalidates header, ABI, and resident topology suffix.
+    pub(crate) fn upload_dynamic(
+        &mut self,
+        queue: &wgpu::Queue,
+        owner_token: &std::sync::Arc<()>,
+        packet: &[f32],
+    ) -> Result<(), String> {
+        self.require_owner_token(owner_token)?;
+        let layout = self
+            .layout
+            .as_ref()
+            .ok_or_else(|| "Resident indexed shadow BVH layout missing".to_string())?;
+        if packet.len() != layout.words {
+            return Err("Indexed shadow BVH dynamic upload size mismatch".into());
+        }
+        let parsed = parse_indexed_shadow_bvh_layout(packet)?;
+        if parsed != *layout {
+            return Err("Indexed shadow BVH dynamic upload layout drift".into());
+        }
+        if &packet[layout.escape_base..] != self.topology_suffix.as_slice() {
+            return Err("Indexed shadow BVH topology suffix must remain resident".into());
+        }
+        let dynamic = &packet[layout.aabb_base..layout.escape_base];
+        if !character_shadow_packet_all_finite(dynamic) {
+            return Err("Indexed shadow BVH dynamic upload rejected nonfinite geometry".into());
+        }
+        let buffer = self
+            .buffer
+            .as_ref()
+            .ok_or_else(|| "Resident indexed shadow BVH buffer missing".to_string())?;
+        let offset = (layout.aabb_base * 4) as u64;
+        queue.write_buffer(buffer, offset, bytemuck::cast_slice(dynamic));
         Ok(())
     }
 }

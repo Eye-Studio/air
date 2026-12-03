@@ -219,6 +219,12 @@ if (!rawRay?.createRayHeaderWGSL || !manifest?.buildRayPassWGSL) {
   throw new Error('Failed to load webgpu ray shader chunks or pass manifest');
 }
 const ray = manifest.createRuntimeRaySourceProvider(rawRay);
+if (typeof rawRay.createRayCharacterWGSL !== 'function') {
+  throw new Error('ray-character createRayCharacterWGSL export missing');
+}
+const defaultRayCharacterChunkDigest = createHash('sha256')
+  .update(rawRay.createRayCharacterWGSL())
+  .digest('hex');
 if (!manifest.buildDirectTransportWGSL || !manifest.buildGlassTransportWGSL
   || !manifest.buildSpecularTransportWGSL || !manifest.buildGlossyTransportWGSL) {
   throw new Error('Failed to load shared tiled transport builders');
@@ -280,6 +286,105 @@ if (glassTransmissionMissReuseOptIn && reconstructedGlassQA === '1') {
 }
 if (glassTransmissionMissReuseOptIn && directionalShadowQaOptIn) {
   throw new Error('Glass transmission miss reuse cannot be combined with directional shadow QA');
+}
+
+/** Strict opt-in: unset/empty/0 baseline; 1 writes indexed shadow BVH QA WGSL only (default ray bytes unchanged). */
+function resolveCharacterIndexedShadowBvhOptIn() {
+  const raw = process.env.AIR_NATIVE_CHARACTER_INDEXED_SHADOW_BVH;
+  if (raw === undefined || raw === '' || raw === '0') return false;
+  if (raw === '1') return true;
+  throw new Error(
+    `Invalid AIR_NATIVE_CHARACTER_INDEXED_SHADOW_BVH=${JSON.stringify(raw)}; expected unset, 0, or 1`,
+  );
+}
+const characterIndexedShadowBvhOptIn = resolveCharacterIndexedShadowBvhOptIn();
+
+/** Strict opt-in: unset/empty/0 baseline; 1 routes indexed shadow BVH into world-dry-relief profile SOURCES. */
+function resolveIndexedShadowBvhRuntimeOptIn() {
+  const raw = process.env.AIR_NATIVE_INDEXED_SHADOW_BVH_RUNTIME;
+  if (raw === undefined || raw === '' || raw === '0') return false;
+  if (raw === '1') return true;
+  throw new Error(
+    `Invalid AIR_NATIVE_INDEXED_SHADOW_BVH_RUNTIME=${JSON.stringify(raw)}; expected unset, 0, or 1`,
+  );
+}
+const indexedShadowBvhRuntimeOptIn = resolveIndexedShadowBvhRuntimeOptIn();
+if (indexedShadowBvhRuntimeOptIn && characterIndexedShadowBvhOptIn) {
+  throw new Error(
+    'AIR_NATIVE_INDEXED_SHADOW_BVH_RUNTIME cannot be combined with AIR_NATIVE_CHARACTER_INDEXED_SHADOW_BVH',
+  );
+}
+if (indexedShadowBvhRuntimeOptIn && glassSkyStageOptIn) {
+  throw new Error('Indexed shadow BVH runtime cannot be combined with Glass Sky stage export');
+}
+if (indexedShadowBvhRuntimeOptIn && reconstructedGlassQA === '1') {
+  throw new Error('Indexed shadow BVH runtime cannot be combined with reconstructed Glass QA');
+}
+if (indexedShadowBvhRuntimeOptIn && directionalShadowQaOptIn) {
+  throw new Error('Indexed shadow BVH runtime cannot be combined with directional shadow QA');
+}
+if (indexedShadowBvhRuntimeOptIn && glassTransmissionMissReuseOptIn) {
+  throw new Error('Indexed shadow BVH runtime cannot be combined with Glass transmission miss reuse');
+}
+
+const INDEXED_SHADOW_BVH_ROUTED_STAGES = Object.freeze([
+  'direct-lighting',
+  'direct-solar-visibility',
+  'glass-lighting',
+  'glass-solar-lighting',
+  'glossy-lighting',
+  'ray-indirect',
+  'specular-lighting',
+  'specular-solar-lighting',
+]);
+
+function assertIndexedShadowBvhCharacterExports(rawRaySource) {
+  if (typeof rawRaySource.createRayCharacterIndexedShadowBvhWGSL !== 'function'
+      || typeof rawRaySource.createRayCharacterIndexedShadowBvhQueryWGSL !== 'function') {
+    throw new Error('Indexed character shadow BVH exports missing from ray-character.js');
+  }
+  const baseline = rawRaySource.createRayCharacterWGSL();
+  const combined = rawRaySource.createRayCharacterIndexedShadowBvhWGSL();
+  const queryOnly = rawRaySource.createRayCharacterIndexedShadowBvhQueryWGSL();
+  if (baseline === combined) {
+    throw new Error('Indexed character shadow BVH combined chunk must differ from default');
+  }
+  const routedMarker = 'if (charIndexedShadowBvhActive()) {\n    return indexedCharacterBvhQuery(';
+  if (!combined.includes(routedMarker)) {
+    throw new Error('Indexed character shadow BVH combined chunk must route characterBvhQuery');
+  }
+  if (!combined.includes('return indexedCharacterBvhLineVisibility(')) {
+    throw new Error('Indexed character shadow BVH combined chunk must route characterBvhLineVisibility');
+  }
+  if (!queryOnly.includes('fn indexedCharacterBvhQuery(')) {
+    throw new Error('Indexed character shadow BVH query export missing indexedCharacterBvhQuery');
+  }
+  if (!queryOnly.includes('bitcast<u32>(characterTris[b])')) {
+    throw new Error('Indexed character shadow BVH must load triangle indices via bitcast<u32>');
+  }
+  if (!queryOnly.includes('fn indexedCharacterBvhLineVisibility(')) {
+    throw new Error('Indexed character shadow BVH query export missing analytic line helper');
+  }
+  if (!queryOnly.includes('const CHARACTER_INDEXED_SHADOW_BVH_TAG: f32 = 1.0;')) {
+    throw new Error('Indexed character shadow BVH query export missing tag constant 1.0');
+  }
+  return {
+    baseline,
+    combined,
+    queryOnly,
+    digests: {
+      default: createHash('sha256').update(baseline).digest('hex'),
+      indexedRouted: createHash('sha256').update(combined).digest('hex'),
+      queryOnly: createHash('sha256').update(queryOnly).digest('hex'),
+    },
+  };
+}
+
+function createIndexedCharacterRayProvider(rawRaySource) {
+  return manifest.createRuntimeRaySourceProvider({
+    ...rawRaySource,
+    createRayCharacterWGSL: rawRaySource.createRayCharacterIndexedShadowBvhWGSL,
+  });
 }
 
 /**
@@ -761,6 +866,136 @@ function atomicPassEntryPoint(passId) {
   return entryPoint;
 }
 
+function buildProfileGraph(contract, rayProvider, graphParams, profileId, reconstructed) {
+  if (reconstructed) {
+    return manifest.buildGlassTransportWGSL(rayProvider, graphParams, { reconstructLeaf: true });
+  }
+  if (contract.id === 'direct') {
+    return manifest.buildDirectTransportWGSL(rayProvider, graphParams);
+  }
+  if (contract.id === 'glass') {
+    return manifest.buildGlassTransportWGSL(rayProvider, graphParams);
+  }
+  if (contract.id === 'specular') {
+    return manifest.buildSpecularTransportWGSL(rayProvider, {
+      ...graphParams,
+      reliefDirectionalBounds: graphParams.globalRelief === true && graphParams.worldGeometry === true
+        && graphParams.primaryWater === false,
+      solarParentDirectionalBounds: graphParams.globalRelief === true && graphParams.worldGeometry === true
+        && graphParams.primaryWater === false && graphParams.cloudTransport === false,
+    });
+  }
+  if (contract.id === 'glossy') {
+    return manifest.buildGlossyTransportWGSL(rayProvider, graphParams);
+  }
+  throw new Error(`Unknown staged contract for profile ${profileId}`);
+}
+
+function emitSceneProfile(profile, rayProvider, {
+  profileDir,
+  filePrefix,
+  profileSourceFiles = null,
+  reliefQaSidecars = false,
+}) {
+  mkdirSync(profileDir, { recursive: true });
+  const params = { ...profile.params };
+  const traceRel = `${filePrefix}/ray-trace.wgsl`;
+  const tracePath = join(profileDir, 'ray-trace.wgsl');
+  writeWgsl(tracePath, manifest.buildRayPassWGSL(rayProvider, 'trace', params));
+  if (profileSourceFiles) profileSourceFiles.push(traceRel);
+
+  const graphs = [];
+  for (const contract of STAGE_CONTRACTS) {
+    let graphParams = resolveContractParams(contract, params);
+    if (glassTransmissionMissReuseOptIn
+        && profile.id === 'world-dry-relief'
+        && contract.id === 'glass') {
+      graphParams = { ...graphParams, glassTransmissionMissReuse: true };
+    }
+    const stageList = resolveContractStages(contract, graphParams);
+    const reconstructed = reconstructedGlassQA === '1'
+        && profile.id === 'world-dry-relief' && contract.id === 'glass';
+    let graph = buildProfileGraph(contract, rayProvider, graphParams, profile.id, reconstructed);
+    if (directionalShadowQaOptIn
+        && profile.id === 'world-dry-relief'
+        && (contract.id === 'glass' || contract.id === 'specular')) {
+      if (!ctx.window.EngineDirectionalShadowQa?.applyOrbitDirectionalShadowGraph) {
+        throw new Error('Shared directional shadow QA builder missing');
+      }
+      graph = ctx.window.EngineDirectionalShadowQa.applyOrbitDirectionalShadowGraph(
+        graph,
+        ctx.window.EngineGlassTransportBuilder.functionRange,
+        ctx.window.EngineLightingStageBuilder.DIRECTIONAL_SHADOW_QA_SOLAR_FILES,
+      );
+    }
+    writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
+    if (reliefQaSidecars && directionalShadowQaOptIn && profile.id === 'world-dry-relief') {
+      if (contract.id === 'glass' && graph.files['glass-solar-lighting.wgsl']) {
+        writeWgsl(join(qaDir, 'orbit-directional-shadow-glass-solar-lighting.wgsl'),
+          graph.files['glass-solar-lighting.wgsl']);
+      }
+      if (contract.id === 'specular' && graph.files['specular-solar-lighting.wgsl']) {
+        writeWgsl(join(qaDir, 'orbit-directional-shadow-specular-solar-lighting.wgsl'),
+          graph.files['specular-solar-lighting.wgsl']);
+      }
+    }
+    if (reliefQaSidecars && profile.id === 'world-dry-relief' && contract.id === 'glass') {
+      const compact = manifest.buildGlassTransportWGSL(
+        ray, { ...graphParams, glassSkyStage: false, glassTransmissionMissReuse: false },
+        { reconstructLeaf: true },
+      );
+      if (compact.manifest.bytesPerPixel !== 912) throw Error('Unexpected Glass QA stride');
+      for (const [file, source] of Object.entries(compact.files)) {
+        writeWgsl(join(qaDir, `reconstructed-${file}`), source);
+      }
+    }
+    if (reliefQaSidecars && profile.id === 'world-dry-relief' && contract.id === 'specular') {
+      const solar = indexedShadowBvhRuntimeOptIn
+        ? buildProfileGraph(contract, ray, graphParams, profile.id, reconstructed)
+          .files['specular-solar-lighting.wgsl']
+        : readFileSync(join(profileDir, 'specular-solar-lighting.wgsl'), 'utf8');
+      const pair = buildSpecularCooperativeQaPair(solar, ray, ctx.window.EngineWgslModuleSelector);
+      writeWgsl(join(qaDir, 'cooperative-native-sky.wgsl'), pair.sky);
+      writeWgsl(join(qaDir, 'cooperative-native-solar-remainder.wgsl'), pair.remainder);
+    }
+    const stages = stageRecords(stageList, graph, filePrefix);
+    if (profileSourceFiles) {
+      for (const stage of stages) profileSourceFiles.push(stage.file);
+    }
+    graphs.push({
+      id: contract.id,
+      ...(contract.id === 'direct' ? { params: graphParams } : {}),
+      entryPoint: graph.manifest.entryPoint,
+      bytesPerPixel: graph.manifest.bytesPerPixel,
+      stageOrder: Array.from(graph.manifest.stageOrder),
+      stages,
+      manifest: graph.manifest,
+    });
+  }
+
+  const passes = PROFILE_ATOMIC_PASS_IDS.map((passId) => {
+    const entryPoint = atomicPassEntryPoint(passId);
+    const file = `${filePrefix}/ray-${passId}.wgsl`;
+    let code = manifest.buildRayPassWGSL(rayProvider, passId, params);
+    if (passId === 'atmosphere' && params.worldGeometry === true && params.globalRelief === true
+        && params.primaryWater === false && params.cloudTransport !== true && params.cooperativeAtmosphere !== true) {
+      code = ctx.window.EngineAtmosphereQueryBudget.build(code, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+      code = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(code, entryPoint);
+    }
+    writeWgsl(join(profileDir, `ray-${passId}.wgsl`), code);
+    if (profileSourceFiles) profileSourceFiles.push(file);
+    return { id: passId, file, entryPoint };
+  });
+
+  return {
+    id: profile.id,
+    params,
+    traceFile: traceRel,
+    graphs,
+    passes,
+  };
+}
+
 const graphRecords = [];
 for (const contract of STAGE_CONTRACTS) {
   const params = resolveContractParams(contract, DEFAULT_PARAMS);
@@ -795,105 +1030,53 @@ writeFileSync(join(outDir, 'ray-staged-sources.rs'),
     `    (${JSON.stringify(stage.file)}, include_str!(${JSON.stringify(stage.file)})),`).join('\n')
   + '\n];\n');
 
+const indexedShadowBvhExports = (characterIndexedShadowBvhOptIn || indexedShadowBvhRuntimeOptIn)
+  ? assertIndexedShadowBvhCharacterExports(rawRay)
+  : null;
+const indexedCharacterRay = indexedShadowBvhExports
+  ? createIndexedCharacterRayProvider(rawRay)
+  : null;
+
 const profileRecords = [];
 const profileSourceFiles = [];
 for (const profile of NATIVE_PROFILES) {
   const profileDir = join(outDir, PROFILE_SUBDIR, profile.id);
-  mkdirSync(profileDir, { recursive: true });
-  const params = { ...profile.params };
   const filePrefix = `${PROFILE_SUBDIR}/${profile.id}`;
-  const traceRel = `${filePrefix}/ray-trace.wgsl`;
-  // Compute-only: keep shared Y convention (no legacy monolithic fragment flip).
-  writeWgsl(join(outDir, traceRel), manifest.buildRayPassWGSL(ray, 'trace', params));
-  profileSourceFiles.push(traceRel);
+  const rayProvider = indexedShadowBvhRuntimeOptIn && profile.id === 'world-dry-relief'
+    ? indexedCharacterRay
+    : ray;
+  profileRecords.push(emitSceneProfile(profile, rayProvider, {
+    profileDir,
+    filePrefix,
+    profileSourceFiles,
+    reliefQaSidecars: true,
+  }));
+}
 
-  const graphs = [];
-  for (const contract of STAGE_CONTRACTS) {
-    let graphParams = resolveContractParams(contract, params);
-    if (glassTransmissionMissReuseOptIn
-        && profile.id === 'world-dry-relief'
-        && contract.id === 'glass') {
-      graphParams = { ...graphParams, glassTransmissionMissReuse: true };
+if (indexedShadowBvhRuntimeOptIn) {
+  const reliefDir = join(outDir, PROFILE_SUBDIR, 'world-dry-relief');
+  for (const stage of INDEXED_SHADOW_BVH_ROUTED_STAGES) {
+    const source = readFileSync(join(reliefDir, `${stage}.wgsl`), 'utf8');
+    if (!source.includes('if (charIndexedShadowBvhActive())')) {
+      throw new Error(`Indexed shadow BVH runtime profile ${stage} missing indexed shadow BVH routing`);
     }
-    const stageList = resolveContractStages(contract, graphParams);
-    const reconstructed = reconstructedGlassQA === '1'
-      && profile.id === 'world-dry-relief' && contract.id === 'glass';
-    let graph = reconstructed
-      ? manifest.buildGlassTransportWGSL(ray, graphParams, { reconstructLeaf: true })
-      : contract.build(graphParams);
-    if (directionalShadowQaOptIn
-        && profile.id === 'world-dry-relief'
-        && (contract.id === 'glass' || contract.id === 'specular')) {
-      if (!ctx.window.EngineDirectionalShadowQa?.applyOrbitDirectionalShadowGraph) {
-        throw new Error('Shared directional shadow QA builder missing');
-      }
-      graph = ctx.window.EngineDirectionalShadowQa.applyOrbitDirectionalShadowGraph(
-        graph,
-        ctx.window.EngineGlassTransportBuilder.functionRange,
-        ctx.window.EngineLightingStageBuilder.DIRECTIONAL_SHADOW_QA_SOLAR_FILES,
-      );
+    if (!source.includes('fn characterBvhQuery(')) {
+      throw new Error(`Indexed shadow BVH runtime profile ${stage} missing legacy characterBvhQuery fallback`);
     }
-    writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
-    if (directionalShadowQaOptIn && profile.id === 'world-dry-relief') {
-      if (contract.id === 'glass' && graph.files['glass-solar-lighting.wgsl']) {
-        writeWgsl(join(qaDir, 'orbit-directional-shadow-glass-solar-lighting.wgsl'),
-          graph.files['glass-solar-lighting.wgsl']);
-      }
-      if (contract.id === 'specular' && graph.files['specular-solar-lighting.wgsl']) {
-        writeWgsl(join(qaDir, 'orbit-directional-shadow-specular-solar-lighting.wgsl'),
-          graph.files['specular-solar-lighting.wgsl']);
-      }
-    }
-    if (profile.id === 'world-dry-relief' && contract.id === 'glass') {
-      const compact = manifest.buildGlassTransportWGSL(
-        ray, { ...graphParams, glassSkyStage: false, glassTransmissionMissReuse: false },
-        { reconstructLeaf: true },
-      );
-      if (compact.manifest.bytesPerPixel !== 912) throw Error('Unexpected Glass QA stride');
-      for (const [file, source] of Object.entries(compact.files)) {
-        writeWgsl(join(qaDir, `reconstructed-${file}`), source);
-      }
-    }
-    if (profile.id === 'world-dry-relief' && contract.id === 'specular') {
-      const solar = readFileSync(join(profileDir, 'specular-solar-lighting.wgsl'), 'utf8');
-      const pair = buildSpecularCooperativeQaPair(solar, ray, ctx.window.EngineWgslModuleSelector);
-      writeWgsl(join(qaDir, 'cooperative-native-sky.wgsl'), pair.sky);
-      writeWgsl(join(qaDir, 'cooperative-native-solar-remainder.wgsl'), pair.remainder);
-    }
-    const stages = stageRecords(stageList, graph, filePrefix);
-    for (const stage of stages) profileSourceFiles.push(stage.file);
-    graphs.push({
-      id: contract.id,
-      ...(contract.id === 'direct' ? { params: graphParams } : {}),
-      entryPoint: graph.manifest.entryPoint,
-      bytesPerPixel: graph.manifest.bytesPerPixel,
-      stageOrder: Array.from(graph.manifest.stageOrder),
-      stages,
-      manifest: graph.manifest,
-    });
   }
-
-  const passes = PROFILE_ATOMIC_PASS_IDS.map((passId) => {
-    const entryPoint = atomicPassEntryPoint(passId);
-    const file = `${filePrefix}/ray-${passId}.wgsl`;
-    let code = manifest.buildRayPassWGSL(ray, passId, params);
-    if (passId === 'atmosphere' && params.worldGeometry === true && params.globalRelief === true
-        && params.primaryWater === false && params.cloudTransport !== true && params.cooperativeAtmosphere !== true) {
-      code = ctx.window.EngineAtmosphereQueryBudget.build(code, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
-      code = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(code, entryPoint);
-    }
-    writeWgsl(join(outDir, file), code);
-    profileSourceFiles.push(file);
-    return { id: passId, file, entryPoint };
-  });
-
-  profileRecords.push({
-    id: profile.id,
-    params,
-    traceFile: traceRel,
-    graphs,
-    passes,
-  });
+  const traceIndexed = readFileSync(join(reliefDir, 'ray-trace.wgsl'), 'utf8');
+  const traceBaseline = manifest.buildRayPassWGSL(ray, 'trace',
+    NATIVE_PROFILES.find((entry) => entry.id === 'world-dry-relief').params);
+  if (traceIndexed === traceBaseline) {
+    throw new Error('Indexed shadow BVH runtime world-dry-relief trace must differ from baseline export');
+  }
+  if (!traceIndexed.includes('fn traceCharacter(')) {
+    throw new Error('Indexed shadow BVH runtime trace must preserve traceCharacter raster path');
+  }
+  console.log(
+    `Wrote indexed shadow BVH runtime into ${PROFILE_SUBDIR}/world-dry-relief `
+    + `(${INDEXED_SHADOW_BVH_ROUTED_STAGES.length} routed stages)`,
+  );
 }
 
 const atomicPasses = PROFILE_ATOMIC_PASS_IDS.map((passId) => ({
@@ -938,6 +1121,72 @@ writeFileSync(join(outDir, 'ray-native-profiles.rs'),
   + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
     `    (${JSON.stringify(id)}, ${orbitalGeometryCapability(params)}),`).join('\n')
   + '\n];\n');
+
+writeFileSync(
+  join(outDir, 'indexed-shadow-bvh-runtime-contract.json'),
+  `${JSON.stringify({
+    schemaVersion: 1,
+    optIn: 'AIR_NATIVE_INDEXED_SHADOW_BVH_RUNTIME',
+    enabled: indexedShadowBvhRuntimeOptIn,
+    profileId: 'world-dry-relief',
+  ...(indexedShadowBvhRuntimeOptIn ? {
+      routedStages: [...INDEXED_SHADOW_BVH_ROUTED_STAGES],
+      characterChunkDigest: indexedShadowBvhExports.digests,
+      headerTag: { wgsl: 'const CHARACTER_INDEXED_SHADOW_BVH_TAG: f32 = 1.0;', value: 1.0 },
+    } : {}),
+  }, null, 2)}\n`,
+);
+
+if (createHash('sha256').update(rawRay.createRayCharacterWGSL()).digest('hex') !== defaultRayCharacterChunkDigest) {
+  throw new Error('createRayCharacterWGSL must remain byte-identical for default native assembly');
+}
+if (characterIndexedShadowBvhOptIn) {
+  const { baseline, combined, queryOnly, digests } = indexedShadowBvhExports;
+  writeFileSync(join(qaDir, 'character-indexed-shadow-bvh.wgsl'), combined);
+  writeFileSync(join(qaDir, 'character-indexed-shadow-bvh-query.wgsl'), queryOnly);
+
+  const reliefProfile = NATIVE_PROFILES.find((entry) => entry.id === 'world-dry-relief');
+  if (!reliefProfile) throw new Error('world-dry-relief profile missing from NATIVE_PROFILES');
+  const indexedReliefId = 'world-dry-relief-indexed-shadow-bvh';
+  const indexedReliefDir = join(qaDir, indexedReliefId);
+  const indexedFilePrefix = `qa/${indexedReliefId}`;
+  const indexedReliefRecord = emitSceneProfile(reliefProfile, indexedCharacterRay, {
+    profileDir: indexedReliefDir,
+    filePrefix: indexedFilePrefix,
+    reliefQaSidecars: false,
+  });
+  const canonicalTrace = readFileSync(
+    join(outDir, PROFILE_SUBDIR, 'world-dry-relief', 'ray-trace.wgsl'),
+    'utf8',
+  );
+  const indexedTrace = readFileSync(join(indexedReliefDir, 'ray-trace.wgsl'), 'utf8');
+  for (const stage of ['direct-lighting', 'direct-solar-visibility', 'glass-lighting',
+    'glass-solar-lighting', 'glossy-lighting', 'ray-indirect', 'specular-lighting',
+    'specular-solar-lighting']) {
+    const source = readFileSync(join(indexedReliefDir, `${stage}.wgsl`), 'utf8');
+    if (!source.includes('if (charIndexedShadowBvhActive())')) {
+      throw new Error(`Indexed relief QA profile ${stage} missing indexed shadow BVH routing`);
+    }
+  }
+  if (!indexedTrace.includes('fn traceCharacter(') || !canonicalTrace.includes('fn traceCharacter(')) {
+    throw new Error('Indexed relief QA profile must preserve traceCharacter raster path');
+  }
+  const indexedReliefManifest = {
+    schemaVersion: 1,
+    optIn: 'AIR_NATIVE_CHARACTER_INDEXED_SHADOW_BVH',
+    baselineProfileId: reliefProfile.id,
+    profile: indexedReliefRecord,
+    characterChunkDigest: digests,
+  };
+  writeFileSync(
+    join(qaDir, `${indexedReliefId}-manifest.json`),
+    `${JSON.stringify(indexedReliefManifest, null, 2)}\n`,
+  );
+  console.log(
+    `Wrote indexed character shadow BVH QA (${combined.length} chars combined, `
+    + `${queryOnly.length} chars query-only) and ${indexedReliefId} profile under ${qaDir}`,
+  );
+}
 
 console.log(`Wrote shaders to ${outDir}`);
 console.log(`Wrote character.wgsl (${characterSurface.length} chars) from shared surface factory`);

@@ -373,6 +373,21 @@ impl ProTransportPass {
         ).await
     }
 
+    /// Opt-in QA: production transport graph with per-stage WGSL substitutions (`&'static` sources).
+    #[cfg(test)]
+    pub async fn new_for_qa_transport_overrides(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        kind: TransportKind,
+        progress: &ShaderProgress,
+        overrides: &[(&str, &'static str)],
+    ) -> Result<Self, String> {
+        Self::new_reporting_with_overrides(
+            device, profile, kind, progress, overrides, false, None,
+        )
+        .await
+    }
+
     #[cfg(test)]
     pub async fn new_for_qa_reconstructed_glass(
         device: &wgpu::Device,

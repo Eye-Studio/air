@@ -1,5 +1,9 @@
 //! Opt-in fixed authored scene replay through production owners, not display FPS.
 use super::gpu_tests::{finite_rgba, read_bytes};
+use super::indexed_shadow_bvh_orbit_qa::{
+    collect_stage_overrides, compile_indexed_shadow_candidate_graph, narrow_gate,
+    orbit_indexed_shadow_bvh_ab_selected, qa_shader_root,
+};
 use super::*;
 use crate::gfx::{
     frame_profile::FrameProfile,
@@ -66,6 +70,13 @@ fn mapped(device: &wgpu::Device, buffer: &wgpu::Buffer) -> Vec<u8> {
 #[test]
 #[ignore = "Fixed full Orbit GPU replay; AIR_GPU_BACKEND=vulkan or dx12; no other GPU workload"]
 fn native_orbit_fixed_frame_gpu() {
+    run_fixed_frame(GameSceneKind::Orbit);
+}
+
+#[test]
+#[ignore = "Orbit header-indexed shadow BVH A/B; AIR_GPU_BACKEND=vulkan|dx12; AIR_ORBIT_INDEXED_SHADOW_BVH_AB=1; AIR_NATIVE_SHADER_QA_ROOT profile root with qa/world-dry-relief-indexed-shadow-bvh-manifest.json; optional AIR_ORBIT_INDEXED_SHADOW_BVH_NARROW=1 compile-only gate; optional AIR_ORBIT_INDEXED_SHADOW_BVH_PAIRED=1 stage timings"]
+fn native_orbit_indexed_shadow_bvh_fixed_frame_gpu() {
+    assert!(indexed_shadow_bvh_orbit_qa::orbit_indexed_shadow_bvh_ab_selected());
     run_fixed_frame(GameSceneKind::Orbit);
 }
 
@@ -423,6 +434,25 @@ fn run_fixed_frame(kind: GameSceneKind) {
         println!("Orbit staged glass: primary and final HDR match bundled pipelines byte-for-byte");
         return;
     }
+    if kind == GameSceneKind::Orbit && orbit_indexed_shadow_bvh_ab_selected() {
+        run_orbit_indexed_shadow_bvh_ab(
+            &device,
+            &queue,
+            profile,
+            &mut graph,
+            &mut buffers,
+            &frame,
+            &view,
+            options,
+            &mut targets,
+            &scene,
+            &textures,
+            &character,
+            &character_uniforms,
+            surface_shift,
+        );
+        return;
+    }
     let captured = graph
         .trace
         .capture_view(&device, &frame, &view, &buffers, &textures)
@@ -639,6 +669,236 @@ fn run_fixed_frame(kind: GameSceneKind) {
         "Fixed {label} whole graph medianMs={}",
         (costs[7] + costs[8]) * 0.5
     );
+}
+
+fn run_orbit_indexed_shadow_bvh_ab(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    profile: ShaderProfile,
+    baseline: &mut ProFrameGraph,
+    buffers: &mut SceneBuffers,
+    frame: &FrameState,
+    view: &ViewState,
+    options: FrameOptions,
+    targets: &mut ProFrameTargets,
+    scene: &wgpu::Texture,
+    textures: &SceneTextures,
+    character: &NativeCharacter,
+    character_uniforms: &[f32; 128],
+    surface_shift: [f64; 3],
+) {
+    assert_eq!(
+        profile,
+        ShaderProfile::WorldDryRelief,
+        "Orbit indexed shadow BVH A/B requires WorldDryRelief"
+    );
+    let qa_root = qa_shader_root().expect("indexed shadow BVH QA root");
+    let narrow = narrow_gate();
+    let (overrides, override_count) =
+        collect_stage_overrides(profile, &qa_root, narrow).expect("QA stage overrides");
+    assert!(
+        override_count > 0,
+        "indexed shadow BVH manifest must override at least one stage"
+    );
+    let candidate_progress = ShaderProgress::default();
+    let mut candidate = pollster::block_on(compile_indexed_shadow_candidate_graph(
+        device,
+        profile,
+        &candidate_progress,
+        &overrides,
+    ))
+    .expect("compile indexed shadow candidate graph");
+    assert!(
+        candidate_progress
+            .rows()
+            .iter()
+            .all(|row| row.state == "ready")
+    );
+    println!(
+        "Orbit indexed shadow BVH compile: overrides={override_count} narrow={narrow} qaRoot={qa_root:?}"
+    );
+    if narrow {
+        println!("Orbit indexed shadow BVH: compile-only narrow gate satisfied");
+        return;
+    }
+    let focus = pro_resources::image(
+        device,
+        "indexed-shadow-bvh-ab-focus",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let mut candidate_targets = candidate
+        .create_targets(device, scene, &focus)
+        .unwrap();
+    let legacy = character.shadow.data.clone();
+    buffers
+        .upload_character(device, queue, &legacy)
+        .expect("legacy character shadow upload");
+    let control = render_fixed_orbit_identity(
+        device,
+        queue,
+        baseline,
+        buffers,
+        frame,
+        view,
+        options,
+        targets,
+        scene,
+        textures,
+        character,
+        character_uniforms,
+        surface_shift,
+    );
+    let mut model = [0_f32; 16];
+    model.copy_from_slice(&character_uniforms[96..112]);
+    let indexed = character.pack_indexed_shadow_bvh_for_model(&model);
+    assert_eq!(
+        indexed.first().copied(),
+        Some(
+            crate::character::bvh::indexed_bvh_query_harness::INDEXED_SHADOW_BVH_TAG
+        ),
+        "indexed shadow packet must carry production header tag"
+    );
+    buffers
+        .upload_character(device, queue, &indexed)
+        .expect("indexed character shadow upload");
+    let candidate_frame = render_fixed_orbit_identity(
+        device,
+        queue,
+        &mut candidate,
+        buffers,
+        frame,
+        view,
+        options,
+        &mut candidate_targets,
+        scene,
+        textures,
+        character,
+        character_uniforms,
+        surface_shift,
+    );
+    let hdr_changed = control
+        .0
+        .chunks_exact(8)
+        .zip(candidate_frame.0.chunks_exact(8))
+        .filter(|(a, b)| a != b)
+        .count();
+    let control_hdr = finite_rgba(&control.0, "indexed shadow BVH control HDR");
+    let candidate_hdr = finite_rgba(&candidate_frame.0, "indexed shadow BVH candidate HDR");
+    assert!(
+        control_hdr.iter().any(|pixel| pixel[0] > 0.01),
+        "control final HDR must be nontrivial"
+    );
+    assert!(
+        candidate_hdr.iter().any(|pixel| pixel[0] > 0.01),
+        "candidate final HDR must be nontrivial"
+    );
+    assert_eq!(
+        control.1, candidate_frame.1,
+        "indexed shadow BVH changed primary visibility hashes"
+    );
+    assert!(
+        control.0 == candidate_frame.0,
+        "indexed shadow BVH final HDR differs in {hdr_changed} bytes"
+    );
+    println!(
+        "Orbit indexed shadow BVH: primary hashes match; final HDR byte-for-byte (legacyWords={} indexedWords={} hdrBytes={})",
+        legacy.len(),
+        indexed.len(),
+        control.0.len()
+    );
+    if std::env::var("AIR_ORBIT_INDEXED_SHADOW_BVH_PAIRED").as_deref() == Ok("1") {
+        let queries = device.create_query_set(&wgpu::QuerySetDescriptor {
+            label: Some("orbit-indexed-shadow-bvh-paired"),
+            ty: wgpu::QueryType::Timestamp,
+            count: 32,
+        });
+        let make_buffer = |usage| device.create_buffer(&wgpu::BufferDescriptor {
+            label: None,
+            size: 256,
+            usage,
+            mapped_at_creation: false,
+        });
+        let resolve = make_buffer(wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC);
+        let readback = make_buffer(wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ);
+        let captured = baseline
+            .trace
+            .capture_view(device, frame, view, buffers, textures)
+            .unwrap();
+        let candidate_captured = candidate
+            .trace
+            .capture_view(device, frame, view, buffers, textures)
+            .unwrap();
+        for block in 0..4 {
+            for (arm, experiment) in FULL_SCENE_ABBA.into_iter().enumerate() {
+                let mut encoder = device.create_command_encoder(&Default::default());
+                let (active, cap, active_targets, packet) = if experiment {
+                    (
+                        &candidate,
+                        &candidate_captured,
+                        &mut candidate_targets,
+                        indexed.as_slice(),
+                    )
+                } else {
+                    (
+                        &*baseline,
+                        &captured,
+                        &mut *targets,
+                        legacy.as_slice(),
+                    )
+                };
+                buffers
+                    .upload_character(device, queue, packet)
+                    .expect("paired character shadow upload");
+                for sample in 0usize..5 {
+                    let slot = (arm * 8 + sample.saturating_sub(1) * 2) as u32;
+                    if sample > 0 {
+                        encoder.write_timestamp(&queries, slot);
+                    }
+                    buffers
+                        .encode_surface_rebase(device, &mut encoder, surface_shift)
+                        .unwrap();
+                    active
+                        .encode_with_character(
+                            device,
+                            &mut encoder,
+                            cap,
+                            active_targets,
+                            options,
+                            Some(CharacterComposition {
+                                pass: &character.pass,
+                                uniforms: character_uniforms,
+                                materials: textures,
+                            }),
+                        )
+                        .unwrap();
+                    if sample > 0 {
+                        encoder.write_timestamp(&queries, slot + 1);
+                    }
+                }
+                queue.submit([encoder.finish()]);
+            }
+            let mut encoder = device.create_command_encoder(&Default::default());
+            encoder.resolve_query_set(&queries, 0..32, &resolve, 0);
+            encoder.copy_buffer_to_buffer(&resolve, 0, &readback, 0, 256);
+            queue.submit([encoder.finish()]);
+            let bytes = mapped(device, &readback);
+            let samples: Vec<f64> = bytes
+                .chunks_exact(16)
+                .map(|p| {
+                    let start = u64::from_le_bytes(p[..8].try_into().unwrap());
+                    let end = u64::from_le_bytes(p[8..].try_into().unwrap());
+                    assert!(end > start, "Non-positive indexed shadow BVH paired sample");
+                    (end - start) as f64 * f64::from(queue.get_timestamp_period()) / 1e6
+                })
+                .collect();
+            println!(
+                "Orbit indexed shadow BVH paired ABBA block={block} wholeGraphMs={samples:?}"
+            );
+        }
+    }
 }
 
 fn packaged_orbit_derivative_dir(project_root: &std::path::Path) -> std::path::PathBuf {

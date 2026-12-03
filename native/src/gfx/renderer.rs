@@ -106,6 +106,10 @@ pub struct GpuRenderer {
     spawn_terrain_mipmap_pass: Option<MipmapPass>,
     #[cfg(target_os = "windows")]
     earth_descent_capture: Option<super::earth_descent_capture::EarthDescentCapture>,
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    indexed_shadow_live_admission_logged: bool,
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    indexed_shadow_owner_token: Option<std::sync::Arc<()>>,
 }
 
 /// Extent and wgpu format for imported OpenXR per-eye color targets (windowless bootstrap).
@@ -532,6 +536,10 @@ impl GpuRenderer {
             spawn_terrain_mipmap_pass: None,
             #[cfg(target_os = "windows")]
             earth_descent_capture: None,
+            #[cfg(air_native_indexed_shadow_bvh_runtime)]
+            indexed_shadow_live_admission_logged: false,
+            #[cfg(air_native_indexed_shadow_bvh_runtime)]
+            indexed_shadow_owner_token: None,
         }
     }
 
@@ -727,6 +735,43 @@ impl GpuRenderer {
             PresentationDeviceHealth::install(&session.device),
         );
         Ok((renderer, None))
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    fn indexed_shadow_bvh_live_orbit_window_eligible(&self, scene: &ActiveScene) -> bool {
+        super::native_character::NativeCharacter::indexed_shadow_bvh_live_qa_enabled()
+            && self.has_window_surface()
+            && scene.kind() == GameSceneKind::Orbit
+            && self
+                .graph
+                .as_ref()
+                .is_some_and(|graph| graph.profile == ShaderProfile::WorldDryRelief)
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    fn indexed_shadow_fill_and_upload_resident_dynamic(
+        scene_buffers: &mut super::scene_buffers::SceneBuffers,
+        character: &mut super::native_character::NativeCharacter,
+        queue: &wgpu::Queue,
+        owner_token: &std::sync::Arc<()>,
+    ) -> Result<(), String> {
+        let staging = scene_buffers.indexed_shadow_resident_dynamic_staging_mut(owner_token)?;
+        character
+            .fill_indexed_shadow_dynamic_contiguous(staging)
+            .map_err(|error| format!("Character indexed dynamic fill: {error}"))?;
+        scene_buffers.upload_indexed_shadow_resident_dynamic_staging(queue, owner_token)
+    }
+
+    #[cfg(air_native_indexed_shadow_bvh_runtime)]
+    fn invalidate_indexed_shadow_live_admission(&mut self) {
+        self.scene_buffers.clear_indexed_shadow_live_admission();
+        self.indexed_shadow_owner_token = None;
+        self.indexed_shadow_live_admission_logged = false;
+        if let Some(character) = self.character.as_mut() {
+            let _ = character.set_character_shadow_bvh_prep(
+                super::native_character::CharacterShadowBvhPrep::Legacy,
+            );
+        }
     }
 
     pub fn has_window_surface(&self) -> bool {
@@ -1473,6 +1518,8 @@ impl GpuRenderer {
         };
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
+        #[cfg(air_native_indexed_shadow_bvh_runtime)]
+        self.invalidate_indexed_shadow_live_admission();
         if warmup_request_changed || trace_arm_changed {
             self.graph_session = std::sync::Arc::new(());
             let previous_trace_arm = self.overview_cell_runtime_trace_arm;
@@ -2326,6 +2373,21 @@ impl GpuRenderer {
         if let Some(clock) = prepare_clock.as_mut() {
             clock.mark();
         }
+        #[cfg(air_native_indexed_shadow_bvh_runtime)]
+        let indexed_shadow_orbit_eligible =
+            self.indexed_shadow_bvh_live_orbit_window_eligible(scene);
+        #[cfg(air_native_indexed_shadow_bvh_runtime)]
+        let indexed_shadow_arm_indexed = indexed_shadow_orbit_eligible
+            && super::native_character::NativeCharacter::indexed_shadow_bvh_live_arm_indexed();
+        #[cfg(air_native_indexed_shadow_bvh_runtime)]
+        {
+            self.scene_buffers
+                .set_character_scene_upload_guard(indexed_shadow_arm_indexed);
+        }
+        #[cfg(not(air_native_indexed_shadow_bvh_runtime))]
+        {
+            self.scene_buffers.set_character_scene_upload_guard(false);
+        }
         if draw_scene {
             self.scene_buffers.upload(&self.queue, &scene_gpu);
         }
@@ -2397,12 +2459,27 @@ impl GpuRenderer {
         if let Some(clock) = prepare_clock.as_mut() {
             clock.mark();
         }
+        #[cfg(air_native_indexed_shadow_bvh_runtime)]
+        if self.scene_buffers.indexed_shadow_live_admitted() && !indexed_shadow_arm_indexed {
+            self.invalidate_indexed_shadow_live_admission();
+        }
         let (character_uniforms, character_cpu_ms) = if draw_scene && ray_ready && !suppress_local_character
         {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
                     character.reset_scene(scene);
                     self.reset_character = false;
+                }
+                #[cfg(air_native_indexed_shadow_bvh_runtime)]
+                {
+                    let desired_prep = if indexed_shadow_arm_indexed {
+                        super::native_character::CharacterShadowBvhPrep::Indexed
+                    } else {
+                        super::native_character::CharacterShadowBvhPrep::Legacy
+                    };
+                    character
+                        .set_character_shadow_bvh_prep(desired_prep)
+                        .map_err(|error| format!("Character shadow BVH prep: {error}"))?;
                 }
                 let mut character_clock = (super::frame_profile::android_character_breakdown_active()
                     && self.frame_profile.is_some())
@@ -2467,15 +2544,80 @@ impl GpuRenderer {
                     )
                 }
                 .map_err(|error| format!("Character preparation: {error}"))?;
-                self.scene_buffers
-                    .upload_character(&self.device, &self.queue, &character.shadow.data)
-                    .map_err(|error| format!("Character BVH upload: {error}"))?;
+                #[cfg(air_native_indexed_shadow_bvh_runtime)]
+                {
+                    if indexed_shadow_arm_indexed {
+                        if !self.scene_buffers.indexed_shadow_live_admitted() {
+                            let packet = character
+                                .indexed_shadow_bvh_seed_pack()
+                                .map_err(|error| format!("Character indexed seed pack: {error}"))?;
+                            let receipt = self
+                                .scene_buffers
+                                .admit_indexed_shadow_resident_seed(
+                                    &self.device,
+                                    &self.queue,
+                                    &packet,
+                                )
+                                .map_err(|error| {
+                                    format!("Character indexed shadow BVH admission: {error}")
+                                })?;
+                            if !self.indexed_shadow_live_admission_logged {
+                                log::info!(
+                                    "indexed shadow BVH live QA admission orbit window WorldDryRelief packet_bytes={} dynamic_upload_bytes={} topology_suffix_words={}",
+                                    receipt.packet_bytes,
+                                    receipt.dynamic_upload_bytes,
+                                    receipt.topology_suffix_words,
+                                );
+                                self.indexed_shadow_live_admission_logged = true;
+                            }
+                            self.indexed_shadow_owner_token =
+                                self.scene_buffers.indexed_shadow_owner_token();
+                        }
+                        let owner_token = self
+                            .indexed_shadow_owner_token
+                            .as_ref()
+                            .ok_or_else(|| {
+                                String::from("Indexed shadow owner token missing after admission")
+                            })?
+                            .clone();
+                        Self::indexed_shadow_fill_and_upload_resident_dynamic(
+                            &mut self.scene_buffers,
+                            character,
+                            &self.queue,
+                            &owner_token,
+                        )
+                        .map_err(|error| format!("Character indexed shadow dynamic upload: {error}"))?;
+                        self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
+                        self.frame_state.character_tri_count = 0.;
+                    } else if indexed_shadow_orbit_eligible {
+                        let legacy = character
+                            .legacy_shadow_bvh_packet()
+                            .map_err(|error| format!("Character legacy BVH packet: {error}"))?;
+                        self.scene_buffers
+                            .upload_character(&self.device, &self.queue, legacy)
+                            .map_err(|error| format!("Character BVH upload: {error}"))?;
+                        self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
+                        self.frame_state.character_tri_count = 0.;
+                    } else {
+                        self.scene_buffers
+                            .upload_character(&self.device, &self.queue, &character.shadow.data)
+                            .map_err(|error| format!("Character BVH upload: {error}"))?;
+                        self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
+                        self.frame_state.character_tri_count = 0.;
+                    }
+                }
+                #[cfg(not(air_native_indexed_shadow_bvh_runtime))]
+                {
+                    self.scene_buffers
+                        .upload_character(&self.device, &self.queue, &character.shadow.data)
+                        .map_err(|error| format!("Character BVH upload: {error}"))?;
+                    self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
+                    self.frame_state.character_tri_count = 0.;
+                }
                 let character_cpu_ms = character_clock.map(|mut clock| {
                     clock.mark();
                     clock.finish()
                 });
-                self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
-                self.frame_state.character_tri_count = 0.;
                 (Some(uniforms), character_cpu_ms)
             } else {
                 (None, None)

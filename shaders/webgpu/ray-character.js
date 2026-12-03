@@ -1,6 +1,59 @@
 (function () {
+  /** Default monolithic ray chunk; must stay byte-identical unless legacy traversal changes. */
   function createRayCharacterWGSL() {
-    return `
+    return RAY_CHARACTER_LEGACY_WGSL;
+  }
+
+  const CHARACTER_INDEXED_SHADOW_BVH_ROUTING = [
+    {
+      marker: 'fn characterBvhQuery(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32, stopOnHit: bool) -> f32 {\n',
+      body: '  if (charIndexedShadowBvhActive()) {\n'
+        + '    return indexedCharacterBvhQuery(ro, rd, maxDist, nodes, stopOnHit);\n'
+        + '  }\n',
+    },
+    {
+      marker: 'fn characterBvhLineVisibilityFast(ro: vec3f, a: vec3f, b: vec3f,\n    nodes: i32, base: i32, physicalRadius: f32) -> f32 {\n',
+      body: '  if (charIndexedShadowBvhActive()) {\n'
+        + '    return indexedCharacterBvhLineVisibilityFast(ro, a, b, nodes, physicalRadius);\n'
+        + '  }\n',
+    },
+    {
+      marker: 'fn characterBvhLineVisibility(ro: vec3f, a: vec3f, b: vec3f,\n    nodes: i32, base: i32, physicalRadius: f32) -> f32 {\n',
+      body: '  if (charIndexedShadowBvhActive()) {\n'
+        + '    return indexedCharacterBvhLineVisibility(ro, a, b, nodes, physicalRadius);\n'
+        + '  }\n',
+    },
+  ];
+
+  function applyIndexedShadowBvhRouting(legacyWgsl) {
+    let routed = legacyWgsl;
+    for (const { marker, body } of CHARACTER_INDEXED_SHADOW_BVH_ROUTING) {
+      if (!routed.includes(marker)) {
+        throw new Error(`Indexed shadow BVH routing: missing marker ${marker.trim()}`);
+      }
+      routed = routed.replace(marker, marker + body);
+    }
+    return routed;
+  }
+
+  /**
+   * Opt-in QA / future native indexed shadow BVH helpers. Reuses characterTris only (no new binds).
+   * Layout (f32 word offsets from buffer base):
+   *   [0]=1.0 tag, [1]=nodeCount, [2]=vertexCount, [3]=-triCount (negative exact),
+   *   [4]=nodeAabbBase, [5]=renderRelBase, [6]=escapeBase, [7]=leafTriBase, [8]=indicesBase
+   * Dynamic: 6 f32/node AABB (lo.xyz, hi.xyz), then 3 f32/vertex render-relative positions.
+   * Static suffix: escape + leafTri as explicit f32 words; triangle corners as bitcast<u32>(characterTris[·]).
+   */
+  function createRayCharacterIndexedShadowBvhWGSL() {
+    return applyIndexedShadowBvhRouting(RAY_CHARACTER_LEGACY_WGSL) + RAY_CHARACTER_INDEXED_SHADOW_BVH_WGSL;
+  }
+
+  /** Indexed query + line helpers only (GPU oracle extracts this slice). */
+  function createRayCharacterIndexedShadowBvhQueryWGSL() {
+    return RAY_CHARACTER_INDEXED_SHADOW_BVH_WGSL;
+  }
+
+  const RAY_CHARACTER_LEGACY_WGSL = `
 fn charTriPos(tri: i32, slot: i32) -> vec3f {
   let b = tri * 16 + slot * 3;
   return vec3f(characterTris[b + 0], characterTris[b + 1], characterTris[b + 2]);
@@ -439,8 +492,249 @@ fn traceCharacter(ro: vec3f, rd: vec3f) -> Hit {
   return hit;
 }
 `;
+
+  const RAY_CHARACTER_INDEXED_SHADOW_BVH_WGSL = `
+const CHARACTER_INDEXED_SHADOW_BVH_TAG: f32 = 1.0;
+
+fn charIndexedShadowBvhHeader(word: u32) -> f32 {
+  return characterTris[word];
+}
+
+fn charIndexedShadowBvhActive() -> bool {
+  return charIndexedShadowBvhHeader(0u) == CHARACTER_INDEXED_SHADOW_BVH_TAG
+    && charIndexedShadowBvhHeader(3u) < 0.0;
+}
+
+fn charIndexedNodeAabbBase() -> u32 {
+  return u32(charIndexedShadowBvhHeader(4u));
+}
+
+fn charIndexedRenderRelBase() -> u32 {
+  return u32(charIndexedShadowBvhHeader(5u));
+}
+
+fn charIndexedEscapeBase() -> u32 {
+  return u32(charIndexedShadowBvhHeader(6u));
+}
+
+fn charIndexedLeafTriBase() -> u32 {
+  return u32(charIndexedShadowBvhHeader(7u));
+}
+
+fn charIndexedIndicesBase() -> u32 {
+  return u32(charIndexedShadowBvhHeader(8u));
+}
+
+fn charIndexedNodeLo(node: i32) -> vec3f {
+  let b = charIndexedNodeAabbBase() + u32(node) * 6u;
+  return vec3f(characterTris[b], characterTris[b + 1u], characterTris[b + 2u]);
+}
+
+fn charIndexedNodeHi(node: i32) -> vec3f {
+  let b = charIndexedNodeAabbBase() + u32(node) * 6u + 3u;
+  return vec3f(characterTris[b], characterTris[b + 1u], characterTris[b + 2u]);
+}
+
+fn charIndexedNodeEscape(node: i32) -> i32 {
+  let b = charIndexedEscapeBase() + u32(node);
+  return i32(characterTris[b]);
+}
+
+fn charIndexedNodeLeafTri(node: i32) -> i32 {
+  let b = charIndexedLeafTriBase() + u32(node);
+  return i32(characterTris[b]);
+}
+
+fn charIndexedTriCornerIndex(tri: i32, corner: u32) -> u32 {
+  let b = charIndexedIndicesBase() + u32(tri) * 3u + corner;
+  return bitcast<u32>(characterTris[b]);
+}
+
+fn charIndexedRenderRelPos(vertexIndex: u32) -> vec3f {
+  let b = charIndexedRenderRelBase() + vertexIndex * 3u;
+  return vec3f(characterTris[b], characterTris[b + 1u], characterTris[b + 2u]);
+}
+
+fn charIndexedNodeEmitterInterval(ro: vec3f, a: vec3f, b: vec3f, tri: i32) -> vec2f {
+  let i0 = charIndexedTriCornerIndex(tri, 0u);
+  let i1 = charIndexedTriCornerIndex(tri, 1u);
+  let i2 = charIndexedTriCornerIndex(tri, 2u);
+  return characterTriangleEmitterInterval(
+    ro, a, b,
+    charIndexedRenderRelPos(i0), charIndexedRenderRelPos(i1), charIndexedRenderRelPos(i2));
+}
+
+fn charIndexedEmitterBoundsOverlap(ro: vec3f, a: vec3f, b: vec3f, node: i32) -> bool {
+  let lo = charIndexedNodeLo(node);
+  let hi = charIndexedNodeHi(node);
+  if (any(hi < min(ro, min(a, b))) || any(lo > max(ro, max(a, b)))) { return false; }
+  let center = (lo + hi) * 0.5;
+  let extent = (hi - lo) * 0.5 + vec3f(0.00001);
+  let plane = cross(a - ro, b - ro);
+  if (abs(dot(plane, center - ro)) > dot(abs(plane), extent)) { return false; }
+  let edges = array<vec3f, 3>(a-ro, b-a, ro-b);
+  let starts = array<vec3f, 3>(ro, a, b);
+  for (var i = 0; i < 3; i++) {
+    let inward = cross(plane, edges[i]);
+    if (dot(inward, center-starts[i]) + dot(abs(inward), extent) < 0.0) { return false; }
   }
+  return true;
+}
+
+fn charIndexedEmitterBoundsInterval(ro: vec3f, axis: vec3f, perp: vec3f,
+    x0: f32, lineLength: f32, node: i32) -> vec2f {
+  return characterProjectEmitterBounds(ro, axis, perp, x0, lineLength,
+    charIndexedNodeLo(node), charIndexedNodeHi(node));
+}
+
+fn indexedCharacterBvhQuery(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, stopOnHit: bool) -> f32 {
+  var node = 0;
+  var best = maxDist;
+  var found = false;
+  loop {
+    if (node >= nodes) { break; }
+    let lo = charIndexedNodeLo(node);
+    let hi = charIndexedNodeHi(node);
+    let parallel = abs(rd) < vec3f(1e-20);
+    let denominator = select(rd, vec3f(1.0), parallel);
+    let t0 = (lo - ro) / denominator;
+    let t1 = (hi - ro) / denominator;
+    let lower = select(min(t0, t1), vec3f(0.001), parallel);
+    let upper = select(max(t0, t1), vec3f(best), parallel);
+    let near = max(0.001, max(lower.x, max(lower.y, lower.z)));
+    let far = min(best, min(upper.x, min(upper.y, upper.z)));
+    let overlap = !any(parallel & ((ro < lo) | (ro > hi)));
+    if (!overlap || near > far) {
+      node = charIndexedNodeEscape(node);
+      continue;
+    }
+    let tri = charIndexedNodeLeafTri(node);
+    if (tri >= 0) {
+      let i0 = charIndexedTriCornerIndex(tri, 0u);
+      let i1 = charIndexedTriCornerIndex(tri, 1u);
+      let i2 = charIndexedTriCornerIndex(tri, 2u);
+      let a = charIndexedRenderRelPos(i0);
+      let c = charIndexedRenderRelPos(i1);
+      let d = charIndexedRenderRelPos(i2);
+      let hit = intersectTriangle(ro, rd, a, c, d);
+      if (hit.x > 0.0 && hit.x < best) {
+        if (stopOnHit) { return hit.x; }
+        best = hit.x;
+        found = true;
+      }
+    }
+    node = node + 1;
+  }
+  return select(-1.0, best, found);
+}
+
+fn indexedCharacterBvhHit(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32) -> f32 {
+  return indexedCharacterBvhQuery(ro, rd, maxDist, nodes, false);
+}
+
+fn indexedCharacterBvhLineVisibilityFast(ro: vec3f, a: vec3f, b: vec3f,
+    nodes: i32, physicalRadius: f32) -> f32 {
+  let delta = b - a;
+  let lineLength = length(delta);
+  if (lineLength < 0.00001) {
+    let d = length(a - ro);
+    if (d <= 0.001) { return 1.0; }
+    return select(1.0, 0.0, indexedCharacterBvhHit(ro, (a-ro)/d, d, nodes) > 0.0);
+  }
+  let axis = delta / lineLength;
+  let ap = a - ro;
+  let x0 = dot(ap, axis);
+  let distance = sqrt(max(dot(ap-axis*x0, ap-axis*x0), max(physicalRadius*physicalRadius, 1e-10)));
+  var intervals: array<vec2f, 16>;
+  var count = 0;
+  var node = 0;
+  loop {
+    if (node >= nodes) { break; }
+    if (!charIndexedEmitterBoundsOverlap(ro, a, b, node)) {
+      node = charIndexedNodeEscape(node); continue;
+    }
+    let tri = charIndexedNodeLeafTri(node);
+    if (CHARACTER_LINE_COVERAGE_CULL && count > 0 && tri < 0) {
+      let projected = charIndexedEmitterBoundsInterval(ro,axis,ap-axis*x0,x0,lineLength,node);
+      var covered = false;
+      for (var i = 0; i < count; i++) {
+        covered = covered || (projected.x >= intervals[i].x && projected.y <= intervals[i].y);
+      }
+      if (covered) { node = charIndexedNodeEscape(node); continue; }
+    }
+    if (tri >= 0) {
+      var interval = charIndexedNodeEmitterInterval(ro, a, b, tri);
+      if (interval.y > interval.x) {
+        var i = 0;
+        loop {
+          if (i >= count) { break; }
+          let other = intervals[i];
+          if (interval.x <= other.y + 0.000001 && interval.y + 0.000001 >= other.x) {
+            interval = vec2f(min(interval.x, other.x), max(interval.y, other.y));
+            count--;
+            intervals[i] = intervals[count];
+          } else { i++; }
+        }
+        if (count == 16) {
+          return -1.0;
+        }
+        intervals[count] = interval;
+        count++;
+      }
+    }
+    node++;
+  }
+  var covered = 0.0;
+  for (var i = 0; i < count; i++) {
+    covered += characterEmitterWeight(intervals[i], x0, lineLength, distance);
+  }
+  return clamp(1.0 - covered / max(characterEmitterWeight(vec2f(0.0, 1.0), x0, lineLength, distance), 1e-20), 0.0, 1.0);
+}
+
+fn indexedCharacterBvhLineVisibility(ro: vec3f, a: vec3f, b: vec3f,
+    nodes: i32, physicalRadius: f32) -> f32 {
+  let fast = indexedCharacterBvhLineVisibilityFast(ro, a, b, nodes, physicalRadius);
+  if (fast >= 0.0) { return fast; }
+  let lineLength = length(b-a);
+  let axis = (b-a) / lineLength;
+  let ap = a-ro;
+  let x0 = dot(ap, axis);
+  let distance = sqrt(max(dot(ap-axis*x0, ap-axis*x0), max(physicalRadius*physicalRadius, 1e-10)));
+  var pending: array<vec2f, 24>;
+  pending[0] = vec2f(0.5, 1.0);
+  pending[1] = vec2f(0.0, 0.5);
+  var count = 2;
+  var visible = 0.0;
+  loop {
+    if (count == 0) { break; }
+    count--;
+    let interval = pending[count];
+    let start = a + (b-a)*interval.x;
+    let end = a + (b-a)*interval.y;
+    let value = indexedCharacterBvhLineVisibilityFast(ro,start,end,nodes,physicalRadius);
+    if (value >= 0.0) {
+      visible += value * characterEmitterWeight(interval,x0,lineLength,distance);
+    } else if (interval.y-interval.x <= 0.000001) {
+      let toLight = (start+end)*0.5-ro;
+      let d = length(toLight);
+      if (d <= 0.001 || indexedCharacterBvhHit(ro,toLight/max(d,0.001),d,nodes)<0.0) {
+        visible += characterEmitterWeight(interval,x0,lineLength,distance);
+      }
+    } else {
+      let middle = (interval.x+interval.y)*0.5;
+      pending[count] = vec2f(middle,interval.y);
+      pending[count+1] = vec2f(interval.x,middle);
+      count+=2;
+    }
+  }
+  return clamp(visible/max(characterEmitterWeight(vec2f(0.0,1.0),x0,lineLength,distance),1e-20),0.0,1.0);
+}
+`;
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};
-  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, { createRayCharacterWGSL });
+  window.EngineShaderChunks.webgpuRay = Object.assign(window.EngineShaderChunks.webgpuRay || {}, {
+    createRayCharacterWGSL,
+    createRayCharacterIndexedShadowBvhWGSL,
+    createRayCharacterIndexedShadowBvhQueryWGSL,
+  });
 })();

@@ -486,6 +486,79 @@ impl ProFrameGraph {
 
     /// Opt-in QA: production trace/output with substituted Direct prepare and Atmosphere only.
     #[cfg(test)]
+    #[cfg(test)]
+    pub(crate) async fn new_for_indexed_shadow_qa_overrides(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+        trace_source: &str,
+        direct_overrides: &[(&str, &'static str)],
+        atmosphere_source: Option<&'static str>,
+        output_source: Option<&'static str>,
+    ) -> Result<Self, String> {
+        progress.start("trace");
+        let trace = match ProTracePass::new_for_qa_trace_wgsl(device, trace_source).await {
+            Ok(p) => {
+                progress.ready("trace");
+                p
+            }
+            Err(e) => {
+                progress.failed("trace");
+                return Err(e);
+            }
+        };
+        let direct = ProTransportPass::new_for_qa_transport_overrides(
+            device,
+            profile,
+            TransportKind::Direct,
+            progress,
+            direct_overrides,
+        )
+        .await?;
+        let atmosphere = match atmosphere_source {
+            Some(source) => {
+                ProImagePass::new_for_qa_atmosphere_wgsl(device, profile, source, progress).await?
+            }
+            None => {
+                ProImagePass::new_reporting(device, profile, ImagePassKind::Atmosphere, progress)
+                    .await?
+            }
+        };
+        let output = match output_source {
+            Some(source) => {
+                ProImagePass::new_reporting_with_source(
+                    device,
+                    profile,
+                    ImagePassKind::Output,
+                    progress,
+                    Some(source),
+                )
+                .await?
+            }
+            None => {
+                ProImagePass::new_reporting(device, profile, ImagePassKind::Output, progress).await?
+            }
+        };
+        Ok(Self {
+            owner: std::sync::Arc::new(()),
+            profile,
+            trace,
+            direct,
+            atmosphere,
+            output,
+            reflection: None,
+            early_glass: None,
+            glossy: None,
+            indirect: None,
+            dof: None,
+            revision: 0,
+            progressive_cloud_boot: false,
+            progressive_cloud_canonical: false,
+            graph_session: None,
+        })
+    }
+
+    #[cfg(test)]
     pub async fn new_for_interval_shader_qa(
         device: &wgpu::Device,
         direct_prepare: &'static str,
@@ -1130,5 +1203,220 @@ impl ProFrameGraph {
             p.stamp(encoder, 9);
         }
         Ok(())
+    }
+}
+
+/// Opt-in Orbit fixed-frame A/B for header-indexed character shadow BVH (`cfg(test)` only).
+#[cfg(test)]
+pub(crate) mod indexed_shadow_bvh_orbit_qa {
+    use super::{
+        ImagePassKind, OptionalKind, OptionalPasses, ProFrameGraph, ProImagePass, ProTracePass,
+        ProTransportPass, ShaderProfile, ShaderProgress, TransportKind,
+    };
+    use std::collections::HashMap;
+    use std::path::{Path, PathBuf};
+
+    const MANIFEST_REL: &str = "qa/world-dry-relief-indexed-shadow-bvh-manifest.json";
+
+    pub fn orbit_indexed_shadow_bvh_ab_selected() -> bool {
+        std::env::var("AIR_ORBIT_INDEXED_SHADOW_BVH_AB").as_deref() == Ok("1")
+    }
+
+    pub fn qa_shader_root() -> Result<PathBuf, String> {
+        let root = std::env::var_os("AIR_NATIVE_SHADER_QA_ROOT")
+            .ok_or("Set AIR_NATIVE_SHADER_QA_ROOT to the indexed-bvh-orbit profile root")?;
+        let path = PathBuf::from(root);
+        if !path.join(MANIFEST_REL).is_file() {
+            return Err(format!(
+                "Missing {MANIFEST_REL} under AIR_NATIVE_SHADER_QA_ROOT ({path:?})"
+            ));
+        }
+        Ok(path)
+    }
+
+    pub fn narrow_gate() -> bool {
+        std::env::var("AIR_ORBIT_INDEXED_SHADOW_BVH_NARROW").as_deref() == Ok("1")
+    }
+
+    fn leak_wgsl(contents: String) -> &'static str {
+        Box::leak(contents.into_boxed_str())
+    }
+
+    fn read_qa_wgsl(root: &Path, rel: &str) -> Result<String, String> {
+        let path = root.join(rel.replace('/', std::path::MAIN_SEPARATOR_STR));
+        std::fs::read_to_string(&path).map_err(|e| format!("read {path:?}: {e}"))
+    }
+
+    fn stage_overrides_for_graph(
+        profile: ShaderProfile,
+        root: &Path,
+        manifest: &serde_json::Value,
+        graph_id: &str,
+        narrow: bool,
+        bucket: &mut HashMap<String, &'static str>,
+    ) -> Result<usize, String> {
+        if narrow && graph_id != "direct" {
+            return Ok(0);
+        }
+        let graphs = manifest["profile"]["graphs"]
+            .as_array()
+            .ok_or("manifest missing profile.graphs")?;
+        let graph = graphs
+            .iter()
+            .find(|g| g["id"].as_str() == Some(graph_id))
+            .ok_or_else(|| format!("manifest missing graph {graph_id}"))?;
+        let baseline = profile.graph(graph_id)?;
+        let stages = graph["stages"].as_array().ok_or("missing stages")?;
+        let mut loaded = 0_usize;
+        for stage in stages {
+            let stage_id = stage["id"].as_str().ok_or("missing stage id")?;
+            let qa_file = stage["file"].as_str().ok_or("missing qa stage file")?;
+            let baseline_file = baseline["stages"]
+                .as_array()
+                .ok_or("missing baseline stages")?
+                .iter()
+                .find(|s| s["id"].as_str() == Some(stage_id))
+                .and_then(|s| s["file"].as_str())
+                .ok_or_else(|| format!("baseline missing stage {stage_id}"))?;
+            let qa_source = read_qa_wgsl(root, qa_file)?;
+            let base_source = profile.source(baseline_file)?;
+            if qa_source == base_source {
+                continue;
+            }
+            bucket.insert(stage_id.to_string(), leak_wgsl(qa_source));
+            loaded += 1;
+        }
+        Ok(loaded)
+    }
+
+    pub fn collect_stage_overrides(
+        profile: ShaderProfile,
+        root: &Path,
+        narrow: bool,
+    ) -> Result<(HashMap<String, &'static str>, usize), String> {
+        let manifest: serde_json::Value = serde_json::from_str(&read_qa_wgsl(root, MANIFEST_REL)?)
+            .map_err(|e| format!("manifest json: {e}"))?;
+        let mut overrides = HashMap::new();
+        let mut total = 0_usize;
+        for graph_id in ["direct", "glass", "specular", "glossy"] {
+            total += stage_overrides_for_graph(profile, root, &manifest, graph_id, narrow, &mut overrides)?;
+        }
+        let trace_rel = manifest["profile"]["traceFile"]
+            .as_str()
+            .ok_or("missing profile.traceFile")?;
+        let qa_trace = read_qa_wgsl(root, trace_rel)?;
+        let base_trace = profile.trace_source()?;
+        if qa_trace != base_trace {
+            overrides.insert("__trace__".into(), leak_wgsl(qa_trace));
+            total += 1;
+        }
+        for pass_id in ["atmosphere", "output"] {
+            if narrow {
+                continue;
+            }
+            let passes = manifest["profile"]["passes"]
+                .as_array()
+                .ok_or("missing passes")?;
+            let pass = passes
+                .iter()
+                .find(|p| p["id"].as_str() == Some(pass_id))
+                .ok_or_else(|| format!("manifest missing pass {pass_id}"))?;
+            let qa_file = pass["file"].as_str().ok_or("missing pass file")?;
+            let qa_source = read_qa_wgsl(root, qa_file)?;
+            let baseline_pass = profile.atomic_pass(pass_id)?;
+            let base_file = baseline_pass["file"]
+                .as_str()
+                .ok_or("missing baseline pass file")?;
+            let base_source = profile.source(base_file)?;
+            if qa_source != base_source {
+                overrides.insert(format!("__pass_{pass_id}__"), leak_wgsl(qa_source));
+                total += 1;
+            }
+        }
+        Ok((overrides, total))
+    }
+
+    fn transport_override_slice<'a>(
+        overrides: &'a HashMap<String, &'static str>,
+        kind: TransportKind,
+    ) -> Vec<(&'a str, &'static str)> {
+        let graph_id = kind.id();
+        let graph_stages: Vec<String> = ShaderProfile::WorldDryRelief
+            .graph(graph_id)
+            .ok()
+            .and_then(|g| g["stages"].as_array().cloned())
+            .map(|stages| {
+                stages
+                    .iter()
+                    .filter_map(|s| s["id"].as_str().map(str::to_owned))
+                    .collect()
+            })
+            .unwrap_or_default();
+        graph_stages
+            .iter()
+            .filter_map(|id| overrides.get_key_value(id).map(|(key, src)| (key.as_str(), *src)))
+            .collect()
+    }
+
+    pub async fn compile_indexed_shadow_candidate_graph(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+        overrides: &HashMap<String, &'static str>,
+    ) -> Result<ProFrameGraph, String> {
+        let trace_source = overrides
+            .get("__trace__")
+            .copied()
+            .unwrap_or_else(|| profile.trace_source().expect("trace source"));
+        let mut graph = ProFrameGraph::new_for_indexed_shadow_qa_overrides(
+            device,
+            profile,
+            progress,
+            trace_source,
+            &transport_override_slice(overrides, TransportKind::Direct),
+            overrides.get("__pass_atmosphere__").copied(),
+            overrides.get("__pass_output__").copied(),
+        )
+        .await?;
+        graph.attach(
+            compile_indexed_shadow_reflections(device, profile, progress, overrides, narrow_gate())
+                .await?,
+        );
+        Ok(graph)
+    }
+
+    pub async fn compile_indexed_shadow_reflections(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+        overrides: &HashMap<String, &'static str>,
+        narrow: bool,
+    ) -> Result<OptionalPasses, String> {
+        if narrow {
+            return OptionalPasses::compile(device, profile, OptionalKind::Reflections, progress).await;
+        }
+        let glass = if profile.primary_transmission() {
+            Some(
+                ProTransportPass::new_for_qa_transport_overrides(
+                    device,
+                    profile,
+                    TransportKind::Glass,
+                    progress,
+                    &transport_override_slice(overrides, TransportKind::Glass),
+                )
+                .await?,
+            )
+        } else {
+            None
+        };
+        let specular = ProTransportPass::new_for_qa_transport_overrides(
+            device,
+            profile,
+            TransportKind::Specular,
+            progress,
+            &transport_override_slice(overrides, TransportKind::Specular),
+        )
+        .await?;
+        Ok(OptionalPasses::Reflections { glass, specular })
     }
 }
