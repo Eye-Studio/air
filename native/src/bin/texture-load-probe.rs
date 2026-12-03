@@ -7,6 +7,7 @@ mod platform;
 #[path = "../gfx/textures.rs"]
 mod textures;
 
+use air_native::world;
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
 use textures::orbit_world_texture_derivative::{

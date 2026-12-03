@@ -18,6 +18,9 @@ mod touch;
 mod math;
 #[path = "../scene/mod.rs"]
 mod scene;
+#[cfg(feature = "native-jolt")]
+#[path = "../physics/mod.rs"]
+mod physics;
 #[path = "../gfx/scene_buffers.rs"]
 mod scene_buffers;
 #[path = "../settings.rs"]

@@ -21,6 +21,9 @@ mod pipelines;
 mod pro_trace;
 #[path = "../scene/mod.rs"]
 mod scene;
+#[cfg(feature = "native-jolt")]
+#[path = "../physics/mod.rs"]
+mod physics;
 #[path = "../gfx/scene_buffers.rs"]
 mod scene_buffers;
 #[path = "../gfx/shader_profile.rs"]
