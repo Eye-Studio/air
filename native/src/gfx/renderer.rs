@@ -39,6 +39,72 @@ use crate::gfx::textures::SceneTextures;
 use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
 use crate::presentation::EyeProjection;
 use crate::scene::{ActiveScene, GameSceneKind, SceneGpuData};
+
+/// Windowed Orbit CPU `surface.present` cadence (not display FPS); inert unless frame profile is on.
+#[derive(Default)]
+struct OrbitWindowPresentCadence {
+    scene_activation: u64,
+    first_base_logged: bool,
+    warmup_started: Option<std::time::Instant>,
+    previous_present: Option<std::time::Instant>,
+    gap: OrbitOptionalPresentGapTrack,
+}
+
+#[derive(Default)]
+struct OrbitOptionalPresentGapTrack {
+    tracking: bool,
+    post_worker_tail: bool,
+    kind: Option<OptionalKind>,
+    max_interval_ms: f64,
+    over_100ms_count: u16,
+    over_100ms_logs: u8,
+}
+
+const ORBIT_PRESENT_GAP_MS: f64 = 100.0;
+const ORBIT_PRESENT_GAP_LOG_BUDGET: u8 = 8;
+
+impl OrbitOptionalPresentGapTrack {
+    fn begin(&mut self, kind: OptionalKind) {
+        self.tracking = true;
+        self.post_worker_tail = false;
+        self.kind = Some(kind);
+        self.max_interval_ms = 0.0;
+        self.over_100ms_count = 0;
+        self.over_100ms_logs = 0;
+    }
+
+    fn finish_session(&mut self) {
+        if let Some(kind) = self.kind.take() {
+            log::info!(
+                "frame-profile orbit CPU present-cadence optional-warmup {kind:?} max-ms={:.3} over-100ms-count={} (not display FPS)",
+                self.max_interval_ms,
+                self.over_100ms_count
+            );
+        }
+        self.tracking = false;
+        self.post_worker_tail = false;
+        self.max_interval_ms = 0.0;
+        self.over_100ms_count = 0;
+        self.over_100ms_logs = 0;
+    }
+
+    fn note_interval(&mut self, interval_ms: f64) {
+        if interval_ms > self.max_interval_ms {
+            self.max_interval_ms = interval_ms;
+        }
+        if interval_ms > ORBIT_PRESENT_GAP_MS {
+            self.over_100ms_count = self.over_100ms_count.saturating_add(1);
+            if self.over_100ms_logs < ORBIT_PRESENT_GAP_LOG_BUDGET {
+                self.over_100ms_logs += 1;
+                if let Some(kind) = self.kind {
+                    log::info!(
+                        "frame-profile orbit CPU present-cadence optional-warmup {kind:?} gap-ms={interval_ms:.3} (not display FPS)"
+                    );
+                }
+            }
+        }
+    }
+}
 use crate::settings::Settings;
 use crate::ui::UiLayer;
 
@@ -106,6 +172,7 @@ pub struct GpuRenderer {
     spawn_terrain_mipmap_pass: Option<MipmapPass>,
     #[cfg(target_os = "windows")]
     earth_descent_capture: Option<super::earth_descent_capture::EarthDescentCapture>,
+    orbit_window_present_cadence: OrbitWindowPresentCadence,
 }
 
 /// Extent and wgpu format for imported OpenXR per-eye color targets (windowless bootstrap).
@@ -532,7 +599,93 @@ impl GpuRenderer {
             spawn_terrain_mipmap_pass: None,
             #[cfg(target_os = "windows")]
             earth_descent_capture: None,
+            orbit_window_present_cadence: OrbitWindowPresentCadence::default(),
         }
+    }
+
+    fn optional_glass_specular_worker(&self) -> Option<OptionalKind> {
+        self.optional_job.as_ref().and_then(|(_, kind, _, _)| {
+            matches!(kind, OptionalKind::Glass | OptionalKind::Specular).then_some(*kind)
+        })
+    }
+
+    fn reset_orbit_window_present_cadence(&mut self, scene_activation: u64) {
+        self.orbit_window_present_cadence = OrbitWindowPresentCadence {
+            scene_activation,
+            ..OrbitWindowPresentCadence::default()
+        };
+    }
+
+    fn note_orbit_optional_glass_specular_worker_started(&mut self, kind: OptionalKind) {
+        if self.frame_profile.is_none() {
+            return;
+        }
+        self.orbit_window_present_cadence.gap.begin(kind);
+    }
+
+    fn note_orbit_optional_glass_specular_worker_finished(&mut self, kind: OptionalKind) {
+        if self.frame_profile.is_none() {
+            return;
+        }
+        if self.orbit_window_present_cadence.gap.tracking
+            && self.orbit_window_present_cadence.gap.kind == Some(kind)
+        {
+            self.orbit_window_present_cadence.gap.tracking = false;
+            self.orbit_window_present_cadence.gap.post_worker_tail = true;
+        }
+    }
+
+    fn record_orbit_window_surface_present_cadence(
+        &mut self,
+        scene: &ActiveScene,
+        draw_scene: bool,
+        ray_ready: bool,
+    ) {
+        if self.frame_profile.is_none() || !self.has_window_surface() {
+            return;
+        }
+        if scene.kind() != GameSceneKind::Orbit {
+            return;
+        }
+        if self.orbit_window_present_cadence.scene_activation != self.scene_activation {
+            self.reset_orbit_window_present_cadence(self.scene_activation);
+        }
+        let now = std::time::Instant::now();
+        if draw_scene
+            && ray_ready
+            && !self.orbit_window_present_cadence.first_base_logged
+        {
+            self.orbit_window_present_cadence.first_base_logged = true;
+            if let Some(warmup_start) = self.orbit_window_present_cadence.warmup_started {
+                let since_ms = (now - warmup_start).as_secs_f64() * 1000.0;
+                log::info!(
+                    "frame-profile orbit CPU present-cadence first-base-present-ms={since_ms:.3} since-warmup-start (not display FPS)"
+                );
+            }
+        }
+        if let Some(kind) = self.optional_glass_specular_worker() {
+            if !self.orbit_window_present_cadence.gap.tracking
+                || self.orbit_window_present_cadence.gap.kind != Some(kind)
+            {
+                self.orbit_window_present_cadence.gap.begin(kind);
+            }
+        }
+        let gap_active = self.orbit_window_present_cadence.gap.tracking
+            || self.orbit_window_present_cadence.gap.post_worker_tail;
+        if gap_active {
+            if let Some(previous) = self.orbit_window_present_cadence.previous_present {
+                let interval_ms = (now - previous).as_secs_f64() * 1000.0;
+                self.orbit_window_present_cadence
+                    .gap
+                    .note_interval(interval_ms);
+                if self.orbit_window_present_cadence.gap.post_worker_tail
+                    && self.optional_glass_specular_worker().is_none()
+                {
+                    self.orbit_window_present_cadence.gap.finish_session();
+                }
+            }
+        }
+        self.orbit_window_present_cadence.previous_present = Some(now);
     }
 
     pub async fn new(window: Arc<Window>) -> Result<(Self, UiLayer), String> {
@@ -922,6 +1075,11 @@ impl GpuRenderer {
 
     pub fn poll_ray_warmup(&mut self) -> bool {
         let mut became_ready = false;
+        let warmup_started = if self.frame_profile.is_some() {
+            self.ray_warmup_started_at()
+        } else {
+            None
+        };
         let warmup_job = self.ray_warmup.running_job();
         let session = self.graph_session.clone();
         if let Some(result) = poll_ray_warmup(&mut self.ray_warmup) {
@@ -939,6 +1097,10 @@ impl GpuRenderer {
             } else {
             match result {
                 Ok(ready) => {
+                    if let Some(started) = warmup_started {
+                        self.reset_orbit_window_present_cadence(self.scene_activation);
+                        self.orbit_window_present_cadence.warmup_started = Some(started);
+                    }
                     self.scene_textures = ready.scene_textures;
                     self.frame_state.terrain_tile =
                         ready.earth_spawn_terrain_tile.unwrap_or([0.0; 4]);
@@ -1006,6 +1168,8 @@ impl GpuRenderer {
                 });
         if let Some(result) = optional_result {
             let (request, kind, _, job_session) = self.optional_job.take().unwrap();
+            let glass_specular_finished =
+                matches!(kind, OptionalKind::Glass | OptionalKind::Specular);
             let session = self.graph_session.clone();
             let accepted = request == self.requested_warmup
                 && std::sync::Arc::ptr_eq(&job_session, &session)
@@ -1055,6 +1219,9 @@ impl GpuRenderer {
                         }
                     }
                 }
+            }
+            if accepted && glass_specular_finished {
+                self.note_orbit_optional_glass_specular_worker_finished(kind);
             }
         }
         if self.queued_warmup && !self.ray_warmup.is_running() && self.optional_job.is_none() {
@@ -1269,7 +1436,12 @@ impl GpuRenderer {
                     pollster::block_on(OptionalPasses::compile(&device, profile, kind, &progress));
                 let _ = tx.send(result);
             }) {
-            Ok(_) => self.optional_job = Some((request, kind, rx, self.graph_session.clone())),
+            Ok(_) => {
+                self.optional_job = Some((request, kind, rx, self.graph_session.clone()));
+                if matches!(kind, OptionalKind::Glass | OptionalKind::Specular) {
+                    self.note_orbit_optional_glass_specular_worker_started(kind);
+                }
+            }
             Err(e) => self
                 .optional_failures
                 .push((kind, format!("Shader worker: {e}"))),
@@ -1494,6 +1666,7 @@ impl GpuRenderer {
             self.graph_targets = None;
             self.optional_failures.clear();
             self.progress = ShaderProgress::default();
+            self.reset_orbit_window_present_cadence(self.scene_activation);
             self.scene_buffers = replacement_buffers.expect("Changed warmup has prepared scene buffers");
         }
         commit_scene_global_relief(
@@ -1742,6 +1915,7 @@ impl GpuRenderer {
         }
         self.commit_gameplay_frame_state(&prepared, draw_scene);
         output.present();
+        self.record_orbit_window_surface_present_cadence(scene, draw_scene, ray_ready);
         if draw_scene && ray_ready {
             if let Some(p) = &mut self.frame_profile {
                 let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.;
