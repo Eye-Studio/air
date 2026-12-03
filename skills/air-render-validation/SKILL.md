@@ -62,6 +62,12 @@ The common Direct graph now owns this opt-in. The browser Earth URL accepts
 `primarySkyBudgetQA=1`; only scalar, dry, global-relief, cloud-transport-off
 banks can change. Web source routing tests and native Cargo/Naga pass; no
 browser HDR/FPS claim until an actual WebGPU comparison runs.
+Dawn node-webgpu 0.6.2 D3D12 on RTX 3060 Ti created both Direct Prepare
+pipelines with validation scopes and auto layout: overview 3.76/4.54 s,
+single-point-v3 with point sample fusion and support step 13.72/15.82 s
+(base/candidate, one launch each, not cache-controlled). Keep the Dawn
+instance alive through pipeline completion. These are isolated pipeline
+compilation checks, not dispatch, browser startup, image or FPS gates.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
