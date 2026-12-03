@@ -218,7 +218,16 @@ for (const kind of ['specular', 'glossy']) {
       const withPlanet = restorePlanetImageryHistory(restoreOrbitalDimensionHistory(
         restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection, true)), true));
       assert.equal(withPlanet.split(terrainArrayDecl).length, 2, 'one terrain array binding for frozen projection');
-      const historical = restoreSkyBodyReuseHistory(withPlanet.replace(terrainArrayDecl, terrain2dDecl));
+      const bmngTail = compact(
+        '// Native opt-in cross-level BMNG: x=weight + 10\u00d7primaryPhysical (0|1); y/z/w unused (zero); secondary layer = 1 \u2212 primaryPhysical; all-zero weight => single physical layer 0.\n'
+        + 'bmngTerrainBlend: vec4f,\n'
+        + '// Exact secondary window [latMax, lonMin, lonMax, latMin] when standby is GPU-ready; all-zero => no secondary sampling.\n'
+        + 'bmngTerrainSecondaryBounds: vec4f,',
+      );
+      assert.equal(withPlanet.split(bmngTail).length, 2, 'one exact BMNG uniform tail for frozen projection');
+      const historical = restoreSkyBodyReuseHistory(
+        withPlanet.replace(terrainArrayDecl, terrain2dDecl).replace(bmngTail, ''),
+      );
       assert.equal(createHash('sha256').update(restoreEyeProjectionHistory(historical)).digest('hex'), projectionHashes[file]);
       for (const [from, to] of [
         ['tangents.x+u*', 'tangents.x-u*'],

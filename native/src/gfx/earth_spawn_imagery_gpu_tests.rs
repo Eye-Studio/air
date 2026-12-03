@@ -18,10 +18,14 @@ use crate::gfx::{
 use crate::scene::pack_scene_gpu;
 use crate::gfx::indexed_bmng_imagery_residency_host::NativeIndexedBmngImageryResidencyHost;
 use crate::world::earth_spawn_imagery::{self, SPAWN_TERRAIN_TILE};
+use crate::gfx::textures::{BMNG_TERRAIN_ACTIVE_LAYER, BMNG_TERRAIN_STANDBY_LAYER};
 use crate::world::indexed_bmng_imagery::{
     contains_point_in_z7_window, imagery_window_at_z7, indexed_bmng_pack_root_rel,
+    indexed_bmng_window_at,
 };
-use crate::world::indexed_bmng_imagery_residency::IndexedBmngImageryLiveContext;
+use crate::world::indexed_bmng_imagery_residency::{
+    bmng_cross_level_weight_from_blend, bmng_primary_physical_from_blend, IndexedBmngImageryLiveContext,
+};
 use std::path::PathBuf;
 
 const WIDTH: u32 = 1;
@@ -155,6 +159,206 @@ fn primary_center_planet_hit(device: &wgpu::Device, queue: &wgpu::Queue, texture
 
 fn rgb_l1(a: [f32; 4], b: [f32; 4]) -> f32 {
     (a[0] - b[0]).abs() + (a[1] - b[1]).abs() + (a[2] - b[2]).abs()
+}
+
+fn fnv1a64(bytes: &[u8]) -> u64 {
+    let mut hash = 0xcbf29ce484222325u64;
+    for &b in bytes {
+        hash ^= u64::from(b);
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    hash
+}
+
+/// Production BMNG terrain arrays omit `COPY_SRC`; observe mip0 via compute load.
+struct TerrainLayerObserver {
+    pipeline: wgpu::ComputePipeline,
+    layer_uniform: wgpu::Buffer,
+    bind_layout: wgpu::BindGroupLayout,
+}
+
+impl TerrainLayerObserver {
+    fn new(device: &wgpu::Device) -> Self {
+        let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("bmng-terrain-layer-observer"),
+            source: wgpu::ShaderSource::Wgsl(
+                r#"
+struct Layer { index: u32, pad0: u32, pad1: u32, pad2: u32 }
+@group(0) @binding(0) var source: texture_2d_array<f32>;
+@group(0) @binding(1) var<storage, read_write> result: array<u32>;
+@group(0) @binding(2) var<uniform> layer: Layer;
+@compute @workgroup_size(8, 8)
+fn main(@builtin(global_invocation_id) id: vec3<u32>) {
+    let size = textureDimensions(source);
+    if (id.x >= size.x || id.y >= size.y) { return; }
+    result[id.y * size.x + id.x] = pack4x8unorm(textureLoad(source, vec2<i32>(id.xy), i32(layer.index), 0));
+}
+"#
+                .into(),
+            ),
+        });
+        let bind_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("bmng-terrain-layer-observer-layout"),
+            entries: &[
+                wgpu::BindGroupLayoutEntry {
+                    binding: 0,
+                    visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: false },
+                        view_dimension: wgpu::TextureViewDimension::D2Array,
+                        multisampled: false,
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 1,
+                    visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Storage { read_only: false },
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                },
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2,
+                    visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                },
+            ],
+        });
+        let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+            label: Some("bmng-terrain-layer-observer"),
+            bind_group_layouts: &[&bind_layout],
+            push_constant_ranges: &[],
+        });
+        let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("bmng-terrain-layer-observer"),
+            layout: Some(&pipeline_layout),
+            module: &shader,
+            entry_point: Some("main"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        let layer_uniform = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("bmng-terrain-layer-index"),
+            size: 16,
+            usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        Self {
+            pipeline,
+            layer_uniform,
+            bind_layout,
+        }
+    }
+
+    fn read_mip0(
+        &self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        texture: &wgpu::Texture,
+        layer: u32,
+    ) -> Vec<u8> {
+        assert!(layer < texture.depth_or_array_layers());
+        queue.write_buffer(&self.layer_uniform, 0, bytemuck::bytes_of(&[layer, 0u32, 0, 0]));
+        let width = texture.width();
+        let height = texture.height();
+        let size = (width * height * 4) as u64;
+        let output = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("bmng-layer-observer-storage"),
+            size,
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        let read = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("bmng-layer-observer-readback"),
+            size,
+            usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let view = texture.create_view(&wgpu::TextureViewDescriptor {
+            dimension: Some(wgpu::TextureViewDimension::D2Array),
+            mip_level_count: Some(1),
+            ..Default::default()
+        });
+        let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("bmng-layer-observer-group"),
+            layout: &self.bind_layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::TextureView(&view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: output.as_entire_binding(),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: self.layer_uniform.as_entire_binding(),
+                },
+            ],
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        {
+            let mut pass = encoder.begin_compute_pass(&Default::default());
+            pass.set_pipeline(&self.pipeline);
+            pass.set_bind_group(0, &group, &[]);
+            pass.dispatch_workgroups(width.div_ceil(8), height.div_ceil(8), 1);
+        }
+        encoder.copy_buffer_to_buffer(&output, 0, &read, 0, size);
+        queue.submit([encoder.finish()]);
+        let (tx, rx) = std::sync::mpsc::channel();
+        read.slice(..)
+            .map_async(wgpu::MapMode::Read, move |result| {
+                let _ = tx.send(result);
+            });
+        device.poll(wgpu::Maintain::Wait);
+        rx.recv_timeout(std::time::Duration::from_secs(30))
+            .unwrap()
+            .unwrap();
+        let mapped = read.slice(..).get_mapped_range();
+        let mut pixels = vec![0u8; (width * height * 4) as usize];
+        for i in 0..(width * height) as usize {
+            let packed = u32::from_le_bytes(mapped[i * 4..(i + 1) * 4].try_into().unwrap());
+            for c in 0..4 {
+                pixels[i * 4 + c] = ((packed >> (c * 8)) & 0xff) as u8;
+            }
+        }
+        drop(mapped);
+        read.unmap();
+        pixels
+    }
+}
+
+fn assert_hdr_strictly_between(mid: [f32; 4], lo: [f32; 4], hi: [f32; 4], label: &str) {
+    for ch in 0..3 {
+        let (a, b) = (lo[ch], hi[ch]);
+        let (min_v, max_v) = if a <= b { (a, b) } else { (b, a) };
+        assert!(
+            mid[ch] > min_v + 1.0e-5 && mid[ch] < max_v - 1.0e-5,
+            "{label} channel {ch}: {:?} not strictly between {:?} and {:?}",
+            mid,
+            lo,
+            hi
+        );
+    }
+}
+
+fn nadir_camera_for_footprint(radial: [f32; 3], fov_deg: f32, render_height: f32, footprint_m: f32) -> ViewState {
+    let metres_per_pixel =
+        super::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint(
+            1.0,
+            fov_deg,
+            render_height,
+        );
+    geodetic_nadir_view(radial, footprint_m / metres_per_pixel)
 }
 
 struct ImageryHarness {
@@ -585,12 +789,19 @@ fn native_indexed_bmng_imagery_readback_gpu() {
         assert!(host.owner().has_pending_publication(), "indexed admission did not finish");
     };
     let publish = |host: &mut NativeIndexedBmngImageryResidencyHost, frame: &mut FrameState| {
+        let footprint = super::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint(
+            ALT_M,
+            frame.fov,
+            HEIGHT as f32,
+        );
         host.publish_frame_boundary(
             &harness.device,
             &harness.queue,
             &harness.textures,
             frame,
             IndexedBmngImageryLiveContext { scene_activation: 1 },
+            footprint,
+            BODY_RADIUS as f32,
         )
         .expect("indexed runtime frame-boundary publication");
     };
@@ -985,6 +1196,8 @@ fn native_indexed_bmng_imagery_moving_camera_headless_gpu() {
             &harness.textures,
             frame,
             IndexedBmngImageryLiveContext { scene_activation: 1 },
+            detail_footprint,
+            BODY_RADIUS as f32,
         )
         .expect("indexed runtime frame-boundary publication");
     };
@@ -1157,5 +1370,360 @@ fn native_indexed_bmng_imagery_moving_camera_headless_gpu() {
         INDEXED_BMNG_MOVING_CAMERA_LONS.len(),
         residency_frames,
         publication_count,
+    );
+}
+
+#[test]
+#[ignore = "Opt-in cross-level blend GPU HDR witness; AIR_GPU_BACKEND=vulkan|dx12; AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1; AIR_BMNG_TERRAIN_BLEND=1; AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND=1; AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND_GPU=1; AIR_INDEXED_BMNG_GPU_LEVEL_TRANSITION=1; AIR_INDEXED_BMNG_QA_FIXTURE (+ optional AIR_NATIVE_BMNG_DATA_ROOT); production WorldDry DirectPrepare"]
+fn native_indexed_bmng_cross_level_blend_gpu_witness() {
+    match (
+        std::env::var("AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU").as_deref(),
+        std::env::var("AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND_GPU").as_deref(),
+        std::env::var("AIR_BMNG_TERRAIN_BLEND").as_deref(),
+        std::env::var("AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND").as_deref(),
+        std::env::var("AIR_INDEXED_BMNG_GPU_LEVEL_TRANSITION").as_deref(),
+    ) {
+        (Ok("1"), Ok("1"), Ok("1"), Ok("1"), Ok("1")) => {}
+        _ => panic!(
+            "Set AIR_NATIVE_INDEXED_BMNG_IMAGERY_GPU=1, AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND_GPU=1, \
+             AIR_BMNG_TERRAIN_BLEND=1, AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND=1, \
+             AIR_INDEXED_BMNG_GPU_LEVEL_TRANSITION=1"
+        ),
+    }
+    let qa_fixture_root = PathBuf::from(
+        std::env::var_os("AIR_INDEXED_BMNG_QA_FIXTURE")
+            .expect("Set AIR_INDEXED_BMNG_QA_FIXTURE to the staged project root"),
+    );
+    let pack_rel = indexed_bmng_pack_root_rel();
+    assert!(
+        qa_fixture_root.join(pack_rel).join("manifest.json").is_file(),
+        "QA fixture root must contain {pack_rel}/manifest.json"
+    );
+    let admission_root = match std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT") {
+        Some(external_root) => {
+            assert_eq!(PathBuf::from(&external_root), qa_fixture_root);
+            let missing = qa_fixture_root.join("qa-missing-default-bmng-root");
+            assert!(!missing.join(pack_rel).join("manifest.json").exists());
+            println!("Cross-level BMNG GPU witness: external data root {:?}", external_root);
+            missing
+        }
+        None => qa_fixture_root.clone(),
+    };
+
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    println!(
+        "Cross-level BMNG blend adapter: {:?}; compiler={:?}",
+        adapter.get_info(),
+        setup.compiler_note
+    );
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES
+        | ProTransportPass::required_features();
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let layer_observer = TerrainLayerObserver::new(&device);
+
+    let inside_lat = INDEXED_BMNG_QA_INSIDE_LAT;
+    let inside_lon = INDEXED_BMNG_QA_INSIDE_LON;
+    let window = imagery_window_at_z7(inside_lat, inside_lon).expect("z7 QA window");
+    let parent = indexed_bmng_window_at(inside_lat, inside_lon, 6).expect("z6 parent window");
+    let radial = radial_at_lat_lon_deg(inside_lat as f32, inside_lon as f32);
+
+    let root = project_root();
+    let decoded = DecodedSceneTextures::load_for_scene(&root, 4096, SceneTextureRequirements::WORLD_ONLY)
+        .expect("parent BMNG ground texture");
+    let mipmaps = pollster::block_on(MipmapPass::new_with_format(
+        &device,
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+    ))
+    .expect("sRGB terrain mipmap pass");
+    let (textures, tile_abi) = DecodedSceneTextures::upload_with_spawn(
+        &device,
+        &queue,
+        &decoded,
+        None,
+        Some(&mipmaps),
+        None,
+        true,
+    )
+    .expect("dual-layer BMNG terrain array");
+    assert_eq!(tile_abi, None);
+    assert_eq!(textures.terrain().depth_or_array_layers(), 2);
+
+    let progress = ShaderProgress::default();
+    let graph =
+        pollster::block_on(ProFrameGraph::new(&device, ShaderProfile::WorldDry, &progress)).unwrap();
+    let buffers = SceneBuffers::new_with_water_capability(&device, false);
+    buffers.upload(&queue, &pack_scene_gpu(&[], &[], &[]));
+    let scene = pro_resources::image(
+        &device,
+        "cross-level-bmng-scene",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        &device,
+        "cross-level-bmng-focus",
+        WIDTH,
+        HEIGHT,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let harness = ImageryHarness {
+        device,
+        queue,
+        graph,
+        buffers,
+        textures,
+        scene,
+        focus,
+    };
+
+    let mut frame = FrameState {
+        gravity_body_radius: BODY_RADIUS as f32,
+        render_width: WIDTH as f32,
+        render_height: HEIGHT as f32,
+        enable_atmosphere: 0.0,
+        enable_reflections: 0.0,
+        enable_aa: 0.0,
+        aperture: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+
+    let outside = geodetic_nadir_view(radial_at_lat_deg(60.0), ALT_M);
+    let fine_view = nadir_camera_for_footprint(radial, frame.fov, HEIGHT as f32, 100.0);
+
+    frame.terrain_tile = [0.0; 4];
+    let inside_off = harness.render(&frame, &fine_view);
+    let outside_off = harness.render(&frame, &outside);
+
+    let mut residency = NativeIndexedBmngImageryResidencyHost::new(true);
+    residency.bind_planet_scene(1);
+    residency.adopt_warmup_terrain_mips(Some(mipmaps));
+
+    let wait_for_atlas = |host: &mut NativeIndexedBmngImageryResidencyHost| {
+        assert!(host.has_admission_transport(), "indexed admission did not start");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(8);
+        while host.has_admission_transport() && std::time::Instant::now() < deadline {
+            host.poll_admission();
+            if host.has_admission_transport() {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+        }
+        assert!(host.owner().has_pending_publication(), "indexed admission did not finish");
+    };
+    let observe_publish = |host: &mut NativeIndexedBmngImageryResidencyHost,
+                           frame: &mut FrameState,
+                           view: &ViewState| {
+        let footprint = super::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint(
+            view.camera_height,
+            frame.fov,
+            view.resolution_height,
+        );
+        host.observe_projected_camera(
+            view.cam_pos,
+            view.body_center,
+            admission_root.clone(),
+            footprint,
+            BODY_RADIUS as f32,
+        );
+        host.publish_frame_boundary(
+            &harness.device,
+            &harness.queue,
+            &harness.textures,
+            frame,
+            IndexedBmngImageryLiveContext { scene_activation: 1 },
+            footprint,
+            BODY_RADIUS as f32,
+        )
+        .expect("indexed runtime frame-boundary publication");
+    };
+
+    observe_publish(&mut residency, &mut frame, &fine_view);
+    assert_eq!(residency.owner().target_window_key(), Some(window.window_key.as_str()));
+    wait_for_atlas(&mut residency);
+    observe_publish(&mut residency, &mut frame, &fine_view);
+    assert_eq!(frame.terrain_tile, window.terrain_tile);
+    let inside_z7 = harness.render(&frame, &fine_view);
+    assert!(
+        rgb_l1(inside_z7, inside_off) > COLOR_MIN_DELTA,
+        "z7 publish must change inside HDR"
+    );
+
+    let terrain = harness.textures.terrain();
+    let layer0_before_standby =
+        fnv1a64(&layer_observer.read_mip0(&harness.device, &harness.queue, terrain, BMNG_TERRAIN_ACTIVE_LAYER));
+    let placeholder_before =
+        fnv1a64(&layer_observer.read_mip0(&harness.device, &harness.queue, terrain, BMNG_TERRAIN_STANDBY_LAYER));
+
+    const CROSS_LEVEL_HIGH_FOOTPRINT_M: f32 = 900.0;
+    let coarse_view =
+        nadir_camera_for_footprint(radial, frame.fov, HEIGHT as f32, CROSS_LEVEL_HIGH_FOOTPRINT_M);
+    observe_publish(&mut residency, &mut frame, &coarse_view);
+    assert_eq!(
+        residency.owner().target_window_key(),
+        Some(parent.window_key.as_str()),
+        "coarse footprint must plan z6 parent window"
+    );
+    let stale_hdr = harness.render(&frame, &fine_view);
+    assert!(
+        rgb_l1(stale_hdr, inside_z7) < FALLBACK_EPS,
+        "pre-standby render must not substitute coarse cross-level HDR"
+    );
+
+    wait_for_atlas(&mut residency);
+    observe_publish(&mut residency, &mut frame, &coarse_view);
+    assert_eq!(
+        frame.terrain_tile,
+        window.terrain_tile,
+        "cross-level inactive upload must retain primary z7 tile ABI until promotion"
+    );
+    let layer0_after_standby =
+        fnv1a64(&layer_observer.read_mip0(&harness.device, &harness.queue, terrain, BMNG_TERRAIN_ACTIVE_LAYER));
+    assert_eq!(
+        layer0_before_standby, layer0_after_standby,
+        "physical layer 0 must remain exact after standby layer write"
+    );
+    let placeholder_after =
+        fnv1a64(&layer_observer.read_mip0(&harness.device, &harness.queue, terrain, BMNG_TERRAIN_STANDBY_LAYER));
+    assert_ne!(
+        placeholder_before, placeholder_after,
+        "standby layer must receive z6 atlas pixels"
+    );
+    assert!(
+        residency
+            .take_level_publication_witness()
+            .is_some_and(|w| w.inactive_layer_mip),
+        "committed inactive upload witness expected"
+    );
+
+    observe_publish(&mut residency, &mut frame, &fine_view);
+    assert_eq!(
+        frame.bmng_terrain_secondary_bounds, parent.terrain_tile,
+        "standby commit must publish exact z6 secondary bounds (got {:?} expected {:?})",
+        frame.bmng_terrain_secondary_bounds,
+        parent.terrain_tile,
+    );
+    let weight_low = bmng_cross_level_weight_from_blend(frame.bmng_terrain_blend);
+    assert!(weight_low < 0.35, "fine footprint blend weight expected low (got {weight_low})");
+    let hdr_endpoint_fine = harness.render(&frame, &fine_view);
+
+    let active_blend = frame.bmng_terrain_blend;
+    frame.bmng_terrain_blend[0] += 1.0 - weight_low;
+    let hdr_endpoint_coarse = harness.render(&frame, &fine_view);
+    frame.bmng_terrain_blend = active_blend;
+    assert!(
+        rgb_l1(hdr_endpoint_fine, hdr_endpoint_coarse) > COLOR_MIN_DELTA,
+        "blend endpoints must be visually distinct"
+    );
+
+    let mut previous_weight = weight_low;
+    let mut previous_hdr = hdr_endpoint_fine;
+    for footprint_m in [350.0f32, 420.0, 500.0, 560.0] {
+        let view = nadir_camera_for_footprint(radial, frame.fov, HEIGHT as f32, footprint_m);
+        observe_publish(&mut residency, &mut frame, &view);
+        let weight = bmng_cross_level_weight_from_blend(frame.bmng_terrain_blend);
+        assert!(
+            weight > previous_weight,
+            "blend weight must increase monotonically with footprint ({previous_weight} -> {weight})"
+        );
+        let hdr = harness.render(&frame, &fine_view);
+        assert_hdr_strictly_between(hdr, hdr_endpoint_fine, hdr_endpoint_coarse, "cross-level mix");
+        assert!(
+            rgb_l1(hdr, previous_hdr) > 1.0e-4,
+            "intermediate HDR must move between endpoints at footprint={footprint_m}"
+        );
+        previous_weight = weight;
+        previous_hdr = hdr;
+    }
+
+    observe_publish(&mut residency, &mut frame, &fine_view);
+    let weight_reversed = bmng_cross_level_weight_from_blend(frame.bmng_terrain_blend);
+    assert!(
+        weight_reversed < previous_weight - 0.05,
+        "footprint reversal must lower packed blend weight ({previous_weight} -> {weight_reversed})"
+    );
+    assert!(
+        weight_reversed < previous_weight + 0.01,
+        "reversal must track frame-pack weight downward (prev={previous_weight})"
+    );
+    let restore_view = nadir_camera_for_footprint(radial, frame.fov, HEIGHT as f32, 500.0);
+    observe_publish(&mut residency, &mut frame, &restore_view);
+    let weight_restored = bmng_cross_level_weight_from_blend(frame.bmng_terrain_blend);
+    assert!(
+        weight_restored > weight_reversed + 0.05,
+        "footprint re-expansion must raise packed blend weight"
+    );
+
+    let mut promoted = false;
+    let promotion_deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while std::time::Instant::now() < promotion_deadline {
+        observe_publish(&mut residency, &mut frame, &coarse_view);
+        if bmng_primary_physical_from_blend(frame.bmng_terrain_blend) == 1 {
+            promoted = true;
+            break;
+        }
+        if bmng_cross_level_weight_from_blend(frame.bmng_terrain_blend) >= 0.999 {
+            observe_publish(&mut residency, &mut frame, &coarse_view);
+            promoted = bmng_primary_physical_from_blend(frame.bmng_terrain_blend) == 1;
+            break;
+        }
+    }
+    assert!(promoted, "coarse overlap must promote primaryPhysical to 1");
+    assert_eq!(bmng_cross_level_weight_from_blend(frame.bmng_terrain_blend), 0.0);
+    assert_eq!(frame.bmng_terrain_secondary_bounds, [0.0; 4]);
+    assert_eq!(frame.terrain_tile, parent.terrain_tile);
+    let hdr_post_promotion = harness.render(&frame, &fine_view);
+    assert!(
+        rgb_l1(hdr_post_promotion, hdr_endpoint_coarse) < FALLBACK_EPS * 4.0,
+        "post-promotion HDR must agree with coarse endpoint (post={hdr_post_promotion:?} \
+coarse={hdr_endpoint_coarse:?} fine={hdr_endpoint_fine:?} secondary={:?} primary_tile={:?})",
+        frame.bmng_terrain_secondary_bounds,
+        frame.terrain_tile,
+    );
+
+    observe_publish(&mut residency, &mut frame, &fine_view);
+    let outside_on = harness.render(&frame, &outside);
+    assert!(
+        rgb_l1(outside_off, outside_on) < FALLBACK_EPS,
+        "partial outside-window coverage must remain parent fallback"
+    );
+    assert!(
+        rgb_l1(inside_z7, harness.render(&frame, &fine_view)) > COLOR_MIN_DELTA,
+        "inside window must remain detail after promotion"
+    );
+
+    println!(
+        "Cross-level BMNG GPU witness: layer0-stable={layer0_before_standby} \
+weight {weight_low:.3}->{previous_weight:.3} rev={weight_reversed:.3} promoted physical=1"
     );
 }

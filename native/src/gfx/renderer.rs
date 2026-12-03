@@ -2863,12 +2863,13 @@ impl GpuRenderer {
                         self.frame_state.fov,
                         view.resolution_height,
                     );
+                    let body_radius = self.frame_state.gravity_body_radius;
                     self.indexed_bmng_imagery_residency.observe_projected_camera(
                         prepared.camera_pos.as_f32(),
                         scene.body_center_world().as_f32(),
                         project_root(),
                         footprint,
-                        self.frame_state.gravity_body_radius,
+                        body_radius,
                     );
                     if let Err(error) = self.indexed_bmng_imagery_residency.publish_frame_boundary(
                         &self.device,
@@ -2878,6 +2879,8 @@ impl GpuRenderer {
                         IndexedBmngImageryLiveContext {
                             scene_activation: self.scene_activation,
                         },
+                        footprint,
+                        body_radius,
                     ) {
                         return Err(format!("Indexed BMNG imagery publication: {error}"));
                     }

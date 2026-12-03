@@ -4,14 +4,19 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { restoreSceneBodyQueryHistory } from './helpers/scene-body-query-history.mjs';
-import { undoBmngTerrainSampleArgOrder } from './helpers/planet-imagery-history.mjs';
+import {
+  REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256,
+  stripBmngCrossLevelSceneCandidatesForHistory,
+  undoBmngTerrainSampleArgOrder,
+} from './helpers/planet-imagery-history.mjs';
 import { restoreSolarZeroVisibilityHistory } from '../tools/solar-zero-visibility-fixture.mjs';
 
 const {ray}=await loadRayTransport('glass');
 const baseline=JSON.parse(readFileSync(new URL('./fixtures/scene-body-query-baseline.json',import.meta.url),'utf8'));
 const compact=s=>s.replace(/\s+/g,'');
 test('historical oracle reverses only exact result routing, with frozen original chunks',()=>{
-  const scene=restoreSceneBodyQueryHistory(undoBmngTerrainSampleArgOrder(ray.createRaySceneWGSL()));
+  const scene=restoreSceneBodyQueryHistory(stripBmngCrossLevelSceneCandidatesForHistory(
+    undoBmngTerrainSampleArgOrder(ray.createRaySceneWGSL())));
   const old=compact(baseline.scene);
   const marker='fnintersectBox(';
   assert.equal(scene.split(marker).length,2);
@@ -19,12 +24,13 @@ test('historical oracle reverses only exact result routing, with frozen original
   const [material,geometry]=scene.split(marker), [oldMaterial,oldGeometry]=old.split(marker);
   // Body-query routing does not rewrite the reviewed BMNG photo block; only the layer/lod sample order is normalized.
   assert.equal(createHash('sha256').update(material).digest('hex'),
-    '2c488e49ec3efa5cedca3c8eccfc749b91027fe619e4ecba7dccff91e18bf5af');
-  const wrongOrder = undoBmngTerrainSampleArgOrder(ray.createRaySceneWGSL()).replace(
-    'BMNG_TERRAIN_ACTIVE_LAYER, lod', 'lod, BMNG_TERRAIN_ACTIVE_LAYER');
+    REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256);
+  const wrongOrder = stripBmngCrossLevelSceneCandidatesForHistory(
+    undoBmngTerrainSampleArgOrder(ray.createRaySceneWGSL())).replace(
+      'pixelUv, layer, lod', 'pixelUv, lod, layer');
   const wrongMaterial = compact(restoreSceneBodyQueryHistory(wrongOrder)).split(marker)[0];
   assert.notEqual(createHash('sha256').update(wrongMaterial).digest('hex'),
-    '2c488e49ec3efa5cedca3c8eccfc749b91027fe619e4ecba7dccff91e18bf5af');
+    REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256);
   assert.ok(oldMaterial.startsWith('fnsampleGroundTexture('));
   assert.equal(geometry,oldGeometry);
   assert.equal(restoreSceneBodyQueryHistory(restoreSolarZeroVisibilityHistory(ray.createRayShadingWGSL())),compact(baseline.shading));

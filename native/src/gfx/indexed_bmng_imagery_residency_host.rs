@@ -5,7 +5,9 @@ use std::sync::mpsc;
 use std::thread;
 
 use crate::gfx::textures::{
-    mipmap::MipmapPass, publish_spawn_imagery_atlas, SceneTextures,
+    mipmap::MipmapPass, native_bmng_cross_level_blend_active,
+    publish_spawn_imagery_atlas, publish_spawn_imagery_atlas_layer, BMNG_TERRAIN_ACTIVE_LAYER,
+    SceneTextures,
 };
 use crate::gfx::uniforms::FrameState;
 use crate::world::earth_spawn_imagery::SpawnImageryAtlas;
@@ -13,8 +15,8 @@ use crate::world::indexed_bmng_imagery::{
     admit_indexed_bmng_window_atlas, indexed_bmng_pack_root_rel, probe_installed_indexed_bmng_pack,
 };
 use crate::world::indexed_bmng_imagery_residency::{
-    IndexedBmngImageryAdmissionStart, IndexedBmngImageryLiveContext,
-    IndexedBmngImageryResidencyOwner,
+    bmng_inactive_physical_layer, pack_bmng_terrain_blend, IndexedBmngImageryAdmissionStart,
+    IndexedBmngImageryLiveContext, IndexedBmngImageryResidencyOwner,
 };
 
 struct AdmissionJob {
@@ -42,6 +44,8 @@ pub struct BmngLevelPublicationWitness {
     pub zoom: u32,
     pub window_key: String,
     pub upload_submit_ms: f64,
+    pub cross_blend_weight: Option<f32>,
+    pub inactive_layer_mip: bool,
 }
 
 pub struct NativeIndexedBmngImageryResidencyHost {
@@ -133,8 +137,10 @@ impl NativeIndexedBmngImageryResidencyHost {
                 log::warn!("{message}; using the default resource root");
                 None
             });
+        let mut owner = IndexedBmngImageryResidencyOwner::new(enabled);
+        owner.set_cross_level_blend_enabled(native_bmng_cross_level_blend_active());
         Self {
-            owner: IndexedBmngImageryResidencyOwner::new(enabled),
+            owner,
             admission_rx: None,
             admission_transport: None,
             terrain_mips: None,
@@ -183,7 +189,9 @@ impl NativeIndexedBmngImageryResidencyHost {
         if self.env_session {
             return;
         }
-        self.owner = IndexedBmngImageryResidencyOwner::new(true);
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.set_cross_level_blend_enabled(native_bmng_cross_level_blend_active());
+        self.owner = owner;
         self.env_session = true;
     }
 
@@ -384,13 +392,100 @@ impl NativeIndexedBmngImageryResidencyHost {
         scene_textures: &SceneTextures,
         frame_state: &mut FrameState,
         live: IndexedBmngImageryLiveContext,
+        footprint: f32,
+        body_radius: f32,
     ) -> Result<(), String> {
         if !self.owner.enabled() {
             return Ok(());
         }
+        self.owner
+            .set_cross_level_blend_enabled(native_bmng_cross_level_blend_active());
+        if let Some(blend) = self
+            .owner
+            .observe_cross_level_blend_weight(footprint, body_radius)
+        {
+            frame_state.bmng_terrain_blend = blend;
+            frame_state.bmng_terrain_secondary_bounds = self.owner.cross_secondary_bounds_uniform();
+            frame_state.terrain_tile = self.owner.cross_primary_tile().unwrap_or(frame_state.terrain_tile);
+        } else if native_bmng_cross_level_blend_active() {
+            frame_state.bmng_terrain_blend = pack_bmng_terrain_blend(
+                0.0,
+                self.owner.bmng_primary_physical_layer(),
+            );
+            frame_state.bmng_terrain_secondary_bounds = [0.0; 4];
+        } else {
+            frame_state.bmng_terrain_blend = [0.0; 4];
+            frame_state.bmng_terrain_secondary_bounds = [0.0; 4];
+        }
         let Some(publication) = self.owner.publish_frame_boundary(live)? else {
             return Ok(());
         };
+        let mut inactive_layer_mip = false;
+        if let Some(inactive) = publication.inactive_atlas.as_ref() {
+            let Some(mips) = self.terrain_mips.as_ref() else {
+                log::info!(
+                    "Indexed BMNG inactive atlas decoded but terrain mipmap pass is unavailable"
+                );
+                return Ok(());
+            };
+            let inactive_layer =
+                bmng_inactive_physical_layer(self.owner.bmng_primary_physical_layer());
+            if let Err(error) = publish_spawn_imagery_atlas_layer(
+                device,
+                queue,
+                mips,
+                scene_textures.terrain(),
+                inactive,
+                inactive_layer,
+            ) {
+                log::info!("Indexed BMNG inactive-layer GPU upload failed: {error}");
+                return Ok(());
+            }
+            inactive_layer_mip = true;
+            self.owner.mark_cross_standby_gpu_ready();
+            frame_state.terrain_tile = publication.terrain_tile;
+            frame_state.bmng_terrain_blend = publication.bmng_terrain_blend;
+            frame_state.bmng_terrain_secondary_bounds = publication.bmng_terrain_secondary_bounds;
+            let window_key = publication.window_key.clone().unwrap_or_else(|| "unknown".into());
+            let zoom = zoom_from_imagery_window_key(&window_key).unwrap_or(0);
+            self.last_level_publication = Some(BmngLevelPublicationWitness {
+                zoom,
+                window_key,
+                upload_submit_ms: 0.0,
+                cross_blend_weight: Some(0.0),
+                inactive_layer_mip: true,
+            });
+        }
+        if publication.promote_cross_level {
+            let Some(bounds) = publication.promotion_bounds else {
+                log::info!("Indexed BMNG cross-level promotion staged without bounds; retained");
+                return Ok(());
+            };
+            self.owner.commit_cross_level_gpu_promotion(bounds);
+            frame_state.terrain_tile = publication.terrain_tile;
+            frame_state.bmng_terrain_blend = pack_bmng_terrain_blend(
+                0.0,
+                self.owner.bmng_primary_physical_layer(),
+            );
+            frame_state.bmng_terrain_secondary_bounds = [0.0; 4];
+            let upload_submit_ms = 0.0;
+            let window_key = publication.window_key.clone().unwrap_or_else(|| "unknown".into());
+            let zoom = zoom_from_imagery_window_key(&window_key).unwrap_or_else(|| {
+                self.projected_zoom.unwrap_or(0)
+            });
+            self.last_level_publication = Some(BmngLevelPublicationWitness {
+                zoom,
+                window_key: window_key.clone(),
+                upload_submit_ms,
+                cross_blend_weight: Some(1.0),
+                inactive_layer_mip,
+            });
+            log::info!(
+                "Indexed BMNG cross-level promotion: zoom={zoom} window={window_key} primary-physical={}",
+                self.owner.bmng_primary_physical_layer()
+            );
+            return Ok(());
+        }
         match publication.atlas {
             Some(atlas) => {
                 let Some(mips) = self.terrain_mips.as_ref() else {
@@ -405,19 +500,25 @@ impl NativeIndexedBmngImageryResidencyHost {
                     terrain_tile: publication.terrain_tile,
                 };
                 let upload_started = std::time::Instant::now();
-                if let Err(error) =
-                    publish_spawn_imagery_atlas(device, queue, mips, scene_textures.terrain(), &spawn.rgba)
-                {
+                if let Err(error) = publish_spawn_imagery_atlas_layer(
+                    device,
+                    queue,
+                    mips,
+                    scene_textures.terrain(),
+                    &spawn.rgba,
+                    BMNG_TERRAIN_ACTIVE_LAYER,
+                ) {
                     log::info!("Indexed BMNG atlas GPU upload failed: {error}");
                     if let Some(window_key) = publication.window_key.as_deref() {
                         self.owner.fail_satellite_gpu_publish(window_key);
                     } else {
                         self.owner.rollback_satellite_gpu_publish();
                     }
-                    frame_state.terrain_tile = [0.0; 4];
                     return Ok(());
                 }
                 frame_state.terrain_tile = publication.terrain_tile;
+                frame_state.bmng_terrain_blend = publication.bmng_terrain_blend;
+                frame_state.bmng_terrain_secondary_bounds = publication.bmng_terrain_secondary_bounds;
                 let upload_submit_ms = upload_started.elapsed().as_secs_f64() * 1000.0;
                 let window_key = publication.window_key.clone().unwrap_or_else(|| "unknown".into());
                 let zoom = zoom_from_imagery_window_key(&window_key).unwrap_or_else(|| {
@@ -427,12 +528,16 @@ impl NativeIndexedBmngImageryResidencyHost {
                     zoom,
                     window_key: window_key.clone(),
                     upload_submit_ms,
+                    cross_blend_weight: self.owner.cross_level_blend_active().then_some(
+                        self.owner.cross_level_blend_weight(),
+                    ),
+                    inactive_layer_mip,
                 });
                 log::info!(
                     "Indexed BMNG atlas published: zoom={zoom} window={window_key} upload-submit-ms={upload_submit_ms:.3}"
                 );
             }
-            None => {
+            None if publication.inactive_atlas.is_none() => {
                 if frame_state.terrain_tile != [0.0; 4] {
                     log::info!(
                         "Indexed BMNG overview restored: previous-bounds={:?}",
@@ -440,7 +545,10 @@ impl NativeIndexedBmngImageryResidencyHost {
                     );
                 }
                 frame_state.terrain_tile = publication.terrain_tile;
+                frame_state.bmng_terrain_blend = publication.bmng_terrain_blend;
+                frame_state.bmng_terrain_secondary_bounds = publication.bmng_terrain_secondary_bounds;
             }
+            None => {}
         }
         Ok(())
     }

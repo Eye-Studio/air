@@ -809,8 +809,9 @@ fn create_solid_texture(
     upload_rgba(device, queue, &rgba, 1, 1)
 }
 
-/// Layer sampled by WGSL today; second layer is provisioned for future overlap blend only.
+/// Physical array index for non–cross-level GPU writes (spawn, indexed same-zoom publish).
 pub const BMNG_TERRAIN_ACTIVE_LAYER: u32 = 0;
+/// Legacy physical index for initial standby placeholder provisioned at array creation.
 pub const BMNG_TERRAIN_STANDBY_LAYER: u32 = 1;
 
 pub fn bmng_terrain_array_layer_count(reserve_spawn_terrain_slot: bool) -> u32 {
@@ -823,6 +824,11 @@ pub fn bmng_terrain_array_layer_count(reserve_spawn_terrain_slot: bool) -> u32 {
 
 pub fn bmng_terrain_blend_active() -> bool {
     std::env::var("AIR_BMNG_TERRAIN_BLEND").as_deref() == Ok("1")
+}
+
+pub fn native_bmng_cross_level_blend_active() -> bool {
+    bmng_terrain_blend_active()
+        && std::env::var("AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND").as_deref() == Ok("1")
 }
 
 pub fn bmng_terrain_binding_view(texture: &wgpu::Texture) -> wgpu::TextureView {
@@ -956,16 +962,29 @@ pub fn publish_spawn_imagery_atlas(
     terrain: &wgpu::Texture,
     atlas: &crate::world::earth_spawn_imagery::CpuRgbaAtlas,
 ) -> Result<(), String> {
-    prevalidate_bmng_terrain_layer_write(
+    publish_spawn_imagery_atlas_layer(
+        device,
+        queue,
+        mipmaps,
         terrain,
+        atlas,
         BMNG_TERRAIN_ACTIVE_LAYER,
-        atlas.width,
-        atlas.height,
-    )?;
+    )
+}
+
+pub fn publish_spawn_imagery_atlas_layer(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    mipmaps: &mipmap::MipmapPass,
+    terrain: &wgpu::Texture,
+    atlas: &crate::world::earth_spawn_imagery::CpuRgbaAtlas,
+    layer: u32,
+) -> Result<(), String> {
+    prevalidate_bmng_terrain_layer_write(terrain, layer, atlas.width, atlas.height)?;
     write_bmng_terrain_layer_rgba(
         queue,
         terrain,
-        BMNG_TERRAIN_ACTIVE_LAYER,
+        layer,
         &atlas.pixels,
         atlas.width,
         atlas.height,
@@ -973,7 +992,7 @@ pub fn publish_spawn_imagery_atlas(
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
         label: Some("earth-spawn-imagery-frame-mipmaps"),
     });
-    mipmaps.encode_layer(device, &mut encoder, terrain, BMNG_TERRAIN_ACTIVE_LAYER)?;
+    mipmaps.encode_layer(device, &mut encoder, terrain, layer)?;
     queue.submit([encoder.finish()]);
     Ok(())
 }

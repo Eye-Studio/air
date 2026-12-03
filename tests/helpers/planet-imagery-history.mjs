@@ -7,7 +7,78 @@ const reviewedPlanetBlockHashes = new Set([
   '496a1473f1c0d8e7e76fee66537a18d1316fb2523fa057c38e439b947d116ab3',
   '2c488e49ec3efa5cedca3c8eccfc749b91027fe619e4ecba7dccff91e18bf5af',
   '85ae54181627c4631102cb69d3e9bb3ca399d0af08b6e13b0d2f2adadcca7b07',
+  // Opt-in native cross-level WGSL candidate; strip to the single-layer array oracle below.
+  '53a3e4c892725aedb00c37ae04d42a01de5dd05c2a8427abefd2d730eae07b85',
+  'cd83a92e909ff7f781e6cd36c16ea800633dd1f53d2019b98ec7ae0b519d5e0f',
 ]);
+
+/** Material before `intersectBox` after guarded cross-level inverse (scene body-query oracle). */
+export const REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256 =
+  'cd83a92e909ff7f781e6cd36c16ea800633dd1f53d2019b98ec7ae0b519d5e0f';
+
+const crossLevelHelperPrefixSource = `const BMNG_PRIMARY_PHYSICAL_SCALE: f32 = 10.0;
+
+fn bmngPrimaryPhysicalLayer() -> u32 {
+  return u32(clamp(round(u.bmngTerrainBlend.x / BMNG_PRIMARY_PHYSICAL_SCALE), 0.0, 1.0));
+}
+
+fn bmngCrossLevelBlendWeight() -> f32 {
+  return clamp(
+    u.bmngTerrainBlend.x - f32(bmngPrimaryPhysicalLayer()) * BMNG_PRIMARY_PHYSICAL_SCALE,
+    0.0,
+    1.0);
+}
+
+fn bmngTerrainPrimaryLayer() -> u32 {
+  return bmngPrimaryPhysicalLayer();
+}
+
+fn bmngTerrainSecondaryLayer() -> u32 {
+  return 1u - bmngTerrainPrimaryLayer();
+}
+
+fn bmngTerrainSecondaryIntervalReady(bounds: vec4f) -> bool {
+  return bounds.x > bounds.w + 0.0001
+    && bounds.z > bounds.y + 0.0001;
+}
+
+`;
+const crossLevelHelperPrefix = compact(crossLevelHelperPrefixSource);
+
+const crossLevelBlendBranchSource = `  let blendWeight = bmngCrossLevelBlendWeight();
+  let secondaryBounds = u.bmngTerrainSecondaryBounds;
+  let crossLevel = blendWeight > 0.0001
+    && bmngTerrainSecondaryIntervalReady(secondaryBounds);
+  if (crossLevel) {
+    let primaryLayer = bmngTerrainPrimaryLayer();
+    let secondaryLayer = bmngTerrainSecondaryLayer();
+    let primary = bmngTerrainChildSample(u.terrainTile, primaryLayer, normal, footprint);
+    let secondary = bmngTerrainChildSample(
+      secondaryBounds, secondaryLayer, normal, footprint);
+    if (primary.a < 0.0001 && secondary.a < 0.0001) {
+      return groundColor;
+    }
+    if (primary.a > 0.0001 && secondary.a < 0.0001) {
+      let imagery = primary.rgb / max(primary.a, 0.000001);
+      return mix(groundColor, imagery, primary.a);
+    }
+    if (secondary.a > 0.0001 && primary.a < 0.0001) {
+      let imagery = secondary.rgb / max(secondary.a, 0.000001);
+      return mix(groundColor, imagery, secondary.a);
+    }
+    let primImagery = primary.rgb / max(primary.a, 0.000001);
+    let secImagery = secondary.rgb / max(secondary.a, 0.000001);
+    let imagery = mix(primImagery, secImagery, blendWeight);
+    let alpha = max(primary.a, secondary.a * blendWeight);
+    return mix(groundColor, imagery, alpha);
+  }
+`;
+const crossLevelBlendBranch = compact(crossLevelBlendBranchSource);
+
+const primaryLayerChildCallSource =
+  'bmngTerrainChildSample(u.terrainTile, bmngTerrainPrimaryLayer(), normal, footprint)';
+const frozenPrimaryLayerChildCallSource =
+  'bmngTerrainChildSample(u.terrainTile, 0u, normal, footprint)';
 
 const original = compact(`
 fn sampleGroundTexture(normal: vec3f) -> vec3f {
@@ -65,9 +136,42 @@ export function projectBmngTerrainArraySampleForHistory(source) {
       compact('textureSampleLevel(terrainTexture, groundSampler, pixelUv, lod)'));
 }
 
+/**
+ * Strip only the guarded opt-in native cross-level WGSL candidate (not primary lon span math).
+ * Requires the exact independently reviewed helper prefix, blend branch, and primary child call.
+ */
+export function stripBmngCrossLevelSceneCandidatesForHistory(source) {
+  const dense = compact(source);
+  if (!dense.includes(crossLevelHelperPrefix) && !dense.includes(crossLevelBlendBranch)) {
+    return source;
+  }
+  assert.equal(dense.split(crossLevelHelperPrefix).length, 2,
+    'one independently reviewed cross-level helper prefix');
+  const packed = source === dense;
+  const helperPrefix = packed ? crossLevelHelperPrefix : crossLevelHelperPrefixSource;
+  const blendBranch = packed ? crossLevelBlendBranch : crossLevelBlendBranchSource;
+  const primaryCall = packed ? compact(primaryLayerChildCallSource) : primaryLayerChildCallSource;
+  const frozenCall = packed ? compact(frozenPrimaryLayerChildCallSource) : frozenPrimaryLayerChildCallSource;
+  let work = source.replace(helperPrefix, '');
+  assert.equal(compact(work).split(crossLevelBlendBranch).length, 2,
+    'one independently reviewed cross-level blend branch');
+  work = work.replace(blendBranch, '');
+  assert.equal(work.split(primaryCall).length, 2,
+    'one primary bmngTerrainChildSample call site');
+  work = work.replace(primaryCall, frozenCall);
+  const { begin, end } = planetImageryBlockBounds(compact(work));
+  if (begin >= 0 && end > begin) {
+    const blockHash = createHash('sha256').update(compact(work).slice(begin, end)).digest('hex');
+    assert.equal(blockHash, REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256,
+      'stripped planetary block must match the frozen single-layer array oracle');
+  }
+  return work;
+}
+
 // Isolate the GPU-verified photo/axis/partial-coverage change, retaining transport hashes.
 export function restorePlanetImageryHistory(source) {
-  const dense = compact(undoBmngTerrainSampleArgOrder(source));
+  let dense = stripBmngCrossLevelSceneCandidatesForHistory(
+    undoBmngTerrainSampleArgOrder(source));
   const { begin, end } = planetImageryBlockBounds(dense);
   if (begin < 0 || end <= begin) {
     return dense;

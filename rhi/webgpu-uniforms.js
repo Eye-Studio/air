@@ -184,6 +184,18 @@
     uniformData[125] = eyeTangents[1];
     uniformData[126] = eyeTangents[2];
     uniformData[127] = eyeTangents[3];
+    // Native cross-level tail: weight + 10*primaryPhysical; secondary bounds in the following vec4; browser leaves both zero.
+    const bmngBlend = options.bmngTerrainBlendUniform ?? frame.bmngTerrainBlend ?? [0, 0, 0, 0];
+    if (bmngBlend.length !== 4) {
+      throw new RangeError('bmngTerrainBlendUniform must be a vec4');
+    }
+    const bmngSecondary =
+      options.bmngTerrainSecondaryBoundsUniform ?? frame.bmngTerrainSecondaryBounds ?? [0, 0, 0, 0];
+    if (bmngSecondary.length !== 4) {
+      throw new RangeError('bmngTerrainSecondaryBoundsUniform must be a vec4');
+    }
+    for (let i = 0; i < 4; i++) uniformData[128 + i] = bmngBlend[i];
+    for (let i = 0; i < 4; i++) uniformData[132 + i] = bmngSecondary[i];
     device.queue.writeBuffer(buffer, 0, uniformData);
   }
 

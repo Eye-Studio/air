@@ -8,7 +8,31 @@
     const source = `
 const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN: f32 = 0.04;
 const OVERVIEW_PARENT_GRAZING_FOOTPRINT_SCALE_MAX: f32 = 64.0;
-const BMNG_TERRAIN_ACTIVE_LAYER: u32 = 0u;
+const BMNG_PRIMARY_PHYSICAL_SCALE: f32 = 10.0;
+
+fn bmngPrimaryPhysicalLayer() -> u32 {
+  return u32(clamp(round(u.bmngTerrainBlend.x / BMNG_PRIMARY_PHYSICAL_SCALE), 0.0, 1.0));
+}
+
+fn bmngCrossLevelBlendWeight() -> f32 {
+  return clamp(
+    u.bmngTerrainBlend.x - f32(bmngPrimaryPhysicalLayer()) * BMNG_PRIMARY_PHYSICAL_SCALE,
+    0.0,
+    1.0);
+}
+
+fn bmngTerrainPrimaryLayer() -> u32 {
+  return bmngPrimaryPhysicalLayer();
+}
+
+fn bmngTerrainSecondaryLayer() -> u32 {
+  return 1u - bmngTerrainPrimaryLayer();
+}
+
+fn bmngTerrainSecondaryIntervalReady(bounds: vec4f) -> bool {
+  return bounds.x > bounds.w + 0.0001
+    && bounds.z > bounds.y + 0.0001;
+}
 
 fn overviewParentGroundLod(normal: vec3f, footprint: f32, viewDir: vec3f) -> f32 {
   let groundLevels = textureNumLevels(groundTexture);
@@ -27,6 +51,28 @@ fn overviewParentGroundLod(normal: vec3f, footprint: f32, viewDir: vec3f) -> f32
     f32(groundLevels - 1u));
 }
 
+fn bmngTerrainChildSample(bounds: vec4f, layer: u32, normal: vec3f, footprint: f32) -> vec4f {
+  let bodyLon = atan2(normal.x, normal.z) * 180.0 / 3.14159265;
+  let windowCenter = 0.5 * (bounds.y + bounds.z);
+  let lon = bodyLon + 360.0 * round((windowCenter - bodyLon) / 360.0);
+  let lat = asin(clamp(normal.y, -1.0, 1.0)) * 180.0 / 3.14159265;
+  let inside = step(bounds.y, lon) * step(lon, bounds.z) *
+    step(bounds.w, lat) * step(lat, bounds.x);
+  if (inside < 0.5) {
+    return vec4f(0.0);
+  }
+  let tuv = vec2f(
+    (lon - bounds.y) / max(0.0001, bounds.z - bounds.y),
+    (bounds.x - lat) / max(0.0001, bounds.x - bounds.w)
+  );
+  let tileSize = vec2f(textureDimensions(terrainTexture, 0));
+  let pixelUv = clamp(tuv, vec2f(0.5) / tileSize, vec2f(1.0) - vec2f(0.5) / tileSize);
+  let metersPerTexel = uGravityBodyRadius() * 3.14159265 / 180.0
+    * (bounds.x - bounds.w) / tileSize.y;
+  let lod = clamp(log2(max(footprint / max(metersPerTexel, 0.001), 1.0)), 0.0, log2(tileSize.y));
+  return textureSampleLevel(terrainTexture, groundSampler, pixelUv, layer, lod);
+}
+
 fn sampleGroundTexture(normal: vec3f, footprint: f32, viewDir: vec3f) -> vec3f {
   // Body-fixed Air coordinates: +Z Greenwich, +X 90E, +Y north.
   let uTex = atan2(normal.x, normal.z) / 6.2831853 + 0.5;
@@ -36,29 +82,50 @@ fn sampleGroundTexture(normal: vec3f, footprint: f32, viewDir: vec3f) -> vec3f {
     parentLod = overviewParentGroundLod(normal, footprint, viewDir);
   }
   var groundColor = textureSampleLevel(groundTexture, groundSampler, vec2f(uTex, vTex), parentLod).rgb;
-  if (u.terrainTile.x > u.terrainTile.w) {
-    let bodyLon = atan2(normal.x, normal.z) * 180.0 / 3.14159265;
-    let windowCenter = 0.5 * (u.terrainTile.y + u.terrainTile.z);
-    let lon = bodyLon + 360.0 * round((windowCenter - bodyLon) / 360.0);
-    let lat = asin(clamp(normal.y, -1.0, 1.0)) * 180.0 / 3.14159265;
-    let inside = step(u.terrainTile.y, lon) * step(lon, u.terrainTile.z) *
-      step(u.terrainTile.w, lat) * step(lat, u.terrainTile.x);
-    if (inside > 0.5) {
-      let tuv = vec2f(
-        (lon - u.terrainTile.y) / max(0.0001, u.terrainTile.z - u.terrainTile.y),
-        (u.terrainTile.x - lat) / max(0.0001, u.terrainTile.x - u.terrainTile.w)
-      );
-      let tileSize = vec2f(textureDimensions(terrainTexture, 0));
-      let pixelUv = clamp(tuv, vec2f(0.5) / tileSize, vec2f(1.0) - vec2f(0.5) / tileSize);
-      let metersPerTexel = uGravityBodyRadius() * 3.14159265 / 180.0
-        * (u.terrainTile.x-u.terrainTile.w) / tileSize.y;
-      let lod = clamp(log2(max(footprint/max(metersPerTexel,0.001),1.0)),0.0,log2(tileSize.y));
-      let child = textureSampleLevel(terrainTexture, groundSampler, pixelUv, BMNG_TERRAIN_ACTIVE_LAYER, lod);
-      // Missing children are transparent. Linear mip filtering stores coverage-weighted color.
-      let imagery = child.rgb / max(child.a, 0.000001);
-      let border = min(min(tuv.x, 1.0-tuv.x), min(tuv.y, 1.0-tuv.y));
-      groundColor = mix(groundColor, imagery, child.a * smoothstep(0.0, 0.02, border));
+  if (u.terrainTile.x <= u.terrainTile.w) {
+    return groundColor;
+  }
+  let blendWeight = bmngCrossLevelBlendWeight();
+  let secondaryBounds = u.bmngTerrainSecondaryBounds;
+  let crossLevel = blendWeight > 0.0001
+    && bmngTerrainSecondaryIntervalReady(secondaryBounds);
+  if (crossLevel) {
+    let primaryLayer = bmngTerrainPrimaryLayer();
+    let secondaryLayer = bmngTerrainSecondaryLayer();
+    let primary = bmngTerrainChildSample(u.terrainTile, primaryLayer, normal, footprint);
+    let secondary = bmngTerrainChildSample(
+      secondaryBounds, secondaryLayer, normal, footprint);
+    if (primary.a < 0.0001 && secondary.a < 0.0001) {
+      return groundColor;
     }
+    if (primary.a > 0.0001 && secondary.a < 0.0001) {
+      let imagery = primary.rgb / max(primary.a, 0.000001);
+      return mix(groundColor, imagery, primary.a);
+    }
+    if (secondary.a > 0.0001 && primary.a < 0.0001) {
+      let imagery = secondary.rgb / max(secondary.a, 0.000001);
+      return mix(groundColor, imagery, secondary.a);
+    }
+    let primImagery = primary.rgb / max(primary.a, 0.000001);
+    let secImagery = secondary.rgb / max(secondary.a, 0.000001);
+    let imagery = mix(primImagery, secImagery, blendWeight);
+    let alpha = max(primary.a, secondary.a * blendWeight);
+    return mix(groundColor, imagery, alpha);
+  }
+  let bodyLon = atan2(normal.x, normal.z) * 180.0 / 3.14159265;
+  let windowCenter = 0.5 * (u.terrainTile.y + u.terrainTile.z);
+  let lon = bodyLon + 360.0 * round((windowCenter - bodyLon) / 360.0);
+  let lat = asin(clamp(normal.y, -1.0, 1.0)) * 180.0 / 3.14159265;
+  let inside = step(u.terrainTile.y, lon) * step(lon, u.terrainTile.z) *
+    step(u.terrainTile.w, lat) * step(lat, u.terrainTile.x);
+  if (inside > 0.5) {
+    let child = bmngTerrainChildSample(u.terrainTile, bmngTerrainPrimaryLayer(), normal, footprint);
+    let imagery = child.rgb / max(child.a, 0.000001);
+    let tuv = vec2f(
+      (lon - u.terrainTile.y) / max(0.0001, u.terrainTile.z - u.terrainTile.y),
+      (u.terrainTile.x - lat) / max(0.0001, u.terrainTile.x - u.terrainTile.w));
+    let border = min(min(tuv.x, 1.0 - tuv.x), min(tuv.y, 1.0 - tuv.y));
+    groundColor = mix(groundColor, imagery, child.a * smoothstep(0.0, 0.02, border));
   }
   return groundColor;
 }
