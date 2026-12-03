@@ -410,6 +410,14 @@ impl GamePlayer {
         #[cfg(not(feature = "native-jolt"))]
         Vec::new()
     }
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn etopo_contact_support_gap(&self) -> Option<f64> {
+        if self.world.planet_ground_included() {
+            return None;
+        }
+        self.world.terrain_support(self.world.sphere_state(0).position, RADIUS).map(|(gap, _)| gap)
+    }
+
     pub fn snapshot(&self) -> GameSnapshot {
         GameSnapshot {
             character: CharacterState {

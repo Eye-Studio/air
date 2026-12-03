@@ -77,6 +77,8 @@ struct App {
     contact_request: Option<std::sync::mpsc::Receiver<Result<PreparedContactUpdate, String>>>,
     #[cfg(feature = "native-jolt")]
     next_contact_request: Instant,
+    #[cfg(feature = "native-jolt")]
+    etopo_qa_crossings_left: u8,
 }
 
 impl App {
@@ -115,6 +117,8 @@ impl App {
             contact_request: None,
             #[cfg(feature = "native-jolt")]
             next_contact_request: now,
+            #[cfg(feature = "native-jolt")]
+            etopo_qa_crossings_left: 0,
         }
     }
 
@@ -185,6 +189,14 @@ impl App {
 
     fn finish_enter_scene(&mut self, scene: ActiveScene) {
         self.input.reset_touch();
+        #[cfg(feature = "native-jolt")]
+        {
+            let prepared_etopo = matches!(&scene, ActiveScene::Planet(p)
+                if p.terrain.as_ref().is_some_and(|t| t.contact_center.is_some()));
+            self.etopo_qa_crossings_left = if prepared_etopo
+                && std::env::var("AIR_QA_ETOPO_WALK").as_deref() == Ok("1")
+            { 2 } else { 0 };
+        }
         let kind = scene.kind();
         self.settings = Self::initial_scene_settings(&scene);
         self.camera = scene.default_camera();
@@ -430,13 +442,17 @@ impl App {
                 }
                 if let Some(player) = &mut self.player {
                     let jump = self.input.take_jump();
+                    #[cfg(feature = "native-jolt")]
+                    let qa_walk = self.etopo_qa_crossings_left > 0;
+                    #[cfg(not(feature = "native-jolt"))]
+                    let qa_walk = false;
                     if let Err(error) = player.advance(
                         frame_dt,
-                        self.camera.yaw,
-                        self.input.movement_axes(),
-                        input::key_shift(&self.input),
+                        if qa_walk { 0.0 } else { self.camera.yaw },
+                        if qa_walk { [0.0, 1.0] } else { self.input.movement_axes() },
+                        qa_walk || input::key_shift(&self.input),
                         self.camera.mode == camera::CameraMode::Ball && !self.settings_open,
-                        jump,
+                        jump && !qa_walk,
                     ) {
                         log::error!("Game physics step: {error}");
                         self.gameplay_error = Some(error);
@@ -500,6 +516,17 @@ impl App {
                         terrain.terrain = update.packet;
                         terrain.contact_center = Some(update.center);
                         log::debug!("ETOPO contact terrain recentered");
+                        if self.etopo_qa_crossings_left > 0 {
+                            let gap = player.etopo_contact_support_gap();
+                            if let Some(gap) = gap.filter(|gap| gap.abs() < 0.05) {
+                                self.etopo_qa_crossings_left -= 1;
+                                log::info!("ETOPO QA walk crossing {} accepted, support gap {:.4} m",
+                                    2 - self.etopo_qa_crossings_left, gap);
+                            } else {
+                                self.etopo_qa_crossings_left = 0;
+                                log::error!("ETOPO QA walk lost terrain support: {gap:?}");
+                            }
+                        }
                     }
                 }
                 Err(error) => log::warn!("ETOPO contact update preparation failed: {error}"),

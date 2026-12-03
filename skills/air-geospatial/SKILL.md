@@ -218,3 +218,9 @@ off-thread; the renderer publishes it only after Jolt accepts it. Run the
 native-jolt lib test filter `etopo` for two real-Jolt support transitions and
 the ignored `native_orbit_relief_trace_gpu` probe for render publication and
 rejection. This does not certify ordinary Earth gameplay or fine DEM streaming.
+Set `AIR_QA_ETOPO_WALK=1` with the native QA site to drive two contact window
+crossings using the ordinary frame loop and Jolt input, then return control.
+At `23,179.999` Vulkan release accepted both while rendering at 640x400
+with reflections, support gaps -0.0004/-0.0006 m and no base ground body.
+This tests live physics/render publication, not visible seam quality or
+default Earth, browser or fine-tile physics parity.
