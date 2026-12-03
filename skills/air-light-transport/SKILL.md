@@ -408,6 +408,18 @@ default math, clear air and terrain unchanged. RHI refuses an ON layer under
 that capability. Ordinary lazy switching/image/FPS still open; don't drop clouds
 silently or promote rejected header/dynamic-loop candidates from numeric gates.
 
+Orbital cloud radial footprint filter (UNRELEASED, sibling
+`earth-cloud-single-shell-bd0a52d7`): `cloudPrimaryPixelFilterGate` in
+`shaders/webgpu/ray-clouds.js` projects `footprintM` from FOV/resolution and
+cloud mid-path distance; when limb context holds and interior nadir is false,
+`cloudPrimaryRadialPixelCoverage` scales a single representative in-shell march
+(WGSL: `cloudPrimaryRepresentativeDirection`, `cloudPrimaryShellPath`). Public
+draft: `website/docs/mechanisms.md` § atmosphere. Recorded native witness only:
+800 km, uTime=9, 640×400, four sky HDR maxima down ~48–52% same-backend Vulkan
+and DX12; cooperative clear-air path reported unchanged; 11/1 Node + Naga pass.
+Not merged; no browser/Metal/image acceptance; do not treat HDR maxima as shipped
+quality or FPS.
+
 Cooperative clear-air quadrature: docs/atmosphere-cooperative-2026-10-27.md.
 Same12view/four-sun samples, physical equations and exact real72component GPU
 control; parallel solar queries with ordered reduction. Final clear-air sky/
