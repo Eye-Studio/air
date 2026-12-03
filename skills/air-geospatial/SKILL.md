@@ -21,6 +21,13 @@ The map is not in the GPU packet yet. A future step may use a cell bound
 only after certifying that the entire ray segment stays in that cell.
 The installed antimeridian window `71/12` passed 32,400 CPU samples,
 including shared edges. Envelope maximum 27.07 m; no GPU/FPS claim.
+Rejected GPU trial: append 3.2 KB of envelope pairs and test every eighth
+positive field step using a safe ball-to-cell-edge distance and radial
+tangent lower bound. On the Vulkan spawn capture the 2,006,844 rays and
+160,890,683 iterations were unchanged; total instrumented test wall time
+was 78.5 s versus roughly 10 s previously (not cache-controlled or an
+isolated compiler timing). GPU trial removed. Try a coarser one-time ray
+interval bound before the trace loop instead of an in-loop cell probe.
 
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
