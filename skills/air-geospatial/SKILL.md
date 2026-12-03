@@ -119,8 +119,8 @@ Orbit has no terrain or treat shared WGSL/export tests as native gameplay proof.
 
 **Native indexed BMNG (release QA, single layer):** `native/src/world/indexed_bmng_imagery*.rs`
 verify CPU pyramid admission; `indexed_bmng_imagery_residency_host.rs` + `renderer.rs`
-publish layer 0 of binding 5 and pack `terrain_tile` + cleared `bmngTerrainBlend` tail
-(528 B ABI). **Split read-only roots:** `AIR_NATIVE_BMNG_DATA_ROOT` (absolute, tiles-lod
+publish layer 0 of binding 5 and pack `terrain_tile`. The single-layer delivery
+branch has no blend fields. **Split read-only roots:** `AIR_NATIVE_BMNG_DATA_ROOT` (absolute, tiles-lod
 pyramid only) via `native_bmng_data_root()`; packaged spawn overview quartet via
 `native_packaged_imagery_root()` (repo `assets/world/imagery/`, never the external BMNG
 install). Renderer does not hardcode QA drive letters; env unset falls back to packaged

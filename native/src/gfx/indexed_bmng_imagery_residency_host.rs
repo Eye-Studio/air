@@ -111,8 +111,6 @@ impl IndexedBmngImageryResidencyHost {
     ) -> TerrainImageryPublication {
         textures.publish_bmng_layer0(queue, atlas);
         frame.terrain_tile = terrain_tile;
-        frame.bmng_terrain_blend = [0.0; 4];
-        frame.bmng_terrain_secondary_bounds = [0.0; 4];
         self.gpu_window_key = Some(window_key.to_string());
         self.last_terrain_tile = Some(terrain_tile);
         TerrainImageryPublication {
@@ -134,8 +132,6 @@ impl IndexedBmngImageryResidencyHost {
         } else {
             frame.terrain_tile = [0.0; 4];
         }
-        frame.bmng_terrain_blend = [0.0; 4];
-        frame.bmng_terrain_secondary_bounds = [0.0; 4];
         self.gpu_window_key = None;
         self.last_terrain_tile = self.residency.published_terrain_tile();
     }
@@ -158,8 +154,6 @@ impl IndexedBmngImageryResidencyHost {
                 frame.terrain_tile = tile;
             }
         }
-        frame.bmng_terrain_blend = [0.0; 4];
-        frame.bmng_terrain_secondary_bounds = [0.0; 4];
         self.last_terrain_tile = self.residency.published_terrain_tile();
     }
 
