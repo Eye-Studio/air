@@ -6,7 +6,8 @@ use super::{
     pro_frame::ProFrameGraph, shader_profile::ShaderProfile, shader_progress::ShaderProgress,
 };
 use crate::gfx::textures::{
-    resource_root, DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
+    native_bmng_cross_level_blend_active, resource_root, DecodedSceneTextures,
+    SceneTextureRequirements, SceneTextures, TERRAIN_IMAGERY_ARRAY_LAYERS,
 };
 
 #[cfg(test)]
@@ -35,8 +36,33 @@ pub enum SceneActors {
 pub struct WarmupRequest {
     pub profile: ShaderProfile,
     pub actors: SceneActors,
+    /// Binding-5 array layer capacity selected for this warmup (part of cache identity).
+    pub terrain_array_layers: u32,
 }
 impl WarmupRequest {
+    pub fn warmup_supports_indexed_bmng_imagery(self) -> bool {
+        if self.actors == SceneActors::Rocket {
+            return false;
+        }
+        matches!(
+            self.profile,
+            ShaderProfile::WorldDry
+                | ShaderProfile::WorldDryRelief
+                | ShaderProfile::WorldWater
+                | ShaderProfile::Full
+        )
+    }
+
+    pub fn scoped_terrain_array_layers(self, pack_installed: bool) -> u32 {
+        if self.warmup_supports_indexed_bmng_imagery()
+            && pack_installed
+            && native_bmng_cross_level_blend_active()
+        {
+            2
+        } else {
+            TERRAIN_IMAGERY_ARRAY_LAYERS
+        }
+    }
     pub fn textures(self) -> SceneTextureRequirements {
         SceneTextureRequirements {
             world: self.profile.capabilities().world_geometry && self.actors != SceneActors::Forest,
@@ -209,7 +235,13 @@ pub fn spawn_ray_warmup(
                     }
                 } else {None};
                 device.push_error_scope(wgpu::ErrorFilter::Validation);
-                let uploaded = decoded.upload(&device, &queue, mipmaps.as_ref());
+                let terrain_layers = request.terrain_array_layers.max(1).min(2);
+                let uploaded = decoded.upload_with_terrain_layers(
+                    &device,
+                    &queue,
+                    mipmaps.as_ref(),
+                    terrain_layers,
+                );
                 let validation = pollster::block_on(device.pop_error_scope());
                 if let Some(error) = validation {
                     progress.failed("textures");
@@ -282,7 +314,11 @@ mod tests {
     use super::*;
     #[test]
     fn forest_requests_character_and_local_passes_but_no_earth_maps_or_plume() {
-        let forest=WarmupRequest{profile:ShaderProfile::Forest,actors:SceneActors::Forest};
+        let forest = WarmupRequest {
+            profile: ShaderProfile::Forest,
+            actors: SceneActors::Forest,
+            terrain_array_layers: TERRAIN_IMAGERY_ARRAY_LAYERS,
+        };
         let textures=forest.textures();
         assert!(textures.character);assert!(!textures.world&&!textures.lab_materials);
         let progress=ShaderProgress::default();forest.queue_progress(&progress).unwrap();
@@ -302,10 +338,12 @@ mod tests {
             let astronaut = WarmupRequest {
                 profile,
                 actors: SceneActors::Astronaut,
+                terrain_array_layers: TERRAIN_IMAGERY_ARRAY_LAYERS,
             };
             let empty = WarmupRequest {
                 profile,
                 actors: SceneActors::None,
+                terrain_array_layers: TERRAIN_IMAGERY_ARRAY_LAYERS,
             };
             assert_ne!(astronaut, empty);
             for request in [astronaut, empty] {
@@ -329,6 +367,47 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn warmup_terrain_layer_scope_distinguishes_earth_orbit_from_lab_rocket() {
+        let pack = true;
+        let base = |profile: ShaderProfile, actors: SceneActors| WarmupRequest {
+            profile,
+            actors,
+            terrain_array_layers: 0,
+        };
+        let earth = WarmupRequest {
+            terrain_array_layers: base(ShaderProfile::WorldDry, SceneActors::Astronaut)
+                .scoped_terrain_array_layers(pack),
+            ..base(ShaderProfile::WorldDry, SceneActors::Astronaut)
+        };
+        let orbit = WarmupRequest {
+            terrain_array_layers: base(ShaderProfile::WorldDryRelief, SceneActors::Astronaut)
+                .scoped_terrain_array_layers(pack),
+            ..base(ShaderProfile::WorldDryRelief, SceneActors::Astronaut)
+        };
+        let lab = WarmupRequest {
+            terrain_array_layers: base(ShaderProfile::Lab, SceneActors::Astronaut)
+                .scoped_terrain_array_layers(pack),
+            ..base(ShaderProfile::Lab, SceneActors::Astronaut)
+        };
+        let rocket = WarmupRequest {
+            terrain_array_layers: base(ShaderProfile::WorldDry, SceneActors::Rocket)
+                .scoped_terrain_array_layers(pack),
+            ..base(ShaderProfile::WorldDry, SceneActors::Rocket)
+        };
+        assert_eq!(lab.terrain_array_layers, 1);
+        assert_eq!(rocket.terrain_array_layers, 1);
+        if native_bmng_cross_level_blend_active() {
+            assert_eq!(earth.terrain_array_layers, 2);
+            assert_eq!(orbit.terrain_array_layers, 2);
+        } else {
+            assert_eq!(earth.terrain_array_layers, 1);
+            assert_eq!(orbit.terrain_array_layers, 1);
+        }
+        assert_ne!(earth, lab);
+        assert_ne!(earth, rocket);
     }
 }
 

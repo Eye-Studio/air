@@ -10,9 +10,150 @@ use crate::math::Vec3;
 
 use super::earth_spawn_imagery::{SpawnImageryAtlas, SPAWN_ATLAS_SIZE, SPAWN_TERRAIN_TILE};
 use super::indexed_bmng_imagery::{
-    admit_indexed_bmng_z7_window_atlas, imagery_window_at_z7, indexed_bmng_pack_root_rel,
-    probe_installed_indexed_bmng_pack, IndexedBmngZ7WindowAtlas,
+    admit_indexed_bmng_window_atlas, admit_indexed_bmng_z7_window_atlas, imagery_window_at_z7,
+    indexed_bmng_pack_root_rel, indexed_bmng_window_at, probe_installed_indexed_bmng_pack,
+    IndexedBmngImageryWindowAnchor, IndexedBmngZ7WindowAtlas, IndexedBmngZ7WindowBounds,
 };
+
+/// Primary physical layer id packed into `bmngTerrainBlend.x` (weight [0, 1); id uses +10 steps).
+pub const BMNG_PRIMARY_PHYSICAL_SCALE: f32 = 10.0;
+const BMNG_POSTING_DEADBAND_LOG2: f64 = 0.0011;
+const CROSS_BLEND_EPS: f64 = 1e-6;
+const CROSS_WEIGHT_PROMOTE: f32 = 0.999;
+const CROSS_WEIGHT_CANCEL: f32 = 0.0001;
+
+pub fn bmng_inactive_physical_layer(primary_physical: u32) -> u32 {
+    1 - primary_physical.min(1)
+}
+
+pub fn pack_bmng_terrain_blend(weight: f32, primary_physical: u32) -> [f32; 4] {
+    let x = weight + (primary_physical.min(1) as f32) * BMNG_PRIMARY_PHYSICAL_SCALE;
+    [x, 0.0, 0.0, 0.0]
+}
+
+pub fn pack_bmng_secondary_bounds(tile: [f32; 4]) -> [f32; 4] {
+    tile
+}
+
+pub fn bmng_primary_physical_from_blend(blend: [f32; 4]) -> u32 {
+    ((blend[0] / BMNG_PRIMARY_PHYSICAL_SCALE).round() as u32).min(1)
+}
+
+pub fn bmng_cross_level_weight_from_blend(blend: [f32; 4]) -> f32 {
+    (blend[0] - bmng_primary_physical_from_blend(blend) as f32 * BMNG_PRIMARY_PHYSICAL_SCALE)
+        .clamp(0.0, 1.0)
+}
+
+pub fn reversible_cross_level_weight(
+    footprint: f32,
+    radius: f32,
+    primary_zoom: u32,
+    secondary_zoom: u32,
+) -> f32 {
+    let posting = std::f32::consts::PI * radius / 512.0;
+    let finer_zoom = primary_zoom.max(secondary_zoom);
+    let coarser_zoom = primary_zoom.min(secondary_zoom);
+    let foot_finer = posting / (1u32 << finer_zoom) as f32;
+    let foot_coarser = posting / (1u32 << coarser_zoom) as f32;
+    let log_f = footprint.max(f32::MIN_POSITIVE).ln();
+    let log_span = (foot_coarser.ln() - foot_finer.ln()).max(f32::MIN_POSITIVE);
+    let t = ((log_f - foot_finer.ln()) / log_span).clamp(0.0, 1.0);
+    if secondary_zoom < primary_zoom {
+        t
+    } else {
+        1.0 - t
+    }
+}
+
+fn bmng_posting_interval_meters(body_radius: f64) -> f64 {
+    std::f64::consts::PI * body_radius / 512.0
+}
+
+fn bmng_near_published_posting_hold(nadir_footprint: f64, pub_foot: f64) -> bool {
+    if !(nadir_footprint > 0.0) || !(pub_foot > 0.0) {
+        return false;
+    }
+    let log_ratio = (nadir_footprint / pub_foot).ln() / std::f64::consts::LN_2;
+    log_ratio.abs() <= BMNG_POSTING_DEADBAND_LOG2 + CROSS_BLEND_EPS
+}
+
+fn stable_zoom_from_footprint(footprint: f64, body_radius: f64, fallback: u32) -> u32 {
+    let posting = bmng_posting_interval_meters(body_radius);
+    for zoom in (1..=7).rev() {
+        let coarse_leading = if zoom > 1 {
+            posting / f64::from(1u32 << (zoom - 1))
+        } else {
+            f64::INFINITY
+        };
+        let fine_trailing = posting / f64::from(1u32 << (zoom + 1));
+        if footprint < coarse_leading - CROSS_BLEND_EPS && footprint >= fine_trailing - CROSS_BLEND_EPS {
+            return zoom;
+        }
+    }
+    fallback.clamp(1, 7)
+}
+
+/// Footprint-led indexed demand (`engine/world/bmng-footprint-lod.mjs::bmngIndexedImageryDemandZoom`).
+pub fn indexed_imagery_demand_zoom(
+    height_m: f64,
+    nadir_footprint_m: f64,
+    body_radius_m: f64,
+    published_zoom: Option<u32>,
+) -> u32 {
+    let height_zoom = ((height_m / 4_900_000.0).log2() + 7.0).clamp(1.0, 7.0) as u32;
+    if !(nadir_footprint_m > 0.0)
+        || !(body_radius_m > 0.0)
+        || !nadir_footprint_m.is_finite()
+    {
+        return height_zoom;
+    }
+    let Some(published) = published_zoom.filter(|z| (1..=7).contains(z)) else {
+        return stable_zoom_from_footprint(nadir_footprint_m, body_radius_m, height_zoom);
+    };
+    let posting = bmng_posting_interval_meters(body_radius_m);
+    let pub_foot = posting / f64::from(1u32 << published);
+    let coarser_pub = if published > 1 { pub_foot * 2.0 } else { f64::INFINITY };
+    let finer_pub = if published < 7 { pub_foot / 2.0 } else { 0.0 };
+    if published > 1 && nadir_footprint_m >= coarser_pub - CROSS_BLEND_EPS {
+        return published - 1;
+    }
+    if published < 7 && nadir_footprint_m <= finer_pub + CROSS_BLEND_EPS {
+        return published + 1;
+    }
+    if bmng_near_published_posting_hold(nadir_footprint_m, pub_foot) {
+        return published;
+    }
+    if published > 1 && nadir_footprint_m >= pub_foot - CROSS_BLEND_EPS {
+        return published - 1;
+    }
+    if published < 7 && nadir_footprint_m <= pub_foot + CROSS_BLEND_EPS {
+        return published + 1;
+    }
+    published
+}
+
+pub fn bmng_imagery_bounds_overlap(a: IndexedBmngZ7WindowBounds, b: IndexedBmngZ7WindowBounds) -> bool {
+    if !(a.lat_min < a.lat_max && a.lon_min < a.lon_max && b.lat_min < b.lat_max && b.lon_min < b.lon_max)
+    {
+        return false;
+    }
+    if !(a.lat_min < b.lat_max && b.lat_min < a.lat_max) {
+        return false;
+    }
+    let shift = 360.0 * ((a.lon_min + a.lon_max - b.lon_min - b.lon_max) / 720.0).round();
+    let lon_min = b.lon_min + shift;
+    let lon_max = b.lon_max + shift;
+    a.lon_min < lon_max && lon_min < a.lon_max
+}
+
+fn zoom_from_window_key(window_key: &str) -> Option<u32> {
+    let rest = window_key.strip_prefix("imagery-window/")?;
+    rest.split('/').next()?.parse().ok()
+}
+
+fn adjacent_zoom(a: u32, b: u32) -> bool {
+    a.abs_diff(b) == 1
+}
 
 /// Air body-fixed geodetic degrees from a position relative to the body center (+Y north, +Z Greenwich).
 pub fn body_fixed_geodetic_degrees(relative: Vec3) -> Result<(f64, f64), String> {
@@ -38,15 +179,35 @@ pub enum ResidencyPhase {
     Resident { window_key: String },
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum BmngImageryGpuAction {
+    ReplacePrimaryLayer0,
+    PublishCrossInactive,
+    PromoteCrossLevel,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct IndexedBmngImageryPublication {
     pub terrain_tile: [f32; 4],
     pub window_key: String,
     pub atlas: IndexedBmngZ7WindowAtlas,
+    pub action: BmngImageryGpuAction,
+    pub bmng_terrain_blend: [f32; 4],
+    pub bmng_terrain_secondary_bounds: [f32; 4],
+    pub promotion_bounds: Option<IndexedBmngZ7WindowBounds>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct BmngInterestOptics {
+    pub cross_blend_enabled: bool,
+    pub nadir_footprint_m: f32,
+    pub body_radius_m: f32,
+    pub camera_height_m: f64,
 }
 
 struct DecodeMessage {
     session: u64,
+    zoom: u32,
     window_key: String,
     x0: u32,
     y0: u32,
@@ -74,8 +235,25 @@ pub struct IndexedBmngImageryResidency {
     decode_rx: Option<mpsc::Receiver<DecodeOutcome>>,
     decode_thread: Option<JoinHandle<()>>,
     wanted_window_key: Option<String>,
-    deferred_interest: Option<(f64, f64)>,
+    deferred_interest: Option<(f64, f64, Option<BmngInterestOptics>)>,
+    /// Latest camera interest retained while cross-LOD primary+standby are visible (drain later).
+    drain_interest: Option<(f64, f64, Option<BmngInterestOptics>)>,
     decode_failures: HashMap<String, u32>,
+    published_zoom: Option<u32>,
+    resident_bounds: Option<IndexedBmngZ7WindowBounds>,
+    cross_blend_enabled: bool,
+    cross_primary_tile: Option<[f32; 4]>,
+    cross_secondary_tile: Option<[f32; 4]>,
+    cross_primary_zoom: Option<u32>,
+    cross_secondary_zoom: Option<u32>,
+    cross_blend_weight: f32,
+    cross_window_key: Option<String>,
+    cross_pending_atlas: Option<IndexedBmngZ7WindowAtlas>,
+    cross_promotion_bounds: Option<IndexedBmngZ7WindowBounds>,
+    cross_standby_ready: bool,
+    bmng_primary_physical_layer: u32,
+  /// Stabilized primary digest witness for tests (first RGBA texel after promotion).
+    gpu_digest_stable: Option<Vec<u8>>,
 }
 
 impl IndexedBmngImageryResidency {
@@ -96,8 +274,140 @@ impl IndexedBmngImageryResidency {
             decode_thread: None,
             wanted_window_key: None,
             deferred_interest: None,
+            drain_interest: None,
             decode_failures: HashMap::new(),
+            published_zoom: None,
+            resident_bounds: None,
+            cross_blend_enabled: false,
+            cross_primary_tile: None,
+            cross_secondary_tile: None,
+            cross_primary_zoom: None,
+            cross_secondary_zoom: None,
+            cross_blend_weight: 0.0,
+            cross_window_key: None,
+            cross_pending_atlas: None,
+            cross_promotion_bounds: None,
+            cross_standby_ready: false,
+            bmng_primary_physical_layer: 0,
+            gpu_digest_stable: None,
         }
+    }
+
+    pub fn set_cross_level_blend_enabled(&mut self, enabled: bool) {
+        self.cross_blend_enabled = enabled;
+        if !enabled {
+            self.clear_cross_blend();
+        }
+    }
+
+    pub fn cross_level_blend_active(&self) -> bool {
+        self.cross_blend_enabled
+            && self.cross_standby_ready
+            && self.cross_secondary_tile.is_some()
+            && self.cross_primary_tile.is_some()
+    }
+
+    pub fn bmng_primary_physical_layer(&self) -> u32 {
+        self.bmng_primary_physical_layer
+    }
+
+    fn clear_cross_blend(&mut self) {
+        self.cross_primary_tile = None;
+        self.cross_secondary_tile = None;
+        self.cross_primary_zoom = None;
+        self.cross_secondary_zoom = None;
+        self.cross_blend_weight = 0.0;
+        self.cross_window_key = None;
+        self.cross_pending_atlas = None;
+        self.cross_promotion_bounds = None;
+        self.cross_standby_ready = false;
+    }
+
+    pub fn mark_cross_standby_ready(&mut self) {
+        if self.cross_secondary_tile.is_some() && self.cross_primary_tile.is_some() {
+            self.cross_standby_ready = true;
+        }
+    }
+
+    pub fn observe_cross_level_blend_weight(
+        &mut self,
+        footprint: f32,
+        radius: f32,
+    ) -> Option<[f32; 4]> {
+        if !self.cross_level_blend_active() {
+            return None;
+        }
+        let (Some(pz), Some(sz)) = (self.cross_primary_zoom, self.cross_secondary_zoom) else {
+            return None;
+        };
+        self.cross_blend_weight = reversible_cross_level_weight(footprint, radius, pz, sz);
+        Some(pack_bmng_terrain_blend(
+            self.cross_blend_weight,
+            self.bmng_primary_physical_layer,
+        ))
+    }
+
+    pub fn cross_primary_tile(&self) -> Option<[f32; 4]> {
+        self.cross_primary_tile
+    }
+
+    pub fn cross_secondary_bounds_uniform(&self) -> [f32; 4] {
+        if self.cross_level_blend_active() {
+            self.cross_secondary_tile.unwrap_or([0.0; 4])
+        } else {
+            [0.0; 4]
+        }
+    }
+
+    pub fn take_cross_promote_publication(&mut self) -> Option<IndexedBmngImageryPublication> {
+        if !self.cross_level_blend_active()
+            || self.cross_blend_weight < CROSS_WEIGHT_PROMOTE
+            || self.cross_pending_atlas.is_none()
+        {
+            return None;
+        }
+        let bounds = self.cross_promotion_bounds.or(self.resident_bounds)?;
+        let atlas = self.cross_pending_atlas.take()?;
+        let window_key = self.cross_window_key.clone().unwrap_or(atlas.window_key.clone());
+        self.bmng_primary_physical_layer =
+            bmng_inactive_physical_layer(self.bmng_primary_physical_layer);
+        self.phase = ResidencyPhase::Resident {
+            window_key: window_key.clone(),
+        };
+        self.resident_tile = Some(atlas.terrain_tile);
+        self.resident_atlas = Some(atlas.clone());
+        self.published_zoom = self.cross_secondary_zoom;
+        self.resident_bounds = Some(bounds);
+        self.gpu_digest_stable = self.resident_atlas.as_ref().map(|a| a.rgba.pixels[0..4].to_vec());
+        let terrain_tile = atlas.terrain_tile;
+        self.clear_cross_blend();
+        Some(IndexedBmngImageryPublication {
+            terrain_tile,
+            window_key,
+            atlas,
+            action: BmngImageryGpuAction::PromoteCrossLevel,
+            bmng_terrain_blend: pack_bmng_terrain_blend(0.0, self.bmng_primary_physical_layer),
+            bmng_terrain_secondary_bounds: [0.0; 4],
+            promotion_bounds: Some(bounds),
+        })
+    }
+
+    pub fn cancel_cross_blend_if_needed(&mut self, footprint: f32, radius: f32) -> bool {
+        if !self.cross_blend_enabled || !self.cross_standby_ready {
+            return false;
+        }
+        if let (Some(pz), Some(sz)) = (self.cross_primary_zoom, self.cross_secondary_zoom) {
+            let w = reversible_cross_level_weight(footprint, radius, pz, sz);
+            if w <= CROSS_WEIGHT_CANCEL {
+                self.clear_cross_blend();
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn stable_primary_digest(&self) -> Option<&[u8]> {
+        self.gpu_digest_stable.as_deref()
     }
 
     pub fn pack_installed(&self) -> bool {
@@ -148,6 +458,12 @@ impl IndexedBmngImageryResidency {
         self.pending = None;
         self.wanted_window_key = None;
         self.deferred_interest = None;
+        self.drain_interest = None;
+        self.published_zoom = None;
+        self.resident_bounds = None;
+        self.bmng_primary_physical_layer = 0;
+        self.clear_cross_blend();
+        self.gpu_digest_stable = None;
     }
 
     fn invalidate_in_flight(&mut self) {
@@ -178,6 +494,10 @@ impl IndexedBmngImageryResidency {
         self.phase = ResidencyPhase::Overview;
         self.resident_tile = self.overview.as_ref().map(|o| o.terrain_tile);
         self.resident_atlas = None;
+        self.published_zoom = None;
+        self.resident_bounds = None;
+        self.bmng_primary_physical_layer = 0;
+        self.clear_cross_blend();
     }
 
     fn log_decode_failure(&mut self, window_key: &str, error: &str) {
@@ -198,14 +518,48 @@ impl IndexedBmngImageryResidency {
 
     /// Camera-driven interest; never blocks on IO.
     pub fn note_interest(&mut self, latitude: f64, longitude: f64) {
+        self.note_interest_with_optics(latitude, longitude, None);
+    }
+
+  /// Footprint-aware demand when [`BmngInterestOptics::cross_blend_enabled`]; otherwise legacy z7.
+    pub fn note_interest_with_optics(
+        &mut self,
+        latitude: f64,
+        longitude: f64,
+        optics: Option<BmngInterestOptics>,
+    ) {
         if !self.pack_installed {
             return;
         }
-        let anchor = match imagery_window_at_z7(latitude, longitude) {
+        let cross_active = self.cross_standby_ready || self.cross_pending_atlas.is_some();
+        let demand_zoom = if optics.as_ref().is_some_and(|o| o.cross_blend_enabled) {
+            let o = optics.as_ref().unwrap();
+            indexed_imagery_demand_zoom(
+                o.camera_height_m,
+                f64::from(o.nadir_footprint_m),
+                f64::from(o.body_radius_m),
+                self.published_zoom,
+            )
+        } else {
+            7
+        };
+        let anchor = match indexed_bmng_window_at(latitude, longitude, demand_zoom) {
             Ok(anchor) => anchor,
             Err(_) => return,
         };
         let key = anchor.window_key.clone();
+        if cross_active {
+            let resident_key = match &self.phase {
+                ResidencyPhase::Resident { window_key } => Some(window_key.as_str()),
+                _ => None,
+            };
+            let cross_key = self.cross_window_key.as_deref();
+            if resident_key == Some(key.as_str()) || cross_key == Some(key.as_str()) {
+                self.drain_interest = Some((latitude, longitude, optics));
+                return;
+            }
+            return;
+        }
         if matches!(&self.phase, ResidencyPhase::Resident { window_key } if window_key == &key) {
             return;
         }
@@ -217,13 +571,13 @@ impl IndexedBmngImageryResidency {
         }
         self.wanted_window_key = Some(key.clone());
         if self.decode_in_flight() {
-            self.deferred_interest = Some((latitude, longitude));
+            self.deferred_interest = Some((latitude, longitude, optics));
             return;
         }
         self.begin_load(anchor);
     }
 
-    fn begin_load(&mut self, anchor: super::indexed_bmng_imagery::IndexedBmngImageryWindowAnchor) {
+    fn begin_load(&mut self, anchor: IndexedBmngImageryWindowAnchor) {
         let key = anchor.window_key.clone();
         self.invalidate_in_flight();
         self.wanted_window_key = Some(key.clone());
@@ -232,6 +586,7 @@ impl IndexedBmngImageryResidency {
         };
         self.pending = Some(DecodeMessage {
             session: self.session,
+            zoom: anchor.zoom,
             window_key: key,
             x0: anchor.x0,
             y0: anchor.y0,
@@ -275,9 +630,10 @@ impl IndexedBmngImageryResidency {
         let handle = thread::Builder::new()
             .name("air-indexed-bmng-decode".into())
             .spawn(move || {
-                let result = admit_indexed_bmng_z7_window_atlas(
+                let result = admit_indexed_bmng_window_atlas(
                     &msg.project_root,
                     &msg.pack_rel,
+                    msg.zoom,
                     msg.x0,
                     msg.y0,
                 );
@@ -306,8 +662,8 @@ impl IndexedBmngImageryResidency {
     }
 
     fn apply_deferred_interest(&mut self) {
-        if let Some((lat, lon)) = self.deferred_interest.take() {
-            self.note_interest(lat, lon);
+        if let Some((lat, lon, optics)) = self.deferred_interest.take() {
+            self.note_interest_with_optics(lat, lon, optics);
         }
     }
 
@@ -370,17 +726,63 @@ impl IndexedBmngImageryResidency {
             self.apply_deferred_interest();
             return None;
         }
+        self.decode_failures.remove(&atlas.window_key);
+        let incoming_zoom = zoom_from_window_key(&atlas.window_key).unwrap_or(7);
+        let promote_cross = self.cross_blend_enabled
+            && self.resident_atlas.is_some()
+            && self
+                .published_zoom
+                .is_some_and(|published| adjacent_zoom(published, incoming_zoom))
+            && self
+                .resident_bounds
+                .is_some_and(|bounds| bmng_imagery_bounds_overlap(bounds, atlas.bounds))
+            && !self.cross_level_blend_active();
+        if promote_cross {
+            let primary_tile = self.resident_tile.unwrap_or(atlas.terrain_tile);
+            self.cross_primary_tile = self.resident_tile;
+            self.cross_primary_zoom = self.published_zoom;
+            self.cross_secondary_tile = Some(atlas.terrain_tile);
+            self.cross_secondary_zoom = Some(incoming_zoom);
+            self.cross_window_key = Some(atlas.window_key.clone());
+            self.cross_pending_atlas = Some(atlas.clone());
+            self.cross_promotion_bounds = Some(atlas.bounds);
+            self.cross_standby_ready = false;
+            if let Some(resident) = self.resident_atlas.as_ref() {
+                self.phase = ResidencyPhase::Resident {
+                    window_key: resident.window_key.clone(),
+                };
+            }
+            let publication = IndexedBmngImageryPublication {
+                terrain_tile: primary_tile,
+                window_key: atlas.window_key.clone(),
+                atlas,
+                action: BmngImageryGpuAction::PublishCrossInactive,
+                bmng_terrain_blend: pack_bmng_terrain_blend(0.0, self.bmng_primary_physical_layer),
+                bmng_terrain_secondary_bounds: pack_bmng_secondary_bounds(
+                    self.cross_secondary_tile.unwrap_or([0.0; 4]),
+                ),
+                promotion_bounds: None,
+            };
+            self.apply_deferred_interest();
+            return Some(publication);
+        }
         self.phase = ResidencyPhase::Resident {
             window_key: atlas.window_key.clone(),
         };
         self.resident_tile = Some(atlas.terrain_tile);
         self.resident_atlas = Some(atlas.clone());
+        self.published_zoom = Some(incoming_zoom);
+        self.resident_bounds = Some(atlas.bounds);
         self.wanted_window_key = Some(atlas.window_key.clone());
-        self.decode_failures.remove(&atlas.window_key);
+        self.gpu_digest_stable = Some(atlas.rgba.pixels[0..4].to_vec());
         let publication = IndexedBmngImageryPublication {
             terrain_tile: atlas.terrain_tile,
             window_key: atlas.window_key.clone(),
             atlas,
+            action: BmngImageryGpuAction::ReplacePrimaryLayer0,
+            bmng_terrain_blend: pack_bmng_terrain_blend(0.0, self.bmng_primary_physical_layer),
+            bmng_terrain_secondary_bounds: [0.0; 4],
+            promotion_bounds: None,
         };
         self.apply_deferred_interest();
         Some(publication)
@@ -404,11 +806,101 @@ impl IndexedBmngImageryResidency {
     fn is_failure_suppressed(&self, key: &str) -> bool {
         self.failure_suppressed(key)
     }
+
+    fn inject_cross_standby(&mut self, primary_zoom: u32, secondary_zoom: u32) {
+        self.cross_blend_enabled = true;
+        self.cross_primary_zoom = Some(primary_zoom);
+        self.cross_secondary_zoom = Some(secondary_zoom);
+        self.cross_primary_tile = Some([1.0, 2.0, 3.0, 4.0]);
+        self.cross_secondary_tile = Some([5.0, 6.0, 7.0, 8.0]);
+        self.cross_standby_ready = true;
+    }
+
+    fn inject_cross_visible_pair(
+        &mut self,
+        primary_key: &str,
+        cross_key: &str,
+        standby_ready: bool,
+    ) {
+        self.cross_blend_enabled = true;
+        self.phase = ResidencyPhase::Resident {
+            window_key: primary_key.to_string(),
+        };
+        self.cross_window_key = Some(cross_key.to_string());
+        self.published_zoom = Some(7);
+        self.cross_primary_zoom = Some(7);
+        self.cross_secondary_zoom = Some(6);
+        self.cross_primary_tile = Some([1.0, 2.0, 3.0, 4.0]);
+        self.cross_secondary_tile = Some([5.0, 6.0, 7.0, 8.0]);
+        self.cross_standby_ready = standby_ready;
+        self.cross_pending_atlas = if standby_ready {
+            None
+        } else {
+            Some(IndexedBmngZ7WindowAtlas {
+                rgba: crate::world::earth_spawn_imagery::CpuRgbaAtlas {
+                    width: SPAWN_ATLAS_SIZE,
+                    height: SPAWN_ATLAS_SIZE,
+                    pixels: vec![0; SPAWN_ATLAS_SIZE as usize * SPAWN_ATLAS_SIZE as usize * 4],
+                },
+                terrain_tile: [5.0, 6.0, 7.0, 8.0],
+                window_key: cross_key.to_string(),
+                bounds: IndexedBmngZ7WindowBounds {
+                    lat_min: -1.0,
+                    lat_max: 1.0,
+                    lon_min: -1.0,
+                    lon_max: 1.0,
+                },
+                pack_rel: indexed_bmng_pack_root_rel().to_string(),
+            })
+        };
+    }
+
+    fn decode_scheduled(&self) -> bool {
+        self.pending.is_some() || self.decode_in_flight()
+    }
+
+    fn drain_interest_lat_lon(&self) -> Option<(f64, f64)> {
+        self.drain_interest
+            .as_ref()
+            .map(|(lat, lon, _)| (*lat, *lon))
+    }
+
+    fn set_primary_physical_layer_for_test(&mut self, layer: u32) {
+        self.bmng_primary_physical_layer = layer;
+    }
+
+    pub(crate) fn inject_cross_visible_pair_for_test(
+        &mut self,
+        primary_key: &str,
+        cross_key: &str,
+        standby_ready: bool,
+    ) {
+        self.inject_cross_visible_pair(primary_key, cross_key, standby_ready);
+    }
+
+    pub(crate) fn decode_scheduled_for_test(&self) -> bool {
+        self.decode_scheduled()
+    }
+
+    pub(crate) fn inject_cross_promote_ready_for_test(
+        &mut self,
+        primary_key: &str,
+        cross_key: &str,
+        pending: IndexedBmngZ7WindowAtlas,
+    ) {
+        self.inject_cross_visible_pair(primary_key, cross_key, true);
+        self.cross_promotion_bounds = Some(pending.bounds);
+        self.cross_pending_atlas = Some(pending);
+        self.cross_blend_weight = CROSS_WEIGHT_PROMOTE;
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::world::indexed_bmng_imagery::{
+        admit_indexed_bmng_z7_window_atlas, imagery_window_at_z7, indexed_bmng_pack_root_rel,
+    };
     use std::path::PathBuf;
 
     #[test]
@@ -531,5 +1023,147 @@ mod tests {
     #[test]
     fn atlas_size_matches_spawn_contract() {
         assert_eq!(SPAWN_ATLAS_SIZE, 1024);
+    }
+
+    #[test]
+    fn bmng_primary_physical_pack_and_metadata_promotion_swap() {
+        let packed = pack_bmng_terrain_blend(0.35, 0);
+        assert_eq!(bmng_primary_physical_from_blend(packed), 0);
+        assert!((bmng_cross_level_weight_from_blend(packed) - 0.35).abs() < 1.0e-6);
+        let idle = pack_bmng_terrain_blend(0.0, 1);
+        assert_eq!(bmng_primary_physical_from_blend(idle), 1);
+        assert_eq!(bmng_inactive_physical_layer(1), 0);
+        assert_eq!(bmng_inactive_physical_layer(0), 1);
+    }
+
+    #[test]
+    fn reversible_cross_level_weight_endpoints_monotone() {
+        let radius = 6_371_000.0_f32;
+        let posting = std::f32::consts::PI * radius / 512.0;
+        let foot_z7 = posting / 128.0;
+        let foot_z6 = posting / 64.0;
+        let w_at_finer = reversible_cross_level_weight(foot_z7, radius, 7, 6);
+        let w_at_coarser = reversible_cross_level_weight(foot_z6, radius, 7, 6);
+        assert!((w_at_finer - 0.0).abs() < 1.0e-5);
+        assert!((w_at_coarser - 1.0).abs() < 1.0e-5);
+    }
+
+    #[test]
+    fn cross_blend_cancel_clears_standby_at_fine_endpoint() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        residency.inject_cross_standby(7, 6);
+        assert!(residency.cross_level_blend_active());
+        let radius = 6_371_000.0_f32;
+        let posting = std::f32::consts::PI * radius / 512.0;
+        let foot_z7 = posting / 128.0;
+        assert!(residency.cancel_cross_blend_if_needed(foot_z7, radius));
+        assert!(!residency.cross_level_blend_active());
+    }
+
+    #[test]
+    fn cross_active_matching_cross_key_preserves_standby_without_decode() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        if !residency.pack_installed() {
+            return;
+        }
+        let east = imagery_window_at_z7(23.0, 1.6).expect("east tile anchor");
+        let cross_key = format!("imagery-window/7/{}/{}", east.x0, east.y0);
+        let primary_key = "imagery-window/7/127/47".to_string();
+        residency.inject_cross_visible_pair(&primary_key, &cross_key, true);
+        let radius = 6_371_000.0_f32;
+        let posting = std::f32::consts::PI * radius / 512.0;
+        let foot_pub_z7 = posting / 128.0;
+        let optics = BmngInterestOptics {
+            cross_blend_enabled: true,
+            nadir_footprint_m: foot_pub_z7,
+            body_radius_m: radius,
+            camera_height_m: 2_500.0,
+        };
+        for _ in 0..4 {
+            residency.note_interest_with_optics(23.0, 1.6, Some(optics));
+        }
+        assert!(!residency.decode_scheduled());
+        assert!(residency.cross_level_blend_active());
+        assert_eq!(residency.drain_interest_lat_lon(), Some((23.0, 1.6)));
+        assert_eq!(residency.phase(), &ResidencyPhase::Resident { window_key: primary_key });
+    }
+
+    #[test]
+    fn cross_active_unrelated_interest_does_not_schedule_decode() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        if !residency.pack_installed() {
+            return;
+        }
+        residency.inject_cross_visible_pair(
+            "imagery-window/7/127/47",
+            "imagery-window/7/128/47",
+            true,
+        );
+        residency.note_interest(45.0, 90.0);
+        assert!(!residency.decode_scheduled());
+        assert!(residency.cross_level_blend_active());
+        assert!(residency.drain_interest_lat_lon().is_none());
+    }
+
+    #[test]
+    fn replace_primary_blend_encodes_physical_layer_not_zero_tail() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        residency.set_primary_physical_layer_for_test(1);
+        let (tx, rx) = mpsc::channel();
+        residency.decode_rx = Some(rx);
+        let east = imagery_window_at_z7(23.0, 1.6).expect("atlas anchor");
+        let window_key = format!("imagery-window/7/{}/{}", east.x0, east.y0);
+        residency.wanted_window_key = Some(window_key.clone());
+        residency.phase = ResidencyPhase::Loading {
+            window_key: window_key.clone(),
+        };
+        let atlas = admit_indexed_bmng_z7_window_atlas(
+            &root,
+            indexed_bmng_pack_root_rel(),
+            east.x0,
+            east.y0,
+        )
+        .unwrap_or_else(|error| {
+            if residency.pack_installed() {
+                panic!("indexed BMNG atlas required: {error}");
+            }
+            return IndexedBmngZ7WindowAtlas {
+                rgba: crate::world::earth_spawn_imagery::CpuRgbaAtlas {
+                    width: SPAWN_ATLAS_SIZE,
+                    height: SPAWN_ATLAS_SIZE,
+                    pixels: vec![1; SPAWN_ATLAS_SIZE as usize * SPAWN_ATLAS_SIZE as usize * 4],
+                },
+                terrain_tile: [9.0; 4],
+                window_key: window_key.clone(),
+                bounds: IndexedBmngZ7WindowBounds {
+                    lat_min: -1.0,
+                    lat_max: 1.0,
+                    lon_min: -1.0,
+                    lon_max: 1.0,
+                },
+                pack_rel: indexed_bmng_pack_root_rel().to_string(),
+            };
+        });
+        tx.send(DecodeOutcome {
+            session: residency.session,
+            window_key: window_key.clone(),
+            result: Ok(atlas),
+        })
+        .unwrap();
+        let publication = residency.poll_decode().expect("resident publication");
+        assert_eq!(
+            publication.action,
+            BmngImageryGpuAction::ReplacePrimaryLayer0
+        );
+        assert_eq!(
+            publication.bmng_terrain_blend,
+            pack_bmng_terrain_blend(0.0, 1)
+        );
+        assert_eq!(bmng_primary_physical_from_blend(publication.bmng_terrain_blend), 1);
+        assert!((bmng_cross_level_weight_from_blend(publication.bmng_terrain_blend)).abs() < 1e-6);
     }
 }

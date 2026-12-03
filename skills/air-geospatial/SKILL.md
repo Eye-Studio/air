@@ -119,21 +119,7 @@ DEM; global-field Earth/Jolt migration and detailed owner integration need their
 own acceptance. Do not revive older claims that
 Orbit has no terrain or treat shared WGSL/export tests as native gameplay proof.
 
-**Native indexed BMNG (release QA, single layer):** `native/src/world/indexed_bmng_imagery*.rs`
-verify CPU pyramid admission; `indexed_bmng_imagery_residency_host.rs` + `renderer.rs`
-publish layer 0 of binding 5 and pack `terrain_tile` + cleared `bmngTerrainBlend` tail
-(528 B ABI). **Split read-only roots:** `AIR_NATIVE_BMNG_DATA_ROOT` (absolute, tiles-lod
-pyramid only) via `native_bmng_data_root()`; packaged spawn overview quartet via
-`native_packaged_imagery_root()` (repo `assets/world/imagery/`, never the external BMNG
-install). Renderer does not hardcode QA drive letters; env unset falls back to packaged
-root for both. Camera nadir uses `body_fixed_geodetic_degrees` and z7 2×2
-`imagery_window_at_z7`. One decode worker, session + wanted key gate; scene change never
-joins an unfinished worker (non-blocking drain/try_recv). `current_layer0_upload` keeps
-texels and bounds paired. CPU test `native_publication_path_updates_terrain_tile_and_layer0_cpu`
-exercises external BMNG + packaged overview concurrently; GPU HDR witness
-`native_publication_changes_hdr_primary_center` requires `AIR_NATIVE_BMNG_DATA_ROOT` and
-`AIR_GPU_BACKEND`, uses production `ProTransportPass::required_features()` / `aggregate_limits()`,
-before/inside/outside HDR compare — NOT browser crossfade/two-layer parity.
+**Native indexed BMNG (release QA):** `native/src/world/indexed_bmng_imagery*.rs` + `indexed_bmng_imagery_residency_host.rs` + `renderer.rs`. Default convenience APIs (`bmng_terrain_array_layer_count`, `SceneTextures::minimal`, `DecodedSceneTextures::upload`) always **one** binding‑5 layer. **Opt-in cross-LOD:** both env flags plus installed pack plus Earth/Orbit scene or matching warmup profile allocate **two** layers via `bootstrap_textures_for_scene`, `upload_with_terrain_layers`, and `WarmupRequest::terrain_array_layers` (warmup cache identity). Host blending only when the live texture has two layers and the scene is eligible; single-layer fallback clears 528 B cross-blend tail atomically (`terrain_tile` + zero tail by default). **Opt-in cross-LOD details:** `AIR_BMNG_TERRAIN_BLEND=1` and `AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND=1` (Earth/Orbit only) with the scoped allocation above; adjacent complete windows decode into the inactive physical layer; demand/weight share the same nadir footprint (`indexed_bmng_nadir_footprint`, `indexed_imagery_demand_zoom` aligned with `engine/world/bmng-footprint-lod.mjs`). Physical primary id is packed in `bmngTerrainBlend.x` (+10 steps); promotion at weight ≥0.999 flips metadata; cancel ≤0.0001 clears standby. While cross-LOD primary+standby are visible, `note_interest_with_optics` accepts only resident/cross window keys (stores latest intent in `drain_interest`); unrelated demand and re-decode of the standby key cannot invalidate the blend. `ReplacePrimaryLayer0`/`publish_cpu_atlas` idle blend must publish `pack_bmng_terrain_blend(0, primary_physical)` — not an all-zero tail — after physical primary=1. CPU witnesses: `cross_active_*`, `replace_primary_blend_encodes_physical_layer_not_zero_tail`, `native_cross_mid_band_*`, `native_promoted_primary_*`; GPU `native_cross_level_two_layer_hdr_center_weighted` ignored without env+device. Without flags — unchanged residency and no extra GPU memory. **Split read-only roots:** `AIR_NATIVE_BMNG_DATA_ROOT` (tiles-lod) vs packaged overview (`native_packaged_imagery_root()`). One background decode, wanted-key/session reject, bounded failure retry, overview restore, warmup `rebind_after_texture_swap`. CPU tests: `native_publication_path_updates_terrain_tile_and_layer0_cpu`, blend pack/weight tests in `indexed_bmng_imagery_residency.rs`; GPU HDR witnesses remain opt-in — **not** claimed browser parity or production crossfade without env + device evidence.
 Use [native transfer](../../docs/global-relief-native-transfer-2026-11-06.md),
 [embedded loader](../../docs/native-default-relief-loader-2026-11-06.md),
 [GPU storage](../../docs/native-global-relief-storage-2026-11-06.md) and

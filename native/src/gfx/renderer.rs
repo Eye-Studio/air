@@ -193,6 +193,7 @@ impl GpuRenderer {
             requested_warmup: WarmupRequest {
                 profile: ShaderProfile::WorldDry,
                 actors: SceneActors::Astronaut,
+                terrain_array_layers: crate::gfx::textures::TERRAIN_IMAGERY_ARRAY_LAYERS,
             },
             ready_warmup: None,
             queued_warmup: false,
@@ -338,6 +339,8 @@ impl GpuRenderer {
                 .graph
                 .as_ref()
                 .is_some_and(|g| g.profile == self.requested_warmup.profile)
+            && self.scene_textures.terrain_texture().depth_or_array_layers()
+                == self.requested_warmup.terrain_array_layers
     }
 
     pub fn cancel_queued_warmup(&mut self) {
@@ -475,7 +478,21 @@ impl GpuRenderer {
             _ => None,
         };
         let profile = ShaderProfile::for_scene(scene, scene_gpu_base.line_light_count);
-        let request = WarmupRequest { profile, actors };
+        let pack_installed = self
+            .bmng_imagery
+            .as_ref()
+            .is_some_and(|h| h.residency().pack_installed());
+        let terrain_array_layers = WarmupRequest {
+            profile,
+            actors,
+            terrain_array_layers: 0,
+        }
+        .scoped_terrain_array_layers(pack_installed);
+        let request = WarmupRequest {
+            profile,
+            actors,
+            terrain_array_layers,
+        };
         // Admit the body-scoped packet before changing the active renderer cohort.
         let relief = if profile.capabilities().global_relief {
             Some(crate::world::default_relief::load_default_relief(scene.gravity_body_radius_f64())?)
@@ -578,13 +595,35 @@ impl GpuRenderer {
         let profile_start = std::time::Instant::now();
         self.apply_settings(scene, settings);
 
+        let (render_w, render_h) = self.render_size(settings);
         if let Some(host) = &mut self.bmng_imagery {
             let nadir = camera.pos.sub(scene.body_center_world());
-            host.note_camera_nadir(scene, nadir);
-            host.poll_frame(&self.queue, &self.scene_textures, &mut self.frame_state);
+            let nadir_len = nadir.length();
+            let body_radius = scene.gravity_body_radius_f64();
+            let height = (nadir_len - body_radius).max(0.0);
+            let bmng_optics = if super::shader_profile::ShaderProfile::native_indexed_bmng_imagery(scene)
+            {
+                Some(super::indexed_bmng_imagery_residency_host::BmngCameraOptics {
+                    nadir_footprint_m: super::indexed_bmng_imagery_residency_host::indexed_bmng_nadir_footprint(
+                        height as f32,
+                        settings.fov,
+                        render_h as f32,
+                    ),
+                    body_radius_m: body_radius as f32,
+                    camera_height_m: height,
+                })
+            } else {
+                None
+            };
+            host.note_camera_nadir(scene, nadir, bmng_optics);
+            host.poll_frame(
+                scene,
+                &self.queue,
+                &self.scene_textures,
+                &mut self.frame_state,
+                bmng_optics,
+            );
         }
-
-        let (render_w, render_h) = self.render_size(settings);
         let basis = camera.basis_for_scene(scene);
         let camera_pos = camera.pos;
 

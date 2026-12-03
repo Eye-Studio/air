@@ -196,6 +196,7 @@ fn actorless_native_warmup_gpu() {
         let request = WarmupRequest {
             profile: ShaderProfile::WorldDry,
             actors,
+            terrain_array_layers: crate::gfx::textures::TERRAIN_IMAGERY_ARRAY_LAYERS,
         };
         let progress = ShaderProgress::default();
         request.queue_progress(&progress).unwrap();
