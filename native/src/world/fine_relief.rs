@@ -5,9 +5,9 @@ use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::sync::Arc;
 
-const SIZE: usize = 602;
+pub(super) const SIZE: usize = 602;
 const BYTES: usize = (BASE_HEADER_FLOATS + SIZE * SIZE) * 4;
-const PACK_SHA256: &str = "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844";
+pub(super) const PACK_SHA256: &str = "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844";
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -33,6 +33,14 @@ pub struct FineReliefWindow {
 }
 
 impl FineReliefWindow {
+    pub(super) fn from_verified_tiles(parent: Arc<GlobalReliefPacket>, x: u32, y: u32, samples: Vec<f32>) -> Self {
+        let bounds = samples.iter().fold(parent.height_bounds(), |(lo, hi), &sample| {
+            let sample = f64::from(sample);
+            (lo.min(sample), hi.max(sample))
+        });
+        Self { parent, x, y, samples, bounds }
+    }
+
     #[cfg(feature = "native-jolt")]
     pub(crate) fn load(parent: Arc<GlobalReliefPacket>, root: &std::path::Path) -> Result<Self, String> {
         use std::io::Read;

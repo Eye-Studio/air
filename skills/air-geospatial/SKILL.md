@@ -299,3 +299,11 @@ plus the same fine-window directory. A systematic spread of 102 recovered
 pixels found independent CPU roots, max height residual 0.0524 m and
 first-root distance difference 1.0868 m. This samples the recovered band,
 not every pixel or every horizon angle.
+Native local tile port: `native/src/world/fine_relief_tiles.rs` opens the
+pinned manifest once, plans the same geographic key as the browser and
+reads only its four addressed tiles. Each read is byte-bounded and
+SHA-verified; identity, range and two-sample halos must match before the
+window is returned. The opt-in `fine_tiles` tests use `AIR_QA_ETOPO60_ROOT`
+and `AIR_QA_FINE_WINDOW`: raw tiles reproduce the exported trace words
+exactly, adjacent wrapped windows agree in the overlap, and polar keys
+defer. Dynamic scene selection/publication is not implemented by this port.
