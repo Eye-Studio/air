@@ -58,6 +58,11 @@ exposure 4: reflection-ready (`revision=1`) Atmosphere medians over
 candidate. Direct medians were 3.855/3.776 vs 3.704/3.723/3.498 ms.
 These are GPU pass timings, not application FPS. Keep the candidate opt-in
 pending broader visual and platform validation.
+Matched DX12 negative control at `27.98,86.925` (Everest), with the same
+640x400 Ray, exposure 4 and revision-1 gate: Atmosphere 1.791/1.786 ms
+reference vs 1.756/1.751 ms candidate; Direct 5.506/5.708 vs 5.477/5.684 ms.
+This does not show a material win at that pose; Direct is the larger cost.
+Do not extrapolate the antimeridian speedup to the whole globe.
 The same candidate release in Vulkan live walk (`AIR_QA_ETOPO_WALK=1`,
 exposure 4) published window `71/12` and accepted both crossings with
 support gaps +0.1 and -1.1 mm. This verifies collision residency, not
