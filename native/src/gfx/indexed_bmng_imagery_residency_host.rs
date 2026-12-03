@@ -71,17 +71,17 @@ impl IndexedBmngImageryResidencyHost {
         self.last_terrain_tile = self.residency.published_terrain_tile();
     }
 
-    pub fn note_camera_nadir(&mut self, scene: &ActiveScene, body_relative_nadir: crate::math::Vec3) {
+    pub fn note_camera_view(&mut self, scene: &ActiveScene, camera: crate::math::Vec3, forward: crate::math::Vec3) {
         if !ShaderProfile::native_indexed_bmng_imagery(scene) || !self.residency.pack_installed() {
             return;
         }
-        let Ok((lat, lon)) =
-            crate::world::indexed_bmng_imagery_residency::body_fixed_geodetic_degrees(body_relative_nadir)
-        else {
+        let radius = scene.gravity_body_radius_f64();
+        let height = camera.length() - radius;
+        let Some(zoom) = crate::world::indexed_bmng_imagery::indexed_bmng_stable_zoom(height, self.requested_zoom) else {
             return;
         };
-        let height = body_relative_nadir.length() - scene.gravity_body_radius_f64();
-        let Some(zoom) = crate::world::indexed_bmng_imagery::indexed_bmng_stable_zoom(height, self.requested_zoom) else {
+        let anchor = crate::world::indexed_bmng_imagery::indexed_bmng_view_anchor(camera, forward, radius, zoom);
+        let Ok((lat, lon)) = crate::world::indexed_bmng_imagery_residency::body_fixed_geodetic_degrees(anchor) else {
             return;
         };
         self.requested_zoom = Some(zoom);

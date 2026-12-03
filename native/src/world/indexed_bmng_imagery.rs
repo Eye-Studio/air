@@ -340,6 +340,25 @@ pub fn indexed_bmng_stable_zoom(height_m: f64, previous: Option<u32>) -> Option<
     Some(target)
 }
 
+pub fn indexed_bmng_view_anchor(
+    camera: crate::math::Vec3, forward: crate::math::Vec3, radius: f64, zoom: u32,
+) -> crate::math::Vec3 {
+    if zoom >= MAX_ZOOM || !radius.is_finite() || radius <= 0.0 { return camera; }
+    let height = camera.length() - radius;
+    let forward_length = forward.length();
+    if !height.is_finite() || height <= 0.0 || !forward_length.is_finite() || forward_length <= 0.0 {
+        return camera;
+    }
+    let ray = forward.scale(1.0 / forward_length);
+    let inward = -camera.dot(ray);
+    let radial = height * (2.0 * radius + height);
+    let discriminant = inward * inward - radial;
+    if inward <= 0.0 || discriminant <= 0.0 || !discriminant.is_finite() { return camera; }
+    // The conjugate form keeps the near root accurate when the two terms nearly cancel.
+    let distance = radial / (inward + discriminant.sqrt());
+    camera.add(ray.scale(distance))
+}
+
 pub fn indexed_bmng_window_at(latitude: f64, longitude: f64, zoom: u32) -> Result<IndexedBmngImageryWindowAnchor, String> {
     let rows = imagery_level_rows(zoom)?;
     if !latitude.is_finite() || !longitude.is_finite() {

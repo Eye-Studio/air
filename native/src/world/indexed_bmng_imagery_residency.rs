@@ -539,6 +539,22 @@ mod tests {
     }
 
     #[test]
+    fn orbital_imagery_anchor_follows_visible_surface_and_ground_keeps_nadir() {
+        let anchor = super::super::indexed_bmng_imagery::indexed_bmng_view_anchor;
+        let radius = 6_371_000.0;
+        let camera = Vec3::new(0.0, 0.0, radius + 400_000.0);
+        let look = Vec3::new(1.0, 0.0, -1.0);
+        let hit = anchor(camera, look, radius, 5);
+        assert!((hit.length() - radius).abs() < 1e-6);
+        let (_, longitude) = body_fixed_geodetic_degrees(hit).unwrap();
+        assert!(longitude > 3.0 && longitude < 5.0);
+        for fallback in [anchor(camera, look, radius, 7), anchor(camera, Vec3::new(1.0, 0.0, 0.0), radius, 5),
+            anchor(camera, Vec3::new(0.0, 0.0, 1.0), radius, 5)] {
+            assert_eq!(fallback.as_f32(), camera.as_f32());
+        }
+    }
+
+    #[test]
     fn loading_phase_layer0_matches_overview_pixels_and_tile() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut residency = IndexedBmngImageryResidency::new(&root, &root);

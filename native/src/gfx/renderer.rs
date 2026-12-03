@@ -604,17 +604,17 @@ impl GpuRenderer {
     ) -> Result<(), wgpu::SurfaceError> {
         let profile_start = std::time::Instant::now();
         self.apply_settings(scene, settings);
+        let basis = camera.basis_for_scene(scene);
 
         if draw_scene {
             if let Some(host) = &mut self.bmng_imagery {
-                let nadir = camera.pos.sub(scene.body_center_world());
-                host.note_camera_nadir(scene, nadir);
+                let relative = camera.pos.sub(scene.body_center_world());
+                host.note_camera_view(scene, relative, basis.forward);
                 host.poll_frame(&self.queue, &self.scene_textures, &mut self.frame_state);
             }
         }
 
         let (render_w, render_h) = self.render_size(settings);
-        let basis = camera.basis_for_scene(scene);
         let camera_pos = camera.pos;
 
         let anchor = scene.render_origin();

@@ -41,6 +41,9 @@ without temporal blending or a screen-space tile traversal.
 Native retains the requested zoom inside a 5% band at each altitude
 threshold, resets it on scene change, and uses the ordinary shared target
 after a larger jump. This reduces height-driven decode churn, not lateral churning.
+Native imagery z1-z6 anchors to the center camera ray's F64 near sphere hit;
+z7 and sky misses keep the body-relative camera nadir. This affects imagery
+interest only, not relief residency or collision; it is not frustum-wide LOD.
 `native/src/gfx/ray_init.rs` admits existing verified day/night world texture
 derivatives for both dry relief profiles. Same release Vulkan binary at
 `22.499,179.999`: JPEG control spent ~1.57 s resizing the two textures;
