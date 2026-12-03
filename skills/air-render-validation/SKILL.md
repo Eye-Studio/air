@@ -9,6 +9,9 @@ with native-jolt, `AIR_QA_PRIMARY_SKY_BUDGET=1` and
 `AIR_QA_FINE_DIRECTIONAL_RATE=1`. Run all four combinations of
 `AIR_QA_ETOPO60_ROOT` (unset or installed tiles-60s) and
 `AIR_QA_ETOPO_NO_ATMOSPHERE` (unset or 1), with Direct timing below.
+The following historical run was intended to use both flags, but its
+generated Direct Prepare lacked the budget helper. Treat it as an
+unqualified shader-variant control, not a budget-enabled result.
 Two 120-frame medians per run (ms):
 
 | Detail / atmosphere | Direct Prepare | Atmosphere | Trace |
@@ -21,6 +24,18 @@ Two 120-frame medians per run (ms):
 This isolates the cost to atmosphere-dependent GPU paths, not tile IO or
 the main geometry trace. The overview/fine comparison also changes shader
 profile and spawn elevation; it does not isolate a single visibility function.
+Native Cargo outputs currently share `native/shaders/generated` between
+profiles and target directories. A debug check can overwrite a release
+variant while Cargo still considers the release build script fresh. For
+QA, serialize builds and force regeneration before embedding, then verify
+the selected profile's `direct-prepare.wgsl` contains
+`fn integrateAtmosphereSegmentBounded` before using its results.
+Forced a fresh build with both flags and explicit `AIR_GLASS_SKY_STAGE=0`;
+verified the bounded call in both generated Direct Prepare files. Repeated the
+stationary fine/on case: Direct Prepare 4.11/4.15 ms, full Direct 5.26/5.32 ms,
+and separate Atmosphere 13.81/13.81 ms. Trace was 0.71/0.72 ms. This correctly
+identifies the remaining hotspot; it is not a clean one-flag A/B or a visual
+comparison. Isolate Cargo shader outputs before relying on mixed builds.
 Next compare exact body visibility queries inside atmosphere integration,
 for both primary misses and finite surface segments. Preserve sunset,
 negative relief altitudes and grazing terrain occlusion; no production FPS claim.
