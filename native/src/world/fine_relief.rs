@@ -33,6 +33,23 @@ pub struct FineReliefWindow {
 }
 
 impl FineReliefWindow {
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn load(parent: Arc<GlobalReliefPacket>, root: &std::path::Path) -> Result<Self, String> {
+        use std::io::Read;
+        let read = |file: &str, max: usize| -> Result<Vec<u8>, String> {
+            let mut bytes = Vec::new();
+            std::fs::File::open(root.join(file)).map_err(|e| format!("{file}: {e}"))?
+                .take(max as u64 + 1).read_to_end(&mut bytes).map_err(|e| format!("{file}: {e}"))?;
+            if bytes.len() > max { return Err(format!("{file}: exceeds byte limit")); }
+            Ok(bytes)
+        };
+        Self::decode(parent, &read("window.json", 4096)?, &read("window.bin", BYTES)?)
+    }
+
+    pub(crate) fn parent(&self) -> &Arc<GlobalReliefPacket> {
+        &self.parent
+    }
+
     pub fn decode(parent: Arc<GlobalReliefPacket>, manifest: &[u8], payload: &[u8]) -> Result<Self, String> {
         if manifest.len() > 4096 || payload.len() != BYTES {
             return Err("fine relief manifest or byte count".into());

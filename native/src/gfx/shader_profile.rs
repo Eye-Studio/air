@@ -27,6 +27,7 @@ pub enum ShaderProfile {
     Lab,
     WorldDry,
     WorldDryRelief,
+    WorldDryFineRelief,
     WorldWater,
     Forest,
 }
@@ -87,6 +88,10 @@ impl ShaderProfile {
             Self::Forest
         } else if scene.use_lab_materials() {
             Self::Lab
+        } else if line_light_count == 0
+            && matches!(scene, ActiveScene::Planet(p) if p.prepared_fine_relief().is_some())
+        {
+            Self::WorldDryFineRelief
         } else if scene.kind() == GameSceneKind::Orbit
             || (line_light_count == 0
                 && matches!(scene, ActiveScene::Planet(p) if p.prepared_global_relief().is_some()))
@@ -105,6 +110,7 @@ impl ShaderProfile {
             Self::Lab => "lab",
             Self::WorldDry => "world-dry",
             Self::WorldDryRelief => "world-dry-relief",
+            Self::WorldDryFineRelief => "world-dry-fine-relief",
             Self::WorldWater => "world-water",
             Self::Forest => "forest",
         }

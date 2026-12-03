@@ -58,6 +58,15 @@ fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu:
 }
 
 impl SceneBuffers {
+    pub(crate) fn new_with_fine_relief(
+        device: &wgpu::Device, fine: &crate::world::fine_relief::FineReliefWindow,
+    ) -> Result<Self, String> {
+        let snapshot = GlobalReliefStorage::fine_snapshot(device, fine)?;
+        let mut buffers = Self::new_with_water_capability(device, false);
+        buffers.global_relief = Some(snapshot);
+        Ok(buffers)
+    }
+
     pub(crate) fn new_with_global_relief(
         device: &wgpu::Device,
         packet: Arc<GlobalReliefPacket>,

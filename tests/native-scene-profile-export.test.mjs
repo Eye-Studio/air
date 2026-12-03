@@ -57,6 +57,15 @@ const EXPECTED_PROFILES = Object.freeze([
     specularBytes: 384,
   }),
   Object.freeze({
+    id: 'world-dry-fine-relief',
+    params: Object.freeze({
+      maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false,
+      globalRelief: true, reliefSourceCapability: 'regional-v1',
+    }),
+    directBytes: 16,
+    specularBytes: 384,
+  }),
+  Object.freeze({
     id: 'world-water',
     params: Object.freeze({
       maxSpheres: 32,
@@ -262,7 +271,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
         assert.equal(pass.file, `ray-profiles/${profile.id}/ray-${pass.id}.wgsl`);
         assert.equal(pass.entryPoint, String(passInfos[pass.id].entryPoints.compute));
         let shared=manifest.buildRayPassWGSL(ray, pass.id, profile.params);
-        const budgeted=pass.id==='atmosphere'&&profile.id==='world-dry-relief';
+        const budgeted=pass.id==='atmosphere'&&['world-dry-relief','world-dry-fine-relief'].includes(profile.id);
         if(budgeted){
           shared=shaderWindow.EngineAtmosphereQueryBudget.build(shared,shaderWindow.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
           shared=shaderWindow.EngineWgslModuleSelector.selectStageModuleSource(shared,pass.entryPoint);

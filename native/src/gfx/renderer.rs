@@ -489,7 +489,16 @@ impl GpuRenderer {
         } else {
             None
         };
-        let mut replacement_buffers = if request != self.requested_warmup {
+        let fine = match scene {
+            ActiveScene::Planet(p) => p.prepared_fine_relief(),
+            _ => None,
+        };
+        let mut replacement_buffers = if let Some(window) = fine {
+            if profile != ShaderProfile::WorldDryFineRelief {
+                return Err("Fine relief requires its matching shader profile".into());
+            }
+            Some(SceneBuffers::new_with_fine_relief(&self.device, window)?)
+        } else if request != self.requested_warmup {
             Some(if let Some(packet) = relief {
                 SceneBuffers::new_with_global_relief(&self.device, packet)?
             } else {
@@ -519,7 +528,9 @@ impl GpuRenderer {
             self.graph_targets = None;
             self.optional_failures.clear();
             self.progress = ShaderProgress::default();
-            self.scene_buffers = replacement_buffers.expect("Changed warmup has prepared scene buffers");
+        }
+        if let Some(buffers) = replacement_buffers {
+            self.scene_buffers = buffers;
         }
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;

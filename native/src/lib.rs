@@ -135,8 +135,9 @@ impl App {
         #[cfg(feature = "native-jolt")]
         if kind == GameSceneKind::Planet {
             if let Some(site) = std::env::var_os("AIR_QA_ETOPO_SITE") {
+                let fine = std::env::var_os("AIR_QA_FINE_WINDOW").map(std::path::PathBuf::from);
                 match site.to_str().ok_or_else(|| "Invalid AIR_QA_ETOPO_SITE".to_owned())
-                    .and_then(scene::PlanetScene::etopo_qa_spawn) {
+                    .and_then(|site| scene::PlanetScene::etopo_qa_spawn_with_fine(site, fine.as_deref())) {
                     Ok(planet) => self.prepare_scene_load(ActiveScene::Planet(planet)),
                     Err(error) => {
                         log::error!("ETOPO QA site admission: {error}");
@@ -487,7 +488,7 @@ impl App {
 
     #[cfg(feature = "native-jolt")]
     fn refresh_etopo_contact(&mut self, now: Instant) {
-        use physics::etopo_contact::{build_etopo_contact_patch, pack_contact_patch};
+        use physics::etopo_contact::{build_etopo_contact_patch, build_fine_etopo_contact_patch, pack_contact_patch};
         use physics::jolt::Vec3f64;
         use std::{sync::mpsc, time::Duration};
 
@@ -542,13 +543,17 @@ impl App {
         }
         let (send, receive) = mpsc::sync_channel(1);
         let relief = Arc::clone(relief);
+        let fine = terrain.fine_relief.clone();
         let anchor = scene.render_origin;
         let center = scene.body_center;
         let player_position = player.position;
         let launch = std::thread::Builder::new().name("air-etopo-contact".into()).spawn(move || {
             let convert = |v: math::Vec3| Vec3f64::new(v.x, v.y, v.z);
             let prepared = (|| {
-                let patch = build_etopo_contact_patch(&relief, convert(center), convert(player_position), 32, 32.0)?;
+                let patch = match fine.as_deref() {
+                    Some(window) => build_fine_etopo_contact_patch(window, convert(center), convert(player_position), 32, 32.0)?,
+                    None => build_etopo_contact_patch(&relief, convert(center), convert(player_position), 32, 32.0)?,
+                };
                 let packet = pack_contact_patch(&patch, convert(anchor))?;
                 let terrain = scene::surface_packets::jolt_heightfield(&packet, anchor)?;
                 let center = math::Vec3::new(patch.origin.x, patch.origin.y, patch.origin.z);

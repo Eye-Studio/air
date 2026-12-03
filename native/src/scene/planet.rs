@@ -71,8 +71,13 @@ impl PlanetScene {
 
     #[cfg(feature = "native-jolt")]
     pub(crate) fn etopo_qa_spawn(site: &str) -> Result<Self, String> {
+        Self::etopo_qa_spawn_with_fine(site, None)
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn etopo_qa_spawn_with_fine(site: &str, fine_root: Option<&std::path::Path>) -> Result<Self, String> {
         use crate::physics::{
-            etopo_contact::{build_etopo_contact_patch, pack_contact_patch},
+            etopo_contact::{build_etopo_contact_patch, build_fine_etopo_contact_patch, pack_contact_patch},
             jolt::Vec3f64,
         };
         use crate::world::default_relief::load_default_relief;
@@ -85,7 +90,13 @@ impl PlanetScene {
         let (sin_lon, cos_lon) = lon.rem_euclid(360.0).to_radians().sin_cos();
         let up = Vec3f64::new(cos_lat * sin_lon, sin_lat, cos_lat * cos_lon);
         let center = Vec3f64::new(0.0, -BODY_RADIUS, 0.0);
-        let patch = build_etopo_contact_patch(&relief, center, center.add(up.scale(BODY_RADIUS)), 32, 32.0)?;
+        let fine = fine_root.map(|root| crate::world::fine_relief::FineReliefWindow::load(relief.clone(), root)
+            .map(std::sync::Arc::new)).transpose()?;
+        let focus = center.add(up.scale(BODY_RADIUS));
+        let patch = match &fine {
+            Some(window) => build_fine_etopo_contact_patch(window, center, focus, 32, 32.0)?,
+            None => build_etopo_contact_patch(&relief, center, focus, 32, 32.0)?,
+        };
         let anchor = patch.origin;
         let terrain = pack_contact_patch(&patch, anchor)?;
         let center_height = f64::from(patch.heights[16 * 33 + 16]);
@@ -98,6 +109,7 @@ impl PlanetScene {
                 player_center: Vec3::new(up.x, up.y, up.z).scale(spawn_height),
                 terrain,
                 global_relief: Some(relief),
+                fine_relief: fine,
                 contact_center: Some(Vec3::new(anchor.x, anchor.y, anchor.z)),
             }),
             ring: None,
@@ -115,6 +127,10 @@ impl PlanetScene {
 
     pub(crate) fn prepared_global_relief(&self) -> Option<&std::sync::Arc<crate::world::relief_packet::GlobalReliefPacket>> {
         self.terrain.as_ref()?.global_relief.as_ref()
+    }
+
+    pub(crate) fn prepared_fine_relief(&self) -> Option<&std::sync::Arc<crate::world::fine_relief::FineReliefWindow>> {
+        self.terrain.as_ref()?.fine_relief.as_ref()
     }
 
     pub fn terrain_packet(&self) -> Option<&[f32]> {

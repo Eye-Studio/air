@@ -70,6 +70,13 @@ const NATIVE_PROFILES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'world-dry-fine-relief',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES, worldGeometry: true, primaryWater: false,
+      lineLighting: false, globalRelief: true, reliefSourceCapability: 'regional-v1',
+    }),
+  }),
+  Object.freeze({
     id: 'world-water',
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
@@ -442,7 +449,7 @@ for (const profile of NATIVE_PROFILES) {
     const graphParams = resolveContractParams(contract, params);
     const stageList = resolveContractStages(contract, graphParams);
     const graph = contract.build(process.env.AIR_QA_PRIMARY_SKY_BUDGET === '1'
-      && profile.id === 'world-dry-relief' && contract.id === 'direct'
+      && ['world-dry-relief', 'world-dry-fine-relief'].includes(profile.id) && contract.id === 'direct'
       ? { ...graphParams, primarySkyBudgetQA: true } : graphParams);
     writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
     const stages = stageRecords(stageList, graph, filePrefix);

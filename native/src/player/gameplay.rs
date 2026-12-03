@@ -499,25 +499,19 @@ mod tests {
     fn etopo_fine_contact_uses_detail_and_crosses_the_dateline() {
         use crate::physics::etopo_contact::{build_fine_etopo_contact_patch, pack_contact_patch};
         use crate::physics::jolt::Vec3f64;
-        use crate::world::fine_relief::FineReliefWindow;
         let root = std::path::PathBuf::from(std::env::var_os("AIR_QA_FINE_WINDOW").unwrap());
-        let mut planet = crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap();
+        let planet = crate::scene::PlanetScene::etopo_qa_spawn_with_fine("23,179.999", Some(&root)).unwrap();
         let overview = planet.prepared_global_relief().unwrap().clone();
-        let fine = FineReliefWindow::decode(overview.clone(), &std::fs::read(root.join("window.json")).unwrap(),
-            &std::fs::read(root.join("window.bin")).unwrap()).unwrap();
+        let fine = planet.prepared_fine_relief().unwrap().clone();
         let convert = |v: Vec3| Vec3f64::new(v.x, v.y, v.z);
         let world_vec = |v: Vec3f64| Vec3::new(v.x, v.y, v.z);
         let center = convert(planet.body_center);
-        let patch = build_fine_etopo_contact_patch(&fine, center, convert(planet.render_origin), 32, 32.).unwrap();
-        assert!((patch.origin.sub(center).length() - overview.body_radius()
+        assert!((convert(planet.render_origin).sub(center).length() - overview.body_radius()
             - f64::from(overview.coarse_height_at(23., 179.999).unwrap())).abs() > 10.);
-        planet.render_origin = world_vec(patch.origin);
-        let terrain = planet.terrain.as_mut().unwrap();
-        terrain.terrain = pack_contact_patch(&patch, patch.origin).unwrap();
-        terrain.player_center = Vec3::new(patch.up[0], patch.up[1], patch.up[2]).scale(RADIUS + 0.05);
         let mut anchor = planet.render_origin;
         let initial_anchor = anchor;
-        let mut player = GamePlayer::new(&ActiveScene::Planet(planet)).unwrap().unwrap();
+        let scene = ActiveScene::Planet(planet);
+        let mut player = GamePlayer::new(&scene).unwrap().unwrap();
         let mut swaps = 0;
         for _ in 0..18_000 {
             player.advance(1.0 / 120.0, 90., [0., 1.], true, true, false).unwrap();

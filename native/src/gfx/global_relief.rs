@@ -36,6 +36,13 @@ fn check_size(bytes: usize, limits: &wgpu::Limits) -> Result<u64, String> {
 }
 
 impl GlobalReliefStorage {
+    pub(crate) fn fine_snapshot(device: &wgpu::Device, fine: &crate::world::fine_relief::FineReliefWindow) -> Result<ReliefSnapshot, String> {
+        let words = fine.trace_words()?;
+        check_size(std::mem::size_of_val(words.as_slice()), &device.limits())?;
+        Ok(ReliefSnapshot { buffer: Self::allocate(device, &words),
+            packet: Some(fine.parent().clone()), generation: 1 })
+    }
+
     pub(crate) fn new(device: &wgpu::Device, body_radius: f64) -> Result<Self, String> {
         if !body_radius.is_finite() || body_radius < MIN_BODY_RADIUS_M {
             return Err("Invalid global relief body scope".into());

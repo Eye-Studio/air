@@ -255,5 +255,10 @@ words. The ignored `native_fine_relief_radial_gpu` probe binds that packet
 to the shared full trace WGSL. Seven radial rays at 50 km cover both sides
 of the dateline, blend edges and the overview fallback. On RTX 3060 Ti
 Vulkan and DX12 the maximum CPU/GPU sample error is 0.012 m and root error
-0.130 m. No live upload yet: fine profile selection, grazing rays and
-matching render/collision publication remain required.
+0.130 m. Live QA: `AIR_QA_FINE_WINDOW` with `AIR_QA_ETOPO_SITE` selects
+`world-dry-fine-relief` (shared regional-v1 WGSL). The same window builds
+initial and recentered Jolt terrain and the GPU regional buffer. Vulkan
+release at 23,179.999 accepted two shifts (support -0.0004/-0.0014 m),
+with reflections ready by the second and Direct near 3.8-4.2 ms at
+640x400 using the sky budget. Fixed window, no streaming, default change,
+grazing-ray acceptance or visual seam claim.
