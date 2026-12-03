@@ -14,6 +14,14 @@ or actual display presents. No-engine Chrome control on the same origin:
 independent timer lateness 5.60/14.14 ms. DOM reports visible/focused, not
 proof of native foreground. QA tabs closed; user tabs untouched.
 
+Do not treat the regional directional-rate candidate (`aec06c07c`) as a new
+performance fix. The shared WGSL changes Atmosphere and Trace while preserving
+bindings, and both modules pass Naga. Existing native fine-relief A/B recovered
+oblique horizon hits, but Direct only moved from 4.08–4.27 to 3.84–4.01 ms in
+the measured view; it did not measure browser Rocket Atmosphere. The separate
+native local-slope tail (`c3a143da6`) does not exist in the browser regional
+packet. Keep both out of browser defaults without matched GPU/HDR evidence.
+
 Native DX12 warmup QA (`d0872e1d7`, RTX 3060 Ti): after Orbit's
 `world-dry-relief` base compilation started, Escape returned to the menu.
 The checklist retained timings through `directSolarLighting` and showed
