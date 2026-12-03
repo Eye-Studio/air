@@ -77,6 +77,8 @@ struct App {
     pending_scene: Option<ActiveScene>,
     /// Desktop `--scene` request; applied once after the first GPU surface is ready.
     startup_scene: Option<GameSceneKind>,
+    #[cfg(feature = "native-jolt")]
+    startup_earth_site: Option<String>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -117,6 +119,8 @@ impl App {
             last_speed: 0.0,
             pending_scene: None,
             startup_scene,
+            #[cfg(feature = "native-jolt")]
+            startup_earth_site: None,
             loading_started: None,
             player: None,
             rocket: None,
@@ -142,6 +146,23 @@ impl App {
     fn begin_scene_load(&mut self, kind: GameSceneKind) {
         #[cfg(feature = "native-jolt")]
         if kind == GameSceneKind::Planet {
+            if let Some(site) = self.startup_earth_site.take() {
+                let result = (|| {
+                    let root = platform::assets::discover()?.resolve("assets/world/terrain/global/tiles-60s")?;
+                    let available = root.join("manifest.json").try_exists().map_err(|error| error.to_string())?;
+                    log::info!("Earth site {site}: {}", if available { "local ETOPO60 detail" } else { "global coarse relief" });
+                    scene::PlanetScene::etopo_qa_spawn_with_tiles(&site, None, available.then_some(root.as_path()))
+                })();
+                match result {
+                    Ok(planet) => self.prepare_scene_load(ActiveScene::Planet(planet)),
+                    Err(error) => {
+                        log::error!("Earth site admission: {error}");
+                        self.gameplay_error = Some(error);
+                        self.return_to_menu();
+                    }
+                }
+                return;
+            }
             if let Some(site) = std::env::var_os("AIR_QA_ETOPO_SITE") {
                 let fine = std::env::var_os("AIR_QA_FINE_WINDOW").map(std::path::PathBuf::from);
                 let tiles = std::env::var_os("AIR_QA_ETOPO60_ROOT").map(std::path::PathBuf::from);
@@ -1080,10 +1101,12 @@ impl ApplicationHandler for App {
     }
 }
 
-fn run_event_loop(event_loop: EventLoop<()>, startup_scene: Option<GameSceneKind>) {
+fn run_event_loop(event_loop: EventLoop<()>, launch: cli::NativeLaunchArgs) {
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
     event_loop.listen_device_events(DeviceEvents::Always);
-    let mut app = App::new(startup_scene);
+    let mut app = App::new(launch.scene);
+    #[cfg(feature = "native-jolt")]
+    { app.startup_earth_site = launch.earth_site; }
     event_loop.run_app(&mut app).expect("event loop failed");
 }
 
@@ -1094,9 +1117,14 @@ pub fn run() {
         eprintln!("gl-native: {error}");
         std::process::exit(2);
     });
+    #[cfg(not(feature = "native-jolt"))]
+    if launch.earth_site.is_some() {
+        eprintln!("gl-native: --earth-site requires a native-jolt build");
+        std::process::exit(2);
+    }
     run_event_loop(
         EventLoop::new().expect("failed to create event loop"),
-        launch.scene,
+        launch,
     );
 }
 
@@ -1109,7 +1137,7 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
         .with_android_app(app)
         .build()
         .expect("failed to create Android event loop");
-    run_event_loop(event_loop, None);
+    run_event_loop(event_loop, cli::NativeLaunchArgs::default());
 }
 
 #[cfg(test)]

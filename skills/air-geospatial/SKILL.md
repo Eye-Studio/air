@@ -4,6 +4,18 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Desktop native-Jolt coordinate launch: `gl-native --earth-site=27.98,86.925`
+selects geographic Earth without changing the authored Earth menu scene.
+`native/src/cli.rs` validates signed decimal degrees; `native/src/lib.rs`
+uses the platform resource mount for `assets/world/terrain/global/tiles-60s`.
+No manifest means coarse relief; an installed but invalid pack fails admission.
+Coordinate mode uses the existing paired ETOPO/Jolt window path. This is a
+desktop launch option, not a mobile or web geography UI.
+Windows release Vulkan smoke at `22.499,179.999` reached reflection-ready
+frames with and without the mounted pack, selecting `world-dry-fine-relief`
+and `world-dry-relief` respectively. The unoptimized fine path still cost
+about 27 ms Direct plus 12 ms Atmosphere at 640x400; this is not FPS acceptance.
+
 Native ETOPO detail QA: `AIR_QA_ETOPO60_ROOT` selects the local indexed
 pack instead of the mutually exclusive fixed `AIR_QA_FINE_WINDOW`.
 `native/src/world/fine_relief_tiles.rs` validates four tiles per actor window;
