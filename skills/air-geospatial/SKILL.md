@@ -9,6 +9,12 @@ selects geographic Earth without changing the authored Earth menu scene.
 `native/src/cli.rs` validates signed decimal degrees; `native/src/lib.rs`
 uses the platform resource mount for `assets/world/terrain/global/tiles-60s`.
 No manifest means coarse relief; an installed but invalid pack fails admission.
+Desktop `AIR_NATIVE_ETOPO_DATA_ROOT` overrides the packaged tile pack with
+an absolute resource root using the same relative path. An invalid explicit
+root fails admission; do not silently select packaged or coarse terrain.
+Windows release Vulkan verified a package with no `tiles-60s` directory:
+an external ETOPO root selected the fine profile while external BMNG
+published `7/255/47`; the scene reached reflection-ready frames.
 Coordinate mode uses the existing paired ETOPO/Jolt window path. This is a
 desktop launch option, not a mobile or web geography UI.
 Coordinate startup uses one `air-earth-site` worker for file admission and

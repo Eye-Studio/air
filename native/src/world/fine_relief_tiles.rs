@@ -13,6 +13,26 @@ const TILE_SIZE: usize = CELLS + 2;
 const TILE_BYTES: usize = 32 + TILE_SIZE * TILE_SIZE * 4;
 const MANIFEST_BYTES: usize = 433_973;
 
+pub(crate) const FINE_RELIEF_PACK_REL: &str = "assets/world/terrain/global/tiles-60s";
+
+#[cfg(feature = "native-jolt")]
+pub(crate) fn select_site_tiles_root(
+    packaged: &Path, external_asset_root: Option<&Path>,
+) -> Result<Option<PathBuf>, String> {
+    let root = match external_asset_root {
+        Some(root) if root.is_absolute() => root.join(FINE_RELIEF_PACK_REL),
+        Some(_) => return Err("AIR_NATIVE_ETOPO_DATA_ROOT must be absolute".into()),
+        None => packaged.to_path_buf(),
+    };
+    let manifest = root.join("manifest.json");
+    match manifest.try_exists() {
+        Ok(true) => Ok(Some(root)),
+        Ok(false) if external_asset_root.is_none() => Ok(None),
+        Ok(false) => Err(format!("Missing ETOPO manifest: {}", manifest.display())),
+        Err(error) => Err(format!("Cannot inspect ETOPO manifest {}: {error}", manifest.display())),
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FineWindowKey {
     x: u32,
@@ -114,6 +134,15 @@ impl FineReliefTiles {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn optional_package_falls_back_but_explicit_root_is_strict() {
+        let absent = std::env::temp_dir().join(format!("air-etopo-absent-{}", std::process::id()));
+        assert_eq!(select_site_tiles_root(&absent, None).unwrap(), None);
+        assert!(select_site_tiles_root(&absent, Some(&absent)).unwrap_err().contains("Missing ETOPO manifest"));
+        assert!(select_site_tiles_root(&absent, Some(Path::new("relative"))).unwrap_err().contains("must be absolute"));
+    }
 
     #[test]
     fn fine_tiles_plan_wraps_and_defers_poles() {

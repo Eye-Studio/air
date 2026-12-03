@@ -152,10 +152,12 @@ impl App {
         if kind == GameSceneKind::Planet {
             if let Some(site) = self.startup_earth_site.take() {
                 self.prepare_earth_site_async(move || {
-                    let root = platform::assets::discover()?.resolve("assets/world/terrain/global/tiles-60s")?;
-                    let available = root.join("manifest.json").try_exists().map_err(|error| error.to_string())?;
-                    log::info!("Earth site {site}: {}", if available { "local ETOPO60 detail" } else { "global coarse relief" });
-                    scene::PlanetScene::etopo_qa_spawn_with_tiles(&site, None, available.then_some(root.as_path()))
+                    use world::fine_relief_tiles::{select_site_tiles_root, FINE_RELIEF_PACK_REL};
+                    let packaged = platform::assets::discover()?.resolve(FINE_RELIEF_PACK_REL)?;
+                    let external = std::env::var_os("AIR_NATIVE_ETOPO_DATA_ROOT").map(std::path::PathBuf::from);
+                    let root = select_site_tiles_root(&packaged, external.as_deref())?;
+                    log::info!("Earth site {site}: {}", if root.is_some() { "local ETOPO60 detail" } else { "global coarse relief" });
+                    scene::PlanetScene::etopo_qa_spawn_with_tiles(&site, None, root.as_deref())
                 });
                 return;
             }
