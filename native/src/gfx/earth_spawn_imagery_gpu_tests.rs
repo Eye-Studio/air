@@ -265,7 +265,9 @@ fn native_publication_changes_hdr_primary_center() {
     );
     assert_eq!(frame.terrain_tile, atlas.terrain_tile);
 
-    host.restore_overview_gpu(&queue, &textures, &mut frame);
+    // The residency source is still overview; the ordinary frame poll must
+    // replace both the directly published test atlas and its bounds.
+    assert!(host.poll_frame(&queue, &textures, &mut frame).is_none());
     let (restored_rgba, restored_tile) = host
         .residency()
         .current_layer0_upload()

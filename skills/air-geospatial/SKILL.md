@@ -21,6 +21,11 @@ Windows release Vulkan smoke at `22.499,179.999` reached reflection-ready
 frames with and without the mounted pack, selecting `world-dry-fine-relief`
 and `world-dry-relief` respectively. The unoptimized fine path still cost
 about 27 ms Direct plus 12 ms Atmosphere at 640x400; this is not FPS acceptance.
+Native BMNG residency keeps the most recent camera interest even when it
+returns to the window already being decoded. When the residency selects
+overview, the gfx host restores layer-0 texels and bounds together, or disables
+the tile bounds if overview is unavailable. Successful detail uploads log
+`BMNG imagery published` with the admitted window key.
 
 Native ETOPO detail QA: `AIR_QA_ETOPO60_ROOT` selects the local indexed
 pack instead of the mutually exclusive fixed `AIR_QA_FINE_WINDOW`.

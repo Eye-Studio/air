@@ -91,11 +91,16 @@ impl IndexedBmngImageryResidencyHost {
         if let Some(pub_) = self.residency.poll_decode() {
             return self.commit_publication(queue, textures, frame, pub_);
         }
-        if let Some(tile) = self.residency.published_terrain_tile() {
-            if self.last_terrain_tile != Some(tile) {
-                self.last_terrain_tile = Some(tile);
+        let tile = self.residency.published_terrain_tile();
+        if self.last_terrain_tile != tile || (tile.is_none() && self.gpu_window_key.is_some()) {
+            if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
+                textures.publish_bmng_layer0(queue, rgba);
                 frame.terrain_tile = tile;
+            } else {
+                frame.terrain_tile = [0.0; 4];
             }
+            self.last_terrain_tile = tile;
+            self.gpu_window_key = None;
         }
         None
     }
@@ -172,6 +177,7 @@ impl IndexedBmngImageryResidencyHost {
             publication.terrain_tile,
             &publication.window_key,
         );
+        log::info!("BMNG imagery published: {}", pub_.window_key);
         Some(pub_)
     }
 }

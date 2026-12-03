@@ -210,6 +210,8 @@ impl IndexedBmngImageryResidency {
             return;
         }
         if matches!(&self.phase, ResidencyPhase::Loading { window_key } if window_key == &key) {
+            self.wanted_window_key = Some(key);
+            self.deferred_interest = None;
             return;
         }
         if self.failure_suppressed(&key) {
@@ -469,6 +471,24 @@ mod tests {
         .unwrap();
         assert!(residency.poll_decode().is_none());
         assert_eq!(residency.phase(), &ResidencyPhase::Overview);
+    }
+
+    #[test]
+    fn returning_to_in_flight_window_replaces_deferred_interest() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        residency.pack_installed = true;
+        residency.note_interest(23.0, 0.0);
+        let key = residency.wanted_window_key.clone().unwrap();
+        let (_send, receive) = mpsc::channel();
+        residency.decode_rx = Some(receive);
+        residency.note_interest(23.0, 12.0);
+        assert_ne!(residency.wanted_window_key.as_deref(), Some(key.as_str()));
+        assert!(residency.deferred_interest.is_some());
+        residency.note_interest(23.0, 0.0);
+        assert_eq!(residency.wanted_window_key.as_deref(), Some(key.as_str()));
+        assert!(residency.deferred_interest.is_none());
+        assert!(residency.decode_in_flight());
     }
 
     #[test]
