@@ -28,6 +28,7 @@ pub struct FrameProfile {
     cpu_label: String,
     cpu_samples: Vec<[f64; 6]>,
     detail_enabled: bool,
+    direct_detail: bool,
     details: RefCell<Vec<(u32, usize)>>,
     detail_samples: Vec<[f64; 6]>,
 }
@@ -36,10 +37,16 @@ pub fn requested() -> bool {
     std::env::var("AIR_FRAME_PROFILE").as_deref() == Ok("1")
 }
 
+fn direct_detail_requested() -> bool {
+    std::env::var("AIR_FRAME_PROFILE_DIRECT").as_deref() == Ok("1")
+}
+
 pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
     if requested() && supported.contains(FEATURES) {
         FEATURES
-            | if std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1") {
+            | if direct_detail_requested()
+                || std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1")
+            {
                 supported & wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES
             } else {
                 wgpu::Features::empty()
@@ -87,10 +94,12 @@ impl FrameProfile {
             gpu_samples: Vec::new(),
             cpu_label: String::new(),
             cpu_samples: Vec::new(),
-            detail_enabled: std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1")
+            detail_enabled: (direct_detail_requested()
+                || std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1"))
                 && device
                     .features()
                     .contains(wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES),
+            direct_detail: direct_detail_requested(),
             details: RefCell::new(Vec::new()),
             detail_samples: Vec::new(),
         })
@@ -155,8 +164,13 @@ impl FrameProfile {
                 self.gpu_samples.clear();
             }
             if self.detail_samples.len() == WINDOW {
-                log::info!("frame-profile glass-stages {} n={} prepare/expand/lighting/sky/solar/compose summed-tile-median-ms={:?}",
-                    self.gpu_label, WINDOW, medians(&self.detail_samples));
+                if self.direct_detail {
+                    log::info!("frame-profile direct-stages {} n={} prepare/local/solar-visibility/solar-lighting/compose summed-tile-median-ms={:?}",
+                        self.gpu_label, WINDOW, &medians(&self.detail_samples)[..5]);
+                } else {
+                    log::info!("frame-profile glass-stages {} n={} prepare/expand/lighting/sky/solar/compose summed-tile-median-ms={:?}",
+                        self.gpu_label, WINDOW, medians(&self.detail_samples));
+                }
                 self.detail_samples.clear();
             }
         }
@@ -164,8 +178,23 @@ impl FrameProfile {
         self.slots.iter().position(|slot| slot.pending.is_none())
     }
 
-    pub fn glass_pair(&self, stage_id: &str) -> Option<(&wgpu::QuerySet, u32)> {
-        let stage = glass_stage_slot(stage_id)?;
+    pub fn detail_stage_slot(&self, stage_id: &str) -> Option<usize> {
+        if self.direct_detail {
+            match stage_id {
+                "directPrepare" => Some(0),
+                "directLighting" => Some(1),
+                "directSolarVisibility" => Some(2),
+                "directSolarLighting" => Some(3),
+                "directCompose" => Some(4),
+                _ => None,
+            }
+        } else {
+            glass_stage_slot(stage_id)
+        }
+    }
+
+    pub fn detail_pair(&self, stage_id: &str) -> Option<(&wgpu::QuerySet, u32)> {
+        let stage = self.detail_stage_slot(stage_id)?;
         if !self.detail_enabled {
             return None;
         }
@@ -178,7 +207,7 @@ impl FrameProfile {
         Some((&self.query, start))
     }
 
-    pub fn glass_admits(&self, tiles: usize, stages: usize) -> bool {
+    pub fn detail_admits(&self, tiles: usize, stages: usize) -> bool {
         self.detail_enabled
             && tiles
                 .checked_mul(stages)

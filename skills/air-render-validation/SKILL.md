@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Native Direct attribution: set `AIR_FRAME_PROFILE=1` and
+`AIR_FRAME_PROFILE_DIRECT=1` on a backend supporting in-pass timestamps.
+This selects Direct instead of Glass detail and reports per-stage sums over
+tiles (median of 120 frames), not total FPS. On RTX 3060 Ti Vulkan, native
+ETOPO QA at `23,179.999`, Ray, 640x400 with reflections ready: Direct Prepare
+14.90-15.20 ms; each other Direct stage below 0.17 ms. Compare with profiling
+disabled before claiming frame-time gains; the markers add overhead.
+
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
 are not free work and all-zero totals reject. Compact720p receipts retain

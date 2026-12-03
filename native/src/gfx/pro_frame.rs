@@ -611,7 +611,7 @@ impl ProFrameGraph {
             p.stamp(encoder, 1);
         }
         self.direct
-            .encode(device, encoder, view, &mut targets.direct)?;
+            .encode_profiled(device, encoder, view, &mut targets.direct, profile)?;
         if let Some(p) = profile {
             p.stamp(encoder, 2);
         }

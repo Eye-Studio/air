@@ -418,8 +418,8 @@ impl ProTransportPass {
         let profile = profile.filter(|p| {
             self.stages
                 .iter()
-                .all(|stage| super::frame_profile::glass_stage_slot(&stage.id).is_some())
-                && p.glass_admits(resources.plan.tiles.len(), self.stages.len())
+                .all(|stage| p.detail_stage_slot(&stage.id).is_some())
+                && p.detail_admits(resources.plan.tiles.len(), self.stages.len())
         });
         let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
             label: Some("direct-tiled-light-transport"),
@@ -429,11 +429,7 @@ impl ProTransportPass {
         pass.set_bind_group(1, &targets.group, &[]);
         for tile in &resources.plan.tiles {
             for stage in &self.stages {
-                let timing = if self.kind == TransportKind::Glass {
-                    profile.and_then(|p| p.glass_pair(&stage.id))
-                } else {
-                    None
-                };
+                let timing = profile.and_then(|p| p.detail_pair(&stage.id));
                 if let Some((queries, start)) = timing {
                     pass.write_timestamp(queries, start);
                 }
