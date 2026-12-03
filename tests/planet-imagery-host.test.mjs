@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { createPlanetImagery, composeImageryWindow, adjacentBmngImageryZoom, bmngImageryBoundsOverlap } from '../env/browser/planet-imagery.mjs';
 import { imageryTileAt, imageryTileUrl } from '../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
+import { bmngAdjacentBlendBandMeters } from '../engine/world/bmng-footprint-lod.mjs';
 
 const jpeg = new Uint8Array([255, 216, 255, 217]);
 const position = (latitude = 23, longitude = 0, height = 100) => ({ latitude, longitude, height });
@@ -422,6 +423,132 @@ test('antimeridian adjacent bmng zoom admits cross-level standby without manual 
   const standby = samples.find(entry => entry.sample?.bmngCrossLevelInactive);
   assert.ok(standby?.witness?.crossStandby);
   assert.equal(standby.sample.zoom, 6);
+  h.host.dispose();
+});
+
+test('indexed footprint demand on QA 26/35 km feet loads z6 cross standby from published z7', async () => {
+  const radius = 6_371_000;
+  const planZ7 = imageryWindowAt(28, -179, 7);
+  const samples = [];
+  const h = harness({
+    bmngCrossLevelBlend: true,
+    bmngFootprintLodOptIn: true,
+    indexedPack: { entry: async tile => ({
+      root: '/assets/world/imagery/nasa-bmng-august/tiles',
+      file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+      bytes: jpeg.length,
+      sha256: createHash('sha256').update(jpeg).digest('hex'),
+    }) },
+    onTile: async sample => {
+      const witness = sample?.bmngCrossLevelInactive
+        ? { crossStandby: true, transitionId: 1, sessionKey: `1:${sample.key}:${sample.zoom}` }
+        : undefined;
+      samples.push({ witness, sample });
+      h.published.push(sample);
+      return witness;
+    },
+  });
+  const { footFiner } = bmngAdjacentBlendBandMeters(radius, 7, 6);
+  h.host.update({ latitude: 28, longitude: -179, height: 20_000, nadirFootprintMeters: footFiner * 0.25, bodyRadiusMeters: radius });
+  await h.host.settled();
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  for (const [foot, height] of [[372, 26_000], [501, 35_000]]) {
+    h.host.update({ latitude: 28, longitude: -179, height, nadirFootprintMeters: foot, bodyRadiusMeters: radius });
+    await h.host.settled();
+    assert.equal(h.host.stats().crossHandoffKey, imageryWindowAt(28, -179, 6).key);
+    assert.equal(h.host.stats().activeKey, planZ7.key);
+    const standby = samples.find(entry => entry.sample?.bmngCrossLevelInactive);
+    assert.ok(standby?.witness?.crossStandby);
+    assert.equal(standby.sample.zoom, 6);
+  }
+  h.host.dispose();
+});
+
+test('after z6 terminal promote descent at 372m and 501m requests z7 standby on same host', async () => {
+  const radius = 6_371_000;
+  const planZ6 = imageryWindowAt(23, 0, 6);
+  const planZ7 = imageryWindowAt(23, 0, 7);
+  const { footFiner, footCoarser } = bmngAdjacentBlendBandMeters(radius, 7, 6);
+  const interior = Math.sqrt(footFiner * footCoarser);
+  let crossInactiveUploads = 0;
+  const h = harness({
+    bmngCrossLevelBlend: true,
+    bmngFootprintLodOptIn: true,
+    indexedPack: { entry: async tile => ({
+      root: '/assets/world/imagery/nasa-bmng-august/tiles',
+      file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+      bytes: jpeg.length,
+      sha256: createHash('sha256').update(jpeg).digest('hex'),
+    }) },
+    onTile: async sample => {
+      if (sample?.bmngCrossLevelInactive) crossInactiveUploads++;
+      h.published.push(sample);
+      return sample?.bmngCrossLevelInactive
+        ? { crossStandby: true, transitionId: 1, sessionKey: `1:${sample.key}:${sample.zoom}` }
+        : undefined;
+    },
+  });
+  h.host.update({ latitude: 23, longitude: 0, height: 20_000, nadirFootprintMeters: footFiner * 0.25, bodyRadiusMeters: radius });
+  await h.host.settled();
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  h.host.update({ latitude: 23, longitude: 0, height: 120_000, nadirFootprintMeters: interior, bodyRadiusMeters: radius });
+  await h.host.settled();
+  assert.equal(h.host.stats().crossHandoffKey, planZ6.key);
+  assert.ok(h.host.completeTransition({
+    sessionKey: `1:${planZ6.key}:6`,
+    planKey: planZ6.key,
+    transitionId: 1,
+    terminal: 'promote',
+    zoom: 6,
+  }));
+  assert.equal(h.host.stats().activeKey, planZ6.key);
+  crossInactiveUploads = 0;
+  h.host.update({ latitude: 23, longitude: 0, height: 80_000, nadirFootprintMeters: 610.5, bodyRadiusMeters: radius });
+  await h.host.settled();
+  assert.equal(crossInactiveUploads, 0);
+  assert.equal(h.host.stats().activeKey, planZ6.key);
+  for (const [index, foot] of [501, 372].entries()) {
+    crossInactiveUploads = 0;
+    h.host.update({ latitude: 23, longitude: 0, height: 35_000, nadirFootprintMeters: foot, bodyRadiusMeters: radius });
+    await h.host.settled();
+    assert.equal(h.host.stats().crossHandoffKey, planZ7.key, `foot ${foot}m standby`);
+    assert.equal(h.host.stats().activeKey, planZ6.key);
+    if (index === 0) assert.ok(crossInactiveUploads >= 1, `foot ${foot}m cross-inactive`);
+  }
+  h.host.dispose();
+});
+
+test('indexed footprint demand promotes coarser primary without cross-inactive when past blend edge', async () => {
+  const radius = 6_371_000;
+  const { footCoarser } = bmngAdjacentBlendBandMeters(radius, 7, 6);
+  const planZ7 = imageryWindowAt(23, 0, 7);
+  let crossInactiveUploads = 0;
+  const packEntry = async tile => ({
+    root: '/assets/world/imagery/nasa-bmng-august/tiles',
+    file: `${tile.zoom}/${tile.x}/${tile.y}.jpg`,
+    bytes: jpeg.length,
+    sha256: createHash('sha256').update(jpeg).digest('hex'),
+  });
+  const h = harness({
+    bmngCrossLevelBlend: true,
+    bmngFootprintLodOptIn: true,
+    indexedPack: { entry: packEntry },
+    onTile: async sample => {
+      if (sample?.bmngCrossLevelInactive) crossInactiveUploads++;
+      h.published.push(sample);
+    },
+  });
+  h.host.update({ ...position(23, 0, 20_000), nadirFootprintMeters: 120, bodyRadiusMeters: radius });
+  await h.host.settled();
+  assert.equal(h.host.stats().activeKey, planZ7.key);
+  h.host.update({
+    ...position(23, 0, 170_000),
+    nadirFootprintMeters: footCoarser * 2,
+    bodyRadiusMeters: radius,
+  });
+  await h.host.settled();
+  assert.equal(crossInactiveUploads, 0);
+  assert.equal(h.host.stats().activeKey, imageryWindowAt(23, 0, 6).key);
   h.host.dispose();
 });
 

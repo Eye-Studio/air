@@ -2804,13 +2804,15 @@ function render(timeMs) {
         surfaceRayQuery: planetViewRayQuery, timeMs });
     const imageryInterest = detailView?.interest ?? planetViewInterest;
     const footprintBounds = detailView?.bounds ?? null;
-    planetImagery.update({ latitude: imageryInterest.lat, longitude: imageryInterest.lon,
-      height: imageryInterest.distance, footprintBounds, allowDetail: footprintBounds !== null,
-      metresPerPixel: Math.max(imageryInterest.distance, .01) * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) });
     if (bmngImageryHandoffQA) {
       const fovRad = fov * Math.PI / 360;
       bmngImageryNadirFootprint = Math.max(cameraHeight, 0) * Math.tan(fovRad) * 2 / Math.max(1, renderHeight);
     }
+    planetImagery.update({ latitude: imageryInterest.lat, longitude: imageryInterest.lon,
+      height: imageryInterest.distance, footprintBounds, allowDetail: footprintBounds !== null,
+      metresPerPixel: Math.max(imageryInterest.distance, .01) * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight),
+      nadirFootprintMeters: bmngImageryHandoffQA ? bmngImageryNadirFootprint : undefined,
+      bodyRadiusMeters: gravityBody?.radius });
     if (cpuWorldPhases) cpuWorldPhases.imagery = performance.now() - cpuImageryStart;
   }
   updateTerrainRetryButton();
@@ -4080,6 +4082,7 @@ async function boot() {
       bmngImagerySceneSession++;
       planetImagery = window.EnginePlanetImagery.create({ signal: sceneLifetime.signal,
         bmngCrossLevelBlend: bmngImageryHandoffQA,
+        bmngFootprintLodOptIn: bmngImageryHandoffQA,
         indexedPack: window.EnginePlanetImagery.createGlobalPack(),
         detailPack: sceneMode === 'earth' || sceneMode === 'orbit'
           ? window.EnginePlanetImagery.createDetailPack() : null,

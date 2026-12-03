@@ -1,5 +1,10 @@
 import { imageryTileUrl, imageryZoomForHeight, SOURCE_METADATA } from '../../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../../engine/world/planet-imagery-window.mjs';
+import {
+  bmngCrossBlendInterior,
+  bmngIndexedImageryDemandZoom,
+  bmngReversibleCrossLevelWeight,
+} from '../../engine/world/bmng-footprint-lod.mjs';
 import { createIndexedImageryPack, createGlobalImageryPack } from './indexed-imagery-pack.mjs';
 import { composePlanetDetail } from './planet-detail-imagery.mjs';
 import { createStreamedDetailPack } from './streamed-detail-imagery.mjs';
@@ -46,7 +51,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   decode = blob => createImageBitmap(blob, { colorSpaceConversion: 'none' }),
   compose = composeImageryWindow, composeDetail = composePlanetDetail, detailPack,
   onTile, onStatus = () => {}, signal, maxResident = 8, localManifest, indexedPack,
-  bmngCrossLevelBlend = bmngCrossLevelBlendOptIn(typeof location !== 'undefined' ? location : null) } = {}) {
+  bmngCrossLevelBlend = bmngCrossLevelBlendOptIn(typeof location !== 'undefined' ? location : null),
+  bmngFootprintLodOptIn = false } = {}) {
   if (typeof fetchPort !== 'function' || typeof decode !== 'function' || typeof onTile !== 'function') throw TypeError('Imagery host ports required');
   if (typeof compose !== 'function') throw TypeError('Imagery compositor port required');
   if (!Number.isInteger(maxResident) || maxResident < 4 || maxResident > 32) throw RangeError('Imagery residency budget');
@@ -62,6 +68,8 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   let crossHandoffKey = '';
   let activeTransition = null;
   let handoffBounds = null;
+  let lastNadirFootprintMeters = 0;
+  let lastBodyRadiusMeters = 0;
   const phase = kind => { transferPhase = { kind, since: performance.now() }; };
   const formatStatus = (text, detailed) => detailed
     ? `Planet imagery · ${text}` : `NASA imagery · source 500 m · ${text}`;
@@ -80,11 +88,15 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
 
   function wantsCrossLevelInactive(plan) {
     if (!bmngCrossLevelBlend || !indexedPack || plan.parentPlan) return false;
-    return activeMask === 15
-      && publishedZoom != null
-      && publishedBounds != null
-      && adjacentBmngImageryZoom(plan.zoom, publishedZoom)
-      && bmngImageryBoundsOverlap(plan.bounds, publishedBounds);
+    if (!(activeMask === 15 && publishedZoom != null && publishedBounds != null)) return false;
+    if (!adjacentBmngImageryZoom(plan.zoom, publishedZoom)
+      || !bmngImageryBoundsOverlap(plan.bounds, publishedBounds)) return false;
+    if (bmngFootprintLodOptIn && lastNadirFootprintMeters > 0 && lastBodyRadiusMeters > 0) {
+      const weight = bmngReversibleCrossLevelWeight(
+        lastNadirFootprintMeters, lastBodyRadiusMeters, publishedZoom, plan.zoom);
+      return bmngCrossBlendInterior(weight);
+    }
+    return true;
   }
 
   async function publishSatelliteImagery(plan, image, mask, source,
@@ -376,8 +388,10 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     }
   }
   function update(view) {
-    const { latitude, longitude, height } = view;
+    const { latitude, longitude, height, nadirFootprintMeters, bodyRadiusMeters } = view;
     if (disposed) return;
+    if (Number.isFinite(nadirFootprintMeters) && nadirFootprintMeters > 0) lastNadirFootprintMeters = nadirFootprintMeters;
+    if (Number.isFinite(bodyRadiusMeters) && bodyRadiusMeters > 0) lastBodyRadiusMeters = bodyRadiusMeters;
     if (height > (indexedPack?.maximumHeight ?? 1000000)) {
       desired = null;
       pendingAbort?.abort(Error('Imagery overview selected'));
@@ -395,8 +409,22 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
       }
       return;
     }
-    const parentPlan = imageryWindowAt(latitude, longitude, indexedPack
-      ? (indexedPack.zoomForHeight?.(height) ?? 7) : Math.max(1, imageryZoomForHeight(height)));
+    let imageryZoom;
+    if (indexedPack) {
+      if (bmngFootprintLodOptIn && lastNadirFootprintMeters > 0 && lastBodyRadiusMeters > 0) {
+        imageryZoom = bmngIndexedImageryDemandZoom({
+          heightMeters: height,
+          nadirFootprintMeters: lastNadirFootprintMeters,
+          bodyRadiusMeters: lastBodyRadiusMeters,
+          publishedZoom,
+        });
+      } else {
+        imageryZoom = indexedPack.zoomForHeight?.(height) ?? 7;
+      }
+    } else {
+      imageryZoom = Math.max(1, imageryZoomForHeight(height));
+    }
+    const parentPlan = imageryWindowAt(latitude, longitude, imageryZoom);
     const candidate = detailPack?.plan(parentPlan, view);
     // After a detailed-source failure, use the real parent instead of retrying each frame.
     const plan = candidate && !failures.has(candidate.key) ? candidate : parentPlan;
