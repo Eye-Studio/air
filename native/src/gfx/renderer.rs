@@ -605,10 +605,12 @@ impl GpuRenderer {
         let profile_start = std::time::Instant::now();
         self.apply_settings(scene, settings);
 
-        if let Some(host) = &mut self.bmng_imagery {
-            let nadir = camera.pos.sub(scene.body_center_world());
-            host.note_camera_nadir(scene, nadir);
-            host.poll_frame(&self.queue, &self.scene_textures, &mut self.frame_state);
+        if draw_scene {
+            if let Some(host) = &mut self.bmng_imagery {
+                let nadir = camera.pos.sub(scene.body_center_world());
+                host.note_camera_nadir(scene, nadir);
+                host.poll_frame(&self.queue, &self.scene_textures, &mut self.frame_state);
+            }
         }
 
         let (render_w, render_h) = self.render_size(settings);

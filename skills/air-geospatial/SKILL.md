@@ -26,6 +26,13 @@ returns to the window already being decoded. When the residency selects
 overview, the gfx host restores layer-0 texels and bounds together, or disables
 the tile bounds if overview is unavailable. Successful detail uploads log
 `BMNG imagery published` with the admitted window key.
+Native imagery interest is driven only by a drawn scene. Coordinate startup
+must not decode a detailed window for the loading screen's placeholder camera.
+Windows release Vulkan at `--earth-site=22.499,179.999` selected installed
+ETOPO60 and published BMNG `imagery-window/7/255/47` before reflection-ready
+frames. Before gating requests by `draw_scene`, the same run first published
+the unrelated `7/127/47`; after gating, only `7/255/47` was published.
+This verifies the runtime handoff at one site, not imagery LOD or FPS parity.
 
 Native ETOPO detail QA: `AIR_QA_ETOPO60_ROOT` selects the local indexed
 pack instead of the mutually exclusive fixed `AIR_QA_FINE_WINDOW`.
