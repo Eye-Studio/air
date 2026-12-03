@@ -26,6 +26,13 @@ fine-packet slope tail. Prepare medians 4.249/4.430 ms reference versus
 4.228/4.398 ms candidate; total Direct 5.746/5.784 vs 5.571/5.763 ms.
 Naga and isolated assembler ownership passed, but the stage had no material
 gain. The Direct flag was removed; the separate atmosphere QA remains.
+Everest budget-off release control (separate build, same DX12 pose and
+settings): Prepare 6.863/6.877 ms, total Direct 8.267/8.305 ms. The previous
+budget-on reference was 4.249/4.430 ms Prepare and 5.746/5.784 ms Direct.
+The bounded primary-miss path pays for its unoccluded prepass in this pose;
+removing it wholesale is not a speedup. This does not isolate prepass cost
+or prove image equivalence. If caching its per-step terms, preserve ordered
+F32 accumulation and the budget charges, then check HDR and register cost.
 
 Primary budget bug: ../../docs/primary-terrain-budget-discovery-2026-11-11.md.
 Budget exhaustion is incomplete work, not a proven miss. Actual larger scalar
