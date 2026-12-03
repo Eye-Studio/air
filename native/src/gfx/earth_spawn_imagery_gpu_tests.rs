@@ -204,9 +204,29 @@ fn native_cross_mid_band_note_interest_and_poll_frame_no_extra_decode() {
     let planet = ActiveScene::new(GameSceneKind::Planet);
     let textures = host.bootstrap_textures_for_scene(&device, &queue, Some(&planet));
     assert_eq!(textures.terrain_texture().depth_or_array_layers(), 2);
+    let cross_z7 =
+        imagery_window_at_z7(PROMOTE_WITNESS_LAT, PROMOTE_WITNESS_LON).expect("Sahara cross z7");
+    assert_eq!(
+        (cross_z7.x0, cross_z7.y0),
+        (128, 47),
+        "injected cross tile at {PROMOTE_WITNESS_LAT}N {PROMOTE_WITNESS_LON}E"
+    );
+    let z7_lon_step = 180.0 / 128.0;
+    let primary_z7 = imagery_window_at_z7(
+        PROMOTE_WITNESS_LAT,
+        PROMOTE_WITNESS_LON - z7_lon_step,
+    )
+    .expect("Sahara primary z7 west neighbor");
+    assert_eq!(
+        (primary_z7.x0, primary_z7.y0),
+        (127, 47),
+        "injected primary west of cross z7"
+    );
+    let z6_anchor = indexed_bmng_window_at(PROMOTE_WITNESS_LAT, PROMOTE_WITNESS_LON, 6)
+        .expect("Sahara z6 parent for cross pair");
     host.residency_mut().inject_cross_visible_pair_for_test(
-        "imagery-window/7/127/47",
-        "imagery-window/7/128/47",
+        &primary_z7.window_key,
+        &cross_z7.window_key,
         true,
     );
     let radius = BODY_RADIUS as f32;
@@ -217,11 +237,32 @@ fn native_cross_mid_band_note_interest_and_poll_frame_no_extra_decode() {
         body_radius_m: radius,
         camera_height_m: 2_500.0,
     };
+    let nadir_relative =
+        radial_nadir_body_relative(PROMOTE_WITNESS_LAT, PROMOTE_WITNESS_LON);
     let mut frame = FrameState::default();
     frame.apply_planet_scene();
     for _ in 0..4 {
-        host.note_camera_nadir(&planet, Vec3::new(0.0, 6_371_000.0, 0.0), Some(optics));
+        host.note_camera_nadir(&planet, nadir_relative, Some(optics));
     }
+    let (witness_lat, witness_lon) =
+        body_fixed_geodetic_degrees(nadir_relative).expect("witness body-relative geodetic");
+    let demand_zoom = indexed_imagery_demand_zoom(
+        f64::from(optics.camera_height_m),
+        f64::from(foot_pub_z7),
+        f64::from(radius),
+        Some(7),
+    );
+    assert_eq!(demand_zoom, 7, "z7 posting selects demand zoom 7");
+    let demand_z7 = indexed_bmng_window_at(witness_lat, witness_lon, demand_zoom)
+        .expect("witness demand z7 window");
+    assert!(
+        demand_z7.window_key == primary_z7.window_key
+            || demand_z7.window_key == cross_z7.window_key,
+        "demand {:?} inside injected z7 pair",
+        demand_z7.window_key
+    );
+    let demand_z6 = indexed_bmng_window_at(witness_lat, witness_lon, 6).expect("witness z6 parent");
+    assert_eq!(demand_z6.window_key, z6_anchor.window_key);
     assert!(!host.residency().decode_scheduled_for_test());
     let _ = host.poll_frame(&planet, &queue, &textures, &mut frame, Some(optics));
     assert!(
@@ -546,10 +587,10 @@ fn native_cross_level_two_layer_hdr_center_weighted() {
         body_radius_m: radius,
         camera_height_m: 2_500.0,
     };
-    let nadir_eye = radial_nadir_eye(CROSS_HDR_LAT, CROSS_HDR_LON);
+    let nadir_relative = radial_nadir_body_relative(CROSS_HDR_LAT, CROSS_HDR_LON);
     let mut promote_frame = cross_frame(pack_bmng_terrain_blend(0.0, 0));
     for _ in 0..4 {
-        host.note_camera_nadir(&planet, nadir_eye, Some(optics));
+        host.note_camera_nadir(&planet, nadir_relative, Some(optics));
     }
     assert!(host
         .poll_frame(&planet, &queue, &textures, &mut promote_frame, Some(optics))

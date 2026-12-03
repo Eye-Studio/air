@@ -146,6 +146,66 @@ pub fn bmng_imagery_bounds_overlap(a: IndexedBmngZ7WindowBounds, b: IndexedBmngZ
     a.lon_min < lon_max && lon_min < a.lon_max
 }
 
+/// Whether geodetic (lat, lon) lies inside window bounds with antimeridian longitude unwrap.
+pub fn bmng_geodetic_within_bounds(
+    lat: f64,
+    lon: f64,
+    bounds: IndexedBmngZ7WindowBounds,
+) -> bool {
+    if !(bounds.lat_min < bounds.lat_max && bounds.lon_min < bounds.lon_max) {
+        return false;
+    }
+    if !(lat.is_finite() && lon.is_finite()) {
+        return false;
+    }
+    if !(lat >= bounds.lat_min && lat < bounds.lat_max) {
+        return false;
+    }
+    let shift = 360.0 * ((bounds.lon_min + bounds.lon_max - 2.0 * lon) / 720.0).round();
+    let lon_min = bounds.lon_min + shift;
+    let lon_max = bounds.lon_max + shift;
+    lon >= lon_min && lon < lon_max
+}
+
+fn bmng_overlap_bounds(
+    a: IndexedBmngZ7WindowBounds,
+    b: IndexedBmngZ7WindowBounds,
+) -> Option<IndexedBmngZ7WindowBounds> {
+    if !bmng_imagery_bounds_overlap(a, b) {
+        return None;
+    }
+    let shift = 360.0 * ((a.lon_min + a.lon_max - b.lon_min - b.lon_max) / 720.0).round();
+    let b_lon_min = b.lon_min + shift;
+    let b_lon_max = b.lon_max + shift;
+    let lat_min = a.lat_min.max(b.lat_min);
+    let lat_max = a.lat_max.min(b.lat_max);
+    let lon_min = a.lon_min.max(b_lon_min);
+    let lon_max = a.lon_max.min(b_lon_max);
+    if !(lat_min < lat_max && lon_min < lon_max) {
+        return None;
+    }
+    Some(IndexedBmngZ7WindowBounds {
+        lat_min,
+        lat_max,
+        lon_min,
+        lon_max,
+    })
+}
+
+fn cross_pair_bounds_cover_geodetic(
+    primary: IndexedBmngZ7WindowBounds,
+    secondary: IndexedBmngZ7WindowBounds,
+    lat: f64,
+    lon: f64,
+) -> bool {
+    if bmng_geodetic_within_bounds(lat, lon, primary) || bmng_geodetic_within_bounds(lat, lon, secondary)
+    {
+        return true;
+    }
+    bmng_overlap_bounds(primary, secondary)
+        .is_some_and(|overlap| bmng_geodetic_within_bounds(lat, lon, overlap))
+}
+
 fn zoom_from_window_key(window_key: &str) -> Option<u32> {
     let rest = window_key.strip_prefix("imagery-window/")?;
     rest.split('/').next()?.parse().ok()
@@ -400,10 +460,38 @@ impl IndexedBmngImageryResidency {
             let w = reversible_cross_level_weight(footprint, radius, pz, sz);
             if w <= CROSS_WEIGHT_CANCEL {
                 self.clear_cross_blend();
+                self.apply_drain_interest();
                 return true;
             }
         }
         false
+    }
+
+    fn cross_pair_secondary_bounds(&self) -> Option<IndexedBmngZ7WindowBounds> {
+        self.cross_promotion_bounds
+            .or_else(|| self.cross_pending_atlas.as_ref().map(|a| a.bounds))
+    }
+
+    /// Drop cross-LOD standby metadata only; resident primary layer/tile unchanged (no GPU write).
+    fn invalidate_cross_standby_cpu_only(&mut self) {
+        self.clear_cross_blend();
+    }
+
+    fn cross_active_harmless_key_shift(&self, lat: f64, lon: f64, demand_key: &str) -> bool {
+        let resident_key = match &self.phase {
+            ResidencyPhase::Resident { window_key } => Some(window_key.as_str()),
+            _ => None,
+        };
+        let cross_key = self.cross_window_key.as_deref();
+        if resident_key == Some(demand_key) || cross_key == Some(demand_key) {
+            return true;
+        }
+        let (Some(primary), Some(secondary)) =
+            (self.resident_bounds, self.cross_pair_secondary_bounds())
+        else {
+            return false;
+        };
+        cross_pair_bounds_cover_geodetic(primary, secondary, lat, lon)
     }
 
     pub fn stable_primary_digest(&self) -> Option<&[u8]> {
@@ -549,16 +637,11 @@ impl IndexedBmngImageryResidency {
         };
         let key = anchor.window_key.clone();
         if cross_active {
-            let resident_key = match &self.phase {
-                ResidencyPhase::Resident { window_key } => Some(window_key.as_str()),
-                _ => None,
-            };
-            let cross_key = self.cross_window_key.as_deref();
-            if resident_key == Some(key.as_str()) || cross_key == Some(key.as_str()) {
+            if self.cross_active_harmless_key_shift(latitude, longitude, key.as_str()) {
                 self.drain_interest = Some((latitude, longitude, optics));
                 return;
             }
-            return;
+            self.invalidate_cross_standby_cpu_only();
         }
         if matches!(&self.phase, ResidencyPhase::Resident { window_key } if window_key == &key) {
             return;
@@ -663,6 +746,12 @@ impl IndexedBmngImageryResidency {
 
     fn apply_deferred_interest(&mut self) {
         if let Some((lat, lon, optics)) = self.deferred_interest.take() {
+            self.note_interest_with_optics(lat, lon, optics);
+        }
+    }
+
+    fn apply_drain_interest(&mut self) {
+        if let Some((lat, lon, optics)) = self.drain_interest.take() {
             self.note_interest_with_optics(lat, lon, optics);
         }
     }
@@ -833,6 +922,18 @@ impl IndexedBmngImageryResidency {
         self.cross_primary_tile = Some([1.0, 2.0, 3.0, 4.0]);
         self.cross_secondary_tile = Some([5.0, 6.0, 7.0, 8.0]);
         self.cross_standby_ready = standby_ready;
+        self.resident_bounds = Some(IndexedBmngZ7WindowBounds {
+            lat_min: 20.0,
+            lat_max: 24.0,
+            lon_min: 0.0,
+            lon_max: 4.0,
+        });
+        self.cross_promotion_bounds = Some(IndexedBmngZ7WindowBounds {
+            lat_min: 18.0,
+            lat_max: 26.0,
+            lon_min: -2.0,
+            lon_max: 6.0,
+        });
         self.cross_pending_atlas = if standby_ready {
             None
         } else {
@@ -1091,21 +1192,147 @@ mod tests {
     }
 
     #[test]
-    fn cross_active_unrelated_interest_does_not_schedule_decode() {
+    fn cross_active_outside_pair_coverage_schedules_spatial_retarget() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut residency = IndexedBmngImageryResidency::new(&root, &root);
         if !residency.pack_installed() {
             return;
         }
+        let radius = 6_371_000.0_f32;
+        let posting = std::f32::consts::PI * radius / 512.0;
+        let foot_pub_z7 = posting / 128.0;
+        let optics = BmngInterestOptics {
+            cross_blend_enabled: true,
+            nadir_footprint_m: foot_pub_z7,
+            body_radius_m: radius,
+            camera_height_m: 2_500.0,
+        };
         residency.inject_cross_visible_pair(
             "imagery-window/7/127/47",
             "imagery-window/7/128/47",
             true,
         );
-        residency.note_interest(45.0, 90.0);
+        assert!(residency.cross_level_blend_active());
+        residency.note_interest_with_optics(45.0, 90.0, Some(optics));
+        assert!(!residency.cross_level_blend_active());
+        assert!(residency.decode_scheduled());
+        assert!(residency.drain_interest_lat_lon().is_none());
+        assert!(matches!(residency.phase(), ResidencyPhase::Loading { .. }));
+    }
+
+    #[test]
+    fn cross_active_harmless_key_shift_inside_pair_drains_without_decode() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        if !residency.pack_installed() {
+            return;
+        }
+        let radius = 6_371_000.0_f32;
+        let posting = std::f32::consts::PI * radius / 512.0;
+        let foot_pub_z7 = posting / 128.0;
+        let optics = BmngInterestOptics {
+            cross_blend_enabled: true,
+            nadir_footprint_m: foot_pub_z7,
+            body_radius_m: radius,
+            camera_height_m: 2_500.0,
+        };
+        let east = imagery_window_at_z7(22.5, 2.5).expect("in-region anchor");
+        let demand_key = format!("imagery-window/7/{}/{}", east.x0, east.y0);
+        residency.inject_cross_visible_pair("imagery-window/7/127/47", "imagery-window/7/128/47", true);
+        residency.note_interest_with_optics(22.5, 2.5, Some(optics));
+        assert!(
+            demand_key != "imagery-window/7/127/47" && demand_key != "imagery-window/7/128/47",
+            "test expects nonmatching window key inside injected bounds"
+        );
         assert!(!residency.decode_scheduled());
         assert!(residency.cross_level_blend_active());
-        assert!(residency.drain_interest_lat_lon().is_none());
+        assert_eq!(residency.drain_interest_lat_lon(), Some((22.5, 2.5)));
+    }
+
+    #[test]
+    fn bmng_geodetic_within_bounds_handles_antimeridian() {
+        let dateline_west = IndexedBmngZ7WindowBounds {
+            lat_min: 10.0,
+            lat_max: 12.0,
+            lon_min: 178.0,
+            lon_max: 180.0,
+        };
+        let dateline_east = IndexedBmngZ7WindowBounds {
+            lat_min: 10.0,
+            lat_max: 12.0,
+            lon_min: -180.0,
+            lon_max: -178.0,
+        };
+        assert!(bmng_geodetic_within_bounds(11.0, 179.0, dateline_west));
+        assert!(bmng_geodetic_within_bounds(11.0, -179.5, dateline_east));
+        let near_date = IndexedBmngZ7WindowBounds {
+            lat_min: 10.0,
+            lat_max: 12.0,
+            lon_min: 170.0,
+            lon_max: 174.0,
+        };
+        let shifted_neighbor = IndexedBmngZ7WindowBounds {
+            lat_min: 10.0,
+            lat_max: 12.0,
+            lon_min: 172.0,
+            lon_max: 176.0,
+        };
+        assert!(bmng_imagery_bounds_overlap(near_date, shifted_neighbor));
+        let overlap = bmng_overlap_bounds(near_date, shifted_neighbor).expect("neighbor overlap");
+        assert!(bmng_geodetic_within_bounds(11.0, 173.0, overlap));
+        assert!(!bmng_geodetic_within_bounds(11.0, 0.0, overlap));
+    }
+
+    #[test]
+    fn stale_cross_decode_after_spatial_invalidation_does_not_publish_cross_inactive() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        if !residency.pack_installed() {
+            return;
+        }
+        residency.inject_cross_visible_pair("imagery-window/7/127/47", "imagery-window/7/128/47", true);
+        let (tx, rx) = mpsc::channel();
+        residency.decode_rx = Some(rx);
+        residency.wanted_window_key = Some("imagery-window/7/128/47".into());
+        residency.phase = ResidencyPhase::Loading {
+            window_key: "imagery-window/7/128/47".into(),
+        };
+        let radius = 6_371_000.0_f32;
+        let posting = std::f32::consts::PI * radius / 512.0;
+        let foot_pub_z7 = posting / 128.0;
+        let optics = BmngInterestOptics {
+            cross_blend_enabled: true,
+            nadir_footprint_m: foot_pub_z7,
+            body_radius_m: radius,
+            camera_height_m: 2_500.0,
+        };
+        residency.note_interest_with_optics(45.0, 90.0, Some(optics));
+        assert!(!residency.cross_level_blend_active());
+        let stale_atlas = IndexedBmngZ7WindowAtlas {
+            rgba: crate::world::earth_spawn_imagery::CpuRgbaAtlas {
+                width: SPAWN_ATLAS_SIZE,
+                height: SPAWN_ATLAS_SIZE,
+                pixels: vec![0; SPAWN_ATLAS_SIZE as usize * SPAWN_ATLAS_SIZE as usize * 4],
+            },
+            terrain_tile: [5.0, 6.0, 7.0, 8.0],
+            window_key: "imagery-window/7/128/47".into(),
+            bounds: IndexedBmngZ7WindowBounds {
+                lat_min: -1.0,
+                lat_max: 1.0,
+                lon_min: -1.0,
+                lon_max: 1.0,
+            },
+            pack_rel: indexed_bmng_pack_root_rel().to_string(),
+        };
+        tx.send(DecodeOutcome {
+            session: residency.session,
+            window_key: "imagery-window/7/128/47".into(),
+            result: Ok(stale_atlas),
+        })
+        .unwrap();
+        let publication = residency.poll_decode();
+        assert!(publication.is_none());
+        assert!(!residency.cross_level_blend_active());
     }
 
     #[test]
