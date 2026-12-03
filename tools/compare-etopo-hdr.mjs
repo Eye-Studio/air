@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 
 const [baseline, candidate, ...extra] = process.argv.slice(2);
-if (!baseline || !candidate || extra.length) {
-  throw new Error('Usage: node tools/compare-etopo-hdr.mjs baseline.rgba16f candidate.rgba16f');
+const gate = extra.length === 1 && extra[0] === '--gate';
+if (!baseline || !candidate || (extra.length && !gate)) {
+  throw new Error('Usage: node tools/compare-etopo-hdr.mjs baseline.rgba16f candidate.rgba16f [--gate]');
 }
 const a = readFileSync(baseline);
 const b = readFileSync(candidate);
@@ -43,3 +44,7 @@ for (let offset = 0; offset < a.length; offset += 8) {
 }
 console.log(JSON.stringify({ pixels, changedRgbPixels, pixelsOverBudget, maxAbsoluteRgb,
   maxFp16Steps, meanPerPixelMaxRgb: sumPixelError / pixels }));
+if (gate && (pixelsOverBudget !== 0 || maxFp16Steps > 1)) {
+  console.error('HDR gate failed: require at most 1 FP16 step and 1e-4 absolute RGB error');
+  process.exitCode = 1;
+}

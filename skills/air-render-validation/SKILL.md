@@ -49,6 +49,8 @@ At sun elevations -10/-2/0/15/45 degrees the counts of changed RGB pixels
 were 0/0/0/2/1 at spawn and 0/0/0/20/15 at the buried grazing horizon.
 No component changed more than one FP16 step or 3.052e-5 absolute.
 All five horizon primary hit buffers were byte-identical.
+Use `node tools/compare-etopo-hdr.mjs BASE CANDIDATE --gate` to enforce
+the single-step and absolute RGB thresholds independently.
 Keep opt-in pending DX12, broader exposure and moving-scene verification.
 Next compare exact body visibility queries inside atmosphere integration,
 for both primary misses and finite surface segments. Preserve sunset,
