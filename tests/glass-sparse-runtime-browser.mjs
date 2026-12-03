@@ -9,6 +9,13 @@ import {glassInspectionTarget} from '../engine/game/glass-inspection-target.mjs'
 import {createMassCapSideWGSL} from '../engine/water/mass-cap-side-source.mjs';
 import {encodeGlassOpticalSnapshot} from '../engine/water/optical-snapshot.mjs';
 import { SPARSE_GLASS_FEEDBACK_BYTES,SPARSE_GLASS_FEEDBACK_OFFSETS as offsets,decodeSparseGlassGpuFeedback } from '../engine/game/glass-sparse-feedback.mjs';
+import { witnessCommittedSparseFloor } from './glass-sparse-floor-witness.mjs';
+import {
+  renderCommittedSparseFloorViews,
+  readCommittedSparsePublication,
+  SPARSE_FLOOR_VIEW_SCOPE,
+  compositeFloorViewSideBySide,
+} from './glass-sparse-floor-view.mjs';
 
 const output=document.getElementById('results'),canvas=document.getElementById('image');
 const report={phase:'initializing',checkpoints:[],errors:[]};
@@ -90,9 +97,20 @@ try {
     target=device.createTexture({size:resolution,format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
     pixels=device.createBuffer({size:dimensions.byteLength,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
   }
-  const capture=async(view)=>{
-    if(!renderer)return;
-    const rendered=view.draw(target.createView(),packGlassViewCamera(scene,1));await rendered.completion;
+  const paintRgba=(data,drawW,res)=>{
+    if(!data)return;
+    const image=new ImageData(drawW??dimensions.width,res??dimensions.height);
+    if(drawW&&drawW!==dimensions.width){
+      for(let y=0;y<res;y++)image.data.set(data.subarray(y*drawW*4,y*drawW*4+drawW*4),y*drawW*4);
+    }else{
+      image.data.set(data);
+    }
+    canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').putImageData(image,0,0);
+  };
+  const capture=async(view,cameraPacked,{paint=true}={})=>{
+    if(!view)return;
+    const params=cameraPacked??packGlassViewCamera(scene,1);
+    const rendered=view.draw(target.createView(),params);await rendered.completion;
     const encoder=device.createCommandEncoder();
     encoder.copyTextureToBuffer({texture:target},{buffer:pixels,bytesPerRow:dimensions.bytesPerRow},resolution);
     device.queue.submit([encoder.finish()]);await pixels.mapAsync(GPUMapMode.READ);
@@ -102,8 +120,9 @@ try {
         const offset=y*dimensions.bytesPerRow;const rowBytes=dimensions.width*4;
         image.data.set(bytes.subarray(offset,offset+rowBytes),y*rowBytes);
       }
-      canvas.getContext('2d').putImageData(image,0,0);
-      return {gpuViewMs:await rendered.measurement,data:new Uint8Array(image.data),...countGlassOpticalDiagnostics(image.data)};
+      const packed={gpuViewMs:await rendered.measurement,data:new Uint8Array(image.data),...countGlassOpticalDiagnostics(image.data)};
+      if(paint)paintRgba(packed.data);
+      return packed;
     }finally{pixels.unmap();}
   };
   const draw=async()=>{
@@ -162,6 +181,11 @@ try {
       report.snapshots.at(-1).receipt=receipt;
     }
   };
+  const floorWitness=new URLSearchParams(location.search).get('floorWitness')==='1';
+  const floorViewParam=new URLSearchParams(location.search).get('floorView');
+  const floorView=floorViewParam==='1';
+  const floorViewOverhead=floorViewParam==='overhead';
+  if((floorView||floorViewOverhead)&&(!optics||!floorWitness))throw Error('floorView requires optics=1 and floorWitness=1');
   const checkpoints=new Set([0,29,79,119,159,198]);let last;
   for(let frame=0;frame<199;frame++){
     const time=frame*.025;
@@ -179,6 +203,39 @@ try {
     }
   }
   if(Math.abs(last.clock-4.975)>.00001)throw Error('published time does not match committed controls');
+  if(floorWitness){
+    report.floorWitness=await witnessCommittedSparseFloor(device,runtime.renderData.field,runtime.renderData.status,scene,{
+      verticalRays:true,
+      webgpuRayFactory:window.EngineShaderChunks.webgpuRay,
+    });
+    report.floorWitnessCommittedFrame=198;
+    if(floorView||floorViewOverhead){
+      const committedPublication=await readCommittedSparsePublication(device,runtime.renderData.field);
+      const captureNoPaint=(view,camera)=>capture(view,camera,{paint:false});
+      const floorViewResult=await renderCommittedSparseFloorViews({
+        device,
+        renderer,
+        capture:floorViewOverhead?captureNoPaint:capture,
+        scene,
+        aspect:dimensions.width/dimensions.height,
+        floorWitness:report.floorWitness,
+        opticalSource,
+        renderOptions:{profileGpu:profile,analyticCaps:analytic,components:analytic?runtime.renderData.components:undefined},
+        committedPublication,
+        viewMode:floorViewOverhead?'overhead':'authored',
+      });
+      if(floorViewOverhead&&floorViewResult.wetRgb&&floorViewResult.dryRgb){
+        const side=compositeFloorViewSideBySide(floorViewResult.wetRgb,floorViewResult.dryRgb,dimensions.width,dimensions.height);
+        paintRgba(side.data,side.width,side.height);
+        report.floorViewCanvas=Object.freeze({layout:'wet-left|dry-right',width:side.width,height:side.height});
+      }
+      const {wetRgb:droppedWet,dryRgb:droppedDry,...floorViewReport}=floorViewResult;
+      void droppedWet;void droppedDry;
+      report.floorView=floorViewReport;
+      report.floorViewScope=SPARSE_FLOOR_VIEW_SCOPE;
+    }
+    show();
+  }
   report.phase=report.errors.length?'failed':'passed';
   if(optics&&report.checkpoints.some(c=>c.invalidPixels>0||c.exhaustedPixels>0)){
     report.phase='failed';report.failure='optical diagnostic pixels present; runtime/pipeline completion is not visual acceptance';
