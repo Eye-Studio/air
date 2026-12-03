@@ -20,6 +20,12 @@ The compiled QA DirectPrepare handles primary misses through the bounded
 sky integrator; moving sky to Atmosphere is not itself a net saving.
 `tests/native-primary-sky-admission.test.mjs` now covers the fine-relief
 profile in its assembler A/B, independently of native runtime timing.
+Rejected DirectPrepare-only regional slope trial: same DX12 release binary,
+same Everest pose and reflection-ready windows, with/without the optional
+fine-packet slope tail. Prepare medians 4.249/4.430 ms reference versus
+4.228/4.398 ms candidate; total Direct 5.746/5.784 vs 5.571/5.763 ms.
+Naga and isolated assembler ownership passed, but the stage had no material
+gain. The Direct flag was removed; the separate atmosphere QA remains.
 
 Primary budget bug: ../../docs/primary-terrain-budget-discovery-2026-11-11.md.
 Budget exhaustion is incomplete work, not a proven miss. Actual larger scalar
