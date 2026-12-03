@@ -69,6 +69,53 @@ impl PlanetScene {
         }
     }
 
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn etopo_qa_spawn(site: &str) -> Result<Self, String> {
+        use crate::physics::{
+            etopo_contact::{build_etopo_contact_patch, pack_contact_patch},
+            jolt::Vec3f64,
+        };
+        use crate::world::default_relief::load_default_relief;
+        let (lat, lon) = site.split_once(',').ok_or("Expected ETOPO site as latitude,longitude")?;
+        let parse = |value: &str| value.trim().parse::<f64>().map_err(|_| "Invalid ETOPO site coordinate");
+        let (lat, lon) = (parse(lat)?, parse(lon)?);
+        let relief = load_default_relief(BODY_RADIUS)?;
+        relief.coarse_height_at(lat, lon)?;
+        let (sin_lat, cos_lat) = lat.to_radians().sin_cos();
+        let (sin_lon, cos_lon) = lon.rem_euclid(360.0).to_radians().sin_cos();
+        let up = Vec3f64::new(cos_lat * sin_lon, sin_lat, cos_lat * cos_lon);
+        let center = Vec3f64::new(0.0, -BODY_RADIUS, 0.0);
+        let patch = build_etopo_contact_patch(&relief, center, center.add(up.scale(BODY_RADIUS)), 32, 32.0)?;
+        let anchor = patch.origin;
+        let terrain = pack_contact_patch(&patch, anchor)?;
+        let center_height = f64::from(patch.heights[16 * 33 + 16]);
+        let spawn_height = center_height + super::player_shape::RADIUS + 0.05;
+        Ok(Self {
+            rocket: false,
+            forest: None,
+            lake: None,
+            terrain: Some(super::earth::EarthTerrain {
+                player_center: Vec3::new(up.x, up.y, up.z).scale(spawn_height),
+                terrain,
+                global_relief: Some(relief),
+            }),
+            ring: None,
+            collider_roles: Vec::new(),
+            render_origin: Vec3::new(anchor.x, anchor.y, anchor.z),
+            body_center: Vec3::new(center.x, center.y, center.z),
+            body_radius: BODY_RADIUS,
+            spheres: Vec::new(),
+            boxes: Vec::new(),
+            sphere_physics: Vec::new(),
+            box_physics: Vec::new(),
+            line_lights: Vec::new(),
+        })
+    }
+
+    pub(crate) fn prepared_global_relief(&self) -> Option<&std::sync::Arc<crate::world::relief_packet::GlobalReliefPacket>> {
+        self.terrain.as_ref()?.global_relief.as_ref()
+    }
+
     pub fn terrain_packet(&self) -> Option<&[f32]> {
         self.terrain
             .as_ref()

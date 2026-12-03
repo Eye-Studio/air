@@ -478,7 +478,14 @@ impl GpuRenderer {
         let request = WarmupRequest { profile, actors };
         // Admit the body-scoped packet before changing the active renderer cohort.
         let relief = if profile.capabilities().global_relief {
-            Some(crate::world::default_relief::load_default_relief(scene.gravity_body_radius_f64())?)
+            let prepared = match scene {
+                ActiveScene::Planet(p) => p.prepared_global_relief().cloned(),
+                _ => None,
+            };
+            Some(match prepared {
+                Some(packet) => packet,
+                None => crate::world::default_relief::load_default_relief(scene.gravity_body_radius_f64())?,
+            })
         } else {
             None
         };

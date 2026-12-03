@@ -113,6 +113,21 @@ impl App {
     }
 
     fn begin_scene_load(&mut self, kind: GameSceneKind) {
+        #[cfg(feature = "native-jolt")]
+        if kind == GameSceneKind::Planet {
+            if let Some(site) = std::env::var_os("AIR_QA_ETOPO_SITE") {
+                match site.to_str().ok_or_else(|| "Invalid AIR_QA_ETOPO_SITE".to_owned())
+                    .and_then(scene::PlanetScene::etopo_qa_spawn) {
+                    Ok(planet) => self.prepare_scene_load(ActiveScene::Planet(planet)),
+                    Err(error) => {
+                        log::error!("ETOPO QA site admission: {error}");
+                        self.gameplay_error = Some(error);
+                        self.return_to_menu();
+                    }
+                }
+                return;
+            }
+        }
         self.prepare_scene_load(ActiveScene::new(kind));
     }
 
@@ -941,6 +956,23 @@ mod host_lifecycle_tests {
         assert!(app.mode == AppMode::Playing);
         let origin = app.scene.as_ref().unwrap().render_origin();
         assert_eq!((origin.x, origin.y, origin.z), (120.0, 0.0, -40.0));
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn prepared_etopo_site_enters_game_with_shared_ground_profile() {
+        assert!(scene::PlanetScene::etopo_qa_spawn("91,0").is_err());
+        assert!(scene::PlanetScene::etopo_qa_spawn("0,NaN").is_err());
+        let planet = scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap();
+        let expected_height = f64::from(planet.prepared_global_relief().unwrap().coarse_height_at(23.0, 179.999).unwrap());
+        assert!(((planet.render_origin.sub(planet.body_center).length() - planet.body_radius) - expected_height).abs() < 0.001);
+        let prepared = ActiveScene::Planet(planet);
+        let mut app = App::new(None);
+        app.prepare_scene_load(prepared);
+        let prepared = app.pending_scene.take().unwrap();
+        app.finish_enter_scene(prepared);
+        assert!(app.mode == AppMode::Playing && app.player.is_some());
+        assert!(app.gameplay_error.is_none());
     }
 
     #[test]

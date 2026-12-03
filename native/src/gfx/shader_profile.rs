@@ -87,7 +87,10 @@ impl ShaderProfile {
             Self::Forest
         } else if scene.use_lab_materials() {
             Self::Lab
-        } else if scene.kind() == GameSceneKind::Orbit {
+        } else if scene.kind() == GameSceneKind::Orbit
+            || (line_light_count == 0
+                && matches!(scene, ActiveScene::Planet(p) if p.prepared_global_relief().is_some()))
+        {
             Self::WorldDryRelief
         } else if line_light_count == 0 {
             Self::WorldDry
@@ -284,6 +287,16 @@ mod tests {
                 "{kind:?}"
             );
         }
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn prepared_etopo_site_selects_relief_without_changing_standard_earth() {
+        let standard = ActiveScene::new(GameSceneKind::Planet);
+        assert_eq!(ShaderProfile::for_scene(&standard, 0), ShaderProfile::WorldDry);
+        let prepared = ActiveScene::Planet(crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap());
+        assert_eq!(ShaderProfile::for_scene(&prepared, 0), ShaderProfile::WorldDryRelief);
+        assert_eq!(ShaderProfile::for_scene(&prepared, 1), ShaderProfile::Full);
     }
 
     #[test]

@@ -181,7 +181,14 @@ with a two-metre lifted control to distinguish it from the global parent.
 Vulkan and DX12 pass, as does the real Jolt contact test with the round trip.
 The host retains one prepared scene through warmup and surface suspension,
 avoiding duplicate initial admission before physics starts. Gameplay ETOPO
-selection and live streaming are still separate gates.
+selection defaults off. Windows QA can launch `--scene earth` with
+`AIR_QA_ETOPO_SITE=latitude,longitude` (native-jolt build) to enter the shared
+ETOPO world profile and spawn on the same packed 1024 m contact mesh.
+On the RTX 3060 Ti Vulkan host, the `23,179.999` route reached completed
+Reflections and two 120-frame windows at 640x400; Direct alone measured
+15.28/15.22 ms. This is not a suitable default quality/performance claim.
+The QA mesh is static; moving terrain ownership and authored house/planet
+integration remain open.
 
 ## Assets And Acceptance
 

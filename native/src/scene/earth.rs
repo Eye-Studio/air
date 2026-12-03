@@ -17,6 +17,7 @@ struct Packet {
 pub struct EarthTerrain {
     pub player_center: Vec3,
     pub terrain: Vec<f32>,
+    pub global_relief: Option<std::sync::Arc<crate::world::relief_packet::GlobalReliefPacket>>,
 }
 fn vector(p: [f64; 3]) -> Vec3 {
     Vec3::new(p[0], p[1], p[2])
@@ -48,6 +49,7 @@ pub(super) fn shared() -> (authoring::PlanetGeometry, Vec3, EarthTerrain) {
         EarthTerrain {
             player_center: vector(p.player_center),
             terrain: p.terrain,
+            global_relief: None,
         },
     )
 }
