@@ -35,7 +35,14 @@ reach and slope bound per ray and limits it by the inner radial shell.
 Vulkan spawn counts: 62,466,694 steps vs 160,890,683 (-61.2%), same
 2,006,844 rays and zero cap exits. In the +15-degree horizon pose,
 both yaw turns at exposures 0.25 and 4 matched the previous HDR bytes.
-Build and packet fixture passed; no release timing or DX12 gate yet.
+Build and packet fixture passed. Reflection-ready native release at
+640x400, exposure 4: Vulkan Atmosphere 5.017/5.234 ms versus scalar
+edge-block 11.752/11.826 ms previously; Direct 4.768/4.542 ms.
+Same candidate executable on DX12/DXC: Atmosphere 3.910/3.911 ms,
+Direct 3.672/3.666 ms, without a matched DX12 baseline or HDR gate.
+Set `WGPU_BACKEND=dx12` for the application; `AIR_GPU_BACKEND` is the
+test fixture selector. Confirm the adapter/backend in logs before scoring.
+Pass timing only; keep opt-in pending DX12 image and motion checks.
 
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
