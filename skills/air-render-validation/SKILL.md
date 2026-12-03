@@ -68,6 +68,14 @@ single-point-v3 with point sample fusion and support step 13.72/15.82 s
 (base/candidate, one launch each, not cache-controlled). Keep the Dawn
 instance alive through pipeline completion. These are isolated pipeline
 compilation checks, not dispatch, browser startup, image or FPS gates.
+Live Chrome HTTPS QA, dry Earth overview (`fineRelief=0`): both variants
+reached canonical core with no console exceptions. Direct over 120 GPU
+samples was 8.28/3.27 ms median and 12.06/6.54 ms p95 (base/candidate).
+Whole GPU medians 18.17/18.91 ms do not show improvement: the windows mix
+different reflection readiness histories. Headless/blurred RAF was about
+4.9 FPS, not useful for gameplay FPS. The normal QA URL without
+`fineRelief=0` failed before rendering on a missing local tiles-60s
+manifest. This is not a full-detail/browser-HDR/foreground acceptance.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
