@@ -223,6 +223,7 @@ fn main() {
     );
     for path in [
         "tools/export-indexed-bmng-contract.mjs",
+        "../engine/world/planet-surface-source.mjs",
         "../tools/helpers/indexed-bmng-imagery-contract.mjs",
         "../engine/world/bmng-pyramid-source.mjs",
         "../engine/world/bmng-source.mjs",

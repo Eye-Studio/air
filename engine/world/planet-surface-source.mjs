@@ -112,10 +112,13 @@ export function imageryTileUrl(tile) {
     + `&BBOX=${lonMin},${latMin},${lonMax},${latMax}`;
 }
 
+export const IMAGERY_ZOOM_HEIGHT_SCALE_M = 20_000_000;
+export const IMAGERY_ZOOM_HEIGHT_FLOOR_M = 1_000;
+
 export function imageryZoomForHeight(heightMeters) {
   finite(heightMeters, 'heightMeters');
   return Math.max(0, Math.min(7,
-    Math.floor(Math.log2(20000000 / Math.max(heightMeters, 1000)))));
+    Math.floor(Math.log2(IMAGERY_ZOOM_HEIGHT_SCALE_M / Math.max(heightMeters, IMAGERY_ZOOM_HEIGHT_FLOOR_M)))));
 }
 
 /** XYZ Web Mercator; valid geographic coordinates outside coverage return null. */

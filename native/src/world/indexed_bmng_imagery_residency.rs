@@ -10,7 +10,7 @@ use crate::math::Vec3;
 
 use super::earth_spawn_imagery::{SpawnImageryAtlas, SPAWN_ATLAS_SIZE, SPAWN_TERRAIN_TILE};
 use super::indexed_bmng_imagery::{
-    admit_indexed_bmng_z7_window_atlas, imagery_window_at_z7, indexed_bmng_pack_root_rel,
+    admit_indexed_bmng_window_atlas, indexed_bmng_window_at, indexed_bmng_pack_root_rel,
     probe_installed_indexed_bmng_pack, IndexedBmngZ7WindowAtlas,
 };
 
@@ -48,6 +48,7 @@ pub struct IndexedBmngImageryPublication {
 struct DecodeMessage {
     session: u64,
     window_key: String,
+    zoom: u32,
     x0: u32,
     y0: u32,
     pack_rel: String,
@@ -74,7 +75,7 @@ pub struct IndexedBmngImageryResidency {
     decode_rx: Option<mpsc::Receiver<DecodeOutcome>>,
     decode_thread: Option<JoinHandle<()>>,
     wanted_window_key: Option<String>,
-    deferred_interest: Option<(f64, f64)>,
+    deferred_interest: Option<(f64, f64, u32)>,
     decode_failures: HashMap<String, u32>,
 }
 
@@ -197,11 +198,11 @@ impl IndexedBmngImageryResidency {
     }
 
     /// Camera-driven interest; never blocks on IO.
-    pub fn note_interest(&mut self, latitude: f64, longitude: f64) {
+    pub fn note_interest(&mut self, latitude: f64, longitude: f64, zoom: u32) {
         if !self.pack_installed {
             return;
         }
-        let anchor = match imagery_window_at_z7(latitude, longitude) {
+        let anchor = match indexed_bmng_window_at(latitude, longitude, zoom) {
             Ok(anchor) => anchor,
             Err(_) => return,
         };
@@ -219,7 +220,7 @@ impl IndexedBmngImageryResidency {
         }
         self.wanted_window_key = Some(key.clone());
         if self.decode_in_flight() {
-            self.deferred_interest = Some((latitude, longitude));
+            self.deferred_interest = Some((latitude, longitude, zoom));
             return;
         }
         self.begin_load(anchor);
@@ -235,6 +236,7 @@ impl IndexedBmngImageryResidency {
         self.pending = Some(DecodeMessage {
             session: self.session,
             window_key: key,
+            zoom: anchor.zoom,
             x0: anchor.x0,
             y0: anchor.y0,
             pack_rel: indexed_bmng_pack_root_rel().to_string(),
@@ -277,9 +279,10 @@ impl IndexedBmngImageryResidency {
         let handle = thread::Builder::new()
             .name("air-indexed-bmng-decode".into())
             .spawn(move || {
-                let result = admit_indexed_bmng_z7_window_atlas(
+                let result = admit_indexed_bmng_window_atlas(
                     &msg.project_root,
                     &msg.pack_rel,
+                    msg.zoom,
                     msg.x0,
                     msg.y0,
                 );
@@ -308,8 +311,8 @@ impl IndexedBmngImageryResidency {
     }
 
     fn apply_deferred_interest(&mut self) {
-        if let Some((lat, lon)) = self.deferred_interest.take() {
-            self.note_interest(lat, lon);
+        if let Some((lat, lon, zoom)) = self.deferred_interest.take() {
+            self.note_interest(lat, lon, zoom);
         }
     }
 
@@ -478,17 +481,48 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut residency = IndexedBmngImageryResidency::new(&root, &root);
         residency.pack_installed = true;
-        residency.note_interest(23.0, 0.0);
+        residency.note_interest(23.0, 0.0, 7);
         let key = residency.wanted_window_key.clone().unwrap();
         let (_send, receive) = mpsc::channel();
         residency.decode_rx = Some(receive);
-        residency.note_interest(23.0, 12.0);
+        residency.note_interest(23.0, 0.0, 3);
         assert_ne!(residency.wanted_window_key.as_deref(), Some(key.as_str()));
         assert!(residency.deferred_interest.is_some());
-        residency.note_interest(23.0, 0.0);
+        residency.note_interest(23.0, 0.0, 7);
         assert_eq!(residency.wanted_window_key.as_deref(), Some(key.as_str()));
         assert!(residency.deferred_interest.is_none());
         assert!(residency.decode_in_flight());
+    }
+
+    #[test]
+    fn deferred_interest_requests_latest_imagery_level() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        residency.pack_installed = true;
+        residency.note_interest(23.0, 0.0, 7);
+        let first = residency.pending.take().unwrap();
+        let (send, receive) = mpsc::channel();
+        residency.decode_rx = Some(receive);
+        residency.note_interest(23.0, 0.0, 3);
+        send.send(DecodeOutcome {
+            session: first.session,
+            window_key: first.window_key,
+            result: Err("obsolete level".into()),
+        }).unwrap();
+        assert!(residency.poll_decode().is_none());
+        let pending = residency.pending.unwrap();
+        assert_eq!(pending.zoom, 3);
+        assert_eq!(pending.window_key, indexed_bmng_window_at(23.0, 0.0, 3).unwrap().window_key);
+    }
+
+    #[test]
+    fn imagery_height_policy_matches_browser_thresholds_with_index_clamp() {
+        let zoom = super::super::indexed_bmng_imagery::indexed_bmng_zoom_for_height;
+        for (height, level) in [(0.0, 7), (156_250.0, 7), (156_251.0, 6),
+            (312_500.0, 6), (312_501.0, 5), (400_000.0, 5), (20_000_000.0, 1)] {
+            assert_eq!(zoom(height), Some(level), "height {height}");
+        }
+        assert_eq!(zoom(f64::NAN), None);
     }
 
     #[test]
@@ -541,7 +575,7 @@ mod tests {
         let key = "imagery-window/7/127/47".to_string();
         residency.inject_failure_count(&key, MAX_DUPLICATE_FAILURE_LOGS + 1);
         assert!(residency.is_failure_suppressed(&key));
-        residency.note_interest(0.0, 0.0);
+        residency.note_interest(0.0, 0.0, 7);
         assert!(!matches!(
             residency.phase(),
             ResidencyPhase::Loading { window_key } if window_key == &key

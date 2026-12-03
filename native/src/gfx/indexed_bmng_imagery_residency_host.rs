@@ -77,7 +77,11 @@ impl IndexedBmngImageryResidencyHost {
         else {
             return;
         };
-        self.residency.note_interest(lat, lon);
+        let height = body_relative_nadir.length() - scene.gravity_body_radius_f64();
+        let Some(zoom) = crate::world::indexed_bmng_imagery::indexed_bmng_zoom_for_height(height) else {
+            return;
+        };
+        self.residency.note_interest(lat, lon, zoom);
         self.residency
             .pump_pending_decode_worker(&self.bmng_data_root);
     }

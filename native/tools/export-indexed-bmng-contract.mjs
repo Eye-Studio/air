@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { IMAGERY_ZOOM_HEIGHT_SCALE_M, IMAGERY_ZOOM_HEIGHT_FLOOR_M } from '../../engine/world/planet-surface-source.mjs';
 import {
   INDEXED_BMNG_CONTRACT,
   INDEXED_BMNG_METADATA_BYTE_LIMIT,
@@ -24,6 +25,8 @@ const lines = [
   `pub const SOURCE_SHA256: &str = ${JSON.stringify(INDEXED_BMNG_CONTRACT.sourceSha256)};`,
   `pub const MIN_ZOOM: u32 = ${INDEXED_BMNG_CONTRACT.minZoom};`,
   `pub const MAX_ZOOM: u32 = ${INDEXED_BMNG_CONTRACT.maxZoom};`,
+  `pub const ZOOM_HEIGHT_SCALE_M: f64 = ${usize(IMAGERY_ZOOM_HEIGHT_SCALE_M)}.0;`,
+  `pub const ZOOM_HEIGHT_FLOOR_M: f64 = ${usize(IMAGERY_ZOOM_HEIGHT_FLOOR_M)}.0;`,
   `pub const METADATA_BYTE_LIMIT: usize = ${usize(INDEXED_BMNG_METADATA_BYTE_LIMIT)};`,
   `pub const TILE_BYTE_LIMIT: usize = ${usize(INDEXED_BMNG_TILE_BYTE_LIMIT)};`,
   `pub const TILE_SIZE: u32 = ${INDEXED_BMNG_TILE_SIZE};`,

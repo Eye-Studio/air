@@ -33,6 +33,14 @@ ETOPO60 and published BMNG `imagery-window/7/255/47` before reflection-ready
 frames. Before gating requests by `draw_scene`, the same run first published
 the unrelated `7/127/47`; after gating, only `7/255/47` was published.
 This verifies the runtime handoff at one site, not imagery LOD or FPS parity.
+Native indexed BMNG selects z1-z7 using camera height above the reference
+sphere. `export-indexed-bmng-contract.mjs` transfers the browser's height
+constants to Rust; zoom travels with pending/deferred requests and the
+pinned atlas decoder verifies that level. This remains a single 2x2 atlas,
+without temporal blending or a screen-space tile traversal.
+Windows release Vulkan published `7/255/47` at the geographic ground site
+and `6/95/31` at the authored orbit spawn; both rendered reflection-ready
+frames. A CPU regression covers discarding a result from a superseded zoom.
 
 Native ETOPO detail QA: `AIR_QA_ETOPO60_ROOT` selects the local indexed
 pack instead of the mutually exclusive fixed `AIR_QA_FINE_WINDOW`.

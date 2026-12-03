@@ -18,6 +18,7 @@ mod contract {
 use contract::{
     BASE_MANIFEST_SHA256, MANIFEST_BYTES, MANIFEST_SHA256, MAX_ZOOM, METADATA_BYTE_LIMIT,
     MIN_ZOOM, PACK_ROOT_REL, RECIPE, SOURCE_SHA256, TILE_BYTE_LIMIT, TILE_SIZE,
+    ZOOM_HEIGHT_FLOOR_M, ZOOM_HEIGHT_SCALE_M,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -315,6 +316,12 @@ pub fn contains_point_in_z7_window(
 /// Snap camera geodetic degrees to the canonical z7 2×2 grid anchor.
 pub fn imagery_window_at_z7(latitude: f64, longitude: f64) -> Result<IndexedBmngImageryWindowAnchor, String> {
     indexed_bmng_window_at(latitude, longitude, MAX_ZOOM)
+}
+
+pub fn indexed_bmng_zoom_for_height(height_m: f64) -> Option<u32> {
+    if !height_m.is_finite() { return None; }
+    let zoom = (ZOOM_HEIGHT_SCALE_M / height_m.max(ZOOM_HEIGHT_FLOOR_M)).log2().floor();
+    Some(zoom.clamp(f64::from(MIN_ZOOM), f64::from(MAX_ZOOM)) as u32)
 }
 
 pub fn indexed_bmng_window_at(latitude: f64, longitude: f64, zoom: u32) -> Result<IndexedBmngImageryWindowAnchor, String> {
