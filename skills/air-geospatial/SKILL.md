@@ -262,3 +262,12 @@ release at 23,179.999 accepted two shifts (support -0.0004/-0.0014 m),
 with reflections ready by the second and Direct near 3.8-4.2 ms at
 640x400 using the sky budget. Fixed window, no streaming, default change,
 grazing-ray acceptance or visual seam claim.
+Known regional-v1 horizon failure: the ignored
+`native_fine_relief_radial_gpu` probe now uses the exported native regional
+shader and adds four eastbound oblique rays (CPU reference scans at 8 m
+and bisects). Both Vulkan and DX12 fail the -3 degree ray at 23,-179.999:
+192-step trace returns miss while CPU finds a root at 4,991.069 m. Two
+-5 degree hits and the +3 degree miss agree. In the probe only,
+`AIR_QA_FINE_TRACE_EXTENDED=1` raises the cap to 1,024; both backends
+recover the missed root within 0.87 m. Do not treat the diagnostic as a
+shipping fix or enable a blanket higher cap without cost and quality gates.

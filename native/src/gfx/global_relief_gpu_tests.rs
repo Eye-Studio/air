@@ -54,21 +54,30 @@ fn native_fine_relief_radial_gpu() {
     println!("Fine relief GPU: {:?}", adapter.get_info());
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default(), None)).unwrap();
     let pipeline = checked(&device, "fine trace pipeline", || {
-        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("fine-relief-radial-qa"),
-            source: wgpu::ShaderSource::Wgsl(concat!(
-                include_str!("../../shaders/generated/global-relief-trace.wgsl"),
+        let production = concat!(
+                include_str!("../../shaders/generated/ray-profiles/world-dry-fine-relief/ray-trace.wgsl"),
                 r#"
 @group(0) @binding(20) var<storage, read_write> qa: array<vec4f>;
 @compute @workgroup_size(1) fn fineRadialQa() {
   let origin = uCamPos();
   let up = normalize(origin - uBodyCenter());
   let ll = globalReliefLatLon(up);
-  let t = intersectGlobalReliefDistance(origin, -up, 0.01, 1.0e6);
+  let t = intersectGlobalReliefDistance(origin, uCamForward(), 0.01, 100000.0);
   qa[0] = vec4f(t, globalReliefSampleHeight(ll.x, ll.y), ll);
 }
 "#
-            ).into()),
+        );
+        let diagnostic = std::env::var("AIR_QA_FINE_TRACE_EXTENDED").as_deref() == Ok("1");
+        let source = if diagnostic {
+            let limit = "let stepLimit = GLOBAL_RELIEF_MAX_STEPS;";
+            assert_eq!(production.matches(limit).count(), 1);
+            production.replace(limit, "let stepLimit = 1024;")
+        } else {
+            production.to_owned()
+        };
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("fine-relief-radial-qa"),
+            source: wgpu::ShaderSource::Wgsl(source.into()),
         });
         device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
             label: Some("fine-relief-radial-qa"), layout: None, module: &module,
@@ -80,15 +89,27 @@ fn native_fine_relief_radial_gpu() {
     });
     let relief = buffer(&window.trace_words().unwrap(), wgpu::BufferUsages::STORAGE);
     let frame = FrameState { gravity_body_radius: radius as f32, ..Default::default() };
-    for (lat, lon) in [(23.0_f64, 179.999_f64), (23., -179.999), (25., 180.),
-        (29.75, 179.9), (23., 175.25), (23., -175.25), (23., 170.)]
-    {
+    let radial_cases = [(23.0_f64, 179.999_f64), (23., -179.999), (25., 180.),
+        (29.75, 179.9), (23., 175.25), (23., -175.25), (23., 170.)];
+    let grazing_cases = [(23.0, 179.999, -5.0), (23., -179.999, -3.0),
+        (29.75, 179.9, -5.0), (23., 179.999, 3.0)];
+    let mut skipped_roots = 0;
+    for (lat, lon, tilt) in radial_cases.into_iter().map(|(lat, lon)| (lat, lon, -90.0_f64))
+        .chain(grazing_cases) {
+        use crate::math::Vec3;
         let (s, c) = lat.to_radians().sin_cos();
         let (x, z) = lon.to_radians().sin_cos();
-        let radial = [(c * x) as f32, s as f32, (c * z) as f32];
-        let altitude = 50_000.;
+        let up = Vec3::new(c*x, s, c*z);
+        let east = Vec3::new(z, 0., -x);
+        let (sin, cos) = tilt.to_radians().sin_cos();
+        let dir = up.scale(sin).add(east.scale(cos));
+        let expected = window.height_at(lat, lon).unwrap();
+        let radial = tilt == -90.;
+        let altitude = if radial { 50_000. } else { (expected + 250.) as f32 };
+        let mut view = radial_view(up.as_f32(), altitude, false);
+        view.cam_forward = Some(dir.as_f32());
         let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
-        write_uniforms(&mut words, &frame, &radial_view(radial, altitude, false));
+        write_uniforms(&mut words, &frame, &view);
         let uniform = buffer(&words, wgpu::BufferUsages::UNIFORM);
         let result = buffer(&[f32::NAN; 4], wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC);
         checked(&device, "fine trace dispatch", || {
@@ -109,12 +130,41 @@ fn native_fine_relief_radial_gpu() {
         let bytes = read_buffer(&device, &queue, &result);
         let [distance, height, _, _]: [f32; 4] = std::array::from_fn(|i|
             f32::from_le_bytes(bytes[i*4..(i+1)*4].try_into().unwrap()));
-        let expected = window.height_at(lat, lon).unwrap();
         let height_error = (f64::from(height) - expected).abs();
-        let root_error = (f64::from(altitude - distance) - expected).abs();
-        println!("{lat}/{lon}: sample error={height_error:.4}m trace error={root_error:.4}m");
-        assert!(distance > 0. && height_error < 0.25 && root_error < 0.5);
+        assert!(height_error < 0.25);
+        if radial {
+            let root_error = (f64::from(altitude - distance) - expected).abs();
+            println!("{lat}/{lon}: sample error={height_error:.4}m trace error={root_error:.4}m");
+            assert!(distance > 0. && root_error < 0.5);
+        } else {
+            let origin = up.scale(radius + f64::from(altitude));
+            let field = |t| {
+                let p = origin.add(dir.scale(t));
+                let latitude = p.y.atan2(p.x.hypot(p.z)).to_degrees();
+                let longitude = p.x.atan2(p.z).to_degrees();
+                p.length() - radius - window.height_at(latitude, longitude).unwrap()
+            };
+            let bracket = (1..=12_500).map(|i| f64::from(i) * 8.).find(|&t| field(t) <= 0.);
+            if let Some(mut hi) = bracket {
+                let mut lo = hi - 8.;
+                for _ in 0..28 {
+                    let mid = (lo + hi) * 0.5;
+                    if field(mid) <= 0. { hi = mid; } else { lo = mid; }
+                }
+                let error = (f64::from(distance) - hi).abs();
+                println!("{lat}/{lon} tilt {tilt}: GPU={distance:.3}m CPU={hi:.3}m error={error:.3}m");
+                if distance <= 0. {
+                    skipped_roots += 1;
+                } else {
+                    assert!(error < 12.);
+                }
+            } else {
+                println!("{lat}/{lon} tilt {tilt}: CPU miss, GPU={distance}");
+                assert!(distance < 0.);
+            }
+        }
     }
+    assert_eq!(skipped_roots, 0, "fine profile missed expected grazing intersections");
 }
 
 #[derive(Deserialize)]
