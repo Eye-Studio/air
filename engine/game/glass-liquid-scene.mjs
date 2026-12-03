@@ -30,7 +30,11 @@ export function createGlassLiquidScene({ origin = { x: 0, y: 0, z: 0 }, floorY =
     radius: seed.radius, tolerance: 1e-5, fixedStep: 1 / 120,
     // Opt-in fixed-pitch spill-domain growth; host must pass this into the runtime.
     surfaceRuntime: Object.freeze({ fitSurfaceDomain: true, growDomain: true, nodeCapacity: 1048576 }),
-    floorWallDrag: Object.freeze({ defaultPerS: 0, authoredOptInPerS: FLOOR_WALL_DRAG_AUTHORED_PER_S }),
+    floorWallDrag: Object.freeze({
+      defaultPerS: 0,
+      denseBrowserDefaultPerS: FLOOR_WALL_DRAG_AUTHORED_PER_S,
+      authoredOptInPerS: FLOOR_WALL_DRAG_AUTHORED_PER_S,
+    }),
     camera: Object.freeze({ position: Object.freeze([.18, .16, .22]), target: Object.freeze([0, .05, 0]) }),
   };
 }

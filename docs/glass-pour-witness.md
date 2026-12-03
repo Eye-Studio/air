@@ -16,7 +16,9 @@ Dense-spill investigation: `liquidWorldProjectFinalVelocity` removes inward
 normal velocity on the floor but leaves tangential motion, so near-isolated
 particles can glide across the floor without cohesion.
 
-Opt-in witness (default production rate `0` in `liquid-frame.wgsl`):
+Dense browser Glass admits `12`/s floor tangential drag by default (WGSL anchor still
+`0`; host patches once). `glassFloorWallDrag=0` is diagnostic opt-out; sparse
+(`glassSurface=sparse`) keeps shader `0` unless `glassFloorWallDrag=1`.
 
 - After each substep's `liquidWorldProjectFinalVelocity` in `reconstructVelocity`,
   `liquidFrameApplyAdmissibleFloorWallDrag` applies finite `rate * dt` damping to
@@ -28,33 +30,37 @@ Opt-in witness (default production rate `0` in `liquid-frame.wgsl`):
   pass at the chosen scale, or the helper keeps the projected velocity (never adds
   tangential energy on a stationary floor, never accepts inward motion). Canonical
   `glassFail` remains for invalid floor packets, missing features, or clearance fail.
-- Browser admission: `glassFloorWallDrag=1` on the production Glass host
-  (`env/browser/glass-liquid.mjs`) and the dense-pour diagnostic share
-  `resolveFloorWallDragAdmission` / `applyFloorWallDragFrameSource` in
-  `engine/water/liquid-floor-wall-drag.mjs`; `createGlassLiquidRuntime` patches
-  `liquid-frame.wgsl` once at authored `12` /s. Canonical `liquid-glass-contact.wgsl`
-  is untouched.
+- Browser admission: production dense Glass (`env/browser/glass-liquid.mjs`, no sparse
+  query) and the dense-pour diagnostic share `resolveFloorWallDragAdmission` /
+  `applyFloorWallDragFrameSource` in `engine/water/liquid-floor-wall-drag.mjs`;
+  `createGlassLiquidRuntime` patches `liquid-frame.wgsl` once at authored `12` /s.
+  Canonical `liquid-glass-contact.wgsl` is untouched.
 
 Floor wall drag is a **boundary dissipation model**, not proof of cohesion,
 wetting, conserved visible volume, or physical puddle formation.
 
-### Matched dense A/B (240 frames)
+### Matched dense A/B (240 frames, explicit query controls)
 
-Control A (production drag off):
+Witness A/B must set `glassFloorWallDrag` explicitly so coordinator comparisons stay
+matched; ordinary production dense URLs omit the query and still admit drag.
 
-`http://127.0.0.1:4188/tests/glass-pour-gpu.html?glassFloorWallDrag=0`
+Control A (diagnostic drag off): `…/glass-pour-gpu.html?glassFloorWallDrag=0`
 
-Candidate B (witness drag on):
+Candidate B (diagnostic drag on): `…/glass-pour-gpu.html?glassFloorWallDrag=1`
 
-`http://127.0.0.1:4188/tests/glass-pour-gpu.html?glassFloorWallDrag=1`
+Compare checkpoint `onFloor`, `centersUnderIso`, `occupiedNodes`, and frame shader hash
+for `frame` at frames 0/29/109/159/239. Coordinator acceptance requires WebGPU browser
+run; worker supplies CPU/source negative controls only.
 
-Compare checkpoint `onFloor`, `centersUnderIso`, `occupiedNodes`, and frame
-shader hash for `frame` at frames 0/29/109/159/239. Coordinator acceptance
-requires WebGPU browser run; worker supplies CPU/source negative controls only.
+**RTX 3060 Ti scope (ordinary keyboard, dense pour witness):** control A reported
+`surface` feedback flag `1` at simulation `t≈5.26`s; candidate B remained runnable
+through `t≈6.46`s on the same trajectory. This scopes timed surface publication during
+the pour, not watertight puddle proof, conserved visible volume, native parity, or
+measured foreground FPS.
 
-Tolerance: expect lower mean horizontal speed on floor-contact particles when
-B is enabled; iso-capacity grow rejection may still occur (~frame 197–205).
-Drag does not change pitch, iso, capacity, solver mass, or optics.
+Tolerance: expect lower mean horizontal speed on floor-contact particles when B is enabled
+vs A; iso-capacity grow rejection may still occur (~frame 197–205). Drag does not change
+pitch, iso, capacity, solver mass, or optics.
 
 ### Segment-limited drag gate (post-fafa5c3b9, 2026-12-03)
 

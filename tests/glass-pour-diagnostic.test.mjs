@@ -37,10 +37,15 @@ test('dense pour A/B browser queries are fixed at 240 frames', () => {
   assert.match(queries.candidateB, /glassFloorWallDrag=1$/);
 });
 
-test('floor wall drag admission defaults to zero and opts in at authored rate', () => {
-  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('')), 0);
+test('floor wall drag admission promotes dense default and preserves sparse opt-in', () => {
+  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('')), FLOOR_WALL_DRAG_PER_S);
   assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('glassFloorWallDrag=0')), 0);
   assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('glassFloorWallDrag=1')), FLOOR_WALL_DRAG_PER_S);
+  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('glassFloorWallDrag=2')), 0);
+  const sparse = { sparseSurface: true };
+  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams(''), sparse), 0);
+  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('glassFloorWallDrag=1'), sparse), FLOOR_WALL_DRAG_PER_S);
+  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('glassFloorWallDrag=0'), sparse), 0);
 });
 
 test('floor wall drag rate validation rejects non-finite or oversized values', () => {
@@ -50,9 +55,10 @@ test('floor wall drag rate validation rejects non-finite or oversized values', (
   assert.throws(() => validateFloorWallDragRate(FLOOR_WALL_DRAG_MAX_PER_S + 1), /bound/);
 });
 
-test('glass scene documents default off and authored opt-in rate', () => {
+test('glass scene documents shader off, dense browser default and authored opt-in rate', () => {
   const scene = createGlassLiquidScene();
   assert.equal(scene.floorWallDrag.defaultPerS, 0);
+  assert.equal(scene.floorWallDrag.denseBrowserDefaultPerS, FLOOR_WALL_DRAG_PER_S);
   assert.equal(scene.floorWallDrag.authoredOptInPerS, FLOOR_WALL_DRAG_PER_S);
 });
 

@@ -26,6 +26,7 @@ function deferred() {
 }
 
 function harness(gates = {}) {
+  const sparseHost = (gates.search ?? '').includes('glassSurface=sparse');
   const count = { deviceRequests: 0, deviceDestroyed: 0, runtimeCreated: 0, draws: 0, simulates: 0,
     runtimeDisposed: 0, viewDisposed: 0, readbackDestroyed: 0, unconfigured: 0, submits: 0, reloads: 0,
     floorWallDragPerS: undefined };
@@ -83,8 +84,8 @@ function harness(gates = {}) {
     '../../rhi/glass-liquid-runtime.mjs': { createGlassLiquidRuntime: async (_device, _scene, _sources, options) => {
       count.runtimeCreated++;
       assert.ok(options.signal instanceof AbortSignal);
-      assert.equal(options.fitSurfaceDomain, true);
-      assert.equal(options.growDomain, true);
+      assert.equal(options.fitSurfaceDomain, !sparseHost);
+      assert.equal(options.growDomain, !sparseHost);
       assert.equal(options.nodeCapacity, 1048576);
       count.floorWallDragPerS = options.floorWallDragPerS ?? 0;
       if (gates.runtimeFailure) throw gates.runtimeFailure;
@@ -431,15 +432,36 @@ test('uncaptured device error after healthy frames stops scheduling without resu
   assert.equal(h.count.draws, draws);
 });
 
-test('default glass host passes zero floor wall drag to shared runtime', async () => {
+test('default dense glass host admits authored floor wall drag', async () => {
   const h = harness();
+  await h.boot;
+  assert.equal(h.count.floorWallDragPerS, FLOOR_WALL_DRAG_AUTHORED_PER_S);
+  h.hide(); await tick();
+});
+
+test('glassFloorWallDrag=0 opts dense host out of floor wall drag', async () => {
+  const h = harness({ search: '?glassFloorWallDrag=0' });
   await h.boot;
   assert.equal(h.count.floorWallDragPerS, 0);
   h.hide(); await tick();
 });
 
-test('glassFloorWallDrag=1 passes authored rate through host admission', async () => {
+test('glassFloorWallDrag=1 passes authored rate through dense host admission', async () => {
   const h = harness({ search: '?glassFloorWallDrag=1' });
+  await h.boot;
+  assert.equal(h.count.floorWallDragPerS, FLOOR_WALL_DRAG_AUTHORED_PER_S);
+  h.hide(); await tick();
+});
+
+test('sparse glass host keeps floor wall drag off unless explicitly opted in', async () => {
+  const h = harness({ search: '?glassSurface=sparse' });
+  await h.boot;
+  assert.equal(h.count.floorWallDragPerS, 0);
+  h.hide(); await tick();
+});
+
+test('sparse glass host admits floor wall drag only with glassFloorWallDrag=1', async () => {
+  const h = harness({ search: '?glassSurface=sparse&glassFloorWallDrag=1' });
   await h.boot;
   assert.equal(h.count.floorWallDragPerS, FLOOR_WALL_DRAG_AUTHORED_PER_S);
   h.hide(); await tick();

@@ -10,10 +10,18 @@ export function validateFloorWallDragRate(rate) {
   return value;
 }
 
-/** Browser URL `glassFloorWallDrag=1` opts into the authored rate; omitted or other values keep 0. */
-export function resolveFloorWallDragAdmission(searchParams) {
-  const enabled = searchParams?.get('glassFloorWallDrag') === '1';
-  return enabled ? validateFloorWallDragRate(FLOOR_WALL_DRAG_AUTHORED_PER_S) : 0;
+/**
+ * Browser admission for dense Glass (`sparseSurface` false): omitted query admits authored rate;
+ * `glassFloorWallDrag=0` diagnostic opt-out; `=1` explicit on. Sparse Glass: omitted stays 0; `=1` opts in.
+ * Other non-empty query values keep 0 (WGSL anchor unchanged).
+ */
+export function resolveFloorWallDragAdmission(searchParams, { sparseSurface = false } = {}) {
+  const raw = searchParams?.get('glassFloorWallDrag');
+  if (raw === '0') return validateFloorWallDragRate(0);
+  if (raw === '1') return validateFloorWallDragRate(FLOOR_WALL_DRAG_AUTHORED_PER_S);
+  if (raw != null && raw !== '') return validateFloorWallDragRate(0);
+  if (sparseSurface) return validateFloorWallDragRate(0);
+  return validateFloorWallDragRate(FLOOR_WALL_DRAG_AUTHORED_PER_S);
 }
 
 /** Patch the shared frame WGSL once; identity when rate is 0. */

@@ -42,12 +42,12 @@ async function start() {
     device.addEventListener('uncapturederror', event => { fatal = event.error.message; });
     device.lost.then(info => { fatal = `GPU lost: ${info.message}`; });
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
-    const sparseEnabled = new URLSearchParams(window.location.search).get('glassSurface') === 'sparse';
-    if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
     const urlParams = new URLSearchParams(window.location.search);
+    const sparseEnabled = urlParams.get('glassSurface') === 'sparse';
+    if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
     const capillaryEnabled = urlParams.get('glassCapillary') === '1';
     if (capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
-    const floorWallDragPerS = resolveFloorWallDragAdmission(urlParams);
+    const floorWallDragPerS = resolveFloorWallDragAdmission(urlParams, { sparseSurface: sparseEnabled });
     const sources = {};
     for (const [name, file] of Object.entries(filenames)) {
       const response = await fetch(`/shaders/compute/${file}.wgsl`, { signal: life.signal });
