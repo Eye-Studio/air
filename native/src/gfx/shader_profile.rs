@@ -89,7 +89,7 @@ impl ShaderProfile {
         } else if scene.use_lab_materials() {
             Self::Lab
         } else if line_light_count == 0
-            && matches!(scene, ActiveScene::Planet(p) if p.uses_fine_relief_profile())
+            && matches!(scene, ActiveScene::Planet(p) if p.ring.is_none() && p.uses_fine_relief_profile())
         {
             Self::WorldDryFineRelief
         } else if scene.kind() == GameSceneKind::Orbit

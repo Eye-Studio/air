@@ -158,6 +158,8 @@ mod reflection_demand_tests {
         assert!(!off.needs_reflection_pipelines(ShaderProfile::Lab));
         assert!(!off.needs_reflection_pipelines(ShaderProfile::Forest));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDry));
+        assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDryRelief));
+        assert!(!off.needs_reflection_pipelines(ShaderProfile::WorldDryFineRelief));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldWater));
         frame.render_solver_mode = 1.;
         frame.line_light_count = 0.;

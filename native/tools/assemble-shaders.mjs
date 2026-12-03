@@ -74,6 +74,7 @@ const NATIVE_PROFILES = Object.freeze([
     params: Object.freeze({
       maxSpheres: MAX_SPHERES, worldGeometry: true, primaryWater: false,
       lineLighting: false, globalRelief: true, reliefSourceCapability: 'regional-v1',
+      orbitalGeometry: false,
     }),
   }),
   Object.freeze({

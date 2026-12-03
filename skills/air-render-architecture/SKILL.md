@@ -11,6 +11,15 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Native `world-dry-fine-relief` excludes orbital geometry and primary glass
+transmission for geographic scenes without rings. The selector checks ring
+absence; ordinary Orbit still uses `world-dry-relief` with glass. Specular
+remains independently demanded by the existing reflection options.
+Windows release DX12 smoke: `--earth-site` reached revision 1 with nonzero
+Specular (~0.90 ms) and zero Glass, with no glass compilation rows. Ordinary
+Orbit on the same binary compiled five Glass stages and drew Glass (~11.5 ms).
+Driver cache was not controlled; this proves demand, not cold-start savings.
+
 Native shader build ownership: Cargo invokes the shared assembler with
 `--out-dir` pointing at its own `OUT_DIR/air-shaders`. Naga validators,
 embedded WGSL/SPIR-V, source catalogs, and ABI constants all read that same
