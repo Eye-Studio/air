@@ -246,3 +246,10 @@ The initial mesh differs from the overview by more than 10 m; both swaps
 preserve pose/velocity and support within 5 cm. Do not mount this patch
 over an overview-only renderer in gameplay: the outer edge needs the
 same fine field to avoid a height discontinuity.
+Fine `trace_words` reconstructs the shared storage ABI using the exact
+parent and fine samples. It recomputes min/max and a conservative slope
+bound using the whole admitted parent range (not the narrower browser
+support range), rounded outward for F32 storage. The real-window test
+verifies an understated external bound produces the same reconstructed
+words. No live upload yet: a fine-capable shader/profile and matching
+CPU/GPU root checks remain required.

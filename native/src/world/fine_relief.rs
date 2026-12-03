@@ -1,4 +1,4 @@
-//! CPU view of a split fine ETOPO window. Not a GPU trace certificate.
+//! CPU view and conservative trace packet for a split fine ETOPO window.
 
 use super::relief_packet::{GlobalReliefPacket, BASE_HEADER_FLOATS};
 use serde::Deserialize;
@@ -76,6 +76,57 @@ impl FineReliefWindow {
         self.bounds
     }
 
+    /// Recompute a conservative bound from admitted elevations and the
+    /// verified overview. Never publish the external header's bound.
+    pub(crate) fn trace_words(&self) -> Result<Vec<f32>, String> {
+        let base = self.parent.words();
+        let (parent_min, parent_max) = self.parent.height_bounds();
+        let (mut fine_min, mut fine_max) = (f64::INFINITY, f64::NEG_INFINITY);
+        let (mut dx, mut dy) = (0.0_f64, 0.0_f64);
+        for (i, &v) in self.samples.iter().enumerate() {
+            let v = f64::from(v);
+            fine_min = fine_min.min(v);
+            fine_max = fine_max.max(v);
+            if i % SIZE != 0 {
+                dx = dx.max((v - f64::from(self.samples[i - 1])).abs());
+            }
+            if i >= SIZE {
+                dy = dy.max((v - f64::from(self.samples[i - SIZE])).abs());
+            }
+        }
+        let (minimum, maximum) = (parent_min.min(fine_min), parent_max.max(fine_max));
+        let radius = self.body_radius();
+        let rounded_radius = f64::from(radius as f32);
+        let inner = radius.min(rounded_radius) + minimum;
+        if !inner.is_finite() || inner <= radius * 0.5 {
+            return Err("fine relief radial domain".into());
+        }
+        let inner = f64::from((inner as f32).next_down());
+        let y = f64::from(self.y);
+        let max_lat = (90. - 5. * y).abs().max((80. - 5. * y).abs());
+        let cosine = max_lat.to_radians().cos();
+        let fine_slope = (dx / cosine).hypot(dy) / ((1.0_f64 / 60.).to_radians() * inner);
+        let parent_slope = (f64::from(base[6]).powi(2) - 1.).max(0.).sqrt()
+            * (radius + parent_min) / inner;
+        // The entire parent's height range is a conservative superset of
+        // browser's local support range. No region-specific trust is needed.
+        let difference = (fine_max - parent_min).abs().max((fine_min - parent_max).abs());
+        let blend_slope = 1.5 * (1. / cosine).hypot(1.) * difference / (0.5_f64.to_radians() * inner);
+        let bound = ((1. + (fine_slope.max(parent_slope) + blend_slope).powi(2)).sqrt() * 1.0002) as f32;
+        let bound = bound.next_up();
+        if !(1.0..=10_000.0).contains(&bound) {
+            return Err("fine relief recomputed trace bound".into());
+        }
+        let mut words = Vec::with_capacity(base.len() + self.samples.len());
+        words.extend_from_slice(base);
+        words[4..7].copy_from_slice(&[minimum as f32, maximum as f32, bound]);
+        words[9..BASE_HEADER_FLOATS].copy_from_slice(&[
+            base.len() as f32, SIZE as f32, self.x as f32, self.y as f32, 0.5, 10_800., 0.,
+        ]);
+        words.extend_from_slice(&self.samples);
+        Ok(words)
+    }
+
     pub fn height_at(&self, lat: f64, lon: f64) -> Result<f64, &'static str> {
         let coarse = f64::from(self.parent.coarse_height_at(lat, lon)?);
         let east = (lon + 180. - f64::from(self.x) * 5.).rem_euclid(360.);
@@ -115,6 +166,18 @@ mod tests {
         let mut bytes = std::fs::read(root.join("window.bin")).unwrap();
         let parent = crate::world::default_relief::load_default_relief(6_371_000.).unwrap();
         let window = FineReliefWindow::decode(parent.clone(), &manifest, &bytes).unwrap();
+        let words = window.trace_words().unwrap();
+        let exported_bound = f32::from_le_bytes(bytes[24..28].try_into().unwrap());
+        assert!(words[6] >= exported_bound);
+        assert_eq!(&words[16..parent.words().len()], &parent.words()[16..]);
+        assert_eq!(bytemuck::cast_slice::<f32, u8>(&words[parent.words().len()..]), &bytes[64..]);
+        let mut understated = bytes.clone();
+        understated[24..28].copy_from_slice(&1.0_f32.to_le_bytes());
+        let mut altered: serde_json::Value = serde_json::from_slice(&manifest).unwrap();
+        altered["sha256"] = format!("{:x}", Sha256::digest(&understated)).into();
+        let rebuilt = FineReliefWindow::decode(parent.clone(), &serde_json::to_vec(&altered).unwrap(), &understated)
+            .unwrap().trace_words().unwrap();
+        assert_eq!(rebuilt, words);
         for (lat, lon, expected) in [
             (23., 179.999, -5426.402500000011),
             (23., -179.999, -5427.347499999989),
@@ -133,7 +196,6 @@ mod tests {
         assert!(FineReliefWindow::decode(parent.clone(), &manifest, &bytes[..bytes.len() - 1]).is_err());
         bytes[64] ^= 1;
         assert!(FineReliefWindow::decode(parent.clone(), &manifest, &bytes).is_err());
-        let mut altered: serde_json::Value = serde_json::from_slice(&manifest).unwrap();
         bytes[64..68].copy_from_slice(&f32::NAN.to_le_bytes());
         altered["sha256"] = format!("{:x}", Sha256::digest(&bytes)).into();
         assert!(FineReliefWindow::decode(parent, &serde_json::to_vec(&altered).unwrap(), &bytes).is_err());
