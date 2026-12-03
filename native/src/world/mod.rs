@@ -1,3 +1,5 @@
 //! World data admission is independent of graphics resources and platform I/O.
 pub mod default_relief;
+pub mod earth_spawn_imagery;
+pub mod indexed_bmng_imagery;
 pub mod relief_packet;
