@@ -28,6 +28,95 @@ fn reliefStorageQa(@builtin(global_invocation_id) gid: vec3u) {
 }
 "#;
 
+#[test]
+#[ignore = "requires AIR_GPU_BACKEND and AIR_QA_FINE_WINDOW"]
+fn native_fine_relief_radial_gpu() {
+    use super::{orbit_relief_gpu_tests::radial_view, uniforms::{write_uniforms, FrameState}};
+    use crate::world::{default_relief::load_default_relief, fine_relief::FineReliefWindow};
+    let root = PathBuf::from(std::env::var_os("AIR_QA_FINE_WINDOW").unwrap());
+    let radius = 6_371_000.;
+    let window = FineReliefWindow::decode(load_default_relief(radius).unwrap(),
+        &std::fs::read(root.join("window.json")).unwrap(), &std::fs::read(root.join("window.bin")).unwrap()).unwrap();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = super::instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend, ..Default::default()
+    }).unwrap();
+    assert!(backend != wgpu::Backends::DX12 || !setup.legacy_fallback);
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        force_fallback_adapter: false, compatible_surface: None,
+    })).unwrap();
+    println!("Fine relief GPU: {:?}", adapter.get_info());
+    let (device, queue) = pollster::block_on(adapter.request_device(&Default::default(), None)).unwrap();
+    let pipeline = checked(&device, "fine trace pipeline", || {
+        let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("fine-relief-radial-qa"),
+            source: wgpu::ShaderSource::Wgsl(concat!(
+                include_str!("../../shaders/generated/global-relief-trace.wgsl"),
+                r#"
+@group(0) @binding(20) var<storage, read_write> qa: array<vec4f>;
+@compute @workgroup_size(1) fn fineRadialQa() {
+  let origin = uCamPos();
+  let up = normalize(origin - uBodyCenter());
+  let ll = globalReliefLatLon(up);
+  let t = intersectGlobalReliefDistance(origin, -up, 0.01, 1.0e6);
+  qa[0] = vec4f(t, globalReliefSampleHeight(ll.x, ll.y), ll);
+}
+"#
+            ).into()),
+        });
+        device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("fine-relief-radial-qa"), layout: None, module: &module,
+            entry_point: Some("fineRadialQa"), compilation_options: Default::default(), cache: None,
+        })
+    });
+    let buffer = |words: &[f32], usage| device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: None, contents: bytemuck::cast_slice(words), usage,
+    });
+    let relief = buffer(&window.trace_words().unwrap(), wgpu::BufferUsages::STORAGE);
+    let frame = FrameState { gravity_body_radius: radius as f32, ..Default::default() };
+    for (lat, lon) in [(23.0_f64, 179.999_f64), (23., -179.999), (25., 180.),
+        (29.75, 179.9), (23., 175.25), (23., -175.25), (23., 170.)]
+    {
+        let (s, c) = lat.to_radians().sin_cos();
+        let (x, z) = lon.to_radians().sin_cos();
+        let radial = [(c * x) as f32, s as f32, (c * z) as f32];
+        let altitude = 50_000.;
+        let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
+        write_uniforms(&mut words, &frame, &radial_view(radial, altitude, false));
+        let uniform = buffer(&words, wgpu::BufferUsages::UNIFORM);
+        let result = buffer(&[f32::NAN; 4], wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC);
+        checked(&device, "fine trace dispatch", || {
+            let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: None, layout: &pipeline.get_bind_group_layout(0),
+                entries: &[(0, &uniform), (18, &relief), (20, &result)].map(|(binding, value)|
+                    wgpu::BindGroupEntry { binding, resource: value.as_entire_binding() }),
+            });
+            let mut encoder = device.create_command_encoder(&Default::default());
+            {
+                let mut pass = encoder.begin_compute_pass(&Default::default());
+                pass.set_pipeline(&pipeline);
+                pass.set_bind_group(0, &group, &[]);
+                pass.dispatch_workgroups(1, 1, 1);
+            }
+            queue.submit([encoder.finish()]);
+        });
+        let bytes = read_buffer(&device, &queue, &result);
+        let [distance, height, _, _]: [f32; 4] = std::array::from_fn(|i|
+            f32::from_le_bytes(bytes[i*4..(i+1)*4].try_into().unwrap()));
+        let expected = window.height_at(lat, lon).unwrap();
+        let height_error = (f64::from(height) - expected).abs();
+        let root_error = (f64::from(altitude - distance) - expected).abs();
+        println!("{lat}/{lon}: sample error={height_error:.4}m trace error={root_error:.4}m");
+        assert!(distance > 0. && height_error < 0.25 && root_error < 0.5);
+    }
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Sampler {

@@ -14,7 +14,7 @@ use crate::world::{default_relief::load_default_relief, relief_packet::BASE_HEAD
 const RADIUS: f32 = 6_371_000.0;
 const DISTANCE_TOLERANCE_M: f32 = 20.0;
 
-fn radial_view(radial: [f32; 3], altitude: f32, outward: bool) -> ViewState {
+pub(super) fn radial_view(radial: [f32; 3], altitude: f32, outward: bool) -> ViewState {
     let sign = if outward { 1.0 } else { -1.0 };
     let forward = radial.map(|v| v * sign);
     let horizontal = radial[0].hypot(radial[2]);

@@ -251,5 +251,9 @@ parent and fine samples. It recomputes min/max and a conservative slope
 bound using the whole admitted parent range (not the narrower browser
 support range), rounded outward for F32 storage. The real-window test
 verifies an understated external bound produces the same reconstructed
-words. No live upload yet: a fine-capable shader/profile and matching
-CPU/GPU root checks remain required.
+words. The ignored `native_fine_relief_radial_gpu` probe binds that packet
+to the shared full trace WGSL. Seven radial rays at 50 km cover both sides
+of the dateline, blend edges and the overview fallback. On RTX 3060 Ti
+Vulkan and DX12 the maximum CPU/GPU sample error is 0.012 m and root error
+0.130 m. No live upload yet: fine profile selection, grazing rays and
+matching render/collision publication remain required.
