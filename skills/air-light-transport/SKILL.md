@@ -558,6 +558,12 @@ switch, or default ship path.
 RTX3060Ti640x400 paired glass median Δms: Vulkan -0.438272 aggregate -0.439808;
 DX12 -0.726528/-0.728160; HDR/primary exact per backend — encoder stages, not
 gameplay FPS; coordinator owns runtime/image gates.
+Windowed Vulkan Orbit ABA `3d5ae9cdc` (ordinary Jolt release, 640x400, rev2,
+each metric first four warmed 120-sample windows, B/A/B): Expand
+2.627072/2.095104/2.626560, aggregate Glass 14.438912/13.792512/14.445568,
+present cadence 16.846/16.371/17.0185 ms. Separate from fixed-frame HDR byte
+proof; coexisting game open — not isolated FPS, cold compile, default or deploy.
+Receipt: docs/native-orbit-glass-cost-2026-11-06.md.
 
 Indexed Glass compose: docs/glass-storage-composition-2026-10-25.md. Derive
 storage-index helpers from the by-value algebra; avoid dynamic local3024B tree

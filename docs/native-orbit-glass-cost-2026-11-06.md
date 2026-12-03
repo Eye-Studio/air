@@ -219,3 +219,32 @@ target, default 1104 B): Glass measured 50.00 ms median / 165.02 ms p95 over
 near 1 Hz and the simulation was not frozen. The sequential samples do not
 support a browser performance gain or prove a regression; keep the format
 opt-in. Test tab and server were stopped.
+
+## Windowed Vulkan transmission-miss-reuse ABA (2026-12-03)
+
+Scope: native source `3d5ae9cdc`, ordinary release build with Jolt, windowed
+Vulkan on RTX 3060 Ti, 640×400 internal render, `--scene orbit`, default
+astronaut view. Process-scoped `AIR_FRAME_PROFILE=1` and
+`AIR_FRAME_PROFILE_GLASS=1`; build flag
+`AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE` was `0` for baseline, `1` for the candidate. ABA order
+was baseline → candidate → baseline on one machine. Each reported scalar is the
+median of the first four complete warmed **revision-2** profile windows (120 GPU
+samples per window), not pooled frames or median-of-more-than-four windows.
+
+| Metric (stage / presenter) | Off (ms) | On (ms) | Off again (ms) |
+| --- | ---: | ---: | ---: |
+| Expand | 2.627072 | 2.095104 | 2.626560 |
+| Glass (aggregate encoder) | 14.438912 | 13.792512 | 14.445568 |
+| Present cadence | 16.846 | 16.371 | 17.0185 |
+
+The middle arm is lower on Expand and aggregate Glass; present cadence moves
+similarly but the closing baseline window is slightly above the opening one.
+Treat this as stage attribution under advancing simulation, not a frozen
+workload. **Fixed-frame** primary/HDR byte identity for the same candidate is
+recorded separately (staged orbit transmission gate in coordinator status); this
+windowed receipt does not repeat or subsume that proof.
+
+Isolation: another ordinary native game instance stayed open for the whole
+measurement. That does not establish an isolated guaranteed FPS, a cold-compile
+conclusion, a default ship path, or deployment. Windowed DX12 and browser
+acceptance remain open. No rendering default changed.
