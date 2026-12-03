@@ -3,6 +3,28 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Native atmosphere/detail isolation at `216489640`, RTX 3060 Ti Vulkan,
+`22.499,179.999`, stationary Ray 640x400, reflections ready. Build release
+with native-jolt, `AIR_QA_PRIMARY_SKY_BUDGET=1` and
+`AIR_QA_FINE_DIRECTIONAL_RATE=1`. Run all four combinations of
+`AIR_QA_ETOPO60_ROOT` (unset or installed tiles-60s) and
+`AIR_QA_ETOPO_NO_ATMOSPHERE` (unset or 1), with Direct timing below.
+Two 120-frame medians per run (ms):
+
+| Detail / atmosphere | Direct Prepare | Atmosphere | Trace |
+| --- | ---: | ---: | ---: |
+| Overview / on | 15.50, 15.83 | 3.77, 4.08 | 0.44, 0.67 |
+| Overview / off | 0.19, 0.19 | 0.03, 0.03 | 0.44, 0.44 |
+| Fine / on | 28.80, 28.91 | 14.01, 14.07 | 0.71, 0.72 |
+| Fine / off | 0.19, 0.19 | 0.03, 0.03 | 0.72, 0.72 |
+
+This isolates the cost to atmosphere-dependent GPU paths, not tile IO or
+the main geometry trace. The overview/fine comparison also changes shader
+profile and spawn elevation; it does not isolate a single visibility function.
+Next compare exact body visibility queries inside atmosphere integration,
+for both primary misses and finite surface segments. Preserve sunset,
+negative relief altitudes and grazing terrain occlusion; no production FPS claim.
+
 Native Direct attribution: set `AIR_FRAME_PROFILE=1` and
 `AIR_FRAME_PROFILE_DIRECT=1` on a backend supporting in-pass timestamps.
 This selects Direct instead of Glass detail and reports per-stage sums over
