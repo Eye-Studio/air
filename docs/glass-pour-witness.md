@@ -22,8 +22,12 @@ Opt-in witness (default production rate `0` in `liquid-frame.wgsl`):
   `liquidFrameApplyAdmissibleFloorWallDrag` applies finite `rate * dt` damping to
   velocity tangent to the floor normal only when floor contact is admissible
   (`abs(floorClearance) <= tolerance * 8`). Paused frames (`dt == 0`), disabled
-  floor packets, airborne particles and rate `0` are unchanged. Glass+floor
-  manifolds re-validate wall/bottom non-inward components; failure fails the frame.
+  floor packets, airborne particles and rate `0` are unchanged.
+- Damping is limited along the segment from the already-valid projected velocity
+  to the fully floor-damped proposal: every active wall/bottom non-inward check must
+  pass at the chosen scale, or the helper keeps the projected velocity (never adds
+  tangential energy on a stationary floor, never accepts inward motion). Canonical
+  `glassFail` remains for invalid floor packets, missing features, or clearance fail.
 - Browser admission patches only `LIQUID_FLOOR_WALL_DRAG_PER_S` via
   `enableFloorWallDragWitness` in `tests/glass-pour-gpu.mjs` (`floorWallDrag=1`,
   rate `12` /s). Canonical `liquid-glass-contact.wgsl` is untouched.
@@ -48,6 +52,16 @@ requires WebGPU browser run; worker supplies CPU/source negative controls only.
 Tolerance: expect lower mean horizontal speed on floor-contact particles when
 B is enabled; iso-capacity grow rejection may still occur (~frame 197–205).
 Drag does not change pitch, iso, capacity, solver mass, or optics.
+
+### Segment-limited drag gate (post-fafa5c3b9, 2026-12-03)
+
+Worker CPU negative control: moving wall at `(-0.3,0,0)` with normal `(-1,0,0)` and
+projected tangent `(-0.3005,0,0.5)` at `dt=25ms/3`, rate `12/s` — legacy full damp
+returns `glassFail` equivalent; segment helper accepts with `0 < dragT < 1`, tangential
+between full damp and identity, floor normal unchanged. Competing active wall+bottom
+and inactive wall cases are in `tests/glass-pour-diagnostic.test.mjs`. Measured dense
+pour A/B GPU checkpoints remain coordinator-owned (control A vs B URLs unchanged);
+worker did not launch WebGPU.
 
 ## Actual Browser Evidence (2026-10-04)
 

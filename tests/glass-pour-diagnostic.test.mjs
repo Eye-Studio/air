@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
   fieldAt, pourIntent, pourDenseAbQueries, enableFloorWallDragWitness, applyFloorWallDragReference,
-  FLOOR_WALL_DRAG_PER_S,
+  applyFloorWallDragLegacyFail, FLOOR_WALL_DRAG_PER_S,
 } from './glass-pour-gpu.mjs';
 
 const FLOOR_WALL_DRAG_ANCHOR = 'const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = 0.0;';
@@ -86,4 +86,56 @@ test('CPU floor wall drag rejects overlap outside admissible clearance band', ()
     floorHeight: 0, radius: 0.01, tolerance: 1e-6,
   });
   assert.equal(broken.ok, false);
+});
+
+test('CPU floor wall drag preserves projected velocity under moving wall when full damp is inward', () => {
+  const dt = 0.025 / 3;
+  const velocity = { x: -0.3005, y: 0, z: 0.5 };
+  const shared = {
+    position: { x: 0, y: 0.001, z: 0 }, velocity, dt,
+    floorEnabled: true, floorClearance: 0, rate: FLOOR_WALL_DRAG_PER_S,
+    wallActive: true, wallNormal: [-1, 0, 0], wallVelocity: [-0.3, 0, 0],
+  };
+  const legacy = applyFloorWallDragLegacyFail(shared);
+  const segment = applyFloorWallDragReference(shared);
+  assert.equal(legacy.ok, false);
+  assert.equal(segment.ok, true);
+  assert.ok(segment.dragT > 0 && segment.dragT < 1);
+  const tangentialBefore = Math.hypot(velocity.x, velocity.z);
+  const tangentialAfter = Math.hypot(segment.velocity.x, segment.velocity.z);
+  assert.ok(tangentialAfter < tangentialBefore);
+  const fullDamp = 1 - FLOOR_WALL_DRAG_PER_S * dt;
+  assert.ok(tangentialAfter > tangentialBefore * fullDamp - 1e-9);
+  assert.equal(segment.velocity.y, velocity.y);
+});
+
+test('CPU floor wall drag respects competing bottom and inactive wall controls', () => {
+  const dt = 0.025 / 3;
+  const velocity = { x: -0.3005, y: 0, z: 0.5 };
+  const sharedBottom = { bottomNormal: [0, 1, 0], bottomVelocity: [0, 0, 0] };
+  const both = applyFloorWallDragReference({
+    position: { x: 0, y: 0.001, z: 0 }, velocity, dt,
+    floorEnabled: true, floorClearance: 0, rate: FLOOR_WALL_DRAG_PER_S,
+    wallActive: true, bottomActive: true,
+    wallNormal: [-1, 0, 0], wallVelocity: [-0.3, 0, 0], ...sharedBottom,
+  });
+  assert.equal(both.ok, true);
+  assert.ok(both.dragT > 0 && both.dragT < 1);
+  assert.ok(Math.hypot(both.velocity.x, both.velocity.z)
+    < Math.hypot(velocity.x, velocity.z));
+  const wallOff = applyFloorWallDragReference({
+    position: { x: 0, y: 0.001, z: 0 }, velocity, dt,
+    floorEnabled: true, floorClearance: 0, rate: FLOOR_WALL_DRAG_PER_S,
+    wallActive: false, bottomActive: true, ...sharedBottom,
+  });
+  const fullDampScale = 1 - FLOOR_WALL_DRAG_PER_S * dt;
+  assert.ok(Math.abs(Math.hypot(wallOff.velocity.x, wallOff.velocity.z)
+    - Math.hypot(velocity.x, velocity.z) * fullDampScale) < 1e-5);
+  const inert = applyFloorWallDragReference({
+    position: { x: 0, y: 0.001, z: 0 }, velocity, dt,
+    floorEnabled: true, floorClearance: 0, rate: FLOOR_WALL_DRAG_PER_S,
+    wallActive: false, bottomActive: false,
+  });
+  assert.ok(Math.abs(Math.hypot(inert.velocity.x, inert.velocity.z)
+    - Math.hypot(velocity.x, velocity.z) * fullDampScale) < 1e-5);
 });
