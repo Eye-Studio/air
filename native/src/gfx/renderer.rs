@@ -269,7 +269,7 @@ impl GpuRenderer {
         let mut became_ready = false;
         if let Some(result) = poll_ray_warmup(&mut self.ray_warmup) {
             if let Ok(ready) = result {
-                if ready.request == self.requested_warmup {
+                if ready.request == self.requested_warmup && self.progress.check_cancelled().is_ok() {
                     self.scene_textures = ready.scene_textures;
                     if let Some(host) = &mut self.bmng_imagery {
                         host.rebind_after_texture_swap(
@@ -305,7 +305,7 @@ impl GpuRenderer {
                 });
         if let Some(result) = optional_result {
             let (request, kind, _) = self.optional_job.take().unwrap();
-            if request == self.requested_warmup {
+            if request == self.requested_warmup && self.progress.check_cancelled().is_ok() {
                 match result {
                     Ok(passes) => {
                         if let Some(graph) = &mut self.graph {
@@ -320,8 +320,10 @@ impl GpuRenderer {
                         }
                     }
                     Err(error) => {
-                        log::error!("Optional {kind:?}: {error}");
-                        self.optional_failures.push((kind, error));
+                        if error != super::shader_progress::CANCELLED {
+                            log::error!("Optional {kind:?}: {error}");
+                            self.optional_failures.push((kind, error));
+                        }
                     }
                 }
             }
@@ -342,6 +344,7 @@ impl GpuRenderer {
 
     pub fn cancel_queued_warmup(&mut self) {
         self.queued_warmup = false;
+        self.progress.cancel_pending();
     }
     pub fn shader_rows(&self) -> Vec<ShaderLine> {
         self.progress.rows()
@@ -387,6 +390,7 @@ impl GpuRenderer {
         };
         let profile = graph.profile;
         let request = self.requested_warmup;
+        self.progress.resume();
         if let Err(error) = ProFrameGraph::queue_progress(profile, Some(kind), &self.progress) {
             self.optional_failures.push((kind, error));
             return;
@@ -399,7 +403,7 @@ impl GpuRenderer {
             .spawn(move || {
                 let result =
                     pollster::block_on(OptionalPasses::compile(&device, profile, kind, &progress));
-                let _ = tx.send(result);
+                let _ = tx.send(progress.check_cancelled().and(result));
             }) {
             Ok(_) => self.optional_job = Some((request, kind, rx)),
             Err(e) => self
@@ -518,6 +522,7 @@ impl GpuRenderer {
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
         if request != self.requested_warmup {
+            self.progress.cancel_pending();
             self.requested_warmup = request;
             self.ready_warmup = None;
             self.character = None;

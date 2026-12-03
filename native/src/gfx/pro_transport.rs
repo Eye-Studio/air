@@ -216,6 +216,7 @@ impl ProTransportPass {
         }
         let mut stages = Vec::new();
         for (id, source, entry, readonly, depth) in descriptors {
+            progress.check_cancelled()?;
             let start = std::time::Instant::now();
             progress.start(&id);
             log::info!("compiling {id} profile={}", profile.id());

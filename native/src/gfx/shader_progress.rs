@@ -1,5 +1,5 @@
 use std::{
-    sync::{Arc, Mutex},
+    sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex},
     time::Instant,
 };
 
@@ -16,11 +16,29 @@ struct Entry {
     milliseconds: Option<f64>,
 }
 #[derive(Clone, Default)]
-pub struct ShaderProgress(Arc<Mutex<Vec<Entry>>>);
+pub struct ShaderProgress(Arc<Mutex<Vec<Entry>>>, Arc<AtomicBool>);
+pub(super) const CANCELLED: &str = "Shader warmup cancelled";
 impl ShaderProgress {
+    pub fn cancel_pending(&self) {
+        self.1.store(true, Ordering::Release);
+        let mut rows = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        for row in rows.iter_mut().filter(|row| row.state == "waiting") {
+            row.state = "cancelled";
+        }
+    }
+    pub fn resume(&self) {
+        self.1.store(false, Ordering::Release);
+    }
+    pub fn check_cancelled(&self) -> Result<(), String> {
+        if self.1.load(Ordering::Acquire) { Err(CANCELLED.into()) } else { Ok(()) }
+    }
     pub fn queue(&self, id: &str) {
         let mut rows = self.0.lock().unwrap_or_else(|e| e.into_inner());
-        if !rows.iter().any(|r| r.id == id) {
+        if let Some(row) = rows.iter_mut().find(|r| r.id == id) {
+            if row.state == "cancelled" && !self.1.load(Ordering::Acquire) {
+                row.state = "waiting";
+            }
+        } else {
             rows.push(Entry {
                 id: id.into(),
                 state: "waiting",
@@ -82,5 +100,24 @@ mod tests {
         assert_eq!(a[0].milliseconds, b[0].milliseconds);
         p.queue("directPrepare");
         assert_eq!(p.rows().len(), 1);
+    }
+
+    #[test]
+    fn cancellation_keeps_active_timing_and_prevents_next_stage() {
+        let progress = ShaderProgress::default();
+        progress.queue("glassPrepare");
+        progress.queue("glassExpand");
+        progress.start("glassPrepare");
+        let worker = progress.clone();
+        progress.cancel_pending();
+        assert_eq!(worker.rows()[0].state, "compiling");
+        assert_eq!(worker.rows()[1].state, "cancelled");
+        worker.ready("glassPrepare");
+        assert_eq!(worker.check_cancelled().unwrap_err(), CANCELLED);
+        assert!(worker.rows()[0].milliseconds.is_some());
+        progress.resume();
+        progress.queue("glassExpand");
+        assert_eq!(worker.rows()[1].state, "waiting");
+        assert!(worker.check_cancelled().is_ok());
     }
 }

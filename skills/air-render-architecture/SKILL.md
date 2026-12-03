@@ -11,6 +11,12 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Returning to the native menu or replacing a warmup request marks its shared
+`ShaderProgress` cancelled. Base/image and tiled transport check before the
+next stage; the current driver call must finish. The worker channel remains
+owned and is drained before another worker starts. Cancelled results are
+not attached or reported as shader failure; a new request can queue again.
+
 Native `world-dry-fine-relief` excludes orbital geometry and primary glass
 transmission for geographic scenes without rings. The selector checks ring
 absence; ordinary Orbit still uses `world-dry-relief` with glass. Specular

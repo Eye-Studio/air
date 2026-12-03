@@ -36,13 +36,14 @@ pub fn draw_shader_checklist(
                                 "ready" => "[OK]",
                                 "compiling" => "[..]",
                                 "waiting" => "[  ]",
+                                "cancelled" => "[-]",
                                 "failed" => "[X]",
                                 other => other,
                             };
                             let color = match row.state.as_str() {
                                 "ready" => egui::Color32::LIGHT_GREEN,
                                 "compiling" => egui::Color32::YELLOW,
-                                "waiting" => egui::Color32::GRAY,
+                                "waiting" | "cancelled" => egui::Color32::GRAY,
                                 "failed" => egui::Color32::LIGHT_RED,
                                 _ => egui::Color32::WHITE,
                             };

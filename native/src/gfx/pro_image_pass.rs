@@ -54,6 +54,7 @@ impl ProImagePass {
         kind: ImagePassKind,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
+        progress.check_cancelled()?;
         let meta = profile.atomic_pass(kind.id())?;
         let source = profile.source(meta["file"].as_str().ok_or("Missing image pass source")?)?;
         let entry = meta["entryPoint"]

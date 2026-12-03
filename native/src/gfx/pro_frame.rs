@@ -287,6 +287,7 @@ impl ProFrameGraph {
         profile: ShaderProfile,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
+        progress.check_cancelled()?;
         progress.start("trace");
         let trace = match ProTracePass::new_for_profile(device, profile).await {
             Ok(p) => {

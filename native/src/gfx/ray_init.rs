@@ -156,11 +156,13 @@ pub fn spawn_ray_warmup(
         .name("ray-warmup".into())
         .spawn(move || {
             let result = (|| -> Result<RayWarmupResult, String> {
+                progress.check_cancelled()?;
                 progress.start("textures");
                 let mut decoded = decode_scene_textures_cpu(request, max_texture_dim).map_err(|e| {
                     progress.failed("textures");
                     e
                 })?;
+                progress.check_cancelled()?;
                 let mipmaps = if decoded.needs_lab_mipmaps() {
                     progress.start("materialMipmaps");
                     match pollster::block_on(crate::gfx::textures::mipmap::MipmapPass::new(&device))
@@ -240,8 +242,10 @@ pub fn spawn_ray_warmup(
                     progress.ready("materialMipmaps");
                 }
                 progress.ready("textures");
+                progress.check_cancelled()?;
                 let graph =
                     pollster::block_on(ProFrameGraph::new(&device, request.profile, &progress))?;
+                progress.check_cancelled()?;
                 let character = if matches!(request.actors, SceneActors::Astronaut | SceneActors::Forest) {
                     progress.start("character");
                     Some(
@@ -272,9 +276,10 @@ pub fn spawn_ray_warmup(
                     fog,
                 })
             })();
+            let result = progress.check_cancelled().and(result);
 
             if let Err(err) = &result {
-                log::error!("ray-warmup failed: {err}");
+                if err != super::shader_progress::CANCELLED { log::error!("ray-warmup failed: {err}"); }
             }
             if tx.send(result).is_err() {
                 log::warn!("ray-warmup result dropped");
@@ -291,6 +296,16 @@ pub fn spawn_ray_warmup(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cancelled_warmup_does_not_latch_an_error() {
+        let (send, receiver) = mpsc::channel();
+        let mut state = RayWarmupState::Running { started: Instant::now(), receiver };
+        send.send(Err(crate::gfx::shader_progress::CANCELLED.into())).unwrap();
+        assert!(poll_ray_warmup(&mut state).unwrap().is_err());
+        assert!(matches!(state, RayWarmupState::Idle));
+        assert!(state.failed_message().is_none());
+    }
     #[test]
     fn forest_requests_character_and_local_passes_but_no_earth_maps_or_plume() {
         let forest=WarmupRequest{profile:ShaderProfile::Forest,actors:SceneActors::Forest};
@@ -352,6 +367,7 @@ pub fn poll_ray_warmup(state: &mut RayWarmupState) -> Option<Result<RayWarmupRes
         Ok(result) => {
             *state = match &result {
                 Ok(_) => RayWarmupState::Done,
+                Err(msg) if msg == super::shader_progress::CANCELLED => RayWarmupState::Idle,
                 Err(msg) => RayWarmupState::Failed(msg.clone()),
             };
             Some(result)
