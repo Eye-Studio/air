@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { BMNG_PACK } from '../engine/world/bmng-source.mjs';
 import { BMNG_PYRAMID, BMNG_PYRAMID_RECIPE } from '../engine/world/bmng-pyramid-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
@@ -43,6 +44,30 @@ test('tile and column path helpers match indexed imagery key layout', () => {
   assert.equal(indexedBmngTileJpegRelFromKey('imagery/7/127/47'), '7/127/47.jpg');
   assert.throws(() => indexedBmngTileJpegRelFromKey('terrain/7/0/0'), /invalid tile key/);
   assert.equal(indexedBmngColumnKey(7, 128), '7/128');
+});
+
+test('BMNG terrain binding 5 is one D2Array slot with layer-0 sampling substrate', () => {
+  const root = new URL('../', import.meta.url);
+  const header = readFileSync(new URL('shaders/webgpu/ray-header.js', root), 'utf8');
+  const scene = readFileSync(new URL('shaders/webgpu/ray-scene.js', root), 'utf8');
+  const browserPipelines = readFileSync(new URL('rhi/webgpu-pro-pipelines.js', root), 'utf8');
+  const browserTextures = readFileSync(new URL('rhi/webgpu-textures.js', root), 'utf8');
+  const nativePipelines = readFileSync(new URL('native/src/gfx/pipelines.rs', root), 'utf8');
+  const nativeTextures = readFileSync(new URL('native/src/gfx/textures.rs', root), 'utf8');
+  const mipmap = readFileSync(new URL('native/src/gfx/mipmap.rs', root), 'utf8');
+  assert.match(header, /@binding\(5\) var terrainTexture: texture_2d_array<f32>/);
+  assert.match(scene, /BMNG_TERRAIN_ACTIVE_LAYER: u32 = 0u/);
+  assert.match(scene, /textureSampleLevel\(terrainTexture, groundSampler, pixelUv, BMNG_TERRAIN_ACTIVE_LAYER, lod\)/);
+  assert.doesNotMatch(scene, /textureSampleLevel\(terrainTexture, groundSampler, pixelUv, lod, BMNG_TERRAIN_ACTIVE_LAYER\)/);
+  assert.match(browserPipelines, /binding: 5, visibility: stage, texture: \{ sampleType: 'float', viewDimension: '2d-array' \}/);
+  assert.match(browserTextures, /terrainTexture\.createView\(\{ dimension: '2d-array' \}\)/);
+  assert.match(browserTextures, /createView\(\{\s*dimension: '2d',\s*baseMipLevel:/);
+  assert.match(browserTextures, /viewDimension: '2d', multisampled: false/);
+  assert.match(browserTextures, /bmngTerrainArrayLayerCount/);
+  assert.match(nativePipelines, /texture_binding_2d_array\(5, visibility\)/);
+  assert.match(nativeTextures, /prevalidate_bmng_terrain_layer_write/);
+  assert.match(nativeTextures, /encode_layer/);
+  assert.match(mipmap, /pub fn encode_layer/);
 });
 
 test('indexed z7 window plan matches imageryWindowAt tile order and terrain_tile ABI', () => {

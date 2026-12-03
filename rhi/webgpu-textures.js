@@ -119,6 +119,8 @@
     return { pipeline, bindGroupLayout, sampler };
   }
 
+  const BMNG_TERRAIN_ACTIVE_LAYER = 0;
+
   async function generateLabMipChains(device, labTextures, format, {checkOpen=()=>{}}={}) {
     if(typeof checkOpen!=='function')throw TypeError('Mipmap lifetime check must be a function');
     checkOpen();
@@ -129,14 +131,21 @@
     checkOpen();
     const encoder = device.createCommandEncoder({ label: 'lab-mipmap-encoder' });
     for (const entry of needsMips) {
+      const arrayLayer = entry.arrayLayer ?? 0;
       for (let level = 1; level < entry.mipLevelCount; level++) {
         const srcView = entry.texture.createView({
+          dimension: '2d',
           baseMipLevel: level - 1,
           mipLevelCount: 1,
+          baseArrayLayer: arrayLayer,
+          arrayLayerCount: 1,
         });
         const dstView = entry.texture.createView({
+          dimension: '2d',
           baseMipLevel: level,
           mipLevelCount: 1,
+          baseArrayLayer: arrayLayer,
+          arrayLayerCount: 1,
         });
         const [dstWidth, dstHeight] = mipSizeAtLevel(entry.width, entry.height, level);
         const bindGroup = device.createBindGroup({
@@ -250,10 +259,15 @@
     }
   }
 
+  function bmngTerrainArrayLayerCount(surfaceImagery) {
+    return surfaceImagery ? 2 : 1;
+  }
+
   function createTerrainTexture(device, surfaceImagery) {
     const size = surfaceImagery ? 1024 : 1;
+    const arrayLayers = bmngTerrainArrayLayerCount(surfaceImagery);
     const texture = device.createTexture({
-      size: [size, size],
+      size: [size, size, arrayLayers],
       mipLevelCount: surfaceImagery ? 11 : undefined,
       format: 'rgba8unorm-srgb',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
@@ -266,11 +280,19 @@
       terrainPlaceholder[i * 4 + 3] = 255;
     }
     device.queue.writeTexture(
-      { texture },
+      { texture, origin: { x: 0, y: 0, z: BMNG_TERRAIN_ACTIVE_LAYER } },
       terrainPlaceholder,
       { bytesPerRow: size * 4 },
       [size, size]
     );
+    if (arrayLayers > 1) {
+      device.queue.writeTexture(
+        { texture, origin: { x: 0, y: 0, z: 1 } },
+        terrainPlaceholder,
+        { bytesPerRow: size * 4 },
+        [size, size]
+      );
+    }
     return texture;
   }
 
@@ -355,11 +377,11 @@
       terrainTileUniform.fill(0);
       device.queue.copyExternalImageToTexture(
         { source: sample.image },
-        { texture: terrainTexture },
+        { texture: terrainTexture, origin: { x: 0, y: 0, z: BMNG_TERRAIN_ACTIVE_LAYER } },
         [1024, 1024]
       );
       const checkOpen=()=>{if(imageryDisposed||signal?.aborted||generation!==imageryGeneration)throw Error('Planet imagery upload superseded');};
-      await generateLabMipChains(device,[{texture:terrainTexture,width:1024,height:1024,mipLevelCount:11}],'rgba8unorm-srgb',{checkOpen});
+      await generateLabMipChains(device,[{texture:terrainTexture,width:1024,height:1024,mipLevelCount:11,arrayLayer:BMNG_TERRAIN_ACTIVE_LAYER}],'rgba8unorm-srgb',{checkOpen});
       checkOpen();
       terrainTileUniform.splice(0,4,latMax,lonMin,lonMax,latMin);
     }
@@ -374,7 +396,7 @@
       labFloorView: labFloorTexture.createView(),
       labWallView: labWallTexture.createView(),
       labCeilingView: labCeilingTexture.createView(),
-      terrainTextureView: terrainTexture.createView(),
+      terrainTextureView: terrainTexture.createView({ dimension: '2d-array' }),
       characterColorView: characterColorTexture.createView(),
       characterNormalView: characterNormalTexture.createView(),
       characterMetallicView: characterMetallicTexture.createView(),

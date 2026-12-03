@@ -435,17 +435,24 @@ impl DecodedSceneTextures {
         let char_metallic = upload_decoded(device, queue, &decoded.char_metallic);
         let char_roughness = upload_decoded(device, queue, &decoded.char_roughness);
         let spawn_tile = spawn_imagery.map(|spawn| spawn.terrain_tile);
+        let terrain_array_layers = bmng_terrain_array_layer_count(reserve_spawn_terrain_slot);
         let terrain = if let Some(spawn) = spawn_imagery {
-            create_spawn_imagery_terrain(device, queue, Some(&spawn.rgba), terrain_mipmaps)?
+            create_spawn_imagery_terrain(
+                device,
+                queue,
+                Some(&spawn.rgba),
+                terrain_mipmaps,
+                terrain_array_layers,
+            )?
         } else if reserve_spawn_terrain_slot {
-            create_spawn_imagery_terrain(device, queue, None, terrain_mipmaps)?
+            create_spawn_imagery_terrain(device, queue, None, terrain_mipmaps, terrain_array_layers)?
         } else {
             create_terrain_texture(device, queue)
         };
 
         let ground_view = ground.create_view(&wgpu::TextureViewDescriptor::default());
         let night_view = night.create_view(&wgpu::TextureViewDescriptor::default());
-        let terrain_view = terrain.create_view(&wgpu::TextureViewDescriptor::default());
+        let terrain_view = bmng_terrain_binding_view(&terrain);
         let lab_floor_view = lab_floor.create_view(&wgpu::TextureViewDescriptor::default());
         let lab_wall_view = lab_wall.create_view(&wgpu::TextureViewDescriptor::default());
         let lab_ceiling_view = lab_ceiling.create_view(&wgpu::TextureViewDescriptor::default());
@@ -776,7 +783,7 @@ impl SceneTextures {
             sampler,
             ground_view: view(),
             night_view: view(),
-            terrain_view: terrain.create_view(&wgpu::TextureViewDescriptor::default()),
+            terrain_view: bmng_terrain_binding_view(&terrain),
             terrain,
             lab_floor_view: view(),
             lab_wall_view: view(),
@@ -802,6 +809,89 @@ fn create_solid_texture(
     upload_rgba(device, queue, &rgba, 1, 1)
 }
 
+/// Layer sampled by WGSL today; second layer is provisioned for future overlap blend only.
+pub const BMNG_TERRAIN_ACTIVE_LAYER: u32 = 0;
+pub const BMNG_TERRAIN_STANDBY_LAYER: u32 = 1;
+
+pub fn bmng_terrain_array_layer_count(reserve_spawn_terrain_slot: bool) -> u32 {
+    if reserve_spawn_terrain_slot {
+        2
+    } else {
+        1
+    }
+}
+
+pub fn bmng_terrain_blend_active() -> bool {
+    std::env::var("AIR_BMNG_TERRAIN_BLEND").as_deref() == Ok("1")
+}
+
+pub fn bmng_terrain_binding_view(texture: &wgpu::Texture) -> wgpu::TextureView {
+    texture.create_view(&wgpu::TextureViewDescriptor {
+        label: Some("bmng-terrain-array"),
+        dimension: Some(wgpu::TextureViewDimension::D2Array),
+        ..Default::default()
+    })
+}
+
+pub fn prevalidate_bmng_terrain_layer_write(
+    texture: &wgpu::Texture,
+    layer: u32,
+    width: u32,
+    height: u32,
+) -> Result<(), String> {
+    if texture.dimension() != wgpu::TextureDimension::D2 {
+        return Err("BMNG terrain write requires a 2D texture".into());
+    }
+    if layer >= texture.depth_or_array_layers() {
+        return Err("BMNG terrain layer out of range".into());
+    }
+    if texture.width() != width || texture.height() != height {
+        return Err("BMNG terrain dimensions contract".into());
+    }
+    if !texture
+        .usage()
+        .contains(wgpu::TextureUsages::COPY_DST | wgpu::TextureUsages::TEXTURE_BINDING)
+    {
+        return Err("BMNG terrain missing COPY_DST/TEXTURE_BINDING".into());
+    }
+    Ok(())
+}
+
+fn write_bmng_terrain_layer_rgba(
+    queue: &wgpu::Queue,
+    texture: &wgpu::Texture,
+    layer: u32,
+    rgba: &[u8],
+    width: u32,
+    height: u32,
+) -> Result<(), String> {
+    prevalidate_bmng_terrain_layer_write(texture, layer, width, height)?;
+    queue.write_texture(
+        wgpu::TexelCopyTextureInfo {
+            texture,
+            mip_level: 0,
+            origin: wgpu::Origin3d {
+                x: 0,
+                y: 0,
+                z: layer,
+            },
+            aspect: wgpu::TextureAspect::All,
+        },
+        rgba,
+        wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(4 * width),
+            rows_per_image: Some(height),
+        },
+        wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: 1,
+        },
+    );
+    Ok(())
+}
+
 fn spawn_imagery_placeholder_pixels(size: u32) -> Vec<u8> {
     let mut pixels = vec![0u8; (size * size * 4) as usize];
     for i in 0..(size * size) as usize {
@@ -818,8 +908,12 @@ fn create_spawn_imagery_terrain(
     queue: &wgpu::Queue,
     rgba: Option<&crate::world::earth_spawn_imagery::CpuRgbaAtlas>,
     mipmaps: Option<&mipmap::MipmapPass>,
+    array_layers: u32,
 ) -> Result<wgpu::Texture, String> {
     use crate::world::earth_spawn_imagery::SPAWN_ATLAS_SIZE;
+    if array_layers == 0 || array_layers > 2 {
+        return Err("BMNG terrain array layer count contract".into());
+    }
     let placeholder;
     let (pixels, width, height) = if let Some(atlas) = rgba {
         (atlas.pixels.as_slice(), atlas.width, atlas.height)
@@ -832,20 +926,24 @@ fn create_spawn_imagery_terrain(
         )
     };
     let levels = mipmap::mip_level_count(width, height)?;
-    let texture = upload_rgba_format(
-        device,
-        queue,
-        pixels,
-        width,
-        height,
-        levels,
-        wgpu::TextureFormat::Rgba8UnormSrgb,
-    );
+    let texture = create_bmng_terrain_array_texture(device, width, height, levels, array_layers)?;
+    write_bmng_terrain_layer_rgba(queue, &texture, BMNG_TERRAIN_ACTIVE_LAYER, pixels, width, height)?;
+    if array_layers > 1 {
+        let standby = spawn_imagery_placeholder_pixels(width);
+        write_bmng_terrain_layer_rgba(
+            queue,
+            &texture,
+            BMNG_TERRAIN_STANDBY_LAYER,
+            &standby,
+            width,
+            height,
+        )?;
+    }
     if let Some(pass) = mipmaps {
         let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
             label: Some("earth-spawn-imagery-mipmaps"),
         });
-        pass.encode(device, &mut encoder, &texture)?;
+        pass.encode_layer(device, &mut encoder, &texture, BMNG_TERRAIN_ACTIVE_LAYER)?;
         queue.submit([encoder.finish()]);
     }
     Ok(texture)
@@ -858,48 +956,63 @@ pub fn publish_spawn_imagery_atlas(
     terrain: &wgpu::Texture,
     atlas: &crate::world::earth_spawn_imagery::CpuRgbaAtlas,
 ) -> Result<(), String> {
-    use crate::world::earth_spawn_imagery::SPAWN_ATLAS_SIZE;
-    if atlas.width != SPAWN_ATLAS_SIZE || atlas.height != SPAWN_ATLAS_SIZE {
-        return Err("Spawn imagery atlas dimensions contract".into());
-    }
-    if terrain.width() != SPAWN_ATLAS_SIZE || terrain.height() != SPAWN_ATLAS_SIZE {
-        return Err("Spawn imagery terrain slot dimensions contract".into());
-    }
-    queue.write_texture(
-        wgpu::TexelCopyTextureInfo {
-            texture: terrain,
-            mip_level: 0,
-            origin: wgpu::Origin3d::ZERO,
-            aspect: wgpu::TextureAspect::All,
-        },
+    prevalidate_bmng_terrain_layer_write(
+        terrain,
+        BMNG_TERRAIN_ACTIVE_LAYER,
+        atlas.width,
+        atlas.height,
+    )?;
+    write_bmng_terrain_layer_rgba(
+        queue,
+        terrain,
+        BMNG_TERRAIN_ACTIVE_LAYER,
         &atlas.pixels,
-        wgpu::TexelCopyBufferLayout {
-            offset: 0,
-            bytes_per_row: Some(4 * atlas.width),
-            rows_per_image: Some(atlas.height),
-        },
-        wgpu::Extent3d {
-            width: atlas.width,
-            height: atlas.height,
-            depth_or_array_layers: 1,
-        },
-    );
+        atlas.width,
+        atlas.height,
+    )?;
     let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
         label: Some("earth-spawn-imagery-frame-mipmaps"),
     });
-    mipmaps.encode(device, &mut encoder, terrain)?;
+    mipmaps.encode_layer(device, &mut encoder, terrain, BMNG_TERRAIN_ACTIVE_LAYER)?;
     queue.submit([encoder.finish()]);
     Ok(())
 }
 
 fn create_terrain_texture(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::Texture {
-    upload_rgba(
-        device,
-        queue,
-        &spawn_imagery_placeholder_pixels(256),
-        256,
-        256,
-    )
+    const SIZE: u32 = 256;
+    let texture = create_bmng_terrain_array_texture(device, SIZE, SIZE, 1, 1).expect("terrain");
+    let pixels = spawn_imagery_placeholder_pixels(SIZE);
+    write_bmng_terrain_layer_rgba(&queue, &texture, BMNG_TERRAIN_ACTIVE_LAYER, &pixels, SIZE, SIZE)
+        .expect("terrain placeholder");
+    texture
+}
+
+fn create_bmng_terrain_array_texture(
+    device: &wgpu::Device,
+    width: u32,
+    height: u32,
+    levels: u32,
+    array_layers: u32,
+) -> Result<wgpu::Texture, String> {
+    if array_layers == 0 || array_layers > 2 {
+        return Err("BMNG terrain array layer count contract".into());
+    }
+    Ok(device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("bmng-terrain-array"),
+        size: wgpu::Extent3d {
+            width,
+            height,
+            depth_or_array_layers: array_layers,
+        },
+        mip_level_count: levels,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: wgpu::TextureFormat::Rgba8UnormSrgb,
+        usage: wgpu::TextureUsages::TEXTURE_BINDING
+            | wgpu::TextureUsages::COPY_DST
+            | wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+    }))
 }
 
 fn upload_rgba(
@@ -990,6 +1103,25 @@ pub fn resource_root() -> Result<PathBuf, String> {
 /// with the shared sRGB terrain mipmap pass when warmup provides it.
 pub(crate) fn earth_overview_mip_qa_requested() -> bool {
     std::env::var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA").as_deref() == Ok("1")
+}
+
+#[cfg(test)]
+mod bmng_terrain_array_tests {
+    use super::*;
+
+    #[test]
+    fn bmng_terrain_layer_count_and_blend_gate() {
+        assert_eq!(bmng_terrain_array_layer_count(false), 1);
+        assert_eq!(bmng_terrain_array_layer_count(true), 2);
+        let previous = std::env::var("AIR_BMNG_TERRAIN_BLEND").ok();
+        std::env::set_var("AIR_BMNG_TERRAIN_BLEND", "1");
+        assert!(bmng_terrain_blend_active());
+        std::env::remove_var("AIR_BMNG_TERRAIN_BLEND");
+        assert!(!bmng_terrain_blend_active());
+        if let Some(value) = previous {
+            std::env::set_var("AIR_BMNG_TERRAIN_BLEND", value);
+        }
+    }
 }
 
 #[cfg(test)]

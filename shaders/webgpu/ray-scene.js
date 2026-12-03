@@ -8,6 +8,7 @@
     const source = `
 const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN: f32 = 0.04;
 const OVERVIEW_PARENT_GRAZING_FOOTPRINT_SCALE_MAX: f32 = 64.0;
+const BMNG_TERRAIN_ACTIVE_LAYER: u32 = 0u;
 
 fn overviewParentGroundLod(normal: vec3f, footprint: f32, viewDir: vec3f) -> f32 {
   let groundLevels = textureNumLevels(groundTexture);
@@ -47,12 +48,12 @@ fn sampleGroundTexture(normal: vec3f, footprint: f32, viewDir: vec3f) -> vec3f {
         (lon - u.terrainTile.y) / max(0.0001, u.terrainTile.z - u.terrainTile.y),
         (u.terrainTile.x - lat) / max(0.0001, u.terrainTile.x - u.terrainTile.w)
       );
-      let tileSize = vec2f(textureDimensions(terrainTexture));
+      let tileSize = vec2f(textureDimensions(terrainTexture, 0));
       let pixelUv = clamp(tuv, vec2f(0.5) / tileSize, vec2f(1.0) - vec2f(0.5) / tileSize);
       let metersPerTexel = uGravityBodyRadius() * 3.14159265 / 180.0
         * (u.terrainTile.x-u.terrainTile.w) / tileSize.y;
       let lod = clamp(log2(max(footprint/max(metersPerTexel,0.001),1.0)),0.0,log2(tileSize.y));
-      let child = textureSampleLevel(terrainTexture, groundSampler, pixelUv, lod);
+      let child = textureSampleLevel(terrainTexture, groundSampler, pixelUv, BMNG_TERRAIN_ACTIVE_LAYER, lod);
       // Missing children are transparent. Linear mip filtering stores coverage-weighted color.
       let imagery = child.rgb / max(child.a, 0.000001);
       let border = min(min(tuv.x, 1.0-tuv.x), min(tuv.y, 1.0-tuv.y));

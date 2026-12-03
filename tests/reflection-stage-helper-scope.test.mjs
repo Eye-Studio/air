@@ -12,7 +12,10 @@ import {restoreOrbitalDimensionHistory} from './helpers/orbital-dimension-histor
 import {restoreOrbitalRibFilterHistory} from './helpers/orbital-rib-filter-history.mjs';
 import {restoreRigidRasterHistory} from './helpers/rigid-raster-history.mjs';
 import {restoreLineShadowControlHistory} from './helpers/line-shadow-control-history.mjs';
-import {restorePlanetImageryHistory} from './helpers/planet-imagery-history.mjs';
+import {
+  restorePlanetImageryHistory,
+  undoBmngTerrainSampleArgOrder,
+} from './helpers/planet-imagery-history.mjs';
 import {restoreSkyBodyReuseHistory} from './helpers/sky-body-reuse-history.mjs';
 import { restoreEyeProjectionHistory } from './helpers/eye-projection-history.mjs';
 import { createWaterSecondaryGeometryWGSL } from '../shaders/webgpu/water-secondary-geometry.mjs';
@@ -168,7 +171,7 @@ for (const kind of ['specular', 'glossy']) {
       for (const name of selected.filter(n => !n.endsWith('StagePrepare'))) {
         assert.equal(builder.functionRange(shader, name).text, builder.functionRange(graph.helpersWGSL, name).text);
       }
-      let projected = shader;
+      let projected = undoBmngTerrainSampleArgOrder(shader);
       if (kind === 'glossy' && /glossy-(center|rays)\.wgsl/.test(file)) {
         // New stages have no historical entry. Their entire external query/ABI
         // prefix must equal the independently pinned expansion's prefix.
@@ -210,7 +213,12 @@ for (const kind of ['specular', 'glossy']) {
         .replace(continuousLineTail,oldLineCutoff).replace(currentSurfaceQuery,originalSurfaceQuery)
         .replace(currentFloorScale,compact('const LAB_FLOOR_TILE = 1.2;'))
         .replace(boundedHeadlampEdge,oldHeadlampEdge);
-      const historical = restoreSkyBodyReuseHistory(restorePlanetImageryHistory(restoreOrbitalDimensionHistory(restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection,true)),true)));
+      const terrainArrayDecl = '@group(0)@binding(5)varterrainTexture:texture_2d_array<f32>;';
+      const terrain2dDecl = '@group(0)@binding(5)varterrainTexture:texture_2d<f32>;';
+      const withPlanet = restorePlanetImageryHistory(restoreOrbitalDimensionHistory(
+        restoreRigidRasterHistory(restoreOrbitalRibFilterHistory(originalProjection, true)), true));
+      assert.equal(withPlanet.split(terrainArrayDecl).length, 2, 'one terrain array binding for frozen projection');
+      const historical = restoreSkyBodyReuseHistory(withPlanet.replace(terrainArrayDecl, terrain2dDecl));
       assert.equal(createHash('sha256').update(restoreEyeProjectionHistory(historical)).digest('hex'), projectionHashes[file]);
       for (const [from, to] of [
         ['tangents.x+u*', 'tangents.x-u*'],
