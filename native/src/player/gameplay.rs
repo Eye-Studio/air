@@ -432,11 +432,59 @@ impl GamePlayer {
     pub fn jolt_authored_static_count(&self) -> usize {
         self.world.authored_static_count()
     }
+
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn replace_relief_contact_terrain(
+        &mut self,
+        terrain: crate::physics::jolt::TerrainHeightfieldDesc,
+    ) -> Result<(), String> {
+        self.world.replace_terrain_in_place(terrain)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn etopo_player_crosses_two_contact_windows_without_losing_support() {
+        use crate::physics::{
+            etopo_contact::{build_etopo_contact_patch, pack_contact_patch},
+            jolt::Vec3f64,
+        };
+        let planet = crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap();
+        let field = planet.prepared_global_relief().unwrap().clone();
+        let anchor = planet.render_origin;
+        let center = planet.body_center;
+        let convert = |v: Vec3| Vec3f64::new(v.x, v.y, v.z);
+        let mut resident = anchor;
+        let mut player = GamePlayer::new(&ActiveScene::Planet(planet)).unwrap().unwrap();
+        let mut swaps = 0;
+        for _ in 0..18_000 {
+            player.advance(1.0 / 120.0, 0.0, [0.0, 1.0], true, true, false).unwrap();
+            let up = Vec3::body_up(resident, center);
+            let delta = player.position.sub(resident);
+            if delta.sub(up.scale(delta.dot(up))).length() < 192.0 {
+                continue;
+            }
+            let patch = build_etopo_contact_patch(&field, convert(center), convert(player.position), 32, 32.0).unwrap();
+            let packet = pack_contact_patch(&patch, convert(anchor)).unwrap();
+            let replacement = crate::scene::surface_packets::jolt_heightfield(&packet, anchor).unwrap();
+            let before = player.world.sphere_state(0);
+            player.replace_relief_contact_terrain(replacement).unwrap();
+            let after = player.world.sphere_state(0);
+            assert_eq!(before.position.to_array(), after.position.to_array());
+            assert_eq!(before.velocity, after.velocity);
+            assert!(!player.world.planet_ground_included());
+            let (gap, _) = player.world.terrain_support(after.position, RADIUS).unwrap();
+            assert!(gap.abs() < 0.05, "support gap after crossing={gap}");
+            resident = Vec3::new(patch.origin.x, patch.origin.y, patch.origin.z);
+            swaps += 1;
+            if swaps == 2 { break; }
+        }
+        assert_eq!(swaps, 2);
+    }
     #[cfg(feature = "native-jolt")]
     #[test]
     fn real_shared_forest_player_keeps_trunks_and_walks_on_planet() {

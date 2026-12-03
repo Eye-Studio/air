@@ -44,6 +44,13 @@ enum AppMode {
     Playing,
 }
 
+#[cfg(feature = "native-jolt")]
+struct PreparedContactUpdate {
+    center: math::Vec3,
+    packet: Vec<f32>,
+    terrain: physics::jolt::TerrainHeightfieldDesc,
+}
+
 struct App {
     window: Option<Arc<Window>>,
     gpu: Option<gfx::GpuRenderer>,
@@ -66,6 +73,10 @@ struct App {
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
     gameplay_error: Option<String>,
+    #[cfg(feature = "native-jolt")]
+    contact_request: Option<std::sync::mpsc::Receiver<Result<PreparedContactUpdate, String>>>,
+    #[cfg(feature = "native-jolt")]
+    next_contact_request: Instant,
 }
 
 impl App {
@@ -100,6 +111,10 @@ impl App {
             player: None,
             rocket: None,
             gameplay_error: None,
+            #[cfg(feature = "native-jolt")]
+            contact_request: None,
+            #[cfg(feature = "native-jolt")]
+            next_contact_request: now,
         }
     }
 
@@ -132,6 +147,11 @@ impl App {
     }
 
     fn prepare_scene_load(&mut self, scene: ActiveScene) {
+        #[cfg(feature = "native-jolt")]
+        {
+            self.contact_request = None;
+            self.next_contact_request = Instant::now();
+        }
         self.input.reset_touch();
         let settings = scene.default_settings();
         if let Some(gpu) = self.gpu.as_mut() {
@@ -211,6 +231,10 @@ impl App {
     }
 
     fn return_to_menu(&mut self) {
+        #[cfg(feature = "native-jolt")]
+        {
+            self.contact_request = None;
+        }
         self.input.reset_touch();
         self.player = None;
         self.rocket = None;
@@ -416,6 +440,10 @@ impl App {
                 let moved = self.camera.pos.sub(prev_pos);
                 self.last_speed = if dt > 0.0 { moved.length() / dt } else { 0.0 };
             }
+            #[cfg(feature = "native-jolt")]
+            if self.gameplay_error.is_none() {
+                self.refresh_etopo_contact(now);
+            }
             if self.gameplay_error.is_some() {
                 self.return_to_menu();
             }
@@ -428,6 +456,73 @@ impl App {
 
         // Keep event loop alive during compile — main thread never blocks.
         event_loop.set_control_flow(ControlFlow::Poll);
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn refresh_etopo_contact(&mut self, now: Instant) {
+        use physics::etopo_contact::{build_etopo_contact_patch, pack_contact_patch};
+        use physics::jolt::Vec3f64;
+        use std::{sync::mpsc, time::Duration};
+
+        let (Some(ActiveScene::Planet(scene)), Some(player), Some(gpu)) =
+            (self.scene.as_mut(), self.player.as_mut(), self.gpu.as_mut())
+        else { return };
+        let Some(terrain) = scene.terrain.as_mut() else { return };
+        let (Some(relief), Some(resident)) = (terrain.global_relief.as_ref(), terrain.contact_center)
+        else { return };
+
+        if let Some(request) = self.contact_request.as_ref() {
+            let result = match request.try_recv() {
+                Ok(result) => result,
+                Err(mpsc::TryRecvError::Empty) => return,
+                Err(mpsc::TryRecvError::Disconnected) => Err("ETOPO contact worker disconnected".into()),
+            };
+            self.contact_request = None;
+            self.next_contact_request = now + Duration::from_millis(500);
+            match result {
+                Ok(update) => {
+                    if let Err(error) = gpu.replace_relief_contact_terrain(&update.packet, || {
+                        player.replace_relief_contact_terrain(update.terrain)
+                    }) {
+                        log::debug!("ETOPO contact update retained previous terrain: {error}");
+                    } else {
+                        terrain.terrain = update.packet;
+                        terrain.contact_center = Some(update.center);
+                        log::debug!("ETOPO contact terrain recentered");
+                    }
+                }
+                Err(error) => log::warn!("ETOPO contact update preparation failed: {error}"),
+            }
+            return;
+        }
+
+        let up = math::Vec3::body_up(resident, scene.body_center);
+        let delta = player.position.sub(resident);
+        let lateral = delta.sub(up.scale(delta.dot(up))).length();
+        if now < self.next_contact_request || !lateral.is_finite() || lateral < 192.0 {
+            return;
+        }
+        let (send, receive) = mpsc::sync_channel(1);
+        let relief = Arc::clone(relief);
+        let anchor = scene.render_origin;
+        let center = scene.body_center;
+        let player_position = player.position;
+        let launch = std::thread::Builder::new().name("air-etopo-contact".into()).spawn(move || {
+            let convert = |v: math::Vec3| Vec3f64::new(v.x, v.y, v.z);
+            let prepared = (|| {
+                let patch = build_etopo_contact_patch(&relief, convert(center), convert(player_position), 32, 32.0)?;
+                let packet = pack_contact_patch(&patch, convert(anchor))?;
+                let terrain = scene::surface_packets::jolt_heightfield(&packet, anchor)?;
+                let center = math::Vec3::new(patch.origin.x, patch.origin.y, patch.origin.z);
+                Ok(PreparedContactUpdate { center, packet, terrain })
+            })();
+            let _ = send.send(prepared);
+        });
+        if launch.is_ok() {
+            self.contact_request = Some(receive);
+        } else {
+            self.next_contact_request = now + Duration::from_millis(500);
+        }
     }
 
     fn render_frame(&mut self, event_loop: &ActiveEventLoop) {

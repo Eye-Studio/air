@@ -98,6 +98,7 @@ impl PlanetScene {
                 player_center: Vec3::new(up.x, up.y, up.z).scale(spawn_height),
                 terrain,
                 global_relief: Some(relief),
+                contact_center: Some(Vec3::new(anchor.x, anchor.y, anchor.z)),
             }),
             ring: None,
             collider_roles: Vec::new(),

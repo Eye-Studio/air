@@ -211,3 +211,10 @@ assets are explicit skips, not passes. Broad coverage, poles, grazing/oblique LO
 nodata quality and cross-platform performance remain independent acceptance.
 Record implementation, invariants, reproducible evidence and limits via the
 feature-map knowledge contract; consult central decisions before repeating trials.
+
+Native ETOPO QA recenters the contact window after 192 m of lateral player
+travel, not free-camera travel. One worker prepares the shared terrain packet
+off-thread; the renderer publishes it only after Jolt accepts it. Run the
+native-jolt lib test filter `etopo` for two real-Jolt support transitions and
+the ignored `native_orbit_relief_trace_gpu` probe for render publication and
+rejection. This does not certify ordinary Earth gameplay or fine DEM streaming.

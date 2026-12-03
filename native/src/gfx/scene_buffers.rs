@@ -35,6 +35,12 @@ pub struct SceneBuffers {
     global_relief: Option<ReliefSnapshot>,
 }
 
+#[cfg(feature = "native-jolt")]
+pub(super) struct PreparedTerrain {
+    buffer: wgpu::Buffer,
+    origins: Vec<SurfaceOrigin>,
+}
+
 fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
     let usage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST;
     let buffer = device.create_buffer(&wgpu::BufferDescriptor {
@@ -201,6 +207,42 @@ impl SceneBuffers {
         let origins = surface_packets::terrain_origins(data)?;
         let bytes = checked_terrain_bytes(device, data)?;
         self.write_terrain(device, queue, data, bytes, origins);
+        Ok(())
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(super) fn stage_terrain(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &[f32],
+    ) -> Result<PreparedTerrain, String> {
+        let origins = surface_packets::terrain_origins(data)?;
+        let bytes = checked_terrain_bytes(device, data)?;
+        let buffer = create_zeroed_storage(device, "staged-terrain-patch-buffer", bytes);
+        queue.write_buffer(&buffer, 0, bytemuck::cast_slice(data));
+        Ok(PreparedTerrain { buffer, origins })
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(super) fn publish_terrain(&mut self, terrain: PreparedTerrain) {
+        self.terrain_buffer = terrain.buffer;
+        self.terrain_origins = terrain.origins;
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(super) fn replace_relief_terrain_after(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &[f32],
+        accept_contact: impl FnOnce() -> Result<(), String>,
+    ) -> Result<(), String> {
+        if !self.global_relief_enabled() {
+            return Err("cannot replace terrain without a live relief packet".into());
+        }
+        let staged = Self::stage_terrain(device, queue, data)?;
+        accept_contact()?;
+        self.publish_terrain(staged);
         Ok(())
     }
 

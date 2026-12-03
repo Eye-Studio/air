@@ -376,17 +376,20 @@ fn native_orbit_relief_trace_gpu() {
         view.cam_pos = [0.0, 0.0, 100.0];
         view.body_center = [0.0, 0.0, -(patch.origin.z as f32)];
         view.camera_height = (patch.origin.z - f64::from(RADIUS)) as f32 + 100.0;
-        for lift in [0.0, 2.0] {
+        for (lift, accepted) in [(0.0, true), (2.0, false), (0.0, true)] {
             // The lifted control fails if tracing only reads the global parent.
             patch.heights.iter_mut().for_each(|height| *height += lift);
             let dem = pack_contact_patch(&patch, patch.origin).unwrap();
-            local.upload_terrain(&device, &queue, &dem).unwrap();
+            let result = local.replace_relief_terrain_after(&device, &queue, &dem, || {
+                if accepted { Ok(()) } else { Err("test collision rejection".into()) }
+            });
+            assert_eq!(result.is_ok(), accepted);
             let probe = trace.capture_view(&device, &frame, &view, &local, &textures).unwrap();
             let mut encoder = device.create_command_encoder(&Default::default());
             trace.encode(&mut encoder, &probe, &targets).unwrap();
             queue.submit([encoder.finish()]);
             let hit = read_pixel(&device, &queue, &targets.textures()[0]);
-            let expected = 100.0 - patch.heights[40];
+            let expected = 100.0 - patch.heights[40] + if accepted { 0.0 } else { lift };
             assert!((hit[3] - expected).abs() <= 0.05, "ETOPO contact packet: {hit:?}, expected {expected}");
         }
     }

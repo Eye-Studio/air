@@ -539,6 +539,21 @@ impl GpuRenderer {
         self.ensure_render_size(settings);
     }
 
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn replace_relief_contact_terrain(
+        &mut self,
+        data: &[f32],
+        accept_contact: impl FnOnce() -> Result<(), String>,
+    ) -> Result<(), String> {
+        self.scene_buffers.replace_relief_terrain_after(
+            &self.device, &self.queue, data, accept_contact,
+        )?;
+        self.post_camera_valid = false;
+        self.frame_targets.first_pass = true;
+        self.note_camera_moved();
+        Ok(())
+    }
+
     pub fn update_lake_weather(&mut self, scene: &ActiveScene) -> Result<(), String> {
         if let ActiveScene::Planet(p) = scene {
             if let Some(lake) = &p.lake {
