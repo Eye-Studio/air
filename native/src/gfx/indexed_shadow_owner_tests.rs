@@ -72,6 +72,25 @@ fn layout_rejects_short_packet_and_abi_drift() {
 }
 
 #[test]
+fn layout_rejects_huge_finite_node_count_before_layout_arithmetic() {
+    let mut header = vec![0.0_f32; 9];
+    header[0] = INDEXED_SHADOW_BVH_TAG;
+    header[1] = 1.0e9;
+    header[2] = 1.0;
+    header[3] = -1.0;
+    assert!(parse_indexed_shadow_bvh_layout(&header).is_err());
+}
+
+#[test]
+fn layout_rejects_fractional_abi_offset_word() {
+    let packet = toy_packet();
+    let layout = parse_indexed_shadow_bvh_layout(&packet).unwrap();
+    let mut bad = packet.clone();
+    bad[4] = layout.aabb_base as f32 + 0.5;
+    assert!(parse_indexed_shadow_bvh_layout(&bad).is_err());
+}
+
+#[test]
 fn legacy_shadow_bvh_tag_word_zero_collision_stays_non_indexed() {
     let (_flat, positions, uvs, indices) = harness_layered_mesh();
     let mut legacy = Bvh::new(&_flat, &indices);

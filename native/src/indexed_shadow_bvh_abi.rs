@@ -17,6 +17,9 @@ pub fn decode_indexed_shadow_bvh_tri_count(encoded: f32) -> Result<usize, &'stat
     if magnitude <= 0.0 || magnitude != magnitude.floor() {
         return Err("Indexed shadow BVH tri count must be a nonzero exact integer");
     }
+    if magnitude >= usize::MAX as f32 {
+        return Err("Indexed shadow BVH tri count exceeds representable range");
+    }
     Ok(magnitude as usize)
 }
 
@@ -37,7 +40,43 @@ fn parse_positive_header_usize(word: f32, label: &str) -> Result<usize, String> 
     if !word.is_finite() || word <= 0.0 || word != word.floor() {
         return Err(format!("Indexed shadow BVH {label} must be a positive exact integer"));
     }
+    if word >= usize::MAX as f32 {
+        return Err(format!("Indexed shadow BVH {label} exceeds representable range"));
+    }
     Ok(word as usize)
+}
+
+fn parse_nonnegative_header_usize(word: f32, label: &str) -> Result<usize, String> {
+    if !word.is_finite() || word < 0.0 || word != word.floor() {
+        return Err(format!(
+            "Indexed shadow BVH {label} must be a nonnegative exact integer"
+        ));
+    }
+    if word >= usize::MAX as f32 {
+        return Err(format!("Indexed shadow BVH {label} exceeds representable range"));
+    }
+    Ok(word as usize)
+}
+
+fn reject_dimension_counts_beyond_packet(
+    packet_len: usize,
+    node_count: usize,
+    vertex_count: usize,
+    tri_count: usize,
+) -> Result<(), String> {
+    let Some(tail) = packet_len.checked_sub(9) else {
+        return Err("Indexed shadow BVH packet shorter than header".into());
+    };
+    if node_count > tail / 8 {
+        return Err("Indexed shadow BVH dimensions exceed packet length".into());
+    }
+    if vertex_count > tail / 3 {
+        return Err("Indexed shadow BVH dimensions exceed packet length".into());
+    }
+    if tri_count > tail / 3 {
+        return Err("Indexed shadow BVH dimensions exceed packet length".into());
+    }
+    Ok(())
 }
 
 pub fn parse_indexed_shadow_bvh_layout(packet: &[f32]) -> Result<IndexedShadowBvhLayout, String> {
@@ -51,18 +90,41 @@ pub fn parse_indexed_shadow_bvh_layout(packet: &[f32]) -> Result<IndexedShadowBv
     let vertex_count = parse_positive_header_usize(packet[2], "vertex count")?;
     let tri_count = decode_indexed_shadow_bvh_tri_count(packet[3])
         .map_err(|error| error.to_string())?;
-    let aabb_base = packet[4] as usize;
-    let render_base = packet[5] as usize;
-    let escape_base = packet[6] as usize;
-    let leaf_base = packet[7] as usize;
-    let indices_base = packet[8] as usize;
+    reject_dimension_counts_beyond_packet(packet.len(), node_count, vertex_count, tri_count)?;
+    let aabb_base = parse_nonnegative_header_usize(packet[4], "AABB base offset")?;
+    let render_base = parse_nonnegative_header_usize(packet[5], "render base offset")?;
+    let escape_base = parse_nonnegative_header_usize(packet[6], "escape base offset")?;
+    let leaf_base = parse_nonnegative_header_usize(packet[7], "leaf base offset")?;
+    let indices_base = parse_nonnegative_header_usize(packet[8], "indices base offset")?;
     let header_words = 9_usize;
     let expected_aabb = header_words;
-    let expected_render = expected_aabb + node_count * 6;
-    let expected_escape = expected_render + vertex_count * 3;
-    let expected_leaf = expected_escape + node_count;
-    let expected_indices = expected_leaf + node_count;
-    let expected_words = expected_indices + tri_count * 3;
+    let expected_render = expected_aabb
+        .checked_add(
+            node_count
+                .checked_mul(6)
+                .ok_or("Indexed shadow BVH layout size overflow")?,
+        )
+        .ok_or("Indexed shadow BVH layout size overflow")?;
+    let expected_escape = expected_render
+        .checked_add(
+            vertex_count
+                .checked_mul(3)
+                .ok_or("Indexed shadow BVH layout size overflow")?,
+        )
+        .ok_or("Indexed shadow BVH layout size overflow")?;
+    let expected_leaf = expected_escape
+        .checked_add(node_count)
+        .ok_or("Indexed shadow BVH layout size overflow")?;
+    let expected_indices = expected_leaf
+        .checked_add(node_count)
+        .ok_or("Indexed shadow BVH layout size overflow")?;
+    let expected_words = expected_indices
+        .checked_add(
+            tri_count
+                .checked_mul(3)
+                .ok_or("Indexed shadow BVH layout size overflow")?,
+        )
+        .ok_or("Indexed shadow BVH layout size overflow")?;
     if aabb_base != expected_aabb
         || render_base != expected_render
         || escape_base != expected_escape
