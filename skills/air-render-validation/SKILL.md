@@ -76,6 +76,14 @@ different reflection readiness histories. Headless/blurred RAF was about
 4.9 FPS, not useful for gameplay FPS. The normal QA URL without
 `fineRelief=0` failed before rendering on a missing local tiles-60s
 manifest. This is not a full-detail/browser-HDR/foreground acceptance.
+The missing local ETOPO pack was then mounted read-only in practice via a
+QA asset junction to an existing D: pack (2,592 tiles, pinned manifest hash)
+and verified over HTTPS. With `pointRelief=0`, both Chrome runs reported
+the 60-arcsecond window, Jolt geographic terrain mesh, canonical core and
+reflections ready. Over 120 samples each, Direct median/p95 was
+9.05/11.88 -> 4.30/6.48 ms; whole GPU median 35.69 -> 24.47 ms in this
+single pair. Unchanged passes varied too; no foreground FPS, Copernicus,
+image parity or causal attribution of the whole-frame delta.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
