@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import * as lifetime from '../env/browser/glass-liquid-lifetime.mjs';
 import * as feedback from '../engine/game/glass-gpu-feedback.mjs';
 import * as sparseFeedback from '../engine/game/glass-sparse-feedback.mjs';
+import * as floorWallDrag from '../engine/water/liquid-floor-wall-drag.mjs';
+import { FLOOR_WALL_DRAG_AUTHORED_PER_S } from '../engine/water/liquid-floor-wall-drag.mjs';
 
 // CPU harness: named ESM imports -> CJS require without a bundler install.
 function hostToCjs(source) {
@@ -25,7 +27,8 @@ function deferred() {
 
 function harness(gates = {}) {
   const count = { deviceRequests: 0, deviceDestroyed: 0, runtimeCreated: 0, draws: 0, simulates: 0,
-    runtimeDisposed: 0, viewDisposed: 0, readbackDestroyed: 0, unconfigured: 0, submits: 0, reloads: 0 };
+    runtimeDisposed: 0, viewDisposed: 0, readbackDestroyed: 0, unconfigured: 0, submits: 0, reloads: 0,
+    floorWallDragPerS: undefined };
   const listeners = {}, documentListeners = {}, raf = [], errors = [], requests = [], elements = {}, retirements = [], inputSignals = [];
   const statuses = [];
   let mapped = false;
@@ -83,10 +86,12 @@ function harness(gates = {}) {
       assert.equal(options.fitSurfaceDomain, true);
       assert.equal(options.growDomain, true);
       assert.equal(options.nodeCapacity, 1048576);
+      count.floorWallDragPerS = options.floorWallDragPerS ?? 0;
       if (gates.runtimeFailure) throw gates.runtimeFailure;
       await gates.runtime?.promise;
       return runtime;
     } },
+    '../../engine/water/liquid-floor-wall-drag.mjs': floorWallDrag,
     '../../rhi/glass-liquid-view.mjs': { createGlassLiquidView: async () => { await gates.view?.promise; return renderer; } },
     '../../engine/water/vessel-controls.mjs': { mapVesselControls: () => ({}) },
     '../../engine/game/glass-control-frame.mjs': { prepareGlassControlFrame: () => [] },
@@ -96,7 +101,7 @@ function harness(gates = {}) {
   };
   const window = {
     addEventListener: (type, fn) => { listeners[type] = fn; },
-    removeEventListener() {}, location: { reload() { count.reloads++; } },
+    removeEventListener() {}, location: { reload() { count.reloads++; }, search: gates.search ?? '' },
     EngineSceneMenu: { trackTeardown: job => retirements.push(job) },
     EngineShaderChunks: { webgpuRay: { createGlassLiquidViewWGSL: () => '' } },
   };
@@ -424,6 +429,20 @@ test('uncaptured device error after healthy frames stops scheduling without resu
   assert.equal(h.elements.div.textContent, 'validation failed');
   assert.equal(h.raf.length, 0);
   assert.equal(h.count.draws, draws);
+});
+
+test('default glass host passes zero floor wall drag to shared runtime', async () => {
+  const h = harness();
+  await h.boot;
+  assert.equal(h.count.floorWallDragPerS, 0);
+  h.hide(); await tick();
+});
+
+test('glassFloorWallDrag=1 passes authored rate through host admission', async () => {
+  const h = harness({ search: '?glassFloorWallDrag=1' });
+  await h.boot;
+  assert.equal(h.count.floorWallDragPerS, FLOOR_WALL_DRAG_AUTHORED_PER_S);
+  h.hide(); await tick();
 });
 
 test('healthy host keeps scheduling while paused without fatal', async () => {

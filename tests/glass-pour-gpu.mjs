@@ -12,9 +12,21 @@ import { createSparseGeometricGpu } from '../rhi/liquid-sparse-geometric-gpu.mjs
 import { encloseSparseLiquidVisibleVolume } from '../engine/water/sparse-surface-volume.mjs';
 import { glassDomainFromPose } from '../engine/water/glass-pose-domain.mjs';
 import { packSparseOracle } from './liquid-sparse-oracle.mjs';
+import {
+  FLOOR_WALL_DRAG_AUTHORED_PER_S,
+  resolveFloorWallDragAdmission,
+  applyFloorWallDragFrameSource,
+} from '../engine/water/liquid-floor-wall-drag.mjs';
 
-export const FLOOR_WALL_DRAG_PER_S = 12;
-const FLOOR_WALL_DRAG_ANCHOR = 'const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = 0.0;';
+export const FLOOR_WALL_DRAG_PER_S = FLOOR_WALL_DRAG_AUTHORED_PER_S;
+
+/** Witness/diagnostic wrapper; production uses `createGlassLiquidRuntime` + numeric rate. */
+export function enableFloorWallDragWitness(frameSource, { rate = FLOOR_WALL_DRAG_AUTHORED_PER_S } = {}) {
+  return applyFloorWallDragFrameSource(frameSource, rate > 0 ? rate : 0);
+}
+export {
+  applyFloorWallDragReference, applyFloorWallDragLegacyFail,
+} from '../engine/water/liquid-floor-wall-drag.mjs';
 
 export function pourIntent(time) {
   if (time < .75) return { linearVelocity: { x: 0, y: .12, z: 0 } };
@@ -25,109 +37,11 @@ export function pourIntent(time) {
 export function pourDenseAbQueries({ host = 'http://127.0.0.1:4188' } = {}) {
   const base = `${host}/tests/glass-pour-gpu.html`;
   return {
-    controlA: `${base}?floorWallDrag=0`,
-    candidateB: `${base}?floorWallDrag=1`,
+    controlA: `${base}?glassFloorWallDrag=0`,
+    candidateB: `${base}?glassFloorWallDrag=1`,
     frames: 240,
-    scope: 'Matched dense pour witness; floorWallDrag is boundary tangential dissipation only',
+    scope: 'Matched dense pour witness; glassFloorWallDrag is boundary tangential dissipation only',
   };
-}
-
-/** QA admission: enable timestep-scaled floor tangential dissipation in liquid-frame.wgsl */
-export function enableFloorWallDragWitness(frameSource, { rate = FLOOR_WALL_DRAG_PER_S } = {}) {
-  if (frameSource.split(FLOOR_WALL_DRAG_ANCHOR).length !== 2) throw new Error('floor wall drag QA anchor changed');
-  const value = Math.fround(rate);
-  if (!(value > 0)) return frameSource;
-  return frameSource.replace(FLOOR_WALL_DRAG_ANCHOR, `const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = ${value};`);
-}
-
-/**
- * CPU mirror of liquidFrameApplyAdmissibleFloorWallDrag for negative controls.
- * Boundary model only: not cohesion, wetting, or conserved visible volume proof.
- */
-function floorDragSegmentVelocity(normalPart, tangential, dragT, damp) {
-  const scale = 1 - dragT * damp;
-  return normalPart.map((n, i) => n + tangential[i] * scale);
-}
-
-function floorDragAdmissible(candidate, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
-  wallVelocity, bottomVelocity, velTol) {
-  if (dot3(candidate, floorN) < -velTol) return false;
-  if (wallActive && dot3(sub3(candidate, wallVelocity), wallNormal) < -velTol) return false;
-  if (bottomActive && dot3(sub3(candidate, bottomVelocity), bottomNormal) < -velTol) return false;
-  return true;
-}
-
-const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-
-/** Full-damp reference (pre-segment gate): fails frame when glass constraints reject proposed damp. */
-export function applyFloorWallDragLegacyFail({
-  position, velocity, dt, tolerance = 1e-6, radius = 0.001,
-  floorEnabled = true, floorHeight = 0, floorClearance = 0, rate = 0,
-  wallActive = false, bottomActive = false,
-  wallNormal = [1, 0, 0], bottomNormal = [0, 1, 0],
-  wallVelocity = [0, 0, 0], bottomVelocity = [0, 0, 0],
-} = {}) {
-  const vec = [velocity.x, velocity.y, velocity.z];
-  if (!(dt > 0) || !(rate > 0) || !floorEnabled) return { ok: true, velocity: { ...velocity } };
-  if (Math.abs(floorClearance) > tolerance * 8) return { ok: true, velocity: { ...velocity } };
-  const floorN = [0, 1, 0];
-  const damp = Math.min(1, rate * dt);
-  const vn = dot3(vec, floorN);
-  const normalPart = floorN.map(n => n * vn);
-  const tangential = sub3(vec, normalPart);
-  const finalArr = floorDragSegmentVelocity(normalPart, tangential, 1, damp);
-  const velTol = 1.1920928955078125e-7 * 8 * Math.max(1, Math.hypot(...finalArr));
-  if (!floorDragAdmissible(finalArr, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
-    wallVelocity, bottomVelocity, velTol)) return { ok: false, velocity };
-  if (position.y - floorHeight - radius < -tolerance) return { ok: false, velocity };
-  return { ok: true, velocity: { x: finalArr[0], y: finalArr[1], z: finalArr[2] } };
-}
-
-/**
- * CPU mirror of liquidFrameApplyAdmissibleFloorWallDrag for negative controls.
- * Boundary model only: not cohesion, wetting, or conserved visible volume proof.
- */
-export function applyFloorWallDragReference({
-  position, velocity, dt, tolerance = 1e-6, radius = 0.001,
-  floorEnabled = true, floorHeight = 0, floorClearance = 0, rate = 0,
-  wallActive = false, bottomActive = false,
-  wallNormal = [1, 0, 0], bottomNormal = [0, 1, 0],
-  wallVelocity = [0, 0, 0], bottomVelocity = [0, 0, 0],
-} = {}) {
-  const vec = [velocity.x, velocity.y, velocity.z];
-  if (!(dt > 0) || !(rate > 0) || !floorEnabled) return { ok: true, velocity: { ...velocity } };
-  if (Math.abs(floorClearance) > tolerance * 8) return { ok: true, velocity: { ...velocity } };
-  if (position.y - floorHeight - radius < -tolerance) return { ok: false, velocity };
-  const floorN = [0, 1, 0];
-  const damp = Math.min(1, rate * dt);
-  const vn = dot3(vec, floorN);
-  const normalPart = floorN.map(n => n * vn);
-  const tangential = sub3(vec, normalPart);
-  const fullyDamped = floorDragSegmentVelocity(normalPart, tangential, 1, damp);
-  const velTol = 1.1920928955078125e-7 * 8 * Math.max(1, Math.hypot(...vec),
-    Math.hypot(...fullyDamped), Math.hypot(...wallVelocity), Math.hypot(...bottomVelocity));
-  let dragT = 0;
-  if (floorDragAdmissible(fullyDamped, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
-    wallVelocity, bottomVelocity, velTol)) {
-    dragT = 1;
-  } else if (damp > 0) {
-    let lo = 0;
-    let hi = 1;
-    for (let iter = 0; iter < 12; iter++) {
-      const mid = (lo + hi) * 0.5;
-      const candidate = floorDragSegmentVelocity(normalPart, tangential, mid, damp);
-      if (floorDragAdmissible(candidate, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
-        wallVelocity, bottomVelocity, velTol)) {
-        dragT = mid;
-        lo = mid;
-      } else hi = mid;
-    }
-  }
-  const finalArr = floorDragSegmentVelocity(normalPart, tangential, dragT, damp);
-  if (!floorDragAdmissible(finalArr, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
-    wallVelocity, bottomVelocity, velTol)) return { ok: true, velocity: { ...velocity } };
-  return { ok: true, velocity: { x: finalArr[0], y: finalArr[1], z: finalArr[2] }, dragT };
 }
 
 // Diagnostic interpolation only: this is not a conservative volume integral.
@@ -161,8 +75,8 @@ async function run() {
     const sources = {};
     const params = new URLSearchParams(window.location.search);
     const capillary = params.get('capillary') === '1';
-    const floorWallDragEnabled = params.get('floorWallDrag') === '1';
-    report.floorWallDrag = { enabled: floorWallDragEnabled, ratePerS: floorWallDragEnabled ? FLOOR_WALL_DRAG_PER_S : 0,
+    const floorWallDragPerS = resolveFloorWallDragAdmission(params);
+    report.floorWallDrag = { enabled: floorWallDragPerS > 0, ratePerS: floorWallDragPerS,
       queries: pourDenseAbQueries({ host: `${location.protocol}//${location.host}` }) };
     const sparseFieldEnabled = new URLSearchParams(window.location.search).get('sparseField') === '1';
     const sparseVolumeEnabled = sparseFieldEnabled && new URLSearchParams(window.location.search).get('sparseVolume') === '1';
@@ -176,10 +90,10 @@ async function run() {
         : name === 'kick' ? 'liquid-capillary-kick' : `liquid-${name}`;
       const response = await fetch(`../shaders/compute/${file}.wgsl`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
-      let text = await response.text();
-      if (name === 'frame' && floorWallDragEnabled) text = enableFloorWallDragWitness(text);
+      const text = await response.text();
       sources[name] = text;
-      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sources[name].replaceAll('\r\n', '\n')));
+      const published = name === 'frame' ? applyFloorWallDragFrameSource(text, floorWallDragPerS) : text;
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(published.replaceAll('\r\n', '\n')));
       report.shaderHashes[name] = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
     }
     const scene = createGlassLiquidScene({ surfaceTension: capillary });
@@ -187,7 +101,8 @@ async function run() {
     report.count = scene.count;
     report.authoredVolumeM3 = scene.count * scene.surface.particleVolume;
     report.dt = .025; report.substeps = 3; report.iterations = scene.density.iterations;
-    runtime = await createGlassLiquidRuntime(device, scene, sources, scene.surfaceRuntime);
+    runtime = await createGlassLiquidRuntime(device, scene, sources, {
+      ...scene.surfaceRuntime, floorWallDragPerS });
     await runtime.initialized;
     if (sparseGpuEnabled) sparseGpu = await createLiquidSparseSupportGpu(device,
       assembleLiquidSparseSupport(sources['sparse-support'], sources.surface), {

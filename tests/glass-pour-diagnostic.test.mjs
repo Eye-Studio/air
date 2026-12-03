@@ -4,11 +4,14 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
-  fieldAt, pourIntent, pourDenseAbQueries, enableFloorWallDragWitness, applyFloorWallDragReference,
-  applyFloorWallDragLegacyFail, FLOOR_WALL_DRAG_PER_S,
+  fieldAt, pourIntent, pourDenseAbQueries, enableFloorWallDragWitness, FLOOR_WALL_DRAG_PER_S,
 } from './glass-pour-gpu.mjs';
-
-const FLOOR_WALL_DRAG_ANCHOR = 'const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = 0.0;';
+import {
+  FLOOR_WALL_DRAG_ANCHOR, resolveFloorWallDragAdmission, validateFloorWallDragRate,
+  applyFloorWallDragReference, applyFloorWallDragLegacyFail, FLOOR_WALL_DRAG_MAX_PER_S,
+  applyFloorWallDragFrameSource,
+} from '../engine/water/liquid-floor-wall-drag.mjs';
+import { createGlassLiquidScene } from '../engine/game/glass-liquid-scene.mjs';
 const frameSource = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)),
   '../shaders/compute/liquid-frame.wgsl'), 'utf8');
 
@@ -30,8 +33,34 @@ test('diagnostic field interpolation includes the last boundary and rejects poin
 test('dense pour A/B browser queries are fixed at 240 frames', () => {
   const queries = pourDenseAbQueries();
   assert.equal(queries.frames, 240);
-  assert.match(queries.controlA, /floorWallDrag=0$/);
-  assert.match(queries.candidateB, /floorWallDrag=1$/);
+  assert.match(queries.controlA, /glassFloorWallDrag=0$/);
+  assert.match(queries.candidateB, /glassFloorWallDrag=1$/);
+});
+
+test('floor wall drag admission defaults to zero and opts in at authored rate', () => {
+  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('')), 0);
+  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('glassFloorWallDrag=0')), 0);
+  assert.equal(resolveFloorWallDragAdmission(new URLSearchParams('glassFloorWallDrag=1')), FLOOR_WALL_DRAG_PER_S);
+});
+
+test('floor wall drag rate validation rejects non-finite or oversized values', () => {
+  assert.equal(validateFloorWallDragRate(0), 0);
+  assert.throws(() => validateFloorWallDragRate(-1), /finite nonnegative/);
+  assert.throws(() => validateFloorWallDragRate(NaN), /finite nonnegative/);
+  assert.throws(() => validateFloorWallDragRate(FLOOR_WALL_DRAG_MAX_PER_S + 1), /bound/);
+});
+
+test('glass scene documents default off and authored opt-in rate', () => {
+  const scene = createGlassLiquidScene();
+  assert.equal(scene.floorWallDrag.defaultPerS, 0);
+  assert.equal(scene.floorWallDrag.authoredOptInPerS, FLOOR_WALL_DRAG_PER_S);
+});
+
+test('runtime frame admission patches the anchor exactly once on raw WGSL', () => {
+  const patched = applyFloorWallDragFrameSource(frameSource, FLOOR_WALL_DRAG_PER_S);
+  assert.match(patched, new RegExp(`const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = ${FLOOR_WALL_DRAG_PER_S};`));
+  assert.equal(patched.split(FLOOR_WALL_DRAG_ANCHOR).length, 1);
+  assert.throws(() => applyFloorWallDragFrameSource('// no anchor', 12), /anchor changed/);
 });
 
 test('floor wall drag QA transform is identity when rate is zero (negative control)', () => {

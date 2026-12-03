@@ -9,6 +9,7 @@ import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 import { assembleLiquidSparseSupport } from '../engine/water/liquid-sparse-source.mjs';
 import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geometric-source.mjs';
 import { packComponentCapParameters } from './liquid-component-caps-gpu.mjs';
+import { applyFloorWallDragFrameSource, validateFloorWallDragRate } from '../engine/water/liquid-floor-wall-drag.mjs';
 
 /** Queue-ordered fluid -> coherent render field/pose, with no particle readback. */
 export async function createGlassLiquidRuntime(device, scene, sources, options = {}) {
@@ -86,6 +87,11 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     isoCertification = {sources:await loadLiquidIsoSources({fetch:options.fetch,signal:options.signal}),config};
   }
   options.signal?.throwIfAborted();
+  const floorWallDragPerS = validateFloorWallDragRate(options.floorWallDragPerS ?? 0);
+  if (floorWallDragPerS > 0) {
+    if (typeof sources.frame !== 'string' || !sources.frame.trim()) throw new TypeError('frame WGSL required for floor wall drag');
+    sources = { ...sources, frame: applyFloorWallDragFrameSource(sources.frame, floorWallDragPerS) };
+  }
   const fluid = await createLiquidFluidGpu(device, sources, { ...options,
     capillarity: options.capillarity ?? scene.capillarity,
     capacity: Math.max(1, authoredCount), bucketCount: options.bucketCount ?? 4096 });

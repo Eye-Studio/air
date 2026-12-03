@@ -12,6 +12,7 @@ import {
   createGlassHostLifetime,
   releaseGlassPointerButton,
 } from './glass-liquid-lifetime.mjs';
+import { resolveFloorWallDragAdmission } from '../../engine/water/liquid-floor-wall-drag.mjs';
 
 async function start() {
   if (sessionStorage.getItem('glActiveScene') !== 'glass-liquid') return;
@@ -43,8 +44,10 @@ async function start() {
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
     const sparseEnabled = new URLSearchParams(window.location.search).get('glassSurface') === 'sparse';
     if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
-    const capillaryEnabled = new URLSearchParams(window.location.search).get('glassCapillary') === '1';
+    const urlParams = new URLSearchParams(window.location.search);
+    const capillaryEnabled = urlParams.get('glassCapillary') === '1';
     if (capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
+    const floorWallDragPerS = resolveFloorWallDragAdmission(urlParams);
     const sources = {};
     for (const [name, file] of Object.entries(filenames)) {
       const response = await fetch(`/shaders/compute/${file}.wgsl`, { signal: life.signal });
@@ -55,7 +58,7 @@ async function start() {
     const scene = createGlassLiquidScene({ surfaceTension: capillaryEnabled });
     const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime,
       ...(sparseEnabled?{surfaceModel:'sparse-geometric',sparsePrototype:true,fitSurfaceDomain:false,growDomain:false}:{}),
-      signal: life.signal });
+      floorWallDragPerS, signal: life.signal });
     life.own({ runtime });
     life.throwIfStopped();
     await runtime.initialized;
