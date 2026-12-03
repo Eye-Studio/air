@@ -149,7 +149,7 @@ Before each **`unsafe`** `submit_openxr_stereo_gameplay_frame` and during any in
 
 1. `VulkanOpenXrStereoSwapchainBridge::create` → `GameplayExternalTargetContract` from bridge format/extents.
 2. `GpuRenderer::new_from_vulkan_openxr_session` → shared Pro warmup on session queue (finish + queue exclusivity proof before stereo transactions).
-3. Per frame: **`unsafe`** `GpuRenderer::submit_openxr_stereo_gameplay_frame(OpenXrStereoGameplayHost { ... }, prepare_snapshot: …)` — `begin_frame` → locate → **host snapshot callback** → acquire/wait → init+import → dual-eye encode (one queue submit) → `WaitForSubmissionIndex` → **`unsafe` release_stereo** → `stereo_projection_layer` → `finish`.
+3. Per frame: **`unsafe`** `GpuRenderer::submit_openxr_stereo_gameplay_frame(OpenXrStereoGameplayHost { ... }, prepare_snapshot: …)` — `begin_frame` → locate → **host snapshot callback** → acquire/wait → init+import → left prepare/encode/submit → right prepare/encode/submit → `WaitForSubmissionIndex` → **`unsafe` release_stereo** → `stereo_projection_layer` → `finish`. The two submissions share one stochastic tick. If right-eye encoding fails after the left submit, wait for the left submission before releasing either image.
 4. Mono `GpuRenderer::new` / `render()` unchanged; windowless OpenXR must not call `render()`.
 
 ## CPU contract tests (this slice)

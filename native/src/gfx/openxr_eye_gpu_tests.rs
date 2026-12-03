@@ -2,8 +2,8 @@
 //! without OpenXR runtime, HMD, swapchain import, or compositor proof.
 
 use super::{
-    pack_presentation_trace_view, validate_presentation_trace_frame, GpuRenderer,
-    PresentationTracePacket,
+    pack_presentation_trace_view, validate_openxr_stereo_target_extents,
+    validate_presentation_trace_frame, GpuRenderer, PresentationTracePacket,
 };
 use crate::gfx::{
     pro_frame::{FrameOptions, ProFrameGraph},
@@ -213,6 +213,160 @@ fn capture_primary_hit0(
     hit
 }
 
+/// Mirrors `encode_openxr_stereo_into_imported`: per-eye prepare/encode, separate `queue.submit`
+/// before the next eye's prepare (avoids shared queue-write alias on scene/uniform uploads).
+fn capture_stereo_asymmetric_primary_ordered(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    graph: &ProFrameGraph,
+    frame: &FrameState,
+    left_packet: &PresentationTracePacket,
+    right_packet: &PresentationTracePacket,
+    buffers: &SceneBuffers,
+    textures: &SceneTextures,
+    scene_gpu_left: &crate::scene::SceneGpuData,
+    scene_gpu_right: &crate::scene::SceneGpuData,
+) -> (Vec<u8>, Vec<u8>) {
+    validate_openxr_stereo_target_extents(
+        (WIDTH, HEIGHT),
+        (WIDTH, HEIGHT),
+        (WIDTH, HEIGHT),
+    )
+    .expect("stereo swapchain extents before first queue submit");
+    buffers.upload(&queue, scene_gpu_left);
+    let left_hit = capture_primary_hit0(
+        device,
+        queue,
+        graph,
+        frame,
+        left_packet,
+        buffers,
+        textures,
+    );
+    buffers.upload(&queue, scene_gpu_right);
+    let right_hit = capture_primary_hit0(
+        device,
+        queue,
+        graph,
+        frame,
+        right_packet,
+        buffers,
+        textures,
+    );
+    (left_hit, right_hit)
+}
+
+#[test]
+#[ignore = "Opt-in Vulkan stereo asymmetric ordered per-eye submit; AIR_GPU_BACKEND=vulkan; AIR_NATIVE_OPENXR_EYE_PROJECTION_GPU=1; production extent gate + presentation trace readback"]
+fn native_openxr_stereo_asymmetric_ordered_submit_gpu() {
+    match std::env::var("AIR_NATIVE_OPENXR_EYE_PROJECTION_GPU").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_NATIVE_OPENXR_EYE_PROJECTION_GPU=1 for this opt-in stereo eye GPU gate"),
+    }
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        other => panic!("Vulkan-only gate; AIR_GPU_BACKEND must be vulkan (got {:?})", other),
+    };
+
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    });
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("Requested GPU adapter unavailable");
+    let required = ProTransportPass::aggregate_limits();
+    assert!(
+        required.check_limits(&adapter.limits()),
+        "adapter must satisfy aggregate Pro contract"
+    );
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &GpuRenderer::vulkan_openxr_device_descriptor(),
+        None,
+    ))
+    .expect("Vulkan device for stereo ordered eye trace");
+
+    let left_tangents =
+        EyeProjection::from_angles(-0.58, 0.42, -0.39, 0.56).expect("left eye tangents");
+    let right_tangents =
+        EyeProjection::from_angles(-0.38, 0.62, -0.41, 0.54).expect("right eye tangents");
+    assert_ne!(left_tangents.tangents(), right_tangents.tangents());
+
+    let forward = [0.0, 0.0, 1.0];
+    let left_cam = presentation_eye(-0.03125, left_tangents, forward);
+    let right_cam = presentation_eye(0.03125, right_tangents, forward);
+    let scene = ActiveScene::new(GameSceneKind::LabRoom);
+    let render_origin = scene.render_origin();
+    let left_packet = pack_presentation_trace_view(&left_cam, render_origin, &scene, WIDTH, HEIGHT);
+    let right_packet = pack_presentation_trace_view(&right_cam, render_origin, &scene, WIDTH, HEIGHT);
+
+    let mirror_world = render_origin.add(Vec3::new(0.5, 0.0, 4.0));
+    let mirror_radius = 1.5_f32;
+    let mut frame = FrameState {
+        render_width: WIDTH as f32,
+        render_height: HEIGHT as f32,
+        sphere_count: 1.0,
+        enable_reflections: 0.0,
+        enable_atmosphere: 0.0,
+        enable_sun: 0.0,
+        motion_blur_amount: 0.0,
+        dof_mode: 0.0,
+        enable_lens_ghosts: 0.0,
+        enable_lens_streak: 0.0,
+        time: 1.0,
+        ..Default::default()
+    };
+    frame.apply_lab_scene();
+    validate_presentation_trace_frame(&frame).expect("presentation frame gate");
+
+    let sphere_for_eye = |eye: &PresentationTracePacket| SphereInstance {
+        center: mirror_world.sub(eye.world_eye).as_f32(),
+        radius: mirror_radius,
+        color: [0.08, 0.12, 0.2],
+        reflectivity: 1.0,
+        roughness: 0.0,
+        emission: 0.0,
+    };
+    let scene_gpu_left =
+        pack_scene_gpu(std::slice::from_ref(&sphere_for_eye(&left_packet)), &[], &[])
+            .shifted_by(left_packet.anchor.sub(left_packet.world_eye).as_f32());
+    let scene_gpu_right =
+        pack_scene_gpu(std::slice::from_ref(&sphere_for_eye(&right_packet)), &[], &[])
+            .shifted_by(right_packet.anchor.sub(right_packet.world_eye).as_f32());
+
+    let buffers = SceneBuffers::new_with_water_capability(&device, false);
+    let textures = SceneTextures::minimal(&device, &queue);
+    let graph =
+        pollster::block_on(ProFrameGraph::new(&device, ShaderProfile::Lab, &ShaderProgress::default()))
+            .expect("Lab primary graph");
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+
+    let (left_hit, right_hit) = capture_stereo_asymmetric_primary_ordered(
+        &device,
+        &queue,
+        &graph,
+        &frame,
+        &left_packet,
+        &right_packet,
+        &buffers,
+        &textures,
+        &scene_gpu_left,
+        &scene_gpu_right,
+    );
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    assert_ne!(left_hit, right_hit, "ordered per-eye submits must not alias primary buffers");
+    let (_, left_distance) = center_hit0(&left_hit, WIDTH, HEIGHT);
+    let (_, right_distance) = center_hit0(&right_hit, WIDTH, HEIGHT);
+    assert!((left_distance - right_distance).abs() > 0.002);
+    println!(
+        "Stereo ordered asymmetric PASS: parallax={:.4}",
+        (left_distance - right_distance).abs()
+    );
+}
+
 #[test]
 #[ignore = "Opt-in Vulkan stereo eye projection primary trace; AIR_GPU_BACKEND=vulkan; AIR_NATIVE_OPENXR_EYE_PROJECTION_GPU=1; no OpenXR runtime/HMD; primary readback only"]
 fn native_openxr_eye_projection_offscreen_gpu() {
@@ -338,13 +492,17 @@ fn native_openxr_eye_projection_offscreen_gpu() {
             .expect("Lab primary graph");
     device.push_error_scope(wgpu::ErrorFilter::Validation);
 
-    buffers.upload(&queue, &scene_gpu_left);
-    let left_hit = capture_primary_hit0(
-        &device, &queue, &graph, &frame, &left_packet, &buffers, &textures,
-    );
-    buffers.upload(&queue, &scene_gpu_right);
-    let right_hit = capture_primary_hit0(
-        &device, &queue, &graph, &frame, &right_packet, &buffers, &textures,
+    let (left_hit, right_hit) = capture_stereo_asymmetric_primary_ordered(
+        &device,
+        &queue,
+        &graph,
+        &frame,
+        &left_packet,
+        &right_packet,
+        &buffers,
+        &textures,
+        &scene_gpu_left,
+        &scene_gpu_right,
     );
     assert!(
         pollster::block_on(device.pop_error_scope()).is_none(),

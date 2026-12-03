@@ -327,6 +327,23 @@ fn validate_presentation_encode(frame: &FrameState) -> Result<(), String> {
     Ok(())
 }
 
+fn validate_openxr_stereo_target_extents(
+    internal: (u32, u32),
+    left_extent: (u32, u32),
+    right_extent: (u32, u32),
+) -> Result<(), GameplayEncodeError> {
+    let (render_w, render_h) = internal;
+    for &(width, height) in &[left_extent, right_extent] {
+        if width < render_w || height < render_h {
+            return Err(GameplayEncodeError::ExtentMismatch {
+                internal: (render_w, render_h),
+                target: (width, height),
+            });
+        }
+    }
+    Ok(())
+}
+
 fn validate_window_surface_extent(
     width: u32,
     height: u32,
@@ -1855,8 +1872,8 @@ impl GpuRenderer {
         Ok(GameplayEncodeOutput { submission_index })
     }
 
-    /// Host-owned OpenXR stereo display interval: locate, acquire/wait/import, dual-eye Pro encode,
-    /// queue wait, runtime release, projection `xrEndFrame`. Caller must already own a running session.
+    /// Host-owned OpenXR stereo display interval: locate, acquire/wait/import, ordered per-eye Pro
+    /// encode/submit, queue wait, runtime release, projection `xrEndFrame`. Caller must already own a running session.
     ///
     /// # Safety
     ///
@@ -2085,41 +2102,48 @@ impl GpuRenderer {
             });
         }
         let (render_w, render_h) = self.render_size(settings);
+        validate_openxr_stereo_target_extents(
+            (render_w, render_h),
+            left_extent,
+            right_extent,
+        )?;
+
         let pending_stochastic_tick =
             self.begin_gameplay_submission_stochastic_sample_tick(true, true);
-
-        let mut encoder = self
-            .device
-            .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                label: Some("xr-stereo-gameplay"),
-            });
-        let mut last_prepared = None;
 
         let targets: [(&wgpu::TextureView, (u32, u32)); 2] = [
             (&imported.left, left_extent),
             (&imported.right, right_extent),
         ];
+        let labels = ["xr-stereo-left", "xr-stereo-right"];
+        let mut last_prepared = None;
+        let mut last_submission = None;
+        let mut first_submission = None;
+
         for (eye, &(view, (width, height))) in targets.iter().enumerate() {
-            if width < render_w || height < render_h {
-                return Err(GameplayEncodeError::ExtentMismatch {
-                    internal: (render_w, render_h),
-                    target: (width, height),
+            let prepared = match self.prepare_gameplay_frame(
+                time,
+                GameplayViewCamera::Presentation(&cameras[eye], render_origin_world),
+                scene,
+                settings,
+                true,
+                GameplayTemporalPolicy::IsolatedEye,
+                gameplay,
+                rocket,
+                suppress_local_character,
+            ) {
+                Ok(prepared) => prepared,
+                Err(message) => {
+                    Self::fence_openxr_stereo_prior_submission(&self.device, first_submission);
+                    return Err(GameplayEncodeError::Encode(message));
+                }
+            };
+            let mut encoder = self
+                .device
+                .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                    label: Some(labels[eye]),
                 });
-            }
-            let prepared = self
-                .prepare_gameplay_frame(
-                    time,
-                    GameplayViewCamera::Presentation(&cameras[eye], render_origin_world),
-                    scene,
-                    settings,
-                    true,
-                    GameplayTemporalPolicy::IsolatedEye,
-                    gameplay,
-                    rocket,
-                    suppress_local_character,
-                )
-                .map_err(GameplayEncodeError::Encode)?;
-            self.encode_gameplay_into_encoder(
+            if let Err(message) = self.encode_gameplay_into_encoder(
                 &mut encoder,
                 &prepared,
                 &GameplayColorTarget {
@@ -2133,24 +2157,48 @@ impl GpuRenderer {
                 true,
                 GameplayTemporalPolicy::IsolatedEye,
                 None,
-            )
-            .map_err(GameplayEncodeError::Encode)?;
+            ) {
+                Self::fence_openxr_stereo_prior_submission(&self.device, first_submission);
+                return Err(GameplayEncodeError::Encode(message));
+            }
+            let finalize_profile = eye == targets.len() - 1;
+            if finalize_profile {
+                if let Some(slot) = prepared.profile_slot {
+                    let p = self.frame_profile.as_ref().unwrap();
+                    p.stamp(&mut encoder, 10);
+                    p.stamp(&mut encoder, 11);
+                    p.resolve(&mut encoder, slot);
+                }
+            }
+            let submission_index = self.queue.submit(Some(encoder.finish()));
+            if eye == 0 {
+                first_submission = Some(submission_index);
+            } else {
+                last_submission = Some(submission_index);
+            }
             last_prepared = Some(prepared);
         }
 
-        if let Some(slot) = last_prepared.as_ref().and_then(|p| p.profile_slot) {
-            self.frame_profile.as_ref().unwrap().stamp(&mut encoder, 10);
-            let p = self.frame_profile.as_ref().unwrap();
-            p.stamp(&mut encoder, 11);
-            p.resolve(&mut encoder, slot);
-        }
-
-        let submission_index = self.queue.submit(Some(encoder.finish()));
+        let submission_index = last_submission
+            .expect("stereo encode always submits left and right eyes");
         self.commit_gameplay_submission_stochastic_sample_tick(pending_stochastic_tick);
         if let Some(prepared) = last_prepared {
             self.commit_gameplay_frame_state(&prepared, true);
         }
         Ok(submission_index)
+    }
+
+    #[cfg(all(
+        feature = "openxr-vulkan",
+        any(target_os = "windows", target_os = "android")
+    ))]
+    fn fence_openxr_stereo_prior_submission(
+        device: &wgpu::Device,
+        prior: Option<wgpu::SubmissionIndex>,
+    ) {
+        if let Some(index) = prior {
+            device.poll(wgpu::Maintain::WaitForSubmissionIndex(index));
+        }
     }
 
     fn camera_for_presentation(
@@ -3212,6 +3260,42 @@ mod gameplay_encoding_tests {
     #[test]
     fn temporal_policies_stay_distinct_for_history_isolation() {
         assert_ne!(GameplayTemporalPolicy::Window, GameplayTemporalPolicy::IsolatedEye);
+    }
+
+    #[test]
+    fn openxr_stereo_target_extents_validates_both_eyes_before_submit() {
+        assert!(validate_openxr_stereo_target_extents(
+            (100, 100),
+            (200, 200),
+            (200, 200),
+        )
+        .is_ok());
+        let right_err = validate_openxr_stereo_target_extents(
+            (100, 100),
+            (200, 200),
+            (50, 200),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            right_err,
+            GameplayEncodeError::ExtentMismatch {
+                internal: (100, 100),
+                target: (50, 200),
+            }
+        ));
+        let left_err = validate_openxr_stereo_target_extents(
+            (100, 100),
+            (50, 200),
+            (200, 200),
+        )
+        .unwrap_err();
+        assert!(matches!(
+            left_err,
+            GameplayEncodeError::ExtentMismatch {
+                internal: (100, 100),
+                target: (50, 200),
+            }
+        ));
     }
 
     #[cfg(all(
