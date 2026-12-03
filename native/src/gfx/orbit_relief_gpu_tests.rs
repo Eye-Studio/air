@@ -17,8 +17,13 @@ const DISTANCE_TOLERANCE_M: f32 = 20.0;
 fn radial_view(radial: [f32; 3], altitude: f32, outward: bool) -> ViewState {
     let sign = if outward { 1.0 } else { -1.0 };
     let forward = radial.map(|v| v * sign);
-    let right = [1.0, 0.0, 0.0];
-    // right x forward: a consistent orthonormal camera basis at both axes.
+    let horizontal = radial[0].hypot(radial[2]);
+    let right = if horizontal > 0.0 {
+        [radial[2] / horizontal, 0.0, -radial[0] / horizontal]
+    } else {
+        [1.0, 0.0, 0.0]
+    };
+    // right x forward preserves an orthonormal camera basis, including the poles.
     let up = [
         right[1] * forward[2] - right[2] * forward[1],
         right[2] * forward[0] - right[0] * forward[2],
@@ -230,6 +235,14 @@ fn native_orbit_relief_trace_gpu() {
     // Production has analytic rings, not an off switch. North rays never cross
     // their equatorial band; the equatorial eye is BELOW the 200km ring so its
     // inward ray also cannot hit it. No authored primitives/terrain/water/actor.
+    let near_site = |label, lat: f64, lon: f64| {
+        let (sin_lat, cos_lat) = lat.to_radians().sin_cos();
+        let (sin_lon, cos_lon) = lon.to_radians().sin_cos();
+        let radial = [(cos_lat * sin_lon) as f32, sin_lat as f32, (cos_lat * cos_lon) as f32];
+        let altitude = 50_000.0;
+        let height = packet.coarse_height_at(lat, lon).expect("valid CPU relief site");
+        (label, radial_view(radial, altitude, false), Some(altitude - height), radial)
+    };
     for (label, view, expected, radial) in [
         (
             "NorthPole",
@@ -249,6 +262,9 @@ fn native_orbit_relief_trace_gpu() {
             None,
             [0.0, 1.0, 0.0],
         ),
+        near_site("DatelineEast", 23.0, 179.99),
+        near_site("DatelineWest", 23.0, -179.99),
+        near_site("NorthCap", 89.97, 150.0),
     ] {
         device.push_error_scope(wgpu::ErrorFilter::Validation);
         for texture in targets.textures() {

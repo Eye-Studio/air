@@ -2257,6 +2257,71 @@ mod tests {
     }
 
     #[test]
+    fn terrain_real_jolt_contact_matches_embedded_etopo_near_equator() {
+        let radius = 6_371_000.0;
+        let field = crate::world::default_relief::load_default_relief(radius).unwrap();
+        let height = |p: Vec3f64| {
+            let lat = p.y.atan2(p.x.hypot(p.z)).to_degrees();
+            let lon = p.x.atan2(p.z).to_degrees();
+            f64::from(field.coarse_height_at(lat, lon).unwrap())
+        };
+        let up = Vec3f64::new(0.0, 0.0, 1.0);
+        let origin = up.scale(radius + f64::from(field.coarse_height_at(0.0, 0.0).unwrap()));
+        let cells = 8;
+        let spacing = 32.0;
+        let min = -(cells as f64) * spacing * 0.5;
+        let mut heights = Vec::new();
+        // Independent fixture: intersect a local-up column with the actual radial field.
+        for z in 0..=cells {
+            for x in 0..=cells {
+                let base = origin.add(Vec3f64::new(min + x as f64 * spacing, -(min + z as f64 * spacing), 0.0));
+                let error = |y: f64| {
+                    let p = base.add(up.scale(y));
+                    p.length() - radius - height(p)
+                };
+                let (mut lo, mut hi) = (-32.0, 32.0);
+                assert!(error(lo) < 0.0 && error(hi) > 0.0);
+                for _ in 0..28 {
+                    let mid = (lo + hi) * 0.5;
+                    if error(mid) <= 0.0 { lo = mid; } else { hi = mid; }
+                }
+                heights.push(((lo + hi) * 0.5) as f32);
+            }
+        }
+        let patch = TerrainHeightfieldDesc {
+            origin, east: [1.0, 0.0, 0.0], up: up.to_array(), south: [0.0, -1.0, 0.0],
+            cells, spacing, min_x: min, min_z: min, heights,
+        };
+        let start = origin.add(Vec3f64::new(14.0, -11.0, 5.0));
+        let sphere_radius = 0.36;
+        let scene = SceneDesc {
+            boxes: vec![],
+            spheres: vec![SphereDesc {
+                center: start, velocity: [0.0; 3], radius: sphere_radius,
+                mass: 80.0, friction: 0.8, restitution: 0.0,
+            }],
+            gravity: 9.81, scene_revision: 1,
+        };
+        let mut world = JoltWorld::create().unwrap();
+        world.configure_radial_gravity(
+            PlanetBodyDesc { center: Vec3f64::new(0.0, 0.0, 0.0), radius }, scene.gravity,
+        ).unwrap();
+        world.configure_terrain(Some(patch)).unwrap();
+        world.rebuild_scene(&scene, start).unwrap();
+        world.set_player_index(0).unwrap();
+        for _ in 0..600 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        assert!(!world.planet_ground_included());
+        let resting = world.sphere_state(0).position;
+        let (gap, normal) = world.terrain_support(resting, f64::from(sphere_radius)).unwrap();
+        assert!(gap.abs() < 0.01, "Jolt mesh contact gap={gap}");
+        let contact = resting.sub(normal.scale(f64::from(sphere_radius)));
+        let residual = contact.length() - radius - height(contact);
+        assert!(residual.abs() < 0.05, "radial ETOPO contact residual={residual}");
+    }
+
+    #[test]
     fn terrain_real_jolt_below_planet_rest_and_rebase() {
         let (mut world, scene) = terrain_world(0.0, -9.0, 9.81);
         assert!(!world.planet_ground_included());

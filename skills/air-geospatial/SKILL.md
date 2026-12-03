@@ -149,6 +149,11 @@ seam reads and pole-cap collapse. Invalid coordinates return `Err`, not a sentin
 Unit tests cover synthetic cell centers, bilinear blends, ±180 wrap and poles;
 `default_relief.rs` compares the embedded ETOPO transfer against
 `engine/terrain/global-relief.mjs` `sampleHeight` with `1e-3 m` float tolerance.
+The same-packet GPU witness `native_orbit_relief_trace_gpu` agrees within
+0.26 m at both dateline sides and the north cap on RTX 3060 Ti Vulkan/DX12.
+The equatorial fixture `terrain_real_jolt_contact_matches_embedded_etopo_near_equator`
+settles a real Jolt sphere with a radial contact residual below 0.05 m and no
+base-radius plane. This is a test-only mesh, not gameplay terrain.
 **Invariant:** CPU height authority is decode-only on validated base packets; it
 does not publish GPU storage, physics shells or Jolt contacts.
 **Open gate:** atomic relief publication must precede gameplay collision parity;
