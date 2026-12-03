@@ -409,6 +409,17 @@ fallback. Metadata discovery is NOT load proof: actual HAL+Modules+Rocket image
 confirmed DXC, stages30..47s ->2..5s.123nativePASS22ignored; no bundled DLLs or
 universal subsecond compile guarantee. New GPU warmup test uses this same policy.
 
+Opt-in DX12 DXC compute bytecode disk cache (NOT default, NOT shipping): vendor
+`wgpu-hal` `dxc_bytecode_cache.rs` + `shader_compilation.rs` `compile_dxc`.
+`AIR_DXC_BYTECODE_CACHE_DIR` non-empty enables validated DXIL reuse for COMPUTE
+only; key = source + exact PCWSTR argv hash + once-per-container dxcompiler/dxil
+SHA-256 + validator flag; 128MiB dir cap, lock/tmp store. PSO and non-compute
+stages uncached. CPU DXC compile only (not CUDA GPU). Coordinator Orbit HDR gate
+on RTX3060Ti: hot ~25s vs ~95s no-cache prototype same HDR digest; wrong-key and
+two-process restore byte-stable. See docs/native-dxc-bytecode-cache.md; optional
+`AIR_DX12_COMPUTE_COMPILE_TIMING=1` phase logs in dx12/device.rs. Gameplay FPS
+and default enablement open.
+
 Ordinary Rocket composition: docs/native-rocket-gameplay-2026-10-26.md.
 SceneActors::Rocket loads exact mesh/SRGB mips/atlas instead of actor. Generic
 late rigid slot copies metric hits to distinct sampled input, uses owned depth,

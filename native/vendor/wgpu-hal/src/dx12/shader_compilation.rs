@@ -1,6 +1,7 @@
 use crate::auxil::dxgi::result::HResult;
 use std::ffi::CStr;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 use thiserror::Error;
 use windows::{
     core::{Interface, PCSTR, PCWSTR},
@@ -95,11 +96,19 @@ impl DxcObj for Dxc::IDxcValidator {
 #[derive(Debug)]
 struct DxcLib {
     lib: crate::dx12::DynLib,
+    path: PathBuf,
 }
 
 impl DxcLib {
     fn new_dynamic(lib_path: PathBuf) -> Result<Self, libloading::Error> {
-        unsafe { crate::dx12::DynLib::new(lib_path).map(|lib| Self { lib }) }
+        let path = lib_path.clone();
+        unsafe {
+            crate::dx12::DynLib::new(lib_path).map(|lib| Self { lib, path })
+        }
+    }
+
+    fn path(&self) -> &PathBuf {
+        &self.path
     }
 
     pub fn create_instance<T: DxcObj>(&self) -> Result<T, crate::DeviceError> {
@@ -144,6 +153,24 @@ pub(super) struct DxcContainer {
     // Also Has to be held onto for the lifetime of the device otherwise shaders will fail to validate.
     // Only needed when using dynamic linking.
     _dxil: Option<DxcLib>,
+    /// Disk-cache DLL identity; computed once per container when the cache is enabled.
+    dll_hashes_once: OnceLock<Option<super::dxc_bytecode_cache::DxcDllHashes>>,
+}
+
+fn dll_hashes_for_container(
+    dxc: Option<&DxcLib>,
+    dxil: Option<&DxcLib>,
+) -> Option<super::dxc_bytecode_cache::DxcDllHashes> {
+    if !super::dxc_bytecode_cache::cache_enabled() {
+        return None;
+    }
+    super::dxc_bytecode_cache::dll_hashes(dxc?.path(), dxil?.path())
+}
+
+impl DxcContainer {
+    pub(super) fn cached_dll_hashes(&self) -> Option<super::dxc_bytecode_cache::DxcDllHashes> {
+        self.dll_hashes_once.get().and_then(|v| *v)
+    }
 }
 
 #[derive(Debug, Error)]
@@ -168,12 +195,16 @@ pub(super) fn get_dynamic_dxc_container(
     let utils = dxc.create_instance::<Dxc::IDxcUtils>()?;
     let validator = dxil.create_instance::<Dxc::IDxcValidator>()?;
 
+    let dll_hashes_once = OnceLock::new();
+    let _ = dll_hashes_once.set(dll_hashes_for_container(Some(&dxc), Some(&dxil)));
+
     Ok(DxcContainer {
         compiler,
         utils,
         validator: Some(validator),
         _dxc: Some(dxc),
         _dxil: Some(dxil),
+        dll_hashes_once,
     })
 }
 
@@ -197,12 +228,16 @@ pub(super) fn get_static_dxc_container() -> Result<DxcContainer, crate::DeviceEr
                 ))
             })?;
 
+            let dll_hashes_once = OnceLock::new();
+            let _ = dll_hashes_once.set(dll_hashes_for_container(None, None));
+
             Ok(DxcContainer {
                 compiler,
                 utils,
                 validator: None,
                 _dxc: None,
                 _dxil: None,
+                dll_hashes_once,
             })
         }
     }
@@ -245,6 +280,48 @@ fn as_err_str(blob: &Dxc::IDxcBlobUtf8) -> Result<&str, crate::DeviceError> {
     let len = unsafe { blob.GetStringLength() };
     core::str::from_utf8(unsafe { core::slice::from_raw_parts(ptr.0, len) })
         .map_err(|_| crate::DeviceError::Unexpected)
+}
+
+fn validate_dxil_blob(
+    dxc_container: &DxcContainer,
+    blob: &Dxc::IDxcBlob,
+    stage_bit: wgt::ShaderStages,
+) -> Result<(), crate::PipelineError> {
+    if let Some(validator) = &dxc_container.validator {
+        let err_blob = {
+            let res = unsafe { validator.Validate(blob, Dxc::DxcValidatorFlags_InPlaceEdit) }
+                .into_device_result("Validate")?;
+
+            unsafe { res.GetErrorBuffer() }.into_device_result("GetErrorBuffer")?
+        };
+
+        let size = unsafe { err_blob.GetBufferSize() };
+        if size != 0 {
+            let err_blob = unsafe { dxc_container.utils.GetBlobAsUtf8(&err_blob) }
+                .into_device_result("GetBlobAsUtf8")?;
+            let err = as_err_str(&err_blob)?;
+            return Err(crate::PipelineError::Linkage(
+                stage_bit,
+                format!("DXC validation error: {err}"),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn blob_from_cached_dxil(
+    utils: &Dxc::IDxcUtils,
+    bytes: &[u8],
+) -> Result<Dxc::IDxcBlob, crate::DeviceError> {
+    let encoding = unsafe {
+        utils.CreateBlob(
+            bytes.as_ptr().cast(),
+            bytes.len() as u32,
+            Dxc::DXC_CP(0),
+        )
+    }
+    .into_device_result("CreateBlob")?;
+    encoding.cast().map_err(|_| crate::DeviceError::Unexpected)
 }
 
 pub(super) fn compile_dxc(
@@ -294,6 +371,34 @@ pub(super) fn compile_dxc(
         compile_args.push(Dxc::DXC_ARG_SKIP_OPTIMIZATIONS);
     }
 
+    let cache_key = if stage_bit == wgt::ShaderStages::COMPUTE {
+        dxc_container.cached_dll_hashes().map(|dlls| {
+            let argv_hash = super::dxc_bytecode_cache::hash_compile_argv(&compile_args);
+            super::dxc_bytecode_cache::cache_lookup_key(
+                source.as_bytes(),
+                argv_hash,
+                dlls,
+                dxc_container.validator.is_some(),
+            )
+        })
+    } else {
+        None
+    };
+
+    if let Some(key) = cache_key {
+        if let Some(dxil) = super::dxc_bytecode_cache::try_load(&key) {
+            match blob_from_cached_dxil(&dxc_container.utils, &dxil) {
+                Ok(blob) => {
+                    if validate_dxil_blob(dxc_container, &blob, stage_bit).is_ok() {
+                        return Ok(crate::dx12::CompiledShader::Dxc(blob));
+                    }
+                    super::dxc_bytecode_cache::drop_corrupt(&key);
+                }
+                Err(_) => super::dxc_bytecode_cache::drop_corrupt(&key),
+            }
+        }
+    }
+
     let buffer = Dxc::DxcBuffer {
         Ptr: source.as_ptr().cast(),
         Size: source.len(),
@@ -325,24 +430,13 @@ pub(super) fn compile_dxc(
 
     let blob = get_output::<Dxc::IDxcBlob>(&compile_res, Dxc::DXC_OUT_OBJECT)?;
 
-    if let Some(validator) = &dxc_container.validator {
-        let err_blob = {
-            let res = unsafe { validator.Validate(&blob, Dxc::DxcValidatorFlags_InPlaceEdit) }
-                .into_device_result("Validate")?;
+    validate_dxil_blob(dxc_container, &blob, stage_bit)?;
 
-            unsafe { res.GetErrorBuffer() }.into_device_result("GetErrorBuffer")?
-        };
-
-        let size = unsafe { err_blob.GetBufferSize() };
-        if size != 0 {
-            let err_blob = unsafe { dxc_container.utils.GetBlobAsUtf8(&err_blob) }
-                .into_device_result("GetBlobAsUtf8")?;
-            let err = as_err_str(&err_blob)?;
-            return Err(crate::PipelineError::Linkage(
-                stage_bit,
-                format!("DXC validation error: {err}"),
-            ));
-        }
+    if let Some(key) = cache_key {
+        let size = unsafe { blob.GetBufferSize() };
+        let ptr = unsafe { blob.GetBufferPointer() };
+        let bytes = unsafe { core::slice::from_raw_parts(ptr.cast(), size) };
+        super::dxc_bytecode_cache::try_store(&key, bytes);
     }
 
     Ok(crate::dx12::CompiledShader::Dxc(blob))

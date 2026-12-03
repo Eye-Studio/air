@@ -38,6 +38,7 @@ mod command;
 mod conv;
 mod descriptor;
 mod device;
+mod dxc_bytecode_cache;
 mod instance;
 mod shader_compilation;
 mod suballocation;

@@ -109,6 +109,10 @@ version = "0.6"
 [dependencies.rustc-hash]
 version = "1"
 
+[dependencies.sha2]
+version = "0.10"
+optional = true
+
 [dependencies.thiserror]
 version = "2"
 
@@ -142,6 +146,7 @@ dx12 = [
     "dep:bit-set",
     "dep:libloading",
     "dep:range-alloc",
+    "dep:sha2",
     "dep:windows-core",
     "gpu-allocator/d3d12",
     "naga/hlsl-out-if-target-windows",
