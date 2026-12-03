@@ -126,8 +126,15 @@ The horizon HDR comparison is intentionally not accepted as identical:
 12,084 additional primary hits, zero lost, common depths differ up to
 0.153 m. The existing independent CPU oracle validated 102 recovered
 samples (max surface residual 0.055 m, root delta 1.35 m). The coarse
-support CPU test covers 9,409 samples across the dateline. This is native
-fine QA geometry/cost evidence, not all recovered pixels, DX12, or FPS.
+support CPU test covers 9,409 samples across the dateline. Expanded
+oracle on actual captured buffers checked every recovered hit's radial
+residual: Vulkan 12,084, max 0.0577 m; DX12/DXC 12,112, max 0.0624 m;
+neither lost a previously resolved pixel. Independent first-root search
+over 102 samples per backend: max root deltas 1.3500 and 1.4339 m.
+Checking residuals is not a first-root proof for every pixel. The new
+Vulkan/DX12 masks still differ on 445 pixels (262 Vulkan-only, 183
+DX12-only); shared hit distances can differ by up to 0.5513 m. Do not
+claim cross-backend visual parity or FPS from these captures.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary

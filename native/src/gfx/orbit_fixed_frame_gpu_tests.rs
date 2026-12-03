@@ -95,6 +95,37 @@ fn etopo_horizon_recovered_pixels_match_cpu() {
     let scale = (f64::from(ETOPO_HORIZON_FOV).to_radians() * 0.5).tan();
     let origin = camera.pos.sub(scene.body_center_world());
     let radius = scene.gravity_body_radius_f64();
+    let ray = |x: u32, y: u32| {
+        let u = (f64::from(x) + 0.5 - f64::from(WIDTH) * 0.5) / f64::from(HEIGHT);
+        let v = (f64::from(HEIGHT) * 0.5 - f64::from(y) - 0.5) / f64::from(HEIGHT);
+        basis.forward.add(basis.right.scale(u * scale)).add(basis.up.scale(v * scale)).normalize()
+    };
+    let field_at = |dir: crate::math::Vec3, distance| {
+        let p = origin.add(dir.scale(distance));
+        let lat = p.y.atan2(p.x.hypot(p.z)).to_degrees();
+        let lon = p.x.atan2(p.z).to_degrees();
+        p.length() - radius - window.height_at(lat, lon).unwrap()
+    };
+    let mut recovered = 0;
+    let mut lost = 0;
+    let mut coverage_residual = 0.0_f64;
+    for y in 0..HEIGHT {
+        for x in 0..WIDTH {
+            let i = (y * WIDTH + x) as usize;
+            let before = depth(&baseline, i);
+            let after = depth(&candidate, i);
+            if before < 0. && after > 0. {
+                coverage_residual = coverage_residual.max(field_at(ray(x, y), f64::from(after)).abs());
+                recovered += 1;
+            } else if before > 0. && after < 0. {
+                lost += 1;
+            }
+        }
+    }
+    assert_eq!(lost, 0, "the candidate lost previously resolved pixels");
+    assert!(recovered > 0 && coverage_residual < 0.15,
+        "invalid recovered surface: count={recovered}, radial residual={coverage_residual:.4}m");
+    println!("ETOPO horizon CPU coverage: recovered={recovered}, lost={lost}, residual={coverage_residual:.4}m");
     let mut max_residual = 0.0_f64;
     let mut max_root_error = 0.0_f64;
     let mut count = 0;
@@ -107,15 +138,8 @@ fn etopo_horizon_recovered_pixels_match_cpu() {
         for y in [hits[1], hits[hits.len() / 2], hits[hits.len() - 2]] {
             let i = (y * WIDTH + x) as usize;
             let t = f64::from(depth(&candidate, i));
-            let u = (f64::from(x) + 0.5 - f64::from(WIDTH) * 0.5) / f64::from(HEIGHT);
-            let v = (f64::from(HEIGHT) * 0.5 - f64::from(y) - 0.5) / f64::from(HEIGHT);
-            let dir = basis.forward.add(basis.right.scale(u * scale)).add(basis.up.scale(v * scale)).normalize();
-            let field = |distance| {
-                let p = origin.add(dir.scale(distance));
-                let lat = p.y.atan2(p.x.hypot(p.z)).to_degrees();
-                let lon = p.x.atan2(p.z).to_degrees();
-                p.length() - radius - window.height_at(lat, lon).unwrap()
-            };
+            let dir = ray(x, y);
+            let field = |distance| field_at(dir, distance);
             let mut hi = (1..=12_500).map(|k| f64::from(k) * 8.)
                 .find(|&d| field(d) <= 0.).unwrap_or_else(|| panic!("CPU missed recovered pixel {x},{y}, GPU={t}m"));
             let mut lo = hi - 8.;
