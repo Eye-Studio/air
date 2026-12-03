@@ -63,7 +63,7 @@ struct TargetSpec {
 
 fn primary_specs() -> Result<Vec<TargetSpec>, String> {
     let contract: serde_json::Value = serde_json::from_str(include_str!(
-        "../../shaders/generated/ray-resource-contract.json"
+        concat!(env!("OUT_DIR"), "/air-shaders/ray-resource-contract.json")
     ))
     .map_err(|e| e.to_string())?;
     if contract["schemaVersion"] != 1

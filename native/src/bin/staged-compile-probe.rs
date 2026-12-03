@@ -54,9 +54,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         None,
     ))?;
     let catalog: serde_json::Value = serde_json::from_str(include_str!(
-        "../../shaders/generated/ray-staged-manifest.json"
+        concat!(env!("OUT_DIR"), "/air-shaders/ray-staged-manifest.json")
     ))?;
-    let generated = Path::new(env!("CARGO_MANIFEST_DIR")).join("shaders/generated");
+    let generated = Path::new(env!("OUT_DIR")).join("air-shaders");
     let mut count = 0;
     for graph in catalog["graphs"]
         .as_array()

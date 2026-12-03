@@ -18,7 +18,7 @@ impl PlumePass {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("shared-rocket-plume"),
             source: wgpu::ShaderSource::Wgsl(
-                include_str!("../../shaders/generated/rocket-plume.wgsl").into(),
+                include_str!(concat!(env!("OUT_DIR"), "/air-shaders/rocket-plume.wgsl")).into(),
             ),
         });
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {

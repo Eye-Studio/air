@@ -242,8 +242,11 @@ fn main() {
     println!("cargo:rerun-if-changed=../shaders/webgpu");
     println!("cargo:rerun-if-changed=../engine/water/wave-model.js");
 
+    let generated = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output")).join("air-shaders");
     let status = Command::new("node")
         .arg("tools/assemble-shaders.mjs")
+        .arg("--out-dir")
+        .arg(&generated)
         .current_dir(manifest)
         .status()
         .expect("failed to launch shader assembler (is node installed?)");
@@ -252,19 +255,19 @@ fn main() {
         panic!("shader assembly failed");
     }
 
-    validate_staged_wgsl(manifest);
-    validate_profile_wgsl(manifest);
-    validate_atomic_wgsl(manifest);
-    validate_mipmap_wgsl(manifest);
-    validate_exposure_meter_wgsl(manifest);
-    validate_character_wgsl(manifest);
-    validate_rigid_wgsl(manifest);
-    validate_plume_wgsl(manifest);
-    validate_local_fog_wgsl(manifest);
-    validate_global_relief_wgsl(manifest);
-    validate_cooperative_atmosphere_wgsl(manifest);
-    emit_post_abi(manifest);
-    compile_ray_wgsl_to_spirv(manifest);
+    validate_staged_wgsl(&generated);
+    validate_profile_wgsl(&generated);
+    validate_atomic_wgsl(&generated);
+    validate_mipmap_wgsl(&generated);
+    validate_exposure_meter_wgsl(&generated);
+    validate_character_wgsl(&generated);
+    validate_rigid_wgsl(&generated);
+    validate_plume_wgsl(&generated);
+    validate_local_fog_wgsl(&generated);
+    validate_global_relief_wgsl(&generated);
+    validate_cooperative_atmosphere_wgsl(&generated);
+    emit_post_abi(&generated);
+    compile_ray_wgsl_to_spirv(&generated);
     if env::var_os("CARGO_FEATURE_NATIVE_JOLT").is_some() {
         build_jolt_player_settings(manifest);
     }
@@ -343,10 +346,10 @@ fn struct_location_count(module: &naga::Module, name: &str) -> (u32, Vec<u32>) {
     (*span, locations)
 }
 
-fn validate_cooperative_atmosphere_wgsl(manifest: &Path) {
+fn validate_cooperative_atmosphere_wgsl(generated: &Path) {
     for (file, entry) in [("atmosphere-segment-cooperative.wgsl", "atmosphereCooperativeMain"),
         ("atmosphere-composite-cooperative.wgsl", "atmosphereMain")] {
-        let source = std::fs::read_to_string(manifest.join("shaders/generated").join(file))
+        let source = std::fs::read_to_string(generated.join(file))
             .expect("read cooperative atmosphere module");
         let module = naga::front::wgsl::parse_str(&source).expect("parse cooperative atmosphere segment");
         naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::all())
@@ -358,8 +361,8 @@ fn validate_cooperative_atmosphere_wgsl(manifest: &Path) {
     }
 }
 
-fn validate_global_relief_wgsl(manifest: &Path) {
-    let source = std::fs::read_to_string(manifest.join("shaders/generated/global-relief-trace.wgsl"))
+fn validate_global_relief_wgsl(generated: &Path) {
+    let source = std::fs::read_to_string(generated.join("global-relief-trace.wgsl"))
         .expect("read shared global relief trace");
     let module = naga::front::wgsl::parse_str(&source).expect("parse shared global relief trace");
     naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::default())
@@ -369,11 +372,11 @@ fn validate_global_relief_wgsl(manifest: &Path) {
     println!("cargo:warning=Validated shared opt-in global relief trace (not native runtime parity)");
 }
 
-fn validate_local_fog_wgsl(manifest: &Path) {
+fn validate_local_fog_wgsl(generated: &Path) {
     for path in ["../shaders/webgpu/local-fog-compose.mjs", "../shaders/webgpu/local-fog-volume.mjs", "../shaders/webgpu/local-fog-lighting.mjs", "../shaders/webgpu/local-fog-ray.mjs"] {
         println!("cargo:rerun-if-changed={path}");
     }
-    let source=std::fs::read_to_string(manifest.join("shaders/generated/local-fog-compose.wgsl")).expect("shared local fog source");
+    let source=std::fs::read_to_string(generated.join("local-fog-compose.wgsl")).expect("shared local fog source");
     let module=naga::front::wgsl::parse_str(&source).expect("parse shared local fog");
     naga::valid::Validator::new(naga::valid::ValidationFlags::all(),naga::valid::Capabilities::default())
         .validate(&module).expect("validate shared local fog");
@@ -384,9 +387,9 @@ fn validate_local_fog_wgsl(manifest: &Path) {
     println!("cargo:warning=Validated shared local fog WGSL/128B ABI (not native render integration)");
 }
 
-fn validate_plume_wgsl(manifest: &Path) {
+fn validate_plume_wgsl(generated: &Path) {
     println!("cargo:rerun-if-changed=../shaders/webgpu/rocket-plume.mjs");
-    let source=std::fs::read_to_string(manifest.join("shaders/generated/rocket-plume.wgsl")).expect("shared rocket plume");
+    let source=std::fs::read_to_string(generated.join("rocket-plume.wgsl")).expect("shared rocket plume");
     let module=naga::front::wgsl::parse_str(&source).expect("parse shared rocket plume");
     naga::valid::Validator::new(naga::valid::ValidationFlags::all(),naga::valid::Capabilities::default())
         .validate(&module).expect("validate shared rocket plume");
@@ -395,11 +398,11 @@ fn validate_plume_wgsl(manifest: &Path) {
         assert!(module.entry_points.iter().any(|e|e.name==name&&e.stage==stage));
     }
 }
-fn validate_rigid_wgsl(manifest: &Path) {
+fn validate_rigid_wgsl(generated: &Path) {
     for path in ["../shaders/webgpu/rigid-pro-surface.mjs", "../shaders/webgpu/rigid-surface.mjs"] {
         println!("cargo:rerun-if-changed={path}");
     }
-    let source = std::fs::read_to_string(manifest.join("shaders/generated/rigid-pro.wgsl"))
+    let source = std::fs::read_to_string(generated.join("rigid-pro.wgsl"))
         .expect("shared rigid Pro source");
     let module = naga::front::wgsl::parse_str(&source).expect("parse shared rigid Pro");
     naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::default())
@@ -413,8 +416,8 @@ fn validate_rigid_wgsl(manifest: &Path) {
     println!("cargo:warning=Validated shared rigid Pro WGSL/416B uniform/three MRTs (no GPU execution)");
 }
 
-fn validate_character_wgsl(manifest: &Path) {
-    let source = std::fs::read_to_string(manifest.join("shaders/generated/character.wgsl"))
+fn validate_character_wgsl(generated: &Path) {
+    let source = std::fs::read_to_string(generated.join("character.wgsl"))
         .expect("shared character surface source");
     let module = naga::front::wgsl::parse_str(&source).expect("parse shared character");
     naga::valid::Validator::new(
@@ -457,8 +460,8 @@ fn validate_character_wgsl(manifest: &Path) {
     );
 }
 
-fn validate_mipmap_wgsl(manifest: &Path) {
-    let source = std::fs::read_to_string(manifest.join("shaders/generated/mipmap.wgsl"))
+fn validate_mipmap_wgsl(generated: &Path) {
+    let source = std::fs::read_to_string(generated.join("mipmap.wgsl"))
         .expect("shared mipmap source");
     let module = naga::front::wgsl::parse_str(&source).expect("parse shared mipmap");
     naga::valid::Validator::new(
@@ -479,8 +482,8 @@ fn validate_mipmap_wgsl(manifest: &Path) {
     println!("cargo:warning=Validated shared mipmap WGSL (no GPU execution)");
 }
 
-fn validate_exposure_meter_wgsl(manifest: &Path) {
-    let source = std::fs::read_to_string(manifest.join("shaders/generated/exposure-meter.wgsl"))
+fn validate_exposure_meter_wgsl(generated: &Path) {
+    let source = std::fs::read_to_string(generated.join("exposure-meter.wgsl"))
         .expect("shared exposure meter source");
     let module = naga::front::wgsl::parse_str(&source).expect("parse shared exposure meter");
     naga::valid::Validator::new(
@@ -492,8 +495,7 @@ fn validate_exposure_meter_wgsl(manifest: &Path) {
     println!("cargo:warning=Validated shared exposure meter WGSL (no GPU execution)");
 }
 
-fn validate_atomic_wgsl(manifest: &Path) {
-    let generated = manifest.join("shaders/generated");
+fn validate_atomic_wgsl(generated: &Path) {
     let catalog: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(generated.join("ray-atomic-manifest.json"))
             .expect("atomic catalog"),
@@ -527,8 +529,7 @@ fn validate_atomic_wgsl(manifest: &Path) {
     );
 }
 
-fn emit_post_abi(manifest: &Path) {
-    let generated = manifest.join("shaders/generated");
+fn emit_post_abi(generated: &Path) {
     let mut expected = None;
     for file in ["post.wgsl", "post-tiles.wgsl"] {
         let source = std::fs::read_to_string(generated.join(file)).expect("read shared post WGSL");
@@ -588,8 +589,7 @@ fn emit_post_abi(manifest: &Path) {
     println!("cargo:warning=Derived native post ABI from shared WGSL and validated tile layout");
 }
 
-fn validate_profile_wgsl(manifest: &Path) {
-    let generated = manifest.join("shaders/generated");
+fn validate_profile_wgsl(generated: &Path) {
     let catalog: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(generated.join("ray-native-profiles.json"))
             .expect("read native shader profiles"),
@@ -656,8 +656,7 @@ fn validate_profile_wgsl(manifest: &Path) {
     println!("cargo:warning=Validated {count} native profile WGSL modules (no GPU execution)");
 }
 
-fn validate_staged_wgsl(manifest: &Path) {
-    let generated = manifest.join("shaders/generated");
+fn validate_staged_wgsl(generated: &Path) {
     let manifest_path = generated.join("ray-staged-manifest.json");
     let catalog: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(&manifest_path).expect("read staged shader manifest"),
@@ -744,12 +743,12 @@ fn validate_staged_wgsl(manifest: &Path) {
     );
 }
 
-fn compile_ray_wgsl_to_spirv(manifest: &Path) {
-    let wgsl_path = manifest.join("shaders/generated/ray.wgsl");
-    let spv_path = manifest.join("shaders/generated/ray.spv");
+fn compile_ray_wgsl_to_spirv(generated: &Path) {
+    let wgsl_path = generated.join("ray.wgsl");
+    let spv_path = generated.join("ray.spv");
     let source = std::fs::read_to_string(&wgsl_path).expect("read ray.wgsl");
     let module = naga::front::wgsl::parse_str(&source).expect("parse ray.wgsl");
-    validate_scene_abi(manifest, &module);
+    validate_scene_abi(generated, &module);
     let info = naga::valid::Validator::new(
         naga::valid::ValidationFlags::all(),
         naga::valid::Capabilities::default(),
@@ -769,9 +768,9 @@ fn compile_ray_wgsl_to_spirv(manifest: &Path) {
     );
 }
 
-fn validate_scene_abi(manifest: &Path, module: &naga::Module) {
+fn validate_scene_abi(generated: &Path, module: &naga::Module) {
     let abi: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(manifest.join("shaders/generated/ray-scene-abi.json"))
+        &std::fs::read_to_string(generated.join("ray-scene-abi.json"))
             .expect("read scene ABI"),
     )
     .expect("parse scene ABI");

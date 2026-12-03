@@ -255,3 +255,13 @@ test('native build watches authored shader inputs rather than generated outputs'
   assert.match(build, /rerun-if-changed=\.\.\/shaders\/webgpu/);
   assert.doesNotMatch(build, /println!\("cargo:rerun-if-changed=.*(?:generated|wgsl_path)/);
 });
+
+test('Cargo assembles and embeds shaders from its isolated output directory', () => {
+  const build = readFileSync(join(root, 'native/build.rs'), 'utf8');
+  const profile = readFileSync(join(root, 'native/src/gfx/shader_profile.rs'), 'utf8');
+  assert.match(build, /var_os\("OUT_DIR"\)[^\n]*\.join\("air-shaders"\)/);
+  assert.match(build, /\.arg\("--out-dir"\)\s*\.arg\(&generated\)/);
+  assert.match(build, /validate_profile_wgsl\(&generated\)/);
+  assert.match(profile, /env!\("OUT_DIR"\),\s*"\/air-shaders\/ray-native-profiles\.rs"/);
+  assert.doesNotMatch(build + profile, /shaders\/generated/);
+});

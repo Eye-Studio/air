@@ -11,6 +11,13 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Native shader build ownership: Cargo invokes the shared assembler with
+`--out-dir` pointing at its own `OUT_DIR/air-shaders`. Naga validators,
+embedded WGSL/SPIR-V, source catalogs, and ABI constants all read that same
+directory. Debug/release and different Cargo targets cannot replace each
+other's generated sources. The standalone assembler retains its explicit
+export behavior; Cargo never consumes the checkout's export directory.
+
 Post session reuse: ../../docs/post-session-cache-2026-11-12.md.
 Post/tile compute leaves use shared cache with per-owner post-await guards;
 exact-code validated modules are shared across entries and pinned by retained/

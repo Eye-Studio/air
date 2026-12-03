@@ -29,9 +29,9 @@ use std::error::Error;
 use wgpu::util::DeviceExt;
 
 fn shader() -> Result<String, Box<dyn Error>> {
-    let source = include_str!("../../shaders/generated/ray.wgsl");
+    let source = include_str!(concat!(env!("OUT_DIR"), "/air-shaders/ray.wgsl"));
     let abi: serde_json::Value =
-        serde_json::from_str(include_str!("../../shaders/generated/ray-scene-abi.json"))?;
+        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/air-shaders/ray-scene-abi.json")))?;
     let mut result = String::new();
     for name in ["FrameUniforms", "Sphere", "BoxPrim", "LineLightPrim"] {
         let marker = format!("struct {name} {{");

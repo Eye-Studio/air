@@ -64,7 +64,7 @@ fn all_exported_native_profiles_generate_hlsl() {
             check(format!("{profile:?}/{file}"), profile.source(file).unwrap());
         }
     }
-    check("rigid-pro".into(),include_str!("../../shaders/generated/rigid-pro.wgsl"));
+    check("rigid-pro".into(),include_str!(concat!(env!("OUT_DIR"), "/air-shaders/rigid-pro.wgsl")));
     assert!(checked.len() >= 100, "unexpectedly narrow shader coverage");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     println!(

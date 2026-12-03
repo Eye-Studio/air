@@ -156,8 +156,8 @@ fn native_forest_capture_gpu(){
     save(&output,&mut pins,"capture-source.rs.txt",include_str!("forest_capture_gpu_tests.rs").as_bytes());
     save(&output,&mut pins,"forest-scene.json",include_str!(concat!(env!("OUT_DIR"),"/forest-scene.json")).as_bytes());
     save(&output,&mut pins,"forest-mesh.bin",include_bytes!(concat!(env!("OUT_DIR"),"/forest-mesh.bin")));
-    save(&output,&mut pins,"rigid.wgsl",include_str!("../../shaders/generated/rigid-pro.wgsl").as_bytes());
-    save(&output,&mut pins,"fog.wgsl",include_str!("../../shaders/generated/local-fog-compose.wgsl").as_bytes());
+    save(&output,&mut pins,"rigid.wgsl",include_str!(concat!(env!("OUT_DIR"), "/air-shaders/rigid-pro.wgsl")).as_bytes());
+    save(&output,&mut pins,"fog.wgsl",include_str!(concat!(env!("OUT_DIR"), "/air-shaders/local-fog-compose.wgsl")).as_bytes());
     save(&output,&mut pins,"trace.wgsl",profile.trace_source().unwrap().as_bytes());
     for id in ["direct", "specular"] {
         for shader in profile.graph(id).unwrap()["stages"].as_array().unwrap() {

@@ -4,20 +4,20 @@ use crate::scene::{ActiveScene, GameSceneKind};
 
 mod generated {
     include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/shaders/generated/ray-native-profiles.rs"
+        env!("OUT_DIR"),
+        "/air-shaders/ray-native-profiles.rs"
     ));
 }
 mod full {
     include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/shaders/generated/ray-staged-sources.rs"
+        env!("OUT_DIR"),
+        "/air-shaders/ray-staged-sources.rs"
     ));
 }
 mod atomic {
     include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/shaders/generated/ray-atomic-sources.rs"
+        env!("OUT_DIR"),
+        "/air-shaders/ray-atomic-sources.rs"
     ));
 }
 
@@ -158,7 +158,7 @@ impl ShaderProfile {
     fn metadata(self) -> Result<serde_json::Value, String> {
         if self == Self::Full {
             let metadata: serde_json::Value = serde_json::from_str(include_str!(
-                "../../shaders/generated/ray-staged-manifest.json"
+                concat!(env!("OUT_DIR"), "/air-shaders/ray-staged-manifest.json")
             ))
             .map_err(|e| e.to_string())?;
             self.validate_global_relief_metadata(&metadata["params"])?;
@@ -166,7 +166,7 @@ impl ShaderProfile {
             return Ok(metadata);
         }
         let catalog: serde_json::Value = serde_json::from_str(include_str!(
-            "../../shaders/generated/ray-native-profiles.json"
+            concat!(env!("OUT_DIR"), "/air-shaders/ray-native-profiles.json")
         ))
         .map_err(|e| e.to_string())?;
         if catalog["schemaVersion"] != 1 {
@@ -236,7 +236,7 @@ impl ShaderProfile {
     }
     pub fn trace_source(self) -> Result<&'static str, String> {
         if self == Self::Full {
-            return Ok(include_str!("../../shaders/generated/ray-trace.wgsl"));
+            return Ok(include_str!(concat!(env!("OUT_DIR"), "/air-shaders/ray-trace.wgsl")));
         }
         let meta = self.metadata()?;
         self.source(meta["traceFile"].as_str().ok_or("Missing profile trace")?)
@@ -256,7 +256,7 @@ impl ShaderProfile {
     pub fn atomic_pass(self, id: &str) -> Result<serde_json::Value, String> {
         let meta = if self == Self::Full {
             serde_json::from_str(include_str!(
-                "../../shaders/generated/ray-atomic-manifest.json"
+                concat!(env!("OUT_DIR"), "/air-shaders/ray-atomic-manifest.json")
             ))
             .map_err(|e| e.to_string())?
         } else {

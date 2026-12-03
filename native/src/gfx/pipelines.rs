@@ -84,7 +84,7 @@ pub fn create_ray_render_pipeline(
 ) -> wgpu::RenderPipeline {
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("ray-shader"),
-        source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/ray.wgsl").into()),
+        source: wgpu::ShaderSource::Wgsl(include_str!(concat!(env!("OUT_DIR"), "/air-shaders/ray.wgsl")).into()),
     });
 
     let pipeline_layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
@@ -260,22 +260,22 @@ pub fn create_post_pipelines(
 ) -> PostPipelines {
     let post_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("post-shader"),
-        source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/post.wgsl").into()),
+        source: wgpu::ShaderSource::Wgsl(include_str!(concat!(env!("OUT_DIR"), "/air-shaders/post.wgsl")).into()),
     });
     let tile_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("post-tiles-shader"),
         source: wgpu::ShaderSource::Wgsl(
-            include_str!("../../shaders/generated/post-tiles.wgsl").into(),
+            include_str!(concat!(env!("OUT_DIR"), "/air-shaders/post-tiles.wgsl")).into(),
         ),
     });
     let blit_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("blit-shader"),
-        source: wgpu::ShaderSource::Wgsl(include_str!("../../shaders/generated/blit.wgsl").into()),
+        source: wgpu::ShaderSource::Wgsl(include_str!(concat!(env!("OUT_DIR"), "/air-shaders/blit.wgsl")).into()),
     });
     let upscale_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("shared-upscale"),
         source: wgpu::ShaderSource::Wgsl(
-            include_str!("../../shaders/generated/blit-upscale.wgsl").into(),
+            include_str!(concat!(env!("OUT_DIR"), "/air-shaders/blit-upscale.wgsl")).into(),
         ),
     });
 

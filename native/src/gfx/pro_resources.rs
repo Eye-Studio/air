@@ -12,7 +12,7 @@ pub struct ImageBinding {
 }
 pub fn image_bindings(pass: &str) -> Result<Vec<ImageBinding>, String> {
     let json: serde_json::Value = serde_json::from_str(include_str!(
-        "../../shaders/generated/ray-resource-contract.json"
+        concat!(env!("OUT_DIR"), "/air-shaders/ray-resource-contract.json")
     ))
     .map_err(|e| e.to_string())?;
     if json["schemaVersion"] != 1 || json["sceneGroup"] != 0 || json["targetGroup"] != 1 {

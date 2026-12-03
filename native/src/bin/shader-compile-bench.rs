@@ -43,7 +43,7 @@ fn main() {
         let s = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("ray-wgsl"),
             source: wgpu::ShaderSource::Wgsl(
-                include_str!("../../shaders/generated/ray.wgsl").into(),
+                include_str!(concat!(env!("OUT_DIR"), "/air-shaders/ray.wgsl")).into(),
             ),
         });
         eprintln!("step=create_shader_module done in {:.2}s", t.elapsed().as_secs_f64());
@@ -52,7 +52,7 @@ fn main() {
         eprintln!("step=create_shader_module source=SPIRV");
         let t = Instant::now();
         let s = device.create_shader_module(wgpu::include_spirv!(
-            "../../shaders/generated/ray.spv"
+            concat!(env!("OUT_DIR"), "/air-shaders/ray.spv")
         ));
         eprintln!("step=create_shader_module done in {:.2}s", t.elapsed().as_secs_f64());
         s

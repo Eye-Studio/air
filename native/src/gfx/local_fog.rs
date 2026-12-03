@@ -134,7 +134,7 @@ impl LocalFog {
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("shared-local-fog-compose"),
             source: wgpu::ShaderSource::Wgsl(
-                include_str!("../../shaders/generated/local-fog-compose.wgsl").into(),
+                include_str!(concat!(env!("OUT_DIR"), "/air-shaders/local-fog-compose.wgsl")).into(),
             ),
         });
         let visibility = wgpu::ShaderStages::COMPUTE;

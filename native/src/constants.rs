@@ -4,15 +4,15 @@ pub const MAX_LINE_LIGHTS: usize = 8;
 #[allow(dead_code)]
 pub mod scene_abi {
     include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/shaders/generated/ray-scene-abi.rs"
+        env!("OUT_DIR"),
+        "/air-shaders/ray-scene-abi.rs"
     ));
 }
 
 pub const UNIFORM_BUFFER_SIZE: usize = scene_abi::frame_uniforms::SIZE_BYTES;
 #[allow(dead_code)]
 pub mod post_abi {
-    include!(concat!(env!("CARGO_MANIFEST_DIR"),"/shaders/generated/post-abi.rs"));
+    include!(concat!(env!("OUT_DIR"),"/air-shaders/post-abi.rs"));
 }
 pub const SCENE_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 pub const FOCUS_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;

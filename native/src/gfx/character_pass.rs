@@ -21,7 +21,7 @@ impl CharacterPass {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("shared-character"),
             source: wgpu::ShaderSource::Wgsl(
-                include_str!("../../shaders/generated/character.wgsl").into(),
+                include_str!(concat!(env!("OUT_DIR"), "/air-shaders/character.wgsl")).into(),
             ),
         });
         let mut entries = vec![wgpu::BindGroupLayoutEntry {

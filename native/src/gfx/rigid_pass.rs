@@ -51,7 +51,7 @@ impl RigidPass {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("shared-rigid-pro"),
             source: wgpu::ShaderSource::Wgsl(
-                include_str!("../../shaders/generated/rigid-pro.wgsl").into(),
+                include_str!(concat!(env!("OUT_DIR"), "/air-shaders/rigid-pro.wgsl")).into(),
             ),
         });
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {

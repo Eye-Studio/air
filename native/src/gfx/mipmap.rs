@@ -35,7 +35,7 @@ impl MipmapPass {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("shared-mipmap"),
             source: wgpu::ShaderSource::Wgsl(
-                include_str!("../../shaders/generated/mipmap.wgsl").into(),
+                include_str!(concat!(env!("OUT_DIR"), "/air-shaders/mipmap.wgsl")).into(),
             ),
         });
         let layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {

@@ -261,7 +261,7 @@ fn native_direct_gpu() {
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("canonical-unsplit-direct-oracle"),
         source: wgpu::ShaderSource::Wgsl(
-            include_str!("../../shaders/generated/ray-direct.wgsl").into(),
+            include_str!(concat!(env!("OUT_DIR"), "/air-shaders/ray-direct.wgsl")).into(),
         ),
     });
     let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {

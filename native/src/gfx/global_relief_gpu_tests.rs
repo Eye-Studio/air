@@ -55,7 +55,7 @@ fn native_fine_relief_radial_gpu() {
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default(), None)).unwrap();
     let pipeline = checked(&device, "fine trace pipeline", || {
         let production = concat!(
-                include_str!("../../shaders/generated/ray-profiles/world-dry-fine-relief/ray-trace.wgsl"),
+                include_str!(concat!(env!("OUT_DIR"), "/air-shaders/ray-profiles/world-dry-fine-relief/ray-trace.wgsl")),
                 r#"
 @group(0) @binding(20) var<storage, read_write> qa: array<vec4f>;
 @compute @workgroup_size(1) fn fineRadialQa() {
@@ -413,7 +413,7 @@ fn native_global_relief_storage_gpu() {
     let pipeline = checked(&device, "actual generated relief shader pipeline", || {
         let source = format!(
             "{}\n{PROBE}",
-            include_str!("../../shaders/generated/global-relief-trace.wgsl")
+            include_str!(concat!(env!("OUT_DIR"), "/air-shaders/global-relief-trace.wgsl"))
         );
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("actual-global-relief-with-qa-entry"),
