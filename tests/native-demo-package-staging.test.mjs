@@ -23,6 +23,11 @@ const notices = [
 ];
 const assets = [
   'assets/earth_bmng_august_16384.jpg', 'assets/earth_black_marble_8192.jpg',
+  'assets/world/imagery/nasa-blue-marble/manifest.json',
+  'assets/world/imagery/nasa-blue-marble/7/127/47.jpg',
+  'assets/world/imagery/nasa-blue-marble/7/127/48.jpg',
+  'assets/world/imagery/nasa-blue-marble/7/128/47.jpg',
+  'assets/world/imagery/nasa-blue-marble/7/128/48.jpg',
   'assets/lab/floor_smoked_oak.png', 'assets/lab/wall_plaster.jpg',
   'assets/character/baked-v5/manifest.json',
   ...['position', 'normal', 'uv', 'skinIndex', 'skinWeight', 'indices']

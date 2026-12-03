@@ -13,6 +13,8 @@ export function nativeRuntimeAssets(character, materials, rocket) {
   };
   const files = [
     'assets/earth_bmng_august_16384.jpg', 'assets/earth_black_marble_8192.jpg',
+    'assets/world/imagery/nasa-blue-marble/manifest.json',
+    ...[127, 128].flatMap(x => [47, 48].map(y => `assets/world/imagery/nasa-blue-marble/7/${x}/${y}.jpg`)),
     'assets/lab/floor_smoked_oak.png', 'assets/lab/wall_plaster.jpg', base + 'manifest.json',
     ...['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].map(key => blob(character.mesh?.attributes?.[key]?.file)),
     blob(character.mesh?.indices?.file),

@@ -14,7 +14,14 @@ test('package closure follows only actual cooked buffers and authored materials,
   const args = sources();
   args[0].unrelated = { uri: '../../secret.txt' };
   const files = nativeRuntimeAssets(...args);
-  assert.equal(files.length, 16);
+  assert.equal(files.length, 21);
+  assert.deepEqual(files.filter(file => file.startsWith('assets/world/imagery/')), [
+    'assets/world/imagery/nasa-blue-marble/7/127/47.jpg',
+    'assets/world/imagery/nasa-blue-marble/7/127/48.jpg',
+    'assets/world/imagery/nasa-blue-marble/7/128/47.jpg',
+    'assets/world/imagery/nasa-blue-marble/7/128/48.jpg',
+    'assets/world/imagery/nasa-blue-marble/manifest.json',
+  ]);
   assert.deepEqual(files, [...new Set(files)].sort());
   assert.ok(files.includes('assets/character/textures/Normal.png'));
   assert.ok(!files.some(file => /reference-poses|Color.png|secret|fbx/i.test(file)));

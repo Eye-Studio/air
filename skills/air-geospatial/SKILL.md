@@ -120,8 +120,11 @@ Orbit has no terrain or treat shared WGSL/export tests as native gameplay proof.
 **Native indexed BMNG (release QA, single layer):** `native/src/world/indexed_bmng_imagery*.rs`
 verify CPU pyramid admission; `indexed_bmng_imagery_residency_host.rs` + `renderer.rs`
 publish layer 0 of binding 5 and pack `terrain_tile`. The single-layer delivery
-branch has no blend fields. **Split read-only roots:** `AIR_NATIVE_BMNG_DATA_ROOT` (absolute, tiles-lod
-pyramid only) via `native_bmng_data_root()`; packaged spawn overview quartet via
+branch has no blend fields. **Split read-only roots:** an absolute
+`AIR_NATIVE_BMNG_DATA_ROOT` points to a root with the indexed `tiles-lod` pack
+under its normal asset hierarchy. The runtime package includes the tracked
+overview manifest and four z7 tiles, not the full indexed pyramid.
+The loader uses `native_bmng_data_root()` for detail and
 `native_packaged_imagery_root()` (repo `assets/world/imagery/`, never the external BMNG
 install). Renderer does not hardcode QA drive letters; env unset falls back to packaged
 root for both. Camera nadir uses `body_fixed_geodetic_degrees` and z7 2×2
