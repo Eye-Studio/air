@@ -54,7 +54,10 @@ resident ETOPO and reflections. Vulkan at -2/0/15 degrees: 96,280 primary
 misses per view, 15/8/5 RGB pixels differ out of 256,000, at most one FP16
 step. Maximum absolute post-rounding deltas 6.10e-5/6.10e-5/4.88e-4;
 not bit-identical and not a pre-quantization error measurement.
-DX12 HDR, motion, multiple viewpoints, WebGPU and cold startup remain unqualified.
+DX12/DXC same fixed capture: 15/10/6 RGB pixels differ, at most one FP16 step
+each. Absolute maxima 1.22e-4/6.10e-5/1.95e-3; 1/0/6 pixels exceed 1e-4
+after quantization. Compare with `node tools/compare-etopo-hdr.mjs BASE CANDIDATE`.
+Motion, multiple viewpoints, WebGPU and cold startup remain unqualified.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
