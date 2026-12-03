@@ -103,7 +103,7 @@ test('cloud publication during field preparation never migrates field stages int
 
 test('actual frame dispatch delegates the atmosphere owner and never encodes baseline on top', () => {
   const source = read('rhi/webgpu-frame-targets.js'), start = source.indexOf('      dispatchProRender(');
-  const method = source.slice(start, source.indexOf('      dispose: destroyFrameTextures', start)).trim().replace(/,$/, '');
+  const method = source.slice(start, source.indexOf('      dispose()', start)).trim().replace(/,$/, '');
   const encoded = [], runtime = {}, scene = {}, views = {};
   const owner = { encode: value => encoded.push(value) };
   let creates = 0;
@@ -148,6 +148,31 @@ test('overview source cannot prepare or admit a full-relief field; detail upgrad
   assert.throws(()=>f.pro.setAerialFieldEnabled(true),/not ready/);
   assert.equal(f.events.filter(row=>row[0]==='field').length,0);
   await f.pro.stopCompilation();
+});
+
+test('regional Orbit reuses the pipeline bank for overview and fine v1, and isolates point v3', async()=>{
+  const {pro,events}=await fixture({globalRelief:true,reliefSourceCapability:'regional-v1'});
+  const regional=pro.pipelines;
+  const pipelineCount=()=>events.filter(row=>row[0]==='pipeline').length;
+  const initial=pipelineCount();
+  for(const capability of ['overview-v1','regional-v1']){
+    const tx=await pro.prepareReliefSourceCapability(capability);
+    tx.commit();
+    assert.equal(pro.reliefSourceCapability,'regional-v1');
+    assert.equal(pro.pipelines,regional);
+    assert.equal(pipelineCount(),initial);
+    tx.dispose();
+  }
+  const point=await pro.prepareReliefSourceCapability('single-point-v3');
+  assert.equal(pro.pipelines,regional);
+  assert.ok(pipelineCount()>initial);
+  point.commit();
+  assert.equal(pro.reliefSourceCapability,'single-point-v3');
+  assert.notEqual(pro.pipelines,regional);
+  point.rollback();
+  assert.equal(pro.pipelines,regional);
+  point.dispose();
+  await pro.stopCompilation();
 });
 
 test('regional, single and pair transport reuse one full-clear aerial pair without mixing source banks', async()=>{
@@ -245,7 +270,7 @@ test('late specialized aerial preparation drains on stop without runtime publica
 
 test('rejected views dispatch one canonical pass and never construct field owner or encode its passes',()=>{
   const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
-  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  const method=source.slice(start,source.indexOf('      dispose()',start)).trim().replace(/,$/,'');
   let fieldCreates=0,canonical=0,dispatches=0;const pipeline={};
   const context={targetWidth:25,targetHeight:13,aerialField:null,aerialComparison:null,device:{},currentViewSlot:0,
     window:{EngineWebGPUAerialField:{create(){fieldCreates++;assert.fail('ineligible field allocation');}}}};
@@ -283,7 +308,7 @@ test('comparison runtime is private preparation access, never enables presentati
 
 test('same-view comparison runs before canonical atmosphere without redirecting presentation bindings',()=>{
   const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender(');
-  const method=source.slice(start,source.indexOf('      dispose: destroyFrameTextures',start)).trim().replace(/,$/,'');
+  const method=source.slice(start,source.indexOf('      dispose()',start)).trim().replace(/,$/,'');
   const events=[],scene={},views={},pipeline={},runtime={},bindings={};
   const context={targetWidth:25,targetHeight:13,aerialField:null,device:{},currentViewSlot:1,
     generation:7,comparisonFrameSerial:12,

@@ -2,8 +2,12 @@
 //! Opt-in Orbit lossless PNG QA export: `AIR_NATIVE_ORBIT_TEXTURE_PNG_EXPORT=<existing-dir>`.
 //! Unset/`0`/`1` keep the historical decode+fingerprint-only behavior.
 #![allow(dead_code)]
+#[cfg(all(target_os = "windows", feature = "openxr-frame"))]
+use air_native::presentation;
 #[path = "../platform/mod.rs"]
 mod platform;
+#[path = "../world/mod.rs"]
+mod world;
 #[path = "../gfx/textures.rs"]
 mod textures;
 

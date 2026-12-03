@@ -220,5 +220,16 @@ ${solar.slice(solar.indexOf(begin), solar.indexOf(cloud))}      return sunShadow
       execution: `For each tile: ${stageOrder.join(' -> ')}; sky writes only miss radiance before solar/Beer; immutable scene snapshot.` } };
   }
 
-  window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage, splitSolarVisibility, splitGlassSkyStage });
+  /** Native compile-time QA may rewrite `directionalShadow` only in these solar stages. */
+  const DIRECTIONAL_SHADOW_QA_SOLAR_FILES = Object.freeze([
+    'glass-solar-lighting.wgsl',
+    'specular-solar-lighting.wgsl',
+  ]);
+
+  window.EngineLightingStageBuilder = Object.freeze({
+    splitLightingStage,
+    splitSolarVisibility,
+    splitGlassSkyStage,
+    DIRECTIONAL_SHADOW_QA_SOLAR_FILES,
+  });
 })();

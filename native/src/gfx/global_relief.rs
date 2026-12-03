@@ -8,6 +8,8 @@ pub(crate) struct ReliefSnapshot {
     pub buffer: wgpu::Buffer,
     pub packet: Option<Arc<GlobalReliefPacket>>,
     pub generation: u64,
+    /// Increments only when `buffer` is replaced; stable across same-buffer commits.
+    pub binding_epoch: u64,
 }
 
 pub(crate) struct PreparedRelief {
@@ -51,6 +53,7 @@ impl GlobalReliefStorage {
                 buffer,
                 packet: None,
                 generation: 0,
+                binding_epoch: 0,
             },
         })
     }
@@ -119,18 +122,49 @@ impl GlobalReliefStorage {
             .generation
             .checked_add(1)
             .ok_or("Global relief generation exhausted")?;
+        let buffer_replaced = prepared.buffer != self.active.buffer;
+        let binding_epoch = if buffer_replaced {
+            self.active
+                .binding_epoch
+                .checked_add(1)
+                .ok_or("Global relief binding epoch exhausted")?
+        } else {
+            self.active.binding_epoch
+        };
         self.active = ReliefSnapshot {
             buffer: prepared.buffer,
             packet: prepared.packet,
             generation,
+            binding_epoch,
         };
         Ok(())
+    }
+}
+
+pub(crate) fn next_binding_epoch(
+    current_epoch: u64,
+    buffer_replaced: bool,
+) -> Result<u64, String> {
+    if buffer_replaced {
+        current_epoch
+            .checked_add(1)
+            .ok_or_else(|| "Global relief binding epoch exhausted".into())
+    } else {
+        Ok(current_epoch)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn binding_epoch_advances_only_on_buffer_replacement() {
+        assert_eq!(next_binding_epoch(0, false).unwrap(), 0);
+        assert_eq!(next_binding_epoch(3, false).unwrap(), 3);
+        assert_eq!(next_binding_epoch(3, true).unwrap(), 4);
+        assert!(next_binding_epoch(u64::MAX, true).is_err());
+    }
 
     #[test]
     fn storage_limits_reject_before_allocation() {

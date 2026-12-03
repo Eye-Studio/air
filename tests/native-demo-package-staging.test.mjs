@@ -5,8 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
-import { stageNativeDemo } from '../tools/native-demo-package.mjs';
+import { DXC_COMPILER_DLL, DXC_VALIDATOR_DLL, stageNativeDemo } from '../tools/native-demo-package.mjs';
 import {
   ORBIT_WORLD_TEXTURE_MANIFEST_PURPOSE,
   ORBIT_WORLD_TEXTURE_PACKAGE_REL,
@@ -15,6 +16,7 @@ import {
 } from '../tools/helpers/orbit-world-texture-derivative-package.mjs';
 import { ORBIT_WORLD_TEXTURE_SOURCES } from '../tools/helpers/orbit-world-texture-prebake-contract.mjs';
 import { WEB_RUNTIME_FILES } from '../tools/web-runtime-inputs.mjs';
+import { EARTH_SPAWN_IMAGERY_MANIFEST_REL } from '../tools/helpers/earth-spawn-imagery-contract.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const notices = [
@@ -66,6 +68,27 @@ function windowsExecutable(normalName = 'KERNEL32.dll', delayName = 'USER32.DLL'
   bytes.writeUInt32LE(rva(raw + 0x400), raw + 0x104);
   bytes.write(delayName + '\0', raw + 0x400, 'ascii');
   return bytes;
+}
+
+function windowsX64DllByteTag(tag) {
+  const bytes = windowsExecutable();
+  const pe = bytes.readUInt32LE(0x3c);
+  bytes.writeUInt16LE(bytes.readUInt16LE(pe + 22) | 0x2000, pe + 22);
+  const marker = Buffer.from(`fixture:${tag}\n`);
+  marker.copy(bytes, 0x200);
+  return bytes;
+}
+
+async function writeDxcPairDirectory(directory, {
+  compilerBody = windowsX64DllByteTag('compiler'),
+  validatorBody = windowsX64DllByteTag('validator'),
+  compilerName = DXC_COMPILER_DLL,
+  validatorName = DXC_VALIDATOR_DLL,
+} = {}) {
+  await mkdir(directory, { recursive: true });
+  await writeFile(path.join(directory, compilerName), compilerBody);
+  await writeFile(path.join(directory, validatorName), validatorBody);
+  return { compilerBody, validatorBody };
 }
 
 async function fixture(t) {
@@ -166,6 +189,7 @@ test('stages the exact authored closure with persisted hashes and non-publicatio
   assert.deepEqual(manifest.dependencyAudit.vcRuntimeNames, []);
   assert.deepEqual(manifest.dependencyAudit.unclassifiedNames, []);
   assert.equal(manifest.orbitWorldTextureDerivatives, null);
+  assert.equal(manifest.earthSpawnImagery, null);
   const expected = [
     { path: 'GROUND.exe', source: f.executable, kind: 'executable' },
     ...assets.map(id => ({ path: id, source: path.join(f.sourceRoot, id), kind: 'asset' })),
@@ -329,6 +353,219 @@ test('orbit jpeg-only omits derivatives; missing pins fail closed without jpeg-o
     /ENOENT|not a directory|Absolute export directory required|no such file/i,
   );
   await assertAbsent(path.join(f.directory, 'package-missing-pins'));
+});
+
+test('default staging omits Earth spawn imagery; opt-in adds manifest and quartet only', async t => {
+  const f = await fixture(t);
+  const defaultManifest = await stageNativeDemo(f);
+  assert.equal(defaultManifest.earthSpawnImagery, null);
+  assert.equal(
+    defaultManifest.entries.filter(entry => entry.kind === 'earth-spawn-imagery').length,
+    0,
+  );
+  const repoRoot = fileURLToPath(new URL('../', import.meta.url));
+  const manifest = JSON.parse(await readFile(path.join(repoRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL), 'utf8'));
+  for (const key of ['imagery/7/127/47', 'imagery/7/127/48', 'imagery/7/128/47', 'imagery/7/128/48']) {
+    const rel = manifest.tiles[key].file.replace(/^\//, '');
+    const from = path.join(repoRoot, 'assets/world/imagery/nasa-blue-marble', rel);
+    const to = path.join(f.sourceRoot, 'assets/world/imagery/nasa-blue-marble', rel);
+    await mkdir(path.dirname(to), { recursive: true });
+    await writeFile(to, await readFile(from));
+  }
+  await writeFile(
+    path.join(f.sourceRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL),
+    await readFile(path.join(repoRoot, EARTH_SPAWN_IMAGERY_MANIFEST_REL)),
+  );
+  const destination = path.join(f.directory, 'package-earth-spawn');
+  const withSpawn = await stageNativeDemo({
+    ...f,
+    destination,
+    earthSpawnImagery: true,
+  });
+  assert.ok(withSpawn.earthSpawnImagery);
+  assert.equal(withSpawn.earthSpawnImagery.files.length, 5);
+  const spawnPaths = withSpawn.entries
+    .filter(entry => entry.kind === 'earth-spawn-imagery')
+    .map(entry => entry.path)
+    .sort();
+  assert.deepEqual(spawnPaths, withSpawn.earthSpawnImagery.files.map(file => file.path).sort());
+  await assert.rejects(
+    lstat(path.join(destination, 'assets/world/imagery/nasa-blue-marble/7/134/31.jpg')),
+    { code: 'ENOENT' },
+  );
+});
+
+test('default staging omits dxc runtime dll pair beside GROUND.exe', async t => {
+  const f = await fixture(t);
+  const manifest = await stageNativeDemo({ ...f, orbitJpegOnly: true });
+  assert.equal(manifest.dxcRuntimePair, null);
+  assert.equal(manifest.entries.filter(entry => entry.kind === 'dxc-runtime').length, 0);
+  await assert.rejects(lstat(path.join(f.destination, DXC_COMPILER_DLL)), { code: 'ENOENT' });
+  await assert.rejects(lstat(path.join(f.destination, DXC_VALIDATOR_DLL)), { code: 'ENOENT' });
+});
+
+test('dxc runtime opt-in stages validated pair beside GROUND.exe with manifest names only', async t => {
+  const f = await fixture(t);
+  const dxcDir = path.join(f.directory, 'dxc-redist');
+  const bodies = await writeDxcPairDirectory(dxcDir);
+  const destination = path.join(f.directory, 'package-with-dxc');
+  const manifest = await stageNativeDemo({
+    ...f,
+    destination,
+    orbitJpegOnly: true,
+    dxcRuntimeDir: dxcDir,
+  });
+  assert.equal(manifest.publicationReady, false);
+  assert.ok(manifest.dxcRuntimePair);
+  assert.equal(manifest.dxcRuntimePair.files.length, 2);
+  assert.deepEqual(manifest.dxcRuntimePair.files.map(row => row.name), [DXC_COMPILER_DLL, DXC_VALIDATOR_DLL]);
+  assert.ok(manifest.dxcRuntimePair.files.every(row => typeof row.bytes === 'number' && /^[0-9a-f]{64}$/.test(row.sha256)));
+  assert.ok(!JSON.stringify(manifest.dxcRuntimePair).includes(dxcDir));
+  const dxcEntries = manifest.entries.filter(entry => entry.kind === 'dxc-runtime').sort((a, b) => a.path.localeCompare(b.path));
+  assert.equal(dxcEntries.length, 2);
+  const compiler = await readFile(path.join(destination, DXC_COMPILER_DLL));
+  const validator = await readFile(path.join(destination, DXC_VALIDATOR_DLL));
+  assert.deepEqual(compiler, bodies.compilerBody);
+  assert.deepEqual(validator, bodies.validatorBody);
+  for (const entry of dxcEntries) {
+    const staged = entry.path === DXC_COMPILER_DLL ? compiler : validator;
+    assert.deepEqual(entry, {
+      path: entry.path,
+      kind: 'dxc-runtime',
+      bytes: staged.length,
+      sha256: sha256(staged),
+    });
+  }
+});
+
+test('dxc runtime opt-in rejects relative, overlap, incomplete, non-dll and wrong-bitness before output', async t => {
+  const f = await fixture(t);
+  const dxcDir = path.join(f.directory, 'dxc-redist');
+  await writeDxcPairDirectory(dxcDir);
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-dxc-relative'),
+      orbitJpegOnly: true,
+      dxcRuntimeDir: 'relative/dxc',
+    }),
+    /absolute path when provided/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-dxc-relative'));
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(dxcDir, 'nested-package'),
+      orbitJpegOnly: true,
+      dxcRuntimeDir: dxcDir,
+    }),
+    /overlap|DXC/,
+  );
+  await assertAbsent(path.join(dxcDir, 'nested-package'));
+  const incomplete = path.join(f.directory, 'dxc-incomplete');
+  await mkdir(incomplete, { recursive: true });
+  await writeFile(path.join(incomplete, DXC_COMPILER_DLL), windowsX64DllByteTag('only-compiler'));
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-dxc-incomplete'),
+      orbitJpegOnly: true,
+      dxcRuntimeDir: incomplete,
+    }),
+    /DXC|ENOENT/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-dxc-incomplete'));
+  const wrongShape = path.join(f.directory, 'dxc-wrong-shape');
+  const exeOnly = windowsExecutable();
+  await writeDxcPairDirectory(wrongShape, {
+    compilerBody: exeOnly,
+    validatorBody: windowsX64DllByteTag('validator'),
+  });
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-dxc-exe'),
+      orbitJpegOnly: true,
+      dxcRuntimeDir: wrongShape,
+    }),
+    /IMAGE_FILE_DLL|PE32\+ DLL/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-dxc-exe'));
+  const wrongArch = path.join(f.directory, 'dxc-x86');
+  const x86 = windowsX64DllByteTag('x86');
+  const pe = x86.readUInt32LE(0x3c);
+  x86.writeUInt16LE(0x14c, pe + 4);
+  await writeDxcPairDirectory(wrongArch, {
+    compilerBody: x86,
+    validatorBody: windowsX64DllByteTag('validator-x64'),
+  });
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-dxc-x86'),
+      orbitJpegOnly: true,
+      dxcRuntimeDir: wrongArch,
+    }),
+    /x64 PE32\+ DLL/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-dxc-x86'));
+});
+
+test('default staging omits bmng tiles-lod pyramid', async t => {
+  const f = await fixture(t);
+  const manifest = await stageNativeDemo(f);
+  assert.equal(manifest.bmngTilesLod, null);
+  assert.equal(manifest.entries.filter(entry => entry.kind === 'bmng-tiles-lod').length, 0);
+  await assert.rejects(
+    lstat(path.join(f.destination, 'assets/world/imagery/nasa-bmng-august/tiles-lod/manifest.json')),
+    { code: 'ENOENT' },
+  );
+});
+
+test('bmng tiles-lod opt-in rejects overlap and invalid sources before output', async t => {
+  const f = await fixture(t);
+  const packDir = path.join(f.directory, 'bmng-pack');
+  await mkdir(packDir, { recursive: true });
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(packDir, 'nested-package'),
+      bmngTilesLodDir: packDir,
+    }),
+    /overlap|Pyramid|Incomplete|bmng tiles-lod/,
+  );
+  await assertAbsent(path.join(packDir, 'nested-package'));
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-bmng-relative'),
+      bmngTilesLodDir: 'relative/tiles-lod',
+    }),
+    /absolute path when provided/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-bmng-relative'));
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-bmng-empty'),
+      bmngTilesLodDir: packDir,
+    }),
+    /Pyramid|Incomplete|ENOENT|bmng tiles-lod/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-bmng-empty'));
+});
+
+test('earth spawn opt-in fails closed when quartet is incomplete', async t => {
+  const f = await fixture(t);
+  await assert.rejects(
+    stageNativeDemo({
+      ...f,
+      destination: path.join(f.directory, 'package-earth-spawn-missing'),
+      earthSpawnImagery: true,
+    }),
+    /missing tile|ENOENT|spawn imagery/,
+  );
+  await assertAbsent(path.join(f.directory, 'package-earth-spawn-missing'));
 });
 
 test('static CRT requirement rejects normal and delay VC imports before creating output', async t => {

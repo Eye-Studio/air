@@ -19,7 +19,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
   let primary = initial, residentKey = null, desiredKey = null;
   let loading = null, pending = null, ready = null;
   let generation = 0, disposed = false, error = null, failedKey;
-  let residentField = initial.relief, previousPoint = null;
+  let residentField = initial.relief, previousPoint = null, retryResident = false;
   let viewSurface = Object.freeze({ relief: initial.relief, packet: initial.packet });
   let preparing = null;
   const preparationJobs = new Set(), cleanupFailures = [];
@@ -84,7 +84,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
         // Actor/Jolt publication has already installed this primary GPU packet.
         invalidate(); primary = next; residentField = next.relief;
         viewSurface = Object.freeze({ relief: next.relief, packet: next.packet });
-        previousPoint = null; residentKey = null; desiredKey = null;
+        previousPoint = null; residentKey = null; desiredKey = null; retryResident = false;
       }
       const plan = fineReliefPlan(lat, lon);
       if (!Number.isFinite(distance) || distance < 0) throw RangeError('Camera relief view distance');
@@ -97,18 +97,19 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
       const pointKey = point && point.key !== primary.relief.pointRegion?.key ? point.key : null;
       const key = pointKey ? `${fineKey ?? 'actor'}|${pointKey}` : fineKey;
       desiredKey = key;
-      if (key === residentKey) {
+      if (ready?.key === key) return 'ready';
+      if (pending?.key === key || loading?.key === key && !loading.controller.signal.aborted) return 'loading';
+      if (key === residentKey && !(retryResident && pointKey)) {
         if (pending || ready || preparing || loading && !loading.controller.signal.aborted) invalidate();
         return 'resident';
       }
-      if (ready?.key === key) return 'ready';
-      if (pending?.key === key || loading?.key === key && !loading.controller.signal.aborted) return 'loading';
       if (failedKey === key) return 'failed';
       invalidate();
       if (key === null) {
         ready = { key, primary, generation, field: primary.relief, packet: primary.packet };
         return 'ready';
       }
+      retryResident = false;
       pending = { key, primary, geo: { lat, lon, point: pointKey ? point : null }, generation, controller: new AbortController() };
       start(); return 'loading';
     },
@@ -169,6 +170,7 @@ export function createReliefCameraResidency({ initial, radius, load, disposeLoad
     retry() {
       if (disposed) throw Error('Camera relief residency disposed');
       retryLoader?.(); error = null; failedKey = undefined;
+      retryResident = !protectPrimary && !!residentKey && !residentField.pointField;
     },
     pointFrames(frame) { return residentField.pointFrames?.(frame) ?? null; },
     viewSurface() { return viewSurface; },

@@ -2,12 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import readline from 'node:readline';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { access, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { validateRequest, assertDelegationContext, changedFiles, cursorPermissions, baseline, pruneSnapshotFiles } from '../tools/air-agents.mjs';
+import {
+  validateRequest, assertDelegationContext, changedFiles, cursorPermissions, baseline, pruneSnapshotFiles,
+  isEvidencePath, snapshotIncludesPath, dirtyPaths, assertCleanExcludedSnapshotPaths,
+  materializeSnapshotWorktree, SNAPSHOT_SPARSE_PATTERNS,
+} from '../tools/air-agents.mjs';
 
 test('snapshot removes HEAD files absent from a nested source index', async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'air-snapshot-'));
@@ -96,9 +100,63 @@ test('delegation rejects path escape and unbounded requests', () => {
   assert.throws(() => validateRequest({ ...request, timeoutSeconds: 999999 }));
   assert.throws(() => validateRequest({ ...request, role: 'unknown' }));
   assert.deepEqual(validateRequest(request).allowedFiles, []);
+  assert.equal(validateRequest(request).snapshot, 'default');
+});
+test('default snapshot omits evidence paths unless snapshot=full', () => {
+  assert.equal(isEvidencePath('docs/evidence/x.bin'), true);
+  assert.equal(snapshotIncludesPath('default', 'docs/evidence/x.bin'), false);
+  assert.equal(snapshotIncludesPath('full', 'docs/evidence/x.bin'), true);
+  assert.deepEqual(SNAPSHOT_SPARSE_PATTERNS, ['/*', '!/docs/evidence/']);
+  assert.throws(() => validateRequest({
+    ...request, mode: 'edit', allowedFiles: ['docs/evidence/receipt.json'],
+  }), /snapshot:'full'/);
+  assert.equal(validateRequest({
+    ...request, mode: 'edit', allowedFiles: ['docs/evidence/receipt.json'], snapshot: 'full',
+  }).snapshot, 'full');
+  assert.throws(() => validateRequest({ ...request, snapshot: 'partial' }));
 });
 test('snapshot scope detects creations, modifications and deletions', () => {
   assert.deepEqual(changedFiles({ a: '1', b: '2', d: '4' }, { a: '3', c: '5', d: '4' }), ['a', 'b', 'c']);
+});
+test('sparse default materialize omits evidence; full opt-in keeps it; dirty excluded rejects', async () => {
+  const cwd = await mkdtemp(path.join(tmpdir(), 'air-sparse-'));
+  const git = (...args) => promisify(execFile)('git', ['-C', cwd, ...args], { windowsHide: true });
+  const worktrees = [];
+  try {
+    await git('init');
+    await git('config', 'user.email', 'air@example.com');
+    await git('config', 'user.name', 'air');
+    await writeFile(path.join(cwd, 'kept.txt'), 'keep');
+    await mkdir(path.join(cwd, 'docs', 'evidence'), { recursive: true });
+    await writeFile(path.join(cwd, 'docs', 'evidence', 'blob.bin'), 'evidence');
+    await git('add', '-A');
+    await git('commit', '-m', 'fixture');
+    const head = (await git('rev-parse', 'HEAD')).stdout.trim();
+
+    const sparse = path.join(cwd, 'wt-default');
+    worktrees.push(sparse);
+    await materializeSnapshotWorktree(cwd, sparse, head, 'default');
+    await access(path.join(sparse, 'kept.txt'));
+    await assert.rejects(access(path.join(sparse, 'docs', 'evidence', 'blob.bin')), { code: 'ENOENT' });
+
+    const full = path.join(cwd, 'wt-full');
+    worktrees.push(full);
+    await materializeSnapshotWorktree(cwd, full, head, 'full');
+    await access(path.join(full, 'docs', 'evidence', 'blob.bin'));
+
+    await assertCleanExcludedSnapshotPaths(cwd, 'default');
+    await writeFile(path.join(cwd, 'docs', 'evidence', 'blob.bin'), 'dirty');
+    assert.ok((await dirtyPaths(cwd)).includes('docs/evidence/blob.bin'));
+    await assert.rejects(assertCleanExcludedSnapshotPaths(cwd, 'default'), /Excluded snapshot paths changed/);
+    await assertCleanExcludedSnapshotPaths(cwd, 'full');
+  } finally {
+    for (const wt of worktrees) {
+      await promisify(execFile)('git', ['-C', cwd, 'worktree', 'remove', '--force', wt], { windowsHide: true }).catch(() => {});
+    }
+    assert.ok(path.resolve(cwd).startsWith(path.resolve(tmpdir()) + path.sep));
+    assert.ok(path.basename(cwd).startsWith('air-sparse-'));
+    await rm(cwd, { recursive: true, force: true });
+  }
 });
 test('MCP handshake and tool discovery use clean JSON-RPC stdout', async () => {
   const child = spawn(process.execPath, ['tools/air-agents.mjs', 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });

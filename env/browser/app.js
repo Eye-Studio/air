@@ -6,7 +6,7 @@
 function shouldUseProgressiveCore({ scene, rocketMission, precisionQA, hostname, search }) {
   const params = new URLSearchParams(search);
   if (precisionQA || params.get('progressiveCore') === '0') return false;
-  if (scene === 'earth') return true;
+  if (scene === 'earth' || scene === 'orbit') return true;
   return params.get('framePerf') === '1'
     && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
     && params.get('progressiveCore') === '1';
@@ -1767,19 +1767,32 @@ async function initRHI() {
   const initialReliefSourcePolicy = window.EngineReliefSourcePolicy.choose({
     precisionQA, globalRelief: planetReliefPolicy.global,
     packet: globalReliefPayload?.packet, location,
-    ordinaryAdaptive: ACTIVE_SCENE === 'earth' && waterBodies.length === 0,
+    ordinaryAdaptive: (ACTIVE_SCENE === 'earth' || ACTIVE_SCENE === 'orbit') && waterBodies.length === 0,
+    deferredOverview: ACTIVE_SCENE === 'orbit',
   });
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
-    atmosphereQueryBudget: ACTIVE_SCENE === 'earth' && planetReliefPolicy.global
+    atmosphereQueryBudget: (ACTIVE_SCENE === 'earth'
+      || ((ACTIVE_SCENE === 'orbit' || ACTIVE_SCENE === 'rocket') && framePerfEnabled
+        && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && new URLSearchParams(location.search).get(
+          ACTIVE_SCENE === 'orbit' ? 'orbitAtmosphereBudgetQA' : 'rocketAtmosphereBudgetQA',
+        ) === '1'))
+      && planetReliefPolicy.global
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'
       ? window.EngineAtmosphereQueryBudget.DEFAULT_ERROR : 0,
-    adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
-      && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
-        && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-        && new URLSearchParams(location.search).get('aerialAuto') === '1'),
+    adaptiveAerialField: !precisionQA && (
+      (!rocketMission && ACTIVE_SCENE === 'earth' && adaptiveAtmosphereCheckbox.checked)
+      || (framePerfEnabled && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+        && ((!rocketMission && ACTIVE_SCENE === 'earth'
+          && new URLSearchParams(location.search).get('aerialAuto') === '1')
+          || (planetReliefPolicy.global && waterBodies.length === 0 && !forcePrimaryTransmission
+            && ((!rocketMission && ACTIVE_SCENE === 'orbit'
+              && new URLSearchParams(location.search).get('aerialAuto') === '1')
+              || (Boolean(rocketMission) && ACTIVE_SCENE === 'rocket'
+                && new URLSearchParams(location.search).get('rocketAerialFieldQA') === '1')))))),
     lazyPrimaryTransmission,
     reliefSourcePolicy: initialReliefSourcePolicy.mode,
     reliefSourceCapability: initialReliefSourcePolicy.capability,
@@ -1808,6 +1821,11 @@ async function initRHI() {
       && new URLSearchParams(location.search).get('glassSkyStage') === '1'
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     worldGeometry: sceneMode !== 'lab-room' || forceWorldGeometry,
+    reconstructedGlassQA: ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('reconstructedGlassQA') === '1'
+      && new URLSearchParams(location.search).get('glassSkyStage') !== '1'
+      && Boolean(orbitalRing) && waterBodies.length === 0 && !forcePrimaryTransmission,
     globalRelief: planetReliefPolicy.global,
     cloudTransport: cloudLayer.enabled === true,
     lazyCloudTransport: true,
@@ -3689,6 +3707,8 @@ function render(timeMs) {
         renderWidth, renderHeight, displayWidth: canvas.width, displayHeight: canvas.height,
         pixelScale: Math.max(1, Math.min(4, pixelScale)), stereo: presentedViews.length > 1, fov: effectiveFov, cameraHeight,
         reliefCurrent: reliefStatus?.current, reliefRequested: reliefStatus?.requested, reliefState: reliefStatus?.state,
+        coreCompilation: rhi.getCoreCompilationStatus?.()?.state,
+        reflectionCompilation: rhi.getReflectionCompilationStatus?.()?.base,
         viewReliefSchema: (planetCameraRelief?.viewSurface() ?? globalReliefPayload)?.packet?.[0],
       },
       worldPhases: cpuWorldPhases,
@@ -4076,8 +4096,24 @@ async function boot() {
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
     if (geographicView) applyGeographicFreeCamera(geographicView);
-    if (sceneMode === 'earth') window.EngineGeographicCameraQA?.install({
+    if (sceneMode === 'earth' || sceneMode === 'orbit') window.EngineGeographicCameraQA?.install({
       location, document, signal: sceneLifetime.signal,
+      aerialBenchmark: framePerf && rhi?.setAdaptiveAerialFieldEnabled ? {
+        select(enabled) {
+          rhi.setAdaptiveAerialFieldEnabled(enabled);
+          scheduleSceneFrame();
+        },
+        reset() { framePerf.resetPresentationSamples(); },
+      } : null,
+      resolutionBenchmark: framePerf && rhi?.offscreenDisplayQA && webgpuUpscaler ? {
+        select(scale) {
+          pixelScale = scale;
+          pixelScaleSlider.value = String(scale);
+          resize();
+          framePerf.resetPresentationSamples();
+          scheduleSceneFrame();
+        },
+      } : null,
       apply({ lat, lon, height }) {
         if (sceneClosed) return;
         const query = new URLSearchParams({ geoLat: String(lat), geoLon: String(lon), geoHeight: String(height) });
@@ -4087,7 +4123,9 @@ async function boot() {
       getStats() {
         return { camera: planetCameraRelief?.stats() ?? null,
           packetVersion: planetCameraRelief?.viewSurface()?.packet?.[0] ?? null,
-          source: rhi?.getReliefSourceStatus?.() ?? null };
+          source: rhi?.getReliefSourceStatus?.() ?? null,
+          aerial: rhi?.getAerialFieldStatus?.() ?? null,
+          offscreenDisplay: rhi?.offscreenDisplayQA === true };
       },
     });
     await bootRunStep('Boot · ready');

@@ -8,6 +8,7 @@ import {buildRgbAtmosphereFixture} from '../tools/atmosphere-rgb-gpu.mjs';
 import {createLateRasterAtmosphereWGSL} from '../shaders/webgpu/late-raster-atmosphere.mjs';
 import {decodeHalf} from '../tools/helpers/half-float.mjs';
 import {createHistoricalRgbProvider} from './helpers/historical-rgb-provider.mjs';
+import {restoreEyeProjectionHistory} from './helpers/eye-projection-history.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const archive=await readFile(new URL('../docs/evidence/atmosphere-rgb-integration-20261110/gpu.zip',import.meta.url));
 assert.equal(sha(archive),'5df3aebde4248b2e8aa264577b5cc71395de34f8d29e9a39e3de4deba3d34127');
@@ -42,7 +43,11 @@ test('selected late-raster GPU owner preserves mask, viewport, alpha and finite 
   const source=h.manifest.buildRayPassWGSL(ray,'atmosphere',{maxSpheres:32,worldGeometry:true,orbitalGeometry:false,
     primaryWater:false,lineLighting:false,globalRelief:false,cloudTransport:false,pruneStageFunctions:false,primarySkyDeferred:false});
   const actual=read('late/probe/executed.wgsl');
-  assert.equal(sha(actual),sha(createLateRasterAtmosphereWGSL(source,h.window.EngineWgslModuleSelector)));
+  const selector=h.window.EngineWgslModuleSelector;
+  assert.equal(sha(actual),sha(createLateRasterAtmosphereWGSL(read('late/probe/canonical.wgsl').toString(),selector)));
+  const current=createLateRasterAtmosphereWGSL(source,selector);
+  assert.ok(restoreEyeProjectionHistory(current)===actual.toString().replace(/\s+/g,''),
+    'selected WGSL must match the pinned GPU source after reversing the stereo projection delta');
   assert.match(actual.toString(),/color=color\*layer.transmission\+layer.scatter/);
   const off=read('late/probe/disabled.bin'),on=read('late/probe/enabled.bin');let changed=0,untouched=0;
   assert.equal(off.length,128*8*8);assert.equal(on.length,off.length);

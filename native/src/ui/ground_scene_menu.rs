@@ -274,21 +274,21 @@ fn scene_card(
             Stroke::new(1.0, title_color),
         );
     }
-    let mut text = rect.translate(Vec2::new(30.0, 0.0));
-    text.max.x = rect.max.x;
-    ui.allocate_ui_at_rect(text, |ui| {
-        ui.spacing_mut().item_spacing.y = 4.0;
-        ui.label(
-            RichText::new(card.title)
-                .font(FontId::new(title_px, theme.heading.clone()))
-                .color(title_color),
-        );
-        ui.label(
-            RichText::new(card.description)
-                .font(FontId::new(10.0, theme.body.clone()))
-                .color(GROUND_DESC),
-        );
-    });
+    // Keep one interactive widget for the entire row, including its text.
+    let title_rect = ui.painter().text(
+        rect.min + egui::vec2(30.0, 0.0),
+        egui::Align2::LEFT_TOP,
+        card.title,
+        FontId::new(title_px, theme.heading.clone()),
+        title_color,
+    );
+    ui.painter().text(
+        title_rect.left_bottom() + egui::vec2(0.0, 4.0),
+        egui::Align2::LEFT_TOP,
+        card.description,
+        FontId::new(10.0, theme.body.clone()),
+        GROUND_DESC,
+    );
     if enabled && response.clicked() {
         actions.pick_scene = card.kind;
     }
@@ -430,6 +430,44 @@ mod contract {
             },
             |ctx| draw_scene_menu(ctx, &mut actions, false, false),
         );
+    }
+
+    #[test]
+    fn clicking_earth_title_selects_the_scene() {
+        let ctx = Context::default();
+        prepare_theme_with_root(&ctx, Some(&source_asset_root()));
+        first_menu_frame(&ctx);
+        first_menu_frame(&ctx);
+
+        let pos = egui::pos2(155.0, 401.0);
+        let mut actions = UiActions {
+            lake_weather: None,
+            pick_scene: None,
+            back_to_menu: false,
+            quit: false,
+        };
+        for pressed in [true, false] {
+            let _ = ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(1280.0, 800.0),
+                    )),
+                    events: vec![
+                        egui::Event::PointerMoved(pos),
+                        egui::Event::PointerButton {
+                            pos,
+                            button: egui::PointerButton::Primary,
+                            pressed,
+                            modifiers: egui::Modifiers::NONE,
+                        },
+                    ],
+                    ..Default::default()
+                },
+                |ctx| draw_scene_menu(ctx, &mut actions, false, false),
+            );
+        }
+        assert_eq!(actions.pick_scene, Some(GameSceneKind::Planet));
     }
 
     #[test]

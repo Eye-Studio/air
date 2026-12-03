@@ -9,6 +9,9 @@ test('GPU fixture retains actual scene/glass functions and independent frozen ba
   assert.equal(f.cases.length,387);
   assert.ok(f.cases.every(row=>row.length===8&&row.every(Number.isFinite)));
   assert.match(f.reference,/let tEarth = intersectGravityBody\(exitRo, exitDir\);/);
+  assert.match(f.reference,/fn sampleGroundTexture\(n:vec3f,f:f32\)/);
+  assert.match(f.candidate,/fn sampleGroundTexture\(n:vec3f,f:f32,rd:vec3f\)/);
+  assert.match(f.candidate,/sampleGroundTexture\(bodyN, photoFootprint, rd\)/);
   assert.match(f.candidate,/let tEarth = behindTrace.bodyDistance;/);
   assert.match(f.candidate,/let tEarth = reflectionTrace.bodyDistance;/);
   assert.match(f.poison,/return SceneTraceResult\(hit, 0\.0\);/);

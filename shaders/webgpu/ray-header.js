@@ -58,6 +58,8 @@ struct FrameUniforms {
   prevCamForward: vec4f, // xyz basis, w = correspondence valid
   prevCamRight: vec4f,   // xyz basis, w = rayYSign for motion UV (-1 browser, +1 native)
   prevCamUp: vec4f,
+  // left, right, down, up eye tangents (presentation EyeProjection order); all zero => legacy symmetric uFov().
+  eyeProjectionTangents: vec4f,
 };
 
 struct LineLightPrim {
@@ -198,6 +200,7 @@ fn uSkyRotation() -> f32 { return u.playerLightColor.w; }
 fn uCamForward() -> vec3f { return normalize(u.cameraForward.xyz); }
 fn uCamRight() -> vec3f { return normalize(u.cameraRight.xyz); }
 fn uCamUp() -> vec3f { return normalize(u.cameraUp.xyz); }
+fn uEyeProjectionTangents() -> vec4f { return u.eyeProjectionTangents; }
 fn uCharacterPrimaryVisible() -> f32 { return u.cameraUp.w; }
 fn uDofNoiseResample() -> f32 { return u.cameraRight.w; }
 

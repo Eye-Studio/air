@@ -11,10 +11,24 @@ function timing() {
   const context = { GPUBufferUsage: { QUERY_RESOLVE: 1, COPY_SRC: 2, COPY_DST: 4, MAP_READ: 8 },
     GPUMapMode: { READ: 1 }, BigUint64Array, Uint8Array, URLSearchParams, location: { search: '' } };
   vm.createContext(context);
-  vm.runInContext(source.slice(start, end) + ';globalThis.timerFactory = createGpuFrameTimer;globalThis.passLimit = framePerfPassLimit;', context);
+  vm.runInContext(source.slice(start, end) + ';globalThis.timerFactory = createGpuFrameTimer;globalThis.passLimit = framePerfPassLimit;globalThis.timingMode = framePerfGpuTimingMode;', context);
   context.timerFactory.passLimit = context.passLimit;
+  context.timerFactory.timingMode = context.timingMode;
   return context.timerFactory;
 }
+
+test('only explicit loopback CPU profiling suppresses GPU timestamp requests', () => {
+  const { timingMode } = timing();
+  assert.equal(timingMode(null), 'off');
+  assert.equal(timingMode({ hostname: 'localhost', search: '?framePerfCpuOnly=1' }), 'off');
+  const search = '?framePerf=1&framePerfCpuOnly=1&gpuPassPerf=1';
+  for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
+    assert.equal(timingMode({ hostname, search }), 'cpu-only');
+    assert.equal(timingMode({ hostname, search: search + '&framePerfCpuOnly=1' }), 'gpu');
+  }
+  assert.equal(timingMode({ hostname: 'airengine.tech', search }), 'gpu');
+  assert.equal(timingMode({ hostname: 'localhost', search: '?framePerf=1' }), 'gpu');
+});
 
 function fixture(options = {}) {
   const calls = [];

@@ -20,8 +20,8 @@ struct Rect {value:vec4u,} @group(0) @binding(1) var<uniform> rect:Rect;
  textureStore(image,vec2i(p),vec4f(.4+.002*f32(p.x),.15+.003*f32(p.y),.1,1.0));
 }`;
 
-/** Actual presenter + target dispatcher + output shader. Seeded transport and
- * synthetic opaque layer; no full trace/actor/optics quality/FPS acceptance. */
+/** Actual presenter + target dispatcher + output shader from live JS sources (output.wgsl fixture compile).
+ * Seeded transport and synthetic opaque layer; no full trace/actor/optics quality/FPS acceptance. */
 export async function run([dawn,output]){
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,data)=>{const b=typeof data==='string'?Buffer.from(data):ArrayBuffer.isView(data)?Buffer.from(data.buffer,data.byteOffset,data.byteLength):Buffer.from(JSON.stringify(data,null,2));
@@ -71,9 +71,9 @@ export async function run([dawn,output]){
     const frame={fov:75,exposure:2,enableSun:1,renderWidth:W,renderHeight:H,enableReflections:1};
     const count=variant.visible.length,width=W/count,groups=[],overlays=[],inputs=[];
     for(let i=0;i<count;i++){
-     const u=new Float32Array(124);u.set([width,H,i*width,0]);u.set([0,0,0,75],4);u.set([0,0,.01,5],8);u[21]=2;u[26]=1;
+     const u=new Float32Array(128);u.set([width,H,i*width,0]);u.set([0,0,0,75],4);u.set([0,0,.01,5],8);u[21]=2;u[26]=1;
      u.set([.1,.2,1,32],40);u.set([1,.005,0,1],44);u[54]=1;u[55]=1;u.set([0,0,1],72);u.set([1,0,0],76);u.set([0,1,0],80);
-     const uniform=buffer(496,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,u);await save(variant.name+'-'+version+'-frame-'+i+'.bin',u);
+     const uniform=buffer(512,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,u);await save(variant.name+'-'+version+'-frame-'+i+'.bin',u);
      groups.push(device.createBindGroup({layout:layouts[0],entries:p.contracts.sceneLayout.map(x=>({binding:x.binding,resource:x.binding===0?{buffer:uniform}:x.buffer?{buffer:storage.get(x.binding)}:x.sampler?sampler:dummy.createView()}))}));
      const rect=buffer(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,new Uint32Array([i*width,0,width,H]));
      overlays.push(device.createBindGroup({layout:overlayPipeline.getBindGroupLayout(0),entries:[{binding:0,resource:targets.get(5).createView()},{binding:1,resource:{buffer:rect}}]}));

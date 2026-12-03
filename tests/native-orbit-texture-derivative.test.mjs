@@ -25,9 +25,8 @@ test('ordinary load_for_scene path does not opt into derivative AB', () => {
   assert.match(textures, /OrbitWorldLoadMode::AuthoredJpegOnly/);
   assert.match(textures, /OrbitWorldLoadMode::DerivativePreferJpegFallback/);
   assert.match(textures, /load_for_scene_orbit_derivative_require_hits/);
-  assert.match(rayInit, /orbit_world_derivative_ab_enabled/);
-  assert.match(rayInit, /ShaderProfile::WorldDryRelief/);
-  assert.match(rayInit, /load_for_scene_orbit_derivative_ab/);
+  assert.match(rayInit, /if world_derivative_supported\(request\)\s*\{\s*DecodedSceneTextures::load_for_scene_orbit_derivative_ab\(/);
+  assert.match(rayInit, /else\s*\{\s*DecodedSceneTextures::load_for_scene\(/);
   assert.doesNotMatch(rayInit, /load_for_scene_orbit_derivative_require_hits/);
 });
 

@@ -57,7 +57,8 @@ fn assert_root(selected: &AssetRoot, expected: &Path) {
 #[test]
 fn mobile_packaged_mount_requires_an_explicit_valid_root() {
     let tree = TempTree::new();
-    let root = tree.root("AirGround.app/air-runtime");
+    // Matches the iOS host bundle layout: Resources/air-runtime/assets/...
+    let root = tree.root("Ground.app/air-runtime");
     assert!(AssetRoot::packaged(None).is_err());
     assert!(AssetRoot::packaged(Some(Path::new("relative/assets"))).is_err());
     assert!(AssetRoot::packaged(Some(&tree.path("missing"))).is_err());

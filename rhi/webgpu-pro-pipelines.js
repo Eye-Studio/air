@@ -360,6 +360,7 @@
     if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
+    const reconstructLeaf = options.reconstructedGlassQA === true && !primaryWater && !glassSkyStage;
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
     const specularStages = getSpecularTransportStages({primaryWater});
     // Without primary water/ring hits, specular never consumes the glass output.
@@ -435,7 +436,7 @@
     };
     const transports = {
       direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
-      glass: { stages: glassStages, build: buildGlassTransportWGSL, entry: 'glassMain' },
+      glass: { stages: glassStages, build: (ray, params) => buildGlassTransportWGSL(ray, params, { reconstructLeaf }), entry: 'glassMain' },
       specular: { stages: specularStages, build: buildSpecularTransportWGSL, entry: 'specularMain' },
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
@@ -596,6 +597,7 @@
         options.assertWanted?.();
         requireBankOpen(bank);
         const started = performance.now();
+        if (options.coreBoot) onStage?.setCorePass?.(passId);
         notePreparation(bank, passId, 'preparing');
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
@@ -673,7 +675,9 @@
     }
 
     const prepareCanonicalCore = () => reportStage('Pro Render · core passes', async () => {
-      const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, { quiet: true })));
+      const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, {
+        quiet: true, coreBoot: !progressiveCore,
+      })));
       const failure = results.find(result => result.status === 'rejected');
       if (failure) throw failure.reason;
     });
@@ -1167,9 +1171,12 @@
       },
       createGlassTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.glass || !pipelines.glass) throw new Error('Glass transport pipelines not ready');
-        return window.EngineWebGPUGlassTransport.createWebGPUGlassTransport({ device, layouts: transportLayouts,
+        const recordStride = transportGraphs.glass.manifest.bytesPerPixel;
+        const resources = window.EngineWebGPUGlassTransport.createWebGPUGlassTransport({ device, layouts: transportLayouts,
           stages: transports.glass.stages,
-          recordStride: transportGraphs.glass.manifest.bytesPerPixel, targetWidth, targetHeight });
+          recordStride, targetWidth, targetHeight });
+        if (reconstructLeaf) console.info(`[WebGPU] Glass QA allocation: stride=${recordStride} target=${targetWidth}x${targetHeight}`);
+        return resources;
       },
       createSpecularTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.specular || !pipelines.specular) throw new Error('Specular transport pipelines not ready');

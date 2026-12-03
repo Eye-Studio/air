@@ -4,11 +4,14 @@ import { existsSync, statSync, readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, relative, isAbsolute } from 'node:path';
 import { createSharedPermanentDataJobs } from './permanent-data-jobs.mjs';
 import { respondStaticFile } from './static-file-response.mjs';
+import { createStaticBmngRoot } from './static-bmng-root.mjs';
 
 const root = resolve(process.argv[2] || process.cwd());
 const port = Number(process.argv[3] || 4173);
 const host = process.argv[4] || '127.0.0.1';
 const pfx = process.env.AIR_TLS_PFX;
+const externalBmng = process.env.AIR_WEB_BMNG_DATA_ROOT
+  ? createStaticBmngRoot(process.env.AIR_WEB_BMNG_DATA_ROOT) : null;
 let detailHandler = null;
 let pointHandler = null;
 let regionalHandler = null;
@@ -94,7 +97,9 @@ const handler = async (req, res) => {
   if (detailHandler && await detailHandler(req, res)) return;
   if (regionalHandler && await regionalHandler(req, res)) return;
   const vendorJolt = resolveVendorJolt(req.url || '/');
-  const filePath = vendorJolt || safePath(req.url || '/');
+  const bmng = externalBmng?.(req.url || '/');
+  if (bmng === null) { send(res, 404, 'Not found'); return; }
+  const filePath = bmng || vendorJolt || safePath(req.url || '/');
   if (!filePath) {
     send(res, 403, 'Forbidden');
     return;

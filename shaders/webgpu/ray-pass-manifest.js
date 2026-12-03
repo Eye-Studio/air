@@ -22,7 +22,7 @@
     { fn: 'createRayCharacterWGSL' },
     { fn: 'createRayStarsWGSL' },
     { fn: 'createRayAtmosphereWGSL', args: ['atmosphereOptions'] },
-    { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
+    { fn: 'createRayCloudsWGSL', args: ['cloudOptions'] },
     { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
     { fn: 'createRayLineLightsWGSL' },
     { fn: 'createRayBoxMaterialsWGSL' },
@@ -48,7 +48,7 @@
 
   const SKY_STACK = [
     { fn: 'createRayAtmosphereWGSL', args: ['atmosphereOptions'] },
-    { fn: 'createRayCloudsWGSL', args: ['cloudTransport'] },
+    { fn: 'createRayCloudsWGSL', args: ['cloudOptions'] },
     { fn: 'createRayStarsWGSL' },
     { fn: 'createRaySkyWGSL', args: ['skyOptions'] },
   ];
@@ -317,6 +317,17 @@
     if (params?.primaryWater === false) return enabled ? DRY_GLASS_SKY_TRANSPORT_STAGES : DRY_GLASS_TRANSPORT_STAGES;
     return GLASS_TRANSPORT_STAGES;
   }
+  function resolveGlassTransmissionMissReuse(params, stages) {
+    const enabled = params?.glassTransmissionMissReuse === undefined ? false : params.glassTransmissionMissReuse;
+    if (typeof enabled !== 'boolean') throw new TypeError('glassTransmissionMissReuse must be boolean');
+    if (!enabled) return false;
+    if (params?.primaryWater !== false) throw new Error('Glass transmission miss reuse requires dry primaryWater=false');
+    if (params?.glassSkyStage) throw new Error('Glass transmission miss reuse incompatible with glassSkyStage');
+    if (stages === DRY_GLASS_SKY_TRANSPORT_STAGES) {
+      throw new Error('Glass transmission miss reuse requires ordinary five-stage dry graph');
+    }
+    return true;
+  }
   const SPECULAR_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'specularPrepare', file: 'specular-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'specularExpand', file: 'specular-expand.wgsl', readonly: false }),
@@ -406,6 +417,7 @@
     }
     if (params?.proPrimarySkyMiss && params?.cooperativeAtmosphere) throw TypeError('Pro primary sky requires scalar primary ownership');
     const pointDiffuseSky = passId === 'indirect' && params?.pointDiffuseSky !== false;
+    const primarySkyFootprint = passId === 'direct';
     const resolvedParams = {
       ...params,
       sceneOptions: { orbitalGeometry: params?.orbitalGeometry !== false },
@@ -413,7 +425,15 @@
       atmosphereOptions: { pointDiffuseSky },
       shadingOptions: { pointDiffuseSky, physicalIndirect: passId === 'indirect' && params?.physicalIndirect !== false,
         renderSampleTick: passId === 'indirect' && params?.renderSampleTick !== false },
-      skyOptions: { proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true, pointDiffuseSky },
+      cloudOptions: {
+        cloudTransport: params?.cloudTransport !== false,
+        primarySkyFootprint,
+      },
+      skyOptions: {
+        proPrimarySkyMiss: passId === 'direct' && params?.proPrimarySkyMiss === true,
+        pointDiffuseSky,
+        primarySkyFootprint,
+      },
       rayIntersectionsOptions: {
         worldGeometry: params?.worldGeometry,
         globalRelief: POST_TARGET_PASSES.has(passId) ? false : params?.globalRelief,
@@ -465,6 +485,24 @@
         || params.reliefSourceCapability !== 'single-point-v3')) {
       throw TypeError('Global support step requires fused single-point-v3 relief');
     }
+    if (params?.globalPositiveFieldInterval !== undefined
+        && typeof params.globalPositiveFieldInterval !== 'boolean') {
+      throw TypeError('Global positive field interval must be boolean');
+    }
+    if (params?.globalPositiveFieldInterval === true) {
+      if (params.globalSupportStep === true) {
+        throw TypeError('Global positive field interval excludes fused global support step');
+      }
+      if (params.pointSampleFusion === true) {
+        throw TypeError('Global positive field interval requires unfused single-point relief');
+      }
+      const capability = params.reliefSourceCapability;
+      if (!['single-point-v3', 'overview-v1'].includes(capability) || params.globalRelief !== true
+          || params.worldGeometry !== true || params.primaryWater !== false
+          || params.cloudTransport !== false) {
+        throw TypeError('Global positive field interval requires clear dry unfused relief (single-point-v3 or overview-v1)');
+      }
+    }
     if (params?.regionalParentElision !== undefined && typeof params.regionalParentElision !== 'boolean') {
       throw TypeError('Regional parent elision must be boolean');
     }
@@ -483,23 +521,33 @@
   }
 
   function finalizePointSampleFusion(source, params, file) {
-    if (params?.pointSampleFusion !== true || !source.includes('fn globalReliefTraceSample(')) return source;
-    const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
     const range = window.EngineWgslModuleSelector?.functionRange;
-    if (typeof fuse !== 'function' || typeof range !== 'function') throw Error('Shared point sample fusion generator missing');
-    // Continuation and directional rewrites must finish before pinned function fusion.
-    let fused = fuse(source, range, { parentElision: params.pointParentElision !== false });
-    // Other passes regress: only the measured Expand graph admits this rewrite.
-    if (file === 'specular-expand.wgsl' && params.regionalParentElision !== false) {
-      const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
-      if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
-      fused = elide(fused, range);
+    if (params?.pointSampleFusion === true && source.includes('fn globalReliefTraceSample(')) {
+      const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
+      if (typeof fuse !== 'function' || typeof range !== 'function') {
+        throw Error('Shared point sample fusion generator missing');
+      }
+      // Continuation and directional rewrites must finish before pinned function fusion.
+      let fused = fuse(source, range, { parentElision: params.pointParentElision !== false });
+      // Other passes regress: only the measured Expand graph admits this rewrite.
+      if (file === 'specular-expand.wgsl' && params.regionalParentElision !== false) {
+        const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
+        if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
+        fused = elide(fused, range);
+      }
+      // Apply once to final modules, never to continuation-generator inputs.
+      if (params?.globalSupportStep !== true || !fused.includes('fn intersectGlobalReliefDistance(')) return fused;
+      const step = window.EngineGlobalSupportStep?.useGlobalSupportStep;
+      if (typeof step !== 'function') throw Error('Shared global support step policy missing');
+      return step(fused, range);
     }
-    // Apply once to final modules, never to continuation-generator inputs.
-    if (params?.globalSupportStep !== true || !fused.includes('fn intersectGlobalReliefDistance(')) return fused;
-    const step = window.EngineGlobalSupportStep?.useGlobalSupportStep;
-    if (typeof step !== 'function') throw Error('Shared global support step policy missing');
-    return step(fused, range);
+    if (params?.globalPositiveFieldInterval !== true
+        || !source.includes('fn intersectGlobalReliefDistance(')) return source;
+    const interval = window.EngineGlobalPositiveFieldInterval?.useGlobalPositiveFieldInterval;
+    if (typeof interval !== 'function' || typeof range !== 'function') {
+      throw Error('Shared global positive field interval policy missing');
+    }
+    return interval(source, range);
   }
 
   function applyReliefSourceCapability(source, params) {
@@ -522,16 +570,27 @@
     return changed === source ? source : window.EngineWgslModuleSelector.selectStageModuleSource(changed, entryPoint);
   }
 
-  function buildGlassTransportWGSL(ray, params) {
+  function buildGlassTransportWGSL(ray, params, { reconstructLeaf = false } = {}) {
     const stages = getGlassTransportStages(params);
+    const transmissionMissReuse = resolveGlassTransmissionMissReuse(params, stages);
     const builder = window.EngineGlassTransportBuilder;
     if (!builder?.generateGlassContinuations || typeof ray.createTiledGlassTransport !== 'function') {
       throw new Error('Shared glass transport builder missing');
     }
+    if (transmissionMissReuse && reconstructLeaf) {
+      throw new Error('Glass transmission miss reuse incompatible with reconstructLeaf 912-byte QA graph');
+    }
     const graph = ray.createTiledGlassTransport(builder.generateGlassContinuations(
       buildRayPassWGSL(ray, 'glass', params), { primaryWater: params?.primaryWater }));
     const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'glass');
-    const compact = params?.primaryWater === false ? builder.compactOpaqueGlassTransport(split) : split;
+    if (reconstructLeaf && (params?.primaryWater !== false || stages === DRY_GLASS_SKY_TRANSPORT_STAGES)) {
+      throw new Error('Leaf reconstruction QA requires the five-stage dry Glass graph');
+    }
+    const compact = params?.primaryWater === false
+      ? builder.compactOpaqueGlassTransport(split, { reconstructLeaf, transmissionMissReuse }) : split;
+    if (transmissionMissReuse && compact.manifest.bytesPerPixel !== 1104) {
+      throw new Error('Glass transmission miss reuse requires dry 1104-byte graph');
+    }
     const selectedGraph = stages === DRY_GLASS_SKY_TRANSPORT_STAGES
       ? window.EngineLightingStageBuilder.splitGlassSkyStage(compact) : compact;
     return finalizeStageGraph(selectedGraph, params);

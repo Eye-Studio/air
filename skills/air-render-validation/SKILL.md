@@ -159,6 +159,54 @@ still not GPU execution.
 
 # Air Render Validation
 
+Orbit descent triage: local Chrome WebGPU, revision 9310d70b3, Orbit at
+23 N / 0.05 E / 1 km, `framePerf=1&gpuPassPerf=1&orbitDescentQA=1`, no
+GLO-30 service. ETOPO60 window 35/12 was resident. During startup the rolling
+GPU medians were frame 68.68 ms (16 samples), atmosphere 57.74 ms (15),
+direct transport 4.19 ms (15), and primary trace 2.82 ms (16).
+The one pre-detail atmosphere sample was 58.72 ms. Prioritize a matched
+atmosphere A/B before changing terrain budgets; this is not a warmed FPS or
+terrain-cost result, and the rolling medians are not paired/additive.
+For a matched dry Orbit comparison, add `orbitAtmosphereBudgetQA=1` on
+loopback with frame profiling. This uses the shared finite visibility budget
+already used on Earth/Rocket. The RHI excludes cloud and cooperative banks;
+Orbit defaults are unchanged. Compare warmed frame/pass timings and matched
+images before any default change.
+Sequential startup smoke on d10ac0240 at the same waypoint and resident ETOPO
+window: bounded atmosphere 49.41 ms median / 66.04 ms p95 (30 pass samples);
+following canonical control 48.76 / 72.09 ms (27). No median win; do not
+promote this Orbit gate. Wall-clock sun angle and clocks were not locked,
+no matched image was captured, and preview frames contaminate frame totals.
+The near-grazing finite-surface branch specifically remains unqualified.
+The existing `cooperativeAtmosphere=1` path also ran at that ETOPO waypoint:
+52.76 ms median / 76.08 ms p95 (47 atmosphere samples), versus the earlier
+48.76 / 72.09 ms canonical smoke. Twelve cooperative host/builder tests passed.
+This is not a matched comparison, but it does not support promoting the
+cooperative path. Evaluate shared aerial-field reuse with depth-edge and
+horizon image checks rather than changing the terrain budget.
+Local dry Orbit profiling accepts `aerialAuto=1`; add `orbitDescentQA=1`
+to inspect both the aerial owner and the actual per-view selection. The
+canonical path remains the default. Do not compare timing until selection
+is active and both produce and resolve passes are visible.
+The first live Orbit opt-in retained scalar atmosphere and reported
+`Aerial field requires canonical unpruned ordinary dry-world atmosphere`.
+The builder's exact-source probe now includes both orbital-geometry
+specializations; builder coverage verifies unchanged integration in both.
+The next live run still rejected because the actual RHI uses the runtime RGB
+AtmosphereTransport provider. The candidate now stores two adjacent RGBA32F
+texels per 2x2 quad (RGB scatter plus validity, RGB transmission) under the
+same binding. Resolve applies per-channel Beer length correction and keeps the
+canonical per-pixel fallback. The real runtime provider is covered by the
+builder tests. Local Chrome at e9593397a (Orbit 23 N / 0.05 E / 1 km,
+1097x570 render, resident ETOPO60 35/12) confirmed automatic and selected
+active, no owner error, and both GPU passes: produce 16.19 ms median /
+21.85 ms p95, resolve 14.09 / 20.77 ms (22 samples each). Earlier canonical
+pass in that session was 50.50 ms median (84 samples) but reflections
+attached during the run, wall-clock illumination was unlocked, RAF was
+about 1 Hz, and rolling frame totals mixed render graphs. The captured
+view was almost black; this is not evidence of image parity or FPS.
+Require same-view fixed-light HDR/presentation A/B before any default change.
+
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.
 Default `tools/native-demo-package.mjs` stages verified pins from
@@ -166,6 +214,15 @@ Default `tools/native-demo-package.mjs` stages verified pins from
 `assets/orbit-world-texture-derivatives/` (`png-only`). Keep `--orbit-jpeg-only`
 and `--orbit-derivatives-dir`; runtime missing/invalid PNG still falls back to
 authored JPEG. Pin tree is native-only, not a web runtime input. Not ABBA/FPS.
+
+Optional Windows demo Earth spawn satellite (`--earth-spawn-imagery`, off by
+default): stages manifest + four SHA JPEGs for `imageryWindowAt(23, 0, 7)`
+matching `native/src/world/earth_spawn_imagery.rs`; camera-demand residency in
+`earth_spawn_imagery_residency.rs` / `gfx/earth_spawn_imagery_residency_host.rs`
+(`MipmapPass` on `ray-warmup`, not render-thread `block_on` at publish);
+see ../../docs/native-earth-spawn-imagery-2026-11-30.md. Runtime still
+`AIR_NATIVE_EARTH_SATELLITE_IMAGERY=1` on Planet (not pyramid streaming).
+Opt-in GPU color gate `native_earth_spawn_imagery_readback_gpu` (`AIR_NATIVE_EARTH_SPAWN_IMAGERY_GPU=1`; needs installed z7 quartet).
 
 Opt-in packaged Orbit PNG vs JPEG fixed-frame GPU compare (source `d3384bf17`):
 `native_orbit_png_jpeg_fixed_frame_gpu` sibling of

@@ -36,6 +36,8 @@ impl ShaderProgress {
         row.state = "compiling";
         row.started = Some(Instant::now());
         row.milliseconds = None;
+        drop(rows);
+        log::debug!("shader-stage id={id} state=compiling");
     }
     pub fn ready(&self, id: &str) {
         self.finish(id, "ready");
@@ -50,6 +52,9 @@ impl ShaderProgress {
         row.milliseconds = row.started.map(|t| t.elapsed().as_secs_f64() * 1000.0);
         row.started = None;
         row.state = state;
+        let milliseconds = row.milliseconds;
+        drop(rows);
+        log::debug!("shader-stage id={id} state={state} elapsed-ms={milliseconds:?}");
     }
     pub fn rows(&self) -> Vec<ShaderLine> {
         self.0

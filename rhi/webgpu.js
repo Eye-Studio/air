@@ -13,13 +13,12 @@
   // resolveQuerySet destinationOffset must be a multiple of 256.
   const RESOLVE_SLOT_BYTES = 256;
 
-  function framePerfGpuTimingRequested() {
-    try {
-      return typeof location !== 'undefined'
-        && new URLSearchParams(location.search || '').get('framePerf') === '1';
-    } catch (_) {
-      return false;
-    }
+  function framePerfGpuTimingMode(page = typeof location === 'undefined' ? null : location) {
+    const params = new URLSearchParams(page?.search || '');
+    if (params.get('framePerf') !== '1') return 'off';
+    const cpuOnly = params.getAll('framePerfCpuOnly');
+    return ['localhost', '127.0.0.1', '[::1]'].includes(page.hostname)
+      && cpuOnly.length === 1 && cpuOnly[0] === '1' ? 'cpu-only' : 'gpu';
   }
 
   function framePerfPassLimit(search = '') {
@@ -81,6 +80,7 @@
     slotCount = FRAME_GPU_TIMING_SLOTS,
     timestampPeriod = 1,
     onSample,
+    captureSampleSink,
     passTiming = false,
     maxTimedPasses = 96,
   }) {
@@ -89,6 +89,7 @@
     const queriesPerSlot = QUERIES_PER_SLOT + passLimit * 2;
     const resolveSlotBytes = Math.ceil(queriesPerSlot * TIMESTAMP_BYTES / 256) * 256;
     const passRecords = Array.from({ length: slots.capacity }, () => []);
+    const sampleSinks = Array(slots.capacity).fill(null);
     const passOverflow = new Uint8Array(slots.capacity);
     const querySet = device.createQuerySet({
       label: 'frame-gpu-timing',
@@ -110,7 +111,8 @@
     const period = +timestampPeriod || 1;
 
     function deliverSample(gpuFrameMs, times, slot) {
-      if (!Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
+      const sink = sampleSinks[slot];
+      if (!Number.isFinite(gpuFrameMs) || typeof sink !== 'function') return;
       const gpuPassMs = Object.create(null);
       for (let i = 0; i < passRecords[slot].length; i++) {
         const ms = timestampsToFrameMs(times[2 + i * 2], times[3 + i * 2], period);
@@ -118,7 +120,7 @@
         const label = passRecords[slot][i];
         gpuPassMs[label] = (gpuPassMs[label] || 0) + ms;
       }
-      onSample(Object.freeze({ gpuFrameMs,
+      sink(Object.freeze({ gpuFrameMs,
         ...(passLimit ? { gpuPassMs: Object.freeze(gpuPassMs),
           gpuPassTruncated: !!passOverflow[slot] } : {}) }));
     }
@@ -176,6 +178,7 @@
         if (disposed || !encoder || activeSlot < 0) return -1;
         const slot = activeSlot;
         activeSlot = -1;
+        sampleSinks[slot] = captureSampleSink ? captureSampleSink() : onSample;
         const pass = encoder.beginComputePass({
           label: 'frame-gpu-time-end',
           timestampWrites: {
@@ -217,9 +220,11 @@
             deliverSample(timestampsToFrameMs(times[0], times[1], period), times, slot);
           } finally {
             try { buf.unmap(); } catch (_) { /* ignore */ }
+            sampleSinks[slot] = null;
             slots.release(slot);
           }
         }).catch(() => {
+          sampleSinks[slot] = null;
           slots.release(slot);
         });
       },
@@ -234,6 +239,7 @@
         disposed = true;
         this.cancelActive();
         slots.reset();
+        sampleSinks.fill(null);
         try { querySet.destroy?.(); } catch (_) { /* ignore */ }
         try { resolveBuffer.destroy(); } catch (_) { /* ignore */ }
         for (const buf of readbacks) {
@@ -266,7 +272,7 @@
   window.EngineWebGPUFrameTiming = {
     FRAME_GPU_TIMING_SLOTS,
     RESOLVE_SLOT_BYTES,
-    framePerfGpuTimingRequested,
+    framePerfGpuTimingRequested: () => framePerfGpuTimingMode() === 'gpu',
     timestampsToFrameMs,
     createGpuTimingSlots,
     createGpuFrameTimer,
@@ -282,7 +288,7 @@ async function createWebGPURHI(canvas, {
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     staticSunShadows = false,
     cascadedSunShadows = false,
-    lineLighting = true, glassSkyStage = false, globalRelief = false,
+    lineLighting = true, glassSkyStage = false, reconstructedGlassQA = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
@@ -331,9 +337,15 @@ async function createWebGPURHI(canvas, {
       checkOpen();
       return result;
     };
+    onStage.setCorePass = passId => reportStage?.setCorePass?.(passId);
     checkOpen();
     await onStage?.('WebGPU · init');
-    const wantGpuTiming = framePerfGpuTimingRequested();
+    const gpuTimingMode = framePerfGpuTimingMode();
+    const wantGpuTiming = gpuTimingMode === 'gpu';
+    const qaParams = new URLSearchParams(location.search);
+    const offscreenDisplay = gpuTimingMode === 'cpu-only'
+      && [['scene', 'orbit'], ['orbitDescentQA', '1'], ['offscreenDisplayQA', '1']]
+        .every(([name, value]) => qaParams.getAll(name).length === 1 && qaParams.get(name) === value);
     const session = window.EngineWebGPUDeviceSession;
     const lease = session ? await session.acquire({ gpu: navigator.gpu, wantGpuTiming, signal }) : null;
     let device = lease?.device;
@@ -397,7 +409,10 @@ async function createWebGPURHI(canvas, {
 
     let gpuTimingReason = null;
     if (!wantGpuTiming) {
-      gpuTimingReason = null;
+      if (gpuTimingMode === 'cpu-only') {
+        gpuTimingReason = 'local CPU-only profile';
+        notifyGpuTimingCapability(Object.freeze({ available: false, reason: gpuTimingReason }));
+      }
     } else if (!canTimestamp) {
       gpuTimingReason = 'timestamp-query-unavailable';
       notifyGpuTimingCapability(Object.freeze({
@@ -416,6 +431,7 @@ async function createWebGPURHI(canvas, {
         passTiming: new URLSearchParams(location.search || '').get('gpuPassPerf') === '1',
         maxTimedPasses: framePerfPassLimit(location.search || ''),
         onSample: notifyGpuSample,
+        captureSampleSink: () => window.EngineFramePerf?.captureGpuSampleSink?.() ?? null,
       });
       notifyGpuTimingCapability(Object.freeze({
         available: true,
@@ -437,7 +453,7 @@ async function createWebGPURHI(canvas, {
       else device.lost.then(notifyDeviceLost).catch(() => { /* ignore */ });
     }
 
-    const uniformBufferSize = 31 * 16;
+    const uniformBufferSize = 32 * 16;
     const uniformData = new Float32Array(uniformBufferSize / 4);
     const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
       size: uniformBufferSize,
@@ -494,6 +510,7 @@ async function createWebGPURHI(canvas, {
       lazyPrimaryTransmission,
       reliefSourceCapability,
       glassSkyStage,
+      reconstructedGlassQA,
       proPrimarySkyMiss,
       worldGeometry,
       orbitalGeometry,
@@ -666,6 +683,7 @@ async function createWebGPURHI(canvas, {
 
     targets = createWebGPUFrameTargets({
       primaryReadback: primaryHitDiagnostics,
+      offscreenDisplayFormat: offscreenDisplay ? format : null,
       device,
       context,
       canvas,
@@ -968,6 +986,7 @@ async function createWebGPURHI(canvas, {
           reason: gpuTimer ? null : gpuTimingReason,
         });
       },
+      offscreenDisplayQA: offscreenDisplay,
       getEncodedViewUniforms() {
         if (disposed || !(uniformData[0] > 0 && uniformData[1] > 0)) return null;
         // An explicit diagnostic read only: no per-frame capture or GPU readback.

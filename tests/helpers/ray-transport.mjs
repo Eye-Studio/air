@@ -6,6 +6,7 @@ import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-r
 import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
 import { registerSunlessAtmosphere } from '../../shaders/webgpu/sunless-atmosphere.mjs';
 import { registerGlobalSupportStep } from '../../shaders/webgpu/global-support-step.mjs';
+import { registerGlobalPositiveFieldInterval } from '../../shaders/webgpu/global-positive-field-interval.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export async function loadRayTransport(kind) {
@@ -13,6 +14,7 @@ export async function loadRayTransport(kind) {
   const context = { window: {} };
   registerSunlessAtmosphere(context.window);
   registerGlobalSupportStep(context.window);
+  registerGlobalPositiveFieldInterval(context.window);
   registerPointPairReliefSource(context.window);
   registerPointSampleFusion(context.window);
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/overview-relief-registration.mjs'))))

@@ -107,7 +107,8 @@
     if (context) lines.splice(1, 0,
       `scene=${context.scene ?? '?'} backend=${context.backend ?? '?'} solver=${context.solver ?? '?'} camera=${context.cameraMode ?? '?'}`,
       `render=${context.renderWidth ?? '?'}x${context.renderHeight ?? '?'} display=${context.displayWidth ?? '?'}x${context.displayHeight ?? '?'} scale=${context.pixelScale ?? '?'} stereo=${context.stereo ?? '?'}`,
-      `relief=${context.reliefCurrent ?? '?'} requested=${context.reliefRequested ?? '-'} state=${context.reliefState ?? '?'} viewSchema=${context.viewReliefSchema ?? '-'}`);
+      `relief=${context.reliefCurrent ?? '?'} requested=${context.reliefRequested ?? '-'} state=${context.reliefState ?? '?'} viewSchema=${context.viewReliefSchema ?? '-'}`,
+      `compile core=${context.coreCompilation ?? '?'} reflections=${context.reflectionCompilation ?? '?'}`);
     for (const [label, stat] of Object.entries(snapshot.cpuWorldPhases || {})) {
       lines.push(formatMsStat(`CPU world ${label} subset ms`, stat));
     }
@@ -124,6 +125,10 @@
     for (const [label, stat] of Object.entries(snapshot.gpuPasses || {})) {
       lines.push(formatMsStat(`GPU ${label} ms`, stat));
     }
+    if (snapshot.aerialComparison) {
+      const { canonical, produce, resolve } = snapshot.aerialComparison;
+      lines.push(`Last matched aerial GPU ms: canonical ${canonical.toFixed(2)}, field ${(produce + resolve).toFixed(2)} (produce ${produce.toFixed(2)}, resolve ${resolve.toFixed(2)})`);
+    }
     if (snapshot.gpuPassTruncated) lines.push('GPU pass timing truncated (query capacity)');
     return lines.join('\n');
   }
@@ -135,7 +140,8 @@
   function ownFrameContext(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw TypeError('Frame context object required');
     const context = {};
-    for (const key of ['scene', 'backend', 'solver', 'cameraMode', 'reliefCurrent', 'reliefRequested', 'reliefState']) {
+    for (const key of ['scene', 'backend', 'solver', 'cameraMode', 'reliefCurrent', 'reliefRequested', 'reliefState',
+      'coreCompilation', 'reflectionCompilation']) {
       context[key] = typeof input[key] === 'string' ? input[key].replace(/[\r\n\t]/g, ' ').slice(0, 64) : null;
     }
     for (const key of ['renderWidth', 'renderHeight', 'displayWidth', 'displayHeight', 'pixelScale', 'viewReliefSchema', 'cameraHeight', 'fov']) {
@@ -182,8 +188,10 @@
     const cpuCharacterPresent = new Map();
     const cpuWorldPhases = new Map();
     let frameContext = null;
+    let sampleEpoch = 0;
     const gpuFrame = createSampleRing(capacity);
     const gpuPasses = new Map();
+    let aerialComparison = null;
     let gpuPassTruncated = false;
     const sceneInterval = createSampleRing(capacity);
     let gpuCapability = lastGpuCapability;
@@ -259,6 +267,7 @@
         context: frameContext,
         gpuFrame: gpuFrame.summarize(),
         gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
+        aerialComparison,
         gpuPassTruncated,
         gpuCapability,
         sceneInterval: sceneInterval.summarize(),
@@ -314,7 +323,14 @@
       },
       noteCpuFrame(sample, nowMs, doc) {
         if (disposed) return;
-        if (sample.context !== undefined) frameContext = ownFrameContext(sample.context);
+        if (sample.context !== undefined) {
+          const next = ownFrameContext(sample.context);
+          if (frameContext && (frameContext.coreCompilation !== next.coreCompilation
+              || frameContext.reflectionCompilation !== next.reflectionCompilation)) {
+            session.resetPresentationSamples();
+          }
+          frameContext = next;
+        }
         for (const label of WORLD_PHASES) {
           const value = sample.worldPhases?.[label];
           if (!Number.isFinite(value) || value < 0) { cpuWorldPhases.delete(label); continue; }
@@ -363,10 +379,25 @@
         }
         maybeUpdatePanel(nowMs, doc);
       },
+      captureGpuSampleSink() {
+        const epoch = sampleEpoch;
+        return sample => {
+          if (epoch === sampleEpoch && activeFramePerfSession === session) session.noteGpuSample(sample);
+        };
+      },
       noteGpuSample(sample) {
         if (disposed) return;
         const ms = sample?.gpuFrameMs;
         if (!Number.isFinite(ms)) return;
+        const passes = sample.gpuPassMs;
+        if (passes && Object.keys(passes).some(label => label.startsWith('aerial-comparison-'))) {
+          const [canonical, produce, resolve] = ['canonical', 'produce', 'resolve']
+            .map(label => passes['aerial-comparison-' + label]);
+          if (!sample.gpuPassTruncated && [canonical, produce, resolve].every(value => Number.isFinite(value) && value > 0)) {
+            aerialComparison = Object.freeze({ canonical, produce, resolve });
+          }
+          return; // A frame doing both paths is not a regular GPU timing sample.
+        }
         gpuFrame.push(ms);
         gpuPassTruncated = !!sample.gpuPassTruncated;
         // Only a complete inventory proves an old pass stopped executing.
@@ -423,9 +454,11 @@
       },
       resetPresentationSamples() {
         if (disposed) return;
+        sampleEpoch++;
         for (const ring of [rafInterval,cpuTotal,cpuSim,cpuCharacter,cpuPacket,cpuShadowBvh,
           cpuShadowGpuInput,cpuRayMesh,cpuPresent,cpuUploadDeferred,gpuFrame,sceneInterval]) ring.clear();
         cpuPresentPhases.clear();cpuCharacterPresent.clear();gpuPasses.clear();gpuPassTruncated=false;
+        aerialComparison = null;
         cpuWorldPhases.clear();frameContext=null;
         rafCount=cpuFrameCount=sceneFrameCount=fgSkipCount=throttledCount=backgroundSkipCount=uploadBusyCount=0;
         characterRasterViews=characterCullViews=0;lastRafMs=lastSceneMs=lastPanelMs=0;
@@ -652,6 +685,7 @@
     createFramePerfSession,
     setGpuTimingCapability,
     noteGpuSample,
+    captureGpuSampleSink() { return activeFramePerfSession?.captureGpuSampleSink() ?? null; },
     snapshotActive(doc) { return activeFramePerfSession?.snapshot(doc) ?? null; },
   };
 

@@ -54,6 +54,21 @@ fn proScreenUv(pixel: vec2i, dims: vec2u) -> vec2f {
   return baseUv;
 }
 
+fn proPrimaryRayDirection(baseUv: vec2f) -> vec3f {
+  let tangents = uEyeProjectionTangents();
+  let legacy = max(abs(tangents.x), max(abs(tangents.y), max(abs(tangents.z), abs(tangents.w)))) < 1.0e-8;
+  if (legacy) {
+    let fovScale = tan(radians(uFov()) * 0.5);
+    return normalize(uCamForward() + baseUv.x * fovScale * uCamRight() + baseUv.y * fovScale * uCamUp());
+  }
+  let res = uResolution();
+  let u = baseUv.x * (res.y / res.x) + 0.5;
+  let v = 0.5 - baseUv.y;
+  let x = tangents.x + u * (tangents.y - tangents.x);
+  let y = tangents.w - v * (tangents.w - tangents.z);
+  return normalize(uCamForward() + x * uCamRight() + y * uCamUp());
+}
+
 fn proOpticsSampleUv(baseUv: vec2f, sampleIndex: i32, sampleCount: i32) -> vec2f {
   // A single sample owns the pixel center, not the first corner of the AA set.
   if (sampleCount == 1) { return baseUv; }
@@ -67,8 +82,7 @@ fn proCameraRay(baseUv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
   let forward = uCamForward();
   let right = uCamRight();
   let up = uCamUp();
-  let fovScale = tan(radians(uFov()) * 0.5);
-  let rdIdeal = normalize(forward + baseUv.x * fovScale * right + baseUv.y * fovScale * up);
+  let rdIdeal = proPrimaryRayDirection(baseUv);
   var camPos = uCamPos();
   var rd = rdIdeal;
   if (dofOn > 0.5 && uAperture() > 0.0001) {

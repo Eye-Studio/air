@@ -7,7 +7,7 @@ build = "build.rs"
 
 [lib]
 name = "air_native"
-crate-type = ["rlib", "cdylib"]
+crate-type = ["rlib", "cdylib", "staticlib"]
 
 [[bin]]
 name = "wgsl-validate"
@@ -25,6 +25,25 @@ cc = "1"
 # Optional real Jolt Physics backend (joltc-sys). Off by default so gl-native
 # stays buildable without CMake/libclang. Not the game/settings default yet.
 native-jolt = ["dep:joltc-sys"]
+# Optional OpenXR frame adapter over the presentation CPU contract (graphics-generic).
+# Compiles on Windows and Android when enabled; no loader init, session host, or headset path.
+# Does not enable XR game host, Vulkan enable2, or headset rendering.
+openxr-frame = ["dep:openxr"]
+# Android-only OpenXR loader init + HMD form-factor diagnostic at Activity startup.
+# Requires a packaged libopenxr_loader.so; no session, swapchain, or game-loop VR wiring.
+openxr-android = ["dep:openxr"]
+# Android-only OpenXR gameplay: shared `run_openxr_gameplay_after_instance` on the Activity
+# thread with JNI loader init (not default APK / probe Gradle graphs).
+openxr-android-gameplay = ["openxr-vulkan", "openxr-android"]
+# Android debug APK only: compile-time opt-in frame diagnostics. Not enabled in default
+# `native-jolt` graphs; pairs with Gradle `airAndroidFrameProfile=1` (not debug_assertions).
+android-frame-profile = []
+# Opt-in OpenXR Vulkan session + wgpu HAL import (depends on openxr-frame).
+# Compiles on Windows and Android when enabled: platform/openxr_swapchain,
+# GpuRenderer::submit_openxr_stereo_gameplay_frame, and VulkanOpenXrSession bootstrap on both;
+# desktop gl-native --vr and gfx/openxr_gameplay_host stay Windows-only (#[cfg(windows)]).
+# Default Android APK Cargo features (`native-jolt` / `openxr-android` probe) do not enable this.
+openxr-vulkan = ["openxr-frame", "dep:ash", "dep:wgpu-hal"]
 
 [patch.crates-io]
 # wgpu 24 DX12 omits UAV barriers for write-only -> read-only storage textures.
@@ -46,6 +65,9 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 # SecondHalfGames/jolt-rust registry pin (Jolt 5.0.0 via JoltC). Optional.
 joltc-sys = { version = "=0.3.1", optional = true }
 log = "0.4"
+openxr = { version = "=0.22.0", optional = true, default-features = false, features = ["loaded"] }
+ash = { version = "0.38", optional = true, default-features = false, features = ["loaded"] }
+wgpu-hal = { path = "vendor/wgpu-hal", optional = true, default-features = false, features = ["vulkan"] }
 pollster = "0.4"
 serde_json = "1"
 wgpu = { version = "24", features = ["spirv"] }

@@ -12,7 +12,9 @@ export async function buildGlassCompactFixture({ width = 7, height = 3, skyStage
   const raw = builder.generateGlassContinuations(source, { primaryWater: false });
   const full = lightingBuilder.splitLightingStage(ray.createTiledGlassTransport(raw), 'glass');
   const dry = manifest.buildGlassTransportWGSL(ray, { primaryWater: false, pruneStageFunctions: false, maxSpheres: 32 });
-  const compact = skyStage ? lightingBuilder.splitGlassSkyStage(dry) : dry;
+  const reconstructLeaf = !skyStage && process.env.AIR_GLASS_RECONSTRUCT_LEAF_QA === '1';
+  const compact = skyStage ? lightingBuilder.splitGlassSkyStage(dry)
+    : reconstructLeaf ? builder.compactOpaqueGlassTransport(full, { reconstructLeaf: true }) : dry;
   const base = await buildSplitLightingFixture('glass');
   let prelude = base.shaders[0].slice(0, base.shaders[0].indexOf('fn shadeInternal('));
   prelude = prelude.replace('struct FixtureUniforms {', 'struct FixtureUniforms { flags0:vec4f, params0:vec4f,')
@@ -137,5 +139,7 @@ fn glassStagePrepare(ro:vec3f,rd:vec3f,hit:Hit)->GlassStagePixel{
   };
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  writeFileSync(process.argv[2], JSON.stringify(await buildGlassCompactFixture()), { flag: 'wx' });
+  const reconstructed = process.env.AIR_GLASS_RECONSTRUCT_LEAF_QA === '1';
+  const options = reconstructed ? { width: 259, height: 9 } : {};
+  writeFileSync(process.argv[2], JSON.stringify(await buildGlassCompactFixture(options)), { flag: 'wx' });
 }

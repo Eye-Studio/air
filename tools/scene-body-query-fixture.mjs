@@ -37,7 +37,6 @@ fn uCamPos()->vec3f { return vec3f(0.0,10.0,0.0); }
 fn uFov()->f32 { return 70.0; }
 fn uResolution()->vec2f { return vec2f(64.0); }
 fn uUseLabMaterials()->f32 { return 0.0; }
-fn sampleGroundTexture(n:vec3f,f:f32)->vec3f { return vec3f(0.3,0.4,0.5); }
 fn intersectSphere(ro:vec3f,rd:vec3f,c:vec3f,r:f32)->f32 { return current.roots.z; }
 fn intersectBox(ro:vec3f,rd:vec3f,b:BoxPrim)->Hit { return makeHit(); }
 fn applyLabBoxMaterial(hit:ptr<function,Hit>,p:vec3f,b:BoxPrim) {}
@@ -70,6 +69,7 @@ fn writeHit(base:u32,hit:Hit) {
 }
 `;
   const make = (scene,shade,cached) => common+'\n'+[
+    `fn sampleGroundTexture(n:vec3f,f:f32${cached?',rd:vec3f':''})->vec3f { return vec3f(0.3,0.4,0.5); }`,
     ...(cached?[struct(scene,'SceneTraceResult')]:[]),
     ...((cached?['traceOpaqueSceneResult','traceOpaqueSceneEx','traceSceneResult','traceSceneEx']
       :['traceOpaqueSceneEx','traceSceneEx']).map(name=>fn(scene,name))),

@@ -1,6 +1,7 @@
 //! Executes native packet uploads through the canonical WGSL structure layouts.
 //! No game window, scene rendering, frame-time or platform-parity claim.
 #![allow(dead_code)]
+use air_native::presentation;
 #[path = "../world/mod.rs"]
 mod world;
 #[path = "../gfx/global_relief.rs"]
@@ -24,6 +25,9 @@ mod scene_buffers;
 mod settings;
 #[path = "../gfx/uniforms.rs"]
 mod uniforms;
+mod gfx {
+    pub(crate) use crate::{scene_buffers, uniforms};
+}
 
 use std::error::Error;
 use wgpu::util::DeviceExt;

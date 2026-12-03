@@ -19,6 +19,36 @@ pub const WATER_SURFACE_HEADER_FLOATS: u64 = water::HEADER_FLOATS as u64;
 pub const TERRAIN_HEADER_BYTES: u64 = TERRAIN_HEADER_FLOATS * 4;
 pub const WATER_SURFACE_HEADER_BYTES: u64 = WATER_SURFACE_HEADER_FLOATS * 4;
 
+/// Portable IEEE-754 `f32` exponent classification, bit-equivalent to `f32::is_finite`.
+///
+/// Rejects NaN and ±infinity; accepts finite normals, subnormals, and signed zero.
+/// Processes the packet in fixed-size word chunks with a byte reduction so LLVM can
+/// vectorize without target-specific intrinsics, `unsafe`, or fast-math.
+const CHARACTER_SHADOW_PACKET_FINITE_CHUNK: usize = 8;
+const F32_NONFINITE_EXPONENT_BITS: u32 = 0x7F80_0000;
+
+fn character_shadow_packet_all_finite(data: &[f32]) -> bool {
+    let words: &[u32] = bytemuck::cast_slice(data);
+    let (head, tail_words) = words.split_at(
+        words.len() - words.len() % CHARACTER_SHADOW_PACKET_FINITE_CHUNK,
+    );
+    for chunk in head.chunks_exact(CHARACTER_SHADOW_PACKET_FINITE_CHUNK) {
+        let mut nonfinite = 0u8;
+        for &bits in chunk {
+            nonfinite |= u8::from((bits & F32_NONFINITE_EXPONENT_BITS) == F32_NONFINITE_EXPONENT_BITS);
+        }
+        if nonfinite != 0 {
+            return false;
+        }
+    }
+    for &bits in tail_words {
+        if (bits & F32_NONFINITE_EXPONENT_BITS) == F32_NONFINITE_EXPONENT_BITS {
+            return false;
+        }
+    }
+    true
+}
+
 pub struct SceneBuffers {
     pub sphere_buffer: wgpu::Buffer,
     pub box_buffer: wgpu::Buffer,
@@ -68,12 +98,27 @@ impl SceneBuffers {
         self.global_relief.as_ref().map(|snapshot| &snapshot.buffer)
     }
 
+    pub(crate) fn global_relief_snapshot(&self) -> Option<&ReliefSnapshot> {
+        self.global_relief.as_ref()
+    }
+
+    /// Apply a frame-boundary relief publication without changing other scene buffers.
+    pub(crate) fn apply_global_relief_publication(&mut self, snapshot: ReliefSnapshot) {
+        self.global_relief = Some(snapshot);
+    }
+
+    pub(crate) fn clear_global_relief(&mut self) {
+        self.global_relief = None;
+    }
+
     pub fn global_relief_enabled(&self) -> bool {
         self.global_relief
             .as_ref()
             .is_some_and(|snapshot| snapshot.packet.is_some())
     }
 
+    /// Shadow-BVH packet admission and `queue.write_buffer`. Android frame-profile
+    /// attributes the upload segment immediately after this call in `renderer.rs`.
     pub fn upload_character(
         &mut self,
         device: &wgpu::Device,
@@ -84,7 +129,7 @@ impl SceneBuffers {
         if bytes == 0
             || bytes > u64::from(device.limits().max_storage_buffer_binding_size)
             || bytes > device.limits().max_buffer_size
-            || data.iter().any(|v| !v.is_finite())
+            || !character_shadow_packet_all_finite(data)
         {
             return Err("Invalid character shadow packet or device capacity exceeded".into());
         }
@@ -271,5 +316,76 @@ impl SceneBuffers {
             );
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod character_shadow_packet_finite_tests {
+    use super::character_shadow_packet_all_finite;
+
+    fn matches_is_finite(data: &[f32]) -> bool {
+        character_shadow_packet_all_finite(data) == data.iter().all(|v| v.is_finite())
+    }
+
+    #[test]
+    fn exponent_classes_match_is_finite() {
+        let patterns = [
+            0x0000_0000_u32,
+            0x8000_0000,
+            0x0000_0001,
+            0x007F_FFFF,
+            0x0080_0000,
+            0x3F80_0000,
+            0x7F7F_FFFF,
+            0xFF7F_FFFF,
+            0x7F80_0000,
+            0xFF80_0000,
+            0x7FC0_0000,
+            0xFFC0_0000,
+            0x7F80_0001,
+            0x7FFF_FFFF,
+        ];
+        for &bits in &patterns {
+            let v = f32::from_bits(bits);
+            assert_eq!(
+                character_shadow_packet_all_finite(&[v]),
+                v.is_finite(),
+                "bits={bits:#010x}"
+            );
+        }
+    }
+
+    #[test]
+    fn exhaustive_exponent_field_with_mantissa_variants() {
+        for exp in 0u32..=0xFF {
+            for mantissa in [0u32, 1, 0x4040, 0x7FFF_FFFF] {
+                let bits = (exp << 23) | mantissa;
+                let v = f32::from_bits(bits);
+                assert_eq!(
+                    character_shadow_packet_all_finite(&[v]),
+                    v.is_finite(),
+                    "exp={exp} mantissa={mantissa:#x}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn chunk_boundaries_tail_offsets_and_injection() {
+        const CHUNK: usize = super::CHARACTER_SHADOW_PACKET_FINITE_CHUNK;
+        let mut data = vec![1.0_f32; CHUNK * 4];
+        for len in 1..=CHUNK * 4 {
+            assert!(matches_is_finite(&data[..len]), "len={len}");
+        }
+        for pos in [0, CHUNK - 1, CHUNK, CHUNK * 2 - 1, CHUNK * 3, data.len() - 1] {
+            for &bad in &[f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+                data[pos] = bad;
+                assert!(
+                    !character_shadow_packet_all_finite(&data),
+                    "pos={pos} bad={bad:?}"
+                );
+                data[pos] = 1.0;
+            }
+        }
     }
 }

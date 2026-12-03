@@ -17,10 +17,15 @@ for(const [legacy,result]of[['traceOpaqueSceneEx','traceOpaqueSceneResult'],['tr
   assert.equal(compact(actual),compact(`fn ${legacy}(ro:vec3f,rd:vec3f,skipRing:f32)->Hit{return ${result}(ro,rd,skipRing).hit;}`));
   pairs.push([compact(actual),'']);
 }
+const groundCallSite =
+  'sampleGroundTexture(bodyN, photoFootprint, rd)';
+const legacyGroundCallSite = 'sampleGroundTexture(bodyN, photoFootprint)';
 checked(fn(scene,'traceOpaqueSceneResult'),s=>s
   .replace('fn traceOpaqueSceneResult(','fn traceOpaqueSceneEx(')
   .replace('-> SceneTraceResult','-> Hit')
+  .replace(groundCallSite, legacyGroundCallSite)
   .replace('return SceneTraceResult(hit, tBody);','return hit;'),fn(baseline.scene,'traceOpaqueSceneEx'));
+pairs.push([compact(groundCallSite), compact(legacyGroundCallSite)]);
 checked(fn(scene,'traceSceneResult'),s=>s
   .replace('fn traceSceneResult(','fn traceSceneEx(').replace('-> SceneTraceResult','-> Hit')
   .replace('let opaque = traceOpaqueSceneResult(ro, rd, skipRing);\n  var hit = opaque.hit;',

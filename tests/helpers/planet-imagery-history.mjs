@@ -35,16 +35,22 @@ fn sampleNightTexture(normal: vec3f) -> vec3f {
 
 // Isolate the GPU-verified photo/axis/partial-coverage change, retaining transport hashes.
 export function restorePlanetImageryHistory(source) {
-  const begin = source.indexOf('fnsampleGroundTexture(');
+  const overviewBegin = source.indexOf('constOVERVIEW_PARENT_GRAZING_INCIDENCE_MIN');
+  const begin = overviewBegin >= 0 ? overviewBegin : source.indexOf('fnsampleGroundTexture(');
   const end = source.indexOf('fnintersectBox(', begin);
   assert.ok(begin >= 0 && end > begin, 'one planetary material block');
   const current = source.slice(begin, end);
   assert.equal(createHash('sha256').update(current).digest('hex'),
-    '30df6045f5eb1ea0776b3212c19aa86dd159dc91b94e4d07fb6ffde6788ff664', 'exact reviewed planetary photo block');
-  const call = compact(`// Use the actual ray segment, not the camera's height above reference datum.
+    '04939ee34de724975d04525cc532f6cc40ad6d50d029f78e116b9c2cf56fa5af', 'exact reviewed planetary photo block');
+  const callWithView = compact(`// Use the actual ray segment, not the camera's height above reference datum.
+    let photoFootprint = dist * tan(radians(uFov()) * 0.5) / max(uResolution().y, 1.0);
+    let groundTex = sampleGroundTexture(bodyN, photoFootprint, rd);`);
+  const callFootprint = compact(`// Use the actual ray segment, not the camera's height above reference datum.
     let photoFootprint = dist * tan(radians(uFov()) * 0.5) / max(uResolution().y, 1.0);
     let groundTex = sampleGroundTexture(bodyN, photoFootprint);`);
   const restored = source.slice(0, begin) + original + source.slice(end);
-  assert.equal(restored.split(call).length, 2, 'one reviewed ray-footprint call site');
+  const call = restored.split(callWithView).length === 2 ? callWithView
+    : restored.split(callFootprint).length === 2 ? callFootprint : null;
+  assert.ok(call, 'one reviewed ray-footprint call site');
   return restored.replace(call, 'letgroundTex=sampleGroundTexture(bodyN);');
 }

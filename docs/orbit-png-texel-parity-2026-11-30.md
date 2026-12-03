@@ -117,3 +117,52 @@ Exact export files + empty export dir + `pngjs` junction + empty `node_modules`
 removed after the pair; staged PNG files removed before JPEG; no recursive
 removal. Post-clean: `WORK_TOP_COUNT=0`, `WORK_RECURSIVE_FILE_COUNT=0`.
 PID 1992 and browsers untouched; no builds/edits during the pair run.
+
+## Android debug APK package PNG startup A/B/A (2026-12-03)
+
+**Qualified only as emulator frame-profile QA.** Three serial Orbit menus on the same
+x86_64 debug APK lineage (Goldfish GFXStream → host NVIDIA GeForce RTX 3060 Ti,
+540×1200, `-PairAndroidFrameProfile=1`). Not a physical Android device, not a store
+or public deployment claim, not display FPS, and **not** a cold shader or cadence win.
+
+Receipt logs (operator machine, not published):
+
+| Arm | Log file |
+| --- | --- |
+| A base (JPEG assets) | `D:/AirBmngSeamQA/orbit-present-gaps-android.log` |
+| B PNG package (explicit validated export) | `D:/AirBmngSeamQA/orbit-present-gaps-android-png.log` |
+| A return (JPEG assets) | `D:/AirBmngSeamQA/orbit-present-gaps-android-jpeg-return.log` |
+
+### Binary and staging checks
+
+| Field | Value |
+| --- | --- |
+| Stripped APK `libair_native.so` SHA-256 (all three arms) | `4096E125F983609B8D142AEFE983CC0412B8EA141729F9399613DFC06FE79AE9` |
+| PNG arm extra staged payload | `11379592` B (`stageOrbitWorldTextureDerivatives`: 2× `ground|night.prebaked.png` + `png-only` manifest under `assets/orbit-world-texture-derivatives/`) |
+| Packaging modes exercised in batch | Explicit absolute `airAndroidOrbitDerivativesDir` for B; separate `airAndroidOrbitDerivatives=auto` build without an override reproduced the same library and asset-manifest SHA-256. JPEG controls were built before this packaging change. The new `off` selector was checked at CLI level. |
+
+Sources: [`tools/helpers/orbit-world-texture-derivative-package.mjs`](../tools/helpers/orbit-world-texture-derivative-package.mjs) (`resolveOrbitDerivativeExportDir`, `stageOrbitWorldTextureDerivatives`), [`tools/native-runtime-assets-package.mjs`](../tools/native-runtime-assets-package.mjs), [`tools/build-android-native.mjs`](../tools/build-android-native.mjs), [`platform/android/app/build.gradle.kts`](../platform/android/app/build.gradle.kts).
+
+### `first-base-present-ms` since shared Pro warmup (log-derived)
+
+Frame-profile line: `frame-profile orbit CPU present-cadence first-base-present-ms=… since-warmup-start (not display FPS)`.
+
+| Arm | ms |
+| --- | ---: |
+| A base (JPEG) | 17549.119 |
+| B PNG package | 4812.398 |
+| A return (JPEG) | 18925.203 |
+
+Emulator/shared warm state between reinstalls is **not** cold-isolated. The JPEG return reproduced the slower first present and resize, but these timings are not physical-phone startup or shader compile measurements.
+
+### Derivative hits and JPEG fallback
+
+- **PNG arm (B):** both slots logged `manifest hit 4096x2048 png (package decode)`; no authored-world JPEG resize lines.
+- **JPEG arms (A, A return):** `texture "earth_bmng_august_16384.jpg"` and `texture "earth_black_marble_8192.jpg"` with CPU resize to 4096×2048; **no** packaged PNG hit lines.
+- **JPEG fallback / cap:** with derivatives **off** or pinned export **missing/invalid**, packaging stages **no** lossless tree (`resolveOrbitDerivativeExportDir` auto miss); runtime loads authored JPEGs and resizes to scene cap (`ORBIT_WORLD_TEXTURE_CAP` 4096). Packaged PNG path is what removes those resize lines; cap mismatch or absent manifest remains a **missing-PNG fallback** path, not a separate Android-only codec.
+
+### Limits and open gates
+
+- Same as Windows packaging doc: CPU/export pins and package staging only; no claim that emulator ms transfer to phones.
+- Physical ARM64 install, fair cold startup, whole-graph/visual acceptance, and Play publication remain **open**.
+- Coordinator publish batch only; this section does not merge implementation.

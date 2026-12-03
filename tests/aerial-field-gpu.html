@@ -3,6 +3,7 @@
 <h1>Dense aerial field</h1><pre id="status">RUNNING</pre>
 <script src="aerial-field-owner.js"></script>
 <script type="module">
+// Frozen WGSL in aerial-field-fixture.json (baseline/producer/resolve) is historical; live ray FrameUniforms tail is assembled separately.
 const status=document.querySelector('#status'),errors=[];let device;
 try{
  const f=await(await fetch('aerial-field-fixture.json')).json(),adapter=await navigator.gpu.requestAdapter();
@@ -29,7 +30,8 @@ try{
  const poison=await compile(f.producer.replace(marker,'textureStore(aerialField, coord, vec4f(3.0,0.0,0.0,0.5));'),'aerialFieldMain',producerLayout);
  const runtime={producer,resolve,producerLayout,resolveLayout},poisonRuntime={...runtime,producer:poison};
  const W=257,H=193,X=3,TW=W+X,buffer=(size,usage)=>device.createBuffer({size,usage});
- const u=new Float32Array(124),ub=buffer(496,64|8),terrain=buffer(128,128),water=buffer(256,128);
+ const u=new Float32Array(128),ub=buffer(512,64|8),terrain=buffer(128,128),water=buffer(256,128);
+ // words 124..127 eyeProjectionTangents: left,right,down,up; default zero => legacy symmetric rays in frozen fixture WGSL.
  const scene=device.createBindGroup({layout:sceneLayout,entries:f.bindings.map(binding=>({binding,resource:{buffer:binding===0?ub:binding===16?terrain:water}}))});
  const tex=format=>device.createTexture({size:[TW,H],format,usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
  const inputs=[tex('rgba32float'),tex('rgba16float'),tex('rgba16float'),tex('rgba16float'),tex('rgba16float')],outputs=[tex('rgba16float'),tex('rgba16float')];

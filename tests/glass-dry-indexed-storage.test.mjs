@@ -4,32 +4,20 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {
+  baselineSHA256,
+  indexedMarkers,
+  reconstructBaselineBuilderSource,
+  expectedIndexedMain,
+  replaceExact,
+} from './helpers/glass-dry-indexed-history.mjs';
 
 // Bounded candidate oracle, not GPU equivalence or cost acceptance. If the
 // candidate is rejected, archive this test rather than promoting its contract.
-const baselineSHA256 = '2522208567fe9506beb178b523a687a256b8885bde702b0114f140f61442e317';
-const currentSource = readFileSync(new URL('../shaders/webgpu/ray-glass-transport-builder.js', import.meta.url), 'utf8')
-  .replace(/\r\n/g, '\n');
-const oldBase = '  let base = glassStageRecords[recordIndex].base;';
-const newCount = '  let legCount = u32(glassStageRecords[recordIndex].base.legCount);';
-const oldLoop = 'legIndex < u32(base.legCount)';
-const newLoop = 'legIndex < legCount';
-const oldLoad = '    let leg = base.legs[legIndex];';
-const newLoad = '    let leg = glassStageRecords[recordIndex].base.legs[legIndex];';
-const oldGuard = 'if (legIndex >= u32(base.legCount)) { return; }';
-const newGuard = 'if (legIndex >= legCount) { return; }';
-
-function replaceExact(source, before, after, count = 1) {
-  assert.equal(source.split(before).length - 1, count, `exact marker count: ${before}`);
-  return source.split(before).join(after);
-}
-
-let baselineSource = replaceExact(currentSource, newCount, oldBase, 2);
-baselineSource = replaceExact(baselineSource, newLoop, oldLoop);
-baselineSource = replaceExact(baselineSource, newLoad, oldLoad);
-baselineSource = replaceExact(baselineSource, newGuard, oldGuard);
-// Reviewed against git show c2160be0:shaders/webgpu/ray-glass-transport-builder.js.
-// Only CRLF is normalized; no Git executable/history is needed to run this test.
+const currentSource = readFileSync(new URL('../shaders/webgpu/ray-glass-transport-builder.js', import.meta.url), 'utf8');
+const baselineSource = reconstructBaselineBuilderSource(currentSource);
+// Reviewed against git show c2160be0:shaders/webgpu/ray-glass-transport-builder.js,
+// with sparse a12143cba inverse in tests/helpers/glass-dry-indexed-history.mjs.
 assert.equal(createHash('sha256').update(baselineSource).digest('hex'), baselineSHA256,
   'reconstructed baseline must be the pinned original builder, not a moving oracle');
 
@@ -41,18 +29,9 @@ const baselineBuilder = baseline.window.EngineGlassTransportBuilder;
 assert.notEqual(baselineBuilder, replacedBuilder);
 assert.notEqual(current.window, baseline.window);
 const clone = value => JSON.parse(JSON.stringify(value));
-const build = (loaded, params) => loaded.manifest.buildGlassTransportWGSL(loaded.ray, params);
+const build = (loaded, params, options) => loaded.manifest.buildGlassTransportWGSL(loaded.ray, params, options);
 const main = (builder, source) => builder.functionRange(source, 'glassMain').text;
 const targetFiles = ['glass-expand.wgsl', 'glass-lighting.wgsl', 'glass-solar-lighting.wgsl'];
-
-function expectedMain(original, file) {
-  let expected = replaceExact(original, oldBase, newCount);
-  if (file === 'glass-expand.wgsl') {
-    expected = replaceExact(expected, oldLoop, newLoop);
-    return replaceExact(expected, oldLoad, newLoad);
-  }
-  return replaceExact(expected, oldGuard, newGuard);
-}
 
 for (const pruneStageFunctions of [false, true]) {
   for (const primaryWater of [undefined, true, false]) {
@@ -68,7 +47,6 @@ for (const pruneStageFunctions of [false, true]) {
         primaryWater === false ? [3, 3] : [12, 12]);
       assert.equal(actual.manifest.bytesPerPixel, primaryWater === false ? 1104 : 3024);
       assert.deepEqual(Object.keys(actual.files), Object.keys(original.files));
-      // Includes helper source and any graph metadata outside files, too.
       const expected = clone(original);
       for (const [file, source] of Object.entries(original.files)) {
         if (primaryWater !== false || !targetFiles.includes(file)) {
@@ -78,7 +56,7 @@ for (const pruneStageFunctions of [false, true]) {
         const oldMain = main(baselineBuilder, source);
         const newMain = main(current.builder, actual.files[file]);
         assert.notEqual(newMain, oldMain, `${file}: detects a cached old builder`);
-        assert.equal(newMain, expectedMain(oldMain, file), `${file}: exact control flow/policy/math`);
+        assert.equal(newMain, expectedIndexedMain(oldMain, file), `${file}: exact control flow/policy/math`);
         expected.files[file] = replaceExact(source, oldMain, newMain);
         assert.equal(actual.files[file], expected.files[file], `${file}: every non-entry byte unchanged`);
         for (const [, name] of source.matchAll(/\bfn\s+(\w+)\s*\(/g)) {
@@ -96,7 +74,7 @@ for (const pruneStageFunctions of [false, true]) {
 test('exact main oracle rejects guard, math, leg load and policy mutations', () => {
   const graph = build(baseline, { primaryWater: false, maxSpheres: 32, pruneStageFunctions: false });
   for (const file of targetFiles) {
-    const expected = expectedMain(main(baselineBuilder, graph.files[file]), file);
+    const expected = expectedIndexedMain(main(baselineBuilder, graph.files[file]), file);
     for (const [before, after] of [
       ['base.isGlass < 0.5', 'base.isGlass < 0.6'],
       ['legCount);', 'legCount + 1.0);'],
@@ -106,5 +84,22 @@ test('exact main oracle rejects guard, math, leg load and policy mutations', () 
       const mutated = replaceExact(expected, before, after);
       assert.throws(() => assert.equal(mutated, expected), `${file}: ${before}`);
     }
+  }
+});
+
+test('default-off leaf reconstruction keeps indexed dry storage and only changes reconstructLeaf QA', () => {
+  const params = { primaryWater: false, maxSpheres: 32, pruneStageFunctions: false };
+  const indexed = build(current, params);
+  const reconstructed = build(current, params, { reconstructLeaf: true });
+  assert.equal(indexed.manifest.bytesPerPixel, 1104);
+  assert.equal(reconstructed.manifest.bytesPerPixel, 912);
+  assert.match(indexed.files['glass-expand.wgsl'], /let legCount = u32\(glassStageRecords\[recordIndex\]\.base\.legCount\)/);
+  assert.match(reconstructed.files['glass-expand.wgsl'], /parents\[legIndex\]\.hit = resolved;/);
+  assert.doesNotMatch(reconstructed.files['glass-lighting.wgsl'], /parents\[legIndex\]\.leaf/);
+  assert.throws(() => build(current, { ...params, primaryWater: true }, { reconstructLeaf: true }),
+    /five-stage dry Glass graph/);
+  for (const file of targetFiles) {
+    assert.equal(main(current.window.EngineGlassTransportBuilder, indexed.files[file]), expectedIndexedMain(
+      main(baselineBuilder, build(baseline, params).files[file]), file), `${file}: indexed entry unchanged by default`);
   }
 });

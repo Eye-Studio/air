@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { includeBmngReleaseAsset, verifyBmngReleasePack } from '../tools/bmng-release-pack.mjs';
 import { ensureBmngSourceFile } from '../tools/prepare-bmng-release.mjs';
@@ -42,11 +42,22 @@ test('corrupt existing source is preserved; helper never fetches a replacement',
 });
 
 test('public release probe verifies real pinned manifest, columns and eight global JPEGs over HTTPS', async () => {
+  const external = process.env.AIR_TEST_BMNG_PYRAMID_ROOT;
+  assert.ok(external === undefined || isAbsolute(external), 'AIR_TEST_BMNG_PYRAMID_ROOT must be absolute');
   const requests = [];
   const result = await verifyPublicBmngRelease('https://air.example.test', { fetch: async (url, options) => {
     assert.equal(url.protocol, 'https:'); assert.equal(options.redirect, 'error');
     requests.push(url.pathname);
-    return new Response(await readFile(join(process.cwd(), url.pathname.slice(1))));
+    let path = join(process.cwd(), url.pathname.slice(1));
+    if (external !== undefined) {
+      // Mirror the production Nginx v2 aliases over the read-only v3 pack.
+      const prefix = '/assets/world/imagery/nasa-bmng-august/tiles/';
+      assert.ok(url.pathname.startsWith(prefix));
+      const file = url.pathname.slice(prefix.length);
+      assert.match(file, /^(manifest\.json|columns\/7\/\d+\.json|7\/\d+\/\d+\.jpg)$/);
+      path = join(external, 'tiles-lod', file === 'manifest.json' ? 'base-manifest.json' : file);
+    }
+    return new Response(await readFile(path));
   } });
   assert.equal(result.status, 'PASS'); assert.equal(result.samples.length, 8);
   assert.equal(requests.filter(path => path.endsWith('.jpg')).length, 8);

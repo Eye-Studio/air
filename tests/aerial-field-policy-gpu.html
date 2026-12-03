@@ -4,6 +4,7 @@
 <script src="aerial-field-owner.js"></script>
 <script type="module">
 import {chooseAerialField} from './aerial-field-policy.mjs';
+// Frozen WGSL strings from aerial-field-fixture.json; current FrameUniforms ABI sized here, not rewritten into the fixture artifact.
 const status=document.querySelector('#status'),errors=[],reports=[];let device,owner;
 try{
  const f=await(await fetch('aerial-field-fixture.json')).json(),adapter=await navigator.gpu.requestAdapter();
@@ -29,7 +30,7 @@ try{
  if(f.producer.split(marker).length!==2)throw Error('Poison anchor changed');
  const poison=await compile(f.producer.replace(marker,'textureStore(aerialField, coord, vec4f(3.0,0.0,0.0,0.5));'),'aerialFieldMain',producerLayout);
  const runtime={producer,resolve,producerLayout,resolveLayout};
- const W=129,H=97,X=3,TW=W+X,u=new Float32Array(124);
+ const W=129,H=97,X=3,TW=W+X,u=new Float32Array(128);
  const buffer=(size,usage)=>device.createBuffer({size,usage});
  const ub=buffer(u.byteLength,64|8),terrain=buffer(128,128),water=buffer(256,128);
  const scene=device.createBindGroup({layout:sceneLayout,entries:f.bindings.map(binding=>({binding,resource:{buffer:binding===0?ub:binding===16?terrain:water}}))});

@@ -12,6 +12,10 @@ const assembler = fileURLToPath(assemblerUrl);
 const source = readFileSync(assemblerUrl, 'utf8');
 const admission = 'params.worldGeometry === true && params.cooperativeAtmosphere !== true';
 const helper = 'getPrimarySkyColorFromProMiss';
+const intervalDirectPrepareQa = new Set([
+  'qa/global-positive-field-interval-direct-prepare-baseline.wgsl',
+  'qa/global-positive-field-interval-direct-prepare-candidate.wgsl',
+]);
 
 test('native Direct admission requires explicit world and non-cooperative atmosphere', () => {
   const build = source.match(/function resolveContractParams\(contract, params = DEFAULT_PARAMS\) \{[\s\S]*?\n\}/);
@@ -43,9 +47,10 @@ test('actual native assembler admits only world Direct, retaining guarded small-
   const current = join(temp, 'current');
   const baseline = join(temp, 'baseline');
   const env = { ...process.env, AIR_GLASS_SKY_STAGE: '0' };
-  function run(args) {
+  function run(args, input) {
     const result = spawnSync(process.execPath, args, {
       encoding: 'utf8', windowsHide: true, timeout: 80000, env,
+      ...(input !== undefined ? { input } : {}),
     });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -58,8 +63,8 @@ test('actual native assembler admits only world Direct, retaining guarded small-
       .replace(/from '([^']+)'/g, (match, specifier) => specifier.startsWith('.')
         ? `from ${JSON.stringify(new URL(specifier, assemblerUrl).href)}` : match)
       .replaceAll('import.meta.url', JSON.stringify(pathToFileURL(assembler).href));
-    run(['--input-type=module', '--eval',
-      `process.argv = ${JSON.stringify([process.execPath, assembler, '--out-dir', baseline])};\n${baselineSource}`]);
+    run(['--input-type=module', '-'],
+      `process.argv = ${JSON.stringify([process.execPath, assembler, '--out-dir', baseline])};\n${baselineSource}`);
     const generated = files(current);
     assert.deepEqual(generated, files(baseline));
     const admitted = new Set([
@@ -80,7 +85,15 @@ test('actual native assembler admits only world Direct, retaining guarded small-
       const worldDirect = /^(ray-staged|ray-profiles\/(?:world-(?:dry(?:-relief)?|water)|forest))\/direct-/.test(file);
       if (!worldDirect) {
         assert.equal(actual, previous, `${file}: lab/non-Direct/manifest remains byte-identical`);
-        if (file.endsWith('.wgsl')) assert.ok(!actual.includes(helper), `${file}: no helper`);
+        if (file.endsWith('.wgsl')) {
+          if (intervalDirectPrepareQa.has(file)) {
+            assert.ok(actual.includes(helper),
+              `${file}: interval direct-prepare QA uses explicit proPrimarySkyMiss, not production admission`);
+          } else {
+            assert.ok(!actual.includes(helper), `${file}: no helper`);
+          }
+        }
+        if (intervalDirectPrepareQa.has(file)) continue;
       }
       if (!admitted.has(file)) continue;
       assert.notEqual(actual, previous, `${file}: admission changes prepare`);

@@ -15,6 +15,16 @@ const tiled = primaryWater => lightingBuilder.splitLightingStage(
 const build = options => manifest.buildGlassTransportWGSL(ray, { maxSpheres: 32, ...options });
 const compact = build({ primaryWater: false });
 
+test('QA dry leaf reconstruction reduces stride without changing default storage', () => {
+  const candidate = builder.compactOpaqueGlassTransport(tiled(false), { reconstructLeaf: true });
+  assert.equal(candidate.manifest.bytesPerPixel, 912);
+  assert.equal(compact.manifest.bytesPerPixel, 1104);
+  for (const stage of stages) assert.doesNotMatch(candidate.files[stage], /parents\[legIndex\]\.leaf/);
+  assert.match(candidate.files['glass-expand.wgsl'], /parents\[legIndex\]\.hit = resolved;/);
+  assert.match(candidate.files['glass-solar-lighting.wgsl'], /leaf\.color = glassStageRecords\[recordIndex\]\.parents\[legIndex\]\.color;/);
+  assert.throws(() => builder.compactOpaqueGlassTransport(tiled(true), { reconstructLeaf: true }), /water-free/);
+});
+
 test('compact resolve setup is derived from the canonical expansion, not copied policy', () => {
   const input = tiled(false);
   input.files['glass-expand.wgsl'] = input.files['glass-expand.wgsl']

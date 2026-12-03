@@ -2,36 +2,69 @@
 <style>body{background:#172029;color:#e7edf2;font:15px monospace;padding:24px}pre{white-space:pre-wrap}</style>
 <h1>Production Pipeline Compilation</h1><pre id="result">Starting...</pre>
 <script type="module">
-const out=document.querySelector('#result'),results=[];let device;
+const out=document.querySelector('#result'),results=[];
+let device,profile,destroying=false,deviceLost=[],uncaptured=[],lost,onUncaptured;
+function paint(body){out.textContent=JSON.stringify({profile,...body},null,2);}
 try{
-  const profile=new URLSearchParams(location.search).get('profile');
-  if(profile!==null&&!['clear-clouds','specular-visibility','specular-sky-visibility'].includes(profile))throw Error('Unknown bounded compile profile');
-  const response=await fetch(profile==='specular-sky-visibility'?'./specular-sky-solar-visibility-production.json':profile==='specular-visibility'?'./specular-solar-visibility-production.json':profile==='clear-clouds'?'./clear-clouds-production.json':'./dynamic-atmosphere-production.json');if(!response.ok)throw Error('Exact candidate source fixture missing');
+  profile=new URLSearchParams(location.search).get('profile');
+  if(profile!==null&&!['clear-clouds','cloud-footprint','cloud-footprint-control','primary-sky-deferred','primary-sky-deferred-no-relief','specular-visibility','specular-sky-visibility'].includes(profile))throw Error('Unknown bounded compile profile');
+  const fixture=profile==='specular-sky-visibility'?'./specular-sky-solar-visibility-production.json'
+    :profile==='specular-visibility'?'./specular-solar-visibility-production.json'
+    :profile==='cloud-footprint-control'?'./cloud-footprint-control-production.json'
+    :profile==='primary-sky-deferred-no-relief'?'./primary-sky-deferred-no-relief-production.json'
+    :profile==='primary-sky-deferred'?'./primary-sky-deferred-production.json'
+    :profile==='cloud-footprint'?'./cloud-footprint-production.json'
+    :profile==='clear-clouds'?'./clear-clouds-production.json'
+    :'./dynamic-atmosphere-production.json';
+  const response=await fetch(fixture);if(!response.ok)throw Error('Exact candidate source fixture missing');
   const data=await response.json(),adapter=await navigator.gpu?.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
   device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)}});
-  const errors=[];device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
+  lost=device.lost.then(info=>{if(!(destroying&&info.reason==='destroyed'))deviceLost.push(`${info.reason}: ${info.message}`);},
+    error=>deviceLost.push(`device.lost: ${error}`));
+  onUncaptured=event=>uncaptured.push(event.error?.message??String(event.error));
+  device.addEventListener('uncapturederror',onUncaptured);
   device.pushErrorScope('validation');
   const scene=device.createBindGroupLayout({entries:data.contracts.sceneLayout});
   const continuation=device.createBindGroupLayout({entries:[
     {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
     {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}}]});
   for(const pass of data.passes){
-    out.textContent=JSON.stringify({status:'COMPILING',id:pass.id,results},null,2);
+    const passStart=performance.now();
+    paint({status:'COMPILING',id:pass.id,phase:'bindLayouts',results});
     const target=device.createBindGroupLayout({entries:data.contracts.layouts[pass.layout]});
     const layout=device.createPipelineLayout({bindGroupLayouts:[scene,target,...(pass.continuation?[continuation]:[])]});
-    const start=performance.now(),module=device.createShaderModule({code:pass.code});
-    const failures=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
+    paint({status:'COMPILING',id:pass.id,phase:'shaderModule',results});
+    const moduleStart=performance.now(),module=device.createShaderModule({code:pass.code});
+    const moduleMs=performance.now()-moduleStart;
+    paint({status:'COMPILING',id:pass.id,phase:'wgslDiagnostics',moduleMs,results});
+    const diagnosticStart=performance.now();
+    const compilationInfo=await module.getCompilationInfo();
+    const wgslDiagnosticsMs=performance.now()-diagnosticStart;
+    const failures=compilationInfo.messages.filter(m=>m.type==='error');
     if(failures.length)throw Error(failures.map(m=>m.message).join('\n'));
-    const semanticMs=performance.now()-start;
+    paint({status:'COMPILING',id:pass.id,phase:'computePipelineAsync',moduleMs,wgslDiagnosticsMs,results});
+    const pipelineStart=performance.now();
     await device.createComputePipelineAsync({layout,compute:{module,entryPoint:pass.entryPoint}});
-    results.push({id:pass.id,bytes:pass.code.length,semanticMs,totalMs:performance.now()-start});
+    const pipelineAsyncMs=performance.now()-pipelineStart;
+    results.push({id:pass.id,bytes:pass.code.length,moduleMs,wgslDiagnosticsMs,pipelineAsyncMs,
+      totalMs:performance.now()-passStart});
   }
-  const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
-  if(errors.length)throw Error(errors.join('\n'));
-  out.textContent=JSON.stringify({status:'PASS',params:data.params,results,errors,
+  const validation=await device.popErrorScope();if(validation)uncaptured.push(validation.message);
+  if(uncaptured.length||deviceLost.length)throw Error([...uncaptured,...deviceLost].join('\n'));
+  paint({status:'PASS',params:data.params,results,uncaptured,deviceLost,
     scope:profile?.startsWith('specular-')?'Candidate Specular split of actual clear-cloud planetary production source; all terrain retained and record strides unchanged. Sky trial excludes already-measured identical visibility compilation; include that cost in totals. Driver cache/foreground uncontrolled; not ordinary startup, numeric equivalence or FPS proof.'
-      :profile==='clear-clouds'?'Exact explicit cloudTransport=false production capability; original clear-air/terrain/ABI retained. Driver cache/foreground uncontrolled; not scene acceptance or a license to drop enabled clouds.'
-      :'Exact production candidate modules/layouts, 12x4 uniform quadrature, no terrain removed. Driver cache/foreground uncontrolled; not ordinary startup or FPS proof.'},null,2);
-}catch(error){out.textContent=JSON.stringify({status:'FAIL',results,error:error.stack||String(error)},null,2);}
-finally{device?.destroy();}
+      :profile==='cloud-footprint'?'Exact manifest dry-Earth Direct prepare with cloudTransport=true, proPrimarySkyMiss and full cloud radial footprint source; real shade continuation layouts only. Driver cache/foreground uncontrolled; not orbital image acceptance or FPS proof.'
+      :profile==='cloud-footprint-control'?'Matched cloud-footprint permutation with proPrimarySkyMiss and Direct primarySkyFootprint, cloudTransport=false only; not the unmatched clear-clouds profile. Driver cache/foreground uncontrolled; not scene acceptance or controlled A/B totals.'
+      :profile==='primary-sky-deferred-no-relief'?'Matched primarySkyDeferred clear-clouds diagnostic with globalRelief=false only. Same shade/atmosphere bind layouts and deferred direct-prepare source as primary-sky-deferred; atmosphere module drops intersectGlobalReliefDistance but keeps opticalDepthToSun, integrateAtmosphereSegment and intersectGravityBody solar queries for compile A/B. Does not enable cooperativeAtmosphere; driver cache uncontrolled; not measured relief causality, ordinary startup, or FPS.'
+      :profile==='primary-sky-deferred'?'Canonical dry-world primarySkyDeferred split with matched clear-clouds controls (cloudTransport=false, globalRelief=true, no proPrimarySkyMiss). DirectPrepare seeds vec3f(0.0) on primary MISS; terminal atmosphere pass owns quantizeToF16(getPrimarySkyColor(rd)). Same shade/atmosphere layouts and 496-byte frame contract; roof/terrain/material roots unchanged. Isolates inline Direct primary-sky MISS callgraph versus deferred ownership; driver cache/foreground uncontrolled; not Chrome >45s proof, ordinary startup, or FPS.'
+      :profile==='clear-clouds'?'Exact explicit cloudTransport=false production capability without proPrimarySkyMiss QA override; original clear-air/terrain/ABI retained. Driver cache/foreground uncontrolled; not scene acceptance or a license to drop enabled clouds.'
+      :'Exact production candidate modules/layouts, 12x4 uniform quadrature, no terrain removed. Driver cache/foreground uncontrolled; not ordinary startup or FPS proof.'});
+}catch(error){
+  paint({status:'FAIL',results,error:error.stack||String(error),uncaptured,deviceLost});
+}finally{
+  destroying=true;
+  if(device&&onUncaptured)device.removeEventListener('uncapturederror',onUncaptured);
+  device?.destroy();
+  if(lost)await lost.catch(()=>{});
+}
 </script>

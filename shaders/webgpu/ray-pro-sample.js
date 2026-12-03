@@ -6,7 +6,7 @@ fn proSampleRay(uv: vec2f, lensDisk: vec2f, dofOn: f32) -> vec3f {
   let right = uCamRight();
   let up = uCamUp();
   let fovScale = tan(radians(uFov()) * 0.5);
-  let rdIdeal = normalize(forward + uv.x * fovScale * right + uv.y * fovScale * up);
+  let rdIdeal = proPrimaryRayDirection(uv);
   var camPos = uCamPos();
   var rd = rdIdeal;
   if (dofOn > 0.5 && uAperture() > 0.0001) {

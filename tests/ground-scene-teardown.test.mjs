@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { setImmediate as tick } from 'node:timers/promises';
 import {chooseReliefSourcePolicy} from '../env/browser/relief-source-policy.mjs';
+import { resolveShaderPreparationStatusAttach } from '../env/browser/progressive-core-status.mjs';
 
 const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
 const startupPolicy = app.slice(app.indexOf('function shouldUseProgressiveCore('), app.indexOf('\nfunction createSceneScope()'));
@@ -28,8 +29,13 @@ function host() {
     globalReliefPayload:null,
     characterShadowBackendSelect: { value: 'cpu', addEventListener() {} },
     characterShadowBackendStatus: { textContent: '' }, rocketMission: false,
-    window: { EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' }, EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) }, addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
-    document: { exitPointerLock: () => calls.push('unlock'), getElementById: () => ({ remove() {}, closest: () => null, addEventListener() {} }) },
+    window: { EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' }, EngineSceneMenu: { trackTeardown: promise => cleanups.push(promise) },
+      EngineProgressiveCoreStatus: { resolveAttach: resolveShaderPreparationStatusAttach, attach: () => () => {} },
+      EngineTransmissionStatus: { attach: () => () => {} },
+      EngineAtmosphereQueryBudget: { DEFAULT_ERROR: 1e-4 },
+      addEventListener: (name, callback) => listeners.set(name, callback), createRHI: () => { calls.push('create'); return pending; } },
+    document: { exitPointerLock: () => calls.push('unlock'), documentElement: { lang: 'en' },
+      getElementById: () => ({ remove() {}, closest: () => null, addEventListener() {} }) },
     audioLayer: { dispose: () => calls.push('audio') },
     setTimeout: callback => { tasks.push(callback); return tasks.length - 1; },
     clearTimeout: id => { cancelledTimers.push(id); },

@@ -56,7 +56,8 @@ test('default half-range pixel-center projection matches actual shader anchors, 
   const shader = readFileSync(new URL('../shaders/webgpu/ray-pro-gbuffer.js', import.meta.url), 'utf8');
   assert.match(shader, /f32\(pixel.x\) \+ 0.5/);
   assert.match(shader, /\(frag - 0.5 \* uResolution\(\)\) \/ uResolution\(\).y/);
-  assert.match(shader, /forward \+ baseUv.x \* fovScale \* right \+ baseUv.y \* fovScale \* up/);
+  assert.match(shader, /let rdIdeal = proPrimaryRayDirection\(baseUv\);/);
+  assert.match(shader, /if \(legacy\) \{\s*let fovScale = tan\(radians\(uFov\(\)\) \* 0\.5\);\s*return normalize\(uCamForward\(\) \+ baseUv\.x \* fovScale \* uCamRight\(\) \+ baseUv\.y \* fovScale \* uCamUp\(\)\);/);
 });
 test('dense independent ray/sphere witnesses across aspect, roll, f32 bases and coverage samples', () => {
   let included = 0;

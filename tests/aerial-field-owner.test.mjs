@@ -26,7 +26,7 @@ function fixture() {
 test('dense producer dispatch is quarter-density; resolve follows with separate read/write bindings', () => {
   const f = fixture(); assert.equal(f.textures.length, 0);
   f.owner.encode(f.options);
-  assert.deepEqual(Array.from(f.textures[0].desc.size), [11, 6]);
+  assert.deepEqual(Array.from(f.textures[0].desc.size), [22, 6]);
   assert.equal(f.textures[0].desc.format, 'rgba32float');
   assert.deepEqual(f.events.filter(e => e[0] === 'begin').map(e => e[1]), ['aerial-field-produce', 'aerial-field-resolve']);
   assert.deepEqual(f.events.filter(e => e[0] === 'dispatch'), [['dispatch', 1, 1], ['dispatch', 2, 2]]);

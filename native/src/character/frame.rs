@@ -6,9 +6,53 @@
 //! Model columns are `[right, up, -forward]` (rest mesh faces local -Z, det +1).
 
 use crate::math::{CameraBasis, Vec3};
+use crate::presentation::CameraView;
 
-const NEAR: f64 = 0.1;
-const FAR: f64 = 5000.0;
+pub const PACK_NEAR: f64 = 0.1;
+pub const DEFAULT_CHARACTER_FAR: f64 = 5000.0;
+const NEAR: f64 = PACK_NEAR;
+const FAR: f64 = DEFAULT_CHARACTER_FAR;
+
+fn column_major_f32(matrix: [[f64; 4]; 4]) -> [f32; 16] {
+    let mut out = [0f32; 16];
+    for column in 0..4 {
+        for row in 0..4 {
+            out[column * 4 + row] = matrix[column][row] as f32;
+        }
+    }
+    out
+}
+
+/// Presentation `CameraView` packed for eye-relative actor models (translation omitted).
+fn actor_packing_view(view: &CameraView) -> CameraView {
+    let mut packing = *view;
+    packing.position = [0.0, 0.0, 0.0];
+    packing
+}
+
+/// Shared actor raster packet projection: legacy symmetric Pro path, or optional
+/// presentation `CameraView` (rolled basis + asymmetric `EyeProjection`, zero
+/// view translation — model columns are already eye-relative). `None` preserves mono output.
+pub fn pack_actor_view_projection(
+    camera_view: Option<&CameraView>,
+    basis: CameraBasis,
+    fov_degrees: f64,
+    aspect: f64,
+    far: f64,
+) -> Result<[f32; 16], String> {
+    if let Some(view) = camera_view {
+        let matrix = actor_packing_view(view)
+            .matrix(NEAR, Some(far))
+            .map_err(|e| format!("Presentation view-projection invalid: {e:?}"))?;
+        let packed = column_major_f32(matrix);
+        if !packed.iter().all(|v| v.is_finite()) {
+            return Err("Nonfinite presentation view-projection".into());
+        }
+        Ok(packed)
+    } else {
+        projection_with_far(basis, fov_degrees, aspect, far)
+    }
+}
 
 fn finite3(v: Vec3) -> bool {
     v.x.is_finite() && v.y.is_finite() && v.z.is_finite()
@@ -292,6 +336,95 @@ mod tests {
         assert!(model(feet, eye, up, up).is_err());
         assert!(model(feet, eye, Vec3::ZERO, forward).is_err());
         assert!(model(feet, eye, up, Vec3::new(f64::NAN, 0.0, 1.0)).is_err());
+    }
+
+    #[test]
+    fn pack_actor_view_projection_none_matches_legacy() {
+        let basis = CameraBasis {
+            forward: Vec3::new(0.0, 0.0, 1.0),
+            right: Vec3::new(1.0, 0.0, 0.0),
+            up: Vec3::new(0.0, 1.0, 0.0),
+        };
+        let legacy = projection_with_far(clone_basis(&basis), 60.0, 16.0 / 9.0, FAR).unwrap();
+        let packed = pack_actor_view_projection(None, basis, 60.0, 16.0 / 9.0, FAR).unwrap();
+        for (a, b) in legacy.iter().zip(packed) {
+            assert!((a - b).abs() < 1e-7, "{a} vs {b}");
+        }
+    }
+
+    #[test]
+    fn packed_camera_view_matches_presentation_rays_and_depth() {
+        use crate::presentation::{EyeProjection, RigidPose};
+        let projection = EyeProjection::from_angles(-0.85, 0.55, -0.65, 0.75).unwrap();
+        let s = std::f64::consts::FRAC_1_SQRT_2;
+        let anchor = RigidPose::new([4e9, -2e9, 7e9], [0.0, s, 0.0, s]).unwrap();
+        let eye = RigidPose::new([0.03125, 1.625, -0.02], [s, 0.0, 0.0, s]).unwrap();
+        let origin = [4e9 - 12.0, -2e9 + 8.0, 7e9 - 16.0];
+        let camera = CameraView::from_local_eye(anchor, eye, origin, projection).unwrap();
+        let far = 5000.0;
+        let packed = pack_actor_view_projection(
+            Some(&camera),
+            camera_basis(0., 0., 0.),
+            60.,
+            1.,
+            far,
+        )
+        .unwrap();
+        let reference =
+            column_major_f32(actor_packing_view(&camera).matrix(NEAR, Some(far)).unwrap());
+        for (a, b) in packed.iter().zip(reference) {
+            assert!((a - b as f32).abs() < 1e-5, "{a} vs {b}");
+        }
+        for uv in [[0.0, 0.0], [1.0, 1.0], [0.18, 0.82], [0.5, 0.5]] {
+            let ray = camera.ray(uv).unwrap();
+            for distance in [2.0, 17.0, 240.0] {
+                let point = Vec3::new(ray[0] * distance, ray[1] * distance, ray[2] * distance);
+                let clip = mul_point(&packed, point);
+                assert!(clip[3] > 0.0, "landmark behind near plane");
+                let ndc_x = clip[0] / clip[3];
+                let ndc_y = clip[1] / clip[3];
+                let ndc_z = clip[2] / clip[3];
+                assert!((ndc_x - (2.0 * uv[0] - 1.0)).abs() < 2e-4);
+                assert!((ndc_y - (1.0 - 2.0 * uv[1])).abs() < 2e-4);
+                assert!(ndc_z > 0.0 && ndc_z <= 1.0, "clip depth must stay in wgpu [0,1]");
+            }
+        }
+    }
+
+    #[test]
+    fn production_packet_stereo_landmarks_match_per_eye_offsets() {
+        use crate::presentation::{EyeProjection, RigidPose};
+        let projection = EyeProjection::from_angles(-0.9, 0.6, -0.7, 0.8).unwrap();
+        let distance = 6_371_000.0;
+        let anchor = RigidPose::new([distance; 3], [0.0, 0.0, 0.0, 1.0]).unwrap();
+        let render_origin = [distance; 3];
+        let far = DEFAULT_CHARACTER_FAR;
+        for (x_offset, px) in [(-0.03125, 0.18), (0.03125, 0.82)] {
+            let eye = RigidPose::new(
+                [x_offset, 1.7, 0.01],
+                [0.0, 0.0, 0.0, 1.0],
+            )
+            .unwrap();
+            let camera =
+                CameraView::from_local_eye(anchor, eye, render_origin, projection).unwrap();
+            let packed = pack_actor_view_projection(
+                Some(&camera),
+                camera_basis(0., 0., 0.),
+                60.,
+                1.,
+                far,
+            )
+            .unwrap();
+            let uv = [px, 0.5];
+            let ray = camera.ray(uv).unwrap();
+            let landmark = Vec3::new(ray[0] * 7.0, ray[1] * 7.0, ray[2] * 7.0);
+            let clip = mul_point(&packed, landmark);
+            assert!(clip[3] > 0.0);
+            let ndc_x = clip[0] / clip[3];
+            let ndc_y = clip[1] / clip[3];
+            assert!((ndc_x - (2.0 * uv[0] - 1.0)).abs() < 2e-4);
+            assert!((ndc_y - (1.0 - 2.0 * uv[1])).abs() < 2e-4);
+        }
     }
 
     #[test]

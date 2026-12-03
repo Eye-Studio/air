@@ -9,6 +9,7 @@ pub mod mipmap;
 #[path = "orbit_world_texture_derivative.rs"]
 pub(crate) mod orbit_world_texture_derivative;
 
+#[derive(Clone)]
 pub struct DecodedImage {
     pub pixels: Vec<u8>,
     pub width: u32,
@@ -149,7 +150,7 @@ impl DecodedSceneTextures {
         .map(|(decoded, _)| decoded)
     }
 
-    /// Native Orbit practical warmup only; ignored when the env directory is unset or pins fail.
+    /// Native dry-world warmup; uses authored JPEGs if the derivative is absent or fails pins.
     pub(crate) fn load_for_scene_orbit_derivative_ab(
         project_root: &Path,
         max_texture_dim: u32,
@@ -324,6 +325,19 @@ impl DecodedSceneTextures {
         queue: &wgpu::Queue,
         mipmaps: Option<&mipmap::MipmapPass>,
     ) -> Result<SceneTextures, String> {
+        Self::upload_with_spawn(device, queue, self, mipmaps, None, None, false)
+            .map(|(textures, _)| textures)
+    }
+
+    pub fn upload_with_spawn(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        decoded: &Self,
+        mipmaps: Option<&mipmap::MipmapPass>,
+        terrain_mipmaps: Option<&mipmap::MipmapPass>,
+        spawn_imagery: Option<&crate::world::earth_spawn_imagery::SpawnImageryAtlas>,
+        reserve_spawn_terrain_slot: bool,
+    ) -> Result<(SceneTextures, Option<[f32; 4]>), String> {
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("scene-sampler"),
             address_mode_u: wgpu::AddressMode::Repeat,
@@ -336,16 +350,45 @@ impl DecodedSceneTextures {
             ..Default::default()
         });
 
+        let overview_mip_qa = earth_overview_mip_qa_requested();
+        let (ground_levels, overview_ground_mips) = if overview_mip_qa {
+            if let Some(pass) = terrain_mipmaps {
+                (
+                    mipmap::mip_level_count(decoded.ground.width, decoded.ground.height)?,
+                    Some(pass),
+                )
+            } else {
+                log::info!(
+                    "AIR_NATIVE_EARTH_OVERVIEW_MIP_QA=1 but no sRGB terrain mipmap pass; parent ground stays single-level"
+                );
+                (1, None)
+            }
+        } else {
+            (1, None)
+        };
         let ground = upload_rgba_format(
             device,
             queue,
-            &self.ground.pixels,
-            self.ground.width,
-            self.ground.height,
-            1,
+            &decoded.ground.pixels,
+            decoded.ground.width,
+            decoded.ground.height,
+            ground_levels,
             wgpu::TextureFormat::Rgba8UnormSrgb,
         );
-        let night = upload_decoded(device, queue, &self.night);
+        if let Some(pass) = overview_ground_mips {
+            let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                label: Some("earth-overview-parent-mipmaps"),
+            });
+            pass.encode(device, &mut encoder, &ground)?;
+            queue.submit([encoder.finish()]);
+            log::info!(
+                "Earth overview parent BMNG mip QA: {}x{} / {} sRGB levels (opt-in)",
+                decoded.ground.width,
+                decoded.ground.height,
+                ground.mip_level_count()
+            );
+        }
+        let night = upload_decoded(device, queue, &decoded.night);
         let lab_image = |image: &DecodedImage| -> Result<wgpu::Texture, String> {
             let levels = if mipmaps.is_some() {
                 mipmap::mip_level_count(image.width, image.height)?
@@ -361,9 +404,9 @@ impl DecodedSceneTextures {
                 levels,
             ))
         };
-        let lab_floor = lab_image(&self.lab_floor)?;
-        let lab_wall = lab_image(&self.lab_wall)?;
-        let lab_ceiling = lab_image(&self.lab_ceiling)?;
+        let lab_floor = lab_image(&decoded.lab_floor)?;
+        let lab_wall = lab_image(&decoded.lab_wall)?;
+        let lab_ceiling = lab_image(&decoded.lab_ceiling)?;
         log::info!(
             "Lab material mip levels: floor={} wall={} ceiling={}",
             lab_floor.mip_level_count(),
@@ -382,16 +425,23 @@ impl DecodedSceneTextures {
         let char_color = upload_rgba_format(
             device,
             queue,
-            &self.char_color.pixels,
-            self.char_color.width,
-            self.char_color.height,
+            &decoded.char_color.pixels,
+            decoded.char_color.width,
+            decoded.char_color.height,
             1,
             wgpu::TextureFormat::Rgba8UnormSrgb,
         );
-        let char_normal = upload_decoded(device, queue, &self.char_normal);
-        let char_metallic = upload_decoded(device, queue, &self.char_metallic);
-        let char_roughness = upload_decoded(device, queue, &self.char_roughness);
-        let terrain = create_terrain_texture(device, queue);
+        let char_normal = upload_decoded(device, queue, &decoded.char_normal);
+        let char_metallic = upload_decoded(device, queue, &decoded.char_metallic);
+        let char_roughness = upload_decoded(device, queue, &decoded.char_roughness);
+        let spawn_tile = spawn_imagery.map(|spawn| spawn.terrain_tile);
+        let terrain = if let Some(spawn) = spawn_imagery {
+            create_spawn_imagery_terrain(device, queue, Some(&spawn.rgba), terrain_mipmaps)?
+        } else if reserve_spawn_terrain_slot {
+            create_spawn_imagery_terrain(device, queue, None, terrain_mipmaps)?
+        } else {
+            create_terrain_texture(device, queue)
+        };
 
         let ground_view = ground.create_view(&wgpu::TextureViewDescriptor::default());
         let night_view = night.create_view(&wgpu::TextureViewDescriptor::default());
@@ -407,31 +457,34 @@ impl DecodedSceneTextures {
         let character_roughness_view =
             char_roughness.create_view(&wgpu::TextureViewDescriptor::default());
 
-        Ok(SceneTextures {
-            sampler,
-            ground_view,
-            night_view,
-            terrain_view,
-            lab_floor_view,
-            lab_wall_view,
-            lab_ceiling_view,
-            character_color_view,
-            character_normal_view,
-            character_metallic_view,
-            character_roughness_view,
-            _owned: vec![
-                ground,
-                night,
-                lab_floor,
-                lab_wall,
-                lab_ceiling,
-                char_color,
-                char_normal,
-                char_metallic,
-                char_roughness,
+        Ok((
+            SceneTextures {
+                sampler,
+                ground_view,
+                night_view,
+                terrain_view,
                 terrain,
-            ],
-        })
+                lab_floor_view,
+                lab_wall_view,
+                lab_ceiling_view,
+                character_color_view,
+                character_normal_view,
+                character_metallic_view,
+                character_roughness_view,
+                _owned: vec![
+                    ground,
+                    night,
+                    lab_floor,
+                    lab_wall,
+                    lab_ceiling,
+                    char_color,
+                    char_normal,
+                    char_metallic,
+                    char_roughness,
+                ],
+            },
+            spawn_tile,
+        ))
     }
 }
 
@@ -643,7 +696,7 @@ fn load_character_images(project_root: &Path, max_dim: u32) -> Result<[DecodedIm
     ))
     .map_err(|e| e.to_string())?;
     let directory = project_root.join("assets/character/textures");
-    let mut images = Vec::with_capacity(4);
+    let mut images: Vec<(&str, DecodedImage)> = Vec::with_capacity(4);
     let flip_y = material["flipY"]
         .as_bool()
         .ok_or("Character material flipY must be boolean")?;
@@ -651,6 +704,10 @@ fn load_character_images(project_root: &Path, max_dim: u32) -> Result<[DecodedIm
         let name = material[key]
             .as_str()
             .ok_or("Missing character material path")?;
+        if let Some((_, decoded)) = images.iter().find(|(source, _)| *source == name) {
+            images.push((name, decoded.clone()));
+            continue;
+        }
         let path = directory.join(name);
         if !path.is_file() {
             return Err(format!("Missing character material: {}", path.display()));
@@ -664,9 +721,9 @@ fn load_character_images(project_root: &Path, max_dim: u32) -> Result<[DecodedIm
                 top[y * stride..(y + 1) * stride].swap_with_slice(&mut bottom[..stride]);
             }
         }
-        images.push(image);
+        images.push((name, image));
     }
-    images
+    images.into_iter().map(|(_, image)| image).collect::<Vec<_>>()
         .try_into()
         .map_err(|_| "Character requires four material images".into())
 }
@@ -684,6 +741,7 @@ pub struct SceneTextures {
     pub ground_view: wgpu::TextureView,
     pub night_view: wgpu::TextureView,
     pub terrain_view: wgpu::TextureView,
+    terrain: wgpu::Texture,
     pub lab_floor_view: wgpu::TextureView,
     pub lab_wall_view: wgpu::TextureView,
     pub lab_ceiling_view: wgpu::TextureView,
@@ -719,6 +777,7 @@ impl SceneTextures {
             ground_view: view(),
             night_view: view(),
             terrain_view: terrain.create_view(&wgpu::TextureViewDescriptor::default()),
+            terrain,
             lab_floor_view: view(),
             lab_wall_view: view(),
             lab_ceiling_view: view(),
@@ -726,8 +785,12 @@ impl SceneTextures {
             character_normal_view: normal.create_view(&wgpu::TextureViewDescriptor::default()),
             character_metallic_view: black.create_view(&wgpu::TextureViewDescriptor::default()),
             character_roughness_view: rough.create_view(&wgpu::TextureViewDescriptor::default()),
-            _owned: vec![gray, normal, black, rough, terrain],
+            _owned: vec![gray, normal, black, rough],
         }
+    }
+
+    pub fn terrain(&self) -> &wgpu::Texture {
+        &self.terrain
     }
 }
 
@@ -739,15 +802,104 @@ fn create_solid_texture(
     upload_rgba(device, queue, &rgba, 1, 1)
 }
 
-fn create_terrain_texture(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::Texture {
-    let mut pixels = vec![0u8; 256 * 256 * 4];
-    for i in 0..(256 * 256) {
+fn spawn_imagery_placeholder_pixels(size: u32) -> Vec<u8> {
+    let mut pixels = vec![0u8; (size * size * 4) as usize];
+    for i in 0..(size * size) as usize {
         pixels[i * 4] = 128;
         pixels[i * 4 + 1] = 128;
         pixels[i * 4 + 2] = 255;
         pixels[i * 4 + 3] = 255;
     }
-    upload_rgba(device, queue, &pixels, 256, 256)
+    pixels
+}
+
+fn create_spawn_imagery_terrain(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    rgba: Option<&crate::world::earth_spawn_imagery::CpuRgbaAtlas>,
+    mipmaps: Option<&mipmap::MipmapPass>,
+) -> Result<wgpu::Texture, String> {
+    use crate::world::earth_spawn_imagery::SPAWN_ATLAS_SIZE;
+    let placeholder;
+    let (pixels, width, height) = if let Some(atlas) = rgba {
+        (atlas.pixels.as_slice(), atlas.width, atlas.height)
+    } else {
+        placeholder = spawn_imagery_placeholder_pixels(SPAWN_ATLAS_SIZE);
+        (
+            placeholder.as_slice(),
+            SPAWN_ATLAS_SIZE,
+            SPAWN_ATLAS_SIZE,
+        )
+    };
+    let levels = mipmap::mip_level_count(width, height)?;
+    let texture = upload_rgba_format(
+        device,
+        queue,
+        pixels,
+        width,
+        height,
+        levels,
+        wgpu::TextureFormat::Rgba8UnormSrgb,
+    );
+    if let Some(pass) = mipmaps {
+        let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+            label: Some("earth-spawn-imagery-mipmaps"),
+        });
+        pass.encode(device, &mut encoder, &texture)?;
+        queue.submit([encoder.finish()]);
+    }
+    Ok(texture)
+}
+
+pub fn publish_spawn_imagery_atlas(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    mipmaps: &mipmap::MipmapPass,
+    terrain: &wgpu::Texture,
+    atlas: &crate::world::earth_spawn_imagery::CpuRgbaAtlas,
+) -> Result<(), String> {
+    use crate::world::earth_spawn_imagery::SPAWN_ATLAS_SIZE;
+    if atlas.width != SPAWN_ATLAS_SIZE || atlas.height != SPAWN_ATLAS_SIZE {
+        return Err("Spawn imagery atlas dimensions contract".into());
+    }
+    if terrain.width() != SPAWN_ATLAS_SIZE || terrain.height() != SPAWN_ATLAS_SIZE {
+        return Err("Spawn imagery terrain slot dimensions contract".into());
+    }
+    queue.write_texture(
+        wgpu::TexelCopyTextureInfo {
+            texture: terrain,
+            mip_level: 0,
+            origin: wgpu::Origin3d::ZERO,
+            aspect: wgpu::TextureAspect::All,
+        },
+        &atlas.pixels,
+        wgpu::TexelCopyBufferLayout {
+            offset: 0,
+            bytes_per_row: Some(4 * atlas.width),
+            rows_per_image: Some(atlas.height),
+        },
+        wgpu::Extent3d {
+            width: atlas.width,
+            height: atlas.height,
+            depth_or_array_layers: 1,
+        },
+    );
+    let mut encoder = device.create_command_encoder(&wgpu::CommandEncoderDescriptor {
+        label: Some("earth-spawn-imagery-frame-mipmaps"),
+    });
+    mipmaps.encode(device, &mut encoder, terrain)?;
+    queue.submit([encoder.finish()]);
+    Ok(())
+}
+
+fn create_terrain_texture(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::Texture {
+    upload_rgba(
+        device,
+        queue,
+        &spawn_imagery_placeholder_pixels(256),
+        256,
+        256,
+    )
 }
 
 fn upload_rgba(
@@ -832,6 +984,31 @@ pub fn project_root() -> PathBuf {
 
 pub fn resource_root() -> Result<PathBuf, String> {
     Ok(crate::platform::assets::discover()?.root().to_path_buf())
+}
+
+/// Opt-in Planet QA (`AIR_NATIVE_EARTH_OVERVIEW_MIP_QA=1`): build parent BMNG mips
+/// with the shared sRGB terrain mipmap pass when warmup provides it.
+pub(crate) fn earth_overview_mip_qa_requested() -> bool {
+    std::env::var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA").as_deref() == Ok("1")
+}
+
+#[cfg(test)]
+mod earth_overview_mip_qa_tests {
+    use super::*;
+
+    #[test]
+    fn earth_overview_mip_qa_is_strict_opt_in() {
+        let previous = std::env::var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA").ok();
+        std::env::set_var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA", "1");
+        assert!(earth_overview_mip_qa_requested());
+        std::env::set_var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA", "0");
+        assert!(!earth_overview_mip_qa_requested());
+        std::env::remove_var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA");
+        assert!(!earth_overview_mip_qa_requested());
+        if let Some(value) = previous {
+            std::env::set_var("AIR_NATIVE_EARTH_OVERVIEW_MIP_QA", value);
+        }
+    }
 }
 
 #[cfg(test)]

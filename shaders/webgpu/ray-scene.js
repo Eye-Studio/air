@@ -6,11 +6,35 @@
       throw TypeError('Ray scene orbitalGeometry must be boolean');
     }
     const source = `
-fn sampleGroundTexture(normal: vec3f, footprint: f32) -> vec3f {
+const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN: f32 = 0.04;
+const OVERVIEW_PARENT_GRAZING_FOOTPRINT_SCALE_MAX: f32 = 64.0;
+
+fn overviewParentGroundLod(normal: vec3f, footprint: f32, viewDir: vec3f) -> f32 {
+  let groundLevels = textureNumLevels(groundTexture);
+  if (groundLevels <= 1u) {
+    return 0.0;
+  }
+  let groundSize = vec2f(textureDimensions(groundTexture, 0));
+  let metersPerTexel = uGravityBodyRadius() * 6.2831853 / max(groundSize.x, 1.0);
+  let incidence = max(abs(dot(normalize(viewDir), normal)), OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN);
+  let grazingFootprint = min(
+    footprint / incidence,
+    footprint * OVERVIEW_PARENT_GRAZING_FOOTPRINT_SCALE_MAX);
+  return clamp(
+    log2(max(grazingFootprint / max(metersPerTexel, 0.001), 1.0)),
+    0.0,
+    f32(groundLevels - 1u));
+}
+
+fn sampleGroundTexture(normal: vec3f, footprint: f32, viewDir: vec3f) -> vec3f {
   // Body-fixed Air coordinates: +Z Greenwich, +X 90E, +Y north.
   let uTex = atan2(normal.x, normal.z) / 6.2831853 + 0.5;
   let vTex = 0.5 - asin(clamp(normal.y, -1.0, 1.0)) / 3.14159265;
-  var groundColor = textureSampleLevel(groundTexture, groundSampler, vec2f(uTex, vTex), 0.0).rgb;
+  var parentLod = 0.0;
+  if (u.terrainTile.x <= u.terrainTile.w) {
+    parentLod = overviewParentGroundLod(normal, footprint, viewDir);
+  }
+  var groundColor = textureSampleLevel(groundTexture, groundSampler, vec2f(uTex, vTex), parentLod).rgb;
   if (u.terrainTile.x > u.terrainTile.w) {
     let bodyLon = atan2(normal.x, normal.z) * 180.0 / 3.14159265;
     let windowCenter = 0.5 * (u.terrainTile.y + u.terrainTile.z);
@@ -220,7 +244,7 @@ fn traceOpaqueSceneResult(ro: vec3f, rd: vec3f, skipRing: f32) -> SceneTraceResu
     let filtered = mean + sign * amp;
     // Use the actual ray segment, not the camera's height above reference datum.
     let photoFootprint = dist * tan(radians(uFov()) * 0.5) / max(uResolution().y, 1.0);
-    let groundTex = sampleGroundTexture(bodyN, photoFootprint);
+    let groundTex = sampleGroundTexture(bodyN, photoFootprint, rd);
     hit.t = tBody;
     // Terrain triangle normal when terrain owns the hit; else body-radial. Planet material retained.
     hit.normal = select(bodyN, bodyHit.normal, bodyHit.isTerrain > 0.5);

@@ -178,6 +178,18 @@ already gates inactive records/Z3/indexed compose. 1104B record does not PROVE
 bandwidth bottleneck. Review-only sunVisible==0 camera-OD gate unimplemented;
 eligibility/HDR/fixed wholeGPU A/B/A required before promotion, keep scattering.
 
+Android Orbit glass stage evidence (not FPS): debug APK
+`android-frame-profile` (`-PairAndroidFrameProfile=1`) co-enables the
+existing inside-pass pair path in `frame_profile.rs` and
+`ProTransportPass::encode_profiled` when `TIMESTAMP_QUERY_INSIDE_PASSES` is
+admitted; otherwise aggregate encoder `glass` only (no fake stage medians).
+Stage ids must map via `glass_stage_slot`; dry Orbit uses five stages so
+`glassSkyLighting` median stays 0. Desktop still needs exact `AIR_FRAME_PROFILE_GLASS=1`.
+Reference emulator diagnostic (GFXStream, packing off): three warmed 540×1200
+windows, n=120 — prepare 8.79–9.14 ms, solar 9.00–9.48 ms, aggregate glass
+32.96–35.46 ms; not physical device or shipped acceptance.
+Nested static scope: `pro_transport` test `dry_glass_manifest_stage_ids_match_frame_profile_buckets` uses `super::super::frame_profile`.
+
 Local signed-monotone root059b5bee CLOSED: actual714rays/98calleraccepts but
 180extra fields and component2.62%/3.29%slower. No parameter/fullscene retry.
 Reconciled decision index now includes LATER4331fusedsky/c628demandquality/
@@ -408,6 +420,18 @@ default math, clear air and terrain unchanged. RHI refuses an ON layer under
 that capability. Ordinary lazy switching/image/FPS still open; don't drop clouds
 silently or promote rejected header/dynamic-loop candidates from numeric gates.
 
+Orbital cloud radial footprint filter (UNRELEASED, sibling
+`earth-cloud-single-shell-bd0a52d7`): `cloudPrimaryPixelFilterGate` in
+`shaders/webgpu/ray-clouds.js` projects `footprintM` from FOV/resolution and
+cloud mid-path distance; when limb context holds and interior nadir is false,
+`cloudPrimaryRadialPixelCoverage` scales a single representative in-shell march
+(WGSL: `cloudPrimaryRepresentativeDirection`, `cloudPrimaryShellPath`). Public
+draft: `website/docs/mechanisms.md` § atmosphere. Recorded native witness only:
+800 km, uTime=9, 640×400, four sky HDR maxima down ~48–52% same-backend Vulkan
+and DX12; cooperative clear-air path reported unchanged; 11/1 Node + Naga pass.
+Not merged; no browser/Metal/image acceptance; do not treat HDR maxima as shipped
+quality or FPS.
+
 Cooperative clear-air quadrature: docs/atmosphere-cooperative-2026-10-27.md.
 Same12view/four-sun samples, physical equations and exact real72component GPU
 control; parallel solar queries with ordered reduction. Final clear-air sky/
@@ -516,6 +540,30 @@ parent SSBO writes regressed10.5ms; base-copy removal and prepared-miss reuse
 did not establish a useful overall win. All reverted; retain f22d9b08 Compose.
 Next evaluate explicit water-free compact ABI with numeric/GPU guards, not another
 assumed benefit from removing copies or dropping optical contributions.
+
+Prepared transmission miss reuse (shared, default OFF): `glassTransmissionMissReuse`
+in `shaders/webgpu/ray-pass-manifest.js` + `ray-glass-transport-builder.js`
+`applyGlassExpandTransmissionMissReuse` on dry five-stage ordinary1104B only.
+Prepare already stores `traceSceneResult` at exit; Expand skips repeat
+`resolveSceneHit` when prepared `leg.hit.t == -1.0`, requeries for `t == 0` and
+other non-canonical negatives. Wet/6-stage/912BreconstructLeaf rejected; off
+bytes preserved. Native export: `AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE=1` in
+`native/tools/assemble-shaders.mjs` passes the shared flag only for production
+`world-dry-relief` Glass (not staged catalog, not other profiles, not QA
+reconstruct/directional modules); unset/`0` preserves manifest bytes and stage
+descriptors; incompatible with `AIR_GLASS_SKY_STAGE=1`,
+`AIR_NATIVE_RECONSTRUCTED_GLASS_QA=1`, `AIR_NATIVE_DIRECTIONAL_SHADOW_QA=1`.
+`native/build.rs` reruns assembly on env change. Not a browser setting, runtime
+switch, or default ship path.
+RTX3060Ti640x400 paired glass median Δms: Vulkan -0.438272 aggregate -0.439808;
+DX12 -0.726528/-0.728160; HDR/primary exact per backend — encoder stages, not
+gameplay FPS; coordinator owns runtime/image gates.
+Windowed Vulkan Orbit ABA `3d5ae9cdc` (ordinary Jolt release, 640x400, rev2,
+each metric first four warmed 120-sample windows, B/A/B): Expand
+2.627072/2.095104/2.626560, aggregate Glass 14.438912/13.792512/14.445568,
+present cadence 16.846/16.371/17.0185 ms. Separate from fixed-frame HDR byte
+proof; coexisting game open — not isolated FPS, cold compile, default or deploy.
+Receipt: docs/native-orbit-glass-cost-2026-11-06.md.
 
 Indexed Glass compose: docs/glass-storage-composition-2026-10-25.md. Derive
 storage-index helpers from the by-value algebra; avoid dynamic local3024B tree

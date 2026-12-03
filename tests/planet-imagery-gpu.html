@@ -17,7 +17,8 @@ try {
   device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
   textures=await window.EngineWebGPUTextures.createWebGPUSceneTextures(device,{surfaceImagery:true,limitBitmapForTexture:async bitmap=>bitmap});
   let source=window.EngineShaderChunks.webgpuRay.createRaySceneWGSL();
-  source=source.slice(source.indexOf('fn sampleGroundTexture('),source.indexOf('fn sampleNightTexture('));
+  const materialStart=source.indexOf('const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN');
+  source=source.slice(materialStart,source.indexOf('fn sampleNightTexture('));
   const code=`struct Params {terrainTile:vec4f,cameraHeight:f32};
 @group(0) @binding(0) var<uniform> u:Params;
 @group(0) @binding(1) var groundSampler:sampler;
@@ -33,7 +34,7 @@ ${source}
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id:vec3u){
  if(id.x<arrayLength(&points)){
    let footprint=u.cameraHeight*tan(radians(uFov())*.5)/uResolution().y;
-   result[id.x]=vec4f(sampleGroundTexture(points[id.x].xyz,footprint),1.);
+   result[id.x]=vec4f(sampleGroundTexture(points[id.x].xyz,footprint,vec3f(0.,0.,-1.)),1.);
  }
 }`;
   const module=device.createShaderModule({code});const info=await module.getCompilationInfo();

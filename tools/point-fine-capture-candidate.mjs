@@ -46,8 +46,13 @@ export function transformPointFineCapture(bytes, functionRange) {
   const layouts = stages.map(stage => stage.code.match(/struct FrameUniforms\s*\{([\s\S]*?)\};/)?.[1]
     ?.replace(/\/\/[^\n]*/g, '').split(',').map(s => s.trim()).filter(Boolean));
   const fields = layouts[0];
-  requireValue(fields?.length === 31 && fields.every(f => /^\w+:\s*vec4f$/.test(f))
-    && fields[22] === 'characterParams: vec4f' && uniforms.size === 31 * 16
+  if (uniforms.size === 31 * 16) {
+    requireValue(false, 'Legacy frame uniform capture unsupported');
+  }
+  requireValue(fields?.length === 32 && fields.every(f => /^\w+:\s*vec4f$/.test(f))
+    && fields[22] === 'characterParams: vec4f'
+    && fields[31] === 'eyeProjectionTangents: vec4f'
+    && uniforms.size === 32 * 16
     && layouts.every(layout => layout?.join(',') === fields.join(','))
     && stages.every(s => !s.code.includes('fn globalReliefTraceSample(')
       || /fn uGravityBodyRadius\(\) -> f32 \{ return u\.characterParams\.y; \}/.test(s.code)), 'Captured uniform ABI');

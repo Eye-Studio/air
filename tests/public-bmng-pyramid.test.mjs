@@ -1,14 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
+import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BMNG_PYRAMID } from '../engine/world/bmng-pyramid-source.mjs';
 import { verifyPublicBmngPyramidRelease } from '../tools/verify-bmng-pyramid-release.mjs';
 
-const root = new URL('../assets/world/imagery/nasa-bmng-august/tiles-lod/', import.meta.url);
+// AIR_TEST_BMNG_PYRAMID_ROOT: optional absolute parent of tiles-lod (never copies assets).
+// When set, relative/missing/partial tiles-lod fails closed at load; default checkout skips
+// real-asset probes only for manifest-only trees (manifest.json without base-manifest.json).
+const envRoot = process.env.AIR_TEST_BMNG_PYRAMID_ROOT?.trim() ?? '';
+const explicitRoot = process.env.AIR_TEST_BMNG_PYRAMID_ROOT !== undefined;
+if (explicitRoot && !isAbsolute(envRoot)) {
+  throw Error('AIR_TEST_BMNG_PYRAMID_ROOT must be absolute');
+}
+const parent = explicitRoot ? envRoot
+  : fileURLToPath(new URL('../assets/world/imagery/nasa-bmng-august/', import.meta.url));
+const tilesLod = join(parent, 'tiles-lod');
+
+async function memberPresent(name) {
+  try {
+    await access(join(tilesLod, name));
+    return true;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return false;
+  }
+}
+
+const hasManifest = await memberPresent('manifest.json');
+const hasBaseManifest = await memberPresent('base-manifest.json');
+if (explicitRoot || hasBaseManifest) {
+  if (!hasManifest || !hasBaseManifest) {
+    throw Error(`AIR_TEST_BMNG_PYRAMID_ROOT incomplete: expected tiles-lod/manifest.json and base-manifest.json under ${parent}`);
+  }
+}
 let unavailable = false;
-try { await access(new URL('manifest.json', root)); }
-catch (error) { if (error.code !== 'ENOENT') throw error; unavailable = 'Permanent BMNG v3 assets unavailable'; }
+if (!explicitRoot) {
+  if (!hasManifest) unavailable = 'Permanent BMNG v3 assets unavailable';
+  else if (!hasBaseManifest) unavailable = 'Permanent BMNG v3 assets unavailable (manifest-only checkout)';
+}
+
 const site = 'https://release.example.invalid/game?ignored=1';
 const prefix = `${BMNG_PYRAMID.root}/`;
 const expectedTiles = ['1/0/0.jpg', '2/7/3.jpg', '3/0/0.jpg', '4/31/15.jpg',
@@ -26,7 +58,7 @@ function mockAssets(transform = () => undefined) {
     const file = url.pathname.slice(prefix.length);
     assert.match(file, /^(manifest\.json|levels\/[1-7]\.json|columns\/[1-7]\/\d+\.json|[1-7]\/\d+\/\d+\.jpg)$/);
     calls.push(file);
-    const bytes = await readFile(fileURLToPath(new URL(file, root)));
+    const bytes = await readFile(join(tilesLod, file));
     return transform(file, bytes, options) ?? new Response(bytes, { headers: { 'content-length': String(bytes.length) } });
   } };
 }

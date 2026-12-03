@@ -23,7 +23,15 @@ test('precision controls never preview; other scenes keep existing defaults', ()
   for (const search of ['', '?progressiveCore=1&framePerf=1', '?progressiveCore=0']) {
     assert.equal(choose({ precisionQA: true, hostname: 'localhost', search }), false);
   }
-  for (const scene of ['lab-room', 'orbit', 'lake', 'glass-liquid']) assert.equal(choose({ scene }), false);
+  for (const scene of ['lab-room', 'lake', 'glass-liquid']) assert.equal(choose({ scene }), false);
+});
+
+test('ordinary Orbit previews unless explicitly disabled or in precision QA', () => {
+  for (const hostname of ['airengine.tech', '192.168.2.80', 'localhost']) {
+    assert.equal(choose({ scene: 'orbit', hostname }), true);
+    assert.equal(choose({ scene: 'orbit', hostname, search: '?progressiveCore=0' }), false);
+    assert.equal(choose({ scene: 'orbit', hostname, precisionQA: true }), false);
+  }
 });
 
 test('Rocket previews on ordinary hosts, while explicit opt-out and precision retain control behavior', () => {
@@ -36,7 +44,7 @@ test('Rocket previews on ordinary hosts, while explicit opt-out and precision re
 });
 
 test('other scenes retain explicit loopback diagnostic opt-in only', () => {
-  for (const scene of ['lab-room', 'orbit', 'lake']) {
+  for (const scene of ['lab-room', 'lake']) {
     for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
       assert.equal(choose({ scene, hostname, search: '?framePerf=1&progressiveCore=1' }), true);
       assert.equal(choose({ scene, hostname, search: '?progressiveCore=1' }), false);

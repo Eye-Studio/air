@@ -6,6 +6,9 @@ use std::process::Command;
 fn main() {
     println!("cargo:rerun-if-env-changed=CARGO_MANIFEST_DIR");
     println!("cargo:rerun-if-env-changed=AIR_GLASS_SKY_STAGE");
+    println!("cargo:rerun-if-env-changed=AIR_NATIVE_RECONSTRUCTED_GLASS_QA");
+    println!("cargo:rerun-if-env-changed=AIR_NATIVE_DIRECTIONAL_SHADOW_QA");
+    println!("cargo:rerun-if-env-changed=AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE");
     let manifest_dir =
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").expect("Current Cargo package"));
     let manifest = manifest_dir.as_path();
@@ -127,6 +130,7 @@ fn main() {
         "Planet authoring export failed"
     );
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
+    println!("cargo:rerun-if-changed=../tools/helpers/specular-cooperative-qa.mjs");
     for path in [
         "tools/export-lab-scene.mjs",
         "../engine/scene-lab-room.js",
@@ -216,6 +220,26 @@ fn main() {
             .success(),
         "Orbital contract export failed"
     );
+    for path in [
+        "tools/export-indexed-bmng-contract.mjs",
+        "../tools/helpers/indexed-bmng-imagery-contract.mjs",
+        "../engine/world/bmng-pyramid-source.mjs",
+        "../engine/world/bmng-source.mjs",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let indexed_bmng_contract = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"))
+        .join("indexed-bmng-contract.rs");
+    assert!(
+        Command::new("node")
+            .arg("tools/export-indexed-bmng-contract.mjs")
+            .arg(&indexed_bmng_contract)
+            .current_dir(manifest)
+            .status()
+            .expect("Node indexed BMNG contract exporter")
+            .success(),
+        "Indexed BMNG contract export failed"
+    );
     println!("cargo:rerun-if-changed=../rhi/webgpu-pro-pipelines.js");
     println!("cargo:rerun-if-changed=../shaders/webgpu");
     println!("cargo:rerun-if-changed=../engine/water/wave-model.js");
@@ -240,6 +264,7 @@ fn main() {
     validate_plume_wgsl(manifest);
     validate_local_fog_wgsl(manifest);
     validate_global_relief_wgsl(manifest);
+    validate_positive_field_interval_qa_wgsl(manifest);
     validate_cooperative_atmosphere_wgsl(manifest);
     emit_post_abi(manifest);
     compile_ray_wgsl_to_spirv(manifest);
@@ -345,6 +370,101 @@ fn validate_global_relief_wgsl(manifest: &Path) {
     assert!(module.global_variables.iter().any(|(_, v)| v.name.as_deref() == Some("globalRelief")
         && v.binding.as_ref().is_some_and(|b| b.group == 0 && b.binding == 18)));
     println!("cargo:warning=Validated shared opt-in global relief trace (not native runtime parity)");
+}
+
+fn validate_positive_field_interval_qa_wgsl(manifest: &Path) {
+    let generated = manifest.join("shaders/generated/qa");
+    let baseline = std::fs::read_to_string(
+        generated.join("global-positive-field-interval-baseline.wgsl"),
+    )
+    .expect("read global positive field interval QA baseline");
+    let candidate = std::fs::read_to_string(
+        generated.join("global-positive-field-interval-candidate.wgsl"),
+    )
+    .expect("read global positive field interval QA candidate");
+    assert_ne!(baseline, candidate, "QA candidate must rewrite distance roots");
+    assert!(
+        !baseline.contains("var globalSupportReach"),
+        "baseline must remain unfused dry relief distance"
+    );
+    assert!(
+        candidate.contains("var globalSupportReach"),
+        "QA candidate must include shared positive-exterior support step"
+    );
+    let overview_cell = std::fs::read_to_string(generated.join("overview-relief-cell-trace.wgsl"))
+        .expect("read overview-v1 cell QA trace");
+    assert_ne!(baseline, overview_cell);
+    let runtime_cell = std::fs::read_to_string(generated.join("overview-relief-cell-runtime-trace.wgsl"))
+        .expect("read overview-v1 cell runtime opt-in trace");
+    for (label, source) in [("baseline", &baseline), ("candidate", &candidate), ("overview cell", &overview_cell), ("runtime cell", &runtime_cell)] {
+        let module = naga::front::wgsl::parse_str(source)
+            .unwrap_or_else(|_| panic!("parse global positive field interval QA {label}"));
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(),
+            naga::valid::Capabilities::default(),
+        )
+        .validate(&module)
+        .unwrap_or_else(|_| panic!("validate global positive field interval QA {label}"));
+        assert!(
+            module.entry_points.iter().any(|e| e.name == "traceMain"),
+            "QA {label} must keep shared traceMain entry"
+        );
+    }
+    println!(
+        "cargo:warning=Validated opt-in global positive field interval QA trace pair (not runtime)"
+    );
+    for (label, entry) in [
+        ("direct-prepare", "directMain"),
+        ("direct-solar-visibility", "directMain"),
+        ("atmosphere", "atmosphereMain"),
+    ] {
+        let baseline = std::fs::read_to_string(
+            generated.join(format!("global-positive-field-interval-{label}-baseline.wgsl")),
+        )
+        .unwrap_or_else(|_| panic!("read global positive field interval QA {label} baseline"));
+        let candidate = std::fs::read_to_string(
+            generated.join(format!("global-positive-field-interval-{label}-candidate.wgsl")),
+        )
+        .unwrap_or_else(|_| panic!("read global positive field interval QA {label} candidate"));
+        assert_ne!(baseline, candidate, "QA {label} candidate must rewrite distance roots");
+        assert!(
+            !baseline.contains("var globalSupportReach"),
+            "{label} baseline must remain unfused dry relief distance"
+        );
+        assert!(
+            candidate.contains("var globalSupportReach"),
+            "{label} QA candidate must include shared positive-exterior support step"
+        );
+        for (arm, source) in [("baseline", &baseline), ("candidate", &candidate)] {
+            let module = naga::front::wgsl::parse_str(source)
+                .unwrap_or_else(|_| panic!("parse global positive field interval QA {label} {arm}"));
+            naga::valid::Validator::new(
+                naga::valid::ValidationFlags::all(),
+                naga::valid::Capabilities::default(),
+            )
+            .validate(&module)
+            .unwrap_or_else(|_| panic!("validate global positive field interval QA {label} {arm}"));
+            assert!(
+                module.entry_points.iter().any(|e| e.name == entry),
+                "QA {label} {arm} must keep shared {entry} entry"
+            );
+        }
+        if label == "direct-solar-visibility" {
+            for (arm, source) in [("baseline", &baseline), ("candidate", &candidate)] {
+                assert!(
+                    source.contains("fn shadeSolarVisibility("),
+                    "QA direct-solar-visibility {arm} must retain shadeSolarVisibility"
+                );
+                assert!(
+                    source.contains("fn intersectGlobalReliefDistance("),
+                    "QA direct-solar-visibility {arm} must retain relief distance root"
+                );
+            }
+        }
+        println!(
+            "cargo:warning=Validated opt-in global positive field interval QA {label} pair (not runtime)"
+        );
+    }
 }
 
 fn validate_local_fog_wgsl(manifest: &Path) {

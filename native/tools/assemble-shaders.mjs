@@ -7,10 +7,12 @@
  *     Write generated outputs under <path> (tests use a temp dir; default is
  *     native/shaders/generated). Never implied by CWD alone.
  */
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createExposureMeterWGSL } from '../../shaders/webgpu/exposure-meter.mjs';
+import { buildSpecularCooperativeQaPair } from '../../tools/helpers/specular-cooperative-qa.mjs';
 import vm from 'node:vm';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
@@ -20,6 +22,7 @@ import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fus
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
 import { registerSunlessAtmosphere } from '../../shaders/webgpu/sunless-atmosphere.mjs';
 import { registerGlobalSupportStep } from '../../shaders/webgpu/global-support-step.mjs';
+import { registerGlobalPositiveFieldInterval } from '../../shaders/webgpu/global-positive-field-interval.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
 import { createRocketPlumeWGSL } from '../../shaders/webgpu/rocket-plume.mjs';
@@ -123,6 +126,7 @@ const outDir = resolveOutDir(process.argv);
 const stagedDir = join(outDir, STAGED_SUBDIR);
 
 const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
+ctx.window.EngineDirectionalShadowQaDigest = (text) => createHash('sha256').update(text).digest('hex');
 registerWaterSecondaryGeometry(ctx.window);
 registerOverviewReliefSource(ctx.window);
 registerRegionalReliefSource(ctx.window);
@@ -131,6 +135,7 @@ registerPointSampleFusion(ctx.window);
 registerPointPairReliefSource(ctx.window);
 registerSunlessAtmosphere(ctx.window);
 registerGlobalSupportStep(ctx.window);
+registerGlobalPositiveFieldInterval(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {
@@ -205,6 +210,7 @@ load('shaders/webgpu/ray-pass-manifest.js');
 load('rhi/webgpu-pro-pipelines.js');
 
 load('shaders/webgpu/ray-atmosphere-cooperative.js');
+load('shaders/webgpu/ray-specular-cooperative.js');
 load('shaders/webgpu/ray-atmosphere-transport.js');
 load('shaders/webgpu/ray-atmosphere-query-budget.js');
 const rawRay = ctx.window.EngineShaderChunks.webgpuRay;
@@ -231,6 +237,50 @@ function resolveGlassSkyStageOptIn() {
   );
 }
 const glassSkyStageOptIn = resolveGlassSkyStageOptIn();
+const reconstructedGlassQA = process.env.AIR_NATIVE_RECONSTRUCTED_GLASS_QA;
+if (reconstructedGlassQA !== undefined && !['0', '1'].includes(reconstructedGlassQA)) {
+  throw Error('AIR_NATIVE_RECONSTRUCTED_GLASS_QA must be unset, 0, or 1');
+}
+if (reconstructedGlassQA === '1' && glassSkyStageOptIn) {
+  throw Error('Reconstructed Glass QA cannot be combined with Glass Sky');
+}
+
+/** Strict opt-in: unset/empty/0 baseline; 1 rewrites dry-relief Glass/Specular solar-lighting only. */
+function resolveDirectionalShadowQaOptIn() {
+  const raw = process.env.AIR_NATIVE_DIRECTIONAL_SHADOW_QA;
+  if (raw === undefined || raw === '' || raw === '0') return false;
+  if (raw === '1') return true;
+  throw new Error(
+    `Invalid AIR_NATIVE_DIRECTIONAL_SHADOW_QA=${JSON.stringify(raw)}; expected unset, 0, or 1`,
+  );
+}
+const directionalShadowQaOptIn = resolveDirectionalShadowQaOptIn();
+if (directionalShadowQaOptIn && reconstructedGlassQA === '1') {
+  throw new Error('Directional shadow QA cannot be combined with reconstructed Glass QA');
+}
+if (directionalShadowQaOptIn && glassSkyStageOptIn) {
+  throw new Error('Directional shadow QA cannot be combined with Glass Sky stage export');
+}
+
+/** Strict opt-in: unset/empty/0 baseline; 1 enables dry relief Glass transmission miss reuse only. */
+function resolveGlassTransmissionMissReuseOptIn() {
+  const raw = process.env.AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE;
+  if (raw === undefined || raw === '' || raw === '0') return false;
+  if (raw === '1') return true;
+  throw new Error(
+    `Invalid AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE=${JSON.stringify(raw)}; expected unset, 0, or 1`,
+  );
+}
+const glassTransmissionMissReuseOptIn = resolveGlassTransmissionMissReuseOptIn();
+if (glassTransmissionMissReuseOptIn && glassSkyStageOptIn) {
+  throw new Error('Glass transmission miss reuse cannot be combined with Glass Sky stage export');
+}
+if (glassTransmissionMissReuseOptIn && reconstructedGlassQA === '1') {
+  throw new Error('Glass transmission miss reuse cannot be combined with reconstructed Glass QA');
+}
+if (glassTransmissionMissReuseOptIn && directionalShadowQaOptIn) {
+  throw new Error('Glass transmission miss reuse cannot be combined with directional shadow QA');
+}
 
 /**
  * Same params for Glass builder and stage getter.
@@ -267,6 +317,326 @@ writeWgsl(join(outDir, 'ray.wgsl'), rayWgsl, true);
 writeWgsl(join(outDir, 'global-relief-trace.wgsl'), manifest.buildRayPassWGSL(ray, 'trace', {
   maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true,
 }));
+const POSITIVE_FIELD_INTERVAL_QA = Object.freeze({
+  maxSpheres: MAX_SPHERES,
+  worldGeometry: true,
+  globalRelief: true,
+  orbitalGeometry: false,
+  primaryWater: false,
+  lineLighting: false,
+  cloudTransport: false,
+  cooperativeAtmosphere: false,
+  reliefDirectionalBounds: true,
+  solarParentDirectionalBounds: true,
+  pointSampleFusion: false,
+  reliefSourceCapability: 'overview-v1',
+  proPrimarySkyMiss: true,
+});
+const qaDir = join(outDir, 'qa');
+mkdirSync(qaDir, { recursive: true });
+const positiveFieldBaseline = manifest.buildRayPassWGSL(ray, 'trace', POSITIVE_FIELD_INTERVAL_QA);
+const positiveFieldCandidate = manifest.buildRayPassWGSL(ray, 'trace', {
+  ...POSITIVE_FIELD_INTERVAL_QA,
+  globalPositiveFieldInterval: true,
+});
+if (positiveFieldBaseline === positiveFieldCandidate) {
+  throw new Error('Global positive field interval QA candidate must differ from baseline');
+}
+writeWgsl(join(qaDir, 'global-positive-field-interval-baseline.wgsl'), positiveFieldBaseline);
+writeWgsl(join(qaDir, 'global-positive-field-interval-candidate.wgsl'), positiveFieldCandidate);
+const overviewCellSource = readFileSync(new URL('../../shaders/webgpu/overview-relief-cell.wgsl', import.meta.url), 'utf8');
+/** QA-only WGSL; sampled positive->nonpositive bracketing is not a continuous first-root guarantee. */
+const OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_UNFILTERED = `// overview-relief-cell-trace: bounded positive-residual refinement (QA, unfiltered arm)
+const OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET: u32 = 8u;
+const OVERVIEW_POSITIVE_REFINE_FORWARD_M: f32 = 512.0;
+const OVERVIEW_DISTANT_GRAZING_MIN_T_M: f32 = 392.0;
+const OVERVIEW_POSITIVE_REFINE_BISECT_ITERS: i32 = 12;
+
+fn overviewPositiveResidualDistantGrazing(t: f32, f: f32, tol: f32) -> bool {
+  return (f > 0.0) && (abs(f) <= tol) && (t >= OVERVIEW_DISTANT_GRAZING_MIN_T_M);
+}
+
+fn overviewPositiveResidualRefine(
+  ro: vec3f, rd: vec3f, tangentSpeed: f32, t: f32, f: f32, tExit: f32,
+) -> f32 {
+  let tol = max(0.05, abs(t) * 1.0e-6);
+  if (!overviewPositiveResidualDistantGrazing(t, f, tol)) {
+    return t;
+  }
+  let rdLen = max(length(rd), 1.0e-12);
+  let forwardT = min(OVERVIEW_POSITIVE_REFINE_FORWARD_M / rdLen, max(0.0, tExit - t));
+  if (forwardT <= 1.0e-6) {
+    return t;
+  }
+  var tPrev = t;
+  var fPrev = f;
+  var bracketHi = t;
+  var found = false;
+  for (var i = 1u; i <= OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET; i = i + 1u) {
+    let tProbe = t + forwardT * (f32(i) / f32(OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET));
+    let fProbe = globalReliefTraceSample(ro + rd * tProbe, rd, tangentSpeed).x;
+    if (fPrev > 0.0 && fProbe <= 0.0) {
+      bracketHi = tProbe;
+      found = true;
+      break;
+    }
+    if (fProbe <= 0.0) {
+      return t;
+    }
+    tPrev = tProbe;
+    fPrev = fProbe;
+  }
+  if (!found) {
+    return t;
+  }
+  var a = tPrev;
+  var b = bracketHi;
+  for (var j = 0; j < OVERVIEW_POSITIVE_REFINE_BISECT_ITERS; j = j + 1) {
+    let m = 0.5 * (a + b);
+    let fm = globalReliefTraceSample(ro + rd * m, rd, tangentSpeed).x;
+    if (fm > 0.0) {
+      a = m;
+    } else {
+      b = m;
+    }
+  }
+  return 0.5 * (a + b);
+}
+`;
+const OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_RADIAL_GRAZING = `// overview-relief-cell-trace: bounded positive-residual refinement (QA, radial gate)
+const OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET: u32 = 8u;
+const OVERVIEW_POSITIVE_REFINE_FORWARD_M: f32 = 512.0;
+const OVERVIEW_CELL_GRAZING_RADIAL_INCIDENCE: f32 = 0.04;
+const OVERVIEW_POSITIVE_REFINE_BISECT_ITERS: i32 = 12;
+
+fn overviewPositiveResidualRadialGrazing(ro: vec3f, rd: vec3f, t: f32, f: f32, tol: f32) -> bool {
+  if (!(f > 0.0) || abs(f) > tol) {
+    return false;
+  }
+  let dir = globalReliefDirection(ro + rd * t);
+  let rdLen = max(length(rd), 1.0e-12);
+  return abs(dot(rd / rdLen, dir)) <= OVERVIEW_CELL_GRAZING_RADIAL_INCIDENCE;
+}
+
+fn overviewPositiveResidualRefine(
+  ro: vec3f, rd: vec3f, tangentSpeed: f32, t: f32, f: f32, tExit: f32,
+) -> f32 {
+  let tol = max(0.05, abs(t) * 1.0e-6);
+  if (!overviewPositiveResidualRadialGrazing(ro, rd, t, f, tol)) {
+    return t;
+  }
+  let rdLen = max(length(rd), 1.0e-12);
+  let forwardT = min(OVERVIEW_POSITIVE_REFINE_FORWARD_M / rdLen, max(0.0, tExit - t));
+  if (forwardT <= 1.0e-6) {
+    return t;
+  }
+  var tPrev = t;
+  var fPrev = f;
+  var bracketHi = t;
+  var found = false;
+  for (var i = 1u; i <= OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET; i = i + 1u) {
+    let tProbe = t + forwardT * (f32(i) / f32(OVERVIEW_POSITIVE_REFINE_PROBE_BUDGET));
+    let fProbe = globalReliefTraceSample(ro + rd * tProbe, rd, tangentSpeed).x;
+    if (fPrev > 0.0 && fProbe <= 0.0) {
+      bracketHi = tProbe;
+      found = true;
+      break;
+    }
+    if (fProbe <= 0.0) {
+      return t;
+    }
+    tPrev = tProbe;
+    fPrev = fProbe;
+  }
+  if (!found) {
+    return t;
+  }
+  var a = tPrev;
+  var b = bracketHi;
+  for (var j = 0; j < OVERVIEW_POSITIVE_REFINE_BISECT_ITERS; j = j + 1) {
+    let m = 0.5 * (a + b);
+    let fm = globalReliefTraceSample(ro + rd * m, rd, tangentSpeed).x;
+    if (fm > 0.0) {
+      a = m;
+    } else {
+      b = m;
+    }
+  }
+  return 0.5 * (a + b);
+}
+`;
+function withOverviewCellStep(source) {
+  const sample = ctx.window.EngineWgslModuleSelector.functionRange(source, 'globalReliefTraceSample');
+  if (!sample || !source.includes('// overviewReliefSource:overview-v1-no-fine-no-point')) {
+    throw new Error('Overview cell candidate requires a specialized overview-v1 trace');
+  }
+  return source.slice(0, sample.start) + overviewCellSource + source.slice(sample.end);
+}
+function applyOverviewCellTracePositiveReturnRefinement(source, refinementWgsl) {
+  const injectAt = 'fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> f32 {';
+  if (!source.includes(injectAt)) {
+    throw new Error('Overview positive-return QA patch missing intersectGlobalReliefDistance');
+  }
+  let patched = source.replace(injectAt, `${refinementWgsl}\n${injectAt}`);
+  const entryEarly = `  if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
+    return t;
+  }`;
+  const entryRefine = `  if (abs(f) <= max(0.05, abs(t) * 1.0e-6)) {
+    return overviewPositiveResidualRefine(ro, rd, tangentSpeed, t, f, tExit);
+  }`;
+  const stepEarly = `    if (abs(fNext) <= tol) {
+      return tNext;
+    }`;
+  const stepRefine = `    if (abs(fNext) <= tol) {
+      return overviewPositiveResidualRefine(ro, rd, tangentSpeed, tNext, fNext, tExit);
+    }`;
+  if (!patched.includes(entryEarly) || !patched.includes(stepEarly)) {
+    throw new Error('Overview positive-return QA patch: expected canonical early-return blocks missing');
+  }
+  if (patched.includes(entryEarly) && patched.includes(stepEarly)) {
+    patched = patched.replace(entryEarly, entryRefine).replace(stepEarly, stepRefine);
+  }
+  const callMarker = 'overviewPositiveResidualRefine(ro, rd, tangentSpeed,';
+  const callSites = patched.split(callMarker).length - 1;
+  if (callSites !== 2) {
+    throw new Error(`Overview positive-return QA patch: expected 2 refine call sites, found ${callSites}`);
+  }
+  if (patched.includes(entryEarly) || patched.includes(stepEarly)) {
+    throw new Error('Overview positive-return QA patch: early-return blocks remain after rewrite');
+  }
+  return patched;
+}
+function buildOverviewCellTraceQaShader(source, refinementWgsl) {
+  return applyOverviewCellTracePositiveReturnRefinement(withOverviewCellStep(source), refinementWgsl);
+}
+const overviewCellTraceBase = withOverviewCellStep(positiveFieldBaseline);
+writeWgsl(
+  join(qaDir, 'overview-relief-cell-trace.wgsl'),
+  buildOverviewCellTraceQaShader(positiveFieldBaseline, OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_RADIAL_GRAZING),
+);
+writeWgsl(
+  join(qaDir, 'overview-relief-cell-trace-positive-return-unfiltered.wgsl'),
+  buildOverviewCellTraceQaShader(positiveFieldBaseline, OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_UNFILTERED),
+);
+if (overviewCellTraceBase === buildOverviewCellTraceQaShader(positiveFieldBaseline, OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_RADIAL_GRAZING)) {
+  throw new Error('Overview radial-grazing trace QA must differ from cell-step-only baseline');
+}
+const reliefProfileParams = NATIVE_PROFILES.find((profile) => profile.id === 'world-dry-relief').params;
+const overviewCellRuntimeTraceRelief = manifest.buildRayPassWGSL(ray, 'trace', reliefProfileParams);
+const overviewCellRuntimeTraceBase = withOverviewCellStep(overviewCellRuntimeTraceRelief);
+writeWgsl(join(qaDir, 'overview-relief-cell-runtime-trace.wgsl'), overviewCellRuntimeTraceBase);
+const overviewCellRuntimeTraceRadialPositiveReturn = buildOverviewCellTraceQaShader(
+  overviewCellRuntimeTraceRelief,
+  OVERVIEW_POSITIVE_RETURN_REFINEMENT_WGSL_RADIAL_GRAZING,
+);
+writeWgsl(
+  join(qaDir, 'overview-relief-cell-runtime-trace-positive-return-radial-grazing.wgsl'),
+  overviewCellRuntimeTraceRadialPositiveReturn,
+);
+if (overviewCellRuntimeTraceBase === overviewCellRuntimeTraceRadialPositiveReturn) {
+  throw new Error('Overview radial-grazing runtime trace QA must differ from cell-step-only runtime baseline');
+}
+const intervalShaderQaParams = Object.freeze({
+  ...reliefProfileParams,
+  cloudTransport: false,
+  pointSampleFusion: false,
+  cooperativeAtmosphere: false,
+  reliefDirectionalBounds: true,
+  solarParentDirectionalBounds: true,
+  proPrimarySkyMiss: true,
+});
+const intervalDirectGraph = manifest.buildDirectTransportWGSL(ray, intervalShaderQaParams);
+const intervalDirectBaseline = intervalDirectGraph.files['direct-prepare.wgsl'];
+const intervalDirectCandidate = manifest.buildDirectTransportWGSL(ray, {
+  ...intervalShaderQaParams,
+  globalPositiveFieldInterval: true,
+}).files['direct-prepare.wgsl'];
+const intervalSolarVisibilityBaseline = intervalDirectGraph.files['direct-solar-visibility.wgsl'];
+const intervalSolarVisibilityCandidate = manifest.buildDirectTransportWGSL(ray, {
+  ...intervalShaderQaParams,
+  globalPositiveFieldInterval: true,
+}).files['direct-solar-visibility.wgsl'];
+let intervalAtmosphereBaseline = manifest.buildRayPassWGSL(ray, 'atmosphere', intervalShaderQaParams);
+let intervalAtmosphereCandidate = manifest.buildRayPassWGSL(ray, 'atmosphere', {
+  ...intervalShaderQaParams,
+  globalPositiveFieldInterval: true,
+});
+if (intervalShaderQaParams.worldGeometry === true && intervalShaderQaParams.globalRelief === true
+    && intervalShaderQaParams.primaryWater === false && intervalShaderQaParams.cloudTransport !== true
+    && intervalShaderQaParams.cooperativeAtmosphere !== true) {
+  const atmosphereEntry = atomicPassEntryPoint('atmosphere');
+  intervalAtmosphereBaseline = ctx.window.EngineAtmosphereQueryBudget.build(
+    intervalAtmosphereBaseline, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+  intervalAtmosphereBaseline = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+    intervalAtmosphereBaseline, atmosphereEntry);
+  intervalAtmosphereCandidate = ctx.window.EngineAtmosphereQueryBudget.build(
+    intervalAtmosphereCandidate, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+  intervalAtmosphereCandidate = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+    intervalAtmosphereCandidate, atmosphereEntry);
+}
+for (const [label, pair] of [
+  ['direct-prepare', [intervalDirectBaseline, intervalDirectCandidate]],
+  ['direct-solar-visibility', [intervalSolarVisibilityBaseline, intervalSolarVisibilityCandidate]],
+  ['atmosphere', [intervalAtmosphereBaseline, intervalAtmosphereCandidate]],
+]) {
+  const [baseline, candidate] = pair;
+  if (baseline === candidate) {
+    throw new Error(`Global positive field interval full-scene QA ${label} must differ`);
+  }
+  writeWgsl(join(qaDir, `global-positive-field-interval-${label}-baseline.wgsl`), baseline);
+  writeWgsl(join(qaDir, `global-positive-field-interval-${label}-candidate.wgsl`), candidate);
+}
+/** WorldDryRelief progressive first-present boot: matched clear-cloud (cloudTransport=false) deferred sky split. */
+const progressiveCloudBootParams = Object.freeze({
+  ...reliefProfileParams,
+  cloudTransport: false,
+  cooperativeAtmosphere: false,
+  primarySkyDeferred: true,
+});
+const progressiveCloudBootDirect = manifest.buildDirectTransportWGSL(
+  ray,
+  progressiveCloudBootParams,
+).files['direct-prepare.wgsl'];
+let progressiveCloudBootAtmosphere = manifest.buildRayPassWGSL(ray, 'atmosphere', progressiveCloudBootParams);
+const atmosphereEntry = atomicPassEntryPoint('atmosphere');
+progressiveCloudBootAtmosphere = ctx.window.EngineAtmosphereQueryBudget.build(
+  progressiveCloudBootAtmosphere,
+  ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR,
+);
+progressiveCloudBootAtmosphere = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+  progressiveCloudBootAtmosphere,
+  atmosphereEntry,
+);
+const reliefCanonicalDirect = manifest.buildDirectTransportWGSL(ray, reliefProfileParams).files['direct-prepare.wgsl'];
+let reliefCanonicalAtmosphere = manifest.buildRayPassWGSL(ray, 'atmosphere', reliefProfileParams);
+reliefCanonicalAtmosphere = ctx.window.EngineAtmosphereQueryBudget.build(
+  reliefCanonicalAtmosphere,
+  ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR,
+);
+reliefCanonicalAtmosphere = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(
+  reliefCanonicalAtmosphere,
+  atmosphereEntry,
+);
+if (!/if \(hit\.t < 0\.0\) \{ color = vec3f\(0\.0\);/.test(progressiveCloudBootDirect)) {
+  throw new Error('Progressive cloud boot direct prepare must seed zero primary MISS');
+}
+if (/getPrimarySkyColorFromProMiss/.test(progressiveCloudBootDirect)) {
+  throw new Error('Progressive cloud boot direct prepare must not retain inline Pro primary-sky MISS');
+}
+if (/cloudPrimaryRadialPixelCoverage/.test(progressiveCloudBootDirect) || /fn cloudFbm/.test(progressiveCloudBootDirect)) {
+  throw new Error('Progressive cloud boot direct prepare must stay clear-cloud');
+}
+if (progressiveCloudBootDirect === reliefCanonicalDirect) {
+  throw new Error('Progressive cloud boot direct prepare must differ from canonical WorldDryRelief export');
+}
+if (progressiveCloudBootAtmosphere === reliefCanonicalAtmosphere) {
+  throw new Error('Progressive cloud boot atmosphere must differ from canonical WorldDryRelief export');
+}
+if (!/quantizeToF16\(getPrimarySkyColor\(rd\)\)/.test(progressiveCloudBootAtmosphere)) {
+  throw new Error('Progressive cloud boot atmosphere missing terminal primary sky reconstruction');
+}
+writeWgsl(join(qaDir, 'progressive-cloud-boot-direct-prepare.wgsl'), progressiveCloudBootDirect);
+writeWgsl(join(qaDir, 'progressive-cloud-boot-atmosphere.wgsl'), progressiveCloudBootAtmosphere);
 writeWgsl(join(outDir, 'atmosphere-segment-cooperative.wgsl'),
   ray.createAtmosphereCooperativeSegmentPassWGSL(
     manifest.buildRayPassWGSL(ray, 'atmosphere', {
@@ -439,10 +809,57 @@ for (const profile of NATIVE_PROFILES) {
 
   const graphs = [];
   for (const contract of STAGE_CONTRACTS) {
-    const graphParams = resolveContractParams(contract, params);
+    let graphParams = resolveContractParams(contract, params);
+    if (glassTransmissionMissReuseOptIn
+        && profile.id === 'world-dry-relief'
+        && contract.id === 'glass') {
+      graphParams = { ...graphParams, glassTransmissionMissReuse: true };
+    }
     const stageList = resolveContractStages(contract, graphParams);
-    const graph = contract.build(graphParams);
+    const reconstructed = reconstructedGlassQA === '1'
+      && profile.id === 'world-dry-relief' && contract.id === 'glass';
+    let graph = reconstructed
+      ? manifest.buildGlassTransportWGSL(ray, graphParams, { reconstructLeaf: true })
+      : contract.build(graphParams);
+    if (directionalShadowQaOptIn
+        && profile.id === 'world-dry-relief'
+        && (contract.id === 'glass' || contract.id === 'specular')) {
+      if (!ctx.window.EngineDirectionalShadowQa?.applyOrbitDirectionalShadowGraph) {
+        throw new Error('Shared directional shadow QA builder missing');
+      }
+      graph = ctx.window.EngineDirectionalShadowQa.applyOrbitDirectionalShadowGraph(
+        graph,
+        ctx.window.EngineGlassTransportBuilder.functionRange,
+        ctx.window.EngineLightingStageBuilder.DIRECTIONAL_SHADOW_QA_SOLAR_FILES,
+      );
+    }
     writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
+    if (directionalShadowQaOptIn && profile.id === 'world-dry-relief') {
+      if (contract.id === 'glass' && graph.files['glass-solar-lighting.wgsl']) {
+        writeWgsl(join(qaDir, 'orbit-directional-shadow-glass-solar-lighting.wgsl'),
+          graph.files['glass-solar-lighting.wgsl']);
+      }
+      if (contract.id === 'specular' && graph.files['specular-solar-lighting.wgsl']) {
+        writeWgsl(join(qaDir, 'orbit-directional-shadow-specular-solar-lighting.wgsl'),
+          graph.files['specular-solar-lighting.wgsl']);
+      }
+    }
+    if (profile.id === 'world-dry-relief' && contract.id === 'glass') {
+      const compact = manifest.buildGlassTransportWGSL(
+        ray, { ...graphParams, glassSkyStage: false, glassTransmissionMissReuse: false },
+        { reconstructLeaf: true },
+      );
+      if (compact.manifest.bytesPerPixel !== 912) throw Error('Unexpected Glass QA stride');
+      for (const [file, source] of Object.entries(compact.files)) {
+        writeWgsl(join(qaDir, `reconstructed-${file}`), source);
+      }
+    }
+    if (profile.id === 'world-dry-relief' && contract.id === 'specular') {
+      const solar = readFileSync(join(profileDir, 'specular-solar-lighting.wgsl'), 'utf8');
+      const pair = buildSpecularCooperativeQaPair(solar, ray, ctx.window.EngineWgslModuleSelector);
+      writeWgsl(join(qaDir, 'cooperative-native-sky.wgsl'), pair.sky);
+      writeWgsl(join(qaDir, 'cooperative-native-solar-remainder.wgsl'), pair.remainder);
+    }
     const stages = stageRecords(stageList, graph, filePrefix);
     for (const stage of stages) profileSourceFiles.push(stage.file);
     graphs.push({

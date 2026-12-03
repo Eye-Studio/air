@@ -66,7 +66,74 @@ impl SceneRequirements {
 }
 
 impl ShaderProfile {
+    /// Opt-in QA admission for ordinary native Planet only; never default gameplay.
+    pub fn planet_global_relief_qa_enabled() -> bool {
+        std::env::var("AIR_PLANET_GLOBAL_RELIEF").as_deref() == Ok("1")
+    }
+
+    /// Opt-in fixed NASA spawn satellite atlas on native Planet only; default OFF.
+    pub fn native_earth_satellite_imagery_enabled() -> bool {
+        std::env::var("AIR_NATIVE_EARTH_SATELLITE_IMAGERY").as_deref() == Ok("1")
+    }
+
+    /// Opt-in native WorldDryRelief boot: clear-cloud DirectPrepare+Atmosphere before first present;
+    /// canonical modules publish on the optional scheduler after a confirmed present.
+    pub fn native_progressive_cloud_first_present_enabled() -> bool {
+        std::env::var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT").as_deref() == Ok("1")
+    }
+
+    /// Same env gate, but only on supported Windows desktop window presentation (not XR/headless/mobile).
+    pub fn native_progressive_cloud_first_present_for_window_presentation() -> bool {
+        #[cfg(target_os = "windows")]
+        {
+            Self::native_progressive_cloud_first_present_enabled()
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let _ = ();
+            false
+        }
+    }
+
+    /// Assembler-exported clear-cloud boot direct prepare (WorldDryRelief progressive path only).
+    pub fn progressive_cloud_boot_direct_prepare_source() -> &'static str {
+        include_str!("../../shaders/generated/qa/progressive-cloud-boot-direct-prepare.wgsl")
+    }
+
+    /// Assembler-exported clear-cloud boot atmosphere (WorldDryRelief progressive path only).
+    pub fn progressive_cloud_boot_atmosphere_source() -> &'static str {
+        include_str!("../../shaders/generated/qa/progressive-cloud-boot-atmosphere.wgsl")
+    }
+
+    /// Env/data-root indexed BMNG opt-in (`1`, or absolute `AIR_NATIVE_BMNG_DATA_ROOT` when unset).
+    pub fn native_indexed_bmng_imagery_enabled() -> bool {
+        matches!(
+            Self::native_indexed_bmng_imagery_admission(),
+            NativeIndexedBmngImageryAdmission::EnvOn
+        )
+    }
+
+    /// Env precedence for indexed BMNG; install auto-admit is deferred to Planet/Orbit scene mount.
+    pub fn native_indexed_bmng_imagery_admission() -> NativeIndexedBmngImageryAdmission {
+        indexed_bmng_admission(
+            std::env::var_os("AIR_NATIVE_INDEXED_BMNG_IMAGERY").as_deref(),
+            std::env::var_os("AIR_NATIVE_BMNG_DATA_ROOT").as_deref(),
+        )
+    }
+
     pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
+        Self::for_scene_with_planet_relief_qa(
+            scene,
+            line_light_count,
+            Self::planet_global_relief_qa_enabled(),
+        )
+    }
+
+    pub(crate) fn for_scene_with_planet_relief_qa(
+        scene: &ActiveScene,
+        line_light_count: u32,
+        planet_relief_qa: bool,
+    ) -> Self {
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
@@ -80,6 +147,11 @@ impl ShaderProfile {
         } else if scene.use_lab_materials() {
             Self::Lab
         } else if scene.kind() == GameSceneKind::Orbit {
+            Self::WorldDryRelief
+        } else if scene.kind() == GameSceneKind::Planet
+            && planet_relief_qa
+            && line_light_count == 0
+        {
             Self::WorldDryRelief
         } else if line_light_count == 0 {
             Self::WorldDry
@@ -255,9 +327,69 @@ impl ShaderProfile {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NativeIndexedBmngImageryAdmission {
+    ForcedOff,
+    EnvOn,
+    DeferInstalledPack,
+}
+
+fn indexed_bmng_admission(
+    flag: Option<&std::ffi::OsStr>,
+    root: Option<&std::ffi::OsStr>,
+) -> NativeIndexedBmngImageryAdmission {
+    match flag {
+        Some(value) if value == "0" => NativeIndexedBmngImageryAdmission::ForcedOff,
+        Some(value) if value == "1" => NativeIndexedBmngImageryAdmission::EnvOn,
+        Some(_) => NativeIndexedBmngImageryAdmission::ForcedOff,
+        None => {
+            if root.is_some_and(|value| std::path::Path::new(value).is_absolute()) {
+                NativeIndexedBmngImageryAdmission::EnvOn
+            } else {
+                NativeIndexedBmngImageryAdmission::DeferInstalledPack
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn indexed_bmng_admission_precedence_env_data_root_and_auto_defer() {
+        use std::{env::temp_dir, ffi::OsStr};
+        let absolute = temp_dir();
+        let root = Some(absolute.as_os_str());
+        assert_eq!(
+            indexed_bmng_admission(None, root),
+            NativeIndexedBmngImageryAdmission::EnvOn
+        );
+        assert_eq!(
+            indexed_bmng_admission(None, None),
+            NativeIndexedBmngImageryAdmission::DeferInstalledPack
+        );
+        assert_eq!(
+            indexed_bmng_admission(None, Some(OsStr::new("relative"))),
+            NativeIndexedBmngImageryAdmission::DeferInstalledPack
+        );
+        assert_eq!(
+            indexed_bmng_admission(Some(OsStr::new("0")), root),
+            NativeIndexedBmngImageryAdmission::ForcedOff
+        );
+        assert_eq!(
+            indexed_bmng_admission(Some(OsStr::new("invalid")), root),
+            NativeIndexedBmngImageryAdmission::ForcedOff
+        );
+        assert_eq!(
+            indexed_bmng_admission(Some(OsStr::new("1")), None),
+            NativeIndexedBmngImageryAdmission::EnvOn
+        );
+        assert_eq!(
+            indexed_bmng_admission(Some(OsStr::new("0")), None),
+            NativeIndexedBmngImageryAdmission::ForcedOff
+        );
+    }
 
     #[test]
     fn default_scenes_select_existing_profiles() {
@@ -288,6 +420,47 @@ mod tests {
         assert_eq!(ShaderProfile::for_scene(&scene, 0), ShaderProfile::WorldDry);
         for count in [1, u32::MAX] {
             assert_eq!(ShaderProfile::for_scene(&scene, count), ShaderProfile::Full);
+        }
+    }
+
+    #[test]
+    fn planet_global_relief_qa_reuses_shared_overview_profile_without_changing_defaults() {
+        let planet = ActiveScene::new(GameSceneKind::Planet);
+        assert_eq!(planet.kind(), GameSceneKind::Planet);
+        assert_eq!(
+            ShaderProfile::for_scene_with_planet_relief_qa(&planet, 0, false),
+            ShaderProfile::WorldDry,
+        );
+        assert_eq!(
+            ShaderProfile::for_scene_with_planet_relief_qa(&planet, 0, true),
+            ShaderProfile::WorldDryRelief,
+        );
+        for count in [1, u32::MAX] {
+            assert_eq!(
+                ShaderProfile::for_scene_with_planet_relief_qa(&planet, count, true),
+                ShaderProfile::Full,
+            );
+        }
+        let relief = ShaderProfile::WorldDryRelief.metadata().unwrap()["params"].clone();
+        assert_eq!(relief["globalRelief"], true);
+        assert_eq!(relief["reliefSourceCapability"], "overview-v1");
+    }
+
+    #[test]
+    fn planet_global_relief_qa_does_not_apply_to_other_scene_kinds() {
+        for (kind, profile) in [
+            (GameSceneKind::Lake, ShaderProfile::WorldWater),
+            (GameSceneKind::Forest, ShaderProfile::Forest),
+            (GameSceneKind::Rocket, ShaderProfile::WorldDry),
+            (GameSceneKind::Orbit, ShaderProfile::WorldDryRelief),
+            (GameSceneKind::LabRoom, ShaderProfile::Lab),
+        ] {
+            let scene = ActiveScene::new(kind);
+            assert_eq!(
+                ShaderProfile::for_scene_with_planet_relief_qa(&scene, 0, true),
+                profile,
+                "{kind:?}",
+            );
         }
     }
 
@@ -445,6 +618,38 @@ mod tests {
                 assert_eq!(profile.validate(required).is_ok(), accepted);
             }
         }
+    }
+
+    #[test]
+    fn progressive_cloud_first_present_defaults_off_and_requires_explicit_env() {
+        let prior = std::env::var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT").ok();
+        std::env::remove_var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT");
+        assert!(!ShaderProfile::native_progressive_cloud_first_present_enabled());
+        std::env::set_var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT", "1");
+        assert!(ShaderProfile::native_progressive_cloud_first_present_enabled());
+        match prior {
+            Some(value) => std::env::set_var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT", value),
+            None => std::env::remove_var("AIR_NATIVE_PROGRESSIVE_CLOUD_FIRST_PRESENT"),
+        }
+    }
+
+    #[test]
+    fn progressive_cloud_boot_wgsl_differs_from_canonical_relief_modules() {
+        let profile = ShaderProfile::WorldDryRelief;
+        let boot_direct = ShaderProfile::progressive_cloud_boot_direct_prepare_source();
+        let boot_atmosphere = ShaderProfile::progressive_cloud_boot_atmosphere_source();
+        let canonical_direct = profile
+            .source("ray-profiles/world-dry-relief/direct-prepare.wgsl")
+            .expect("canonical direct prepare");
+        let canonical_atmosphere = profile
+            .source("ray-profiles/world-dry-relief/ray-atmosphere.wgsl")
+            .expect("canonical atmosphere");
+        assert_ne!(boot_direct, canonical_direct);
+        assert_ne!(boot_atmosphere, canonical_atmosphere);
+        assert!(boot_direct.contains("vec3f(0.0)"));
+        assert!(!boot_direct.contains("getPrimarySkyColorFromProMiss"));
+        assert!(canonical_direct.contains("getPrimarySkyColorFromProMiss"));
+        assert!(boot_atmosphere.contains("quantizeToF16(getPrimarySkyColor(rd))"));
     }
 
     #[test]

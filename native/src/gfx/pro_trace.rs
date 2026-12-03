@@ -6,8 +6,9 @@ use super::shader_profile::{SceneRequirements, ShaderProfile};
 use super::{
     scene_buffers::SceneBuffers,
     textures::SceneTextures,
-    uniforms::{write_uniforms, FrameState, ViewState},
+    uniforms::{apply_eye_projection_tangents, write_uniforms, FrameState, ViewState},
 };
+use crate::presentation::EyeProjection;
 use wgpu::util::DeviceExt;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -144,6 +145,7 @@ impl ProTraceTargets {
 }
 
 impl ProTracePass {
+    /// Mono default: legacy symmetric primary rays (`eyeProjectionTangents` all zero).
     pub fn capture_view(
         &self,
         device: &wgpu::Device,
@@ -151,6 +153,19 @@ impl ProTracePass {
         view: &ViewState,
         buffers: &SceneBuffers,
         textures: &SceneTextures,
+    ) -> Result<ProTraceView, String> {
+        self.capture_view_with_eye_projection(device, frame, view, buffers, textures, None)
+    }
+
+    /// Immutable scene-uniform snapshot shared by trace, transports, and atomics.
+    pub fn capture_view_with_eye_projection(
+        &self,
+        device: &wgpu::Device,
+        frame: &FrameState,
+        view: &ViewState,
+        buffers: &SceneBuffers,
+        textures: &SceneTextures,
+        eye_projection: Option<EyeProjection>,
     ) -> Result<ProTraceView, String> {
         let requirements = SceneRequirements::from_frame(frame, buffers);
         self.profile.validate(requirements)?;
@@ -166,6 +181,7 @@ impl ProTracePass {
         let rect = ViewRect::from_view(view)?;
         let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
         write_uniforms(&mut words, frame, view);
+        apply_eye_projection_tangents(&mut words, eye_projection);
         if words.iter().any(|v| !v.is_finite()) {
             return Err("Nonfinite compute view uniform".into());
         }
@@ -202,11 +218,11 @@ impl ProTracePass {
     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {
         Self::new_for_profile(device, ShaderProfile::Full).await
     }
-    pub async fn new_for_profile(
+    async fn build_for_source(
         device: &wgpu::Device,
+        source: &str,
         profile: ShaderProfile,
     ) -> Result<Self, String> {
-        let source = profile.trace_source()?;
         let specs = primary_specs()?;
         if device.limits().max_storage_textures_per_shader_stage < specs.len() as u32 {
             return Err("Device cannot bind the shared primary G-buffer".into());
@@ -262,6 +278,128 @@ impl ProTracePass {
             profile,
         })
     }
+
+    pub async fn new_for_profile(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+    ) -> Result<Self, String> {
+        let source = profile.trace_source()?;
+        Self::build_for_source(device, source, profile).await
+    }
+
+    /// Opt-in QA only: production relief bindings with an alternate assembled trace module.
+    pub(super) async fn new_for_overview_cell_opt_in(device: &wgpu::Device) -> Result<Self, String> {
+        let source = if overview_cell_runtime_trace_radial_positive_return_arm_selected() {
+            include_str!(
+                "../../shaders/generated/qa/overview-relief-cell-runtime-trace-positive-return-radial-grazing.wgsl"
+            )
+        } else {
+            include_str!("../../shaders/generated/qa/overview-relief-cell-runtime-trace.wgsl")
+        };
+        Self::build_for_source(device, source, ShaderProfile::WorldDryRelief).await
+    }
+
+    /// Alternate trace for test harnesses.
+    #[cfg(test)]
+    pub async fn new_for_qa_trace_wgsl(
+        device: &wgpu::Device,
+        source: &str,
+    ) -> Result<Self, String> {
+        Self::build_for_source(device, source, ShaderProfile::WorldDryRelief).await
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum OverviewCellRuntimeTraceArm {
+    Production,
+    CellStepOnly,
+    RadialPositiveReturn,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct OverviewCellRuntimeTraceSelection {
+    pub overview_cell: bool,
+    pub radial_positive_return: bool,
+}
+
+impl OverviewCellRuntimeTraceSelection {
+    pub(crate) fn arm(self) -> OverviewCellRuntimeTraceArm {
+        if !self.overview_cell {
+            OverviewCellRuntimeTraceArm::Production
+        } else if self.radial_positive_return {
+            OverviewCellRuntimeTraceArm::RadialPositiveReturn
+        } else {
+            OverviewCellRuntimeTraceArm::CellStepOnly
+        }
+    }
+}
+
+pub(crate) fn overview_cell_runtime_trace_radial_positive_return_arm_selected() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE_POSITIVE_RETURN_RADIAL")
+            .as_deref()
+            == Ok("1")
+}
+
+pub(crate) fn resolve_overview_cell_runtime_trace_selection(
+    planet_relief_qa: bool,
+    on_planet: bool,
+    relief: Option<&crate::world::relief_packet::GlobalReliefPacket>,
+) -> OverviewCellRuntimeTraceSelection {
+    let env_trace =
+        std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE").as_deref() == Ok("1");
+    let env_radial = overview_cell_runtime_trace_radial_positive_return_arm_selected();
+    let overview_residency =
+        relief.is_some_and(|packet| packet.words()[0] == 1.0 && packet.words()[9] == 0.0);
+    let eligible = planet_relief_qa && on_planet && env_trace && overview_residency;
+    OverviewCellRuntimeTraceSelection {
+        overview_cell: eligible,
+        radial_positive_return: eligible && env_radial,
+    }
+}
+
+pub(crate) fn log_overview_cell_runtime_trace_arm(
+    selection: OverviewCellRuntimeTraceSelection,
+    planet_relief_qa: bool,
+    on_planet: bool,
+    relief: Option<&crate::world::relief_packet::GlobalReliefPacket>,
+) {
+    let env_trace =
+        std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE").as_deref() == Ok("1");
+    let env_radial =
+        std::env::var("AIR_NATIVE_OVERVIEW_CELL_TRACE_POSITIVE_RETURN_RADIAL").as_deref()
+            == Ok("1");
+    match selection.arm() {
+        OverviewCellRuntimeTraceArm::RadialPositiveReturn => {
+            log::info!(
+                "Overview cell runtime trace arm: radial-gated positive-return QA (world-dry-relief profile)"
+            );
+        }
+        OverviewCellRuntimeTraceArm::CellStepOnly => {
+            log::info!("Overview cell runtime trace arm: cell-step only (no positive-return patch)");
+        }
+        OverviewCellRuntimeTraceArm::Production => {
+            if env_trace || env_radial {
+                let reason = if !cfg!(target_os = "windows") && env_radial {
+                    "AIR_NATIVE_OVERVIEW_CELL_TRACE_POSITIVE_RETURN_RADIAL is Windows-only; using default trace"
+                } else if !planet_relief_qa {
+                    "AIR_PLANET_GLOBAL_RELIEF inactive; using default trace"
+                } else if !on_planet {
+                    "not Planet scene; using default trace"
+                } else if !env_trace {
+                    "AIR_NATIVE_OVERVIEW_CELL_TRACE inactive; using default trace"
+                } else if relief.is_none() {
+                    "no published relief packet; using default trace"
+                } else {
+                    "overview residency rejected (need words[0]==1 and words[9]==0; no fine/regional); using default trace"
+                };
+                log::info!("Overview cell runtime trace: {reason}");
+            }
+        }
+    }
+}
+
+impl ProTracePass {
 
     pub fn create_targets(
         &self,
@@ -400,5 +538,43 @@ mod tests {
         assert!(specs[1..]
             .iter()
             .all(|s| s.format == wgpu::TextureFormat::Rgba16Float));
+    }
+
+    #[test]
+    fn capture_view_with_eye_projection_writes_tail_before_bind_group() {
+        use crate::constants::scene_abi::frame_uniforms as abi;
+        use crate::gfx::uniforms::pack_eye_projection_tangents;
+        let projection = EyeProjection::from_angles(-0.4, 0.4, -0.35, 0.45).unwrap();
+        let mut words = vec![0.0; crate::constants::UNIFORM_BUFFER_SIZE / 4];
+        let frame = FrameState::default();
+        let view = ViewState {
+            orbital_coordinates: None,
+            ray_y_sign: -1.0,
+            coverage_sample_index: 0,
+            resolution_width: 640.0,
+            resolution_height: 360.0,
+            eye_offset_x: 0.0,
+            cam_pos: [0.0; 3],
+            cam_yaw: 0.0,
+            cam_pitch: 0.0,
+            cam_roll: 0.0,
+            body_center: [0.0; 3],
+            camera_height: 0.0,
+            render_origin: [0.0; 3],
+            cam_forward: None,
+            cam_right: None,
+            cam_up: None,
+        };
+        write_uniforms(&mut words, &frame, &view);
+        apply_eye_projection_tangents(&mut words, Some(projection));
+        assert_eq!(
+            &words[abi::EYE_PROJECTION_TANGENTS..abi::EYE_PROJECTION_TANGENTS + 4],
+            &pack_eye_projection_tangents(Some(projection)),
+        );
+        apply_eye_projection_tangents(&mut words, None);
+        assert_eq!(
+            &words[abi::EYE_PROJECTION_TANGENTS..abi::EYE_PROJECTION_TANGENTS + 4],
+            &pack_eye_projection_tangents(None),
+        );
     }
 }

@@ -121,3 +121,27 @@ Next: keep default graph; attribute existing Expand/solar work using named
 native timestamps before another rewrite. A future sky split needs an actual
 bandwidth/dispatch-cost improvement, not just lower per-module function count.
 Normal native six-stage window/M4/DX12/Metal/wet acceptance remains OPEN.
+
+## Validator Receipt (2026-12-03)
+
+Independent air_validator append; no build/test/commit/publish in this worktree
+pass. QA-only native patch isolated; no gameplay or Android inference, no default
+opt-in. Do not recommend repeating this unchanged ABBA bin without a new hypothesis.
+
+**GPU / measured (Vulkan, RTX3060Ti driver 621.14):** fixed Orbit 640×400, same-bin
+ABBA ordinary compact **1104B/px**, five-stage vs six-stage candidate. Protocol
+4 warmup / 16 reheat / 16 samples / 8 pairs. **HDR and primary hashes exact**
+across pairs. Median Glass **14.637056 ms** (five) vs **15.673856 ms** (six); pair
+**+1.027072 ms**. Summed stage estimate pair **+1.022976 ms** (consistent attribution,
+not FPS). **One test passed** in the assigned suite scope.
+
+**Evidence class:** source/compile unchanged from prior gates; this receipt is GPU
+timestamp + hash identity only—no new visual acceptance, no pipeline cold-compile
+control, no browser replay.
+
+**Not shipped (separate investigation):** compact **912B/px** Prepare prefilter
+candidate—HDR exact on **both Vulkan and DX12**; paired totals **−0.073216 ms**
+(Vulkan) / **−0.088064 ms** (DX12). Documented for contrast; not promoted.
+
+**Next investigation:** reduce actual ray work (e.g. Expand/solar path cost), **not**
+add another dispatch. Six-stage graph still **FAILS** frame-cost promotion vs five.

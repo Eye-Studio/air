@@ -2775,4 +2775,82 @@ mod tests {
             );
         }
     }
+
+    /// Sphere-bottom surrogate for ring gap probes (not a rendered skeletal sole).
+    fn orbit_actor_feet(
+        pos: Vec3f64,
+        body: Vec3f64,
+        radius: f64,
+    ) -> (Vec3f64, Vec3f64) {
+        let p = crate::math::Vec3::new(pos.x, pos.y, pos.z);
+        let c = crate::math::Vec3::new(body.x, body.y, body.z);
+        let up = crate::math::Vec3::body_up(p, c);
+        let upv = Vec3f64::new(up.x, up.y, up.z);
+        (pos.sub(upv.scale(radius)), upv)
+    }
+
+    #[test]
+    fn orbit_actor_visual_feet_gap_stable_across_rebase_rejects_25m_render_radius() {
+        let planet_center = Vec3f64::new(6.4e6, -ORBIT_R, 0.0);
+        let (mut world, scene, ring) = make_orbit_shell_world(planet_center, 0.0, vec![], 4.9);
+        world.set_player_index(0).unwrap();
+        for _ in 0..180 {
+            world.step_scene(&scene, 1.0 / 60.0, 2).unwrap();
+        }
+        let radius = ORBIT_PLAYER_R as f64;
+        let gap_at = |world: &JoltWorld, pos: Vec3f64, r: f64| {
+            world.ring_support(pos, r).unwrap().0
+        };
+        let measure = |world: &JoltWorld| {
+            let st = world.sphere_state(0);
+            let (feet, up) = orbit_actor_feet(st.position, planet_center, radius);
+            let gap_feet = gap_at(world, feet, 0.0);
+            let gap_sphere = gap_at(world, st.position, radius);
+            (gap_feet, gap_sphere, feet, up, st.position)
+        };
+        let (gap_feet_before, gap_sphere_before, feet_before, up_before, _) = measure(&world);
+        assert!(
+            gap_feet_before.abs() <= ring_shell::CONTACT_ERROR_BUDGET + 0.01,
+            "visual feet must rest on 125m shell, signed_gap={gap_feet_before}"
+        );
+        assert!(
+            (gap_sphere_before - gap_feet_before).abs() < 0.02,
+            "sphere-only probe hides feet offset: feet={gap_feet_before} sphere={gap_sphere_before}"
+        );
+        let dist_cl = ring.tube_radius - gap_feet_before;
+        let historical_25m_clearance = 25.0 - dist_cl;
+        assert!(
+            historical_25m_clearance < -90.0,
+            "negative control: 25m render radius would place feet far below tube (clearance={historical_25m_clearance})"
+        );
+
+        let shift = Vec3f64::new(80.0, 0.0, -40.0);
+        let anchor_before = world.anchor();
+        let pos_before = world.sphere_state(0).position;
+        let anchor_after = pos_before.add(shift);
+        world.rebase(&scene, anchor_after).unwrap();
+        let (gap_feet_after, gap_sphere_after, feet_after, up_after, _) = measure(&world);
+        assert!((gap_feet_after - gap_feet_before).abs() < 0.01);
+        assert!((gap_sphere_after - gap_sphere_before).abs() < 0.01);
+        assert!(
+            feet_after.sub(feet_before).length() < 0.02,
+            "rebase preserves world feet_world before={feet_before:?} after={feet_after:?}"
+        );
+        let feet_local_before = feet_before.sub(anchor_before);
+        let feet_local_after = feet_after.sub(anchor_after);
+        let anchor_delta = anchor_before.sub(anchor_after);
+        assert!(
+            feet_local_after.sub(feet_local_before).sub(anchor_delta).length() < 0.02,
+            "local feet shift with anchor delta={anchor_delta:?}"
+        );
+        assert!((up_after.dot(up_before) - 1.0).abs() < 1e-6);
+
+        for _ in 0..45 {
+            world.step_scene(&scene, 1.0 / 60.0, 2).unwrap();
+            let (g_feet, g_sphere, _, _, pos) = measure(&world);
+            assert!(g_feet.abs() <= ring_shell::CONTACT_ERROR_BUDGET + 0.02);
+            assert!((g_sphere - g_feet).abs() < 0.03);
+            assert!(tube_dist(ring, pos) <= ring.tube_radius - radius + ring_shell::CONTACT_ERROR_BUDGET + 0.01);
+        }
+    }
 }

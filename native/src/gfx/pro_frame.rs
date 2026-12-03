@@ -30,11 +30,15 @@ use super::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OptionalKind {
     Reflections,
+    Glass,
+    Specular,
     Glossy,
     Indirect,
     Dof,
+    ProgressiveCloudCanonical,
 }
 pub enum OptionalPasses {
+    Glass(ProTransportPass),
     Reflections {
         glass: Option<ProTransportPass>,
         specular: ProTransportPass,
@@ -42,6 +46,12 @@ pub enum OptionalPasses {
     Glossy(ProTransportPass),
     Indirect(ProImagePass),
     Dof(ProImagePass),
+    ProgressiveCloudCanonical {
+        atmosphere: ProImagePass,
+        direct_prepare: wgpu::ComputePipeline,
+        direct_prepare_readonly: bool,
+        direct_prepare_depth: u32,
+    },
 }
 impl OptionalPasses {
     pub async fn compile(
@@ -51,6 +61,13 @@ impl OptionalPasses {
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
         Ok(match kind {
+            OptionalKind::Glass => Self::Glass(
+                ProTransportPass::new_reporting(device, profile, TransportKind::Glass, progress).await?,
+            ),
+            OptionalKind::Specular => Self::Reflections {
+                glass: None,
+                specular: ProTransportPass::new_reporting(device, profile, TransportKind::Specular, progress).await?,
+            },
             OptionalKind::Reflections => Self::Reflections {
                 glass: if profile.primary_transmission() {
                     Some(
@@ -85,6 +102,37 @@ impl OptionalPasses {
                 ProImagePass::new_reporting(device, profile, ImagePassKind::OutputDof, progress)
                     .await?,
             ),
+            OptionalKind::ProgressiveCloudCanonical => {
+                progress.start("directPrepare");
+                let (_, pipeline, readonly, depth) = ProTransportPass::compile_stage_reporting(
+                    device,
+                    profile,
+                    TransportKind::Direct,
+                    "directPrepare",
+                    progress,
+                    profile.source(
+                        profile.graph("direct")?["stages"]
+                            .as_array()
+                            .ok_or("Missing Direct stage list")?
+                            .iter()
+                            .find(|s| s["id"] == "directPrepare")
+                            .ok_or("Missing directPrepare descriptor")?["file"]
+                            .as_str()
+                            .ok_or("Missing directPrepare source file")?,
+                    )?,
+                )
+                .await?;
+                let atmosphere = ProImagePass::compile_canonical_atmosphere_reporting(
+                    device, profile, progress,
+                )
+                .await?;
+                Self::ProgressiveCloudCanonical {
+                    atmosphere,
+                    direct_prepare: pipeline,
+                    direct_prepare_readonly: readonly,
+                    direct_prepare_depth: depth,
+                }
+            }
         })
     }
 }
@@ -113,7 +161,7 @@ impl FrameOptions {
             dof: f.dof_mode > 0.5 && f.aperture > 0.0001,
         }
     }
-    fn encode_specular(self, primary_water: bool) -> bool {
+    pub(super) fn encode_specular(self, primary_water: bool) -> bool {
         !self.skip_specular || primary_water || self.glossy || self.indirect
     }
     pub fn needs_reflection_pipelines(self, profile: ShaderProfile) -> bool {
@@ -208,10 +256,14 @@ pub struct ProFrameGraph {
     atmosphere: ProImagePass,
     output: ProImagePass,
     reflection: Option<(Option<ProTransportPass>, ProTransportPass)>,
+    early_glass: Option<ProTransportPass>,
     glossy: Option<ProTransportPass>,
     indirect: Option<ProImagePass>,
     dof: Option<ProImagePass>,
     revision: u64,
+    progressive_cloud_boot: bool,
+    progressive_cloud_canonical: bool,
+    graph_session: Option<std::sync::Arc<()>>,
 }
 pub struct ProFrameTargets {
     owner: std::sync::Arc<()>,
@@ -219,6 +271,7 @@ pub struct ProFrameTargets {
     direct: ProTransportTargets,
     _fx: wgpu::Texture,
     base_atmosphere: ProImageBindings,
+    early_glass: Option<(ProTransportTargets, ProImageBindings)>,
     output: ProImageBindings,
     dof: Option<ProImageBindings>,
     reflection: Option<ReflectionTargets>,
@@ -227,6 +280,8 @@ pub struct ProFrameTargets {
     rigid: Option<RigidCompositionTargets>,
     scene: wgpu::Texture,
     focus: wgpu::Texture,
+    /// Opt-in fixed-horizon limb QA: copy gbufHit0 / atmosphere in+out after atmosphere on the PNG shot frame only.
+    pub(crate) limb_roi_shot: bool,
 }
 
 struct CharacterTargets {
@@ -285,8 +340,29 @@ impl ProFrameGraph {
         profile: ShaderProfile,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
+        Self::new_with_overview_cell(device, profile, progress, false, false).await
+    }
+
+    pub(super) async fn new_with_overview_cell(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+        overview_cell: bool,
+        progressive_cloud_boot: bool,
+    ) -> Result<Self, String> {
+        if progressive_cloud_boot && profile == ShaderProfile::WorldDryRelief {
+            return Self::new_with_progressive_cloud_boot(device, profile, progress, overview_cell)
+                .await;
+        }
         progress.start("trace");
-        let trace = match ProTracePass::new_for_profile(device, profile).await {
+        // Runtime trace module choice (cell-step vs radial positive-return) is resolved inside
+        // `ProTracePass::new_for_overview_cell_opt_in` from the same Windows QA env as the renderer.
+        let compiled = if overview_cell && profile == ShaderProfile::WorldDryRelief {
+            ProTracePass::new_for_overview_cell_opt_in(device).await
+        } else {
+            ProTracePass::new_for_profile(device, profile).await
+        };
+        let trace = match compiled {
             Ok(p) => {
                 progress.ready("trace");
                 p
@@ -312,12 +388,151 @@ impl ProFrameGraph {
             atmosphere,
             output,
             reflection: None,
+            early_glass: None,
             glossy: None,
             indirect: None,
             dof: None,
             revision: 0,
+            progressive_cloud_boot: false,
+            progressive_cloud_canonical: false,
+            graph_session: None,
         })
     }
+
+    async fn new_with_progressive_cloud_boot(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+        overview_cell: bool,
+    ) -> Result<Self, String> {
+        progress.start("trace");
+        let compiled = if overview_cell {
+            ProTracePass::new_for_overview_cell_opt_in(device).await
+        } else {
+            ProTracePass::new_for_profile(device, profile).await
+        };
+        let trace = match compiled {
+            Ok(p) => {
+                progress.ready("trace");
+                p
+            }
+            Err(e) => {
+                progress.failed("trace");
+                return Err(e);
+            }
+        };
+        let boot_direct = ShaderProfile::progressive_cloud_boot_direct_prepare_source();
+        let boot_atmosphere = ShaderProfile::progressive_cloud_boot_atmosphere_source();
+        let direct = ProTransportPass::new_reporting_with_overrides(
+            device,
+            profile,
+            TransportKind::Direct,
+            progress,
+            &[("directPrepare", boot_direct)],
+            false,
+            None,
+        )
+        .await?;
+        let atmosphere = ProImagePass::new_reporting_with_source(
+            device,
+            profile,
+            ImagePassKind::Atmosphere,
+            progress,
+            Some(boot_atmosphere),
+        )
+        .await?;
+        let output =
+            ProImagePass::new_reporting(device, profile, ImagePassKind::Output, progress).await?;
+        Ok(Self {
+            owner: std::sync::Arc::new(()),
+            profile,
+            trace,
+            direct,
+            atmosphere,
+            output,
+            reflection: None,
+            early_glass: None,
+            glossy: None,
+            indirect: None,
+            dof: None,
+            revision: 0,
+            progressive_cloud_boot: true,
+            progressive_cloud_canonical: false,
+            graph_session: None,
+        })
+    }
+
+    pub fn needs_progressive_cloud_canonical(&self) -> bool {
+        self.progressive_cloud_boot
+            && !self.progressive_cloud_canonical
+            && self.profile == ShaderProfile::WorldDryRelief
+    }
+
+    pub fn queue_progressive_cloud_canonical(progress: &ShaderProgress) -> Result<(), String> {
+        progress.queue("directPrepare");
+        progress.queue("atmosphere");
+        Ok(())
+    }
+
+    pub(crate) fn bind_graph_session(&mut self, session: &std::sync::Arc<()>) {
+        self.graph_session = Some(session.clone());
+    }
+
+    pub(crate) fn graph_session_matches(&self, session: &std::sync::Arc<()>) -> bool {
+        self.graph_session
+            .as_ref()
+            .is_some_and(|s| std::sync::Arc::ptr_eq(s, session))
+    }
+
+    /// Opt-in QA: production trace/output with substituted Direct prepare and Atmosphere only.
+    #[cfg(test)]
+    pub async fn new_for_interval_shader_qa(
+        device: &wgpu::Device,
+        direct_prepare: &'static str,
+        atmosphere: &'static str,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
+        let profile = ShaderProfile::WorldDryRelief;
+        progress.start("trace");
+        let trace = match ProTracePass::new_for_profile(device, profile).await {
+            Ok(p) => {
+                progress.ready("trace");
+                p
+            }
+            Err(e) => {
+                progress.failed("trace");
+                return Err(e);
+            }
+        };
+        let direct = ProTransportPass::new_for_qa_direct_prepare_wgsl(
+            device, profile, direct_prepare, progress,
+        )
+        .await?;
+        let atmosphere = ProImagePass::new_for_qa_atmosphere_wgsl(
+            device, profile, atmosphere, progress,
+        )
+        .await?;
+        let output =
+            ProImagePass::new_reporting(device, profile, ImagePassKind::Output, progress).await?;
+        Ok(Self {
+            owner: std::sync::Arc::new(()),
+            profile,
+            trace,
+            direct,
+            atmosphere,
+            output,
+            reflection: None,
+            early_glass: None,
+            glossy: None,
+            indirect: None,
+            dof: None,
+            revision: 0,
+            progressive_cloud_boot: false,
+            progressive_cloud_canonical: false,
+            graph_session: None,
+        })
+    }
+
     pub fn queue_progress(
         profile: ShaderProfile,
         kind: Option<OptionalKind>,
@@ -333,6 +548,8 @@ impl ProFrameGraph {
                 }
             }
             Some(OptionalKind::Glossy) => vec!["glossy"],
+            Some(OptionalKind::Glass) => vec!["glass"],
+            Some(OptionalKind::Specular) => vec!["specular"],
             _ => vec![],
         };
         if kind.is_none() {
@@ -361,25 +578,86 @@ impl ProFrameGraph {
     }
     pub fn has(&self, kind: OptionalKind) -> bool {
         match kind {
-            OptionalKind::Reflections => self.reflection.is_some(),
+            OptionalKind::Reflections | OptionalKind::Specular => self.reflection.is_some(),
+            OptionalKind::Glass => self.early_glass.is_some()
+                || self.reflection.as_ref().is_some_and(|(glass, _)| glass.is_some()),
             OptionalKind::Glossy => self.glossy.is_some(),
             OptionalKind::Indirect => self.indirect.is_some(),
             OptionalKind::Dof => self.dof.is_some(),
+            OptionalKind::ProgressiveCloudCanonical => self.progressive_cloud_canonical,
         }
     }
-    pub fn attach(&mut self, passes: OptionalPasses) {
+    pub(super) fn take_reflections(&mut self) -> Option<OptionalPasses> {
+        self.reflection.take()
+            .map(|(glass, specular)| OptionalPasses::Reflections { glass, specular })
+            .or_else(|| self.early_glass.take().map(OptionalPasses::Glass))
+    }
+
+    pub(super) fn reset_to_base(&mut self) {
+        self.reflection = None;
+        self.early_glass = None;
+        self.glossy = None;
+        self.indirect = None;
+        self.dof = None;
+        self.revision = 0;
+    }
+
+    pub(super) fn report_cached_base(&self, progress: &ShaderProgress) -> Result<(), String> {
+        for id in ["trace", "atmosphere", "output"] {
+            progress.ready(id);
+        }
+        for stage in self.profile.graph("direct")?["stages"].as_array().ok_or("Missing stage list")? {
+            progress.ready(stage["id"].as_str().ok_or("Missing stage ID")?);
+        }
+        Ok(())
+    }
+
+    pub fn attach(&mut self, passes: OptionalPasses) -> bool {
+        let mut published = true;
         match passes {
+            OptionalPasses::Glass(pass) => self.early_glass = Some(pass),
             OptionalPasses::Reflections { glass, specular } => {
-                self.reflection = Some((glass, specular))
+                let early_glass = self.early_glass.take();
+                self.reflection = Some((glass.or(early_glass), specular));
             }
             OptionalPasses::Glossy(p) => self.glossy = Some(p),
             OptionalPasses::Indirect(p) => self.indirect = Some(p),
             OptionalPasses::Dof(p) => self.dof = Some(p),
-        };
-        self.revision += 1;
+            OptionalPasses::ProgressiveCloudCanonical {
+                atmosphere,
+                direct_prepare,
+                direct_prepare_readonly,
+                direct_prepare_depth,
+            } => {
+                if !self.needs_progressive_cloud_canonical() {
+                    log::warn!("Ignored stale progressive cloud canonical publication");
+                    published = false;
+                } else if let Err(error) = self.direct.replace_stage_pipeline(
+                    "directPrepare",
+                    direct_prepare,
+                    direct_prepare_readonly,
+                    direct_prepare_depth,
+                ) {
+                    log::warn!("Progressive cloud canonical Direct prepare rejected: {error}");
+                    published = false;
+                } else {
+                    self.atmosphere = atmosphere;
+                    self.progressive_cloud_canonical = true;
+                }
+            }
+        }
+        if published {
+            self.revision += 1;
+        }
+        published
     }
     pub fn revision(&self) -> u64 {
         self.revision
+    }
+
+    /// QA: gameplay encode must use the same graph owner and pipeline revision.
+    pub(crate) fn active_owner_matches_targets(&self, targets: &ProFrameTargets) -> bool {
+        std::sync::Arc::ptr_eq(&self.owner, &targets.owner) && targets.revision == self.revision
     }
     pub fn create_targets(
         &self,
@@ -487,12 +765,18 @@ impl ProFrameGraph {
         } else {
             None
         };
+        let early_glass = self.early_glass.as_ref().map(|pass| {
+            let glass = pass.create_targets_with_inputs(device, &primary, 128, &[(4, direct.output())])?;
+            let atmosphere = self.atmosphere.bind(device, &primary, &[(9, glass.output()), (5, &fx)])?;
+            Ok::<_, String>((glass, atmosphere))
+        }).transpose()?;
         Ok(ProFrameTargets {
             owner: self.owner.clone(),
             primary,
             direct,
             _fx: fx,
             base_atmosphere,
+            early_glass,
             output,
             dof,
             reflection,
@@ -501,6 +785,7 @@ impl ProFrameGraph {
             rigid: None,
             scene: scene.clone(),
             focus: focus.clone(),
+            limb_roi_shot: false,
         })
     }
     pub fn encode(
@@ -616,6 +901,12 @@ impl ProFrameGraph {
             p.stamp(encoder, 2);
         }
         let mut atmosphere = &targets.base_atmosphere;
+        let mut atmosphere_input = targets.direct.output();
+        if let (Some(pass), Some((glass, bindings))) = (&self.early_glass, &mut targets.early_glass) {
+            pass.encode_profiled(device, encoder, view, glass, profile)?;
+            atmosphere = bindings;
+            atmosphere_input = glass.output();
+        }
         if let (Some((glass_pass, specular_pass)), Some(ref mut r)) =
             (&self.reflection, &mut targets.reflection)
         {
@@ -632,7 +923,14 @@ impl ProFrameGraph {
             if let Some(p) = profile {
                 p.stamp(encoder, 4);
             }
-            atmosphere = if use_specular { &r.atmosphere_specular } else { &r.atmosphere_glass };
+            let glass_image = r.glass.as_ref().map(|g| g.output()).unwrap_or(targets.direct.output());
+            atmosphere = if use_specular {
+                atmosphere_input = r.specular.output();
+                &r.atmosphere_specular
+            } else {
+                atmosphere_input = glass_image;
+                &r.atmosphere_glass
+            };
             let use_gloss = options.glossy && self.glossy.is_some() && r.glossy.is_some();
             if use_gloss {
                 self.glossy.as_ref().unwrap().encode(
@@ -642,6 +940,7 @@ impl ProFrameGraph {
                     r.glossy.as_mut().unwrap(),
                 )?;
                 atmosphere = r.atmosphere_glossy.as_ref().unwrap();
+                atmosphere_input = r.glossy.as_ref().unwrap().output();
             }
             if let Some(p) = profile {
                 p.stamp(encoder, 5);
@@ -656,6 +955,7 @@ impl ProFrameGraph {
                     .ok_or("Indirect image bindings missing")?;
                     pass.encode(encoder, view, bindings)?;
                     atmosphere = r.atmosphere_indirect.as_ref().unwrap();
+                    atmosphere_input = r._indirect_image.as_ref().expect("indirect image");
                 }
             }
             if let Some(p) = profile {
@@ -667,6 +967,16 @@ impl ProFrameGraph {
             }
         }
         self.atmosphere.encode(encoder, view, atmosphere)?;
+        #[cfg(target_os = "windows")]
+        if targets.limb_roi_shot {
+            super::earth_descent_capture::encode_fixed_limb_roi_pro_copies(
+                encoder,
+                &targets.primary.textures()[0],
+                atmosphere_input,
+                &targets._fx,
+            )?;
+            targets.limb_roi_shot = false;
+        }
         if let (Some(rigid), Some(captured)) = (rigid, rigid_view) {
             let inputs = targets.rigid.as_ref().unwrap();
             let hit = &targets.primary.textures()[0];

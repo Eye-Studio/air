@@ -5,12 +5,16 @@ native/target/
 native/shaders/generated/
 dist/
 .air-agents/
+/agent-tools/cargo-early-frame-check/
 platform/android/.gradle/
 platform/android/build/
 platform/android/app/build/
 platform/android/local.properties
 platform/android/*.jks
 platform/android/*.keystore
+platform/ios/build/
+platform/ios/DerivedData/
+platform/ios/Ground.xcodeproj/xcuserdata/
 assets/world/terrain/
 assets/world/imagery/nasa-bmng-august/source/
 assets/world/imagery/nasa-bmng-august/tiles/

@@ -23,11 +23,16 @@ test('library owns one App and one shared event loop, not platform game copies',
   assert.equal(count(library, /\bstruct App\s*\{/g), 1);
   assert.equal(count(library, /\bimpl ApplicationHandler for App\s*\{/g), 1);
   assert.equal(count(library, /\bfn run_event_loop\s*\(/g), 1);
-  const sharedLoop = library.match(/fn run_event_loop\(event_loop: EventLoop<\(\)>\)\s*\{([^}]+)\}/)?.[1];
+  const sharedLoop = library.match(
+    /fn run_event_loop\(event_loop: EventLoop<\(\)>, startup_scene: Option<GameSceneKind>\)\s*\{([\s\S]*?)^\}/m,
+  )?.[1];
   assert.ok(sharedLoop, 'shared event loop body must exist');
-  assert.equal(count(sharedLoop, /\bApp::new\(\)/g), 1);
+  assert.equal(count(sharedLoop, /\bApp::new\(startup_scene\)/g), 1);
   assert.equal(count(library, /\.run_app\(/g), 1);
-  assert.match(library, /fn run_event_loop\(event_loop: EventLoop<\(\)>\)\s*\{[^}]*App::new\(\);\s*event_loop\.run_app\(&mut app\)/);
+  assert.match(
+    library,
+    /fn run_event_loop\(event_loop: EventLoop<\(\)>, startup_scene: Option<GameSceneKind>\)\s*\{[\s\S]*?App::new\(startup_scene\);\s*event_loop\.run_app\(&mut app\)/,
+  );
   for (const module of ['gfx', 'scene', 'physics', 'character', 'rocket']) {
     assert.equal(count(library, new RegExp(`^(?:pub )?mod ${module};`, 'gm')), 1);
   }
@@ -37,17 +42,35 @@ test('library owns one App and one shared event loop, not platform game copies',
 });
 
 test('desktop and Android entrypoints feed the same event loop implementation', () => {
-  assert.match(library, /#\[cfg\(not\(target_os = "android"\)\)\]\s*pub fn run\(\)\s*\{\s*run_event_loop\(EventLoop::new\(\)\.expect\("[^"]*"\)\);\s*\}/);
-  assert.match(library, /#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main\(app: winit::platform::android::activity::AndroidApp\)\s*\{\s*use winit::platform::android::EventLoopBuilderExtAndroid;\s*platform::android_assets::prepare\(&app\)\.expect\("[^"]*"\);\s*let event_loop = EventLoop::builder\(\)\s*\.with_android_app\(app\)\s*\.build\(\)\s*\.expect\("[^"]*"\);\s*run_event_loop\(event_loop\);\s*\}/);
+  assert.match(
+    library,
+    /#\[cfg\(not\(target_os = "android"\)\)\]\s*pub fn run\(\)\s*\{[\s\S]*?parse_native_launch_args\([\s\S]*?run_event_loop\(\s*EventLoop::new\(\)\.expect\("[^"]*"\),\s*launch\.scene,\s*\);\s*\}/,
+  );
+  const android = library.match(/#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main\(app: winit::platform::android::activity::AndroidApp\)\s*\{[\s\S]*?^\}/m)?.[0];
+  assert.ok(android, 'one Android entrypoint');
+  assert.match(android, /platform::android_assets::prepare\(&app\)\.expect\("[^"]*"\);\s*#\[cfg\(feature = "openxr-android-gameplay"\)\]/);
+  assert.match(android, /match platform::android_openxr::run_android_openxr_gameplay_activity_host\(app\)\s*\{\s*Ok\(\(\)\) => return,\s*Err\(error\) => \{[\s\S]*?return;\s*\}/);
+  assert.match(android, /#\[cfg\(all\(feature = "openxr-android", not\(feature = "openxr-android-gameplay"\)\)\)\]\s*\{[^{}]*platform::android_openxr::run_startup_hmd_diagnostic\(&app\);\s*\}/);
+  assert.match(android, /#\[cfg\(not\(feature = "openxr-android-gameplay"\)\)\]\s*\{\s*let event_loop = EventLoop::builder\(\)\s*\.with_android_app\(app\)\s*\.build\(\)\s*\.expect\("[^"]*"\);\s*run_event_loop\(event_loop, None\);\s*\}\s*\}$/);
+  assert.equal(count(android, /\brun_event_loop\(/g), 1);
+  assert.match(
+    library,
+    /#\[cfg\(target_os = "ios"\)\]\s*#\[no_mangle\]\s*pub unsafe extern "C" fn air_ios_main\([\s\S]*?let event_loop = EventLoop::new\(\)\.expect\("[^"]*"\);\s*run_event_loop\(event_loop, None\);\s*0/,
+  );
+  assert.doesNotMatch(
+    library,
+    /#\[cfg\(target_os = "ios"\)\][\s\S]*?run_event_loop\(event_loop\);/,
+  );
   assert.equal(count(library, /\bfn android_main\s*\(/g), 1);
-  assert.equal(count(library, /\brun_event_loop\(/g), 3);
+  assert.equal(count(library, /\bfn air_ios_main\s*\(/g), 1);
+  assert.equal(count(library, /\brun_event_loop\(/g), 4);
   assert.doesNotMatch(library, /\bandroid_activity::/);
 });
 
 test('Cargo exposes the shared library and enables matching winit activity only on Android', () => {
   const lib = section('lib');
   assert.match(lib, /^name\s*=\s*"air_native"\s*$/m);
-  assert.match(lib, /^crate-type\s*=\s*\["rlib",\s*"cdylib"\]\s*$/m);
+  assert.match(lib, /^crate-type\s*=\s*\["rlib",\s*"cdylib",\s*"staticlib"\]\s*$/m);
   const dependencies = section('dependencies');
   const version = dependencies.match(/^winit\s*=\s*"([^"]+)"\s*$/m)?.[1];
   assert.ok(version, 'shared winit version must be explicit');

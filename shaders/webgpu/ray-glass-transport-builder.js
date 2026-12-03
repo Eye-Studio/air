@@ -417,7 +417,34 @@ fn continuationCompose(record: GlassContinuationPixel) -> vec4f {
   return { files, manifest, helpersWGSL: helpers };
 }
 
-function compactOpaqueGlassTransport(graph) {
+const GLASS_EXPAND_TRANSMISSION_MISS_REPEAT = `  if (leg.reflectPolicy < 0.5 && leg.fullShade > 0.5 && leg.hit.t <= 0.0) {
+    resolved = resolveSceneHit(leg.ro, leg.rd, 1.0);
+    if (resolved.t < 0.0) { skipAtm = 1.0; }
+    dist = resolved.t;
+  }`;
+
+const GLASS_EXPAND_TRANSMISSION_MISS_REUSE = `  if (leg.reflectPolicy < 0.5 && leg.fullShade > 0.5 && leg.hit.t <= 0.0) {
+    if (leg.hit.t == -1.0) {
+      skipAtm = 1.0;
+      dist = leg.hit.t;
+    } else {
+      resolved = resolveSceneHit(leg.ro, leg.rd, 1.0);
+      if (resolved.t < 0.0) { skipAtm = 1.0; }
+      dist = resolved.t;
+    }
+  }`;
+
+function applyGlassExpandTransmissionMissReuse(resolveSetup) {
+  if (!resolveSetup.includes(GLASS_EXPAND_TRANSMISSION_MISS_REPEAT)) {
+    throw new Error('Glass transmission miss reuse expansion policy missing');
+  }
+  return resolveSetup.replace(
+    GLASS_EXPAND_TRANSMISSION_MISS_REPEAT,
+    `${GLASS_EXPAND_TRANSMISSION_MISS_REUSE}\n// preparedTransmissionMissReuseApplied\n`,
+  );
+}
+
+function compactOpaqueGlassTransport(graph, { reconstructLeaf = false, transmissionMissReuse = false } = {}) {
   const names = ['glass-prepare.wgsl', 'glass-expand.wgsl', 'glass-lighting.wgsl',
     'glass-solar-lighting.wgsl', 'glass-compose.wgsl'];
   if (!graph?.files || Object.keys(graph.files).join() !== names.join()
@@ -428,7 +455,8 @@ function compactOpaqueGlassTransport(graph) {
   const parentFields = [
     { name: 'pathDist', type: 'f32' },
     { name: 'skipAtm', type: 'f32' },
-    { name: 'leaf', type: 'GlassContinuationLeaf' },
+    ...(reconstructLeaf ? [{ name: 'hit', type: 'Hit' }, { name: 'color', type: 'vec3f' }]
+      : [{ name: 'leaf', type: 'GlassContinuationLeaf' }]),
   ];
   const pixelFields = [
     { name: 'base', type: 'GlassStagePixel' },
@@ -436,6 +464,7 @@ function compactOpaqueGlassTransport(graph) {
   ];
   const types = {
     f32: { size: 4, alignment: 4 },
+    vec3f: { size: 12, alignment: 16 },
     Hit: graph.manifest.layouts.Hit,
     GlassContinuationLeaf: graph.manifest.layouts.GlassContinuationLeaf,
     GlassStagePixel: graph.manifest.layouts.GlassStagePixel,
@@ -489,18 +518,19 @@ function compactOpaqueGlassTransport(graph) {
   splitContinuationOnce(expansionPolicy, '  parent.pathDist = dist;');
   splitContinuationOnce(resolvePrefix, '  var parent: GlassContinuationParent;');
   splitContinuationOnce(resolvePrefix, '  var dist = leg.pathDist;');
-  const resolveSetup = resolvePrefix.slice(resolvePrefix.indexOf('{') + 1)
+  let resolveSetup = resolvePrefix.slice(resolvePrefix.indexOf('{') + 1)
     .replace('  var parent: GlassContinuationParent;\n', '')
     .replace('  var dist = leg.pathDist;', '  var dist = leg.pathDist;\n  var skipAtm = 0.0;')
     .replace(/\bparent\.skipAtm/g, 'skipAtm');
+  if (transmissionMissReuse) resolveSetup = applyGlassExpandTransmissionMissReuse(resolveSetup);
   const opaqueLeafInit = opaqueLeaf.replace('    parent.leaves[0] = leaf;', '').replace(/^ {4}/gm, '    ');
   const expandMain = `${prefix}${eligibility}  let legCount = u32(glassStageRecords[recordIndex].base.legCount);
   for (var legIndex = 0u; legIndex < legCount; legIndex++) {
     let leg = glassStageRecords[recordIndex].base.legs[legIndex];
 ${resolveSetup}
-${opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].pathDist = dist;
+${reconstructLeaf ? '' : opaqueLeafInit}    glassStageRecords[recordIndex].parents[legIndex].pathDist = dist;
     glassStageRecords[recordIndex].parents[legIndex].skipAtm = skipAtm;
-    glassStageRecords[recordIndex].parents[legIndex].leaf = leaf;
+    glassStageRecords[recordIndex].parents[legIndex].${reconstructLeaf ? 'hit = resolved' : 'leaf = leaf'};
   }
 }`;
 
@@ -530,6 +560,20 @@ ${eligibility}  let legCount = u32(glassStageRecords[recordIndex].base.legCount)
         .replace(functionRange(next, 'continuationComposeStoredLeg').text, dryStoredLeg)
         .replace(functionRange(next, 'continuationComposeStored').text, dryStoredCompose);
     }
+    if (reconstructLeaf) {
+      if (i === 2 || i === 3) {
+        const load = '  let leaf = glassStageRecords[recordIndex].parents[legIndex].leaf;';
+        splitContinuationOnce(next, load);
+        next = next.replace(load, `  let leg = glassStageRecords[recordIndex].base.legs[legIndex];
+  var leaf: GlassContinuationLeaf;
+  leaf.ro = leg.ro;
+  leaf.rd = leg.rd;
+  leaf.fullShade = leg.fullShade;
+  leaf.useShaded = leg.useShaded;
+  leaf.hit = glassStageRecords[recordIndex].parents[legIndex].hit;${i === 3 ? '\n  leaf.color = glassStageRecords[recordIndex].parents[legIndex].color;' : ''}`);
+      }
+      next = next.replaceAll('parents[legIndex].leaf.', 'parents[legIndex].');
+    }
     files[names[i]] = next;
   }
   return { ...graph, files, manifest: { ...graph.manifest,
@@ -543,6 +587,7 @@ ${eligibility}  let legCount = u32(glassStageRecords[recordIndex].base.legCount)
 
   window.EngineGlassTransportBuilder = Object.freeze({
     functionRange, maskStageComments, removeStageWrappers, selectStageHelperSource, selectStageModuleSource, stageHelperRanges, structFields, layout, declaration, generateGlassStages, generateGlassContinuations,
+    GLASS_EXPAND_TRANSMISSION_MISS_REPEAT, applyGlassExpandTransmissionMissReuse,
     compactOpaqueGlassTransport,
     normalizePolicy, assertWaterSecondaryTransportPolicy, expectedWaterSecondary, expectedWaterLoop,
   });

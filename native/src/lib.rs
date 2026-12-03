@@ -8,6 +8,13 @@ mod math;
 pub mod physics;
 mod platform;
 mod player;
+/// Backend-neutral XR pose / asymmetric projection / controller ABI (CPU only).
+/// Optional frame adapter: `platform::openxr_frame` with `--features openxr-frame` (Windows or Android lib compile).
+/// Opt-in Android loader/HMD diagnostic: `platform::android_openxr` with `--features openxr-android`.
+/// Opt-in Android OpenXR gameplay Activity host: `platform::android_openxr` with `--features openxr-android-gameplay`.
+/// Opt-in Windows VR host only: `gfx::openxr_gameplay_host` with `--features openxr-vulkan`.
+/// Mono desktop default unchanged when `--vr` is absent.
+pub mod presentation;
 mod rocket;
 mod scene;
 mod settings;
@@ -28,6 +35,10 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, DeviceEvents, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
 
+#[cfg(target_os = "ios")]
+static IOS_ATTACH_VIEW: std::sync::OnceLock<unsafe extern "C" fn(*mut std::ffi::c_void)> =
+    std::sync::OnceLock::new();
+
 use camera::Camera;
 use cli::parse_native_launch_args;
 use input::InputState;
@@ -42,6 +53,146 @@ enum AppMode {
     SceneMenu,
     Loading,
     Playing,
+}
+
+const BMNG_DESCENT_QA_LAT_RAD: f64 = 23_f64.to_radians();
+/// Degrees below sphere tangent horizon (overview `near_horizon` QA offset).
+const BMNG_DESCENT_OBLIQUE_PITCH_DEG: f64 = -0.85;
+const BMNG_DESCENT_DURATION_SECS: f64 = 35.0;
+/// Vulkan descent witness: first z3 publication ~+9 s after ray readiness on the moving route.
+const BMNG_DESCENT_Z3_NOMINAL_SECS: f64 = 9.0;
+/// Bounded wait after returned Orbit gameplay for canonical cloud present (not compile-only).
+const ORBIT_REENTRY_WAIT_CLOUD_QA_TIMEOUT_SECS: u64 = 120;
+
+fn orbit_reentry_qa_requested() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_NATIVE_ORBIT_REENTRY_QA").as_deref() == Ok("1")
+}
+
+fn orbit_reentry_wait_cloud_qa_requested() -> bool {
+    orbit_reentry_qa_requested()
+        && std::env::var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA").as_deref() == Ok("1")
+}
+
+fn bmng_descent_oblique_requested() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_OBLIQUE").as_deref() == Ok("1")
+}
+
+/// Windows LIVE fixed-horizon QA: optional limb ROI pro readback (gbufHit0 + atmosphere in/out)
+/// on the single PNG shot submit; see `AIR_NATIVE_BMNG_DESCENT_FIXED_LIMB_ROI=1`.
+fn bmng_descent_fixed_horizon_requested() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1")
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_HORIZON").as_deref() == Ok("1")
+        && bmng_descent_oblique_requested()
+}
+
+fn bmng_descent_fixed_atmosphere_off_requested() -> bool {
+    cfg!(target_os = "windows")
+        && bmng_descent_fixed_horizon_requested()
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_ATMOSPHERE_OFF").as_deref() == Ok("1")
+}
+
+fn bmng_descent_fixed_post_optics_off_requested() -> bool {
+    cfg!(target_os = "windows")
+        && bmng_descent_fixed_horizon_requested()
+        && std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_POST_OPTICS_OFF").as_deref() == Ok("1")
+}
+
+fn bmng_descent_apply_fixed_horizon_render_settings(base: &Settings) -> Settings {
+    let mut settings = base.clone();
+    if bmng_descent_fixed_atmosphere_off_requested() {
+        settings.enable_atmosphere = false;
+    }
+    if bmng_descent_fixed_post_optics_off_requested() {
+        settings.motion_blur = 0.0;
+        settings.dof_mode = 0.0;
+        settings.enable_lens_ghosts = false;
+        settings.enable_lens_streak = false;
+        settings.compute_sharpness = 0.0;
+        settings.glow_strength = 0.0;
+    }
+    settings
+}
+
+fn bmng_descent_altitude_at_elapsed_secs(elapsed_secs: f64) -> f64 {
+    let t = (elapsed_secs / BMNG_DESCENT_DURATION_SECS).clamp(0.0, 1.0);
+    40_000_000_f64 * (10.0_f64 / 40_000_000_f64).powf(t)
+}
+
+fn bmng_descent_fixed_altitude_m() -> f64 {
+    if let Ok(raw) = std::env::var("AIR_NATIVE_BMNG_DESCENT_FIXED_ALTITUDE_M") {
+        if let Ok(value) = raw.parse::<f64>() {
+            if value.is_finite() && value > 0.0 {
+                return value;
+            }
+        }
+    }
+    bmng_descent_altitude_at_elapsed_secs(BMNG_DESCENT_Z3_NOMINAL_SECS)
+}
+
+fn bmng_descent_radial_position(center: math::Vec3, altitude: f64) -> math::Vec3 {
+    let radial = math::Vec3::new(0.0, BMNG_DESCENT_QA_LAT_RAD.sin(), BMNG_DESCENT_QA_LAT_RAD.cos());
+    center.add(radial.scale(constants::BODY_RADIUS + altitude))
+}
+
+fn bmng_descent_distance_from_center(pos: math::Vec3, center: math::Vec3) -> f64 {
+    pos.sub(center).length()
+}
+
+fn bmng_descent_tangent_pitch_deg(pos: math::Vec3, center: math::Vec3) -> f64 {
+    let ratio = (constants::BODY_RADIUS / bmng_descent_distance_from_center(pos, center)).clamp(0.0, 1.0);
+    -ratio.acos().to_degrees()
+}
+
+fn bmng_descent_oblique_pitch_deg(pos: math::Vec3, center: math::Vec3) -> f64 {
+    bmng_descent_tangent_pitch_deg(pos, center) + BMNG_DESCENT_OBLIQUE_PITCH_DEG
+}
+
+fn bmng_descent_oblique_look_dir(pos: math::Vec3, center: math::Vec3) -> math::Vec3 {
+    let up = math::Vec3::body_up(pos, center);
+    let (east, _) = math::Vec3::tangent_basis(up);
+    let horizontal = east.normalize();
+    let ratio = (constants::BODY_RADIUS / bmng_descent_distance_from_center(pos, center)).clamp(0.0, 1.0);
+    let alpha = ratio.acos() + (-BMNG_DESCENT_OBLIQUE_PITCH_DEG).to_radians();
+    horizontal
+        .scale(alpha.cos())
+        .sub(up.scale(alpha.sin()))
+        .normalize()
+}
+
+fn bmng_descent_tangent_look_dir(pos: math::Vec3, center: math::Vec3) -> math::Vec3 {
+    let up = math::Vec3::body_up(pos, center);
+    let (east, _) = math::Vec3::tangent_basis(up);
+    let horizontal = east.normalize();
+    let alpha = (constants::BODY_RADIUS / bmng_descent_distance_from_center(pos, center))
+        .clamp(0.0, 1.0)
+        .acos();
+    horizontal
+        .scale(alpha.cos())
+        .sub(up.scale(alpha.sin()))
+        .normalize()
+}
+
+fn bmng_descent_ray_closest_center_distance(
+    pos: math::Vec3,
+    dir: math::Vec3,
+    center: math::Vec3,
+) -> f64 {
+    let oc = pos.sub(center);
+    let t = -oc.dot(dir);
+    pos.add(dir.scale(t)).sub(center).length()
+}
+
+fn bmng_descent_camera_aim(pos: math::Vec3, center: math::Vec3, oblique: bool) -> (math::Vec3, math::Vec3) {
+    if oblique {
+        let look_dir = bmng_descent_oblique_look_dir(pos, center);
+        let target = pos.add(look_dir.scale(constants::BODY_RADIUS));
+        (target, center)
+    } else {
+        (center, center)
+    }
 }
 
 struct App {
@@ -62,6 +213,11 @@ struct App {
     pending_scene: Option<GameSceneKind>,
     /// Desktop `--scene` request; applied once after the first GPU surface is ready.
     startup_scene: Option<GameSceneKind>,
+    bmng_descent_enabled: bool,
+    bmng_descent_started: Option<Instant>,
+    orbit_reentry_qa_frames: Option<u32>,
+    orbit_reentry_wait_cloud_qa: bool,
+    orbit_reentry_wait_cloud_deadline: Option<Instant>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -71,10 +227,47 @@ struct App {
 impl App {
     fn suspend_surface(&mut self) {
         self.input = InputState::default();
+        #[cfg(target_os = "android")]
+        {
+            if let Some(gpu) = self.gpu.as_mut() {
+                if gpu.detach_presentation_for_suspend().is_ok() {
+                    self.ui = None;
+                    self.window = None;
+                    self.last_frame = Instant::now();
+                    return;
+                }
+            }
+        }
         self.ui = None;
         self.gpu = None;
         self.window = None;
         self.last_frame = Instant::now();
+    }
+
+    /// After GPU presentation exists, restore gameplay without resetting a warm scene graph (Android HOT).
+    fn resume_retained_scene_after_gpu_ready(&mut self, hot_presentation: bool) {
+        if self.mode == AppMode::Playing {
+            if let (Some(gpu), Some(scene)) = (self.gpu.as_mut(), self.scene.as_ref()) {
+                if hot_presentation {
+                    if !gpu.is_ray_ready() {
+                        gpu.start_ray_warmup();
+                    }
+                    return;
+                }
+                if let Err(error) = gpu.load_scene(scene, &self.settings) {
+                    self.gameplay_error = Some(error);
+                    self.return_to_menu();
+                    return;
+                }
+                if !gpu.is_ray_ready() {
+                    gpu.start_ray_warmup();
+                }
+            }
+        } else if self.mode == AppMode::Loading {
+            if let Some(kind) = self.pending_scene {
+                self.begin_scene_load(kind);
+            }
+        }
     }
 
     fn new(startup_scene: Option<GameSceneKind>) -> Self {
@@ -96,6 +289,16 @@ impl App {
             last_speed: 0.0,
             pending_scene: None,
             startup_scene,
+            bmng_descent_enabled: cfg!(target_os = "windows")
+                && startup_scene == Some(GameSceneKind::Planet)
+                && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1"),
+            bmng_descent_started: None,
+            orbit_reentry_qa_frames: (startup_scene == Some(GameSceneKind::Orbit)
+                && orbit_reentry_qa_requested())
+            .then_some(0),
+            orbit_reentry_wait_cloud_qa: startup_scene == Some(GameSceneKind::Orbit)
+                && orbit_reentry_wait_cloud_qa_requested(),
+            orbit_reentry_wait_cloud_deadline: None,
             loading_started: None,
             player: None,
             rocket: None,
@@ -417,6 +620,8 @@ impl App {
         }
 
         // Keep event loop alive during compile — main thread never blocks.
+        // iOS uses WaitUntil in about_to_wait so UIKit can present between ticks.
+        #[cfg(not(target_os = "ios"))]
         event_loop.set_control_flow(ControlFlow::Poll);
     }
 
@@ -505,13 +710,57 @@ impl App {
         if let (Some(gpu), Some(ui), Some(scene)) =
             (self.gpu.as_mut(), self.ui.as_mut(), self.scene.as_ref())
         {
-            let camera = self.camera.clone();
-            if let Err(err) = gpu.render(
+            let mut camera = self.camera.clone();
+            if self.bmng_descent_enabled && scene.kind() == GameSceneKind::Planet && draw_scene && ray_ready {
+                let center = scene.body_center_world();
+                let fixed_horizon = bmng_descent_fixed_horizon_requested();
+                let _started = self.bmng_descent_started.get_or_insert_with(|| {
+                    if fixed_horizon {
+                        let altitude_m = bmng_descent_fixed_altitude_m();
+                        let render_settings =
+                            bmng_descent_apply_fixed_horizon_render_settings(&settings);
+                        log::info!(
+                            "BMNG descent QA: fixed oblique horizon hold at altitude_m={altitude_m:.3} (35s z3 nominal +{BMNG_DESCENT_Z3_NOMINAL_SECS}s unless AIR_NATIVE_BMNG_DESCENT_FIXED_ALTITUDE_M); per-render settings enable_atmosphere={} motion_blur={} dof_mode={} enable_lens_ghosts={} enable_lens_streak={} compute_sharpness={} glow_strength={} (opts atmosphere_off={} post_optics_off={})",
+                            render_settings.enable_atmosphere,
+                            render_settings.motion_blur,
+                            render_settings.dof_mode,
+                            render_settings.enable_lens_ghosts,
+                            render_settings.enable_lens_streak,
+                            render_settings.compute_sharpness,
+                            render_settings.glow_strength,
+                            bmng_descent_fixed_atmosphere_off_requested(),
+                            bmng_descent_fixed_post_optics_off_requested(),
+                        );
+                    } else {
+                        log::info!("BMNG descent QA: 40,000 km to 10 m in 35 seconds");
+                    }
+                    Instant::now()
+                });
+                let oblique = bmng_descent_oblique_requested();
+                let altitude = if fixed_horizon {
+                    bmng_descent_fixed_altitude_m()
+                } else {
+                    let t = (_started.elapsed().as_secs_f64() / BMNG_DESCENT_DURATION_SECS).clamp(0.0, 1.0);
+                    bmng_descent_altitude_at_elapsed_secs(t * BMNG_DESCENT_DURATION_SECS)
+                };
+                camera.pos = bmng_descent_radial_position(center, altitude);
+                let (target, body) = bmng_descent_camera_aim(camera.pos, center, oblique);
+                camera.look_at(target, body);
+            }
+            let fixed_horizon_active = self.bmng_descent_enabled
+                && scene.kind() == GameSceneKind::Planet
+                && draw_scene
+                && ray_ready
+                && bmng_descent_fixed_horizon_requested();
+            let render_settings_owned = fixed_horizon_active
+                .then(|| bmng_descent_apply_fixed_horizon_render_settings(&settings));
+            let render_settings = render_settings_owned.as_ref().unwrap_or(&settings);
+            let result = gpu.render(
                 ui,
                 elapsed,
                 &camera,
                 scene,
-                &settings,
+                render_settings,
                 draw_scene,
                 snapshot.as_ref(),
                 rocket_snapshot.as_ref(),
@@ -598,8 +847,43 @@ impl App {
                     ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
                 },
                 scene_label,
-            ) {
+            );
+            if let Err(err) = result {
                 log::error!("render error: {err}");
+            } else if draw_scene && ray_ready {
+                if let Some(frames) = &mut self.orbit_reentry_qa_frames {
+                    *frames += 1;
+                    match *frames {
+                        1 | 121 | 241 => log::info!("Orbit reentry QA: presented {:?}", scene.kind()),
+                        120 => actions.pick_scene = Some(GameSceneKind::Planet),
+                        240 => actions.pick_scene = Some(GameSceneKind::Orbit),
+                        360 if !self.orbit_reentry_wait_cloud_qa => actions.quit = true,
+                        _ => {}
+                    }
+                    if self.orbit_reentry_wait_cloud_qa
+                        && *frames >= 241
+                        && scene.kind() == GameSceneKind::Orbit
+                    {
+                        let deadline = self.orbit_reentry_wait_cloud_deadline.get_or_insert_with(|| {
+                            Instant::now()
+                                + std::time::Duration::from_secs(ORBIT_REENTRY_WAIT_CLOUD_QA_TIMEOUT_SECS)
+                        });
+                        if let Some(gpu) = self.gpu.as_ref() {
+                            if gpu.witness_orbit_reentry_canonical_cloud_present() {
+                                log::info!(
+                                    "Orbit reentry wait cloud QA: canonical cloud gameplay present witnessed"
+                                );
+                                actions.quit = true;
+                            } else if Instant::now() >= *deadline {
+                                log::error!(
+                                    "Orbit reentry wait cloud QA: timed out after {} s waiting for canonical cloud gameplay present",
+                                    ORBIT_REENTRY_WAIT_CLOUD_QA_TIMEOUT_SECS
+                                );
+                                actions.quit = true;
+                            }
+                        }
+                    }
+                }
             }
         } else if let (Some(gpu), Some(ui)) = (self.gpu.as_mut(), self.ui.as_mut()) {
             let dummy = ActiveScene::new(GameSceneKind::Planet);
@@ -680,6 +964,10 @@ impl App {
         }
 
         if let Some(kind) = actions.pick_scene {
+            if self.orbit_reentry_qa_frames.is_some() {
+                self.return_to_menu();
+                log::info!("Orbit reentry QA: requesting {kind:?}");
+            }
             self.begin_scene_load(kind);
         }
         if actions.back_to_menu {
@@ -732,13 +1020,65 @@ impl ApplicationHandler for App {
                 .expect("failed to create window"),
         );
 
-        let (gpu, ui) = pollster::block_on(gfx::GpuRenderer::new(window.clone()))
-            .expect("failed to initialize GPU");
+        #[cfg(target_os = "ios")]
+        {
+            use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+            if let RawWindowHandle::UiKit(handle) =
+                window.window_handle().expect("iOS view").as_raw()
+            {
+                unsafe {
+                    IOS_ATTACH_VIEW.get().expect("iOS host attachment")(handle.ui_view.as_ptr())
+                };
+            }
+        }
 
-        self.window = Some(window);
-        self.gpu = Some(gpu);
-        self.ui = Some(ui);
-        self.last_frame = Instant::now();
+        #[cfg(target_os = "android")]
+        if let Some(gpu) = self.gpu.as_mut() {
+            match pollster::block_on(gpu.reattach_presentation(window.clone(), &self.settings)) {
+                Ok(ui) => {
+                    self.window = Some(window);
+                    self.ui = Some(ui);
+                    self.last_frame = Instant::now();
+                    if let Some(kind) = self.startup_scene.take() {
+                        self.begin_scene_load(kind);
+                        return;
+                    }
+                    self.resume_retained_scene_after_gpu_ready(true);
+                    return;
+                }
+                Err(error) => {
+                    log::warn!("Android HOT resume reattach failed ({error}); cold GPU init");
+                    self.gpu = None;
+                }
+            }
+        }
+
+        let gpu_init = pollster::block_on(gfx::GpuRenderer::new(window.clone()));
+        #[cfg(target_os = "android")]
+        {
+            let (gpu, ui) = match gpu_init {
+                Ok(pair) => pair,
+                Err(error) => {
+                    log::error!("GPU init failed: {error}");
+                    self.gameplay_error = Some(error);
+                    self.window = Some(window);
+                    self.mode = AppMode::SceneMenu;
+                    return;
+                }
+            };
+            self.window = Some(window);
+            self.gpu = Some(gpu);
+            self.ui = Some(ui);
+            self.last_frame = Instant::now();
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let (gpu, ui) = gpu_init.expect("failed to initialize GPU");
+            self.window = Some(window);
+            self.gpu = Some(gpu);
+            self.ui = Some(ui);
+            self.last_frame = Instant::now();
+        }
 
         // Explicit desktop --scene uses the same menu entrypoint once GPU exists.
         if let Some(kind) = self.startup_scene.take() {
@@ -747,22 +1087,7 @@ impl ApplicationHandler for App {
         }
 
         // A replacement native surface must not respawn the actor or reset the camera.
-        if self.mode == AppMode::Playing {
-            if let (Some(gpu), Some(scene)) = (self.gpu.as_mut(), self.scene.as_ref()) {
-                if let Err(error) = gpu.load_scene(scene, &self.settings) {
-                    self.gameplay_error = Some(error);
-                    self.return_to_menu();
-                    return;
-                }
-                if !gpu.is_ray_ready() {
-                    gpu.start_ray_warmup();
-                }
-            }
-        } else if self.mode == AppMode::Loading {
-            if let Some(kind) = self.pending_scene {
-                self.begin_scene_load(kind);
-            }
-        }
+        self.resume_retained_scene_after_gpu_ready(false);
     }
 
     fn suspended(&mut self, event_loop: &ActiveEventLoop) {
@@ -849,6 +1174,8 @@ impl ApplicationHandler for App {
                 self.input.reset_touch();
             }
             WindowEvent::RedrawRequested => {
+                #[cfg(target_os = "ios")]
+                self.update_frame(event_loop);
                 self.render_frame(event_loop);
             }
             _ => {}
@@ -858,6 +1185,25 @@ impl ApplicationHandler for App {
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_none() {
             event_loop.set_control_flow(ControlFlow::Wait);
+            return;
+        }
+        #[cfg(target_os = "ios")]
+        {
+            // UIKit can pump many events between presented frames. Advance the
+            // simulation only at redraw and use a bounded wake-up for animation.
+            let deadline = self.last_frame + std::time::Duration::from_nanos(16_666_667);
+            let now = Instant::now();
+            let wake = if now >= deadline {
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+                // Metal redraws are queued for the next UIKit turn. An expired
+                // WaitUntil would restart winit's polling timer until delivery.
+                now + std::time::Duration::from_millis(1)
+            } else {
+                deadline
+            };
+            event_loop.set_control_flow(ControlFlow::WaitUntil(wake));
             return;
         }
         self.update_frame(event_loop);
@@ -889,14 +1235,57 @@ fn run_event_loop(event_loop: EventLoop<()>, startup_scene: Option<GameSceneKind
 /// Desktop entrypoint. Mobile hosts supply their platform-owned event loop.
 #[cfg(not(target_os = "android"))]
 pub fn run() {
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
     let launch = parse_native_launch_args(std::env::args().skip(1)).unwrap_or_else(|error| {
         eprintln!("gl-native: {error}");
         std::process::exit(2);
     });
+    if launch.vr {
+        #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
+        {
+            let scene = launch.scene;
+            if let Err(error) = gfx::run_vr_launch(scene) {
+                eprintln!("gl-native --vr: {error}");
+                std::process::exit(1);
+            }
+            return;
+        }
+        #[cfg(not(all(feature = "openxr-vulkan", target_os = "windows")))]
+        {
+            eprintln!("gl-native: --vr requires Windows build with openxr-vulkan feature");
+            std::process::exit(2);
+        }
+    }
     run_event_loop(
         EventLoop::new().expect("failed to create event loop"),
         launch.scene,
     );
+}
+
+/// Called by the iOS executable on the main thread before winit enters UIKit.
+/// The host passes its signed bundle's air-runtime directory, never a checkout.
+#[cfg(target_os = "ios")]
+#[no_mangle]
+pub unsafe extern "C" fn air_ios_main(
+    resource_root: *const std::ffi::c_char,
+    attach_view: unsafe extern "C" fn(*mut std::ffi::c_void),
+) -> i32 {
+    if resource_root.is_null() {
+        return 1;
+    }
+    if IOS_ATTACH_VIEW.set(attach_view).is_err() {
+        return 4;
+    }
+    let Ok(root) = std::ffi::CStr::from_ptr(resource_root).to_str() else {
+        return 2;
+    };
+    if let Err(error) = platform::assets::install_packaged_root(std::path::PathBuf::from(root)) {
+        eprintln!("iOS packaged assets: {error}");
+        return 3;
+    }
+    let event_loop = EventLoop::new().expect("failed to create iOS event loop");
+    run_event_loop(event_loop, None);
+    0
 }
 
 #[cfg(target_os = "android")]
@@ -904,11 +1293,32 @@ pub fn run() {
 pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
     use winit::platform::android::EventLoopBuilderExtAndroid;
     platform::android_assets::prepare(&app).expect("failed to prepare packaged Android resources");
-    let event_loop = EventLoop::builder()
-        .with_android_app(app)
-        .build()
-        .expect("failed to create Android event loop");
-    run_event_loop(event_loop, None);
+    #[cfg(feature = "openxr-android-gameplay")]
+    {
+        let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
+        match platform::android_openxr::run_android_openxr_gameplay_activity_host(app) {
+            Ok(()) => return,
+            Err(error) => {
+                log::error!(
+                    "Android OpenXR gameplay host failed: {error} (exiting without winit fallback)"
+                );
+                return;
+            }
+        }
+    }
+    #[cfg(all(feature = "openxr-android", not(feature = "openxr-android-gameplay")))]
+    {
+        let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
+        platform::android_openxr::run_startup_hmd_diagnostic(&app);
+    }
+    #[cfg(not(feature = "openxr-android-gameplay"))]
+    {
+        let event_loop = EventLoop::builder()
+            .with_android_app(app)
+            .build()
+            .expect("failed to create Android event loop");
+        run_event_loop(event_loop, None);
+    }
 }
 
 #[cfg(test)]
@@ -969,5 +1379,96 @@ mod host_lifecycle_tests {
         assert!(app.window.is_none() && app.gpu.is_none() && app.ui.is_none());
         assert!(app.mode == AppMode::SceneMenu);
         assert!(app.scene.is_none() && app.player.is_none() && app.rocket.is_none());
+    }
+
+    #[test]
+    fn bmng_descent_oblique_aim_pitch_near_horizon_at_representative_altitudes() {
+        let center = math::Vec3::ZERO;
+        let sweep = [
+            40_000_000.0,
+            10_000_000.0,
+            1_000_000.0,
+            100_000.0,
+            10_000.0,
+            1_000.0,
+            100.0,
+            10.0,
+        ];
+        for altitude in sweep {
+            let pos = bmng_descent_radial_position(center, altitude);
+            let up = math::Vec3::body_up(pos, center);
+            assert!(up.dot(pos.sub(center).normalize()) > 0.999);
+
+            let tangent_dir = bmng_descent_tangent_look_dir(pos, center);
+            let grazing = bmng_descent_ray_closest_center_distance(pos, tangent_dir, center);
+            assert!(
+                (grazing - constants::BODY_RADIUS).abs() < 0.5,
+                "tangent ray miss at {altitude} m: closest {grazing} vs R {}",
+                constants::BODY_RADIUS
+            );
+
+            let mut oblique_cam = Camera::at_planet_spawn(pos);
+            oblique_cam.pos = pos;
+            let (target, body) = bmng_descent_camera_aim(pos, center, true);
+            assert!(body.sub(center).length() < 1e-9);
+            oblique_cam.look_at(target, body);
+            let expected_pitch = bmng_descent_oblique_pitch_deg(pos, center);
+            assert!(
+                oblique_cam.pitch > -89.5 && oblique_cam.pitch < 1.0,
+                "oblique pitch at {altitude} m: {}",
+                oblique_cam.pitch
+            );
+            assert!(
+                (oblique_cam.pitch - expected_pitch).abs() < 0.05,
+                "pitch at {altitude} m: got {} expected {}",
+                oblique_cam.pitch,
+                expected_pitch
+            );
+
+            let mut nadir_cam = Camera::at_planet_spawn(pos);
+            nadir_cam.pos = pos;
+            let (nadir_target, nadir_body) = bmng_descent_camera_aim(pos, center, false);
+            assert!(nadir_target.sub(center).length() < 1e-9);
+            assert!(nadir_body.sub(center).length() < 1e-9);
+            nadir_cam.look_at(nadir_target, nadir_body);
+            assert!(
+                nadir_cam.pitch < -89.0,
+                "nadir pitch at {altitude} m: {}",
+                nadir_cam.pitch
+            );
+        }
+
+        let pos_high = bmng_descent_radial_position(center, 40_000_000.0);
+        assert!((bmng_descent_tangent_pitch_deg(pos_high, center) + 82.103).abs() < 0.01);
+        let pos_low = bmng_descent_radial_position(center, 10.0);
+        assert!((bmng_descent_tangent_pitch_deg(pos_low, center) + 0.102).abs() < 0.01);
+    }
+
+    #[test]
+    fn bmng_descent_fixed_altitude_defaults_to_z3_nominal_on_35s_curve() {
+        let nominal = bmng_descent_altitude_at_elapsed_secs(BMNG_DESCENT_Z3_NOMINAL_SECS);
+        assert_eq!(bmng_descent_fixed_altitude_m(), nominal);
+        assert!(nominal > 100_000.0 && nominal < 2_000_000.0);
+    }
+
+    #[test]
+    fn orbit_reentry_wait_cloud_qa_defaults_off_and_requires_reentry_guard() {
+        let reentry = std::env::var("AIR_NATIVE_ORBIT_REENTRY_QA").ok();
+        let wait = std::env::var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA").ok();
+        std::env::remove_var("AIR_NATIVE_ORBIT_REENTRY_QA");
+        std::env::remove_var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA");
+        assert!(!orbit_reentry_wait_cloud_qa_requested());
+        std::env::set_var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA", "1");
+        assert!(!orbit_reentry_wait_cloud_qa_requested());
+        std::env::set_var("AIR_NATIVE_ORBIT_REENTRY_QA", "1");
+        assert!(orbit_reentry_wait_cloud_qa_requested());
+        match reentry {
+            Some(value) => std::env::set_var("AIR_NATIVE_ORBIT_REENTRY_QA", value),
+            None => std::env::remove_var("AIR_NATIVE_ORBIT_REENTRY_QA"),
+        }
+        match wait {
+            Some(value) => std::env::set_var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA", value),
+            None => std::env::remove_var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA"),
+        }
     }
 }

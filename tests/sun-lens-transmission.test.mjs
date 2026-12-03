@@ -66,7 +66,8 @@ test('optical shader changes only solar tint/streak, keeping headlamp branch and
 });
 
 test('actual target dispatcher binds optional optics only on declared passes and rejects before encoding',()=>{
- const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender('),end=source.indexOf('      dispose:',start);
+ const source=read('rhi/webgpu-frame-targets.js'),start=source.indexOf('      dispatchProRender('),end=source.indexOf('      dispose()',start);
+ assert.ok(start>=0&&end>start,'dispatcher method boundaries');
  const groups=[],events=[],context={targetWidth:8,targetHeight:8,aerialComparison:null};
  const api=new Function(...Object.keys(context),'return {'+source.slice(start,end)+'};')(...Object.values(context));
  const encoder={beginComputePass(){events.push('begin');return{setPipeline(){},setBindGroup(i,g){groups.push([i,g]);},dispatchWorkgroups(){},end(){events.push('end');}};}};
