@@ -61,6 +61,17 @@ benchmark/phoneFPS; native UI/parity/touch/other scenes remain open. Guest MESA/
 Bluetooth failures are retained separately, not mislabeled game crashes or
 an error-free whole log. Emulator/ADB owned cleanup verified; no physical device.
 
+Orbit Android indexed shadow BVH QA: docs/native-orbit-android-indexed-2026-12-03.md.
+Matched legacy/indexed/legacy frame-profile APK A/B/A Orbit540x1200 Reflections on;
+final120frame medians cadence77.556/49.702/77.317ms, character upload
+43.623/19.833/43.483ms, GPU glass33-34ms all arms. Build-time opt-in only:
+AIR_NATIVE_INDEXED_SHADOW_BVH_RUNTIME=1 plus Android
+AIR_NATIVE_INDEXED_SHADOW_BVH_ANDROID_QA_ARM with android-frame-profile; not retail
+device proof. Indexed warmup widens CPU acquire/encode; Perfetto v55.1 SQL shows
+AcquireNextImageKHR/dequeueBuffer/wait overlapping SurfaceFlinger present fences
+— surface lifecycle, NOT proven GPU completion causality. Repro capture/query in
+that doc; no public trace paths. ARM/store/visual acceptance OPEN.
+
 Adaptive atmosphere UI/status: docs/adaptive-atmosphere-status-2026-11-05.md.
 Published bank != current-view dispatch: require automatic.active AND
 selection.active. Scalar startup followed by field passes is not failed reuse.
