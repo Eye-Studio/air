@@ -479,7 +479,7 @@ for (const profile of NATIVE_PROFILES) {
           && process.env.AIR_QA_FINITE_ATMOSPHERE_ALL_ELEVATIONS === '1',
       });
       code = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(code, entryPoint);
-      if (profile.id === 'world-dry-fine-relief' && process.env.AIR_QA_ATMOSPHERE_LOCAL_SLOPE === '1') {
+      if (profile.id === 'world-dry-fine-relief' && process.env.AIR_QA_ATMOSPHERE_LOCAL_SLOPE !== '0') {
         const trace = ctx.window.EngineWgslModuleSelector.functionRange(code, 'intersectGlobalReliefDistance').text;
         const start = '  var t = tEnter;';
         const step = '    let stepT = min(abs(f) / rate * factor, trace.z / rdLen);';

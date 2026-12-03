@@ -88,8 +88,14 @@ tangent lower bound. On the Vulkan spawn capture the 2,006,844 rays and
 was 78.5 s versus roughly 10 s previously (not cache-controlled or an
 isolated compiler timing). GPU trial removed. Try a coarser one-time ray
 interval bound before the trace loop instead of an in-loop cell probe.
-Native opt-in `AIR_QA_ATMOSPHERE_LOCAL_SLOPE=1`: append 400 interior
+Native fine-relief QA-branch default: append 400 interior
 slope bounds to the fine packet; blend-edge blocks have no certificate.
+Build with `AIR_QA_ATMOSPHERE_LOCAL_SLOPE=0` to omit the optimization;
+`AIR_QA_ATMOSPHERE_LOCAL_SLOPE_REFERENCE=1` remains the runtime A/B control.
+Matched DX12 default release at `22.499,179.999`, 640x400 Ray, no other
+terrain performance QA flags: reflection-ready Atmosphere 8.999/9.000 ms
+without the tail vs 3.560/3.561 ms with it. Direct remained about 22 ms;
+this removes about 5.44 ms of atmosphere work, not the Direct bottleneck.
 Only the atmospheric module uses the tail. It gets one angular-cell
 reach and slope bound per ray and limits it by the inner radial shell.
 Vulkan spawn counts: 62,466,694 steps vs 160,890,683 (-61.2%), same
@@ -116,8 +122,8 @@ Stationary DX12/DXC same-binary A/B at `22.499,179.999`, 640x400 Ray,
 exposure 4: reflection-ready (`revision=1`) Atmosphere medians over
 120-frame windows were 9.080/8.963 ms reference vs 3.877/3.926/3.597 ms
 candidate. Direct medians were 3.855/3.776 vs 3.704/3.723/3.498 ms.
-These are GPU pass timings, not application FPS. Keep the candidate opt-in
-pending broader visual and platform validation.
+These are GPU pass timings, not application FPS. Keep production promotion
+separate pending broader visual and platform validation.
 Matched DX12 negative control at `27.98,86.925` (Everest), with the same
 640x400 Ray, exposure 4 and revision-1 gate: Atmosphere 1.791/1.786 ms
 reference vs 1.756/1.751 ms candidate; Direct 5.506/5.708 vs 5.477/5.684 ms.

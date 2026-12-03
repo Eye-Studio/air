@@ -11,7 +11,7 @@ const ENVELOPE_CELLS: usize = 30;
 const ENVELOPE_DEGREES: f64 = 0.5;
 
 fn local_slope_enabled() -> bool {
-    option_env!("AIR_QA_ATMOSPHERE_LOCAL_SLOPE") == Some("1")
+    option_env!("AIR_QA_ATMOSPHERE_LOCAL_SLOPE") != Some("0")
         && std::env::var("AIR_QA_ATMOSPHERE_LOCAL_SLOPE_REFERENCE").as_deref() != Ok("1")
 }
 const BYTES: usize = (BASE_HEADER_FLOATS + SIZE * SIZE) * 4;
