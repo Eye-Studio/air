@@ -11,6 +11,10 @@ import { createGlobalImageryPack, createIndexedImageryPack } from '../env/browse
 import { BMNG_PYRAMID } from '../engine/world/bmng-pyramid-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
 const report=document.querySelector('#result'); let device,host,textures;
+const airNormal=(latDeg,lonDeg)=>{
+  const lat=latDeg*Math.PI/180,lon=lonDeg*Math.PI/180;
+  return new Float32Array([Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon),0]);
+};
 try {
   const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('No WebGPU adapter');
   device=await adapter.requestDevice();const errors=[];
@@ -19,11 +23,46 @@ try {
   let source=window.EngineShaderChunks.webgpuRay.createRaySceneWGSL();
   const materialStart=source.indexOf('const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN');
   source=source.slice(materialStart,source.indexOf('fn sampleNightTexture('));
-  const packImageryParams=(terrainTile,cameraHeight)=>{
+  const packImageryParams=(terrainTile,cameraHeight,bmngBlend,bmngSecondary)=>{
     const data=new Float32Array(16);
     data.set(terrainTile,0);data[4]=cameraHeight;
+    if(bmngBlend)data.set(bmngBlend,8);
+    if(bmngSecondary)data.set(bmngSecondary,12);
     return data;
   };
+  async function dispatchImagerySamples(normals,terrainTile,cameraHeight,bmngBlend,bmngSecondary){
+    device.queue.writeBuffer(uniform,0,packImageryParams(terrainTile,cameraHeight,bmngBlend,bmngSecondary));
+    device.queue.writeBuffer(input,0,normals);
+    const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+    pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(normals.length/4);pass.end();
+    encoder.copyBufferToBuffer(output,0,staging,0,Math.max(16,normals.length));device.queue.submit([encoder.finish()]);
+    await staging.mapAsync(GPUMapMode.READ);
+    const actual=new Float32Array(staging.getMappedRange().slice(0));staging.unmap();
+    return actual;
+  }
+  function rgbaAtlasCanvas(rgba){
+    const canvas=new OffscreenCanvas(1024,1024),ctx=canvas.getContext('2d'),image=ctx.createImageData(1024,1024);
+    for(let i=0;i<1024*1024;i++){image.data.set(rgba,i*4);}
+    ctx.putImageData(image,0,0);return canvas;
+  }
+  async function uploadTerrainLayers(layerRgba){
+    for(const [layer,rgba] of layerRgba.entries()){
+      const bitmap=await createImageBitmap(rgbaAtlasCanvas(rgba));
+      device.queue.copyExternalImageToTexture({source:bitmap},{texture:textures.terrainTexture,origin:{x:0,y:0,z:layer}},[1024,1024]);
+      bitmap.close();
+      await window.EngineWebGPUTextures.generateMipChains(device,[{texture:textures.terrainTexture,width:1024,height:1024,mipLevelCount:11,arrayLayer:layer}],'rgba8unorm-srgb');
+    }
+  }
+  let parentLinear;
+  function premultBothCoveredRef(primary,secondary,blendWeight){
+    const coverage=primary.a*(1-blendWeight)+secondary.a*blendWeight;
+    const rgb=primary.rgb.map((v,i)=>v*(1-blendWeight)+secondary.rgb[i]*blendWeight);
+    return rgb.map((v,i)=>v+parentLinear[i]*(1-coverage));
+  }
+  function premultSinglePrimaryRef(premultRgb,aCov,blendWeight){
+    const coverage=aCov*(1-blendWeight);
+    return premultRgb.map((v,i)=>v*(1-blendWeight)+parentLinear[i]*(1-coverage));
+  }
   const code=`struct Params {terrainTile:vec4f,camera:vec4f,bmngTerrainBlend:vec4f,bmngTerrainSecondaryBounds:vec4f,};
 @group(0) @binding(0) var<uniform> u:Params;
 @group(0) @binding(1) var groundSampler:sampler;
@@ -55,6 +94,7 @@ ${source}
     {binding:2,resource:textures.groundTextureView},{binding:3,resource:textures.terrainTextureView},
     {binding:4,resource:{buffer:input}},{binding:5,resource:{buffer:output}}]});
   const linear=byte=>{const c=byte/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};
+  parentLinear=[92,88,82].map(linear);
   async function check(sample,label,coarse=false){
     const canvas=new OffscreenCanvas(1024,1024),ctx=canvas.getContext('2d',{colorSpace:'srgb'});
     ctx.drawImage(sample.image,0,0);const reference=ctx.getImageData(0,0,1024,1024).data;
@@ -140,6 +180,62 @@ ${source}
   }});
   partialHost.update({latitude:46.5,longitude:9.5,height:100});await partialHost.settled();
   partialHost.dispose();if(!partial)throw Error('Partial Alps atlas failed to publish');
+  let crossPartial='';
+  if(new URLSearchParams(location.search).get('bmngCrossLevelPartialCoverage')==='1'){
+    const api=window.EngineWebGPUTextures;
+    const tile=[45,8,10,43];
+    const partialPremult=[64,0,0,64];
+    const opaqueGreen=[0,255,0,255];
+    const transparent=[0,0,0,0];
+    const linA=[partialPremult[0],partialPremult[1],partialPremult[2]].map(linear);
+    const linB=[opaqueGreen[0],opaqueGreen[1],opaqueGreen[2]].map(linear);
+    const aCov=partialPremult[3]/255;
+    const bCov=opaqueGreen[3]/255;
+    const premultRgbA=[linA[0],linA[1],linA[2]];
+    const premultRgbB=linB.map(v=>v*bCov);
+    await uploadTerrainLayers([partialPremult,opaqueGreen]);
+    const inside=airNormal(44,9);
+    const outside=airNormal(20,60);
+    const coarse=1e12;
+    const sec=api.packBmngSecondaryBounds(tile);
+    const roleLow=api.packBmngTerrainBlend(0.25,0);
+    const roleHigh=api.packBmngTerrainBlend(0.75,1);
+    const lowRgb=(await dispatchImagerySamples(inside,tile,coarse,roleLow,sec)).slice(0,3);
+    const highRgb=(await dispatchImagerySamples(inside,tile,coarse,roleHigh,sec)).slice(0,3);
+    const ref=premultBothCoveredRef({rgb:premultRgbA,a:aCov},{rgb:premultRgbB,a:bCov},0.25);
+    for(let c=0;c<3;c++){
+      if(Math.abs(lowRgb[c]-highRgb[c])>1e-4)throw Error(`cross-level role asymmetry ch${c}: ${lowRgb[c]} vs ${highRgb[c]}`);
+      if(Math.abs(lowRgb[c]-ref[c])>0.002)throw Error(`mip partial covered ch${c}: ${lowRgb[c]} vs ref ${ref[c]}`);
+    }
+    await uploadTerrainLayers([opaqueGreen,opaqueGreen]);
+    const opaqueRef=premultBothCoveredRef({rgb:premultRgbB,a:bCov},{rgb:premultRgbB,a:bCov},0.75);
+    const opaque=(await dispatchImagerySamples(inside,tile,coarse,roleHigh,sec)).slice(0,3);
+    for(let c=0;c<3;c++)if(Math.abs(opaque[c]-opaqueRef[c])>0.002)throw Error(`opaque both-covered ch${c}: ${opaque[c]} vs ${opaqueRef[c]}`);
+    await uploadTerrainLayers([partialPremult,transparent]);
+    const singleBlend=api.packBmngTerrainBlend(0.25,0);
+    const singleRgb=(await dispatchImagerySamples(inside,tile,coarse,singleBlend,sec)).slice(0,3);
+    const singleRef=premultSinglePrimaryRef(premultRgbA,aCov,0.25);
+    for(let c=0;c<3;c++)if(Math.abs(singleRgb[c]-singleRef[c])>0.002)throw Error(`single-child primary ch${c}: ${singleRgb[c]} vs ${singleRef[c]}`);
+    const fallback=api.packBmngTerrainBlend(0.25,0);
+    const fallbackRgb=(await dispatchImagerySamples(outside,tile,coarse,fallback,sec)).slice(0,3);
+    for(let c=0;c<3;c++)if(Math.abs(fallbackRgb[c]-parentLinear[c])>0.002)throw Error(`no child coverage ch${c}: ${fallbackRgb[c]} vs parent ${parentLinear[c]}`);
+    const lon999=airNormal(44,8.999);
+    const lonEdge=airNormal(44,9.999);
+    const wZero=api.packBmngTerrainBlend(0,0);
+    const wTiny=api.packBmngTerrainBlend(0.001,0);
+    const zeroSec=api.packBmngSecondaryBounds(tile);
+    for(const [label,n] of [['lon 8.999',lon999],['lon 9.999 border',lonEdge]]){
+      const rgb0=(await dispatchImagerySamples(n,tile,coarse,wZero,[0,0,0,0])).slice(0,3);
+      const rgb1=(await dispatchImagerySamples(n,tile,coarse,wTiny,zeroSec)).slice(0,3);
+      for(let c=0;c<3;c++){
+        if(Math.abs(rgb0[c]-rgb1[c])>0.012)throw Error(`cross-level endpoint ${label} ch${c}: w0 ${rgb0[c]} vs w0.001 ${rgb1[c]}`);
+      }
+    }
+    const soloRef=premultSinglePrimaryRef(premultRgbA,aCov,0);
+    const soloRgb=(await dispatchImagerySamples(lon999,tile,coarse,wZero,[0,0,0,0])).slice(0,3);
+    for(let c=0;c<3;c++)if(Math.abs(soloRgb[c]-soloRef[c])>0.002)throw Error(`solo-layer endpoint ch${c}: ${soloRgb[c]} vs ${soloRef[c]}`);
+    crossPartial=`BMNG cross-level premult: swapped roles, weighted single-child, w0/w0.001 endpoint + border PASS`;
+  }
   const plan=imageryWindowAt(0,180,7),canvas=new OffscreenCanvas(1024,1024),ctx=canvas.getContext('2d');
   ['#d04020','#20c060','#2040e0','#d0c040'].forEach((color,i)=>{ctx.fillStyle=color;ctx.fillRect((i%2)*512,Math.floor(i/2)*512,512,512);});
   const image=canvas.transferToImageBitmap();let dateline;
@@ -152,7 +248,7 @@ ${source}
   await staging.mapAsync(GPUMapMode.READ);const disabled=new Float32Array(staging.getMappedRange().slice(0));staging.unmap();
   for(let i=0;i<8;i++)for(let c=0;c<3;c++)if(Math.abs(disabled[i*4+c]-linear([92,88,82][c]))>.001)throw Error('Disabled atlas did not restore linear-sRGB global fallback');
   if(errors.length)throw Error(errors.join('\n'));
-  report.textContent=`PASS\n${nasa}\n${globalChecks.join('\n')}\n${pyramidChecks.join('\n')}\n${partial}\n${dateline}\n1024x1024 sRGB / 11 mip levels / disable PASS / errors=0\nSource detail remains 500m; this test does not prove terrain/collision or foreground FPS.`;
+  report.textContent=`PASS\n${nasa}\n${globalChecks.join('\n')}\n${pyramidChecks.join('\n')}\n${partial}${crossPartial?'\n'+crossPartial:''}\n${dateline}\n1024x1024 sRGB / 11 mip levels / disable PASS / errors=0\nSource detail remains 500m; this test does not prove terrain/collision or foreground FPS.`;
   [uniform,input,output,staging].forEach(b=>b.destroy());host.dispose();textures.dispose();device.destroy();
 }catch(error){report.textContent=`FAIL ${error.stack||error}`;host?.dispose();textures?.dispose();device?.destroy();console.error(error);}
 </script>

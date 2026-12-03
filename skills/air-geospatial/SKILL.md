@@ -269,6 +269,17 @@ Serialized writers; stale-null guards preserved. Node:
 `tests/webgpu-textures.test.mjs`, `tests/planet-imagery-host.test.mjs`. No browser
 GPU/visual acceptance in this slice.
 
+**QA only (default off, not shipped):** `bmngTerrainChildSample` feathers premultiplied
+RGBA once (`smoothstep` on atlas border); solo and cross paths composite
+`child.rgb + parent * (1 − child.a)` without a second border pass. Cross-level uses one
+premultiplied mix for all partial-coverage cases (`coverage = mix(α₁, α₂, weight)`), so
+tiny weight no longer forces full-strength single-child (fixes R jump ~0.11→1 at w=0 vs
+0.001 on ±1° windows). Witness:
+`tests/planet-imagery-gpu.html?bmngCrossLevelPartialCoverage=1` — Air body normals
+`x=cos(lat)sin(lon)`, `z=cos(lat)cos(lon)`, swapped physical roles, weighted
+single-primary, w0/w0.001 at lon 8.999 and border 9.999. No extra samples; not native
+GPU witness.
+
 This worktree usually lacks the full pyramid on disk; contract tests use labeled
 fixtures. Optional bounded QA install for **two adjacent real z7 windows**
 (columns 127–129, rows 47–48, 232 832 B verified chain):

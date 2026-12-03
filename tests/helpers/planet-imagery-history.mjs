@@ -10,11 +10,13 @@ const reviewedPlanetBlockHashes = new Set([
   // Opt-in native cross-level WGSL candidate; strip to the single-layer array oracle below.
   '53a3e4c892725aedb00c37ae04d42a01de5dd05c2a8427abefd2d730eae07b85',
   'cd83a92e909ff7f781e6cd36c16ea800633dd1f53d2019b98ec7ae0b519d5e0f',
+  'd0ff58da03ab123218d7cb56127f8246383cc448dd56cfd2edc5ef9b9f2acbd3',
+  '235ff188a9794160f557715d719300a0ca1d8e18122930f011b7c695716cd1cf',
 ]);
 
 /** Material before `intersectBox` after guarded cross-level inverse (scene body-query oracle). */
 export const REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256 =
-  'cd83a92e909ff7f781e6cd36c16ea800633dd1f53d2019b98ec7ae0b519d5e0f';
+  '235ff188a9794160f557715d719300a0ca1d8e18122930f011b7c695716cd1cf';
 
 const crossLevelHelperPrefixSource = `const BMNG_PRIMARY_PHYSICAL_SCALE: f32 = 10.0;
 
@@ -58,19 +60,8 @@ const crossLevelBlendBranchSource = `  let blendWeight = bmngCrossLevelBlendWeig
     if (primary.a < 0.0001 && secondary.a < 0.0001) {
       return groundColor;
     }
-    if (primary.a > 0.0001 && secondary.a < 0.0001) {
-      let imagery = primary.rgb / max(primary.a, 0.000001);
-      return mix(groundColor, imagery, primary.a);
-    }
-    if (secondary.a > 0.0001 && primary.a < 0.0001) {
-      let imagery = secondary.rgb / max(secondary.a, 0.000001);
-      return mix(groundColor, imagery, secondary.a);
-    }
-    let primImagery = primary.rgb / max(primary.a, 0.000001);
-    let secImagery = secondary.rgb / max(secondary.a, 0.000001);
-    let imagery = mix(primImagery, secImagery, blendWeight);
-    let alpha = max(primary.a, secondary.a * blendWeight);
-    return mix(groundColor, imagery, alpha);
+    let coverage = mix(primary.a, secondary.a, blendWeight);
+    return mix(primary.rgb, secondary.rgb, blendWeight) + groundColor * (1.0 - coverage);
   }
 `;
 const crossLevelBlendBranch = compact(crossLevelBlendBranchSource);
