@@ -198,17 +198,16 @@ impl GlobalReliefPacket {
 
     /// Bounds the coarse samples used by the regional blend, including its
     /// bilinear stencil, antimeridian wrap, and a one-cell precision margin.
-    pub(super) fn coarse_support_bounds(&self, x: u32, y: u32) -> (f64, f64) {
+    pub(super) fn coarse_support_bounds(
+        &self, east_from_dateline: f64, south_from_pole: f64, span_degrees: f64,
+    ) -> (f64, f64) {
         let (width, height) = self.dimensions;
-        if x >= 72 || y >= 35 {
-            return self.height_bounds();
-        }
-        let gx = f64::from(x) * width as f64 / 72.0 - 0.5;
-        let gy = f64::from(y) * height as f64 / 36.0 - 0.5;
+        let gx = east_from_dateline.rem_euclid(360.0) * width as f64 / 360.0 - 0.5;
+        let gy = south_from_pole * height as f64 / 180.0 - 0.5;
         let first = gx.floor() as i32 - 1;
-        let last = (gx + width as f64 / 36.0).floor() as i32 + 2;
+        let last = (gx + span_degrees * width as f64 / 360.0).floor() as i32 + 2;
         let top = (gy.floor() as i32 - 1).clamp(0, height as i32 - 1);
-        let bottom = ((gy + height as f64 / 18.0).floor() as i32 + 2)
+        let bottom = ((gy + span_degrees * height as f64 / 180.0).floor() as i32 + 2)
             .clamp(0, height as i32 - 1);
         if (last - first + 1) * (bottom - top + 1) > 4096 {
             return self.height_bounds();
@@ -330,7 +329,7 @@ fn canonical_sha256(value: &str) -> bool {
 #[test]
 fn regional_coarse_support_covers_bilinear_samples_across_dateline() {
     let packet = super::default_relief::load_default_relief(6_371_000.).unwrap();
-    let (lo, hi) = packet.coarse_support_bounds(71, 12);
+    let (lo, hi) = packet.coarse_support_bounds(355., 60., 10.);
     let (global_lo, global_hi) = packet.height_bounds();
     assert!(lo > global_lo && hi < global_hi, "regional support fell back to global extrema");
     for row in 0..=96 {

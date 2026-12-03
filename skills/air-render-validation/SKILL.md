@@ -141,6 +141,15 @@ exposure 4 versus 13.219/13.245 ms previously (~13% lower), from two
 120-frame reflection-ready windows. Exposure 1 remained at 0.209 ms.
 This compares pass timings across builds, not a simultaneous A/B or
 foreground FPS measurement. The high-exposure cost cliff remains.
+Fine blend edge blocks: a 0.5-degree partition charges the fade-gradient
+term only on its 76 perimeter blocks, with both interpolation stencils
+bounded locally. Atmosphere telemetry: 160,890,683 iterations vs
+164,244,893 (-2.0%), same rays and no caps. Vulkan horizon adds 1,288
+hits relative to whole-window support, loses none, max common-depth delta
+0.137 m. Against the older broad bound, all 13,372 recovered pixels have
+CPU radial residual <=0.058 m; 102 independent first roots agree within
+1.449 m. Export fixture verifies the sampled blend belt and that external
+Lipschitz words remain untrusted. No DX12 or release timing for edge blocks yet.
 Same release, Vulkan actor walk at exposure 1: the renderer published
 window `71/12`; Jolt accepted both contact updates with +0.1/-1.0 mm
 support gaps. Both opt-in accelerations were enabled. This covers the

@@ -133,9 +133,7 @@ impl FineReliefWindow {
         let fine_slope = (dx / cosine).hypot(dy) / ((1.0_f64 / 60.).to_radians() * inner);
         let parent_slope = (f64::from(base[6]).powi(2) - 1.).max(0.).sqrt()
             * (radius + parent_min) / inner;
-        // Only the coarse samples under this fine window enter the blend.
-        let (support_min, support_max) = self.parent.coarse_support_bounds(self.x, self.y);
-        let difference = (fine_max - support_min).abs().max((fine_min - support_max).abs());
+        let difference = self.blend_difference_bound();
         let blend_slope = 1.5 * (1. / cosine).hypot(1.) * difference / (0.5_f64.to_radians() * inner);
         let bound = ((1. + (fine_slope.max(parent_slope) + blend_slope).powi(2)).sqrt() * 1.0002) as f32;
         let bound = bound.next_up();
@@ -150,6 +148,40 @@ impl FineReliefWindow {
         ]);
         words.extend_from_slice(&self.samples);
         Ok(words)
+    }
+
+    fn blend_difference_bound(&self) -> f64 {
+        const BLOCKS: usize = 20;
+        const BLOCK_CELLS: usize = 30;
+        let mut difference = 0.0_f64;
+        for row in 0..BLOCKS {
+            for col in 0..BLOCKS {
+                if row > 0 && row < BLOCKS - 1 && col > 0 && col < BLOCKS - 1 {
+                    continue;
+                }
+                // The weight gradient is zero in the interior. Each edge block
+                // encloses both interpolation stencils with a one-node margin.
+                let min_x = (col * BLOCK_CELLS).saturating_sub(1);
+                let max_x = ((col + 1) * BLOCK_CELLS + 2).min(SIZE - 1);
+                let min_y = (row * BLOCK_CELLS).saturating_sub(1);
+                let max_y = ((row + 1) * BLOCK_CELLS + 2).min(SIZE - 1);
+                let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+                for y in min_y..=max_y {
+                    for &value in &self.samples[y * SIZE + min_x..=y * SIZE + max_x] {
+                        lo = lo.min(f64::from(value));
+                        hi = hi.max(f64::from(value));
+                    }
+                }
+                let (parent_lo, parent_hi) = self.parent.coarse_support_bounds(
+                    f64::from(self.x) * 5. + col as f64 * 0.5,
+                    f64::from(self.y) * 5. + row as f64 * 0.5,
+                    0.5,
+                );
+                let pad = 8.0 * f64::from(f32::EPSILON) * lo.abs().max(hi.abs()).max(1.0);
+                difference = difference.max((hi - parent_lo).abs().max((lo - parent_hi).abs()) + pad);
+            }
+        }
+        difference
     }
 
     pub fn height_at(&self, lat: f64, lon: f64) -> Result<f64, &'static str> {
@@ -193,7 +225,27 @@ mod tests {
         let window = FineReliefWindow::decode(parent.clone(), &manifest, &bytes).unwrap();
         let words = window.trace_words().unwrap();
         let exported_bound = f32::from_le_bytes(bytes[24..28].try_into().unwrap());
-        assert!(words[6] >= exported_bound);
+        assert!(words[6] >= 1.0 && words[6] <= exported_bound);
+        let difference = window.blend_difference_bound();
+        let smooth = |edge: f64| {
+            let t = (edge * 2.).clamp(0., 1.);
+            t * t * (3. - 2. * t)
+        };
+        for row in 1..160 {
+            for col in 1..160 {
+                let east = f64::from(col) / 16.;
+                let south = f64::from(row) / 16.;
+                let weight = smooth(east.min(10. - east)) * smooth(south.min(10. - south));
+                if weight >= 1. {
+                    continue;
+                }
+                let lon = 175. + east;
+                let lat = 30. - south;
+                let coarse = f64::from(parent.coarse_height_at(lat, lon).unwrap());
+                let blended = window.height_at(lat, lon).unwrap();
+                assert!((blended - coarse).abs() <= weight * difference + 1e-8);
+            }
+        }
         assert_eq!(&words[16..parent.words().len()], &parent.words()[16..]);
         assert_eq!(bytemuck::cast_slice::<f32, u8>(&words[parent.words().len()..]), &bytes[64..]);
         let mut understated = bytes.clone();
