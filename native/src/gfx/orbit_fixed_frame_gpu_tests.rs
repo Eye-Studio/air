@@ -531,6 +531,26 @@ fn run_fixed_frame(kind: GameSceneKind) {
         if horizon {
             std::fs::write(path.with_extension("hit0.rgba32f"), hit_data).unwrap();
         }
+        if std::env::var("AIR_QA_ETOPO_HDR_DAY_SWEEP").as_deref() == Ok("1") {
+            let original_sun = frame.sun_dir;
+            let up = snapshot.character.up;
+            let tangent = basis.forward.sub(up.scale(basis.forward.dot(up))).normalize();
+            for degrees in [15_i32, 45] {
+                let angle = f64::from(degrees).to_radians();
+                frame.sun_dir = tangent.scale(angle.cos()).add(up.scale(angle.sin())).as_f32();
+                let uniforms = character.prepare(
+                    &queue, f64::from(frame.time), &camera, &authored, &frame,
+                    WIDTH, HEIGHT, true, Some(&snapshot.character), Some(&snapshot.spheres),
+                ).unwrap();
+                let (hdr, _) = render_fixed_orbit_identity(
+                    &device, &queue, &mut graph, &buffers, &frame, &view, options,
+                    &mut targets, &scene, &textures, &character, &uniforms, surface_shift,
+                );
+                println!("ETOPO HDR sun {degrees:+}: sha256={:x}", Sha256::digest(&hdr));
+                std::fs::write(path.with_extension(format!("sun-{degrees}.rgba16f")), hdr).unwrap();
+            }
+            frame.sun_dir = original_sun;
+        }
         if std::env::var("AIR_QA_ETOPO_HDR_TURN").as_deref() == Ok("1") {
             for (i, yaw) in [-12.0_f64, -8., -4., 4., 8., 12.].into_iter().enumerate() {
                 let mut turned_camera = camera.clone();
