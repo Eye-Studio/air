@@ -246,5 +246,23 @@ windowed receipt does not repeat or subsume that proof.
 
 Isolation: another ordinary native game instance stayed open for the whole
 measurement. That does not establish an isolated guaranteed FPS, a cold-compile
-conclusion, a default ship path, or deployment. Windowed DX12 and browser
-acceptance remain open. No rendering default changed.
+conclusion, a default ship path, or deployment. Browser acceptance remains open.
+No rendering default changed.
+
+## Windowed DX12 and Android transmission-miss-reuse (2026-12-03)
+
+Same opt-in `AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE` and ordinary 1104-byte
+record in both arms. The reconstructed 912-byte record was not used. Candidate
+ran before control; each value is the median of the first four complete warmed
+revision-2 windows (120 samples each).
+
+| Target | Expand off/on (ms) | Glass off/on (ms) | Cadence off/on (ms) |
+| --- | ---: | ---: | ---: |
+| Windows DX12, RTX 3060 Ti, 640x400 | 1.863936 / 1.356288 | 11.371776 / 10.870528 | 16.588 / 16.617 |
+| Android x86_64, Goldfish GFXStream, 540x1200 | 5.954048 / 5.714432 | 33.042688 / 32.796160 | 77.4595 / 89.398 |
+
+Windows was not isolated from another running game instance. Android arms used
+separate fresh emulator boots, not a physical phone. These runs show lower stage
+times, not better frame cadence or controlled shader compile times. Fixed-frame
+HDR/primary byte identity is a separate Vulkan/DX12 check. Keep the candidate
+opt-in; no native default or deployment changed.
