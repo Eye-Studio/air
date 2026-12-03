@@ -1,4 +1,53 @@
 // Compose with liquid-glass-contact.wgsl. Private stage state until final commit.
+// QA witness: LIQUID_FLOOR_WALL_DRAG_PER_S is boundary tangential dissipation on
+// admissible floor contact after liquidWorldProjectFinalVelocity; not cohesion.
+const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = 0.0;
+
+fn liquidFrameApplyAdmissibleFloorWallDrag(position: vec3f, velocity: vec3f,
+  derived: GlassMotionDerived, dims: GlassDims, radius: f32, tolerance: f32,
+  floor: vec2f, dt: f32) -> GlassContactResult {
+  if (dt <= 0.0 || LIQUID_FLOOR_WALL_DRAG_PER_S <= 0.0 || floor.y != 1.0) {
+    return glassOk(position, velocity, 0u);
+  }
+  if (!glassFloorPacketValid(floor.x, floor.y, floor.y, radius)) {
+    return glassFail(position, velocity, 0u);
+  }
+  let floorClear = glassFloorClearance(position, floor.x, radius);
+  if (!glassFiniteF32(floorClear) || abs(floorClear) > tolerance * 8.0) {
+    return glassOk(position, velocity, 0u);
+  }
+  let finalPose = glassPoseAt(derived, 1.0);
+  let wall = glassQueryFeature(finalPose, dims, position, 1u);
+  let bottom = glassQueryFeature(finalPose, dims, position, 2u);
+  if (!wall.valid || !bottom.valid) {
+    return glassFail(position, velocity, 0u);
+  }
+  let wallActive = abs(wall.distance - radius) <= tolerance * 8.0;
+  let bottomActive = abs(bottom.distance - radius) <= tolerance * 8.0;
+  let wallVelocity = glassBoundaryVelocityAt(finalPose.position,
+    derived.linearVelocity, derived.angularVelocity, wall.surfacePoint);
+  let bottomVelocity = glassBoundaryVelocityAt(finalPose.position,
+    derived.linearVelocity, derived.angularVelocity, bottom.surfacePoint);
+  let floorN = glassFloorNormal();
+  let floorVelocity = vec3f(0.0);
+  let damp = min(1.0, LIQUID_FLOOR_WALL_DRAG_PER_S * dt);
+  let relative = velocity - floorVelocity;
+  let normalPart = floorN * dot(relative, floorN);
+  var tangential = relative - normalPart;
+  tangential = tangential * (1.0 - damp);
+  let finalVelocity = floorVelocity + normalPart + tangential;
+  let velocityTolerance = GLASS_EPS * 8.0
+    * max(1.0, max(length(finalVelocity),
+      max(length(wallVelocity), max(length(bottomVelocity), length(floorVelocity)))));
+  if (!glassFiniteVec3(finalVelocity)
+    || dot(finalVelocity - floorVelocity, floorN) < -velocityTolerance
+    || (wallActive && dot(finalVelocity - wallVelocity, wall.normal) < -velocityTolerance)
+    || (bottomActive && dot(finalVelocity - bottomVelocity, bottom.normal) < -velocityTolerance)) {
+    return glassFail(position, velocity, 0u);
+  }
+  return glassOk(position, finalVelocity, 0u);
+}
+
 struct LiquidFrameParameters {
   gravityDt: vec4f,
   dimensions: vec4f,
@@ -89,7 +138,11 @@ fn reconstructVelocity(@builtin(global_invocation_id) id: vec3u) {
     glassParseDims(frameParameters.dimensions), frameParameters.particle.x,
     frameParameters.particle.y, 0u, floor);
   if (result.ok == 0u || !glassFiniteVec3(result.velocity)) { frameFailure(); return; }
-  trialVelocities[i] = vec4f(result.velocity, frameVelocities[i].w);
+  let dragged = liquidFrameApplyAdmissibleFloorWallDrag(trialPositions[i].xyz, result.velocity,
+    derived, glassParseDims(frameParameters.dimensions), frameParameters.particle.x,
+    frameParameters.particle.y, floor, dt);
+  if (dragged.ok == 0u || !glassFiniteVec3(dragged.velocity)) { frameFailure(); return; }
+  trialVelocities[i] = vec4f(dragged.velocity, frameVelocities[i].w);
 }
 @compute @workgroup_size(64)
 fn commitFrame(@builtin(global_invocation_id) id: vec3u) {
