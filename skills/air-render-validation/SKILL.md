@@ -64,6 +64,12 @@ At 0-degree sun elevation on Vulkan, 5-14 RGB pixels differed per view,
 at most one FP16 step (max absolute 4.88e-4). Each view refreshes ray and
 character projection. This covers a scripted turn, not continuous play,
 temporal history, translation or moving-terrain publication.
+For interactive QA, build with native-jolt and optionally
+`AIR_QA_PRIMARY_SKY_BUDGET=1`, then use `tools/start-native-etopo-qa.ps1`
+with `-Executable`, `-Resources`, optional `-ImageryRoot` and
+`-Backend vulkan|dx12`. `-Profile` enables Direct GPU timestamps.
+This consumes existing resources, creates no package copy and does not
+set the compile-time budget on a prebuilt executable.
 The common Direct graph now owns this opt-in. The browser Earth URL accepts
 `primarySkyBudgetQA=1`; only scalar, dry, global-relief, cloud-transport-off
 banks can change. Web source routing tests and native Cargo/Naga pass; no
