@@ -44,15 +44,30 @@ export function enableFloorWallDragWitness(frameSource, { rate = FLOOR_WALL_DRAG
  * CPU mirror of liquidFrameApplyAdmissibleFloorWallDrag for negative controls.
  * Boundary model only: not cohesion, wetting, or conserved visible volume proof.
  */
-export function applyFloorWallDragReference({
+function floorDragSegmentVelocity(normalPart, tangential, dragT, damp) {
+  const scale = 1 - dragT * damp;
+  return normalPart.map((n, i) => n + tangential[i] * scale);
+}
+
+function floorDragAdmissible(candidate, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
+  wallVelocity, bottomVelocity, velTol) {
+  if (dot3(candidate, floorN) < -velTol) return false;
+  if (wallActive && dot3(sub3(candidate, wallVelocity), wallNormal) < -velTol) return false;
+  if (bottomActive && dot3(sub3(candidate, bottomVelocity), bottomNormal) < -velTol) return false;
+  return true;
+}
+
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+
+/** Full-damp reference (pre-segment gate): fails frame when glass constraints reject proposed damp. */
+export function applyFloorWallDragLegacyFail({
   position, velocity, dt, tolerance = 1e-6, radius = 0.001,
   floorEnabled = true, floorHeight = 0, floorClearance = 0, rate = 0,
   wallActive = false, bottomActive = false,
   wallNormal = [1, 0, 0], bottomNormal = [0, 1, 0],
   wallVelocity = [0, 0, 0], bottomVelocity = [0, 0, 0],
 } = {}) {
-  const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const vec = [velocity.x, velocity.y, velocity.z];
   if (!(dt > 0) || !(rate > 0) || !floorEnabled) return { ok: true, velocity: { ...velocity } };
   if (Math.abs(floorClearance) > tolerance * 8) return { ok: true, velocity: { ...velocity } };
@@ -60,14 +75,59 @@ export function applyFloorWallDragReference({
   const damp = Math.min(1, rate * dt);
   const vn = dot3(vec, floorN);
   const normalPart = floorN.map(n => n * vn);
-  const finalArr = vec.map((c, i) => vn * floorN[i] + (c - normalPart[i]) * (1 - damp));
-  const finalVelocity = { x: finalArr[0], y: finalArr[1], z: finalArr[2] };
+  const tangential = sub3(vec, normalPart);
+  const finalArr = floorDragSegmentVelocity(normalPart, tangential, 1, damp);
   const velTol = 1.1920928955078125e-7 * 8 * Math.max(1, Math.hypot(...finalArr));
-  if (dot3(finalArr, floorN) < -velTol) return { ok: false, velocity };
-  if (wallActive && dot3(sub3(finalArr, wallVelocity), wallNormal) < -velTol) return { ok: false, velocity };
-  if (bottomActive && dot3(sub3(finalArr, bottomVelocity), bottomNormal) < -velTol) return { ok: false, velocity };
+  if (!floorDragAdmissible(finalArr, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
+    wallVelocity, bottomVelocity, velTol)) return { ok: false, velocity };
   if (position.y - floorHeight - radius < -tolerance) return { ok: false, velocity };
-  return { ok: true, velocity: finalVelocity };
+  return { ok: true, velocity: { x: finalArr[0], y: finalArr[1], z: finalArr[2] } };
+}
+
+/**
+ * CPU mirror of liquidFrameApplyAdmissibleFloorWallDrag for negative controls.
+ * Boundary model only: not cohesion, wetting, or conserved visible volume proof.
+ */
+export function applyFloorWallDragReference({
+  position, velocity, dt, tolerance = 1e-6, radius = 0.001,
+  floorEnabled = true, floorHeight = 0, floorClearance = 0, rate = 0,
+  wallActive = false, bottomActive = false,
+  wallNormal = [1, 0, 0], bottomNormal = [0, 1, 0],
+  wallVelocity = [0, 0, 0], bottomVelocity = [0, 0, 0],
+} = {}) {
+  const vec = [velocity.x, velocity.y, velocity.z];
+  if (!(dt > 0) || !(rate > 0) || !floorEnabled) return { ok: true, velocity: { ...velocity } };
+  if (Math.abs(floorClearance) > tolerance * 8) return { ok: true, velocity: { ...velocity } };
+  if (position.y - floorHeight - radius < -tolerance) return { ok: false, velocity };
+  const floorN = [0, 1, 0];
+  const damp = Math.min(1, rate * dt);
+  const vn = dot3(vec, floorN);
+  const normalPart = floorN.map(n => n * vn);
+  const tangential = sub3(vec, normalPart);
+  const fullyDamped = floorDragSegmentVelocity(normalPart, tangential, 1, damp);
+  const velTol = 1.1920928955078125e-7 * 8 * Math.max(1, Math.hypot(...vec),
+    Math.hypot(...fullyDamped), Math.hypot(...wallVelocity), Math.hypot(...bottomVelocity));
+  let dragT = 0;
+  if (floorDragAdmissible(fullyDamped, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
+    wallVelocity, bottomVelocity, velTol)) {
+    dragT = 1;
+  } else if (damp > 0) {
+    let lo = 0;
+    let hi = 1;
+    for (let iter = 0; iter < 12; iter++) {
+      const mid = (lo + hi) * 0.5;
+      const candidate = floorDragSegmentVelocity(normalPart, tangential, mid, damp);
+      if (floorDragAdmissible(candidate, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
+        wallVelocity, bottomVelocity, velTol)) {
+        dragT = mid;
+        lo = mid;
+      } else hi = mid;
+    }
+  }
+  const finalArr = floorDragSegmentVelocity(normalPart, tangential, dragT, damp);
+  if (!floorDragAdmissible(finalArr, floorN, wallActive, bottomActive, wallNormal, bottomNormal,
+    wallVelocity, bottomVelocity, velTol)) return { ok: true, velocity: { ...velocity } };
+  return { ok: true, velocity: { x: finalArr[0], y: finalArr[1], z: finalArr[2] }, dragT };
 }
 
 // Diagnostic interpolation only: this is not a conservative volume integral.

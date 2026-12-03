@@ -3,6 +3,27 @@
 // admissible floor contact after liquidWorldProjectFinalVelocity; not cohesion.
 const LIQUID_FLOOR_WALL_DRAG_PER_S: f32 = 0.0;
 
+fn liquidFrameFloorDragSegmentVelocity(floorVelocity: vec3f, normalPart: vec3f,
+  tangential: vec3f, dragT: f32, damp: f32) -> vec3f {
+  return floorVelocity + normalPart + tangential * (1.0 - dragT * damp);
+}
+
+fn liquidFrameFloorDragAdmissible(candidate: vec3f, floorVelocity: vec3f, floorN: vec3f,
+  wallActive: bool, bottomActive: bool, wall: GlassBoundaryHit, bottom: GlassBoundaryHit,
+  wallVelocity: vec3f, bottomVelocity: vec3f, velocityTolerance: f32) -> bool {
+  if (!glassFiniteVec3(candidate)
+    || dot(candidate - floorVelocity, floorN) < -velocityTolerance) {
+    return false;
+  }
+  if (wallActive && dot(candidate - wallVelocity, wall.normal) < -velocityTolerance) {
+    return false;
+  }
+  if (bottomActive && dot(candidate - bottomVelocity, bottom.normal) < -velocityTolerance) {
+    return false;
+  }
+  return true;
+}
+
 fn liquidFrameApplyAdmissibleFloorWallDrag(position: vec3f, velocity: vec3f,
   derived: GlassMotionDerived, dims: GlassDims, radius: f32, tolerance: f32,
   floor: vec2f, dt: f32) -> GlassContactResult {
@@ -33,17 +54,34 @@ fn liquidFrameApplyAdmissibleFloorWallDrag(position: vec3f, velocity: vec3f,
   let damp = min(1.0, LIQUID_FLOOR_WALL_DRAG_PER_S * dt);
   let relative = velocity - floorVelocity;
   let normalPart = floorN * dot(relative, floorN);
-  var tangential = relative - normalPart;
-  tangential = tangential * (1.0 - damp);
-  let finalVelocity = floorVelocity + normalPart + tangential;
+  let tangential = relative - normalPart;
+  let fullyDamped = liquidFrameFloorDragSegmentVelocity(floorVelocity, normalPart, tangential, 1.0, damp);
   let velocityTolerance = GLASS_EPS * 8.0
-    * max(1.0, max(length(finalVelocity),
-      max(length(wallVelocity), max(length(bottomVelocity), length(floorVelocity)))));
-  if (!glassFiniteVec3(finalVelocity)
-    || dot(finalVelocity - floorVelocity, floorN) < -velocityTolerance
-    || (wallActive && dot(finalVelocity - wallVelocity, wall.normal) < -velocityTolerance)
-    || (bottomActive && dot(finalVelocity - bottomVelocity, bottom.normal) < -velocityTolerance)) {
-    return glassFail(position, velocity, 0u);
+    * max(1.0, max(length(velocity), max(length(fullyDamped),
+      max(length(wallVelocity), max(length(bottomVelocity), length(floorVelocity))))));
+  var dragT = 0.0;
+  if (liquidFrameFloorDragAdmissible(fullyDamped, floorVelocity, floorN, wallActive, bottomActive,
+    wall, bottom, wallVelocity, bottomVelocity, velocityTolerance)) {
+    dragT = 1.0;
+  } else if (damp > 0.0) {
+    var lo = 0.0;
+    var hi = 1.0;
+    for (var iter = 0; iter < 12; iter++) {
+      let mid = (lo + hi) * 0.5;
+      let candidate = liquidFrameFloorDragSegmentVelocity(floorVelocity, normalPart, tangential, mid, damp);
+      if (liquidFrameFloorDragAdmissible(candidate, floorVelocity, floorN, wallActive, bottomActive,
+        wall, bottom, wallVelocity, bottomVelocity, velocityTolerance)) {
+        dragT = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+  }
+  let finalVelocity = liquidFrameFloorDragSegmentVelocity(floorVelocity, normalPart, tangential, dragT, damp);
+  if (!liquidFrameFloorDragAdmissible(finalVelocity, floorVelocity, floorN, wallActive, bottomActive,
+    wall, bottom, wallVelocity, bottomVelocity, velocityTolerance)) {
+    return glassOk(position, velocity, 0u);
   }
   return glassOk(position, finalVelocity, 0u);
 }
