@@ -225,11 +225,12 @@ fn run_fixed_frame(kind: GameSceneKind) {
         assert!((basis.forward.dot(snapshot.character.up) + 3.0_f64.to_radians().sin()).abs() < 0.0001);
         frame.fov = ETOPO_HORIZON_FOV;
     }
-    let mut require_bright_output = true;
-    if sky_capture.is_some() {
+    let trace_counts = std::env::var("AIR_QA_ATMOSPHERE_TRACE_COUNTS").as_deref() == Ok("1");
+    let mut require_bright_output = !trace_counts;
+    if sky_capture.is_some() && (!trace_counts || std::env::var_os("AIR_QA_SUN_ELEVATION").is_some()) {
         let elevation = std::env::var("AIR_QA_SUN_ELEVATION").unwrap().parse::<f64>().unwrap();
         assert!(elevation.is_finite() && elevation.abs() <= 90.);
-        require_bright_output = elevation >= 0.0;
+        require_bright_output = !trace_counts && elevation >= 0.0;
         let elevation = elevation.to_radians();
         let up = snapshot.character.up;
         let tangent = basis.forward.sub(up.scale(basis.forward.dot(up))).normalize();
@@ -461,7 +462,7 @@ fn run_fixed_frame(kind: GameSceneKind) {
                 &captured,
                 &mut targets,
                 options,
-                Some(CharacterComposition {
+                (!trace_counts).then_some(CharacterComposition {
                     pass: &character.pass,
                     uniforms: &character_uniforms,
                     materials: &textures,
@@ -520,6 +521,35 @@ fn run_fixed_frame(kind: GameSceneKind) {
         }
     }
     if let Some(path) = sky_capture {
+        if trace_counts {
+            let image = targets.diagnostic_images()[1].1;
+            let rgb = finite_rgba(&read_bytes(&device, &queue, image, 8), "atmosphere trace counts");
+            let mut query_total = 0_u64;
+            let mut step_total = 0_u64;
+            let mut cap_total = 0_u64;
+            let mut touched = 0;
+            let mut bands = [0_u64; 8];
+            let mut peak = 0;
+            let mut max_queries = 0_f32;
+            for (i, [queries, lo, hi, caps]) in rgb.into_iter().enumerate() {
+                assert!(
+                    [queries, lo, hi, caps].into_iter().all(|v| v >= 0. && v.fract() == 0.)
+                        && lo < 1024. && caps <= queries,
+                    "invalid atmosphere trace counters at pixel {i}: {queries}/{lo}/{hi}/{caps}"
+                );
+                let steps = lo as u32 + 1024 * hi as u32;
+                touched += usize::from(queries > 0.);
+                query_total += queries as u64;
+                step_total += u64::from(steps);
+                cap_total += caps as u64;
+                bands[i / (WIDTH as usize * HEIGHT as usize / 8)] += u64::from(steps);
+                peak = peak.max(steps);
+                max_queries = max_queries.max(queries);
+            }
+            assert!(query_total > 0 && step_total > 0, "missing atmosphere iteration telemetry");
+            println!("ETOPO atmosphere trace: pixels={touched} queries={query_total} steps={step_total} caps={cap_total} max_queries={max_queries} peak_steps={peak} bands={bands:?}");
+            return;
+        }
         let hit_data = read_bytes(&device, &queue, &targets.primary.textures()[0], 16);
         let sky_count = hit_data.chunks_exact(16).filter(|sample|
             f32::from_le_bytes(sample[12..16].try_into().unwrap()) < 0.).count();

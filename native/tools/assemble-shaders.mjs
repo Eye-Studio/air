@@ -479,6 +479,22 @@ for (const profile of NATIVE_PROFILES) {
           && process.env.AIR_QA_FINITE_ATMOSPHERE_ALL_ELEVATIONS === '1',
       });
       code = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(code, entryPoint);
+      if (profile.id === 'world-dry-fine-relief' && process.env.AIR_QA_ATMOSPHERE_TRACE_COUNTS === '1') {
+        const trace = ctx.window.EngineWgslModuleSelector.functionRange(code, 'intersectGlobalReliefDistance').text;
+        const loop = '  for (var i = 0; i < stepLimit; i = i + 1) {';
+        const tail = trace.lastIndexOf('  return miss;');
+        const store = '  textureStore(fxColor, pixel, vec4f(color, 1.0));';
+        if (trace.split(loop).length !== 2 || tail < trace.indexOf(loop) || code.split(store).length !== 2)
+          throw Error('Atmosphere trace count anchors changed');
+        const traced = (trace.slice(0, tail) + '  qaTraceCaps += 1u;\n' + trace.slice(tail))
+          .replace('  let miss = -1.0;', '  qaTraceQueries += 1u;\n  let miss = -1.0;')
+          .replace(loop, loop + '\n    qaTraceSteps += 1u;');
+        code = `var<private> qaTraceQueries: u32;
+var<private> qaTraceSteps: u32;
+var<private> qaTraceCaps: u32;
+` + code.replace(trace, traced).replace(store,
+          '  textureStore(fxColor, pixel, vec4f(f32(qaTraceQueries), f32(qaTraceSteps % 1024u), f32(qaTraceSteps / 1024u), f32(qaTraceCaps)));');
+      }
     }
     writeWgsl(join(outDir, file), code);
     profileSourceFiles.push(file);

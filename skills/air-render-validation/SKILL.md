@@ -106,6 +106,18 @@ Same diagnostic Vulkan binary and timings as above: Atmosphere
 No speed gain; early-hit code removed. Before another certificate,
 measure atmospheric terrain trace iterations and rejection distribution
 in the costly image region. Current release executable remains diagnostic.
+Iteration telemetry: build and invoke the ignored `native_earth_fixed_frame_gpu`
+test with `AIR_QA_ATMOSPHERE_TRACE_COUNTS=1`, primary sky budget/directional
+rate on, `AIR_QA_ETOPO_HDR_CAPTURE` set, and `AIR_QA_ETOPO60_ROOT` set.
+Leave `AIR_QA_SUN_ELEVATION` unset for the authored sun. The atmospheric
+output carries counters instead of color and the late character raster is
+bypassed. Test only; not an HDR, FPS, or production build.
+Vulkan RTX 3060 Ti, 640x400 spawn: 167,237 active pixels, 2,006,844 rays,
+190,519,600 march iterations (94.94/ray), zero cap exits. The bottom five
+50-row bands each cost 36.2-36.7M steps; top two cost zero, third costs
+8.23M. This is broadly distributed convergent work, not a few capped rays.
+Prioritize tightening the conservative regional step rate or narrowing its
+height bracket, not raising/lowering the iteration cap.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
