@@ -82,6 +82,14 @@ Atmosphere 12.873/12.733 ms vs 13.219/13.245 ms; Direct ~5.00 ms in both.
 This is a small unqualified difference, not relief of the frame-cost cliff.
 Candidate source removed; the local release executable used for this
 measurement is experimental. Do not treat it as the clean checkout.
+Visibility split, same fine stationary case and diagnostic binary: instrument
+only the atmospheric distance wrapper. Exposure 4 keeps both queries;
+5 bypasses global height-field intersection; 6 bypasses local patch DDA.
+All remain above the admission guard. Atmosphere 13.12-13.18 ms with both,
+0.566-0.568 ms without global, 12.45-12.59 ms without local. Direct remains
+about 5 ms. Bypass changes visibility and is attribution only; code removed,
+local binary is diagnostic. Prioritize a conservative regional height-field
+traversal accelerator, with original masking/fallback and grazing checks.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
