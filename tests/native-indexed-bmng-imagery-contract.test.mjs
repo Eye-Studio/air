@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { BMNG_PACK } from '../engine/world/bmng-source.mjs';
 import { BMNG_PYRAMID, BMNG_PYRAMID_RECIPE } from '../engine/world/bmng-pyramid-source.mjs';
 import { imageryWindowAt } from '../engine/world/planet-imagery-window.mjs';
@@ -43,6 +44,79 @@ test('tile and column path helpers match indexed imagery key layout', () => {
   assert.equal(indexedBmngTileJpegRelFromKey('imagery/7/127/47'), '7/127/47.jpg');
   assert.throws(() => indexedBmngTileJpegRelFromKey('terrain/7/0/0'), /invalid tile key/);
   assert.equal(indexedBmngColumnKey(7, 128), '7/128');
+});
+
+test('BMNG terrain binding 5 is one D2Array slot with layer-0 sampling substrate', () => {
+  const root = new URL('../', import.meta.url);
+  const header = readFileSync(new URL('shaders/webgpu/ray-header.js', root), 'utf8');
+  const scene = readFileSync(new URL('shaders/webgpu/ray-scene.js', root), 'utf8');
+  const browserPipelines = readFileSync(new URL('rhi/webgpu-pro-pipelines.js', root), 'utf8');
+  const browserTextures = readFileSync(new URL('rhi/webgpu-textures.js', root), 'utf8');
+  const nativePipelines = readFileSync(new URL('native/src/gfx/pipelines.rs', root), 'utf8');
+  const nativeTextures = readFileSync(new URL('native/src/gfx/textures.rs', root), 'utf8');
+  const mipmap = readFileSync(new URL('native/src/gfx/mipmap.rs', root), 'utf8');
+  assert.match(header, /@binding\(5\) var terrainTexture: texture_2d_array<f32>/);
+  assert.match(scene, /BMNG_PRIMARY_PHYSICAL_SCALE/);
+  assert.match(scene, /textureSampleLevel\(terrainTexture, groundSampler, pixelUv, layer, lod\)/);
+  assert.doesNotMatch(scene, /textureSampleLevel\(terrainTexture, groundSampler, pixelUv, lod, BMNG_TERRAIN_ACTIVE_LAYER\)/);
+  assert.match(browserPipelines, /binding: 5, visibility: stage, texture: \{ sampleType: 'float', viewDimension: '2d-array' \}/);
+  assert.match(browserTextures, /terrainTexture\.createView\(\{ dimension: '2d-array' \}\)/);
+  assert.match(browserTextures, /createView\(\{\s*dimension: '2d',\s*baseMipLevel:/);
+  assert.match(browserTextures, /viewDimension: '2d', multisampled: false/);
+  assert.match(browserTextures, /bmngTerrainArrayLayerCount/);
+  assert.match(nativePipelines, /texture_binding_2d_array\(5, visibility\)/);
+  assert.match(nativeTextures, /prevalidate_bmng_terrain_layer_write/);
+  assert.match(nativeTextures, /encode_layer/);
+  assert.match(mipmap, /pub fn encode_layer/);
+});
+
+test('opt-in native cross-level BMNG append bmngTerrainBlend tail and dual-layer DirectPrepare sampling', () => {
+  const root = new URL('../', import.meta.url);
+  const header = readFileSync(new URL('shaders/webgpu/ray-header.js', root), 'utf8');
+  const scene = readFileSync(new URL('shaders/webgpu/ray-scene.js', root), 'utf8');
+  const browserUniforms = readFileSync(new URL('rhi/webgpu-uniforms.js', root), 'utf8');
+  const browserWebgpu = readFileSync(new URL('rhi/webgpu.js', root), 'utf8');
+  const nativeUniforms = readFileSync(new URL('native/src/gfx/uniforms.rs', root), 'utf8');
+  const nativeTextures = readFileSync(new URL('native/src/gfx/textures.rs', root), 'utf8');
+  const residency = readFileSync(new URL('native/src/world/indexed_bmng_imagery_residency.rs', root), 'utf8');
+  const host = readFileSync(new URL('native/src/gfx/indexed_bmng_imagery_residency_host.rs', root), 'utf8');
+  assert.match(header, /bmngTerrainBlend: vec4f/);
+  assert.match(header, /bmngTerrainSecondaryBounds: vec4f/);
+  assert.match(scene, /bmngTerrainPrimaryLayer/u);
+  assert.match(scene, /bmngTerrainSecondaryLayer/u);
+  assert.match(scene, /u\.bmngTerrainBlend/u);
+  assert.match(scene, /u\.bmngTerrainSecondaryBounds/u);
+  assert.match(scene, /bmngTerrainChildSample/);
+  assert.match(
+    scene,
+    /fn bmngTerrainSecondaryIntervalReady\(bounds: vec4f\) -> bool \{\s*return bounds\.x > bounds\.w \+ 0\.0001\s*&& bounds\.z > bounds\.y \+ 0\.0001;\s*\}/,
+  );
+  assert.match(
+    scene,
+    /let crossLevel = blendWeight > 0\.0001\s*&& bmngTerrainSecondaryIntervalReady\(secondaryBounds\)/,
+  );
+  assert.doesNotMatch(scene, /secondaryLonMax/);
+  assert.match(residency, /mark_cross_standby_gpu_ready/);
+  assert.match(residency, /pack_bmng_secondary_bounds/);
+  assert.match(residency, /cross_secondary_bounds_uniform/);
+  assert.match(host, /bmng_inactive_physical_layer/);
+  assert.match(host, /commit_cross_level_gpu_promotion/);
+  assert.doesNotMatch(nativeTextures, /swap_bmng_terrain_array_layers/);
+  assert.match(browserUniforms, /uniformData\[128/);
+  assert.match(browserUniforms, /uniformData\[132/);
+  assert.match(browserWebgpu, /34 \* 16/);
+  assert.match(nativeUniforms, /bmng_terrain_blend/);
+  assert.match(nativeUniforms, /bmng_terrain_secondary_bounds/);
+  assert.match(nativeUniforms, /abi::BMNG_TERRAIN_BLEND/);
+  assert.match(nativeUniforms, /abi::BMNG_TERRAIN_SECONDARY_BOUNDS/);
+  assert.match(host, /bmng_terrain_secondary_bounds/);
+  assert.match(nativeTextures, /native_bmng_cross_level_blend_active/);
+  assert.match(nativeTextures, /publish_spawn_imagery_atlas_layer/);
+  assert.match(residency, /reversible_cross_level_weight/);
+  assert.match(residency, /inactive_atlas/);
+  assert.match(residency, /BMNG_PRIMARY_PHYSICAL_SCALE/);
+  assert.match(residency, /bmng_primary_physical_layer/);
+  assert.match(host, /cross_blend_weight/);
 });
 
 test('indexed z7 window plan matches imageryWindowAt tile order and terrain_tile ABI', () => {

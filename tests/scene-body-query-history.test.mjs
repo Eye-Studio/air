@@ -4,21 +4,33 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { restoreSceneBodyQueryHistory } from './helpers/scene-body-query-history.mjs';
+import {
+  REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256,
+  stripBmngCrossLevelSceneCandidatesForHistory,
+  undoBmngTerrainSampleArgOrder,
+} from './helpers/planet-imagery-history.mjs';
 import { restoreSolarZeroVisibilityHistory } from '../tools/solar-zero-visibility-fixture.mjs';
 
 const {ray}=await loadRayTransport('glass');
 const baseline=JSON.parse(readFileSync(new URL('./fixtures/scene-body-query-baseline.json',import.meta.url),'utf8'));
 const compact=s=>s.replace(/\s+/g,'');
 test('historical oracle reverses only exact result routing, with frozen original chunks',()=>{
-  const scene=restoreSceneBodyQueryHistory(ray.createRaySceneWGSL());
+  const scene=restoreSceneBodyQueryHistory(stripBmngCrossLevelSceneCandidatesForHistory(
+    undoBmngTerrainSampleArgOrder(ray.createRaySceneWGSL())));
   const old=compact(baseline.scene);
   const marker='fnintersectBox(';
   assert.equal(scene.split(marker).length,2);
   assert.equal(old.split(marker).length,2);
   const [material,geometry]=scene.split(marker), [oldMaterial,oldGeometry]=old.split(marker);
-  // Verified a3d118fbb material prefix; the geometry must remain byte-identical.
+  // Body-query routing does not rewrite the reviewed BMNG photo block; only the layer/lod sample order is normalized.
   assert.equal(createHash('sha256').update(material).digest('hex'),
-    '04939ee34de724975d04525cc532f6cc40ad6d50d029f78e116b9c2cf56fa5af');
+    REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256);
+  const wrongOrder = stripBmngCrossLevelSceneCandidatesForHistory(
+    undoBmngTerrainSampleArgOrder(ray.createRaySceneWGSL())).replace(
+      'pixelUv, layer, lod', 'pixelUv, lod, layer');
+  const wrongMaterial = compact(restoreSceneBodyQueryHistory(wrongOrder)).split(marker)[0];
+  assert.notEqual(createHash('sha256').update(wrongMaterial).digest('hex'),
+    REVIEWED_SINGLE_LAYER_ARRAY_MATERIAL_SHA256);
   assert.ok(oldMaterial.startsWith('fnsampleGroundTexture('));
   assert.equal(geometry,oldGeometry);
   assert.equal(restoreSceneBodyQueryHistory(restoreSolarZeroVisibilityHistory(ray.createRayShadingWGSL())),compact(baseline.shading));

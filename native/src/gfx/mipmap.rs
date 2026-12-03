@@ -116,9 +116,22 @@ impl MipmapPass {
         encoder: &mut wgpu::CommandEncoder,
         texture: &wgpu::Texture,
     ) -> Result<(), String> {
+        if texture.depth_or_array_layers() != 1 {
+            return Err("Mipmap encode requires a single array layer; use encode_layer".into());
+        }
+        self.encode_layer(device, encoder, texture, 0)
+    }
+
+    pub fn encode_layer(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        texture: &wgpu::Texture,
+        layer: u32,
+    ) -> Result<(), String> {
         let levels = mip_level_count(texture.width(), texture.height())?;
         if texture.dimension() != wgpu::TextureDimension::D2
-            || texture.depth_or_array_layers() != 1
+            || layer >= texture.depth_or_array_layers()
             || texture.sample_count() != 1
             || texture.format() != self.format
             || texture.mip_level_count() != levels
@@ -126,7 +139,7 @@ impl MipmapPass {
                 wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT,
             )
         {
-            return Err("Mipmap texture format/shape/usage/full-chain mismatch".into());
+            return Err("Mipmap layer texture format/shape/usage/full-chain mismatch".into());
         }
         for level in 1..levels {
             let view = |mip| {
@@ -134,7 +147,7 @@ impl MipmapPass {
                     dimension: Some(wgpu::TextureViewDimension::D2),
                     base_mip_level: mip,
                     mip_level_count: Some(1),
-                    base_array_layer: 0,
+                    base_array_layer: layer,
                     array_layer_count: Some(1),
                     ..Default::default()
                 })
@@ -156,7 +169,7 @@ impl MipmapPass {
                 ],
             });
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("shared-mipmap-level"),
+                label: Some("shared-mipmap-layer-level"),
                 color_attachments: &[Some(wgpu::RenderPassColorAttachment {
                     view: &dst,
                     resolve_target: None,

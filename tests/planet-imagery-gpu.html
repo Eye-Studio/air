@@ -19,21 +19,26 @@ try {
   let source=window.EngineShaderChunks.webgpuRay.createRaySceneWGSL();
   const materialStart=source.indexOf('const OVERVIEW_PARENT_GRAZING_INCIDENCE_MIN');
   source=source.slice(materialStart,source.indexOf('fn sampleNightTexture('));
-  const code=`struct Params {terrainTile:vec4f,cameraHeight:f32};
+  const packImageryParams=(terrainTile,cameraHeight)=>{
+    const data=new Float32Array(16);
+    data.set(terrainTile,0);data[4]=cameraHeight;
+    return data;
+  };
+  const code=`struct Params {terrainTile:vec4f,camera:vec4f,bmngTerrainBlend:vec4f,bmngTerrainSecondaryBounds:vec4f,};
 @group(0) @binding(0) var<uniform> u:Params;
 @group(0) @binding(1) var groundSampler:sampler;
 @group(0) @binding(2) var groundTexture:texture_2d<f32>;
-@group(0) @binding(3) var terrainTexture:texture_2d<f32>;
+@group(0) @binding(3) var terrainTexture:texture_2d_array<f32>;
 @group(0) @binding(4) var<storage,read> points:array<vec4f>;
 @group(0) @binding(5) var<storage,read_write> result:array<vec4f>;
 fn uGravityBodyRadius()->f32{return 6371000.;}
-fn uCameraHeight()->f32{return u.cameraHeight;}
+fn uCameraHeight()->f32{return u.camera.x;}
 fn uFov()->f32{return 60.;}
 fn uResolution()->vec2f{return vec2f(1024.);}
 ${source}
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id:vec3u){
  if(id.x<arrayLength(&points)){
-   let footprint=u.cameraHeight*tan(radians(uFov())*.5)/uResolution().y;
+   let footprint=uCameraHeight()*tan(radians(uFov())*.5)/uResolution().y;
    result[id.x]=vec4f(sampleGroundTexture(points[id.x].xyz,footprint,vec3f(0.,0.,-1.)),1.);
  }
 }`;
@@ -41,7 +46,7 @@ ${source}
   if(info.messages.some(m=>m.type==='error'))throw Error(info.messages.map(m=>m.message).join('\n'));
   const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
   const pixels=[[256,256],[768,256],[256,768],[768,768],[511,256],[512,256],[256,511],[256,512]];
-  const uniform=device.createBuffer({size:32,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+  const uniform=device.createBuffer({size:64,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
   const input=device.createBuffer({size:128,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
   const output=device.createBuffer({size:128,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
   const staging=device.createBuffer({size:128,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
@@ -60,7 +65,7 @@ ${source}
       const lon=(b.lonMin+(x+.5)/1024*(b.lonMax-b.lonMin))*Math.PI/180;
       normals.set([Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon),0],i*4);
     });
-    device.queue.writeBuffer(uniform,0,new Float32Array([...textures.terrainTileUniform,coarse?1e12:10,0,0,0]));device.queue.writeBuffer(input,0,normals);
+    device.queue.writeBuffer(uniform,0,packImageryParams(textures.terrainTileUniform,coarse?1e12:10));device.queue.writeBuffer(input,0,normals);
     const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(8);pass.end();
     encoder.copyBufferToBuffer(output,0,staging,0,128);device.queue.submit([encoder.finish()]);
     await staging.mapAsync(GPUMapMode.READ);const actual=new Float32Array(staging.getMappedRange().slice(0));staging.unmap();
@@ -140,7 +145,7 @@ ${source}
   const image=canvas.transferToImageBitmap();let dateline;
   try{dateline=await check({...plan,kind:'satellite-imagery',image},'Synthetic dateline wrap fixture');}finally{image.close();}
   await textures.updateSurfaceImagery(null);if(textures.terrainTileUniform.some(v=>v!==0))throw Error('Disable did not clear geographic ownership');
-  device.queue.writeBuffer(uniform,0,new Float32Array(4));
+  device.queue.writeBuffer(uniform,0,packImageryParams([0,0,0,0],10));
   const disabledEncoder=device.createCommandEncoder(),disabledPass=disabledEncoder.beginComputePass();
   disabledPass.setPipeline(pipeline);disabledPass.setBindGroup(0,group);disabledPass.dispatchWorkgroups(8);disabledPass.end();
   disabledEncoder.copyBufferToBuffer(output,0,staging,0,128);device.queue.submit([disabledEncoder.finish()]);
