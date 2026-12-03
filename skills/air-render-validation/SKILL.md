@@ -35,6 +35,13 @@ stationary fine/on case: Direct Prepare 4.11/4.15 ms, full Direct 5.26/5.32 ms,
 and separate Atmosphere 13.81/13.81 ms. Trace was 0.71/0.72 ms. This correctly
 identifies the remaining hotspot; it is not a clean one-flag A/B or a visual
 comparison.
+Native finite-atmosphere experiment: build the same profile with
+`AIR_QA_FINITE_ATMOSPHERE_ALL_ELEVATIONS=1`. Only the finite segment admission
+gate changes; the same error ledger and retained terrain rays apply. On the
+stationary fine/on case above: Atmosphere 0.207/0.207 ms vs 13.806/13.807 ms,
+full Direct 5.19/5.17 ms, Trace 0.713/0.714 ms. Cargo/Naga and a Vulkan
+launch passed; no HDR/image gate yet. Keep opt-in pending fixed-frame
+checks across sun elevations, terrain silhouettes, and exposure.
 Next compare exact body visibility queries inside atmosphere integration,
 for both primary misses and finite surface segments. Preserve sunset,
 negative relief altitudes and grazing terrain occlusion; no production FPS claim.

@@ -10,7 +10,7 @@
    * reserves accumulation error and most of the requested budget as headroom.
    * actual HDR/runtime gates still qualify finite-precision implementations.
    */
-  function build(source, budget, { primaryMiss = false } = {}) {
+  function build(source, budget, { primaryMiss = false, finiteAllElevationsQA = false } = {}) {
     if (typeof source !== 'string' || !Number.isFinite(budget) || budget < 0 || budget > 1e-4)
       throw TypeError('Bounded atmosphere source and budget in 0..1e-4 required');
     if (budget === 0) return source;
@@ -73,9 +73,10 @@
     const call = 'atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, hit1.t);';
     const gain = '1.0 + abs(u.params0.z) * max(max(abs(u.lightColor.x), abs(u.lightColor.y)), abs(u.lightColor.z))';
     const reserve = '(max(max(abs(baseColor.x), abs(baseColor.y)), abs(baseColor.z)) * 1e-5 + 1e-8)';
-    const text = once(apply.text, call,
+    const boundedCall = `atmosphereLayer = integrateAtmosphereSegmentBounded(rd, hit1.t, false, max(vec3f(0.0), vec3f(${budget.toExponential(8)} / (${gain}) - ${reserve})));`;
+    const text = once(apply.text, call, finiteAllElevationsQA ? boundedCall :
       `if (abs(dot(normalize(u.sunDirIntensity.xyz), normalize(uCamPos() - uBodyCenter()))) < 0.1) {
-        atmosphereLayer = integrateAtmosphereSegmentBounded(rd, hit1.t, false, max(vec3f(0.0), vec3f(${budget.toExponential(8)} / (${gain}) - ${reserve})));
+        ${boundedCall}
       } else {
         ${call}
       }`);

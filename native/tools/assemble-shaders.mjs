@@ -474,7 +474,10 @@ for (const profile of NATIVE_PROFILES) {
     let code = manifest.buildRayPassWGSL(ray, passId, params);
     if (passId === 'atmosphere' && params.worldGeometry === true && params.globalRelief === true
         && params.primaryWater === false && params.cloudTransport !== true && params.cooperativeAtmosphere !== true) {
-      code = ctx.window.EngineAtmosphereQueryBudget.build(code, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+      code = ctx.window.EngineAtmosphereQueryBudget.build(code, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR, {
+        finiteAllElevationsQA: profile.id === 'world-dry-fine-relief'
+          && process.env.AIR_QA_FINITE_ATMOSPHERE_ALL_ELEVATIONS === '1',
+      });
       code = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(code, entryPoint);
     }
     writeWgsl(join(outDir, file), code);

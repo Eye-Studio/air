@@ -49,6 +49,16 @@ test('default is exact; opt-in changes only finite primary call and adds no bind
   assert.deepEqual([...out.matchAll(/@group\(\d+\)\s*@binding\(\d+\)/g)].map(m=>m[0]),
     [...source.matchAll(/@group\(\d+\)\s*@binding\(\d+\)/g)].map(m=>m[0]));
 });
+test('all-elevation finite QA changes only admission, not the scattering ledger',()=>{
+  const normal=build(source,1e-4);
+  const qa=build(source,1e-4,{finiteAllElevationsQA:true});
+  const range=(text,name)=>h.builder.functionRange(text,name).text;
+  assert.equal(range(qa,'integrateAtmosphereSegmentBounded'),range(normal,'integrateAtmosphereSegmentBounded'));
+  const apply=range(qa,'applyProEffectsAtmos');
+  assert.match(apply,/integrateAtmosphereSegmentBounded\(rd, hit1.t, false,/);
+  assert.doesNotMatch(apply,/integrateAtmosphereToResolvedSurface\(rd, hit1.t\)/);
+  assert.equal(qa.replace(apply,range(normal,'applyProEffectsAtmos')),normal);
+});
 test('numeric positive and loss-control fixture modules validate before GPU execution',{skip:!process.env.AIR_WGSL_VALIDATOR},async()=>{
   const f=await buildAtmosphereQueryBudgetFixture();
   for(const code of [f.source,f.mutant]){
