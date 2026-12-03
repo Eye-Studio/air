@@ -159,6 +159,12 @@ the packet's min/max radial shells and samples the same field during bisection,
 before narrowing only local heights to f32. It bounds work to 32 x 32 cells
 and a 1024 m width. Pole/dateline vertex fixtures at a translated large-world
 origin pass with less than 0.005 m radial error. No gameplay activation.
+The same Jolt test rejects a one-metre raised replacement and swaps an
+overlapping ETOPO contact mesh in place through
+`JoltWorld::replace_terrain_in_place`, preserving body ID, pose, velocity, and
+the dynamic rebuild count. It requires existing mesh ownership and player
+coverage in both meshes. It is not a transition from the spherical fallback
+or a transaction with the render publication.
 **Invariant:** CPU height authority is decode-only on validated base packets; it
 does not publish GPU storage, physics shells or Jolt contacts.
 **Open gate:** atomic relief publication must precede gameplay collision parity;

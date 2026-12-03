@@ -683,6 +683,55 @@ impl JoltWorld {
         Ok(())
     }
 
+    /// Replace an already resident terrain mesh between ticks without rebuilding
+    /// dynamic bodies. Both patches must support the current player footprint.
+    pub fn replace_terrain_in_place(&mut self, next: TerrainHeightfieldDesc) -> Result<(), String> {
+        next.validate()?;
+        let current = self.terrain.as_ref().ok_or("no resident terrain to replace")?;
+        if self.planet_ground_included {
+            return Err("cannot replace terrain while the planet fallback is active".into());
+        }
+        let slot_index = self.static_bodies.iter().position(|slot| matches!(slot.shape, BodyShape::Terrain))
+            .ok_or("terrain collider not resident")?;
+        let player_index = self.player_index.ok_or("terrain replacement requires a player")?;
+        if player_index >= self.dynamic_bodies.len() {
+            return Err("terrain replacement player is not resident".into());
+        }
+        const CONTACT_MARGIN: f64 = 0.05;
+        const PENETRATION_MARGIN: f64 = 0.01;
+        for (index, slot) in self.dynamic_bodies.iter().enumerate() {
+            let BodyShape::Sphere { radius } = slot.shape else {
+                return Err("unsupported dynamic body in terrain replacement".into());
+            };
+            let center = self.sphere_state(index).position;
+            let old_gap = current.support(center, f64::from(radius)).map(|support| support.0);
+            let new_gap = next.support(center, f64::from(radius)).map(|support| support.0);
+            if index == player_index && (old_gap.is_none() || new_gap.is_none()) {
+                return Err("terrain replacement does not cover the current player".into());
+            }
+            if let Some(old_gap) = old_gap.filter(|gap| *gap <= CONTACT_MARGIN) {
+                if !new_gap.is_some_and(|gap| (gap - old_gap).abs() <= CONTACT_MARGIN) {
+                    return Err("terrain replacement would displace a supporting contact".into());
+                }
+            }
+            if new_gap.is_some_and(|gap| gap < old_gap.unwrap_or(0.0).min(0.0) - PENETRATION_MARGIN) {
+                return Err("terrain replacement would penetrate a live body".into());
+            }
+        }
+        let next_slot = self.create_terrain_body(&next)?;
+        let previous_id = self.static_bodies[slot_index].id;
+        unsafe {
+            JPC_BodyInterface_AddBody(self.body_interface, next_slot.id, JPC_ACTIVATION_DONT_ACTIVATE);
+            JPC_BodyInterface_RemoveBody(self.body_interface, previous_id);
+            JPC_BodyInterface_DestroyBody(self.body_interface, previous_id);
+            JPC_PhysicsSystem_OptimizeBroadPhase(self.physics);
+        }
+        self.static_bodies[slot_index] = next_slot;
+        self.terrain = Some(next);
+        self.static_rebuild_count = self.static_rebuild_count.saturating_add(1);
+        Ok(())
+    }
+
     /// Classification only: signed sphere/triangle-plane gap and upward world normal.
     /// Coverage uses the horizontal center, independent of altitude and radius.
     pub fn terrain_support(&self, position: Vec3f64, radius: f64) -> Option<(f64, Vec3f64)> {
@@ -1245,7 +1294,16 @@ impl JoltWorld {
     }
 
     fn add_terrain_mesh(&mut self) -> Result<(), String> {
-        let (positions, indices) = self.terrain.as_ref().unwrap().mesh(self.anchor);
+        let slot = self.create_terrain_body(self.terrain.as_ref().unwrap())?;
+        unsafe {
+            JPC_BodyInterface_AddBody(self.body_interface, slot.id, JPC_ACTIVATION_DONT_ACTIVATE);
+        }
+        self.static_bodies.push(slot);
+        Ok(())
+    }
+
+    fn create_terrain_body(&self, terrain: &TerrainHeightfieldDesc) -> Result<BodySlot, String> {
+        let (positions, indices) = terrain.mesh(self.anchor);
         if positions.iter().any(|v| !v.is_finite()) {
             return Err("terrain vertices exceed local float range".into());
         }
@@ -1267,15 +1325,12 @@ impl JoltWorld {
             if body.is_null() {
                 return Err("CreateBody(terrain) failed".into());
             }
-            let id = JPC_Body_GetID(body);
-            JPC_BodyInterface_AddBody(self.body_interface, id, JPC_ACTIVATION_DONT_ACTIVATE);
-            self.static_bodies.push(BodySlot {
-                id,
+            Ok(BodySlot {
+                id: JPC_Body_GetID(body),
                 shape: BodyShape::Terrain,
                 mass: 0.0,
-            });
+            })
         }
-        Ok(())
     }
 
     fn add_ring_shell_mesh(
@@ -2297,6 +2352,41 @@ mod tests {
         let contact = resting.sub(normal.scale(f64::from(sphere_radius)));
         let residual = contact.length() - radius - height(contact);
         assert!(residual.abs() < 0.05, "radial ETOPO contact residual={residual}");
+
+        let body = world.dynamic_bodies[0].id;
+        let mesh = world.static_bodies[0].id;
+        let state = world.sphere_state(0);
+        let static_rebuilds = world.static_rebuild_count();
+        let rebuilds = world.rebuild_count();
+        let mut raised = world.terrain.as_ref().unwrap().clone();
+        raised.heights.iter_mut().for_each(|height| *height += 1.0);
+        assert!(world.replace_terrain_in_place(raised).is_err());
+        assert_eq!(world.static_bodies[0].id, mesh);
+        assert_eq!(world.static_rebuild_count(), static_rebuilds);
+        assert_eq!(world.sphere_state(0).position.to_array(), state.position.to_array());
+        assert_eq!(world.sphere_state(0).velocity, state.velocity);
+
+        let center = Vec3f64::new(0.0, 0.0, 0.0);
+        let shifted = crate::physics::etopo_contact::build_etopo_contact_patch(
+            &field, center, origin.add(Vec3f64::new(64.0, 0.0, 0.0)), 8, 32.0,
+        ).unwrap();
+        world.replace_terrain_in_place(shifted).unwrap();
+        assert_eq!(world.dynamic_bodies[0].id, body);
+        assert_eq!(world.static_bodies.len(), 1);
+        assert_ne!(world.static_bodies[0].id, mesh);
+        assert_eq!(world.rebuild_count(), rebuilds);
+        assert_eq!(world.static_rebuild_count(), static_rebuilds + 1);
+        assert_eq!(world.sphere_state(0).position.to_array(), state.position.to_array());
+        assert_eq!(world.sphere_state(0).velocity, state.velocity);
+        for _ in 0..120 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        let position = world.sphere_state(0).position;
+        let (gap, normal) = world.terrain_support(position, f64::from(sphere_radius)).unwrap();
+        assert!(gap.abs() < 0.01, "Jolt mesh contact gap after replacing={gap}");
+        let contact = position.sub(normal.scale(f64::from(sphere_radius)));
+        assert!((contact.length() - radius - height(contact)).abs() < 0.05);
+        assert!(!world.planet_ground_included());
     }
 
     #[test]
