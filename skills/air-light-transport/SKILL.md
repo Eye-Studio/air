@@ -48,6 +48,11 @@ RGB gate (`tools/compare-etopo-hdr.mjs --gate`). Respectively 7/1/1 pixels
 failed; maxima 0.001953125/0.000244140625/0.00390625. The +8-degree turns
 passed. Do not promote the current primary-miss approximation unchanged;
 rare half-float crossings matter to this strict gate even at low exposure.
+Direct-only local slope with full, unbudgeted sky at `22.499,179.999`,
+DX12 same release, reflection-ready: 22.692/22.662 ms without the tail
+vs 22.199/22.227 ms with it. Atmosphere slope was disabled in both arms
+and Atmosphere stayed near 8.77 ms. The roughly 2% Direct difference
+does not justify a separate variant; the trial code was removed.
 
 Primary budget bug: ../../docs/primary-terrain-budget-discovery-2026-11-11.md.
 Budget exhaustion is incomplete work, not a proven miss. Actual larger scalar
