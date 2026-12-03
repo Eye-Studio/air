@@ -189,6 +189,13 @@ impl GlobalReliefPacket {
         &self.payload_sha256
     }
 
+    pub fn height_bounds(&self) -> (f64, f64) {
+        (
+            f64::from(self.words[contract::MINIMUM_WORD]),
+            f64::from(self.words[contract::MAXIMUM_WORD]),
+        )
+    }
+
     /// Shared v1 coarse height in metres (EGM2008). Not wired to Jolt or scene profiles.
     pub fn coarse_height_at(&self, lat: f64, lon: f64) -> Result<f32, &'static str> {
         if !lat.is_finite() || !lon.is_finite() {

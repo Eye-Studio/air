@@ -2267,31 +2267,9 @@ mod tests {
         };
         let up = Vec3f64::new(0.0, 0.0, 1.0);
         let origin = up.scale(radius + f64::from(field.coarse_height_at(0.0, 0.0).unwrap()));
-        let cells = 8;
-        let spacing = 32.0;
-        let min = -(cells as f64) * spacing * 0.5;
-        let mut heights = Vec::new();
-        // Independent fixture: intersect a local-up column with the actual radial field.
-        for z in 0..=cells {
-            for x in 0..=cells {
-                let base = origin.add(Vec3f64::new(min + x as f64 * spacing, -(min + z as f64 * spacing), 0.0));
-                let error = |y: f64| {
-                    let p = base.add(up.scale(y));
-                    p.length() - radius - height(p)
-                };
-                let (mut lo, mut hi) = (-32.0, 32.0);
-                assert!(error(lo) < 0.0 && error(hi) > 0.0);
-                for _ in 0..28 {
-                    let mid = (lo + hi) * 0.5;
-                    if error(mid) <= 0.0 { lo = mid; } else { hi = mid; }
-                }
-                heights.push(((lo + hi) * 0.5) as f32);
-            }
-        }
-        let patch = TerrainHeightfieldDesc {
-            origin, east: [1.0, 0.0, 0.0], up: up.to_array(), south: [0.0, -1.0, 0.0],
-            cells, spacing, min_x: min, min_z: min, heights,
-        };
+        let patch = crate::physics::etopo_contact::build_etopo_contact_patch(
+            &field, Vec3f64::new(0.0, 0.0, 0.0), origin, 8, 32.0,
+        ).unwrap();
         let start = origin.add(Vec3f64::new(14.0, -11.0, 5.0));
         let sphere_radius = 0.36;
         let scene = SceneDesc {

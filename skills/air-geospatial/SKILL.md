@@ -153,7 +153,12 @@ The same-packet GPU witness `native_orbit_relief_trace_gpu` agrees within
 0.26 m at both dateline sides and the north cap on RTX 3060 Ti Vulkan/DX12.
 The equatorial fixture `terrain_real_jolt_contact_matches_embedded_etopo_near_equator`
 settles a real Jolt sphere with a radial contact residual below 0.05 m and no
-base-radius plane. This is a test-only mesh, not gameplay terrain.
+base-radius plane. It exercises `native/src/physics/etopo_contact.rs`, the
+bounded CPU contact-mesh builder. The builder brackets a local-up column by
+the packet's min/max radial shells and samples the same field during bisection,
+before narrowing only local heights to f32. It bounds work to 32 x 32 cells
+and a 1024 m width. Pole/dateline vertex fixtures at a translated large-world
+origin pass with less than 0.005 m radial error. No gameplay activation.
 **Invariant:** CPU height authority is decode-only on validated base packets; it
 does not publish GPU storage, physics shells or Jolt contacts.
 **Open gate:** atomic relief publication must precede gameplay collision parity;

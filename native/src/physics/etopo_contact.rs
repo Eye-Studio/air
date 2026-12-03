@@ -1,0 +1,134 @@
+//! Bounded Jolt mesh construction from an admitted global height packet.
+
+use super::jolt::{TerrainHeightfieldDesc, Vec3f64};
+use crate::math::Vec3;
+use crate::world::{
+    indexed_bmng_imagery_residency::body_fixed_geodetic_degrees, relief_packet::GlobalReliefPacket,
+};
+
+fn sample(packet: &GlobalReliefPacket, relative: Vec3f64) -> Result<f64, String> {
+    let (lat, lon) = body_fixed_geodetic_degrees(Vec3::new(relative.x, relative.y, relative.z))?;
+    packet
+        .coarse_height_at(lat, lon)
+        .map(f64::from)
+        .map_err(str::to_owned)
+}
+
+/// Build one square contact patch, without changing collision or render ownership.
+pub fn build_etopo_contact_patch(
+    packet: &GlobalReliefPacket,
+    center: Vec3f64,
+    focus: Vec3f64,
+    cells: usize,
+    spacing: f64,
+) -> Result<TerrainHeightfieldDesc, String> {
+    let half = cells as f64 * spacing * 0.5;
+    if !(1..=32).contains(&cells)
+        || !spacing.is_finite()
+        || spacing <= 0.0
+        || half > 512.0
+        || !center.to_array().iter().all(|v| v.is_finite())
+    {
+        return Err("invalid ETOPO contact patch budget or center".into());
+    }
+
+    let focus = focus.sub(center);
+    let (lat, lon) = body_fixed_geodetic_degrees(Vec3::new(focus.x, focus.y, focus.z))?;
+    let (sin_lat, cos_lat) = lat.to_radians().sin_cos();
+    let (sin_lon, cos_lon) = lon.to_radians().sin_cos();
+    let east = Vec3f64::new(cos_lon, 0.0, -sin_lon);
+    let up = focus.normalized();
+    let south = Vec3f64::new(sin_lat * sin_lon, -cos_lat, sin_lat * cos_lon);
+    let radius = packet.body_radius();
+    let anchor_radius = radius + sample(packet, focus)?;
+    let origin = center.add(up.scale(anchor_radius));
+    let (min_height, max_height) = packet.height_bounds();
+    let mut heights = Vec::with_capacity((cells + 1).pow(2));
+    for iz in 0..=cells {
+        for ix in 0..=cells {
+            let x = ix as f64 * spacing - half;
+            let z = iz as f64 * spacing - half;
+            let tangent = east.scale(x).add(south.scale(z));
+            let offset_sq = x * x + z * z;
+            // The concentric min/max shells bracket the positive local-up roots.
+            let shell_height = |h: f64| ((radius + h).powi(2) - offset_sq).sqrt();
+            let (mut lo, mut hi) = (
+                shell_height(min_height) - 0.001,
+                shell_height(max_height) + 0.001,
+            );
+            if !lo.is_finite() || !hi.is_finite() {
+                return Err("ETOPO contact patch outside radial domain".into());
+            }
+            for _ in 0..32 {
+                let mid = (lo + hi) * 0.5;
+                let p = tangent.add(up.scale(mid));
+                if p.length() - radius <= sample(packet, p)? {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            heights.push(((lo + hi) * 0.5 - anchor_radius) as f32);
+        }
+    }
+    Ok(TerrainHeightfieldDesc {
+        origin,
+        east: east.to_array(),
+        up: up.to_array(),
+        south: south.to_array(),
+        cells,
+        spacing,
+        min_x: -half,
+        min_z: -half,
+        heights,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::world::default_relief::load_default_relief;
+
+    #[test]
+    fn etopo_contact_vertices_match_radial_height_at_poles_and_dateline() {
+        let field = load_default_relief(6_371_000.0).unwrap();
+        let center = Vec3f64::new(1e12, -2e12, 3e12);
+        for (lat, lon) in [
+            (90.0f64, 0.0f64),
+            (-90.0, 180.0),
+            (23.0, 179.999),
+            (23.0, -179.999),
+        ] {
+            let (s, c) = lat.to_radians().sin_cos();
+            let (x, z) = lon.to_radians().sin_cos();
+            let focus = center.add(Vec3f64::new(c * x, s, c * z).scale(field.body_radius()));
+            let patch = build_etopo_contact_patch(&field, center, focus, 8, 32.0).unwrap();
+            for (i, &y) in patch.heights.iter().enumerate() {
+                let x = patch.min_x + (i % 9) as f64 * patch.spacing;
+                let z = patch.min_z + (i / 9) as f64 * patch.spacing;
+                let p = patch
+                    .origin
+                    .sub(center)
+                    .add(Vec3f64::from_array(patch.east).scale(x))
+                    .add(Vec3f64::from_array(patch.south).scale(z))
+                    .add(Vec3f64::from_array(patch.up).scale(f64::from(y)));
+                let error = p.length() - field.body_radius() - sample(&field, p).unwrap();
+                assert!(
+                    error.abs() < 0.005,
+                    "site {lat}/{lon}, vertex {i}: {error} m"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn etopo_contact_rejects_bad_coordinates_and_oversized_grids() {
+        let field = load_default_relief(6_371_000.0).unwrap();
+        let center = Vec3f64::new(0.0, 0.0, 0.0);
+        let focus = Vec3f64::new(0.0, 0.0, field.body_radius());
+        for (cells, spacing) in [(0, 1.0), (33, 1.0), (32, 33.0), (8, f64::NAN), (8, 0.0)] {
+            assert!(build_etopo_contact_patch(&field, center, focus, cells, spacing).is_err());
+        }
+        assert!(build_etopo_contact_patch(&field, center, center, 8, 32.0).is_err());
+    }
+}
