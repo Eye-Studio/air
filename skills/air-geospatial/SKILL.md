@@ -38,6 +38,12 @@ sphere. `export-indexed-bmng-contract.mjs` transfers the browser's height
 constants to Rust; zoom travels with pending/deferred requests and the
 pinned atlas decoder verifies that level. This remains a single 2x2 atlas,
 without temporal blending or a screen-space tile traversal.
+`native/src/gfx/ray_init.rs` admits existing verified day/night world texture
+derivatives for both dry relief profiles. Same release Vulkan binary at
+`22.499,179.999`: JPEG control spent ~1.57 s resizing the two textures;
+the mounted PNG package hit both 4096x2048 entries and skipped those resizes.
+Both published the same BMNG window; first reflection-ready profile appeared
+about two seconds earlier with PNG in this single pair, not a startup SLA.
 Loading or rejecting a replacement retains the last verified atlas and its
 bounds; the shader uses the global map outside those bounds. A scene reset
 still restores the packaged overview. Publication and residency share the

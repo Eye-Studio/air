@@ -87,19 +87,16 @@ impl RayWarmupState {
     }
 }
 
-fn orbit_world_derivative_ab_enabled(request: WarmupRequest) -> bool {
-    if request.profile != ShaderProfile::WorldDryRelief
-        || !request.textures().world
-        || request.actors == SceneActors::Forest
-    {
+fn supports_world_texture_derivatives(request: WarmupRequest) -> bool {
+    matches!(request.profile, ShaderProfile::WorldDryRelief | ShaderProfile::WorldDryFineRelief)
+        && request.textures().world
+}
+
+fn orbit_world_derivative_ab_enabled(request: WarmupRequest, root: &std::path::Path) -> bool {
+    if !supports_world_texture_derivatives(request) {
         return false;
     }
-    resource_root()
-        .ok()
-        .and_then(|root| {
-            crate::gfx::textures::orbit_world_texture_derivative::resolve_derivative_dir(&root)
-        })
-        .is_some()
+    crate::gfx::textures::orbit_world_texture_derivative::resolve_derivative_dir(root).is_some()
 }
 
 fn decode_scene_textures_cpu(
@@ -109,7 +106,7 @@ fn decode_scene_textures_cpu(
     let requirements = request.textures();
     let mut decoded = resource_root()
         .and_then(|root| {
-            if orbit_world_derivative_ab_enabled(request) {
+            if orbit_world_derivative_ab_enabled(request, &root) {
                 DecodedSceneTextures::load_for_scene_orbit_derivative_ab(
                     &root,
                     max_texture_dim,
@@ -129,6 +126,20 @@ fn decode_scene_textures_cpu(
         };
     }
     Ok(decoded)
+}
+
+#[cfg(test)]
+#[test]
+fn world_texture_derivatives_cover_both_dry_relief_profiles_only() {
+    for (profile, actors, expected) in [
+        (ShaderProfile::WorldDryRelief, SceneActors::Astronaut, true),
+        (ShaderProfile::WorldDryFineRelief, SceneActors::Astronaut, true),
+        (ShaderProfile::WorldDryRelief, SceneActors::Forest, false),
+        (ShaderProfile::WorldWater, SceneActors::Astronaut, false),
+        (ShaderProfile::Lab, SceneActors::Astronaut, false),
+    ] {
+        assert_eq!(supports_world_texture_derivatives(WarmupRequest { profile, actors }), expected);
+    }
 }
 
 
