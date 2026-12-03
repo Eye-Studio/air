@@ -218,6 +218,15 @@ Prepare/Expand/Solar/Compose all costly, not Solar alone. Existing dry graph
 already gates inactive records/Z3/indexed compose. 1104B record does not PROVE
 bandwidth bottleneck. Review-only sunVisible==0 camera-OD gate unimplemented;
 eligibility/HDR/fixed wholeGPU A/B/A required before promotion, keep scattering.
+Current ordinary Orbit release (`4767689e9`), RTX 3060 Ti, 640x400 Ray,
+reflection-ready, two 120-frame medians with `AIR_FRAME_PROFILE_GLASS=1`
+and `AIR_FRAME_PROFILE_DIRECT` unset (Direct wins the detail slots if set).
+Glass totals Vulkan 14.45/14.60 ms, DX12/DXC 11.34/11.35 ms. Largest stages:
+Solar Vulkan 4.14/4.15, DX12 3.60/3.61; Prepare Vulkan 3.77/3.79,
+DX12 2.87/2.88 ms. Expand 2.62/2.63 vs 1.87/1.87; Compose 2.69/2.70
+vs 2.03/2.03. Earlier same-binary DX12 pipeline creation measured Solar
+9.17 s and Prepare 5.14 s (driver cache not controlled). Prioritize the
+Solar workload and compile graph, but retain Prepare as a separate target.
 
 Local signed-monotone root059b5bee CLOSED: actual714rays/98calleraccepts but
 180extra fields and component2.62%/3.29%slower. No parameter/fullscene retry.
