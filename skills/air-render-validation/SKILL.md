@@ -98,6 +98,14 @@ view has the default sun about 5.86 degrees below local horizontal;
 the outward-only shortcut did not relieve it. Source removed. Try a
 conservative inward occlusion certificate, including local patch ownership,
 and verify against the canonical solver before changing default behavior.
+Discarded inward core occlusion trial: require an inward crossing of
+`radius + minHeight - 8m`, an exterior start, and separation from the
+local patch XZ over the entire outer-to-inner bracket. Atlas falls back.
+Same diagnostic Vulkan binary and timings as above: Atmosphere
+13.282/13.165 ms control (exposure 4), 13.390/13.247 ms candidate (5).
+No speed gain; early-hit code removed. Before another certificate,
+measure atmospheric terrain trace iterations and rejection distribution
+in the costly image region. Current release executable remains diagnostic.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
