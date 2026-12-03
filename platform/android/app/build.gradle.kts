@@ -1,4 +1,5 @@
 import groovy.json.JsonSlurper
+import java.io.File
 
 plugins {
     id("com.android.application")
@@ -23,6 +24,18 @@ val airAndroidFrameProfile = when (val raw = providers.gradleProperty("airAndroi
     null, "0" -> false
     "1" -> true
     else -> error("airAndroidFrameProfile must be 0 or 1 (debug frame-profile opt-in)")
+}
+val airAndroidOrbitDerivatives = providers.gradleProperty("airAndroidOrbitDerivatives").orElse("auto").get()
+require(airAndroidOrbitDerivatives in setOf("auto", "0", "off")) {
+    "airAndroidOrbitDerivatives must be auto, 0, or off"
+}
+val airAndroidOrbitDerivativesDir = providers.gradleProperty("airAndroidOrbitDerivativesDir").orNull
+if (airAndroidOrbitDerivativesDir != null) {
+    val file = File(airAndroidOrbitDerivativesDir)
+    check(file.isAbsolute) { "airAndroidOrbitDerivativesDir must be an absolute path" }
+    check(!(airAndroidOrbitDerivatives == "0" || airAndroidOrbitDerivatives == "off")) {
+        "Cannot combine airAndroidOrbitDerivativesDir with airAndroidOrbitDerivatives off"
+    }
 }
 check(!(airAndroidOpenXrProbe && airAndroidOpenXrGameplay)) {
     "airAndroidOpenXrProbe and airAndroidOpenXrGameplay are mutually exclusive"
@@ -54,6 +67,20 @@ val buildAirAndroidNative = tasks.register<Exec>("buildAirAndroidNative") {
     if (airAndroidOpenXrProbe) builderArgs += "--openxr-probe"
     if (airAndroidOpenXrGameplay) builderArgs += "--openxr-gameplay"
     if (airAndroidFrameProfile) builderArgs += "--frame-profile"
+    if (airAndroidOrbitDerivatives == "0" || airAndroidOrbitDerivatives == "off") {
+        builderArgs += "--orbit-derivatives-off"
+    } else if (airAndroidOrbitDerivativesDir != null) {
+        val dir = rootProject.file(airAndroidOrbitDerivativesDir).absolutePath
+        builderArgs += listOf("--orbit-derivatives-dir", dir)
+    }
+    environment(
+        mapOf(
+            "AIR_ANDROID_ORBIT_DERIVATIVES" to when (airAndroidOrbitDerivatives) {
+                "0", "off" -> "off"
+                else -> "auto"
+            },
+        ),
+    )
     commandLine(builderArgs)
     // Gradle precreates declared outputs; only the builder creates its owned child.
     outputs.dir(generatedHost)
@@ -91,6 +118,19 @@ val buildAirAndroidNative = tasks.register<Exec>("buildAirAndroidNative") {
             val asset = runtime.resolve(relative).canonicalFile
             check(relative.startsWith("assets/") && asset.toPath().startsWith(runtime.toPath()) && asset.isFile) {
                 "Missing or escaping packaged asset: $relative"
+            }
+        }
+        val orbit = report["orbitWorldTextureDerivatives"] as? Map<*, *>
+        if (orbit != null) {
+            val rel = orbit["packageRel"] as? String
+                ?: error("Missing orbitWorldTextureDerivatives.packageRel")
+            check(rel == "assets/orbit-world-texture-derivatives") { "Unexpected orbit derivative packageRel: $rel" }
+            val packageDir = runtime.resolve(rel).canonicalFile
+            check(packageDir.isDirectory) { "Missing packaged orbit derivative directory: $rel" }
+            val derivativeManifest = packageDir.resolve("manifest.json")
+            check(derivativeManifest.isFile) { "Missing orbit derivative manifest under $rel" }
+            listOf("ground.prebaked.png", "night.prebaked.png").forEach { name ->
+                check(packageDir.resolve(name).isFile) { "Missing orbit derivative PNG: $rel/$name" }
             }
         }
     }

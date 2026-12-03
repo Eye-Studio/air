@@ -5,6 +5,7 @@ import { copyFile, lstat, mkdir, mkdtemp, readFile, realpath, rename, rm, writeF
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stageAndroidAssets } from './android-assets-package.mjs';
+import { androidOrbitDerivativesModeFromEnv } from './native-runtime-assets-package.mjs';
 
 const sourceRoot = fileURLToPath(new URL('../', import.meta.url));
 export const NDK_VERSION = '28.2.13676358';
@@ -54,20 +55,54 @@ export function parseBuildAndroidNativeCliArgs(argv) {
   let openXrProbe = false;
   let openXrGameplay = false;
   let frameProfile = false;
+  let orbitDerivativesMode;
+  let orbitDerivativesDir;
   const positional = [];
-  for (const token of argv) {
+  for (let i = 0; i < argv.length; i++) {
+    const token = argv[i];
     if (token === '--openxr-probe') openXrProbe = true;
     else if (token === '--openxr-gameplay') openXrGameplay = true;
     else if (token === '--frame-profile') frameProfile = true;
-    else positional.push(token);
+    else if (token === '--orbit-derivatives-dir') {
+      if (orbitDerivativesDir !== undefined) throw Error('Duplicate --orbit-derivatives-dir');
+      if (i + 1 >= argv.length) throw Error('Missing value for --orbit-derivatives-dir');
+      const candidate = argv[++i];
+      if (!path.isAbsolute(candidate)) throw Error('--orbit-derivatives-dir must be absolute');
+      orbitDerivativesDir = candidate;
+    } else if (token === '--orbit-derivatives-off') {
+      orbitDerivativesMode = 'off';
+    } else positional.push(token);
   }
   if (openXrProbe && openXrGameplay) {
     throw Error('Cannot combine --openxr-probe and --openxr-gameplay');
   }
-  if (positional.length !== 4 || positional[0] !== '--output' || positional[2] !== '--abi') {
-    throw Error('Usage: node tools/build-android-native.mjs --output <generated-directory> --abi <arm64-v8a|x86_64> [--openxr-probe|--openxr-gameplay]');
+  if (orbitDerivativesDir !== undefined && orbitDerivativesMode === 'off') {
+    throw Error('Cannot combine --orbit-derivatives-off with --orbit-derivatives-dir');
   }
-  return { output: positional[1], abi: positional[3], openXrProbe, openXrGameplay, frameProfile };
+  if (positional.length !== 4 || positional[0] !== '--output' || positional[2] !== '--abi') {
+    throw Error('Usage: node tools/build-android-native.mjs --output <generated-directory> --abi <arm64-v8a|x86_64> [--orbit-derivatives-dir <absolute-export-dir>] [--orbit-derivatives-off] [--openxr-probe|--openxr-gameplay] [--frame-profile]');
+  }
+  const envDerivativeDir = process.env.AIR_ANDROID_ORBIT_DERIVATIVES_DIR?.trim();
+  if (envDerivativeDir) {
+    if (orbitDerivativesDir !== undefined) throw Error('Cannot combine --orbit-derivatives-dir with AIR_ANDROID_ORBIT_DERIVATIVES_DIR');
+    const candidate = envDerivativeDir;
+    if (!path.isAbsolute(candidate)) throw Error('AIR_ANDROID_ORBIT_DERIVATIVES_DIR must be absolute');
+    orbitDerivativesDir = candidate;
+  }
+  if (orbitDerivativesMode === undefined) {
+    orbitDerivativesMode = androidOrbitDerivativesModeFromEnv();
+  }
+  if (orbitDerivativesDir !== undefined && orbitDerivativesMode === 'off') {
+    throw Error('Cannot combine disabled Orbit derivatives with an export directory');
+  }
+  return {
+    output: positional[1],
+    abi: positional[3],
+    openXrProbe,
+    openXrGameplay,
+    frameProfile,
+    orbitDerivatives: { mode: orbitDerivativesMode, exportDir: orbitDerivativesDir },
+  };
 }
 
 export function androidBuildPlan({ abi, ndkRoot, hostTag, inherited = {}, openXrProbe = false, openXrGameplay = false, frameProfile = false }) {
@@ -150,7 +185,15 @@ export async function prepareAndroidOutput(output, workspace = sourceRoot) {
   return actual;
 }
 
-export async function buildAndroidNative({ output, abi, openXrProbe = false, openXrGameplay = false, frameProfile = false }) {
+export async function buildAndroidNative({
+  output,
+  abi,
+  openXrProbe = false,
+  openXrGameplay = false,
+  frameProfile = false,
+  orbitDerivatives = undefined,
+}) {
+  orbitDerivatives ??= { mode: androidOrbitDerivativesModeFromEnv(), exportDir: undefined };
   output = path.resolve(output);
   if (!['platform/android/app/build', '.air-agents'].some(dir => inside(path.resolve(sourceRoot, dir), output))) {
     throw Error('Generated output must be inside app/build or .air-agents');
@@ -206,7 +249,11 @@ export async function buildAndroidNative({ output, abi, openXrProbe = false, ope
   await copyFile(library, path.join(jni, 'libair_native.so'));
   await copyFile(plan.sharedCpp, path.join(jni, 'libc++_shared.so'));
   const rocket = JSON.parse(await readFile(path.join(generated, 'rocket-mission.json'), 'utf8'));
-  const assets = await stageAndroidAssets({ destination: path.join(incoming, 'apkAssets'), rocket });
+  const assets = await stageAndroidAssets({
+    destination: path.join(incoming, 'apkAssets'),
+    rocket,
+    orbitDerivatives,
+  });
   for (const name of ['jniLibs', 'apkAssets']) {
     const target = path.join(actualOutput, name);
     if (!inside(actualOutput, target)) throw Error('Generated target escaped output');
@@ -217,8 +264,15 @@ export async function buildAndroidNative({ output, abi, openXrProbe = false, ope
     }
     await rename(path.join(incoming, name), target);
   }
+  const orbitPack = assets.orbitWorldTextureDerivatives;
   const report = { schemaVersion: 1, kind: 'air-android-native-build', abi, target: plan.target,
     ndkVersion: NDK_VERSION, api: ANDROID_API, nativeJolt: true, openXrProbe, openXrGameplay, frameProfile,
+    orbitDerivativesMode: orbitDerivatives.mode,
+    orbitDerivativesExportDir: orbitDerivatives.exportDir ?? null,
+    orbitWorldTextureDerivatives: orbitPack
+      ? { packageRel: orbitPack.packageRel, delivery: orbitPack.delivery, files: orbitPack.files.length,
+        totalBytes: orbitPack.totalBytes }
+      : null,
     librarySha256: hash(bytes),
     cppSha256: hash(cpp), assetManifestSha256: assets.manifestSha256, assetFiles: assets.manifest.files.length,
     apkBuilt: false, publicationReady: false };

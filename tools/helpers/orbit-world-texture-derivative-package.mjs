@@ -1,9 +1,8 @@
 /** Package-time Orbit world-texture derivatives; QA runtime still uses env + optional rgba.bin. */
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { access, copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { isAbsolute, join, posix, resolve } from 'node:path';
-import { PNG } from 'pngjs';
 import {
   ORBIT_WORLD_TEXTURE_CAP,
   ORBIT_WORLD_TEXTURE_PACKAGE_DELIVERY,
@@ -90,6 +89,7 @@ export async function verifyOrbitDerivativeExportForPackage(exportDir, sourceRoo
     const pngBytes = await readFile(pngPath);
     assert.equal(sha(pngBytes), entry.pngSha256, entry.pngFile);
   packageBytes += pngBytes.length;
+    const { PNG } = await import('pngjs');
     const decoded = PNG.sync.read(pngBytes);
     assert.equal(decoded.width, entry.width, `${entry.slot} width`);
     assert.equal(decoded.height, entry.height, `${entry.slot} height`);
@@ -113,6 +113,50 @@ export async function verifyOrbitDerivativeExportForPackage(exportDir, sourceRoo
     packageBytes,
     manifestBytes: Buffer.byteLength(JSON.stringify(buildPackageManifestSlice(manifest), null, 2) + '\n'),
   };
+}
+
+/** Inventory paths staged under the packaged runtime root (Android air-runtime / Windows demo). */
+export function orbitDerivativeRuntimeInventoryIds(stagedFiles) {
+  assert.ok(Array.isArray(stagedFiles) && stagedFiles.length > 0);
+  return stagedFiles.map(row => {
+    assert.ok(typeof row.path === 'string' && row.path.startsWith(`${ORBIT_WORLD_TEXTURE_PACKAGE_REL}/`));
+    return row.path;
+  }).sort();
+}
+
+export function orbitDerivativeRuntimeInventoryIdsFromVerified(verified, packageRel = ORBIT_WORLD_TEXTURE_PACKAGE_REL) {
+  const paths = [
+    posix.join(packageRel, 'manifest.json'),
+    ...verified.textures.map(entry => posix.join(packageRel, entry.pngFile)),
+  ];
+  return orbitDerivativeRuntimeInventoryIds(paths.map(path => ({ path })));
+}
+
+/**
+ * Pinned release export when mode is auto; explicit absolute export otherwise.
+ * Auto misses keep authored JPEG staging (no dummy PNGs). Explicit exports fail closed.
+ */
+export async function resolveOrbitDerivativeExportDir(sourceRoot, { mode = 'auto', exportDir } = {}) {
+  assert.ok(typeof sourceRoot === 'string' && sourceRoot.length > 0);
+  if (mode === 'off') return undefined;
+  if (exportDir !== undefined) {
+    assert.ok(typeof exportDir === 'string' && isAbsolute(exportDir), 'Absolute export directory required');
+    await verifyOrbitDerivativeExportForPackage(exportDir, sourceRoot);
+    return resolve(exportDir);
+  }
+  if (mode !== 'auto') throw Error(`Unsupported orbit derivative mode: ${mode}`);
+  const pinned = resolve(sourceRoot, ORBIT_WORLD_TEXTURE_PINNED_REL, 'manifest.json');
+  try {
+    await access(pinned);
+  } catch {
+    return undefined;
+  }
+  try {
+    await verifyOrbitDerivativeExportForPackage(resolve(sourceRoot, ORBIT_WORLD_TEXTURE_PINNED_REL), sourceRoot);
+    return resolve(sourceRoot, ORBIT_WORLD_TEXTURE_PINNED_REL);
+  } catch {
+    return undefined;
+  }
 }
 
 export async function stageOrbitWorldTextureDerivatives({
