@@ -14,6 +14,14 @@ window `71/12` and two accepted contacts (gaps +0.1 and -1.1 mm).
 CPU real-tile overlap and Vulkan/DX12 rejection checks passed. This is not
 a frame-rate fix; polar handoff and visual continuity remain unverified.
 
+Regional trace acceleration foundation: `FineReliefWindow::height_envelope`
+returns 400 row-major half-degree min/max pairs. Both coarse and fine
+bilinear stencils include one-node margins; F32 endpoints round outward.
+The map is not in the GPU packet yet. A future step may use a cell bound
+only after certifying that the entire ray segment stays in that cell.
+The installed antimeridian window `71/12` passed 32,400 CPU samples,
+including shared edges. Envelope maximum 27.07 m; no GPU/FPS claim.
+
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
 generation; browser prepared packs reuse it. Dynamic view/source readiness is

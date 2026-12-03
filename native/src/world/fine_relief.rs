@@ -6,6 +6,9 @@ use sha2::{Digest, Sha256};
 use std::sync::Arc;
 
 pub(super) const SIZE: usize = 602;
+pub const ENVELOPE_BLOCKS: usize = 20;
+const ENVELOPE_CELLS: usize = 30;
+const ENVELOPE_DEGREES: f64 = 0.5;
 const BYTES: usize = (BASE_HEADER_FLOATS + SIZE * SIZE) * 4;
 pub(super) const PACK_SHA256: &str = "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844";
 
@@ -151,37 +154,53 @@ impl FineReliefWindow {
     }
 
     fn blend_difference_bound(&self) -> f64 {
-        const BLOCKS: usize = 20;
-        const BLOCK_CELLS: usize = 30;
         let mut difference = 0.0_f64;
-        for row in 0..BLOCKS {
-            for col in 0..BLOCKS {
-                if row > 0 && row < BLOCKS - 1 && col > 0 && col < BLOCKS - 1 {
+        for row in 0..ENVELOPE_BLOCKS {
+            for col in 0..ENVELOPE_BLOCKS {
+                if row > 0 && row < ENVELOPE_BLOCKS - 1 && col > 0 && col < ENVELOPE_BLOCKS - 1 {
                     continue;
                 }
-                // The weight gradient is zero in the interior. Each edge block
-                // encloses both interpolation stencils with a one-node margin.
-                let min_x = (col * BLOCK_CELLS).saturating_sub(1);
-                let max_x = ((col + 1) * BLOCK_CELLS + 2).min(SIZE - 1);
-                let min_y = (row * BLOCK_CELLS).saturating_sub(1);
-                let max_y = ((row + 1) * BLOCK_CELLS + 2).min(SIZE - 1);
-                let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
-                for y in min_y..=max_y {
-                    for &value in &self.samples[y * SIZE + min_x..=y * SIZE + max_x] {
-                        lo = lo.min(f64::from(value));
-                        hi = hi.max(f64::from(value));
-                    }
-                }
-                let (parent_lo, parent_hi) = self.parent.coarse_support_bounds(
-                    f64::from(self.x) * 5. + col as f64 * 0.5,
-                    f64::from(self.y) * 5. + row as f64 * 0.5,
-                    0.5,
-                );
-                let pad = 8.0 * f64::from(f32::EPSILON) * lo.abs().max(hi.abs()).max(1.0);
-                difference = difference.max((hi - parent_lo).abs().max((lo - parent_hi).abs()) + pad);
+                let ((lo, hi), (parent_lo, parent_hi)) = self.block_support(col, row);
+                difference = difference.max((hi - parent_lo).abs().max((lo - parent_hi).abs()));
             }
         }
         difference
+    }
+
+    fn block_support(&self, col: usize, row: usize) -> ((f64, f64), (f64, f64)) {
+        // Enclose both interpolation stencils with a one-node margin.
+        let min_x = (col * ENVELOPE_CELLS).saturating_sub(1);
+        let max_x = ((col + 1) * ENVELOPE_CELLS + 2).min(SIZE - 1);
+        let min_y = (row * ENVELOPE_CELLS).saturating_sub(1);
+        let max_y = ((row + 1) * ENVELOPE_CELLS + 2).min(SIZE - 1);
+        let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+        for y in min_y..=max_y {
+            for &value in &self.samples[y * SIZE + min_x..=y * SIZE + max_x] {
+                lo = lo.min(f64::from(value));
+                hi = hi.max(f64::from(value));
+            }
+        }
+        let parent = self.parent.coarse_support_bounds(
+            f64::from(self.x) * 5. + col as f64 * ENVELOPE_DEGREES,
+            f64::from(self.y) * 5. + row as f64 * ENVELOPE_DEGREES,
+            ENVELOPE_DEGREES,
+        );
+        let pad = 8.0 * f64::from(f32::EPSILON) * lo.abs().max(hi.abs()).max(1.0);
+        ((lo - pad, hi + pad), parent)
+    }
+
+    /// Row-major bounds of the blended field within each 0.5-degree block.
+    /// A caller must separately prove that the segment stays in this block.
+    pub fn height_envelope(&self) -> [[f32; 2]; ENVELOPE_BLOCKS * ENVELOPE_BLOCKS] {
+        std::array::from_fn(|i| {
+            let ((lo, hi), (parent_lo, parent_hi)) =
+                self.block_support(i % ENVELOPE_BLOCKS, i / ENVELOPE_BLOCKS);
+            // The final height is a convex blend, even at the edge.
+            [
+                (lo.min(parent_lo) as f32).next_down(),
+                (hi.max(parent_hi) as f32).next_up(),
+            ]
+        })
     }
 
     pub fn height_at(&self, lat: f64, lon: f64) -> Result<f64, &'static str> {
@@ -214,6 +233,35 @@ impl FineReliefWindow {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "requires shared exporter output in AIR_QA_FINE_WINDOW"]
+    fn block_envelope_covers_real_window_and_shared_edges() {
+        let root = std::path::PathBuf::from(std::env::var_os("AIR_QA_FINE_WINDOW").unwrap());
+        let parent = crate::world::default_relief::load_default_relief(6_371_000.).unwrap();
+        let window = FineReliefWindow::load(parent, &root).unwrap();
+        let envelope = window.height_envelope();
+        let north = 90.0 - f64::from(window.y) * 5.0;
+        let west = f64::from(window.x) * 5.0 - 180.0;
+        let mut least_headroom = f64::INFINITY;
+        for (i, [lo, hi]) in envelope.into_iter().enumerate() {
+            let row = i / ENVELOPE_BLOCKS;
+            let col = i % ENVELOPE_BLOCKS;
+            for y in 0..=8 {
+                for x in 0..=8 {
+                    let lat = north - (row as f64 + f64::from(y) / 8.0) * ENVELOPE_DEGREES;
+                    let lon = west + (col as f64 + f64::from(x) / 8.0) * ENVELOPE_DEGREES;
+                    let h = window.height_at(lat, lon).unwrap();
+                    assert!((f64::from(lo)..=f64::from(hi)).contains(&h), "{lat}/{lon}: {h} outside {lo}..{hi}");
+                    least_headroom = least_headroom.min(f64::from(hi) - h);
+                }
+            }
+        }
+        let maximum = envelope.iter().map(|b| b[1]).fold(f32::NEG_INFINITY, f32::max);
+        assert!(f64::from(maximum) < window.parent.height_bounds().1);
+        println!("ETOPO envelope: blocks={}, samples={}, maximum={maximum} m, least headroom={least_headroom:.4} m",
+            envelope.len(), envelope.len() * 81);
+    }
 
     #[test]
     #[ignore = "requires shared exporter output in AIR_QA_FINE_WINDOW"]
