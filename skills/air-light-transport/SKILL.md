@@ -216,8 +216,12 @@ GPU cost gain, NOT browser/M4/FPS or cold-compile acceptance; delivery separate.
 Native Orbit Glass attribution: docs/native-orbit-glass-cost-2026-11-06.md.
 Prepare/Expand/Solar/Compose all costly, not Solar alone. Existing dry graph
 already gates inactive records/Z3/indexed compose. 1104B record does not PROVE
-bandwidth bottleneck. Review-only sunVisible==0 camera-OD gate unimplemented;
-eligibility/HDR/fixed wholeGPU A/B/A required before promotion, keep scattering.
+bandwidth bottleneck. Keep scattering in any camera optical-depth optimization.
+Follow-up zero-visible-sun camera optical-depth trial was implemented only
+in native dry `glass-solar-lighting`, measured, and removed. On ordinary
+Orbit DX12/DXC, Solar 3.560/3.564 ms vs earlier 3.598/3.607 ms, total Glass
+about 11.26 vs 11.34 ms. Separate builds; no material win, no HDR claim.
+Solar creation took 13.08 vs 9.17 s without cache control; no startup claim.
 Current ordinary Orbit release (`4767689e9`), RTX 3060 Ti, 640x400 Ray,
 reflection-ready, two 120-frame medians with `AIR_FRAME_PROFILE_GLASS=1`
 and `AIR_FRAME_PROFILE_DIRECT` unset (Direct wins the detail slots if set).
