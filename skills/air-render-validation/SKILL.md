@@ -52,6 +52,14 @@ All five horizon primary hit buffers were byte-identical.
 Use `node tools/compare-etopo-hdr.mjs BASE CANDIDATE --gate` to enforce
 the single-step and absolute RGB thresholds independently.
 Keep opt-in pending DX12, broader exposure and moving-scene verification.
+Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
+the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
+hit coverage (142 Vulkan-only, 35 DX12-only); all exceed 1e-4 RGB.
+Another 148 pixels exceed 1e-4 with primary misses on both backends; none
+of the both-hit pixels do. Peak RGB delta 1.21436 at (103,122), both primary
+distances -1. Investigate terrain traversal convergence and primary-miss
+sky separately. This cross-backend discrepancy is not an atmosphere
+optimization A/B comparison; finish each backend's own control first.
 Next compare exact body visibility queries inside atmosphere integration,
 for both primary misses and finite surface segments. Preserve sunset,
 negative relief altitudes and grazing terrain occlusion; no production FPS claim.
