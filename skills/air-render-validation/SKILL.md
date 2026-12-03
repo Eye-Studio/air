@@ -40,8 +40,16 @@ Native finite-atmosphere experiment: build the same profile with
 gate changes; the same error ledger and retained terrain rays apply. On the
 stationary fine/on case above: Atmosphere 0.207/0.207 ms vs 13.806/13.807 ms,
 full Direct 5.19/5.17 ms, Trace 0.713/0.714 ms. Cargo/Naga and a Vulkan
-launch passed; no HDR/image gate yet. Keep opt-in pending fixed-frame
-checks across sun elevations, terrain silhouettes, and exposure.
+launch passed.
+Fixed-frame Vulkan HDR A/B: hold primary sky budget and directional rate
+at 1; toggle only the all-elevations flag. Use `native_earth_fixed_frame_gpu`
+with `AIR_QA_ETOPO_HDR_CAPTURE` and either `AIR_QA_ETOPO60_ROOT` (ordinary
+spawn) or `AIR_QA_ETOPO_HDR_HORIZON=1` with `AIR_QA_FINE_WINDOW`.
+At sun elevations -10/-2/0/15/45 degrees the counts of changed RGB pixels
+were 0/0/0/2/1 at spawn and 0/0/0/20/15 at the buried grazing horizon.
+No component changed more than one FP16 step or 3.052e-5 absolute.
+All five horizon primary hit buffers were byte-identical.
+Keep opt-in pending DX12, broader exposure and moving-scene verification.
 Next compare exact body visibility queries inside atmosphere integration,
 for both primary misses and finite surface segments. Preserve sunset,
 negative relief altitudes and grazing terrain occlusion; no production FPS claim.

@@ -193,8 +193,14 @@ fn run_fixed_frame(kind: GameSceneKind) {
         #[cfg(feature = "native-jolt")]
         {
             let fine = horizon.then(|| std::path::PathBuf::from(std::env::var_os("AIR_QA_FINE_WINDOW").unwrap()));
-            let site = if horizon { "23,-179.999" } else { "23,179.999" };
-            ActiveScene::Planet(crate::scene::PlanetScene::etopo_qa_spawn_with_fine(site, fine.as_deref()).unwrap())
+            let tiles = (!horizon).then(|| std::env::var_os("AIR_QA_ETOPO60_ROOT"))
+                .flatten().map(std::path::PathBuf::from);
+            let site = if horizon { "23,-179.999" } else if tiles.is_some() {
+                "22.499,179.999"
+            } else { "23,179.999" };
+            ActiveScene::Planet(crate::scene::PlanetScene::etopo_qa_spawn_with_tiles(
+                site, fine.as_deref(), tiles.as_deref(),
+            ).unwrap())
         }
         #[cfg(not(feature = "native-jolt"))]
         unreachable!()
@@ -219,9 +225,11 @@ fn run_fixed_frame(kind: GameSceneKind) {
         assert!((basis.forward.dot(snapshot.character.up) + 3.0_f64.to_radians().sin()).abs() < 0.0001);
         frame.fov = ETOPO_HORIZON_FOV;
     }
+    let mut require_bright_output = true;
     if sky_capture.is_some() {
         let elevation = std::env::var("AIR_QA_SUN_ELEVATION").unwrap().parse::<f64>().unwrap();
         assert!(elevation.is_finite() && elevation.abs() <= 90.);
+        require_bright_output = elevation >= 0.0;
         let elevation = elevation.to_radians();
         let up = snapshot.character.up;
         let tangent = basis.forward.sub(up.scale(basis.forward.dot(up))).normalize();
@@ -495,7 +503,9 @@ fn run_fixed_frame(kind: GameSceneKind) {
             primary_identity = Some(primary_hashes);
         }
         let pixels = finite_rgba(&output, "fixed Orbit replay");
-        assert!(pixels.iter().any(|pixel| pixel[0] > 0.01));
+        if require_bright_output {
+            assert!(pixels.iter().any(|pixel| pixel[0] > 0.01));
+        }
         if let Some(expected) = &expected {
             assert_eq!(
                 &output, expected,
