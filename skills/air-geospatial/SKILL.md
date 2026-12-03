@@ -48,6 +48,10 @@ unset it or use 0 for the candidate. At the +15-degree buried horizon,
 the four yaw/exposure captures (±8 degrees, exposure 0.25/4) matched
 byte-for-byte as did the primary hit buffer. Packet tests passed in both
 arms. This is a fixed-fixture image gate, not live motion evidence.
+On RTX 3060 Ti DX12/DXC, the same horizon fixture with
+`AIR_QA_ETOPO_HDR_DAY_SWEEP=1` and `AIR_QA_SUN_ELEVATION=15` also matched
+at +15 and +45 degrees in both arms. The +45 HDR differed from +15,
+and the baseline HDR and primary-hit buffers matched across arms.
 Stationary DX12/DXC same-binary A/B at `22.499,179.999`, 640x400 Ray,
 exposure 4: reflection-ready (`revision=1`) Atmosphere medians over
 120-frame windows were 9.080/8.963 ms reference vs 3.877/3.926/3.597 ms
