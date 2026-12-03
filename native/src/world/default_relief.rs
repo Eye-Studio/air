@@ -81,6 +81,54 @@ mod tests {
     }
 
     #[test]
+    fn embedded_coarse_height_matches_canonical_js_oracle_on_permanent_source() {
+        const ABS_TOLERANCE_M: f64 = 1e-3;
+        let packet = load_default_relief(authored_radius()).unwrap();
+        let sites: [(f64, f64); 8] = [
+            (55.7558, 37.6173),
+            (-33.8688, 151.2093),
+            (0.0, 0.0),
+            (89.0, 179.9),
+            (-89.0, -179.9),
+            (45.0, -180.0),
+            (45.0, 180.0),
+            (12.5, 712.5),
+        ];
+        let script = format!(
+            r#"import {{ decodeGlobalRelief }} from './engine/terrain/global-relief.mjs';
+import {{ readFileSync }} from 'node:fs';
+const field = decodeGlobalRelief(new Uint8Array(readFileSync('./assets/world/terrain/global/relief-10min.airdem')));
+const sites = {};
+process.stdout.write(JSON.stringify(sites.map(([lat,lon]) => field.sampleHeight(lat, lon))));"#,
+            serde_json::to_string(&sites).unwrap()
+        );
+        let mut command = std::process::Command::new("node");
+        command
+            .args(["--input-type=module", "-e", &script])
+            .current_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/.."));
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x08000000);
+        }
+        let output = command.output().expect("node oracle");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let oracle: Vec<f64> = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(oracle.len(), sites.len());
+        for (index, ((lat, lon), reference)) in sites.iter().zip(oracle.iter()).enumerate() {
+            let cpu = packet.coarse_height_at(*lat, *lon).unwrap();
+            assert!(
+                (f64::from(cpu) - reference).abs() <= ABS_TOLERANCE_M,
+                "site {index}: cpu={cpu} oracle={reference}"
+            );
+        }
+    }
+
+    #[test]
     fn wrong_radius_first_does_not_poison_correct_load() {
         // A fresh cache makes this independent of parallel test execution order.
         let cache = ReliefCache::new();

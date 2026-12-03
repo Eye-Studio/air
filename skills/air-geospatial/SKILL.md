@@ -142,6 +142,18 @@ Use [native transfer](../../docs/global-relief-native-transfer-2026-11-06.md),
 Transfer retains source identity, trusted outer authority and declared bounds;
 base-only admission must reject fine/point packets, not silently strip detail.
 
+**Native CPU coarse height (v1 base packet):** `GlobalReliefPacket::coarse_height_at`
+in `native/src/world/relief_packet.rs` samples the same admitted f32 words as
+`globalReliefCoarseHeight`, with f64 lat/lon ingress, WGSL `globalReliefWrapX`
+seam reads and pole-cap collapse. Invalid coordinates return `Err`, not a sentinel.
+Unit tests cover synthetic cell centers, bilinear blends, ±180 wrap and poles;
+`default_relief.rs` compares the embedded ETOPO transfer against
+`engine/terrain/global-relief.mjs` `sampleHeight` with `1e-3 m` float tolerance.
+**Invariant:** CPU height authority is decode-only on validated base packets; it
+does not publish GPU storage, physics shells or Jolt contacts.
+**Open gate:** atomic relief publication must precede gameplay collision parity;
+GPU QA (`global_relief_gpu_tests.rs`, `0.5 m` gate) remains the shader witness.
+
 ## Assets And Acceptance
 
 Predownloaded sources/cooked packs in `assets/world/` are permanent data, not
