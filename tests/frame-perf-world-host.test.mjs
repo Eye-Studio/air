@@ -31,7 +31,7 @@ test('actual Rocket and physics host spans preserve calls and never read clocks 
 test('actual imagery span measures synchronous sample/update only, without changing publication arguments',()=>{
   for(const enabled of [false,true]){
     const f=fixture(enabled);let args;
-    Object.assign(f.context,{viewCamPos:{},renderBasis:{},gravityBody:{},fov:70,canvas:{width:1024,height:640},renderHeight:320,
+    Object.assign(f.context,{bmngImageryHandoffQA:false,viewCamPos:{},renderBasis:{},gravityBody:{},fov:70,canvas:{width:1024,height:640},renderHeight:320,
       planetViewRayQuery:null,timeMs:1000,planetViewInterest:{lat:10,lon:20,distance:100},
       planetImageryViewSampler:{sample(){f.spend('sample',2);return null;}},planetImagery:{update(value){args=value;f.spend('update',3);}}});
     vm.runInNewContext(span('  if (planetImagery) {\n    const cpuImageryStart','  updateTerrainRetryButton();'),f.context);

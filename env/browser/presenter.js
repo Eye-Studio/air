@@ -5,6 +5,156 @@
    */
 
   const FRAME_PERF_RING = 120;
+  const CADENCE_TIMER_HEARTBEAT_MS = 250;
+
+  function frameCadenceOptIn(search = '') {
+    const raw = typeof search === 'string' ? search : '';
+    const params = new URLSearchParams(raw.startsWith('?') ? raw : `?${raw}`);
+    return params.get('framePerf') === '1' && params.get('frameCadence') === '1';
+  }
+
+  function createCadenceSampler(capacity = FRAME_PERF_RING) {
+    const rafTsInterval = createSampleRing(capacity);
+    const requestDelay = createSampleRing(capacity);
+    const clockSkew = createSampleRing(capacity);
+    const timerLateness = createSampleRing(capacity);
+    const timerVsRafWall = createSampleRing(capacity);
+    const longTaskMs = createSampleRing(capacity);
+    let lastRafTs = 0;
+    let lastRafWallMs = 0;
+    let pendingRequestWall = 0;
+    let longTaskPending = 0;
+    let sampleCount = 0;
+    let hiddenCallbacks = 0;
+    let unfocusedCallbacks = 0;
+    return {
+      noteRequest(wallMs) {
+        if (Number.isFinite(wallMs)) pendingRequestWall = wallMs;
+      },
+      noteLongTask(durationMs) {
+        if (Number.isFinite(durationMs) && durationMs > 0) longTaskPending += durationMs;
+      },
+      noteCallback({ rafTimeMs, wallNowMs, visibilityState, documentFocused }) {
+        if (visibilityState && visibilityState !== 'visible') hiddenCallbacks += 1;
+        if (documentFocused === false) unfocusedCallbacks += 1;
+        if (Number.isFinite(rafTimeMs)) {
+          if (lastRafTs > 0) {
+            const dt = rafTimeMs - lastRafTs;
+            if (dt > 0) rafTsInterval.push(dt);
+          }
+          lastRafTs = rafTimeMs;
+          if (Number.isFinite(wallNowMs)) clockSkew.push(rafTimeMs - wallNowMs);
+        }
+        if (pendingRequestWall > 0 && Number.isFinite(wallNowMs)) {
+          const delay = wallNowMs - pendingRequestWall;
+          if (delay >= 0) requestDelay.push(delay);
+          pendingRequestWall = 0;
+        }
+        if (longTaskPending > 0) {
+          longTaskMs.push(longTaskPending);
+          longTaskPending = 0;
+        }
+        sampleCount += 1;
+        if (Number.isFinite(wallNowMs)) lastRafWallMs = wallNowMs;
+      },
+      noteTimerTick(nowMs, latenessMs) {
+        if (Number.isFinite(latenessMs)) timerLateness.push(latenessMs);
+        if (Number.isFinite(nowMs) && lastRafWallMs > 0) timerVsRafWall.push(nowMs - lastRafWallMs);
+      },
+      clear() {
+        rafTsInterval.clear();
+        requestDelay.clear();
+        clockSkew.clear();
+        timerLateness.clear();
+        timerVsRafWall.clear();
+        longTaskMs.clear();
+        lastRafTs = 0;
+        lastRafWallMs = 0;
+        pendingRequestWall = 0;
+        longTaskPending = 0;
+        sampleCount = 0;
+        hiddenCallbacks = 0;
+        unfocusedCallbacks = 0;
+      },
+      summarize() {
+        return {
+          rafTsInterval: rafTsInterval.summarize(),
+          requestDelay: requestDelay.summarize(),
+          clockSkew: clockSkew.summarize(),
+          timerLateness: timerLateness.summarize(),
+          timerVsRafWall: timerVsRafWall.summarize(),
+          longTaskMs: longTaskMs.summarize(),
+          sampleCount,
+          hiddenCallbacks,
+          unfocusedCallbacks,
+        };
+      },
+    };
+  }
+
+  function formatCadencePanel(cadence) {
+    if (!cadence?.enabled) return [];
+    const lines = [
+      formatMsStat('Cadence RAF ts interval ms', cadence.rafTsInterval),
+      formatMsStat('Cadence request-to-callback ms', cadence.requestDelay),
+      formatMsStat('Cadence long-task ms since prev RAF', cadence.longTaskMs),
+      formatMsStat('Cadence timer lateness ms (heartbeat)', cadence.timerLateness),
+      formatMsStat('Cadence timer−RAF wall ms (heartbeat)', cadence.timerVsRafWall),
+      `cadence visibility=${cadence.visibilityState ?? '?'} focus=${cadence.documentFocused ?? '?'}`
+        + ` hiddenRaf=${cadence.hiddenCallbacks|0} unfocusedRaf=${cadence.unfocusedCallbacks|0}`,
+    ];
+    if (cadence.longTaskSupported === false) {
+      lines.push('Cadence long-task observer unavailable (not browser scheduling proof)');
+    }
+    lines.push('Cadence: focus=true does not prove native foreground; RAF ts is callback scheduling');
+    lines.push('Cadence timer heartbeat is independent of RAF (no render/catch-up); lateness≠GPU frame time');
+    return lines;
+  }
+
+  function createCadenceTimerHeartbeat(options = {}) {
+    const periodMs = Math.max(1, options.periodMs ?? CADENCE_TIMER_HEARTBEAT_MS);
+    const perfNow = options.perfNow
+      ?? (typeof performance !== 'undefined' && performance.now ? () => performance.now() : () => 0);
+    const schedule = options.setTimeout ?? (typeof setTimeout !== 'undefined' ? setTimeout : null);
+    const cancel = options.clearTimeout ?? (typeof clearTimeout !== 'undefined' ? clearTimeout : null);
+    let due = NaN;
+    let timerId = null;
+    let disposed = false;
+    return {
+      periodMs,
+      start(firstDueMs) {
+        if (disposed || !schedule) return;
+        this.stop();
+        const now = perfNow();
+        due = Number.isFinite(firstDueMs) ? firstDueMs : now + periodMs;
+        const delay = Math.max(0, due - now);
+        timerId = schedule(() => tick(), delay);
+      },
+      stop() {
+        if (timerId != null && cancel) {
+          cancel(timerId);
+          timerId = null;
+        }
+      },
+      dispose() {
+        if (disposed) return;
+        disposed = true;
+        this.stop();
+      },
+      get disposed() { return disposed; },
+    };
+
+    function tick() {
+      timerId = null;
+      if (disposed || !schedule) return;
+      const now = perfNow();
+      const lateness = Number.isFinite(due) ? Math.max(0, now - due) : 0;
+      options.onTick?.({ nowMs: now, latenessMs: lateness });
+      due += periodMs;
+      const delay = Math.max(0, due - now);
+      timerId = schedule(() => tick(), delay);
+    }
+  }
 
   function quantileSorted(sorted, length, q) {
     if (length <= 0) return NaN;
@@ -125,6 +275,7 @@
       lines.push(formatMsStat(`GPU ${label} ms`, stat));
     }
     if (snapshot.gpuPassTruncated) lines.push('GPU pass timing truncated (query capacity)');
+    for (const line of formatCadencePanel(snapshot.cadence)) lines.push(line);
     return lines.join('\n');
   }
 
@@ -204,6 +355,31 @@
     let lastObservedDoc = null;
     let lastPanelMs = 0;
     const panelIntervalMs = options.panelIntervalMs ?? 250;
+    const cadenceEnabled = options.cadenceAttribution === true;
+    const cadenceSampler = cadenceEnabled ? createCadenceSampler(capacity) : null;
+    let longTaskObserver = null;
+    let longTaskSupported = null;
+    if (cadenceSampler && typeof PerformanceObserver !== 'undefined') {
+      try {
+        longTaskObserver = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) cadenceSampler.noteLongTask(entry.duration);
+        });
+        longTaskObserver.observe({ type: 'longtask', buffered: true });
+        longTaskSupported = true;
+      } catch {
+        longTaskSupported = false;
+      }
+    } else if (cadenceSampler) {
+      longTaskSupported = false;
+    }
+    const cadenceTimer = cadenceSampler ? createCadenceTimerHeartbeat({
+      periodMs: options.cadenceTimerPeriodMs,
+      perfNow: options.perfNow,
+      setTimeout: options.setTimeout,
+      clearTimeout: options.clearTimeout,
+      onTick: ({ nowMs, latenessMs }) => cadenceSampler.noteTimerTick(nowMs, latenessMs),
+    }) : null;
+    cadenceTimer?.start();
 
     function ensurePanel(doc) {
       if (disposed || panelEl || !doc?.body) return panelEl;
@@ -272,6 +448,13 @@
         cpuUploadDeferred: cpuUploadDeferred.summarize(),
         characterRasterViews,
         characterCullViews,
+        cadence: cadenceSampler ? {
+          enabled: true,
+          longTaskSupported,
+          visibilityState: visibilityState(doc),
+          documentFocused: typeof observedDoc?.hasFocus === 'function' ? observedDoc.hasFocus() : null,
+          ...cadenceSampler.summarize(),
+        } : null,
       };
     }
 
@@ -286,7 +469,7 @@
     }
 
     const session = {
-      noteRaf(nowMs, doc) {
+      noteRaf(nowMs, doc, rafTimeMs) {
         if (disposed) return;
         rafCount += 1;
         if (lastRafMs > 0) {
@@ -294,6 +477,14 @@
           if (dt > 0) rafInterval.push(dt);
         }
         lastRafMs = nowMs;
+        if (cadenceSampler) {
+          cadenceSampler.noteCallback({
+            rafTimeMs: Number.isFinite(rafTimeMs) ? rafTimeMs : null,
+            wallNowMs: nowMs,
+            visibilityState: visibilityState(doc),
+            documentFocused: typeof doc?.hasFocus === 'function' ? doc.hasFocus() : null,
+          });
+        }
         maybeUpdatePanel(nowMs, doc);
       },
       noteThrottled(nowMs, doc) {
@@ -410,6 +601,10 @@
         };
         disposedSnapshot = freezeSnapshot(snapshot(lastObservedDoc));
         disposed = true;
+        longTaskObserver?.disconnect?.();
+        longTaskObserver = null;
+        cadenceTimer?.dispose();
+        cadenceSampler?.clear();
         if (activeFramePerfSession === session) activeFramePerfSession = null;
         panelEl?.remove();
         panelEl = null;
@@ -429,9 +624,17 @@
         cpuWorldPhases.clear();frameContext=null;
         rafCount=cpuFrameCount=sceneFrameCount=fgSkipCount=throttledCount=backgroundSkipCount=uploadBusyCount=0;
         characterRasterViews=characterCullViews=0;lastRafMs=lastSceneMs=lastPanelMs=0;
+        cadenceSampler?.clear();
       },
       formatPanel: formatFramePerfPanel,
     };
+    Object.defineProperty(session, 'noteRafRequest', {
+      enumerable: false,
+      value(nowMs) {
+        if (disposed || !cadenceSampler) return;
+        cadenceSampler.noteRequest(nowMs);
+      },
+    });
     activeFramePerfSession = session;
     return session;
   }
@@ -640,9 +843,35 @@
     return { encodeSubmitMs: phaseStart - t0, phases, character };
   }
 
+  /**
+   * Mirror browser host ordering: attribute the RAF callback, then record the
+   * next requestAnimationFrame request (as scheduleSceneFrame does inside render).
+   */
+  function mirrorHostRafCallbackOrder(session, {
+    doc,
+    rafTimeMs,
+    callbackWallMs,
+    priorRequestWallMs,
+    nextRequestWallMs,
+  }) {
+    if (priorRequestWallMs != null && session.noteRafRequest) {
+      session.noteRafRequest(priorRequestWallMs);
+    }
+    session.noteRaf(callbackWallMs, doc, rafTimeMs);
+    if (nextRequestWallMs != null && session.noteRafRequest) {
+      session.noteRafRequest(nextRequestWallMs);
+    }
+    return session.snapshot(doc).cadence;
+  }
+
   window.EngineFramePerf = {
     LAYER: 'environment',
     FRAME_PERF_RING,
+    CADENCE_TIMER_HEARTBEAT_MS,
+    frameCadenceOptIn,
+    createCadenceSampler,
+    createCadenceTimerHeartbeat,
+    mirrorHostRafCallbackOrder,
     quantileSorted,
     summarizePrefix,
     createSampleRing,

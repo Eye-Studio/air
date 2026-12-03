@@ -43,6 +43,7 @@ let precisionQATurnAge = 0;
 let precisionQAMaterialDebug;
 let waterDiagnosticMode = 0;
 const framePerfEnabled = new URLSearchParams(location.search).get('framePerf') === '1';
+const frameCadenceEnabled = framePerfEnabled && new URLSearchParams(location.search).get('frameCadence') === '1';
 const followCameraQAParams = new URLSearchParams(location.search);
 const followCameraQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && followCameraQAParams.getAll('framePerf').length === 1 && framePerfEnabled
@@ -85,7 +86,7 @@ if (!selectedScene || !VALID_SCENES.has(selectedScene)) {
 const ACTIVE_SCENE = selectedScene;
 const scope = { mode: ACTIVE_SCENE, closed: false, ready: null };
 const framePerf = framePerfEnabled && window.EngineFramePerf?.createFramePerfSession
-  ? window.EngineFramePerf.createFramePerfSession()
+  ? window.EngineFramePerf.createFramePerfSession({ cadenceAttribution: frameCadenceEnabled })
   : null;
 
 const {
@@ -204,9 +205,13 @@ let sceneFrameRequest = null;
 let sceneRenderTimer = null;
 function scheduleSceneFrame() {
   if (sceneClosed || sceneFrameRequest !== null) return;
+  if (framePerf?.noteRafRequest) framePerf.noteRafRequest(performance.now());
   sceneFrameRequest = requestAnimationFrame(time => {
     sceneFrameRequest = null;
-    if (!sceneClosed) render(time);
+    if (!sceneClosed) {
+      if (framePerf) framePerf.noteRaf(performance.now(), document, time);
+      render(time);
+    }
   });
 }
 function scheduleSceneRenderTimer() {
@@ -2176,7 +2181,6 @@ function render(timeMs) {
     });
   } else scheduleSceneFrame();
   const rafNow = framePerf ? performance.now() : 0;
-  if (framePerf) framePerf.noteRaf(rafNow, document);
   if (!rhi) {
     return;
   }
