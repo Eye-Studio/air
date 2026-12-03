@@ -3,7 +3,7 @@ use std::{
     mem::{self, size_of, size_of_val},
     num::NonZeroU32,
     ptr, slice,
-    sync::Arc,
+    sync::{Arc, OnceLock},
     time::{Duration, Instant},
 };
 
@@ -26,6 +26,22 @@ use crate::{
 
 // this has to match Naga's HLSL backend, and also needs to be null-terminated
 const NAGA_LOCATION_SEMANTIC: &[u8] = b"LOC\0";
+
+const DX12_COMPUTE_COMPILE_TIMING_TARGET: &str = "wgpu_hal::dx12::compute_compile_timing";
+
+/// `AIR_DX12_COMPUTE_COMPILE_TIMING=1` enables compute compile phase timings (CPU work only).
+/// Emitted `log::info!` lines still require a logger filter: set `RUST_LOG` so this target is at
+/// least `info` (for example `RUST_LOG=wgpu_hal::dx12::compute_compile_timing=info`). The env var
+/// alone does not print when the target is disabled or below the configured level.
+fn dx12_compute_compile_timing_enabled() -> bool {
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    *ENABLED.get_or_init(|| {
+        matches!(
+            std::env::var("AIR_DX12_COMPUTE_COMPILE_TIMING"),
+            Ok(value) if value == "1"
+        ) || log::log_enabled!(target: DX12_COMPUTE_COMPILE_TIMING_TARGET, log::Level::Info)
+    })
+}
 
 impl super::Device {
     pub(super) fn new(
@@ -257,8 +273,14 @@ impl super::Device {
         layout: &super::PipelineLayout,
         naga_stage: naga::ShaderStage,
         fragment_stage: Option<&crate::ProgrammableStage<super::ShaderModule>>,
+        pipeline_label: Option<&str>,
     ) -> Result<super::CompiledShader, crate::PipelineError> {
         use naga::back::hlsl;
+
+        let timing =
+            naga_stage == naga::ShaderStage::Compute && dx12_compute_compile_timing_enabled();
+        let load_started = timing.then(Instant::now);
+        let timing_label = pipeline_label.unwrap_or(stage.entry_point);
 
         let frag_ep = fragment_stage
             .map(|fs_stage| {
@@ -294,12 +316,21 @@ impl super::Device {
         //TODO: reuse the writer
         let mut source = String::new();
         let mut writer = hlsl::Writer::new(&mut source, naga_options);
+        let naga_hlsl_started = timing.then(Instant::now);
         let reflection_info = {
             profiling::scope!("naga::back::hlsl::write");
             writer
                 .write(&module, &info, frag_ep.as_ref())
                 .map_err(|e| crate::PipelineError::Linkage(stage_bit, format!("HLSL: {e:?}")))?
         };
+        if let Some(started) = naga_hlsl_started {
+            log::info!(
+                target: DX12_COMPUTE_COMPILE_TIMING_TARGET,
+                "dx12 compute compile phase=naga_hlsl_write label={} elapsed_ms={:.3}",
+                timing_label,
+                started.elapsed().as_secs_f64() * 1000.0,
+            );
+        }
 
         let full_stage = format!(
             "{}_{}",
@@ -318,6 +349,13 @@ impl super::Device {
             .map_err(|e| crate::PipelineError::Linkage(stage_bit, format!("{e}")))?;
 
         let source_name = stage.module.raw_name.as_deref();
+
+        let shader_compile_started = timing.then(Instant::now);
+        let shader_compiler = if self.dxc_container.is_some() {
+            "dxc"
+        } else {
+            "fxc"
+        };
 
         // Compile with DXC if available, otherwise fall back to FXC
         let result = if let Some(ref dxc_container) = self.dxc_container {
@@ -340,6 +378,15 @@ impl super::Device {
                 &full_stage,
             )
         };
+        if let Some(started) = shader_compile_started {
+            log::info!(
+                target: DX12_COMPUTE_COMPILE_TIMING_TARGET,
+                "dx12 compute compile phase=shader_compile compiler={} label={} elapsed_ms={:.3}",
+                shader_compiler,
+                timing_label,
+                started.elapsed().as_secs_f64() * 1000.0,
+            );
+        }
 
         let log_level = if result.is_ok() {
             log::Level::Info
@@ -354,6 +401,14 @@ impl super::Device {
             naga_stage,
             source
         );
+        if let Some(started) = load_started {
+            log::info!(
+                target: DX12_COMPUTE_COMPILE_TIMING_TARGET,
+                "dx12 compute compile phase=load_shader_total label={} elapsed_ms={:.3}",
+                timing_label,
+                started.elapsed().as_secs_f64() * 1000.0,
+            );
+        }
         result
     }
 
@@ -1513,11 +1568,12 @@ impl crate::Device for super::Device {
             desc.layout,
             naga::ShaderStage::Vertex,
             desc.fragment_stage.as_ref(),
+            None,
         )?;
         let blob_fs = match desc.fragment_stage {
             Some(ref stage) => {
                 shader_stages |= wgt::ShaderStages::FRAGMENT;
-                Some(self.load_shader(stage, desc.layout, naga::ShaderStage::Fragment, None)?)
+                Some(self.load_shader(stage, desc.layout, naga::ShaderStage::Fragment, None, None)?)
             }
             None => None,
         };
@@ -1697,9 +1753,18 @@ impl crate::Device for super::Device {
             super::PipelineCache,
         >,
     ) -> Result<super::ComputePipeline, crate::PipelineError> {
-        let blob_cs =
-            self.load_shader(&desc.stage, desc.layout, naga::ShaderStage::Compute, None)?;
+        let timing = dx12_compute_compile_timing_enabled();
+        let pipeline_label = desc.label.unwrap_or("unlabeled");
 
+        let blob_cs = self.load_shader(
+            &desc.stage,
+            desc.layout,
+            naga::ShaderStage::Compute,
+            None,
+            desc.label,
+        )?;
+
+        let create_cps_started = timing.then(Instant::now);
         let pair = {
             profiling::scope!("ID3D12Device::CreateComputePipelineState");
             unsafe {
@@ -1716,6 +1781,14 @@ impl crate::Device for super::Device {
                 )
             }
         };
+        if let Some(started) = create_cps_started {
+            log::info!(
+                target: DX12_COMPUTE_COMPILE_TIMING_TARGET,
+                "dx12 compute compile phase=create_compute_pipeline_state label={} elapsed_ms={:.3}",
+                pipeline_label,
+                started.elapsed().as_secs_f64() * 1000.0,
+            );
+        }
 
         unsafe { blob_cs.destroy() };
 
