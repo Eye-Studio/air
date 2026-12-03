@@ -541,6 +541,18 @@ did not establish a useful overall win. All reverted; retain f22d9b08 Compose.
 Next evaluate explicit water-free compact ABI with numeric/GPU guards, not another
 assumed benefit from removing copies or dropping optical contributions.
 
+Prepared transmission miss reuse (shared, default OFF): `glassTransmissionMissReuse`
+in `shaders/webgpu/ray-pass-manifest.js` + `ray-glass-transport-builder.js`
+`applyGlassExpandTransmissionMissReuse` on dry five-stage ordinary1104B only.
+Prepare already stores `traceSceneResult` at exit; Expand skips repeat
+`resolveSceneHit` when prepared `leg.hit.t == -1.0`, requeries for `t == 0` and
+other non-canonical negatives. Wet/6-stage/912BreconstructLeaf rejected; off
+bytes preserved. Native A/B harness stays in the isolated QA worktree; the
+shared option is not a browser setting or a native runtime switch.
+RTX3060Ti640x400 paired glass median Δms: Vulkan -0.438272 aggregate -0.439808;
+DX12 -0.726528/-0.728160; HDR/primary exact per backend — encoder stages, not
+gameplay FPS; coordinator owns runtime/image gates.
+
 Indexed Glass compose: docs/glass-storage-composition-2026-10-25.md. Derive
 storage-index helpers from the by-value algebra; avoid dynamic local3024B tree
 copies, preserve all legs/weights/atmosphere/water order. Actual Vulkan256cases

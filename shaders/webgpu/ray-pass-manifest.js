@@ -317,6 +317,17 @@
     if (params?.primaryWater === false) return enabled ? DRY_GLASS_SKY_TRANSPORT_STAGES : DRY_GLASS_TRANSPORT_STAGES;
     return GLASS_TRANSPORT_STAGES;
   }
+  function resolveGlassTransmissionMissReuse(params, stages) {
+    const enabled = params?.glassTransmissionMissReuse === undefined ? false : params.glassTransmissionMissReuse;
+    if (typeof enabled !== 'boolean') throw new TypeError('glassTransmissionMissReuse must be boolean');
+    if (!enabled) return false;
+    if (params?.primaryWater !== false) throw new Error('Glass transmission miss reuse requires dry primaryWater=false');
+    if (params?.glassSkyStage) throw new Error('Glass transmission miss reuse incompatible with glassSkyStage');
+    if (stages === DRY_GLASS_SKY_TRANSPORT_STAGES) {
+      throw new Error('Glass transmission miss reuse requires ordinary five-stage dry graph');
+    }
+    return true;
+  }
   const SPECULAR_TRANSPORT_STAGES = Object.freeze([
     Object.freeze({ id: 'specularPrepare', file: 'specular-prepare.wgsl', readonly: false }),
     Object.freeze({ id: 'specularExpand', file: 'specular-expand.wgsl', readonly: false }),
@@ -561,9 +572,13 @@
 
   function buildGlassTransportWGSL(ray, params, { reconstructLeaf = false } = {}) {
     const stages = getGlassTransportStages(params);
+    const transmissionMissReuse = resolveGlassTransmissionMissReuse(params, stages);
     const builder = window.EngineGlassTransportBuilder;
     if (!builder?.generateGlassContinuations || typeof ray.createTiledGlassTransport !== 'function') {
       throw new Error('Shared glass transport builder missing');
+    }
+    if (transmissionMissReuse && reconstructLeaf) {
+      throw new Error('Glass transmission miss reuse incompatible with reconstructLeaf 912-byte QA graph');
     }
     const graph = ray.createTiledGlassTransport(builder.generateGlassContinuations(
       buildRayPassWGSL(ray, 'glass', params), { primaryWater: params?.primaryWater }));
@@ -572,7 +587,10 @@
       throw new Error('Leaf reconstruction QA requires the five-stage dry Glass graph');
     }
     const compact = params?.primaryWater === false
-      ? builder.compactOpaqueGlassTransport(split, { reconstructLeaf }) : split;
+      ? builder.compactOpaqueGlassTransport(split, { reconstructLeaf, transmissionMissReuse }) : split;
+    if (transmissionMissReuse && compact.manifest.bytesPerPixel !== 1104) {
+      throw new Error('Glass transmission miss reuse requires dry 1104-byte graph');
+    }
     const selectedGraph = stages === DRY_GLASS_SKY_TRANSPORT_STAGES
       ? window.EngineLightingStageBuilder.splitGlassSkyStage(compact) : compact;
     return finalizeStageGraph(selectedGraph, params);
