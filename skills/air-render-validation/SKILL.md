@@ -43,7 +43,9 @@ scene: Prepare 1.65-1.86 ms, full Direct 2.53-2.62 ms. Default is unchanged.
 Native Cargo/Naga and runtime timing passed. DX12/DXC candidate also
 reached reflections-ready at the same site, with two 120-frame windows:
 Prepare 1.208 ms, full Direct 1.648 ms. Prepare pipeline reported 7.348 s
-in that launch, not a clean-cache test. No matched DX12 baseline yet.
+in that launch, not a clean-cache test. Matched default DX12/DXC launch
+without the budget: Prepare 12.678/13.046 ms, all Direct 13.176/13.537 ms.
+This is one stationary comparison at 640x400, not a whole-game FPS claim.
 HDR, sunrise, horizon, multiple views, WebGPU and cold startup remain unqualified.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
