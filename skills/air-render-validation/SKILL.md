@@ -30,6 +30,12 @@ is a different shader and visibility result, not a pure per-call timing
 or a valid replacement. Source reverted; do not distribute the temporary
 release executable. A correctness-preserving batched/bounded visibility
 method needs explicit sunrise, terrain-horizon and orbit image gates.
+Local terrain any-hit before the global query was also rejected for this
+site: two matched reflection-ready Prepare windows were 14.924/14.939 ms,
+versus 15.10-15.31 ms baseline. It skips global only on a confirmed local
+hit and repeats the local query on fallback. No matched image or repeat
+ABBA for this small timing difference. Candidate source removed; the
+last local release executable is an experimental artifact.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
