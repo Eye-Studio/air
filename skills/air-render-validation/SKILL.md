@@ -75,6 +75,13 @@ Same guarded release binary, Vulkan, fine stationary 640x400 Ray, reflections
 ready: Atmosphere 0.209-0.210 ms at 1.000, 13.238-13.444 ms at 1.001,
 and 13.219-13.245 ms at 4.000; full Direct stays about 5 ms in all arms.
 Prefer accelerating retained occlusion queries rather than moving the cliff.
+Rejected fallback experiment: compute unoccluded optical depth first, then
+skip the terrain ray only when its original candidate FP32 addition leaves
+all accumulated scatter channels unchanged. Same exposure-4 Vulkan launch:
+Atmosphere 12.873/12.733 ms vs 13.219/13.245 ms; Direct ~5.00 ms in both.
+This is a small unqualified difference, not relief of the frame-cost cliff.
+Candidate source removed; the local release executable used for this
+measurement is experimental. Do not treat it as the clean checkout.
 Discrete replays do not verify temporal history or live camera motion.
 Cross-backend control (opt-in on both): compare Vulkan and DX12/DXC at
 the buried horizon, +15 degrees. Of 256,000 pixels, 177 differ in primary
