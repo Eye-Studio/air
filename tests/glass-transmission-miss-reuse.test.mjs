@@ -1,8 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { applyGlassTransmissionMissReuseGraph } from '../tools/candidates/glass-transmission-miss-reuse.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const assembleScript = join(root, 'native/tools/assemble-shaders.mjs');
+const buildRs = join(root, 'native/build.rs');
+const RELIEF_PROFILE = 'world-dry-relief';
+const EXPAND = 'glass-expand.wgsl';
+
+function assembleToTemp(envExtra = {}) {
+  const outDir = mkdtempSync(join(tmpdir(), 'air-glass-miss-reuse-'));
+  const env = { ...process.env, ...envExtra };
+  for (const key of [
+    'AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE',
+    'AIR_GLASS_SKY_STAGE',
+    'AIR_NATIVE_RECONSTRUCTED_GLASS_QA',
+    'AIR_NATIVE_DIRECTIONAL_SHADOW_QA',
+  ]) {
+    if (!(key in envExtra)) delete env[key];
+  }
+  const result = spawnSync(process.execPath, [assembleScript, '--out-dir', outDir], {
+    cwd: root,
+    encoding: 'utf8',
+    windowsHide: true,
+    timeout: 180000,
+    env,
+  });
+  return { outDir, result };
+}
+
+function reliefGlass(catalog) {
+  return catalog.profiles.find((p) => p.id === RELIEF_PROFILE).graphs.find((g) => g.id === 'glass');
+}
 
 const { ray, manifest, builder, lightingBuilder, source } = await loadRayTransport('glass');
 const tiled = lightingBuilder.splitLightingStage(
@@ -133,4 +168,76 @@ test('actual dry GlassExpand module validates with Naga when harness is present'
   });
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('build.rs and assembler expose AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE opt-in', () => {
+  const build = readFileSync(buildRs, 'utf8');
+  assert.match(build, /cargo:rerun-if-env-changed=AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE/);
+  const assemble = readFileSync(assembleScript, 'utf8');
+  assert.match(assemble, /resolveGlassTransmissionMissReuseOptIn/);
+  assert.match(assemble, /glassTransmissionMissReuse: true/);
+});
+
+test('native export: default bytes preserved; opt-in changes only relief Glass expand', () => {
+  const baseline = assembleToTemp({});
+  const opted = assembleToTemp({ AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE: '1' });
+  const invalid = assembleToTemp({ AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE: '2' });
+  try {
+    assert.equal(baseline.result.status, 0, baseline.result.stderr || baseline.result.stdout);
+    assert.equal(opted.result.status, 0, opted.result.stderr || opted.result.stdout);
+    assert.notEqual(invalid.result.status, 0);
+    assert.match(`${invalid.result.stderr || ''}${invalid.result.stdout || ''}`,
+      /Invalid AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE/);
+
+    const baseCatalog = JSON.parse(readFileSync(join(baseline.outDir, 'ray-native-profiles.json'), 'utf8'));
+    const optCatalog = JSON.parse(readFileSync(join(opted.outDir, 'ray-native-profiles.json'), 'utf8'));
+    assert.deepEqual(reliefGlass(baseCatalog), reliefGlass(optCatalog),
+      'relief Glass manifest and stage descriptors must match');
+
+    const expandRel = `ray-profiles/${RELIEF_PROFILE}/${EXPAND}`;
+    const baseExpand = readFileSync(join(baseline.outDir, expandRel), 'utf8');
+    const optExpand = readFileSync(join(opted.outDir, expandRel), 'utf8');
+    assert.notEqual(baseExpand, optExpand);
+    assert.match(optExpand, /if \(leg\.hit\.t == -1\.0\)/);
+    assert.match(optExpand, /preparedTransmissionMissReuseApplied/);
+    const stagedExpand = 'ray-staged/glass-expand.wgsl';
+    assert.equal(readFileSync(join(opted.outDir, stagedExpand), 'utf8'),
+      readFileSync(join(baseline.outDir, stagedExpand), 'utf8'), 'staged catalog must stay baseline');
+    assert.equal(
+      readFileSync(join(baseline.outDir, `ray-profiles/world-dry/${EXPAND}`), 'utf8'),
+      readFileSync(join(opted.outDir, `ray-profiles/world-dry/${EXPAND}`), 'utf8'),
+      'world-dry must stay baseline',
+    );
+
+    const zero = assembleToTemp({ AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE: '0' });
+    try {
+      assert.equal(zero.result.status, 0, zero.result.stderr || zero.result.stdout);
+      assert.equal(
+        readFileSync(join(zero.outDir, expandRel), 'utf8'),
+        baseExpand,
+      );
+    } finally {
+      rmSync(zero.outDir, { recursive: true, force: true });
+    }
+  } finally {
+    rmSync(baseline.outDir, { recursive: true, force: true });
+    rmSync(opted.outDir, { recursive: true, force: true });
+    if (existsSync(invalid.outDir)) rmSync(invalid.outDir, { recursive: true, force: true });
+  }
+});
+
+test('native export rejects incompatible Glass Sky, reconstructed and directional QA', () => {
+  for (const [label, env] of [
+    ['Glass Sky', { AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE: '1', AIR_GLASS_SKY_STAGE: '1' }],
+    ['reconstructed Glass', { AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE: '1', AIR_NATIVE_RECONSTRUCTED_GLASS_QA: '1' }],
+    ['directional shadow', { AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE: '1', AIR_NATIVE_DIRECTIONAL_SHADOW_QA: '1' }],
+  ]) {
+    const run = assembleToTemp(env);
+    try {
+      assert.notEqual(run.result.status, 0, label);
+      assert.match(`${run.result.stderr || ''}${run.result.stdout || ''}`, /cannot be combined/i);
+    } finally {
+      rmSync(run.outDir, { recursive: true, force: true });
+    }
+  }
 });

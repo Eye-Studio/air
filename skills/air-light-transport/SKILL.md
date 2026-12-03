@@ -547,8 +547,14 @@ in `shaders/webgpu/ray-pass-manifest.js` + `ray-glass-transport-builder.js`
 Prepare already stores `traceSceneResult` at exit; Expand skips repeat
 `resolveSceneHit` when prepared `leg.hit.t == -1.0`, requeries for `t == 0` and
 other non-canonical negatives. Wet/6-stage/912BreconstructLeaf rejected; off
-bytes preserved. Native A/B harness stays in the isolated QA worktree; the
-shared option is not a browser setting or a native runtime switch.
+bytes preserved. Native export: `AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE=1` in
+`native/tools/assemble-shaders.mjs` passes the shared flag only for production
+`world-dry-relief` Glass (not staged catalog, not other profiles, not QA
+reconstruct/directional modules); unset/`0` preserves manifest bytes and stage
+descriptors; incompatible with `AIR_GLASS_SKY_STAGE=1`,
+`AIR_NATIVE_RECONSTRUCTED_GLASS_QA=1`, `AIR_NATIVE_DIRECTIONAL_SHADOW_QA=1`.
+`native/build.rs` reruns assembly on env change. Not a browser setting, runtime
+switch, or default ship path.
 RTX3060Ti640x400 paired glass median Δms: Vulkan -0.438272 aggregate -0.439808;
 DX12 -0.726528/-0.728160; HDR/primary exact per backend — encoder stages, not
 gameplay FPS; coordinator owns runtime/image gates.

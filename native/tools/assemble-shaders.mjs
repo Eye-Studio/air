@@ -262,6 +262,26 @@ if (directionalShadowQaOptIn && glassSkyStageOptIn) {
   throw new Error('Directional shadow QA cannot be combined with Glass Sky stage export');
 }
 
+/** Strict opt-in: unset/empty/0 baseline; 1 enables dry relief Glass transmission miss reuse only. */
+function resolveGlassTransmissionMissReuseOptIn() {
+  const raw = process.env.AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE;
+  if (raw === undefined || raw === '' || raw === '0') return false;
+  if (raw === '1') return true;
+  throw new Error(
+    `Invalid AIR_NATIVE_GLASS_TRANSMISSION_MISS_REUSE=${JSON.stringify(raw)}; expected unset, 0, or 1`,
+  );
+}
+const glassTransmissionMissReuseOptIn = resolveGlassTransmissionMissReuseOptIn();
+if (glassTransmissionMissReuseOptIn && glassSkyStageOptIn) {
+  throw new Error('Glass transmission miss reuse cannot be combined with Glass Sky stage export');
+}
+if (glassTransmissionMissReuseOptIn && reconstructedGlassQA === '1') {
+  throw new Error('Glass transmission miss reuse cannot be combined with reconstructed Glass QA');
+}
+if (glassTransmissionMissReuseOptIn && directionalShadowQaOptIn) {
+  throw new Error('Glass transmission miss reuse cannot be combined with directional shadow QA');
+}
+
 /**
  * Same params for Glass builder and stage getter.
  * Select by authored water capability, never by a scene/profile name.
@@ -789,7 +809,12 @@ for (const profile of NATIVE_PROFILES) {
 
   const graphs = [];
   for (const contract of STAGE_CONTRACTS) {
-    const graphParams = resolveContractParams(contract, params);
+    let graphParams = resolveContractParams(contract, params);
+    if (glassTransmissionMissReuseOptIn
+        && profile.id === 'world-dry-relief'
+        && contract.id === 'glass') {
+      graphParams = { ...graphParams, glassTransmissionMissReuse: true };
+    }
     const stageList = resolveContractStages(contract, graphParams);
     const reconstructed = reconstructedGlassQA === '1'
       && profile.id === 'world-dry-relief' && contract.id === 'glass';
@@ -821,7 +846,8 @@ for (const profile of NATIVE_PROFILES) {
     }
     if (profile.id === 'world-dry-relief' && contract.id === 'glass') {
       const compact = manifest.buildGlassTransportWGSL(
-        ray, { ...graphParams, glassSkyStage: false }, { reconstructLeaf: true },
+        ray, { ...graphParams, glassSkyStage: false, glassTransmissionMissReuse: false },
+        { reconstructLeaf: true },
       );
       if (compact.manifest.bytesPerPixel !== 912) throw Error('Unexpected Glass QA stride');
       for (const [file, source] of Object.entries(compact.files)) {
