@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+Native DX12 warmup QA (`d0872e1d7`, RTX 3060 Ti): Orbit reached base and
+reflection readiness; Glass Solar Lighting took 9.12 s and Specular Solar
+Lighting 7.15 s. `M` returned the dedicated QA window to the menu. The
+Lake click followed by immediate Escape did not log a new warmup, and
+the QA process exited. This is not a cancellation or crash reproduction:
+Escape returns to the menu in Loading but exits from uncaptured Menu.
+For acceptance, confirm a different profile has started compiling before
+sending Escape, then check the next stage was skipped and re-entry succeeds.
+No cold-cache or FPS conclusion from this run.
+
 Full goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
 Reported browser Rocket/Earth3FPS remains OPEN. Do not substitute frozenGPU
 measurements or early preview for ordinary performance/platform acceptance.
