@@ -28,9 +28,12 @@ Opt-in witness (default production rate `0` in `liquid-frame.wgsl`):
   pass at the chosen scale, or the helper keeps the projected velocity (never adds
   tangential energy on a stationary floor, never accepts inward motion). Canonical
   `glassFail` remains for invalid floor packets, missing features, or clearance fail.
-- Browser admission patches only `LIQUID_FLOOR_WALL_DRAG_PER_S` via
-  `enableFloorWallDragWitness` in `tests/glass-pour-gpu.mjs` (`floorWallDrag=1`,
-  rate `12` /s). Canonical `liquid-glass-contact.wgsl` is untouched.
+- Browser admission: `glassFloorWallDrag=1` on the production Glass host
+  (`env/browser/glass-liquid.mjs`) and the dense-pour diagnostic share
+  `resolveFloorWallDragAdmission` / `applyFloorWallDragFrameSource` in
+  `engine/water/liquid-floor-wall-drag.mjs`; `createGlassLiquidRuntime` patches
+  `liquid-frame.wgsl` once at authored `12` /s. Canonical `liquid-glass-contact.wgsl`
+  is untouched.
 
 Floor wall drag is a **boundary dissipation model**, not proof of cohesion,
 wetting, conserved visible volume, or physical puddle formation.
@@ -39,11 +42,11 @@ wetting, conserved visible volume, or physical puddle formation.
 
 Control A (production drag off):
 
-`http://127.0.0.1:4188/tests/glass-pour-gpu.html?floorWallDrag=0`
+`http://127.0.0.1:4188/tests/glass-pour-gpu.html?glassFloorWallDrag=0`
 
 Candidate B (witness drag on):
 
-`http://127.0.0.1:4188/tests/glass-pour-gpu.html?floorWallDrag=1`
+`http://127.0.0.1:4188/tests/glass-pour-gpu.html?glassFloorWallDrag=1`
 
 Compare checkpoint `onFloor`, `centersUnderIso`, `occupiedNodes`, and frame
 shader hash for `frame` at frames 0/29/109/159/239. Coordinator acceptance

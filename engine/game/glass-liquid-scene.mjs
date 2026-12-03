@@ -3,6 +3,7 @@ import { seedVesselLiquid } from '../water/particle-seed.mjs';
 import { packLiquidMotionParameters } from '../water/motion-packet.mjs';
 import { packLiquidVesselState } from '../water/vessel-gpu-state.mjs';
 import { createLiquidSurfaceSpec } from '../water/surface-field.mjs';
+import { FLOOR_WALL_DRAG_AUTHORED_PER_S } from '../water/liquid-floor-wall-drag.mjs';
 
 /** Authored small-volume scene data, shared by hosts; not a second fluid solver. */
 export function createGlassLiquidScene({ origin = { x: 0, y: 0, z: 0 }, floorY = -.01, surfaceTension = false } = {}) {
@@ -29,6 +30,7 @@ export function createGlassLiquidScene({ origin = { x: 0, y: 0, z: 0 }, floorY =
     radius: seed.radius, tolerance: 1e-5, fixedStep: 1 / 120,
     // Opt-in fixed-pitch spill-domain growth; host must pass this into the runtime.
     surfaceRuntime: Object.freeze({ fitSurfaceDomain: true, growDomain: true, nodeCapacity: 1048576 }),
+    floorWallDrag: Object.freeze({ defaultPerS: 0, authoredOptInPerS: FLOOR_WALL_DRAG_AUTHORED_PER_S }),
     camera: Object.freeze({ position: Object.freeze([.18, .16, .22]), target: Object.freeze([0, .05, 0]) }),
   };
 }
