@@ -25,6 +25,11 @@ selects the actual Orbit profile and binds its global relief packet.
 RTX 3060 Ti Vulkan verified 221 ring pixels and identical color/focus/Glass
 buffers with and without Specular execution under matching OFF uniforms;
 the bypass left poisoned Specular untouched and emitter recovery passed.
+Windows release `1a0c55058`, DX12/DXC: ordinary `--scene earth` and
+`--scene rocket` both entered `world-dry`, reached revision 1 at 640x400,
+and had no `compiling glass` rows and zero Glass GPU time. Specular was
+1.40-1.44 ms on Earth and 0.86 ms on the launch pad. This is a startup
+and demand smoke test, not a launch simulation or cross-platform FPS gate.
 
 Native shader build ownership: Cargo invokes the shared assembler with
 `--out-dir` pointing at its own `OUT_DIR/air-shaders`. Naga validators,
