@@ -66,6 +66,14 @@ impl SceneRequirements {
 }
 
 impl ShaderProfile {
+    /// Earth (Planet) and Orbit share indexed BMNG binding 5; single physical layer only.
+    pub fn native_indexed_bmng_imagery(scene: &ActiveScene) -> bool {
+        matches!(
+            scene.kind(),
+            GameSceneKind::Planet | GameSceneKind::Orbit
+        ) && !scene.use_lab_materials()
+    }
+
     pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
@@ -289,6 +297,16 @@ mod tests {
         for count in [1, u32::MAX] {
             assert_eq!(ShaderProfile::for_scene(&scene, count), ShaderProfile::Full);
         }
+    }
+
+    #[test]
+    fn native_indexed_bmng_targets_planet_and_orbit_only() {
+        let planet = ActiveScene::new(GameSceneKind::Planet);
+        let orbit = ActiveScene::new(GameSceneKind::Orbit);
+        let lab = ActiveScene::new(GameSceneKind::LabRoom);
+        assert!(ShaderProfile::native_indexed_bmng_imagery(&planet));
+        assert!(ShaderProfile::native_indexed_bmng_imagery(&orbit));
+        assert!(!ShaderProfile::native_indexed_bmng_imagery(&lab));
     }
 
     #[test]

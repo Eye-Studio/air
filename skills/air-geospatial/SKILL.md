@@ -118,6 +118,22 @@ fine/point/photo streaming or detail parity. Native Earth retains authored local
 DEM; global-field Earth/Jolt migration and detailed owner integration need their
 own acceptance. Do not revive older claims that
 Orbit has no terrain or treat shared WGSL/export tests as native gameplay proof.
+
+**Native indexed BMNG (release QA, single layer):** `native/src/world/indexed_bmng_imagery*.rs`
+verify CPU pyramid admission; `indexed_bmng_imagery_residency_host.rs` + `renderer.rs`
+publish layer 0 of binding 5 and pack `terrain_tile` + cleared `bmngTerrainBlend` tail
+(528 B ABI). **Split read-only roots:** `AIR_NATIVE_BMNG_DATA_ROOT` (absolute, tiles-lod
+pyramid only) via `native_bmng_data_root()`; packaged spawn overview quartet via
+`native_packaged_imagery_root()` (repo `assets/world/imagery/`, never the external BMNG
+install). Renderer does not hardcode QA drive letters; env unset falls back to packaged
+root for both. Camera nadir uses `body_fixed_geodetic_degrees` and z7 2×2
+`imagery_window_at_z7`. One decode worker, session + wanted key gate; scene change never
+joins an unfinished worker (non-blocking drain/try_recv). `current_layer0_upload` keeps
+texels and bounds paired. CPU test `native_publication_path_updates_terrain_tile_and_layer0_cpu`
+exercises external BMNG + packaged overview concurrently; GPU HDR witness
+`native_publication_changes_hdr_primary_center` requires `AIR_NATIVE_BMNG_DATA_ROOT` and
+`AIR_GPU_BACKEND`, uses production `ProTransportPass::required_features()` / `aggregate_limits()`,
+before/inside/outside HDR compare — NOT browser crossfade/two-layer parity.
 Use [native transfer](../../docs/global-relief-native-transfer-2026-11-06.md),
 [embedded loader](../../docs/native-default-relief-loader-2026-11-06.md),
 [GPU storage](../../docs/native-global-relief-storage-2026-11-06.md) and
