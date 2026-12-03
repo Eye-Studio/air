@@ -146,6 +146,17 @@ impl App {
         self.prepare_scene_load(ActiveScene::new(kind));
     }
 
+    fn initial_scene_settings(scene: &ActiveScene) -> Settings {
+        let settings = scene.default_settings();
+        #[cfg(feature = "native-jolt")]
+        if matches!(scene, ActiveScene::Planet(p) if p.terrain.as_ref().is_some_and(|t| t.contact_center.is_some()))
+            && std::env::var("AIR_QA_ETOPO_NO_ATMOSPHERE").as_deref() == Ok("1")
+        {
+            return Settings { enable_atmosphere: false, ..settings };
+        }
+        settings
+    }
+
     fn prepare_scene_load(&mut self, scene: ActiveScene) {
         #[cfg(feature = "native-jolt")]
         {
@@ -153,7 +164,7 @@ impl App {
             self.next_contact_request = Instant::now();
         }
         self.input.reset_touch();
-        let settings = scene.default_settings();
+        let settings = Self::initial_scene_settings(&scene);
         if let Some(gpu) = self.gpu.as_mut() {
             if let Err(error) = gpu.load_scene(&scene, &settings) {
                 log::error!("Scene data admission: {error}");
@@ -175,7 +186,7 @@ impl App {
     fn finish_enter_scene(&mut self, scene: ActiveScene) {
         self.input.reset_touch();
         let kind = scene.kind();
-        self.settings = scene.default_settings();
+        self.settings = Self::initial_scene_settings(&scene);
         self.camera = scene.default_camera();
         self.gameplay_error = None;
         self.rocket = None;

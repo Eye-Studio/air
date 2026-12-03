@@ -16,6 +16,12 @@ samples were 15.208 and 15.200 ms versus 14.896 and 15.197 ms baseline.
 Candidate source removed; the local release executable used for that run
 contains the experiment, not the clean checkout. Measure primary miss sky
 work separately from surface atmosphere before further relief changes.
+Same-binary atmosphere on/off/on at this site (two 120-frame windows per
+run, reflections ready): Direct Prepare 15.10/15.19 -> 0.186/0.186 ->
+15.13/15.31 ms; finite surface atmosphere stage 0.20 -> 0.028 -> 0.20 ms.
+Use `AIR_QA_ETOPO_NO_ATMOSPHERE=1` for the middle run, not as a performance
+fix. This isolates the primary-miss atmospheric sky branch, not the
+individual scattering and solar occlusion operations within it.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros
