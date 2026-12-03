@@ -58,6 +58,10 @@ DX12/DXC same fixed capture: 15/10/6 RGB pixels differ, at most one FP16 step
 each. Absolute maxima 1.22e-4/6.10e-5/1.95e-3; 1/0/6 pixels exceed 1e-4
 after quantization. Compare with `node tools/compare-etopo-hdr.mjs BASE CANDIDATE`.
 Motion, multiple viewpoints, WebGPU and cold startup remain unqualified.
+The common Direct graph now owns this opt-in. The browser Earth URL accepts
+`primarySkyBudgetQA=1`; only scalar, dry, global-relief, cloud-transport-off
+banks can change. Web source routing tests and native Cargo/Naga pass; no
+browser HDR/FPS claim until an actual WebGPU comparison runs.
 
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
 measured passes before CPU readback validation; log clocks. Quantized zeros

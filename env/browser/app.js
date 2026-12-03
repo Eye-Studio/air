@@ -1772,6 +1772,8 @@ async function initRHI() {
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
+    primarySkyBudgetQA: ACTIVE_SCENE === 'earth' && !precisionQA
+      && new URLSearchParams(location.search).get('primarySkyBudgetQA') === '1',
     atmosphereQueryBudget: ACTIVE_SCENE === 'earth' && planetReliefPolicy.global
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'

@@ -276,7 +276,7 @@ async function createWebGPURHI(canvas, {
     maxSpheres, maxBoxes = 32, maxLineLights = 8,
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
-    progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0,
+    progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0, primarySkyBudgetQA = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
@@ -501,7 +501,7 @@ async function createWebGPURHI(canvas, {
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
-      sunLensTransmission: staticSunShadows, atmosphereQueryBudget,
+      sunLensTransmission: staticSunShadows, atmosphereQueryBudget, primarySkyBudgetQA,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.

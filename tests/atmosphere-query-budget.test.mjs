@@ -21,6 +21,19 @@ test('primary miss budget changes only the sky scattering call',()=>{
   assert.equal(build(input,0,{primaryMiss:true}),input);
   assert.throws(()=>build(source,1e-4,{primaryMiss:true}));
 });
+test('shared Direct graph applies the QA budget only to eligible Prepare modules',()=>{
+  const params={maxSpheres:32,worldGeometry:true,globalRelief:true,primaryWater:false,proPrimarySkyMiss:true};
+  const graph=p=>h.manifest.buildDirectTransportWGSL(ray,p);
+  const control=graph(params), selected=graph({...params,primarySkyBudgetQA:true});
+  assert.deepEqual(selected.manifest,control.manifest);
+  assert.deepEqual(Object.keys(selected.files).filter(file=>selected.files[file]!==control.files[file]),
+    ['direct-prepare.wgsl']);
+  assert.match(selected.files['direct-prepare.wgsl'],/fn integrateAtmosphereSegmentBounded\(/);
+  for(const opt of [{globalRelief:false},{primaryWater:true},{cloudTransport:true},
+    {proPrimarySkyMiss:false},{primarySkyDeferred:true}]) {
+    assert.deepEqual(graph({...params,...opt,primarySkyBudgetQA:true}).files,graph({...params,...opt}).files);
+  }
+});
 test('default is exact; opt-in changes only finite primary call and adds no bindings or density budget changes',()=>{
   assert.equal(build(source,0),source);
   const out=build(source,1e-4),fn=n=>h.builder.functionRange(out,n).text;

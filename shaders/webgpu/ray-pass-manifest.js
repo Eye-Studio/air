@@ -574,8 +574,18 @@
       buildRayPassWGSL(ray, 'direct', params), { primaryWater: params?.primaryWater }));
     const lighting = window.EngineLightingStageBuilder;
     const split = lighting.splitSolarVisibility(lighting.splitLightingStage(graph, 'direct'), 'direct');
-    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split,
-      { primarySkyDeferred: primarySkyDeferred(params) }) : split, params);
+    const deferred = primarySkyDeferred(params);
+    const result = finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split,
+      { primarySkyDeferred: deferred }) : split, params);
+    if (params?.primarySkyBudgetQA === true && params.worldGeometry === true
+        && params.globalRelief === true && params.primaryWater === false
+        && params.cloudTransport !== true && params.proPrimarySkyMiss === true && !deferred) {
+      const file = 'direct-prepare.wgsl';
+      const budget = window.EngineAtmosphereQueryBudget;
+      result.files[file] = window.EngineWgslModuleSelector.selectStageModuleSource(
+        budget.build(result.files[file], budget.DEFAULT_ERROR, { primaryMiss: true }), result.manifest.entryPoint);
+    }
+    return result;
   }
 
   function buildGlossyTransportWGSL(ray, params) {

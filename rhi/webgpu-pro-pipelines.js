@@ -315,7 +315,7 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
-    const { atmosphereQueryBudget = 0 } = options;
+    const { atmosphereQueryBudget = 0, primarySkyBudgetQA = false } = options;
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
     const pointSampleFusion = options.pointSampleFusion !== false;
@@ -444,6 +444,7 @@
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
       const graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+        primarySkyBudgetQA,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
         globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
