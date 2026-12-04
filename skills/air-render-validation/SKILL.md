@@ -3,6 +3,16 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Rocket RGB atmosphere same-frame HDR QA (2026-12-04, QA-only): internal gate and
+numbers in ../../docs/aerial-same-frame-hdr-2026-10-31.md (Observed Rocket RGB QA
+HDR). Matched `ae94b67a0` tab plus three-file `16694a9a0` overlay only; RTX 3060 Ti
+Chrome WebGPU 1097×570. Follow t=5 s pose: `single-point-v3` serial13589 and pair
+schema4 serial23920 PASS provisional RGB (max rel ~0.09%, abs 2.4414e-4, 625290 px,
+zero fails); separate stationary pad pair-schema4 A/B/A records field produce+resolve
+on B. Not release, default behavior, or render FPS; forty-six CPU/Naga tests passed
+this milestone (this skill text did not rerun GPU). `aerialCompare` follow capture
+can force private HDR when `bodyCoverage=0` blocks ordinary field admission.
+
 Rocket trace pair browser oracle seam (2026-12-04, source/Node only):
 ../../docs/rocket-trace-browser-oracle.md.
 Loopback `scene=rocket&rocketTracePairOracle=1` (capture-only; `framePerf` optional

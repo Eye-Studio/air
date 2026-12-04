@@ -112,12 +112,45 @@ this delivery does not repeat that pad capture).
 | Same ascent pose | `point-pair-v3-v4` schema 4 | 11670 | FAIL | 1.309707% | 49739 |
 
 Pad stationary observation stays within the provisional budget. After five
-seconds of sustained thrust on a paused follow-camera pose, both active relief
-inputs exceed the same budget by similar margins. That pattern matches shared
-view content (ascent altitude, body/plume/smoke in frame) more than a single
-bank-specific transport bug, but this capture alone does not isolate which
-contributor dominates. Field default admission remains OFF. No promotion,
-deploy, or repeat of the stationary pad HDR capture in this batch.
+seconds of sustained thrust on a paused follow-camera pose **without** the RGB
+transmission overlay, both active relief inputs exceed the same budget (table
+above). Field default admission remains OFF. No promotion or deploy from this
+baseline checkout alone.
+
+## Observed Rocket RGB QA HDR (2026-12-04)
+
+**Scope:** matched `ae94b67a0` browser snapshot with **only** the three-source-file
+RGB transmission overlay from `16694a9a0`; RTX 3060 Ti Chrome WebGPU loopback,
+1097×570 (625290 pixels/capture), `aerialCompare=1`. Compares stored canonical
+versus field `rgba16float` HDR before tonemapping on the same real frame inputs.
+QA candidate only: field admission stays OFF in production defaults,
+presentation/readback contracts unchanged, no render-output FPS claim.
+
+**Follow-camera ascent** (paused pose, thrust t=5.00 s, HUD altitude 542.19 m,
+80 smoke particles, camera height 577.5133 m):
+
+| Active input | Frame serial | Gate | Max relative RGB | Max absolute RGB | Failed RGB |
+| --- | --- | --- | --- | --- | --- |
+| `single-point-v3` | 13589 | PASS | 0.0914913% | 0.000244140625 | 0 |
+| `point-pair-v3-v4` schema 4 | 23920 | PASS | 0.094162% | 0.000244140625 | 0 |
+
+Predeclared per-component budget unchanged; finite RGBA; zero failed components.
+Does **not** retract the earlier ascent FAIL rows on bare `ae94b67a0`; does **not**
+prove continuous motion, stereo, smoke correctness, or useful-view cost admission.
+
+**Stationary pad** (separate capture, active `point-pair-v3-v4` schema 4,
+`focus=true`): A/B/A with field produce and resolve GPU timings on the middle
+leg only. Whole-frame GPU median/p95 ms over n=120: 52.36/54.33 (A),
+43.68/45.55 (B), 52.23/54.07 (A2). Canonical atmosphere pass median 18.09 ms on
+A and A2 (field OFF); on B field produce 2.95 ms and resolve 7.41 ms. Diagnostic
+capture work; not foreground FPS or rollout evidence.
+
+**Hook:** follow-frame aerial comparison may force private canonical/field HDR
+outputs even when `bodyCoverage=0` would reject ordinary adaptive field
+admission—parity instrumentation only, not enabled default behavior.
+
+**Source checks (this milestone):** forty-six CPU/Naga tests passed; this docs
+batch did not rerun build, browser GPU, or archive raw HDR planes.
 
 ## QA RGB Transmission Plane (2026-12-04)
 
@@ -143,18 +176,16 @@ planes on **sampled** `texture_2d` bindings (scene group already has float
 textures) or a quarter **storage buffer**—not a second storage texture on group
 1. `prepareAerialField` rejects when the device limit is below **8**.
 
-Ascent HDR FAIL on both relief inputs (serials 5769/11670) is **not** claimed
-fixed until a measured same-frame Rocket capture passes the predeclared gate.
+Without the RGB transmission plane, ascent HDR FAIL on both relief inputs
+(serials 5769/11670) remains the `ae94b67a0` baseline observation. A **QA-only**
+three-file overlay from `16694a9a0` on the matched browser snapshot now passes
+the same provisional gate on the follow-camera ascent pose below; that is isolated
+candidate evidence, not default admission, deploy, or release behavior.
 
-**Next distinct approach (decision evidence):** one matched ascent-altitude pose
-with thrust off and zero live smoke particles, holding camera near 577.513 m, to
-see whether HDR excess persists without particle-heavy content—without treating
-the result as a smoke simulation acceptance test. If parity recovers, follow with
-targeted transport diffs between `single-point-v3` and `point-pair-v3-v4` leaf
-modules already listed in `docs/agent-status.md`; if it does not, defer further
-HDR escalation until scene-input parity is understood. Pair-only automatic
-preparation/current-view admission remains a separate open cost gate, not a
-substitute for this HDR isolation.
+**Next distinct approach (decision evidence):** thrust-off / zero-smoke isolation
+at ~577.513 m remains useful to separate particle-heavy view content from
+transport; pair-only automatic preparation/current-view admission remains a
+separate open cost gate, not a substitute for HDR or useful-view cost acceptance.
 
 ## UI Fix And Next Gate
 
@@ -166,10 +197,11 @@ settings button clicked successfully. No GPU/game starts in that fixture;
 post-fix full GPU captures not repeated.
 
 Observed Earth mono HDR gate POSITIVE at05ea, not universal default admission.
-Rocket pad (406.389 m, serial5208) also PASS under the same provisional budget
-at1097×570; ascent with smoke FAIL on both relief inputs (serials5769/11670).
-Next missing release gates remain useful-view cost admission (especially
-sky-heavy inside-shell), scoped ordinary policy with safe history publication,
-and Rocket ascent HDR isolation per the section above—not another unchanged05ea
-Earth capture, old ground C/R/C, or a repeat pad HDR capture. Public runtime
-stays3745; candidate is working-branch only.
+Rocket pad (406.389 m, serial5208) PASS on bare `ae94b67a0`; ascent with smoke
+FAIL there (serials5769/11670) but PASS under the QA RGB overlay on follow-camera
+serials13589/23920 (evidence above, not shipped). Next missing release gates
+remain useful-view cost admission (especially sky-heavy inside-shell), scoped
+ordinary policy with safe history publication, thrust-off/smoke isolation, and
+continuous-motion proof—not another unchanged05ea Earth capture, old ground C/R/C,
+or treating QA HDR as default enablement. Public runtime stays3745; RGB overlay
+is working-branch only.
