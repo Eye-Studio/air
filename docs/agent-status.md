@@ -11,6 +11,13 @@ Direct Lighting 79.088 s, Direct Solar Visibility 10.038 s. After preview,
 ms, Atmosphere 7.86/8.39 ms. Reflections and the pair bank were not yet
 ready. Same-revision regional-only pre-reflection GPU median was 16.78 ms;
 this comparison is not a cache-controlled launch or displayed FPS result.
+The pair Trace was still queued after 317.4 s, not compiling. The active
+reflection chain recorded Glass Lighting 87.495 s, Glass Solar Lighting
+50.511 s, and Specular Lighting 89.003 s. Specular Solar Lighting was still
+running at 34.7 s; active GPU frame median 22.94 ms. The scheduling experiment
+`rocket-relief-compile-fairness-qa-ff43b93b` remains isolated: 27 host tests
+pass, but a cancelled lease can consume its queued fairness slot before the
+existing `assertWanted` rejects it without a driver call. No promotion.
 
 2026-12-04 ordinary Rocket Chrome, local source `49224d2d1` plus docs,
 Ray/free 1097x570 at scale 2, stationary pad, `regional-v1`, point host
