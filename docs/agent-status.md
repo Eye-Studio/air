@@ -17,6 +17,12 @@ verified 513x513 grids straddling longitude zero. Their origins differ by
 equal. The distinct extents are not duplicates. A single rectangular 738x513
 storage candidate can preserve their samples, but pair moat, edge blending,
 normal/first-hit and actor collision semantics must be checked separately.
+Naive union as a single point field was rejected. CPU oracle with verified
+GLO-30 and the existing ETOPO fine parent found 16 sampled heights outside
+0.0001 m tolerance (including a 0.5431 m moat witness); selected rays matched
+within 0.05 m, which does not establish surface equivalence. A separate flat
+340 m parent control diverged by 1.6131 m at the actor boundary. Preserve the
+original two weights and actor moat even if storage is deduplicated.
 
 2026-12-04 local Rocket with verified Copernicus GLO-30 `terrain/16/2880/1072`
 on the same source revision, stationary 1097x570 Ray/free, scale 2. HUD
