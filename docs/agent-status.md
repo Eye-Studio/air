@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+2026-12-04 Rocket manual field after liftoff: at simulation t=5.00 s,
+Rocket HUD altitude 542.19 m, 71.19 m/s, engine on, 80 smoke particles,
+follow view, paused on one simulation pose, schema 4 and 1097x570 render.
+Field then canonical, 120 samples each: GPU median/p95 41.06/45.15 then
+45.42/46.73 ms. No console errors; cropped body and plume visually similar.
+Not HDR proof or full smoke trail/continuous flight acceptance. QA tab closed
+after the test; no user tab touched. Next candidate is pair-only automatic
+preparation and current-view admission; the first lifecycle patch was rejected
+because a veto returned `false` but still set the owner's active state.
+
 2026-12-04 Rocket atmosphere A/B/A, QA commit `5115184e2`:
 local Chrome RTX 3060 Ti, stationary pad camera, clear dry pair schema 4,
 1097x570 render / 2195x1140 display, three 120-frame windows. GPU frame
