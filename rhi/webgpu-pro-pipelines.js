@@ -185,7 +185,7 @@
     ];
   }
 
-  function createCompilerAdmission({ canStartBackground, assertOpen }) {
+  function createCompilerAdmission({ canStartBackground, assertOpen, pickQueuedIndex, onOptionalReflectionLeafComplete }) {
     const queued = [], live = new Set();
     let running = false, stopped = false, scheduled = false;
     const notify = () => {
@@ -193,15 +193,20 @@
       scheduled = true;
       Promise.resolve().then(() => { scheduled = false; pump(); });
     };
+    function defaultPick() {
+      let index = queued.findIndex(job => !job.isBackground());
+      if (index < 0) {
+        if (!canStartBackground()) return -1;
+        index = 0;
+      }
+      return index;
+    }
     function pump() {
       if (running || stopped || !queued.length) return;
       let index;
       try {
-        index = queued.findIndex(job => !job.isBackground());
-        if (index < 0) {
-          if (!canStartBackground()) return;
-          index = 0;
-        }
+        index = typeof pickQueuedIndex === 'function' ? pickQueuedIndex(queued) : defaultPick();
+        if (index < 0) return;
       } catch (error) {
         for (const job of queued.splice(0)) job.reject(error);
         return;
@@ -212,13 +217,19 @@
         if (stopped) throw Error('Pro renderer disposed');
         assertOpen();
         return job.work();
-      }).then(job.resolve, job.reject).finally(() => { running = false; notify(); });
+      }).then(job.resolve, job.reject).finally(() => {
+        running = false;
+        if (job.optionalReflectionLeaf) onOptionalReflectionLeafComplete?.();
+        notify();
+      });
     }
     return Object.freeze({
-      enqueue(work, { isBackground = () => false } = {}) {
+      enqueue(work, { isBackground = () => false, optionalReflectionLeaf = false, reliefCompileFairness = false } = {}) {
         if (typeof work !== 'function' || typeof isBackground !== 'function') throw TypeError('Compiler admission job');
         if (stopped) return Promise.reject(Error('Pro renderer disposed'));
-        const promise = new Promise((resolve, reject) => { queued.push({ work, isBackground, resolve, reject }); });
+        const promise = new Promise((resolve, reject) => {
+          queued.push({ work, isBackground, optionalReflectionLeaf, reliefCompileFairness, resolve, reject });
+        });
         live.add(promise);
         promise.then(() => live.delete(promise), () => live.delete(promise));
         notify(); return promise;
@@ -315,7 +326,8 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
-    const { atmosphereQueryBudget = 0, primarySkyBudgetQA = false, regionalAtmosphereDirectionalQA = false } = options;
+    const { atmosphereQueryBudget = 0, primarySkyBudgetQA = false, regionalAtmosphereDirectionalQA = false,
+      rocketReliefCompileFairnessQA = false } = options;
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
     const pointSampleFusion = options.pointSampleFusion !== false;
@@ -357,6 +369,10 @@
     if (typeof regionalAtmosphereDirectionalQA !== 'boolean'
         || regionalAtmosphereDirectionalQA && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
       throw TypeError('Regional atmosphere directional QA requires dry global relief');
+    }
+    if (typeof rocketReliefCompileFairnessQA !== 'boolean'
+        || rocketReliefCompileFairnessQA && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
+      throw TypeError('Rocket relief compile fairness QA requires dry global relief');
     }
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
@@ -401,12 +417,40 @@
     let activeBank = bankFor(reliefSourceCapability, cloudTransport);
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
+    const reliefConsumers = new Map();
     const foregroundPreparations = new Set();
     let transmissionObserved = !lazyPrimaryTransmission;
     const foregroundBlocked = () => !transmissionObserved || foregroundPreparations.size > 0;
+    const reflectionTransportOwners = new Set(reflectionPassOrder);
+    let reflectionFairnessSlotPending = false;
+  const canStartBackgroundCompile = () => !foregroundBlocked();
+  const reliefCompileFairnessEligible = () => transmissionObserved
+    && (!corePreparation || corePreparation.isReady())
+    && (reliefConsumers.get('point-pair-v3-v4') ?? 0) > 0;
+  const pickQueuedIndex = rocketReliefCompileFairnessQA ? queued => {
+    if (reflectionFairnessSlotPending) {
+      const fairness = queued.findIndex(job => job.reliefCompileFairness);
+      if (fairness >= 0) {
+        reflectionFairnessSlotPending = false;
+        return fairness;
+      }
+      reflectionFairnessSlotPending = false;
+    }
+    let index = queued.findIndex(job => !job.isBackground());
+    if (index < 0) {
+      if (!canStartBackgroundCompile()) return -1;
+      index = 0;
+    }
+    return index;
+  } : undefined;
+    let corePreparation = null;
     const compilerAdmission = createCompilerAdmission({
-      canStartBackground: () => !foregroundBlocked(),
+      canStartBackground: canStartBackgroundCompile,
       assertOpen() { signal?.throwIfAborted(); if (compilationStopped) throw Error('Pro renderer disposed'); },
+      pickQueuedIndex,
+      onOptionalReflectionLeafComplete: rocketReliefCompileFairnessQA ? () => {
+        if (reliefCompileFairnessEligible()) reflectionFairnessSlotPending = true;
+      } : undefined,
     });
     const onCompilerAbort = () => compilerAdmission.stop();
     signal?.addEventListener('abort', onCompilerAbort, { once: true });
@@ -424,7 +468,7 @@
       finally { foregroundPreparations.delete(token); compilerAdmission.notify(); }
     }
     let cloudDemand = cloudTransport, cloudUpgrade = null, cloudReady = false, cloudFailure = null;
-    const reliefUpgrades = new Map(), reliefFailures = new Map(), reliefConsumers = new Map();
+    const reliefUpgrades = new Map(), reliefFailures = new Map();
     let reliefPublication = 0, reliefRequested = null;
     let reliefHistoryPending = false;
     let aerialFieldEnabled = false;
@@ -675,7 +719,13 @@
         notePreparation(bank, passId, 'ready');
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
-      }, { isBackground: () => !compilerPriorityIsForeground(priority) && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability) });
+      }, {
+        isBackground: () => !compilerPriorityIsForeground(priority) && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability),
+        optionalReflectionLeaf: rocketReliefCompileFairnessQA && bank === activeBank
+          && (reflectionTransportOwners.has(passId) || reflectionTransportOwners.has(stageOwner(passId)?.[0])),
+        reliefCompileFairness: rocketReliefCompileFairnessQA && bank.reliefSourceCapability === 'point-pair-v3-v4'
+          && bank !== activeBank && reliefCompileFairnessEligible(),
+      });
       // Failed optional stages remain explicitly retryable without poisoning
       // admission for other requested features.
       return tracked();
@@ -686,7 +736,7 @@
       const failure = results.find(result => result.status === 'rejected');
       if (failure) throw failure.reason;
     });
-    const corePreparation = progressiveCore
+    corePreparation = progressiveCore
       ? window.EngineProgressiveCore.create({ prepare: prepareCanonicalCore, signal }) : null;
     if (corePreparation) {
       for (const id of ['trace', 'preview', 'output']) await compilePass(id);

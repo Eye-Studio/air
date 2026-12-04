@@ -659,6 +659,12 @@ Pro leaf compiler admission/primaryWater: docs/pro-compile-admission-and-water-2
 Queue only leaves, guard delayed callbacks and late publication, drain started
 work, retain explicit retry. Local Pro queue is not a device-global scheduler.
 Water capability is independent of ring glass; reject incompatible later frames.
+Loopback Rocket QA `framePerf=1&rocketReliefCompileFairnessQA=1` (`env/browser/app.js`
+→ `rhi/webgpu-pro-pipelines.js`): after canonical core ready and while a leased
+`point-pair-v3-v4` bank is preparing, one serialized background leaf may run
+between optional reflection leaf jobs; default foreground/background ordering and
+bank commit predicates unchanged. `tests/overview-relief-banks.test.mjs` covers
+ordering only, not browser GPU timing or FPS.
 
 Rigid world composition/lifetime: docs/rocket-menu-release-port-2026-10-25.md.
 Shared metric-hit snapshot and per-eye finish; preserve preliminary actor SSR.

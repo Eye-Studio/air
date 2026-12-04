@@ -352,3 +352,44 @@ test('menu shutdown releases a full cohort waiting for first observation without
   await flush();await api.stopCompilation();await rejected;
   assert.equal(f.calls.some(code=>code.startsWith('full/')),false);
 });
+
+test('default scheduling keeps leased point-pair trace behind the active optional reflection chain', async () => {
+  const f = fixture(), api = await f.create({ reliefSourceCapability: 'single-point-v3' });
+  const glassHold = deferred();
+  f.holds.set('single-point-v3/clear:glassPrepare', glassHold);
+  const pair = api.prepareReliefSourceCapability('point-pair-v3-v4');
+  const reflection = api.compileReflectionPasses({ skipGlossy: true, skipIndirect: true });
+  await eventually(() => f.calls.includes('single-point-v3/clear:glassPrepare'));
+  glassHold.resolve();
+  await eventually(() => f.calls.includes('single-point-v3/clear:glassExpand'));
+  const expandIdx = f.calls.indexOf('single-point-v3/clear:glassExpand');
+  const traceBeforeReflection = f.calls.indexOf('point-pair-v3-v4/clear:trace');
+  assert.ok(traceBeforeReflection < 0 || traceBeforeReflection > expandIdx);
+  await reflection;
+  await pair;
+  assert.ok(f.calls.includes('point-pair-v3-v4/clear:trace'));
+  await api.stopCompilation();
+});
+
+test('rocket relief compile fairness QA interleaves leased point-pair trace between reflection compiler leaves', async () => {
+  const f = fixture(), api = await f.create({
+    reliefSourceCapability: 'single-point-v3',
+    rocketReliefCompileFairnessQA: true,
+  });
+  const glassHold = deferred(), traceHold = deferred();
+  f.holds.set('single-point-v3/clear:glassPrepare', glassHold);
+  f.holds.set('point-pair-v3-v4/clear:trace', traceHold);
+  const pair = api.prepareReliefSourceCapability('point-pair-v3-v4');
+  const reflection = api.compileReflectionPasses({ skipGlossy: true, skipIndirect: true });
+  await eventually(() => f.calls.includes('single-point-v3/clear:glassPrepare'));
+  assert.equal(f.calls.includes('point-pair-v3-v4/clear:trace'), false);
+  glassHold.resolve();
+  await eventually(() => f.calls.includes('point-pair-v3-v4/clear:trace'));
+  const traceIdx = f.calls.indexOf('point-pair-v3-v4/clear:trace');
+  const expandIdx = f.calls.indexOf('single-point-v3/clear:glassExpand');
+  assert.ok(expandIdx < 0 || traceIdx < expandIdx);
+  traceHold.resolve();
+  await pair;
+  await reflection;
+  await api.stopCompilation();
+});
