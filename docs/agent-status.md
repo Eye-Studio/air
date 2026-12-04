@@ -2,6 +2,14 @@
 
 ## Goal And Release
 
+2026-12-04 captured adaptive timing follow-up: 24 alternating pairs with
+two warmups discarded per arm and correct even-sample median. Baseline
+2.818 ms, adaptive 3.703 ms; paired median delta +0.131 ms (12 slower,
+7 faster, 3 ties). Both 10,874 steps, zero retries, zero RGB drift.
+Off-control medians identical 0.721 ms. Results are noisy but still
+show no capture-side speed benefit; do not promote adaptive policy.
+Raw timings: `D:/AirBmngSeamQA/rocket-atmosphere-adaptive-35710-24rep/report.json`.
+
 2026-12-04 Dawn adaptive overrelax lab-only, bounded cooldown after
 consecutive rejects. Retry-heavy synthetic pose: 30,880 -> 22,197 steps,
 15,440 -> 6,757 retries, 13.238 -> 9.372 ms median (four samples/arm).

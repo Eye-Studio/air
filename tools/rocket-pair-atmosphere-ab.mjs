@@ -1184,8 +1184,13 @@ export async function run(argv) {
         ? Object.fromEntries(frameControls.map(c => [
           c.id, Object.fromEntries((relaxCompare ? compareArms : ['pair', 'single']).map(arm => [arm, null])),
         ])) : null;
+      const requestedCapturedReplicates = Number(process.env.AIR_ROCKET_REPLAY_REPLICATES ?? REPLICATE_COUNT);
+      if (capturedReplay && adaptiveOverrelax && (!Number.isInteger(requestedCapturedReplicates)
+        || requestedCapturedReplicates < 4 || requestedCapturedReplicates > 32)) {
+        throw RangeError('AIR_ROCKET_REPLAY_REPLICATES must be an integer from 4 to 32');
+      }
       const replicateCount = capturedReplay
-        ? (adaptiveOverrelax ? REPLICATE_COUNT : 1)
+        ? (adaptiveOverrelax ? requestedCapturedReplicates : 1)
         : REPLICATE_COUNT;
       for (const control of frameControls) {
         if (capturedReplay) {
@@ -1570,13 +1575,16 @@ export async function run(argv) {
         }
         assert.ok(missResolvedDiff > 0, 'miss vs resolved surface discriminator must change active pixels');
       }
-      const median = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+      const median = a => {
+        const s = a.slice().sort((x, y) => x - y);
+        return (s[Math.floor((s.length - 1) / 2)] + s[Math.floor(s.length / 2)]) / 2;
+      };
       const timingMs = Object.fromEntries(frameControls.map(c => {
         const t = timingsByControl[c.id];
         const warmArms = Object.fromEntries(timingArms.map(arm => {
           const samples = t[arm];
-          const warm = Math.max(0, samples.length - 2);
-          return [arm, { median: median(samples.slice(warm)), samples: samples.length }];
+          const warm = Math.min(2, Math.max(0, samples.length - 2));
+          return [arm, { median: median(samples.slice(warm)), samples: samples.length, warmupDiscarded: warm, rawMs: samples }];
         }));
         return [c.id, warmArms];
       }));
