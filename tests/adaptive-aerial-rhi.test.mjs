@@ -10,7 +10,69 @@ test('browser adaptive preference starts on while backend stays opt-in and scene
   const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
   assert.match(html,/<input type="checkbox" id="adaptiveAtmosphere" checked\s*\/>/);
   assert.match(source,/adaptiveAerialField = false/);
-  assert.match(app,/adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA/);
+  assert.match(app,/adaptiveAerialField: \(ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA/);
+  assert.match(app,/const rocketAerialAutoQARoute = rocketMission && framePerfEnabled/);
+  assert.match(app,/get\('rocketAerialAutoQA'\) === '1'/);
+  assert.match(app,/get\('aerialField'\) !== '1'/);
+  assert.match(app,/\|\| rocketAerialAutoQA,/);
+});
+
+test('rocket aerial auto gates prep eligibility and coverage on one presented pair relief check',()=>{
+  assert.match(source,/rocketAerialAutoQA = false/);
+  assert.match(source,/const rocketPairReliefPresented = \(\) =>/);
+  assert.match(source,/status\?\.current === 'point-pair-v3-v4' && status\?\.state === 'ready'/);
+  assert.match(source,/const rocketAerialPairGateOpen = \(\) => !rocketAerialAutoQA \|\| rocketPairReliefPresented\(\)/);
+  assert.match(source,/wantsAerial && rocketAerialPairGateOpen\(\)/);
+  assert.match(source,/canUseAerialFieldSource\(\) && rocketAerialPairGateOpen\(\)/);
+  assert.doesNotMatch(source,/resyncRocketAerialAdaptiveRelief/);
+  assert.doesNotMatch(source,/rocketAerialAutoQA && enabled && !rocketPairReliefPresented/);
+});
+
+test('rocket aerial owner publication stays separate from per-view dispatch under pair transitions',async()=>{
+  const calls=[];
+  let reliefStatus={current:'single-point-v3',state:'ready'};
+  let aerialFieldEnabled=false;
+  const proPipelines={getReliefSourceStatus:()=>reliefStatus,
+    setAerialFieldEnabled:enabled=>{const changed=aerialFieldEnabled!==enabled;aerialFieldEnabled=enabled;if(changed)calls.push(enabled);return changed;},
+    prepareAerialField:async()=>{calls.push('prepare');},
+    get aerialFieldEnabled(){return aerialFieldEnabled;},
+    canUseAerialFieldSource:()=>true,
+    getAerialFieldRuntime:view=>aerialFieldEnabled&&view.bodyCoverage>=0.5?{ok:true}:null};
+  const rocketAerialAutoQA=true;
+  const rocketPairReliefPresented=()=>{
+    const status=proPipelines.getReliefSourceStatus?.();
+    return status?.current==='point-pair-v3-v4'&&status?.state==='ready';
+  };
+  const rocketAerialPairGateOpen=()=>!rocketAerialAutoQA||rocketPairReliefPresented();
+  const owner=createAdaptiveAerial({enabled:true,prepare:()=>proPipelines.prepareAerialField(),
+    publish:enabled=>proPipelines.setAerialFieldEnabled(enabled),isClosed:()=>false});
+  const dispatchActive=bodyCoverage=>{const effective=rocketAerialPairGateOpen()?bodyCoverage:0;
+    return Boolean(proPipelines.getAerialFieldRuntime({bodyCoverage:effective}));};
+  const observe=bodyCoverage=>owner.observeEligibleView(rocketAerialPairGateOpen()
+    &&proPipelines.canUseAerialFieldSource()&&bodyCoverage>=0.5);
+  await observe(1);assert.equal(calls.length,0);assert.equal(dispatchActive(1),false);
+  reliefStatus={current:'point-pair-v3-v4',state:'compiling'};
+  await observe(1);assert.equal(calls.length,0);
+  reliefStatus={current:'point-pair-v3-v4',state:'ready'};
+  await observe(1);
+  while(owner.getStatus().state==='preparing')await new Promise(r=>setImmediate(r));
+  assert.deepEqual(calls,['prepare']);
+  assert.equal(owner.beginFrame(true),true);assert.equal(owner.getStatus().active,true);
+  assert.deepEqual(calls,['prepare',true]);assert.equal(dispatchActive(1),true);
+  calls.length=0;assert.equal(owner.beginFrame(true),false);assert.equal(owner.getStatus().active,true);
+  reliefStatus={current:'single-point-v3',state:'ready'};
+  await observe(1);assert.deepEqual(calls,[]);assert.equal(owner.getStatus().active,true);
+  assert.equal(dispatchActive(0),false);assert.equal(dispatchActive(1),false);
+  reliefStatus={current:'point-pair-v3-v4',state:'ready'};
+  await observe(1);assert.deepEqual(calls,[]);assert.equal(dispatchActive(1),true);
+  await owner.close();
+});
+
+test('publish false return still marks adaptive aerial owner active',async()=>{
+  const owner=createAdaptiveAerial({enabled:true,prepare:async()=>{},publish:()=>false,isClosed:()=>false});
+  await owner.observeEligibleView(true);while(owner.getStatus().state!=='prepared')await new Promise(r=>setImmediate(r));
+  assert.equal(owner.beginFrame(true),false);assert.equal(owner.getStatus().active,true);
+  await owner.close();
 });
 
 test('coverage admission uses the same conservative envelope for all AA phases',()=>{

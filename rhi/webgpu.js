@@ -277,7 +277,7 @@ async function createWebGPURHI(canvas, {
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0, primarySkyBudgetQA = false,
-    regionalAtmosphereDirectionalQA = false, rocketReliefCompileFairnessQA = false,
+    regionalAtmosphereDirectionalQA = false, rocketReliefCompileFairnessQA = false, rocketAerialAutoQA = false,
     primaryHitDiagnostics = false, rocketPrimaryHitProbe = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
@@ -321,6 +321,10 @@ async function createWebGPURHI(canvas, {
     if (typeof rocketReliefCompileFairnessQA !== 'boolean'
         || rocketReliefCompileFairnessQA && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
       throw new TypeError('Rocket relief compile fairness QA requires dry global relief');
+    }
+    if (typeof rocketAerialAutoQA !== 'boolean'
+        || rocketAerialAutoQA && (!adaptiveAerialField || primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
+      throw new TypeError('Rocket aerial auto QA requires adaptive aerial on dry global relief');
     }
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
     if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
@@ -520,6 +524,12 @@ async function createWebGPURHI(canvas, {
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
+    const rocketPairReliefPresented = () => {
+      if (!rocketAerialAutoQA) return true;
+      const status = proPipelines.getReliefSourceStatus?.();
+      return status?.current === 'point-pair-v3-v4' && status?.state === 'ready';
+    };
+    const rocketAerialPairGateOpen = () => !rocketAerialAutoQA || rocketPairReliefPresented();
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
       prepare: () => proPipelines.prepareAerialField(),
       publish: enabled => proPipelines.setAerialFieldEnabled(enabled),
@@ -1206,7 +1216,7 @@ async function createWebGPURHI(canvas, {
           const monoAerial = viewWidth === targets.state.targetWidth && viewHeight === targets.state.targetHeight
             && Math.trunc(Math.fround(view.eyeOffsetX)) === 0;
           const wantsAerial = proPipelines.aerialFieldEnabled || automaticAerial;
-          if (wantsAerial
+          if (wantsAerial && rocketAerialPairGateOpen()
               && (!automaticAerial || monoAerial)
               && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage: 1 })) {
             coverage = window.EngineAerialFieldPolicy.estimateBodyCoverage({
@@ -1221,7 +1231,7 @@ async function createWebGPURHI(canvas, {
             bodyCoverage = coverage.fraction;
           }
           adaptiveAerialOwner.observeEligibleView(wantsAerial && monoAerial && worldGeometry && !cooperativeAtmosphere
-            && proPipelines.canUseAerialFieldSource()
+            && proPipelines.canUseAerialFieldSource() && rocketAerialPairGateOpen()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
             sunLensBindGroup:sunLensOwner?.prepare(viewSlot,{view,frame,volume:staticSunCaster?.volume??null}),

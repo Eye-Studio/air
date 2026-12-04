@@ -131,9 +131,23 @@ test('QA control is only admitted on exact loopback precision or rocket aerial r
   assert.match(app, /const aerialFieldVariantQA = \(precisionQA \|\| rocketAerialFieldQA\)/);
   const start = app.indexOf('    if (precisionQA) {', app.indexOf('async function boot()'));
   const block = app.slice(start, app.indexOf('    if(rocketMission)', start));
+  assert.doesNotMatch(block, /rocketAerialAutoQA/);
   assert.match(block, /if \(aerialFieldVariantQA\)/);
   assert.match(block, /EngineRenderVariantQA.create\(\{ signal: sceneLifetime.signal/);
   assert.match(app, /    \}\r?\n    if \(aerialFieldVariantQA\) \{/);
+});
+
+test('rocket aerial auto QA reuses adaptive ownership without manual aerialField variant', () => {
+  const app = read('env/browser/app.js');
+  const rhi = read('rhi/webgpu.js');
+  assert.match(app, /const rocketAerialAutoQARoute = rocketMission && framePerfEnabled/);
+  assert.match(app, /get\('rocketAerialAutoQA'\) === '1'/);
+  assert.match(app, /const rocketAerialAutoQA = rocketAerialAutoQARoute/);
+  assert.match(app, /rocketAerialAutoQA,/);
+  assert.match(rhi, /const rocketAerialPairGateOpen = \(\) => !rocketAerialAutoQA \|\| rocketPairReliefPresented\(\)/);
+  assert.match(rhi, /adaptiveAerialOwner\.observeEligibleView\(wantsAerial && monoAerial/);
+  assert.doesNotMatch(rhi, /resyncRocketAerialAdaptiveRelief/);
+  assert.doesNotMatch(rhi, /rocketAerialAutoQA && enabled && !rocketPairReliefPresented/);
 });
 
 test('current-view gate excludes space and shell boundary but retains canonical atmosphere unchanged', async()=>{
