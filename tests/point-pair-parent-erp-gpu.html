@@ -1,0 +1,186 @@
+<!doctype html><meta charset="utf-8"><title>Rocket pad schema4 parent ERP GPU A/B</title>
+<style>
+body{background:#172029;color:#e7edf2;font:15px monospace;padding:20px;max-width:960px}
+pre{white-space:pre-wrap}button{font:inherit;padding:8px 16px;margin:8px 0}
+button:disabled{opacity:.45}
+</style>
+<h1>Rocket GLO-30 overlapping pair: first-hit and solar A/B</h1>
+<p>Actual <code>terrain/16/2879|2880/1072</code> from the point host. Baseline = point-pair specialization only; candidate = schema4 exterior parent ERP (march unchanged vs baseline first-hit gate).</p>
+<button id="run" type="button">Run GPU A/B</button>
+<pre id="result">Idle — click Run (needs WebGPU + localhost point data).</pre>
+<script src="../shaders/webgpu/global-relief.js"></script>
+<script src="../shaders/webgpu/ray-intersections.js"></script>
+<script src="../shaders/webgpu/wgsl-module-selector.js"></script>
+<script src="../engine/terrain/gpu-packet.js"></script>
+<script src="../engine/water/gpu-packet.js"></script>
+<script src="../rhi/webgpu-scene-buffers.js"></script>
+<script type="module">
+import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
+import { createPointRelief, composePointReliefCamera } from '../engine/terrain/point-relief.mjs';
+import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
+import {
+  HARNESS_REVISION, DEFAULT_DATA_HOST, POINT_HTTP_ROOT, EXPECTED_PAIR_SCHEMA,
+  ROCKET_PAD_PAIR, buildPairReliefWgsl, wrapParentErpHarnessWgsl,
+  stripParentErpMarkers, parseParentErpHelperFromModuleSource, rocketPadRayBank,
+  summarizeHarnessAb,
+} from './point-pair-parent-erp-source.mjs';
+
+const output = document.getElementById('result');
+const runButton = document.getElementById('run');
+const R = 6371000;
+const params = new URLSearchParams(location.search);
+const dataHost = (params.get('dataHost') || DEFAULT_DATA_HOST).replace(/\/$/, '');
+const assetOrigin = params.get('assetOrigin') || location.origin;
+
+async function sha256(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function loadPointTile(x, y) {
+  const prefix = `${dataHost}${POINT_HTTP_ROOT}/regions/16/${x}/${y}`;
+  const [metaRes, binRes] = await Promise.all([fetch(prefix + '.json'), fetch(prefix + '.bin')]);
+  if (!metaRes.ok || !binRes.ok) throw Error(`Point tile ${x}/${y} unavailable on ${dataHost}`);
+  const { entry: meta } = await metaRes.json();
+  if (meta?.key !== `terrain/16/${x}/${y}`) throw Error(`Unexpected tile identity ${x}/${y}`);
+  const bytes = new Uint8Array(await binRes.arrayBuffer());
+  if (bytes.length !== meta.bytes) throw Error(`Tile bytes ${x}/${y}`);
+  const digest = await sha256(bytes);
+  if (digest !== meta.sha256) throw Error(`Tile SHA mismatch ${x}/${y}`);
+  return { meta, bytes, field: createPointHeightField(bytes, meta, { blendCells: Math.min(32, (meta.width - 1) / 2) }) };
+}
+
+function shellWgsl() {
+  const intersection = window.EngineShaderChunks.webgpuRay.createRayIntersectionsWGSL();
+  return intersection.slice(intersection.indexOf('fn intersectGravityBodyShellRange('),
+    intersection.indexOf('// Multipatch atlas'));
+}
+
+function buildShaderCode(reliefWgsl, trackErpW) {
+  return wrapParentErpHarnessWgsl(reliefWgsl, { trackErpW }).replace('%%SHELL%%', shellWgsl());
+}
+
+async function runHarness() {
+  runButton.disabled = true;
+  output.textContent = 'Loading verified Rocket pad pair...';
+  const { westX, eastX, regionY, padLat, padLon, moatCells } = ROCKET_PAD_PAIR;
+  const [west, east] = await Promise.all([loadPointTile(westX, regionY), loadPointTile(eastX, regionY)]);
+  const parentPayload = await loadGlobalRelief({
+    radius: R,
+    detail: { lat: padLat, lon: padLon },
+    fetch: (url, init) => fetch(assetOrigin + url, init),
+  });
+  const parent = parentPayload.relief;
+  const actor = createPointRelief(parent, east.field, { radius: R });
+  const camera = createPointRelief(parent, west.field, { radius: R });
+  const pair = composePointReliefCamera(actor, camera, { radius: R, moatCells });
+  const rays = rocketPadRayBank(R);
+  const cases = new Float32Array(rays.length * 8);
+  for (let i = 0; i < rays.length; i++) {
+    cases.set([...rays[i].origin, 0, ...rays[i].direction, 0], i * 8);
+  }
+  const packetTemplate = pair.gpuPacket(R, { bodyCenter: [0, 0, 0], renderOrigin: rays[0].origin });
+  if (packetTemplate[0] !== EXPECTED_PAIR_SCHEMA) throw Error(`Packet schema ${packetTemplate[0]} !== ${EXPECTED_PAIR_SCHEMA}`);
+  const helperModule = await (await fetch('../tools/candidates/parent-erp-directional.mjs')).text();
+  const helper = parseParentErpHelperFromModuleSource(helperModule);
+  const range = window.EngineWgslModuleSelector.functionRange;
+  const baseRelief = window.EngineShaderChunks.webgpuRay.createGlobalReliefWGSL();
+  const baselineRelief = stripParentErpMarkers(buildPairReliefWgsl(baseRelief, range, 'baseline'));
+  const candidateRelief = stripParentErpMarkers(buildPairReliefWgsl(baseRelief, range, 'candidate', helper));
+  const baselineCode = buildShaderCode(baselineRelief, false);
+  const candidateCode = buildShaderCode(candidateRelief, true);
+  const baselineSha = await sha256(new TextEncoder().encode(baselineRelief));
+  const candidateSha = await sha256(new TextEncoder().encode(candidateRelief));
+  const sunLat = Number(params.get('sunLat') ?? 35);
+  const sunLon = Number(params.get('sunLon') ?? -20);
+  const RAD = Math.PI / 180;
+  const sun = (() => {
+    const u = [Math.cos(sunLat * RAD) * Math.sin(sunLon * RAD), Math.sin(sunLat * RAD),
+      Math.cos(sunLat * RAD) * Math.cos(sunLon * RAD)];
+    const l = Math.hypot(...u);
+    return u.map(v => Math.fround(v / l));
+  })();
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw Error('No WebGPU adapter');
+  const device = await adapter.requestDevice();
+  const errors = [];
+  device.addEventListener('uncapturederror', e => errors.push(e.error.message));
+  async function dispatch(code, label) {
+    const module = device.createShaderModule({ code, label });
+    const info = await module.getCompilationInfo();
+    const compileErrors = info.messages.filter(m => m.type === 'error');
+    if (compileErrors.length) throw Error(`${label}: ${compileErrors.map(m => m.message).join('\n')}`);
+    const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'main' } });
+    const buffers = [];
+    const make = (data, usage) => {
+      const b = device.createBuffer({ size: typeof data === 'number' ? data : data.byteLength, usage });
+      buffers.push(b);
+      if (typeof data !== 'number') device.queue.writeBuffer(b, 0, data);
+      return b;
+    };
+    const terrainOwner = window.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device, { maxSpheres: 1, globalRelief: true });
+    const sunBuf = make(new Float32Array([...sun, 1]), GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+    const out = new Float32Array(rays.length * 4);
+    for (let i = 0; i < rays.length; i++) {
+      const origin = rays[i].origin;
+      const packet = pair.gpuPacket(R, { bodyCenter: [0, 0, 0], renderOrigin: origin });
+      terrainOwner.uploadGlobalRelief(packet);
+      terrainOwner.updateGlobalReliefPointFrame(pair.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: origin }));
+      const caseBuf = make(new Float32Array([0, 0, 0, 0, ...rays[i].direction, 0, 0, 0, 0, 0]),
+        GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+      const results = make(16, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
+      const altitude = Math.hypot(...origin) - R;
+      const frame = make(new Float32Array([...origin.map(v => -v), altitude]),
+        GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST);
+      const readback = make(16, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+      const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+        entries: [caseBuf, results, frame, sunBuf].map((buffer, binding) => ({ binding, resource: { buffer } }))
+          .concat([{ binding: 18, resource: { buffer: terrainOwner.globalReliefBuffer } }]) });
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginComputePass({ label: `${label}/${i}` });
+      pass.setPipeline(pipeline);
+      pass.setBindGroup(0, group);
+      pass.dispatchWorkgroups(1);
+      pass.end();
+      encoder.copyBufferToBuffer(results, 0, readback, 0, 16);
+      device.queue.submit([encoder.finish()]);
+      await readback.mapAsync(GPUMapMode.READ);
+      out.set(new Float32Array(readback.getMappedRange().slice(0, 4)), i * 4);
+      readback.unmap();
+    }
+    terrainOwner.dispose();
+    for (const b of buffers) b.destroy();
+    return out;
+  }
+  output.textContent = 'Running baseline and candidate dispatches...';
+  const baselineOut = await dispatch(baselineCode, 'baseline');
+  const candidateOut = await dispatch(candidateCode, 'candidate');
+  const summary = summarizeHarnessAb(baselineOut, candidateOut);
+  const report = {
+    status: summary.status,
+    harnessRevision: HARNESS_REVISION,
+    scope: 'Tiny compute first-hit + relief-only solar occlusion A/B; not scene FPS or full directionalShadow stage',
+    dataHost,
+    assetOrigin,
+    tiles: { west: west.meta.key ?? `terrain/16/${westX}/${regionY}`, east: east.meta.key ?? `terrain/16/${eastX}/${regionY}`,
+      westSha256: west.meta.sha256, eastSha256: east.meta.sha256 },
+    packet: { schema: packetTemplate[0], moatCells, bytes: packetTemplate.byteLength },
+    shader: { baselineSha256: baselineSha, candidateSha256: candidateSha,
+      pairMarker: true, parentErpMarker: true },
+    sun: { lat: sunLat, lon: sunLon },
+    ab: summary,
+    errors,
+    runtimeGates: 'Ordinary Rocket frame HDR, native GLO-30 parity, production solarVisibility stage not run here',
+  };
+  output.textContent = JSON.stringify(report, null, 2);
+  if (report.status !== 'PASS') console.error(report);
+  device.destroy();
+}
+
+runButton.addEventListener('click', () => {
+  runHarness().catch(error => {
+    output.textContent = `FAIL\n${error.stack || error}`;
+    console.error(error);
+  }).finally(() => { runButton.disabled = false; });
+});
+</script>
