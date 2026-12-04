@@ -154,3 +154,51 @@ test('missing callbacks/timer/signal dependencies reject before creating UI', ()
     assert.equal(h.elements.length, 0); assert.equal(h.intervals.length, 0);
   }
 });
+
+test('earth preset waypoints keep validated boot latitude and height after field edits', () => {
+  const h = harness(), controller = h.mount();
+  h.find('geographicCameraQA-lat').value = '0';
+  h.find('geographicCameraQA-height').value = '200000';
+  h.button('Camera east (.075)').click();
+  assert.deepEqual(h.applies[0], { name: 'east', lat: 23, lon: 0.075, height: 1000 });
+  h.button('Camera actor (.05)').click();
+  assert.deepEqual(h.applies[1], { name: 'actor', lat: 23, lon: 0.05, height: 1000 });
+  controller.dispose();
+});
+
+const rocketRoute = {
+  hostname: 'localhost',
+  search: '?scene=rocket&framePerf=1&lazyPrimaryTransmission=1&transmissionCameraQA=1',
+};
+
+test('rocket glass route gates require exact loopback transmission query without qa', () => {
+  const valid = new URLSearchParams(rocketRoute.search);
+  const routes = [{ ...rocketRoute, hostname: 'airengine.tech' }, { ...rocketRoute, search: rocketRoute.search + '&qa=planet-shadows' },
+    { ...rocketRoute, search: '?' + (() => { const p = new URLSearchParams(valid); p.set('scene', 'orbit'); return p; })() },
+    { ...rocketRoute, search: '?' + (() => { const p = new URLSearchParams(valid); p.delete('framePerf'); return p; })() },
+    { ...rocketRoute, search: '?' + (() => { const p = new URLSearchParams(valid); p.set('lazyPrimaryTransmission', '0'); return p; })() },
+    { ...rocketRoute, search: rocketRoute.search + '&reliefSourceCohorts=1&cohortCameraQA=1' }];
+  for (const location of routes) {
+    const h = harness({ location }); assert.equal(h.mount(), null);
+    assert.equal(h.applies.length, 0); assert.equal(h.intervals.length, 0);
+  }
+});
+
+test('rocket glass route omits earth presets and rejects blank custom apply without moving camera', () => {
+  assert.equal(harness({ location: rocketRoute }).button('Camera east (.075)'), undefined);
+  const h = harness({ location: rocketRoute, getStats() { return { transmissionPreparation: { state: 'unrequested' },
+    transmissionObserver: { delivered: { negative: 1 } } }; } });
+  const controller = h.mount();
+  assert.equal(h.applies.length, 0);
+  assert.equal(h.find('geographicCameraQA-lat').value, ''); assert.equal(h.find('geographicCameraQA-height').value, '');
+  assert.doesNotThrow(() => h.button('Apply camera coordinates').click());
+  assert.equal(h.applies.length, 0);
+  assert.match(JSON.parse(h.find('geographicCameraQAStatus').textContent).error, /Invalid|requires/);
+  for (const [key, value] of [['lat', '0'], ['height', '200000']]) h.find('geographicCameraQA-' + key).value = value;
+  h.button('Apply camera coordinates').click();
+  assert.equal(h.applies.length, 1); assert.deepEqual(h.applies[0], { name: 'custom', lat: 0, lon: 0.05, height: 200000 });
+  controller.dispose();
+  const withGeo = harness({ location: { ...rocketRoute, search: rocketRoute.search + '&geoLat=23&geoHeight=1000' } });
+  const other = withGeo.mount(); assert.equal(withGeo.applies.length, 0);
+  assert.equal(withGeo.find('geographicCameraQA-lat').value, '23'); other.dispose();
+});

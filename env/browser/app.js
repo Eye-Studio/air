@@ -4111,20 +4111,32 @@ async function boot() {
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
     if (geographicView) applyGeographicFreeCamera(geographicView);
-    if (sceneMode === 'earth') window.EngineGeographicCameraQA?.install({
-      location, document, signal: sceneLifetime.signal,
-      apply({ lat, lon, height }) {
-        if (sceneClosed) return;
-        const query = new URLSearchParams({ geoLat: String(lat), geoLon: String(lon), geoHeight: String(height) });
-        applyGeographicFreeCamera(window.EngineGeographicView.create('?' + query, window.EngineWorld, gravityBody));
-        scheduleSceneFrame();
-      },
-      getStats() {
-        return { camera: planetCameraRelief?.stats() ?? null,
-          packetVersion: planetCameraRelief?.viewSurface()?.packet?.[0] ?? null,
-          source: rhi?.getReliefSourceStatus?.() ?? null };
-      },
+    const geographicCameraQAApply = ({ lat, lon, height }) => {
+      if (sceneClosed) return;
+      const query = new URLSearchParams({ geoLat: String(lat), geoLon: String(lon), geoHeight: String(height) });
+      applyGeographicFreeCamera(window.EngineGeographicView.create('?' + query, window.EngineWorld, gravityBody));
+      scheduleSceneFrame();
+    };
+    const geographicCameraQAStats = () => ({
+      camera: planetCameraRelief?.stats() ?? null,
+      packetVersion: planetCameraRelief?.viewSurface()?.packet?.[0] ?? null,
+      source: rhi?.getReliefSourceStatus?.() ?? null,
     });
+    if (rocketMission) {
+      window.EngineGeographicCameraQA?.install({
+        location, document, signal: sceneLifetime.signal, apply: geographicCameraQAApply,
+        getStats() {
+          return { ...geographicCameraQAStats(),
+            transmissionPreparation: rhi?.getTransmissionCompilationStatus?.() ?? null,
+            transmissionObserver: rhi?.getTransmissionObservationStatus?.() ?? null };
+        },
+      });
+    } else if (sceneMode === 'earth') {
+      window.EngineGeographicCameraQA?.install({
+        location, document, signal: sceneLifetime.signal, apply: geographicCameraQAApply,
+        getStats: geographicCameraQAStats,
+      });
+    }
     await bootRunStep('Boot · ready');
     if (sceneClosed) return;
     if (bootRunStep.publishSuccess) await bootRunStep.publishSuccess();
