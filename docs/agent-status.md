@@ -18,9 +18,14 @@ Lighting 50.511 s, Specular Lighting 89.003 s and Specular Solar Lighting
 28.44/29.95 ms median/p95 (120 frames); Glass 3.47/4.00 and Specular 2.03/2.76
 ms in an adjacent ready window. Pair compilation had begun but was not yet
 published; no console errors. The scheduling experiment
-`rocket-relief-compile-fairness-qa-ff43b93b` remains isolated: 27 host tests
-pass, but a cancelled lease can consume its queued fairness slot before the
-existing `assertWanted` rejects it without a driver call. No promotion.
+was integrated QA-only at `e100e5ddc` after adding live lease and target-bank
+validation at slot selection; 28 host tests passed. It remains off by default
+and has no live improvement claim. The original control continued with pair
+Direct Prepare 25.015 s, Direct Lighting 126.082 s, Atmosphere 26.689 s,
+Glass Prepare 42.087 s, Glass Lighting 142.582 s and Glass Solar Lighting
+83.227 s. Pair Specular Lighting was still compiling at 111.5 s; active bank
+was single-point. Earlier admission can reduce queue delay, not these driver
+compile durations or the requirement to prepare the loaded reflection graph.
 
 2026-12-04 ordinary Rocket Chrome, local source `49224d2d1` plus docs,
 Ray/free 1097x570 at scale 2, stationary pad, `regional-v1`, point host
