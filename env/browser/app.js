@@ -41,6 +41,12 @@ function shouldUseRocketSpecularLineShadowLoop({ rocketMission, precisionQA, hos
     && params.get('rocketSpecularLineShadowLoop') === '1';
 }
 
+function shouldPresentSceneSphere(sphere, index, playerIndex, hidePlayerSphere) {
+  if (sphere?.lifecycleSentinel) return false;
+  if (hidePlayerSphere && index === playerIndex) return false;
+  return true;
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -1353,6 +1359,21 @@ async function prepareGameplayScene() {
           playerIndex: PLAYER_INDEX,
           sceneSeed: precisionQA ? 0x414952 : undefined,
         })
+      : rocketMission
+        ? window.EngineScene.createDefaultScene({
+          contentProfile: window.EngineScene.SCENE_CONTENT_PROFILE.ROCKET_PAD,
+          sceneMode: 'earth',
+          maxSpheres: PLAYER_INDEX + 1,
+          playerIndex: PLAYER_INDEX,
+          bodyCenter: gravityBody.center,
+          bodyRadius: gravityBody.radius,
+          normalize3,
+          spawnLatDeg: gravityBody.spawn?.latDeg,
+          spawnLonDeg: gravityBody.spawn?.lonDeg,
+          playerCollisionRadius: window.EnginePlayer.COLLISION_RADIUS,
+          playerGroundOffset: window.EnginePlayer.GROUND_OFFSET,
+          terrainPatch,
+        })
       : window.EngineScene.createDefaultScene({
         sceneMode: ACTIVE_SCENE,
         spawnMode: ACTIVE_SCENE === 'orbit' ? 'ring' : 'surface',
@@ -1386,7 +1407,8 @@ async function prepareGameplayScene() {
   waterWeather = readWaterWeatherControls();
   waterBodies = authoredWaterBodies.map(body => waterWeatherApi.applyToBody(body, waterWeather));
   orbitalRing = sceneMode === 'lab-room' || sceneMode === 'forest'
-    ? null
+    || built.contentProfile === window.EngineScene.SCENE_CONTENT_PROFILE.ROCKET_PAD
+    ? (built.orbitalRing ?? null)
     : (built.orbitalRing || window.EngineRing.createOrbitalRing(gravityBody));
   if (orbitalRing) orbitalRing.rotation = 0;
 
@@ -1544,6 +1566,7 @@ function raySceneOcclusionDistance(ro, rd, maxDist, options = {}) {
   const checkBoxes = options.checkBoxes ?? true;
   const checkSpheres = options.checkSpheres ?? true;
   const boxFilter = options.boxFilter ?? null;
+  const hidePlayerSphere = options.hidePlayerSphere ?? false;
   let hitT = maxDist;
   if (checkBoxes) {
     for (const obj of sceneObjects) {
@@ -1558,6 +1581,7 @@ function raySceneOcclusionDistance(ro, rd, maxDist, options = {}) {
     for (let i = 0; i < maxCount; i++) {
       if (i === ignoreSphereIndex) continue;
       const s = spheres[i];
+      if (!shouldPresentSceneSphere(s, i, PLAYER_INDEX, hidePlayerSphere)) continue;
       if (options.skipContainingSpheres) {
         const radius = s.radius + sphereInflate;
         const dx = ro.x - s.pos.x, dy = ro.y - s.pos.y, dz = ro.z - s.pos.z;
@@ -2553,12 +2577,18 @@ function render(timeMs) {
   if (characterAnimUI) characterAnimUI.syncVisibility?.();
 
   if (autoFocus) {
+    const presentSceneSphere = typeof shouldPresentSceneSphere === 'function'
+      ? shouldPresentSceneSphere
+      : (sphere, index, playerIndex, hide) => {
+        if (sphere?.lifecycleSentinel) return false;
+        if (hide && index === playerIndex) return false;
+        return true;
+      };
     const ro = { x: viewCamPos.x, y: viewCamPos.y, z: viewCamPos.z };
     let tMin = Infinity;
     for (let i = 0; i < maxCount; i++) {
-      if (hidePlayerSphere && i === PLAYER_INDEX) continue;
-
       const s = spheres[i];
+      if (!presentSceneSphere(s, i, PLAYER_INDEX, hidePlayerSphere)) continue;
       const tS = intersectSphereJS(ro, fwd, s.pos, s.radius);
       if (tS > 0 && tS < tMin) tMin = tS;
     }
@@ -2933,9 +2963,8 @@ function render(timeMs) {
   const boxMaterials = new Float32Array(MAX_BOXES * 3);
   let outIndex = 0;
   for (let i = 0; i < spheres.length; i++) {
-    if (hidePlayerSphere && i === PLAYER_INDEX) continue;
-
     const s = spheres[i];
+    if (!shouldPresentSceneSphere(s, i, PLAYER_INDEX, hidePlayerSphere)) continue;
     if (i !== PLAYER_INDEX) {
       const propDist = Math.hypot(
         s.pos.x - renderOrigin.x,
