@@ -1,11 +1,13 @@
 import { PARENT_ERP_CANDIDATE_REVISION } from '../tools/candidates/parent-erp-directional.mjs';
 import { specializePointPairReliefSource } from '../tools/candidates/point-pair-relief-source.mjs';
+import { pointFieldFrameCoordinate } from '../engine/terrain/point-height-field.mjs';
 
 export { PARENT_ERP_CANDIDATE_REVISION };
 
 export const MARKER = '// pointPairParentERPDirectional:schema4-exterior-v1\n';
 export const PAIR_MARKER = '// pointPairReliefSource:v3-v4-parent1\n';
-export const HARNESS_REVISION = 'rocket-glo30-pair-schema4-erp-disc-v2';
+export const HARNESS_REVISION = 'rocket-glo30-pair-schema4-erp-disc-v3';
+export const CONSTRUCTED_DISCRIMINATOR_COUNT = 3;
 /** Empty: browser harness defaults to same-origin HTTPS (assetOrigin). */
 export const DEFAULT_DATA_HOST = '';
 export const POINT_HTTP_ROOT = '/world-data/terrain-detail/copernicus-point-v1';
@@ -277,35 +279,193 @@ function normalize3(v) {
   return v.map(x => Math.fround(x / len));
 }
 
-/** Grazing rays: exterior to both point supports, still inside parent fine core near overlap phase. */
-export function rocketPadGrazingRayBank(R, RAD = Math.PI / 180) {
-  const { padLat, padLon, overlapCols, colOffset } = ROCKET_PAD_PAIR;
-  // Parent fine mesh is 10800; overlap seam offset is layout-derived, not terrain guess.
-  const seamLon = f32(padLon + (overlapCols - colOffset) / 10800);
-  const probes = [
-    { lat: padLat + 0.035, lon: seamLon + 0.11, alt: 2400, axis: 'east', tilt: 0.018 },
-    { lat: padLat - 0.028, lon: seamLon - 0.09, alt: 2800, axis: 'north', tilt: 0.022 },
-    { lat: padLat + 0.052, lon: padLon + 0.08, alt: 3200, axis: 'east', tilt: 0.015 },
-    { lat: padLat - 0.041, lon: padLon - 0.13, alt: 2600, axis: 'north', tilt: 0.020 },
-  ];
-  return probes.map(p => {
-    const origin = ecefPosition(p.lat, p.lon, R + p.alt, RAD);
-    const radial = normalize3(origin);
-    let east = cross3([0, 1, 0], radial);
-    if (Math.hypot(...east) < 1e-8) east = [1, 0, 0];
-    east = normalize3(east);
-    const north = normalize3(cross3(radial, east));
-    const tangent = p.axis === 'north' ? north : east;
-    const direction = normalize3(tangent.map((v, i) => v - p.tilt * radial[i]));
-    const radialDot = Math.abs(direction[0] * radial[0] + direction[1] * radial[1] + direction[2] * radial[2]);
-    return {
-      id: `grazing:${p.lat},${p.lon},${p.alt},${p.axis}`,
-      probe: 'grazing',
-      origin,
-      direction,
-      radialDot,
-    };
+export function readPairDescriptor(packet, role) {
+  if (!(packet instanceof Float32Array) || packet[0] !== EXPECTED_PAIR_SCHEMA) {
+    throw TypeError('schema4 pair packet required');
+  }
+  const actor = packet[15] | 0;
+  const camera = packet[actor + 37] | 0;
+  const offset = role === 'camera' ? camera : role === 'actor' ? actor : null;
+  if (offset === null || !(offset > 0 && offset < packet.length)) throw RangeError('pair descriptor role');
+  return Object.freeze({
+    offset, center: packet.slice(offset + 4, offset + 7).map(Math.fround),
+    supportRadius: f32(packet[offset + 36]),
   });
+}
+
+export function globalReliefFineWeightJs(packet, lat, lon) {
+  if (!(packet[9] > 0)) return 0;
+  let east = lon + 180 - packet[11] * 5;
+  east -= 360 * Math.floor(east / 360);
+  const coordinate = [east, 90 - packet[12] * 5 - lat];
+  if (coordinate.some(v => v <= 0 || v >= 10)) return 0;
+  const edge = t => {
+    const x = Math.max(0, Math.min(1, t / 0.5));
+    return x * x * (3 - 2 * x);
+  };
+  return edge(Math.min(coordinate[0], 10 - coordinate[0]))
+    * edge(Math.min(coordinate[1], 10 - coordinate[1]));
+}
+
+export function globalReliefPointTraceDistanceJs(packet, descriptor, pos, bodyRadius) {
+  const d = descriptor | 0;
+  const center = packet.slice(d + 4, d + 7);
+  const broad = Math.hypot(...pos.map((v, i) => v - center[i])) - packet[d + 36];
+  if (broad > 1) return f32(broad);
+  const frame = packet.subarray(d + 4, d + 4 + 32);
+  const coordinate = pointFieldFrameCoordinate(frame, pos);
+  if (!coordinate) return -1;
+  const last = [frame[7] - 1, frame[11] - 1];
+  const outside = [
+    Math.max(-coordinate[0], coordinate[0] - last[0], 0),
+    Math.max(-coordinate[1], coordinate[1] - last[1], 0),
+  ];
+  if (outside[0] <= 0 && outside[1] <= 0) return -1;
+  const s = frame[20], c = frame[21];
+  const latitude = Math.atan2(s, c) + (coordinate[1] - frame[17]) / frame[19];
+  const angular = [
+    Math.min(outside[0] / Math.abs(frame[18]), Math.PI / 2),
+    Math.min(outside[1] / Math.abs(frame[19]), Math.PI / 2),
+  ];
+  const shell = (bodyRadius + packet[4] - 4) * 0.9999;
+  return f32(shell * Math.max(Math.sin(angular[1]),
+    Math.max(0, Math.cos(latitude) - 0.00001) * Math.sin(angular[0])) - 2);
+}
+
+function latLonFromEcef(pos, R) {
+  const radius = Math.hypot(...pos);
+  return [Math.asin(pos[1] / radius) / (Math.PI / 180), Math.atan2(pos[0], pos[2]) / (Math.PI / 180)];
+}
+
+function exteriorTraceDistances(packet, pos, bodyRadius) {
+  const actor = packet[15] | 0;
+  const camera = packet[actor + 37] | 0;
+  const actorDistance = globalReliefPointTraceDistanceJs(packet, actor, pos, bodyRadius);
+  const cameraDistance = globalReliefPointTraceDistanceJs(packet, camera, pos, bodyRadius);
+  return { actorDistance, cameraDistance, exterior: Math.min(actorDistance, cameraDistance) };
+}
+
+export function assertConstructedRayPreflight(ray, packet, bodyRadius, { requireGrazingTangent = false } = {}) {
+  if (!ray?.origin?.every(Number.isFinite) || !ray.direction?.every(Number.isFinite)) {
+    throw Error('constructed ray finite geometry');
+  }
+  const { actorDistance, cameraDistance } = exteriorTraceDistances(packet, ray.origin, bodyRadius);
+  if (!(actorDistance > 1 && cameraDistance > 1)) {
+    throw Error(`exterior trace precondition actor=${actorDistance} camera=${cameraDistance}`);
+  }
+  const [lat, lon] = latLonFromEcef(ray.origin, bodyRadius);
+  if (!(globalReliefFineWeightJs(packet, lat, lon) > 0)) throw Error('parent fine core required');
+  const radial = normalize3(ray.origin);
+  const radialDot = Math.abs(dotRd(radial, ray.direction));
+  if (requireGrazingTangent && radialDot > 0.05) throw Error(`grazing radial dot ${radialDot}`);
+  return { actorDistance, cameraDistance, radialDot, lat, lon };
+}
+
+function grazingDirectionFrom(origin, { eastTilt = 0.016, downTilt = 0.012 } = {}) {
+  const radial = normalize3(origin);
+  let east = cross3([0, 1, 0], radial);
+  if (Math.hypot(...east) < 1e-8) east = [1, 0, 0];
+  east = normalize3(east);
+  return normalize3(east.map((v, i) => v - eastTilt * radial[i] - downTilt * radial[i]));
+}
+
+function boundarySupportOrigin(packet, descriptorOffset, lat, lon, bodyRadius, parentHeight, gap = 4) {
+  const center = packet.slice(descriptorOffset + 4, descriptorOffset + 7);
+  const support = packet[descriptorOffset + 36];
+  const nominal = ecefPosition(lat, lon, bodyRadius + parentHeight + 500, Math.PI / 180);
+  const delta = nominal.map((v, i) => v - center[i]);
+  const dist = Math.hypot(...delta);
+  if (!(dist > support + 1)) return null;
+  const outward = delta.map(v => v / dist);
+  return outward.map((v, i) => f32(center[i] + v * (support + gap)));
+}
+
+function boundaryDirection(origin, bodyRadius, inward = 0.014) {
+  const radial = normalize3(origin);
+  let east = cross3([0, 1, 0], radial);
+  if (Math.hypot(...east) < 1e-8) east = [1, 0, 0];
+  east = normalize3(east);
+  return normalize3(east.map((v, i) => v - inward * radial[i]));
+}
+
+/** Deterministic overlap discriminator rays from rebased schema4 descriptor geometry. */
+export function buildConstructedDiscriminatorRayBank(bodyRadius, {
+  packet, sampleParentHeight, pair = ROCKET_PAD_PAIR, rebasePacket,
+} = {}) {
+  if (!(packet instanceof Float32Array) || packet[0] !== EXPECTED_PAIR_SCHEMA
+      || typeof sampleParentHeight !== 'function') {
+    return Object.freeze({ noGo: true, reason: 'missing-schema4-packet-or-parent-sampler', rays: [] });
+  }
+  const packetAt = origin => (typeof rebasePacket === 'function' ? rebasePacket(origin) : packet);
+  const { padLat, padLon, overlapCols, colOffset } = pair;
+  const seamLon = f32(padLon + (overlapCols - colOffset) / 10800);
+  const actor = readPairDescriptor(packet, 'actor');
+  const camera = readPairDescriptor(packet, 'camera');
+  const parentAtSeam = f32(sampleParentHeight(padLat, seamLon));
+  if (!Number.isFinite(parentAtSeam)) {
+    return Object.freeze({ noGo: true, reason: 'parent-height-unavailable', rays: [] });
+  }
+  let grazingOrigin = null;
+  for (const radialLift of [650, 520, 420, 320, 250]) {
+    const candidate = ecefPosition(padLat, seamLon, bodyRadius + parentAtSeam + radialLift, Math.PI / 180);
+    const trace = exteriorTraceDistances(packetAt(candidate), candidate, bodyRadius);
+    if (trace.actorDistance > 1 && trace.cameraDistance > 1
+        && globalReliefFineWeightJs(packetAt(candidate), padLat, seamLon) > 0) {
+      grazingOrigin = candidate;
+      break;
+    }
+  }
+  if (!grazingOrigin) {
+    return Object.freeze({ noGo: true, reason: 'no-exterior-grazing-origin', rays: [],
+      diagnostics: { parentAtSeam, actorSupport: actor.supportRadius, cameraSupport: camera.supportRadius } });
+  }
+  const grazing = {
+    id: `constructed:grazing:${padLat},${seamLon},${parentAtSeam}`,
+    probe: 'grazing',
+    origin: grazingOrigin.map(Math.fround),
+    direction: grazingDirectionFrom(grazingOrigin),
+  };
+  grazing.radialDot = Math.abs(dotRd(normalize3(grazing.origin), grazing.direction));
+  try {
+    assertConstructedRayPreflight(grazing, packetAt(grazing.origin), bodyRadius, { requireGrazingTangent: true });
+  } catch (error) {
+    return Object.freeze({ noGo: true, reason: error.message, rays: [] });
+  }
+  const boundarySpecs = [
+    { role: 'actor', offset: actor.offset, lonBias: -0.004 },
+    { role: 'camera', offset: camera.offset, lonBias: 0.004 },
+  ];
+  const boundaries = [];
+  for (const spec of boundarySpecs) {
+    const lon = f32(seamLon + spec.lonBias);
+    const parentH = f32(sampleParentHeight(padLat, lon));
+    const nominal = ecefPosition(padLat, lon, bodyRadius + parentH + 500, Math.PI / 180);
+    const origin = boundarySupportOrigin(packetAt(nominal), spec.offset, padLat, lon, bodyRadius, parentH);
+    if (!origin) {
+      return Object.freeze({ noGo: true, reason: `no-${spec.role}-boundary-origin`, rays: [] });
+    }
+    const ray = {
+      id: `constructed:boundary:${spec.role}`,
+      probe: 'support-boundary',
+      role: spec.role,
+      origin,
+      direction: boundaryDirection(origin),
+    };
+    ray.radialDot = Math.abs(dotRd(normalize3(ray.origin), ray.direction));
+    try {
+      assertConstructedRayPreflight(ray, packetAt(origin), bodyRadius);
+    } catch (error) {
+      return Object.freeze({ noGo: true, reason: error.message, rays: [] });
+    }
+    boundaries.push(ray);
+  }
+  return Object.freeze({ noGo: false, reason: null, rays: Object.freeze([grazing, ...boundaries]) });
+}
+
+export function rocketPadGrazingRayBank(bodyRadius, context = null, RAD = Math.PI / 180) {
+  if (!context) return [];
+  const built = buildConstructedDiscriminatorRayBank(bodyRadius, context);
+  return built.noGo ? [] : built.rays;
 }
 
 export function rocketPadRayBank(R, RAD = Math.PI / 180) {
@@ -333,8 +493,8 @@ export function rocketPadRayBank(R, RAD = Math.PI / 180) {
   ];
 }
 
-export function rocketPadHarnessRayBank(R, RAD = Math.PI / 180) {
-  return [...rocketPadRayBank(R, RAD), ...rocketPadGrazingRayBank(R, RAD)];
+export function rocketPadHarnessRayBank(R, context = null, RAD = Math.PI / 180) {
+  return [...rocketPadRayBank(R, RAD), ...rocketPadGrazingRayBank(R, context, RAD)];
 }
 
 export function summarizeHarnessAb(baseline, candidate, { distanceTol = RAY_DISTANCE_TOL, rays = null } = {}) {
@@ -382,15 +542,21 @@ export function summarizeHarnessAb(baseline, candidate, { distanceTol = RAY_DIST
   }
   const allSameSolarControl = candidateSolarHits.length >= 4
     && candidateSolarHits.every(v => v === candidateSolarHits[0]);
-  const grazingErpExercised = grazingRays === 0 || grazingParentErpRays > 0;
-  const erpExercised = grazingErpExercised && parentErpRays > 0;
+  const discriminators = rows.filter(r => r.probe !== 'radial');
+  const discriminatorExpected = (rays?.length ?? 0) > rocketPadRayBank(6371000).length;
+  const baselineQualified = discriminators.length === 0 || discriminators.every(r => r.baselineHit >= 0);
+  const discriminatorErp = discriminators.some(r => r.parentErpAdmits > 0.5);
+  const erpExercised = discriminatorErp && parentErpRays > 0;
   let status = 'PASS';
   if (hitMismatches > 0 || solarMismatches > 0) status = 'FAIL';
+  else if (discriminatorExpected && discriminators.length < CONSTRUCTED_DISCRIMINATOR_COUNT) status = 'NO_GO';
+  else if (!baselineQualified) status = 'INCONCLUSIVE';
   else if (allSameSolarControl) status = 'INCONCLUSIVE';
-  else if (!grazingErpExercised || parentErpRays === 0) status = 'INCONCLUSIVE';
+  else if (!discriminatorErp || parentErpRays === 0) status = 'INCONCLUSIVE';
   return {
     status, rays: n, hitMismatches, distanceMax, solarMismatches,
     parentErpRays, solarErpRays: rows.reduce((s, r) => s + (r.solarErpAdmits > 0.5 ? 1 : 0), 0),
-    grazingRays, grazingParentErpRays, allSameSolarControl, erpExercised, rows,
+    grazingRays, grazingParentErpRays, discriminators: discriminators.length,
+    baselineQualified, discriminatorExpected, discriminatorErp, allSameSolarControl, erpExercised, rows,
   };
 }

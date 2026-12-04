@@ -19,9 +19,10 @@ import { createPointHeightField } from '../engine/terrain/point-height-field.mjs
 import { createPointRelief, composePointReliefCamera } from '../engine/terrain/point-relief.mjs';
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
 import {
-  HARNESS_REVISION, POINT_HTTP_ROOT, EXPECTED_PAIR_SCHEMA,
+  HARNESS_REVISION, POINT_HTTP_ROOT, EXPECTED_PAIR_SCHEMA, CONSTRUCTED_DISCRIMINATOR_COUNT,
   ROCKET_PAD_PAIR, buildPairReliefWgsl, wrapParentErpHarnessWgsl,
-  stripParentErpMarkers, parseParentErpHelperFromModuleSource, rocketPadHarnessRayBank,
+  stripParentErpMarkers, parseParentErpHelperFromModuleSource, rocketPadRayBank,
+  buildConstructedDiscriminatorRayBank, rocketPadHarnessRayBank,
   summarizeHarnessAb, resolvePointDataHost,
 } from './point-pair-parent-erp-source.mjs';
 
@@ -74,12 +75,30 @@ async function runHarness() {
   const actor = createPointRelief(parent, east.field, { radius: R });
   const camera = createPointRelief(parent, west.field, { radius: R });
   const pair = composePointReliefCamera(actor, camera, { radius: R, moatCells });
-  const rays = rocketPadHarnessRayBank(R);
+  const refPacket = pair.gpuPacket(R, { bodyCenter: [0, 0, 0], renderOrigin: [0, 0, 0] });
+  const rayContext = {
+    packet: refPacket,
+    sampleParentHeight: (lat, lon) => parent.sampleHeight(lat, lon),
+    pair: ROCKET_PAD_PAIR,
+  };
+  const constructed = buildConstructedDiscriminatorRayBank(R, rayContext);
+  if (constructed.noGo) {
+    output.textContent = JSON.stringify({
+      status: 'NO_GO', harnessRevision: HARNESS_REVISION,
+      reason: constructed.reason, diagnostics: constructed.diagnostics ?? null,
+      runtimeGates: 'No GPU dispatch: overlap region could not furnish geometric discriminator',
+    }, null, 2);
+    return;
+  }
+  if (constructed.rays.length !== CONSTRUCTED_DISCRIMINATOR_COUNT) {
+    throw Error(`Expected ${CONSTRUCTED_DISCRIMINATOR_COUNT} discriminators, got ${constructed.rays.length}`);
+  }
+  const rays = rocketPadHarnessRayBank(R, rayContext);
   const cases = new Float32Array(rays.length * 8);
   for (let i = 0; i < rays.length; i++) {
     cases.set([...rays[i].origin, 0, ...rays[i].direction, 0], i * 8);
   }
-  const packetTemplate = pair.gpuPacket(R, { bodyCenter: [0, 0, 0], renderOrigin: rays[0].origin });
+  const packetTemplate = refPacket;
   if (packetTemplate[0] !== EXPECTED_PAIR_SCHEMA) throw Error(`Packet schema ${packetTemplate[0]} !== ${EXPECTED_PAIR_SCHEMA}`);
   const helperModule = await (await fetch('../tools/candidates/parent-erp-directional.mjs')).text();
   const helper = parseParentErpHelperFromModuleSource(helperModule);

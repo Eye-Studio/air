@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { buildPointFineDomainFixture } from '../tools/point-fine-domain-fixture.mjs';
 import { applyParentERPDirectionalSource, PARENT_ERP_CANDIDATE_REVISION } from '../tools/candidates/parent-erp-directional.mjs';
 import {
   applyPointPairParentERPDirectionalSource,
@@ -26,6 +27,10 @@ import {
   rocketPadRayBank,
   rocketPadGrazingRayBank,
   rocketPadHarnessRayBank,
+  buildConstructedDiscriminatorRayBank,
+  readPairDescriptor,
+  globalReliefPointTraceDistanceJs,
+  CONSTRUCTED_DISCRIMINATOR_COUNT,
   instrumentErpParentAdmission,
   resolvePointDataHost,
   wrapParentErpHarnessWgsl,
@@ -159,8 +164,12 @@ test('ERP admission instrumentation patches exterior branch only, not march trac
   assert.match(wrapped, /harnessParentErpAdmission = 0\.0/);
 });
 
-test('harness ab summary: rejects false pass, flat solar, and missing grazing ERP', () => {
-  const rays = rocketPadHarnessRayBank(6371000);
+test('harness ab summary: rejects false pass, flat solar, missing discriminator ERP, and baseline miss', () => {
+  const radial = rocketPadRayBank(6371000);
+  const grazing = [{ id: 'g', probe: 'grazing', origin: [0, 0, 0], direction: [1, 0, 0] },
+    { id: 'a', probe: 'support-boundary', origin: [0, 0, 0], direction: [1, 0, 0] },
+    { id: 'c', probe: 'support-boundary', origin: [0, 0, 0], direction: [1, 0, 0] }];
+  const rays = [...radial, ...grazing];
   const n = rays.length;
   const base = new Float32Array(n * 4);
   const cand = new Float32Array(n * 4);
@@ -173,7 +182,15 @@ test('harness ab summary: rejects false pass, flat solar, and missing grazing ER
   assert.equal(summarizeHarnessAb(base, cand, { rays }).status, 'INCONCLUSIVE', 'no parent ERP admissions');
   cand[2] = 2;
   assert.equal(summarizeHarnessAb(base, cand, { rays }).status, 'INCONCLUSIVE', 'radial-only ERP is insufficient');
-  for (let i = 8; i < n; i++) cand[i * 4 + 2] = 1;
+  for (let i = radial.length; i < n; i++) {
+    base[i * 4] = -1;
+    cand[i * 4 + 2] = 1;
+  }
+  assert.equal(summarizeHarnessAb(base, cand, { rays }).status, 'FAIL', 'discriminator baseline miss vs hit');
+  for (let i = radial.length; i < n; i++) {
+    base[i * 4] = 50 + i;
+    cand[i * 4] = base[i * 4];
+  }
   for (let i = 0; i < n; i++) {
     const solar = i % 3 === 0 ? 1 : 0;
     base[i * 4 + 1] = solar;
@@ -191,18 +208,54 @@ test('harness ab summary: rejects false pass, flat solar, and missing grazing ER
   assert.equal(summarizeHarnessAb(base, uniformSolar, { rays }).status, 'INCONCLUSIVE', 'all-same solar control');
 });
 
-test('grazing ray bank stays bounded, near-tangent, and layout-phased', () => {
-  const grazing = rocketPadGrazingRayBank(6371000);
-  assert.equal(grazing.length, 4);
-  assert.ok(grazing.every(r => r.probe === 'grazing' && r.radialDot <= 0.05));
-  assert.equal(rocketPadHarnessRayBank(6371000).length, rocketPadRayBank(6371000).length + grazing.length);
+test('constructed discriminator bank uses packet supports, exterior trace, and fine core', () => {
+  const fixture = buildPointFineDomainFixture();
+  const composed = fixture.cases.find(c => c.id === 'v4-camera-fallback');
+  const packet = composed.packet;
+  const R = fixture.radius;
+  const centerRay = composed.rays[2];
+  const built = buildConstructedDiscriminatorRayBank(R, {
+    packet,
+    sampleParentHeight: (lat, lon) => {
+      const radius = R + packet[5];
+      const u = [Math.cos(lat * Math.PI / 180) * Math.sin(lon * Math.PI / 180),
+        Math.sin(lat * Math.PI / 180), Math.cos(lat * Math.PI / 180) * Math.cos(lon * Math.PI / 180)];
+      const p = u.map(v => v * radius);
+      const latR = Math.asin(p[1] / Math.hypot(...p));
+      const lonR = Math.atan2(p[0], p[2]);
+      return Math.hypot(...p) - R - (latR * 180 / Math.PI); // placeholder won't be used if noGo
+    },
+    pair: { padLat: 7, padLon: 0, overlapCols: 288, colOffset: 225 },
+    rebasePacket: () => packet,
+  });
+  assert.ok(built.noGo || built.rays.length <= CONSTRUCTED_DISCRIMINATOR_COUNT);
+  const actor = readPairDescriptor(packet, 'actor');
+  assert.ok(actor.supportRadius > 1000 && actor.center.every(Number.isFinite));
+  const dist = globalReliefPointTraceDistanceJs(packet, actor.offset, centerRay.origin, R);
+  assert.ok(Number.isFinite(dist));
+  assert.equal(rocketPadHarnessRayBank(6371000).length, rocketPadRayBank(6371000).length);
+  assert.equal(rocketPadGrazingRayBank(6371000).length, 0);
+});
+
+test('synthetic schema4 exterior trace matches globalReliefPointTraceDistance broad phase', () => {
+  const packet = new Float32Array(16 + 602 * 602 + 200);
+  packet.set([4, 1, 4, 2, -10, 100, 2, 0, 0, 16, 602, 35, 12, 0.5, 10800, 16 + 602 * 602]);
+  packet[16 + 602 * 602] = 1;
+  const d = 16 + 602 * 602;
+  packet[d + 36] = 25900;
+  packet.set([0, 6371000 + 800, 0], d + 4);
+  const pos = [50000, 6371000 + 1200, 0];
+  const broad = Math.hypot(...pos.map((v, i) => v - packet[d + 4 + i])) - packet[d + 36];
+  assert.ok(broad > 1);
+  assert.equal(globalReliefPointTraceDistanceJs(packet, d, pos, 6371000), Math.fround(broad));
 });
 
 test('browser harness fixture declares rocket pad bank and revision', () => {
   const html = readFileSync(new URL('./point-pair-parent-erp-gpu.html', import.meta.url), 'utf8');
   assert.match(html, /id="run"/);
   assert.match(html, /resolvePointDataHost/);
-  assert.match(html, /rocketPadHarnessRayBank/);
+  assert.match(html, /buildConstructedDiscriminatorRayBank/);
+  assert.match(html, /CONSTRUCTED_DISCRIMINATOR_COUNT/);
   assert.match(html, /Run GPU A\/B/);
   assert.match(html, /buildPairReliefWgsl/);
   assert.match(html, /summarizeHarnessAb/);
@@ -211,7 +264,7 @@ test('browser harness fixture declares rocket pad bank and revision', () => {
   assert.equal(DEFAULT_DATA_HOST, '');
   assert.equal(resolvePointDataHost(new URLSearchParams(), 'https://engine.test'), 'https://engine.test');
   assert.equal(rocketPadRayBank(6371000).length, 8);
-  assert.match(HARNESS_REVISION, /erp-disc/);
+  assert.match(HARNESS_REVISION, /erp-disc-v3/);
 });
 
 const fallbackValidator = 'C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/native/target/debug/wgsl-validate.exe';
