@@ -121,6 +121,22 @@ real production material JSON/flip/sRGB; corrupt images reject. Two-view previou
 pose motion witnesses pass. NOT ordinary native actor/controls/shadow integration.
 Default DX12 FXC X3511 reflection-loop failure remains open; do not suppress it.
 
+Native character texture decode alias (CANDIDATE branch, not integrated/shipped):
+`native/src/gfx/textures.rs::load_character_material_images` loads the four slots
+from `engine/character/material-textures.json` when `SceneTextureRequirements`
+requests character maps. Scope is one scene decode only: `path_to_filled_slot`
+reuses the first filled slot for an identical joined path; alias slots clone decoded
+pixels (distinct buffers/pointers) instead of re-decoding; `flipY` runs once on
+the first decode. Upload still builds four separate GPU textures (albedo sRGB,
+other slots linear). A missing file fails before decoding that slot; corrupt authored
+files reject because character decode sets `allow_fallback: false` (no 1×1
+placeholder). No persistent or cross-load global cache. Canonical astronaut spec
+shares color/metallic PNG → three file decodes per load. Evidence: seven
+`character_material_tests` in the same module pass on this branch. Equivalent QA
+saw one real Vulkan scene decode; a single sequential timing is not matched
+speedup proof or ordinary-window/FPS acceptance. Coordinator must promote before
+calling it production; see `skills/feature-map.md` and `website/docs/mechanisms.md`.
+
 Shared BVH vector slabs: docs/character-bvh-vector-slabs-2026-10-25.md.
 Keep exact division, parallel<1e-20 closed containment, near0.001/farbest,
 escape/triangle predicates and any-hit/nearest policies. Pinned scalar GPU

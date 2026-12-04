@@ -1240,6 +1240,25 @@ Native texture CPU preparation: docs/native-texture-load-2026-10-25.md.
 Measured decoder/resampler debug bottleneck, selective dependency optimization,
 exact same-toolchain RGBA fingerprint; not release GPU speed or cooked assets.
 
+Native character material decode alias (CANDIDATE, not production integration):
+`native/src/gfx/textures.rs::load_character_material_images` +
+`load_character_images` invoked from `DecodedSceneTextures::load_for_scene_inner`
+when `SceneTextureRequirements.character` is true. Invariants: per-load
+`HashMap<PathBuf, usize>` maps the joined file path to the slot that first
+decoded it; later slots with the same path copy pixels only (`DecodedImage`
+clone), never a second `image::open`; `flip_decoded_image_rows` runs once per
+distinct file when `flipY` is true; four returned `[DecodedImage; 4]` still map
+to four GPU uploads (`Rgba8UnormSrgb` color, linear normal/metallic/roughness).
+Strict errors: each slot checks `is_file` before decoding its path; corrupt decode with
+`allow_fallback: false`. No global/disk cache between loads. Source tests:
+seven `gfx::textures::character_material_tests` (canonical atlas/flip parity,
+duplicate-path single decode, distinct-path four decodes, clone-not-alias-ptr,
+missing-before-decode, corrupt reject, odd-height flip). QA note: one observed
+Vulkan Orbit window run on the QA branch; a single sample does not establish a speedup.
+Public: `website/docs/mechanisms.md` § native character materials. Skill:
+`skills/air-character-rendering/SKILL.md`. Runtime gates OPEN: coordinator
+integration, matched cold-start A/B, browser parity claim, game FPS.
+
 Rocket follow camera: docs/rocket-follow-camera-2026-10-25.md. Shared pure f64
 camera math, ordinary web toggle/orbit/distance and frame-order integration;
 actual10s climb stays centered. No native rocket or staging acceptance implied.
