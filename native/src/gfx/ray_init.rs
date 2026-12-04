@@ -126,16 +126,16 @@ impl RayWarmupState {
     }
 }
 
-fn supports_world_texture_derivatives(request: WarmupRequest) -> bool {
+fn dry_world_texture_prebake_warmup_eligible(request: WarmupRequest) -> bool {
     matches!(
         request.profile,
-        ShaderProfile::WorldDryRelief
+        ShaderProfile::WorldDry | ShaderProfile::WorldDryRelief
     ) && request.textures().world
         && request.actors != SceneActors::Forest
 }
 
 fn orbit_world_derivative_ab_enabled(request: WarmupRequest, root: &std::path::Path) -> bool {
-    if !supports_world_texture_derivatives(request) {
+    if !dry_world_texture_prebake_warmup_eligible(request) {
         return false;
     }
     crate::gfx::textures::orbit_world_texture_derivative::resolve_derivative_dir(root).is_some()
@@ -168,22 +168,6 @@ fn decode_scene_textures_cpu(
         };
     }
     Ok(decoded)
-}
-
-#[cfg(test)]
-#[test]
-fn world_texture_derivatives_cover_dry_relief_profiles_not_forest() {
-    for (profile, actors, expected) in [
-        (ShaderProfile::WorldDryRelief, SceneActors::Astronaut, true),
-        (ShaderProfile::WorldDryRelief, SceneActors::Forest, false),
-        (ShaderProfile::WorldWater, SceneActors::Astronaut, false),
-        (ShaderProfile::Lab, SceneActors::Astronaut, false),
-    ] {
-        assert_eq!(
-            supports_world_texture_derivatives(WarmupRequest { profile, actors }),
-            expected
-        );
-    }
 }
 
 pub fn spawn_ray_warmup(
@@ -437,6 +421,27 @@ mod tests {
         for id in ["forest","localFog","character"] {assert!(ids.iter().any(|x|x==id));}
         for id in ["rocket","rocketPlume"] {assert!(!ids.iter().any(|x|x==id));}
     }
+    #[test]
+    fn dry_world_texture_prebake_warmup_eligibility() {
+        for (profile, actors, expected) in [
+            (ShaderProfile::WorldDry, SceneActors::None, true),
+            (ShaderProfile::WorldDry, SceneActors::Astronaut, true),
+            (ShaderProfile::WorldDry, SceneActors::Rocket, true),
+            (ShaderProfile::WorldDryRelief, SceneActors::None, true),
+            (ShaderProfile::WorldDry, SceneActors::Forest, false),
+            (ShaderProfile::WorldDryRelief, SceneActors::Forest, false),
+            (ShaderProfile::Lab, SceneActors::None, false),
+            (ShaderProfile::WorldWater, SceneActors::None, false),
+            (ShaderProfile::Full, SceneActors::None, false),
+        ] {
+            assert_eq!(
+                dry_world_texture_prebake_warmup_eligible(WarmupRequest { profile, actors }),
+                expected,
+                "profile={profile:?} actors={actors:?}"
+            );
+        }
+    }
+
     #[test]
     fn warmup_demand_distinguishes_same_shader_profile_actors() {
         for profile in [

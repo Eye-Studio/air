@@ -110,6 +110,15 @@ Keep Docker data-stage import closures aligned when shared modules move.
 
 ## Native Versus Browser
 
+Native Windows demo lossless orbit ground/night prebakes
+(`assets/orbit-world-texture-derivatives/`, pinned manifest dimensions and hashes)
+apply only on native `WarmupRequest` for `ShaderProfile::WorldDry` and
+`WorldDryRelief` when world textures are demanded and actors are not `Forest`.
+Runtime uses them only after `resolve_derivative_dir` finds packaged derivatives
+or `AIR_NATIVE_ORBIT_TEXTURE_DERIVATIVE`; missing or invalid pins keep authored
+JPEG decode. Not browser imagery, not `WorldDryFineRelief`, not FPS proof.
+../../docs/orbit-windows-demo-png-package-2026-11-29.md.
+
 Native embedded base and ordinary Orbit relief are coarse-only, NOT browser
 fine/point/photo streaming or detail parity. Native Earth retains authored local
 DEM; global-field Earth/Jolt migration and detailed owner integration need their
