@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+2026-12-04 dry Rocket direct line split, schema4 compile-only: Dawn D3D12,
+RTX 3060 Ti driver 32.0.16.2114, sequential fresh processes, cache uncleared.
+Pipeline creation A 104.529 s; B base 20.064 s + line 82.239 s = 102.302 s.
+No validation errors; no dispatch or image. A/B one sample per arm is not
+cache-controlled; the 2.227 s (~2.1%) sum difference is not a robust win.
+Do not promote this split: it leaves a >82 s leaf and adds another pass.
+Reports under `D:/AirBmngSeamQA/rocket-direct-schema4-{A,B}-g2/`.
+Isolated harness needs writable transport group 2; v2 supplied it but
+merged per-stage limit counts with max instead of sum, not integrated.
+
 2026-12-04 automatic Rocket aerial QA (`e180e1fea`): loopback Rocket,
 RTX 3060 Ti Chrome, 1097x570 render. On single-point v3 canonical atmosphere
 was the only observed atmosphere dispatch while the pair compiled. After
