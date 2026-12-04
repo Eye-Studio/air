@@ -433,18 +433,20 @@ stay byte-identical. Loopback dry Rocket boot URL
 flag only while compiling clear `point-pair-v3-v4` trace (`rhi/webgpu-pro-pipelines.js`);
 compare/VR/cloud/cooperative/water/non-Rocket reject the route. Compiled arm is
 read-only in scene diagnostics receipt `air-rocket-trace-actor-coordinate-qa/v1`.
-2026-12-04 paired browser control A (RTX 3060 Ti Chrome loopback, dry Rocket,
-stationary Ray/free pad, 1097x570 at display scale 2, orbit day/night maps,
-ready schema 4 pair, focus true, 120 samples): whole-frame GPU 42.60/44.37
-ms median/p95; Trace 16.68/18.16; Atmosphere 12.85/13.64. Pair compile
-witness: Trace queue 143.423 s + compile 9.165 s; Direct Lighting 122.892 s;
-Specular Lighting 132.326 s; Specular Solar Lighting 80.158 s. Earlier control
-without day/night maps is not paired. Boot arm B in progress; no FPS win claim.
+2026-12-04 paired browser A/B/A2 (RTX 3060 Ti Chrome loopback, dry Rocket,
+Ray/free initial camera 406.389 m FOV 70, stationary, 1097x570 display scale 2,
+orbit day/night maps on all three arms, ready schema 4 pair, focus true, 120
+samples each): A baseline boot flag only; B `actor-coordinate-qa` and A2
+baseline receipts authenticated via scene diagnostics. GPU median/p95 ms: A
+42.60/44.37, B 41.88/43.86, A2 44.20/45.68. Trace 16.68/18.16, 15.40/16.91,
+16.65/17.98. Atmosphere 12.85/13.64, 13.21/14.22, 13.80/14.61. B median Trace
+~7.6% below mean A/A2 controls; not stable whole-frame GPU improvement, not
+image parity or release. Earlier control without day/night maps is not paired.
 Manifest source audit: 7/10 lighting-transport leaves differ single vs pair on
 dry Rocket; directCompose and specularPrepare byte-identical. Isolated Dawn pad
-harness: 72 active terrain samples exact across trace arms only; four timestamp
-samples/arm inconclusive (~4.194 vs ~3.998 ms scratch); 1097x570 browser oracle
-and native gates open. Bad anchors throw before GPU.
+harness: 72 exact active terrain samples across trace arms only; four timestamp
+samples/arm inconclusive for promotion; 1097x570 browser oracle and native
+gates open. Owned QA tab closed; no rollout. Bad anchors throw before GPU.
 It keeps 192 steps
 and tightens the positive-side bound using constant ray impact parameter,
 the padded outer shell and the admitted height slope. The -3 degree root
