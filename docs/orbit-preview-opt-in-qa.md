@@ -98,3 +98,22 @@ success ≠ GPU/images; no browser/window/renderer integration proof.
   Both HDR readbacks passed, the preview event preceded canonical publication,
   and every queued core stage finished ready. No desktop present, glass-ready
   timing, cold-cache comparison, or visual quality acceptance is claimed.
+
+## Windowed DX12 observation (2026-12-04)
+
+Same debug Jolt executable from `6cafc7a14` (SHA-256
+`78158a208497a80503fbc47d7b5300bfad1941e0ef47799406d4e22dd4c297f0`), same mounted
+assets, 1280x800 surface, RTX 3060 Ti, `WGPU_BACKEND=dx12`, and `--scene orbit`.
+`AIR_NATIVE_LAUNCH_TIMING=1` measures after `present`, not display scanout.
+
+| Sequential run | Preview present | Canonical present |
+| --- | ---: | ---: |
+| `AIR_NATIVE_ORBIT_EARLY_PREVIEW=1` | 5.980 s | 31.627 s |
+| `AIR_NATIVE_ORBIT_EARLY_PREVIEW=0` | none | 17.369 s |
+
+Both runs reached `glassCompose` and `specularCompose` ready. The armed window's
+final frame showed the ring, the astronaut and the planet; this was not a fixed
+image comparison. Pipeline cache/order and background load were not controlled;
+the result proves early presentation, not a cold-start speedup or a lower total
+compile time. No default change. Both owned test windows were closed; the
+pre-existing Vulkan process was left running.
