@@ -2,6 +2,17 @@
 
 ## Goal And Release
 
+2026-12-04 full Rocket safe-step rejected: same-tab A/B/A without reload,
+active pair schema 4, stationary 1097x570 Ray/free, 120 samples each.
+Atmosphere medians 51.31 / 69.44 / 51.12 ms (canonical / safe / canonical);
+GPU frame 97.12 / 115.15 / 96.80 ms; unrelated Trace 17.79 / 17.79 /
+18.02 ms. RAF counters remained monotonic, no console errors; no full-frame
+HDR comparison. The tiny Dawn fixture's improvement does not generalize
+to this viewport. Local runtime patch reversed and owned tab closed.
+Do not promote uniform overrelax=1.0 or repeat this unchanged. Need
+representative frame/ray distribution before proposing adaptive retry
+policy; do not make platform default depend on the tiny reference proxy.
+
 2026-12-04 same-pair Dawn safe-step ablation: exact assembled Atmosphere
 with only `GLOBAL_RELIEF_OVERRELAX` changed 1.5 -> 1.0, same real GLO-30
 packet and alternating dispatch order. Resolved-on median 12.780 -> 6.947
