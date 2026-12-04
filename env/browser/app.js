@@ -1817,6 +1817,12 @@ async function initRHI() {
       && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1'
       && (sceneMode !== 'lab-room' || forceWorldGeometry)
       && waterBodies.length === 0 && !forcePrimaryTransmission,
+    regionalAtmosphereDirectionalQA: rocketMission && framePerfEnabled
+      && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('regionalAtmosphereDirectionalQA') === '1'
+      && waterBodies.length === 0 && !forcePrimaryTransmission && cloudLayer.enabled !== true
+      && !(new URLSearchParams(location.search).get('framePerf') === '1'
+        && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1'),
     lineLighting: rocketMission || sceneObjects.some(object => object.type === 'lineLight'),
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
       requested: characterShadowBackendSelect.value,

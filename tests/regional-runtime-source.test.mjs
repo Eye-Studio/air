@@ -20,6 +20,26 @@ test('selected runtime retains graph ABI and primary fine relief in all transpor
     }
   }
 });
+const directionalMarker=/directionalDomain/;
+test('regional directional rate defaults off and manifest honors explicit opt-in',()=>{
+  const base=params;
+  const withQA={...base,regionalDirectionalRateQA:true};
+  for(const role of ['Direct','Glass','Specular','Glossy'])
+    for(const code of Object.values(h.manifest['build'+role+'TransportWGSL'](ray,base).files))
+      if(code.includes('fn intersectGlobalReliefDistance(')) assert.doesNotMatch(code,directionalMarker);
+  for(const pass of ['trace','output','atmosphere'])
+    assert.doesNotMatch(h.manifest.buildRayPassWGSL(ray,pass,base),directionalMarker);
+  assert.match(h.manifest.buildRayPassWGSL(ray,'atmosphere',withQA),directionalMarker);
+});
+test('browser Rocket atmosphere QA gate and pro pipeline stage admission',()=>{
+  const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
+  const pro=readFileSync(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8');
+  assert.match(app,/regionalAtmosphereDirectionalQA:\s*rocketMission/);
+  assert.match(app,/regionalAtmosphereDirectionalQA'\)\s*===\s*'1'/);
+  assert.match(pro,/regionalAtmosphereDirectionalQA\s*&&\s*passId\s*===\s*'atmosphere'/);
+  assert.match(pro,/bank\.reliefSourceCapability\s*===\s*'regional-v1'/);
+  assert.match(pro,/regionalDirectionalRateQA/);
+});
 test('browser/native register one shader source and browser publishes the world validator',()=>{
   const browser=readFileSync(new URL('../env/browser/modules.mjs',import.meta.url),'utf8');
   const native=readFileSync(new URL('../native/tools/assemble-shaders.mjs',import.meta.url),'utf8');

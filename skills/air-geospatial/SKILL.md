@@ -402,7 +402,14 @@ and bisects). Both Vulkan and DX12 fail the -3 degree ray at 23,-179.999:
 recover the missed root within 0.87 m. Do not treat the diagnostic as a
 shipping fix or enable a blanket higher cap without cost and quality gates.
 Build with `AIR_QA_FINE_DIRECTIONAL_RATE=1` to test the shared regional
-candidate in both the probe and the native QA scene. It keeps 192 steps
+candidate in both the probe and the native QA scene. Browser loopback
+Rocket-only opt-in: `framePerf=1&regionalAtmosphereDirectionalQA=1` wires
+`regionalDirectionalRateQA` only while compiling the scalar `atmosphere`
+pass for the active `regional-v1` clear bank (`rhi/webgpu-pro-pipelines.js`);
+not Trace, Direct, transport graphs, Output, cloud, water, or cooperative
+modes. QA timing/evidence only; default off; not production or accepted
+quality/perf.
+It keeps 192 steps
 and tightens the positive-side bound using constant ray impact parameter,
 the padded outer shell and the admitted height slope. The -3 degree root
 agrees within 0.865 m on Vulkan and 0.847 m on DX12; the other oblique

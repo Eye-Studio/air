@@ -315,7 +315,7 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
-    const { atmosphereQueryBudget = 0, primarySkyBudgetQA = false } = options;
+    const { atmosphereQueryBudget = 0, primarySkyBudgetQA = false, regionalAtmosphereDirectionalQA = false } = options;
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
     const pointSampleFusion = options.pointSampleFusion !== false;
@@ -354,6 +354,10 @@
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw TypeError('cooperativeAtmosphere must be boolean');
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw TypeError('Cooperative atmosphere requires a dry world');
+    if (typeof regionalAtmosphereDirectionalQA !== 'boolean'
+        || regionalAtmosphereDirectionalQA && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
+      throw TypeError('Regional atmosphere directional QA requires dry global relief');
+    }
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
@@ -613,6 +617,9 @@
           bank.aerialFieldGraph = { aerialFieldProduce: select(graph.producer, 'aerialFieldMain'),
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
         }
+        const regionalDirectionalRateQA = regionalAtmosphereDirectionalQA && passId === 'atmosphere'
+          && bank.reliefSourceCapability === 'regional-v1' && bank.cloudTransport === false
+          && primaryWater === false && cooperativeAtmosphere === false;
         let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
@@ -622,6 +629,7 @@
             && primaryWater === false && bank.cloudTransport === false,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
+          regionalDirectionalRateQA,
         });
         if (atmosphereQueryBudget > 0 && passId === 'atmosphere' && worldGeometry && !primaryWater
             && !bank.cloudTransport && !cooperativeAtmosphere) {
