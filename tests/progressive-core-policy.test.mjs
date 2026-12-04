@@ -11,6 +11,8 @@ const context = { URLSearchParams };
 vm.runInNewContext(app.slice(start, end), context);
 const choose = options => context.shouldUseProgressiveCore({ scene: 'earth', rocketMission: false,
   precisionQA: false, hostname: 'airengine.tech', search: '', ...options });
+const rocketLoop = options => context.shouldUseRocketDirectLineShadowLoop({ rocketMission: true,
+  precisionQA: false, hostname: 'localhost', search: '?framePerf=1&rocketDirectLineShadowLoop=1', ...options });
 
 test('ordinary Earth previews without diagnostic flags on local and public hosts', () => {
   for (const hostname of ['airengine.tech', '192.168.2.80', 'localhost', '127.0.0.1', '[::1]']) {
@@ -45,4 +47,23 @@ test('other scenes retain explicit loopback diagnostic opt-in only', () => {
   }
   assert.match(app, /const progressiveCore = shouldUseProgressiveCore\(\{ scene: ACTIVE_SCENE, rocketMission,/);
   assert.match(app, /const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission/);
+});
+
+test('rocketDirectLineShadowLoop is loopback Rocket-only, default off, and rejects malformed duplicates', () => {
+  for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
+    assert.equal(rocketLoop({ hostname }), true);
+    assert.equal(rocketLoop({ hostname, search: '?framePerf=1' }), false);
+    assert.equal(rocketLoop({ hostname, search: '?rocketDirectLineShadowLoop=1' }), false);
+    assert.equal(rocketLoop({ hostname, search: '?framePerf=1&rocketDirectLineShadowLoop=0' }), false);
+    assert.equal(rocketLoop({ hostname, search: '?framePerf=1&rocketDirectLineShadowLoop=1&rocketDirectLineShadowLoop=1' }), false);
+    assert.equal(rocketLoop({ rocketMission: false, hostname }), false);
+    assert.equal(rocketLoop({ precisionQA: true, hostname }), false);
+  }
+  assert.equal(rocketLoop({ hostname: 'airengine.tech' }), false);
+  assert.equal(rocketLoop({ hostname: '192.168.2.80', search: '?framePerf=1&rocketDirectLineShadowLoop=1' }), false);
+});
+
+test('production RHI forwards admitted Rocket loop flag without altering ordinary hosts', () => {
+  assert.match(app, /directLightingLineShadowLoop: shouldUseRocketDirectLineShadowLoop\(\{ rocketMission, precisionQA,/);
+  assert.doesNotMatch(app, /rocketDirectLineShadowLoop.*glassSkyStage/);
 });

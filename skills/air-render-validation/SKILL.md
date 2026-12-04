@@ -305,6 +305,19 @@ reverse integral replay, GPU timestamps and13control cases/two negative mutants.
 Controlled-query RGB/call counts are NOT a full scene geometry oracle. Actual
 native global-toggle image inspected separately; continuous silhouette unresolved.
 
+Rocket Direct line-shadow loop (unpublished research, candidate 6b5b3aa46):
+loopback-only `?framePerf=1&scene=rocket&rocketDirectLineShadowLoop=1` admits
+`directLightingLineShadowLoop` through browser WebGPU RHI into the shared Direct
+transport graph only (`direct-lighting.wgsl` patches sampled visibility branch).
+Default off; duplicate/malformed query keys rejected like other local QA policies.
+Node tests: `tests/direct-split-lighting.test.mjs`, `tests/progressive-core-policy.test.mjs`.
+Same-scene schema4 headless comparison (512×320 HDR) stayed exactly equal SHA
+`b91cd9dba690793885c11588efaee6f2f204eaebf4970ee4dd9f975eeb91e167` vs control;
+observed wall times (not controlled sequential/cache): core 156.936s vs 76.677s,
+full 326.350s vs 243.283s, Direct 107.565s vs 28.801s. Not prod/FPS acceptance;
+warm/cold/browser/native image gates remain open. Global Lab p95 6.5% regression
+stays nonadmitted.
+
 Actual Lake captures: docs/native-lake-images-and-texture-demand-2026-10-26.md.
 Use the shared6vertex fullscreen quad and correct named WORLD texture demand.
 Check positive HDR pixels reach presentation and real day/night assets are loaded.

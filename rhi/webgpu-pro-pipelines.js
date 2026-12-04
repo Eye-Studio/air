@@ -328,6 +328,7 @@
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
+    const { directLightingLineShadowLoop = false } = options;
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { sunLensTransmission = false } = options;
@@ -348,6 +349,7 @@
       throw TypeError('Lazy primary transmission requires shared pipeline cache');
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
+    if (typeof directLightingLineShadowLoop !== 'boolean') throw TypeError('directLightingLineShadowLoop must be boolean');
     if (typeof reliefDirectionalBounds !== 'boolean'
       || reliefDirectionalBounds && (!globalRelief || !worldGeometry)) throw TypeError('Directional relief capability');
     if (typeof solarParentDirectionalBounds !== 'boolean'
@@ -451,7 +453,8 @@
         globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false,
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
-          && primaryWater === false && bank.cloudTransport === false });
+          && primaryWater === false && bank.cloudTransport === false,
+        ...(id === 'direct' ? { directLightingLineShadowLoop } : {}) });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }

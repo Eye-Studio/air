@@ -522,6 +522,59 @@
     return changed === source ? source : window.EngineWgslModuleSelector.selectStageModuleSource(changed, entryPoint);
   }
 
+  const DIRECT_LIGHTING_LINE_SHADOW_LOOP_BEFORE = `      } else if (u.flags0.z > 1.5) {
+      let q0 = a + ba * 0.18;
+      let q1 = a + ba * 0.50;
+      let q2 = a + ba * 0.82;
+      visibility = (lineLightSampleVisibility(pos, normal, q0) +
+        lineLightSampleVisibility(pos, normal, q1) +
+        lineLightSampleVisibility(pos, normal, q2)) / 3.0;
+    } else {
+      visibility = lineLightSampleVisibility(pos, normal, closest);
+    }`;
+  const DIRECT_LIGHTING_LINE_SHADOW_LOOP_AFTER = `      } else {
+        let multiSample = u.flags0.z > 1.5;
+        let sampleCount = select(1u, 3u, multiSample);
+        var visSum = 0.0;
+        for (var si = 0u; si < sampleCount; si = si + 1u) {
+          let t = select(0.82, select(0.50, 0.18, si == 0u), si <= 1u);
+          let samplePos = select(closest, a + ba * t, multiSample);
+          visSum = visSum + lineLightSampleVisibility(pos, normal, samplePos);
+        }
+        visibility = visSum / f32(sampleCount);
+      }`;
+
+  function readDirectLightingLineShadowLoop(params) {
+    const enabled = params?.directLightingLineShadowLoop;
+    if (enabled === undefined) return false;
+    if (typeof enabled !== 'boolean') throw new TypeError('directLightingLineShadowLoop must be boolean');
+    return enabled;
+  }
+
+  function applyDirectLightingLineShadowLoop(source) {
+    const range = window.EngineWgslModuleSelector?.functionRange;
+    if (typeof range !== 'function') throw new Error('Shared stage module selector missing');
+    if (!source.includes('fn lineLightIrradiance(')) return source;
+    const fn = range(source, 'lineLightIrradiance');
+    if (fn.text.includes('let multiSample = u.flags0.z > 1.5')) {
+      throw new Error('Direct lighting line-shadow loop already applied');
+    }
+    if (!fn.text.includes(DIRECT_LIGHTING_LINE_SHADOW_LOOP_BEFORE)) {
+      throw new Error('Direct lighting line-shadow loop requires canonical lineLightIrradiance visibility branch');
+    }
+    const patched = fn.text.replace(DIRECT_LIGHTING_LINE_SHADOW_LOOP_BEFORE, DIRECT_LIGHTING_LINE_SHADOW_LOOP_AFTER);
+    return source.slice(0, fn.start) + patched + source.slice(fn.end);
+  }
+
+  function applyDirectLightingBuilderQa(transport, params) {
+    if (!readDirectLightingLineShadowLoop(params)) return transport;
+    const file = 'direct-lighting.wgsl';
+    const current = transport.files?.[file];
+    if (typeof current !== 'string') throw new Error('Direct lighting stage missing');
+    const next = applyDirectLightingLineShadowLoop(current);
+    return next === current ? transport : { ...transport, files: { ...transport.files, [file]: next } };
+  }
+
   function buildGlassTransportWGSL(ray, params) {
     const stages = getGlassTransportStages(params);
     const builder = window.EngineGlassTransportBuilder;
@@ -574,8 +627,9 @@
       buildRayPassWGSL(ray, 'direct', params), { primaryWater: params?.primaryWater }));
     const lighting = window.EngineLightingStageBuilder;
     const split = lighting.splitSolarVisibility(lighting.splitLightingStage(graph, 'direct'), 'direct');
-    return finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split,
+    const transport = finalizeStageGraph(params?.primaryWater === false ? builder.compactOpaqueDirectTransport(split,
       { primarySkyDeferred: primarySkyDeferred(params) }) : split, params);
+    return applyDirectLightingBuilderQa(transport, params);
   }
 
   function buildGlossyTransportWGSL(ray, params) {
@@ -632,5 +686,6 @@
     buildDirectTransportWGSL,
     buildGlossyTransportWGSL,
     listRayPasses,
+    applyDirectLightingLineShadowLoop,
   };
 })();
