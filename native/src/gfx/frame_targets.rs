@@ -39,6 +39,7 @@ pub struct FrameTargets {
     pub tile_max_bind_group: wgpu::BindGroup,
     pub tile_neighbor_bind_group: wgpu::BindGroup,
     pub blit_bind_group: wgpu::BindGroup,
+    preview_blit_bind_group: wgpu::BindGroup,
     pub first_pass: bool,
 }
 
@@ -162,6 +163,7 @@ impl FrameTargets {
             tile_max_bind_group: empty_bind_group(&empty_layout),
             tile_neighbor_bind_group: empty_bind_group(&empty_layout),
             blit_bind_group: empty_bind_group(&empty_layout),
+            preview_blit_bind_group: empty_bind_group(&empty_layout),
             first_pass: true,
         }
     }
@@ -286,6 +288,28 @@ impl FrameTargets {
                 },
             ],
         });
+        self.preview_blit_bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("preview-blit-bind-group"),
+            layout: blit_bind_group_layout,
+            entries: &[
+                wgpu::BindGroupEntry {
+                    binding: 0,
+                    resource: wgpu::BindingResource::Sampler(blit_sampler),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 1,
+                    resource: wgpu::BindingResource::TextureView(&self.scene_view),
+                },
+                wgpu::BindGroupEntry {
+                    binding: 2,
+                    resource: self.blit_uniform.as_entire_binding(),
+                },
+            ],
+        });
+    }
+
+    pub fn preview_blit_bind_group(&self) -> &wgpu::BindGroup {
+        &self.preview_blit_bind_group
     }
 
     pub fn encode_velocity_tiles(

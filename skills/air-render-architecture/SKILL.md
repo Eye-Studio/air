@@ -566,16 +566,18 @@ owner+revision target admission. Explicit mip0 storage views; read/read aliases
 allowed, writable aliases rejected. HDR16F/shared presentation; full native
 parity and fast world startup remain open. Lab actual Vulkan/DXC frame passed.
 
-Native progressive launch foundation (opt-in, not display-enabled): set
-`AIR_NATIVE_PROGRESSIVE_LAUNCH=1` on the existing single `ray-warmup` worker for
-`world-dry` and `world-dry-fine-relief` only (`ProFrameGraph::progressive_launch_eligible`).
-The worker compiles shared trace, exported `preview` (`previewMain`), and output once,
-publishes request-scoped `RayWarmupPreviewReady` on the same channel, then compiles
-Direct and Atmosphere while reusing the shared graph `Arc` owner for image passes.
-Default order is unchanged when opt-in is off. Preview compile failures fall back to
-canonical core order; terminal warmup semantics, cancellation and texture ownership are
-unchanged. `GpuRenderer` stores `preview_warmup` but does not dispatch preview yet.
-Assembler/Naga/Cargo success is not GPU or visual acceptance.
+Native progressive launch (opt-in): set `AIR_NATIVE_PROGRESSIVE_LAUNCH=1` on the
+existing single `ray-warmup` worker for `world-dry` and `world-dry-fine-relief`
+only. The worker compiles trace, shared browser `preview` (`previewMain`, layout
+`effects`) and output once, then (Windows mono host only) publishes
+`RayWarmupPreviewReady` with uploaded `SceneTextures` plus `Arc<ProPreviewLaunch>`
+before Direct/Atmosphere reuse the same image-pass `Arc` owner. Default/non-Windows
+order and behavior are unchanged. Preview compile failure falls back to canonical
+core order; scene-request changes cancel preview rows; terminal warmup clears the
+preview session (frame-boundary switch to canonical graph). Host draw during
+`Loading` runs trace→preview→output into separate `ProPreviewTargets`, blits scene
+HDR without post/history (no temporal/exposure contamination); character/optional
+passes wait for core readiness. Assembler/Naga/Cargo ≠ GPU or visual acceptance.
 
 Native scene profiles: docs/native-scene-profiles-2026-10-25.md. Shared-generated
 capability tuples/source index, compact16B dry Direct, unchanged816B water. Guard

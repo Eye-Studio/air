@@ -51,4 +51,5 @@ mod character_line_gpu_tests;
 
 pub use renderer::GpuRenderer;
 pub use ray_init::{RayWarmupPoll, RayWarmupPreviewReady, SceneActors};
+pub use pro_frame::ProPreviewLaunch;
 pub use shader_progress::ShaderLine;

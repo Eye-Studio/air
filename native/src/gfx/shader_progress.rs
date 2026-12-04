@@ -115,6 +115,21 @@ mod tests {
     }
 
     #[test]
+    fn cancellation_clears_preview_without_marking_ready() {
+        let progress = ShaderProgress::default();
+        progress.queue("preview");
+        progress.start("preview");
+        progress.cancel_pending();
+        let row = progress
+            .rows()
+            .into_iter()
+            .find(|r| r.id == "preview")
+            .unwrap();
+        assert_eq!(row.state, "compiling");
+        assert_ne!(row.state, "ready");
+    }
+
+    #[test]
     fn cancellation_keeps_active_timing_and_prevents_next_stage() {
         let progress = ShaderProgress::default();
         progress.queue("glassPrepare");

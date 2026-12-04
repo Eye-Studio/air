@@ -689,7 +689,12 @@ impl App {
     fn render_frame(&mut self, event_loop: &ActiveEventLoop) {
         self.apply_mouse_from_input();
         let elapsed = self.start.elapsed().as_secs_f32();
-        let draw_scene = self.mode == AppMode::Playing;
+        let draw_scene = self.mode == AppMode::Playing
+            || (self.mode == AppMode::Loading
+                && self
+                    .gpu
+                    .as_ref()
+                    .is_some_and(|gpu| gpu.progressive_preview_active()));
         #[cfg(feature = "native-jolt")]
         let preparing_earth = self.earth_site_request.is_some();
         #[cfg(not(feature = "native-jolt"))]
@@ -777,10 +782,18 @@ impl App {
                 .unwrap_or(0.0),
         };
 
+        let render_scene = self
+            .scene
+            .as_ref()
+            .or(self.pending_scene.as_ref());
         if let (Some(gpu), Some(ui), Some(scene)) =
-            (self.gpu.as_mut(), self.ui.as_mut(), self.scene.as_ref())
+            (self.gpu.as_mut(), self.ui.as_mut(), render_scene)
         {
-            let camera = self.camera.clone();
+            let camera = if self.mode == AppMode::Loading {
+                scene.default_camera()
+            } else {
+                self.camera.clone()
+            };
             if let Err(err) = gpu.render(
                 ui,
                 elapsed,

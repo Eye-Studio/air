@@ -190,7 +190,7 @@ fn native_lake_capture_gpu() {
                     ..Default::default()
                 };
                 let captured = graph
-                    .trace
+                    .trace()
                     .capture_view(&device, &frame, &view, &buffers, &textures)
                     .unwrap();
                 let mut encoder = device.create_command_encoder(&Default::default());

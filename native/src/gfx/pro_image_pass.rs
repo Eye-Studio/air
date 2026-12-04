@@ -29,6 +29,7 @@ impl ImagePassKind {
         }
     }
 }
+#[derive(Clone)]
 pub struct ProImagePass {
     owner: Arc<()>,
     profile: ShaderProfile,

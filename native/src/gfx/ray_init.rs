@@ -15,7 +15,8 @@ mod gpu_tests;
 
 pub struct RayWarmupResult {
     pub request: WarmupRequest,
-    pub scene_textures: SceneTextures,
+    /// `None` when progressive preview already published the uploaded textures.
+    pub scene_textures: Option<SceneTextures>,
     pub graph: ProFrameGraph,
     pub character: Option<super::native_character::NativeCharacter>,
     pub rigid: Option<super::native_rigid::NativeRigid>,
@@ -27,7 +28,8 @@ pub struct RayWarmupResult {
 pub struct RayWarmupPreviewReady {
     pub request: WarmupRequest,
     pub profile: super::shader_profile::ShaderProfile,
-    pub owner: Arc<()>,
+    pub scene_textures: SceneTextures,
+    pub launch: std::sync::Arc<super::pro_frame::ProPreviewLaunch>,
 }
 
 pub enum RayWarmupMessage {
@@ -243,13 +245,13 @@ pub fn spawn_ray_warmup(
                     }
                     return Err(format!("Texture upload/mipmap validation: {error}"));
                 }
-                let scene_textures = uploaded.map_err(|error| {
+                let mut scene_textures = Some(uploaded.map_err(|error| {
                     progress.failed("textures");
                     if mipmaps.is_some() {
                         progress.failed("materialMipmaps");
                     }
                     error
-                })?;
+                })?);
                 if mipmaps.is_some() {
                     progress.ready("materialMipmaps");
                 }
@@ -265,21 +267,32 @@ pub fn spawn_ray_warmup(
                         .await
                         {
                             Ok(preview) => {
-                                let owner = preview.owner.clone();
-                                if tx
-                                    .send(RayWarmupMessage::Preview(RayWarmupPreviewReady {
-                                        request,
-                                        profile: request.profile,
-                                        owner,
-                                    }))
-                                    .is_err()
+                                let launch = std::sync::Arc::new(preview);
+                                if ProFrameGraph::progressive_preview_display_eligible(request.profile)
                                 {
-                                    log::warn!("ray-warmup preview result dropped");
+                                    match tx.send(RayWarmupMessage::Preview(
+                                        RayWarmupPreviewReady {
+                                            request,
+                                            profile: request.profile,
+                                            scene_textures: scene_textures
+                                                .take()
+                                                .expect("preview publish requires uploaded textures"),
+                                            launch: launch.clone(),
+                                        },
+                                    )) {
+                                        Ok(()) => {}
+                                        Err(err) => {
+                                            if let RayWarmupMessage::Preview(ready) = err.0 {
+                                                scene_textures = Some(ready.scene_textures);
+                                            }
+                                            log::warn!("ray-warmup preview result dropped");
+                                        }
+                                    }
                                 }
                                 progress.check_cancelled()?;
                                 ProFrameGraph::finish_progressive_launch(
                                     &device,
-                                    preview,
+                                    launch,
                                     &progress,
                                 )
                                 .await
@@ -368,31 +381,14 @@ mod tests {
     }
 
     #[test]
-    fn preview_message_is_non_terminal_and_preserves_worker_state() {
-        let (send, receiver) = mpsc::channel();
+    fn preview_poll_is_non_terminal_and_preserves_worker_state() {
+        let (_send, receiver) = mpsc::channel::<RayWarmupMessage>();
         let mut state = RayWarmupState::Running {
             started: Instant::now(),
             receiver,
         };
-        let request = WarmupRequest {
-            profile: ShaderProfile::WorldDry,
-            actors: SceneActors::None,
-        };
-        send.send(RayWarmupMessage::Preview(RayWarmupPreviewReady {
-            request,
-            profile: ShaderProfile::WorldDry,
-            owner: Arc::new(()),
-        }))
-        .unwrap();
-        match poll_ray_warmup(&mut state).unwrap() {
-            RayWarmupPoll::Preview(ready) => {
-                assert_eq!(ready.request, request);
-                assert_eq!(ready.profile, ShaderProfile::WorldDry);
-            }
-            RayWarmupPoll::Terminal(_) => panic!("preview must not close the worker"),
-        }
-        assert!(matches!(state, RayWarmupState::Running { .. }));
         assert!(poll_ray_warmup(&mut state).is_none());
+        assert!(matches!(state, RayWarmupState::Running { .. }));
     }
     #[test]
     fn forest_requests_character_and_local_passes_but_no_earth_maps_or_plume() {

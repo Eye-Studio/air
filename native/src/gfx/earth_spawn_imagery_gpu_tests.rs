@@ -356,7 +356,7 @@ fn render_center(
     view: &ViewState,
 ) -> [f32; 4] {
     let captured = graph
-        .trace
+        .trace()
         .capture_view(device, frame, view, buffers, textures)
         .unwrap();
     let mut targets = graph.create_targets(device, scene, focus).unwrap();

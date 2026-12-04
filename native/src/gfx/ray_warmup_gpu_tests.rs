@@ -1,5 +1,7 @@
 use super::*;
 use crate::gfx::pro_transport::ProTransportPass;
+use crate::gfx::textures::SceneTextures;
+use crate::gfx::ProPreviewLaunch;
 
 fn render_empty_actor_frame(
     device: &wgpu::Device,
@@ -87,10 +89,14 @@ fn render_empty_actor_frame(
         cam_right: Some([1., 0., 0.]),
         cam_up: Some([0., 1., 0.]),
     };
+    let scene_textures = ready
+        .scene_textures
+        .as_ref()
+        .expect("warmup without prior preview publish");
     let view = ready
         .graph
-        .trace
-        .capture_view(device, &frame, &camera, &buffers, &ready.scene_textures)
+        .trace()
+        .capture_view(device, &frame, &camera, &buffers, scene_textures)
         .unwrap();
     let mut encoder = device.create_command_encoder(&Default::default());
     ready
@@ -157,6 +163,258 @@ fn render_empty_actor_frame(
     bytes
 }
 
+fn dispatch_progressive_preview_launch(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    launch: &ProPreviewLaunch,
+    scene_textures: &SceneTextures,
+) -> Vec<u8> {
+    use crate::gfx::{
+        pro_resources,
+        scene_buffers::SceneBuffers,
+        uniforms::{FrameState, ViewState},
+    };
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let image = pro_resources::image(
+        device,
+        "progressive-preview-scene",
+        13,
+        9,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        device,
+        "progressive-preview-focus",
+        13,
+        9,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let targets = launch
+        .create_preview_targets(device, &image, &focus)
+        .unwrap();
+    let buffers = SceneBuffers::new_with_water_capability(device, false);
+    buffers.upload(
+        queue,
+        &crate::scene::pack_scene_gpu(
+            &[crate::scene::SphereInstance {
+                center: [0., 0., 4.],
+                radius: 1.,
+                color: [1., 0.2, 0.05],
+                reflectivity: 0.,
+                roughness: 1.,
+                emission: 2.,
+            }],
+            &[],
+            &[],
+        ),
+    );
+    let frame = FrameState {
+        orbital_geometry: false,
+        fov: 60.,
+        sphere_count: 1.,
+        box_count: 0.,
+        line_light_count: 0.,
+        gravity_body_radius: 0.,
+        render_width: 13.,
+        render_height: 9.,
+        ambient_method: 1.,
+        enable_atmosphere: 0.,
+        enable_sun: 0.,
+        enable_reflections: 0.,
+        enable_aa: 0.,
+        aperture: 0.,
+        dof_mode: 0.,
+        enable_lens_ghosts: 0.,
+        enable_lens_streak: 0.,
+        glow_strength: 0.,
+        cloud_layer: [0.; 4],
+        time: 12.5,
+        ..Default::default()
+    };
+    let camera = ViewState {
+        orbital_coordinates: None,
+        ray_y_sign: -1.,
+        coverage_sample_index: 0,
+        resolution_width: 13.,
+        resolution_height: 9.,
+        eye_offset_x: 0.,
+        cam_pos: [0.; 3],
+        cam_yaw: 0.,
+        cam_pitch: 0.,
+        cam_roll: 0.,
+        body_center: [0.; 3],
+        camera_height: 0.,
+        render_origin: [0.; 3],
+        cam_forward: Some([0., 0., 1.]),
+        cam_right: Some([1., 0., 0.]),
+        cam_up: Some([0., 1., 0.]),
+    };
+    let view = launch
+        .trace
+        .capture_view(device, &frame, &camera, &buffers, scene_textures)
+        .unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    launch
+        .encode_preview_launch(&mut encoder, &view, &targets)
+        .unwrap();
+    let readback = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("progressive-preview-readback"),
+        size: 256 * 9,
+        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+    encoder.copy_texture_to_buffer(
+        wgpu::TexelCopyTextureInfo {
+            texture: &image,
+            mip_level: 0,
+            origin: wgpu::Origin3d::ZERO,
+            aspect: wgpu::TextureAspect::All,
+        },
+        wgpu::TexelCopyBufferInfo {
+            buffer: &readback,
+            layout: wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(256),
+                rows_per_image: Some(9),
+            },
+        },
+        image.size(),
+    );
+    queue.submit([encoder.finish()]);
+    let (tx, rx) = std::sync::mpsc::channel();
+    readback
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, move |result| {
+            tx.send(result).unwrap();
+        });
+    device.poll(wgpu::Maintain::Wait);
+    rx.recv().unwrap().unwrap();
+    let mapped = readback.slice(..).get_mapped_range();
+    let bytes: Vec<u8> = (0..9)
+        .flat_map(|row| mapped[row * 256..row * 256 + 13 * 8].iter().copied())
+        .collect();
+    assert!(
+        bytes
+            .chunks_exact(2)
+            .all(|word| u16::from_le_bytes([word[0], word[1]]) & 0x7c00 != 0x7c00),
+        "nonfinite HDR scene output"
+    );
+    assert!(
+        bytes
+            .chunks_exact(8)
+            .any(|pixel| pixel[..6].iter().any(|v| *v != 0)),
+        "preview launch produced clear-only scene HDR"
+    );
+    drop(mapped);
+    readback.unmap();
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    bytes
+}
+
+struct ProgressiveLaunchEnv;
+
+impl ProgressiveLaunchEnv {
+    fn new() -> Self {
+        std::env::set_var("AIR_NATIVE_PROGRESSIVE_LAUNCH", "1");
+        Self
+    }
+}
+
+impl Drop for ProgressiveLaunchEnv {
+    fn drop(&mut self) {
+        std::env::remove_var("AIR_NATIVE_PROGRESSIVE_LAUNCH");
+    }
+}
+
+#[test]
+#[ignore = "Real GPU progressive preview Trace->Preview->Output; AIR_GPU_BACKEND=vulkan or dx12"]
+fn progressive_preview_launch_gpu() {
+    let _env = ProgressiveLaunchEnv::new();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("AIR_GPU_BACKEND=vulkan or dx12 required"),
+    };
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: backend,
+        ..wgpu::InstanceDescriptor::from_env_or_default()
+    });
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: ProTransportPass::required_features(),
+            required_limits: ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let request = WarmupRequest {
+        profile: ShaderProfile::WorldDry,
+        actors: SceneActors::None,
+    };
+    let progress = ShaderProgress::default();
+    request.queue_progress(&progress).unwrap();
+    let started = Instant::now();
+    let mut state = spawn_ray_warmup(device.clone(), queue.clone(), request, 32, progress.clone());
+    let mut dispatched = false;
+    loop {
+        match poll_ray_warmup(&mut state) {
+            Some(RayWarmupPoll::Preview(ready)) => {
+                assert_eq!(ready.request, request);
+                dispatch_progressive_preview_launch(
+                    &device,
+                    &queue,
+                    &ready.launch,
+                    &ready.scene_textures,
+                );
+                dispatched = true;
+            }
+            Some(RayWarmupPoll::Terminal(result)) => {
+                let terminal = result.unwrap();
+                assert_eq!(terminal.request, request);
+                assert!(terminal.graph.preview_launch().is_some());
+                if !dispatched {
+                    let launch = terminal.graph.preview_launch().unwrap();
+                    let scene_textures = terminal
+                        .scene_textures
+                        .as_ref()
+                        .expect("non-display progressive warmup keeps scene textures");
+                    dispatch_progressive_preview_launch(
+                        &device,
+                        &queue,
+                        &launch,
+                        scene_textures,
+                    );
+                    dispatched = true;
+                }
+                let rows = progress.rows();
+                assert!(rows.iter().all(|r| r.state == "ready"), "{rows:?}");
+                assert!(rows.iter().any(|r| r.id == "preview"));
+                assert!(rows.iter().any(|r| r.id == "output"));
+                break;
+            }
+            None => {}
+        }
+        assert!(
+            started.elapsed().as_secs() < 180,
+            "progressive preview warmup timeout: {:?}",
+            progress.rows()
+        );
+        device.poll(wgpu::Maintain::Poll);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(dispatched);
+    device.poll(wgpu::Maintain::Wait);
+}
+
 #[test]
 #[ignore = "Real background native warmup; set AIR_GPU_BACKEND=vulkan or dx12"]
 fn actorless_native_warmup_gpu() {
@@ -204,10 +462,12 @@ fn actorless_native_warmup_gpu() {
         let mut state =
             spawn_ray_warmup(device.clone(), queue.clone(), request, 32, progress.clone());
         let ready = loop {
-            if let Some(crate::gfx::ray_init::RayWarmupPoll::Terminal(result)) =
-                poll_ray_warmup(&mut state)
-            {
-                break result.unwrap();
+            match poll_ray_warmup(&mut state) {
+                Some(crate::gfx::ray_init::RayWarmupPoll::Preview(_)) => {}
+                Some(crate::gfx::ray_init::RayWarmupPoll::Terminal(result)) => {
+                    break result.unwrap();
+                }
+                None => {}
             }
             assert!(
                 started.elapsed().as_secs() < 180,
