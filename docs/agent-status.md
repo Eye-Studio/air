@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+2026-12-04 Rocket pad deferred Glass QA (`151833a07`): local Chrome,
+RTX 3060 Ti, `scene=rocket&framePerf=1&gpuPassPerf=1&lazyPrimaryTransmission=1`
+with relief compile fairness QA. Schema4 pair reached ready at 1097x570
+with specular active and no full Glass stage in the checklist. The opaque
+pending pipeline compiled in 4 ms in the pair. GPU median/p95 42.24/44.04 ms
+over 120 samples; zero console errors. Pair Trace waited 7.401 s and took
+8.582 s. Different cache/session from eager; not a controlled startup or FPS
+comparison. Pad negative-path witness only; same-owner positive ring demand
+must be checked before promotion. Owned QA tab closed, defaults unchanged.
+
 2026-12-04 dry Rocket direct line split, schema4 compile-only: Dawn D3D12,
 RTX 3060 Ti driver 32.0.16.2114, sequential fresh processes, cache uncleared.
 Pipeline creation A 104.529 s; B base 20.064 s + line 82.239 s = 102.302 s.
