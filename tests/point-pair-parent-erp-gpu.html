@@ -19,18 +19,18 @@ import { createPointHeightField } from '../engine/terrain/point-height-field.mjs
 import { createPointRelief, composePointReliefCamera } from '../engine/terrain/point-relief.mjs';
 import { loadGlobalRelief } from '../env/browser/global-relief.mjs';
 import {
-  HARNESS_REVISION, DEFAULT_DATA_HOST, POINT_HTTP_ROOT, EXPECTED_PAIR_SCHEMA,
+  HARNESS_REVISION, POINT_HTTP_ROOT, EXPECTED_PAIR_SCHEMA,
   ROCKET_PAD_PAIR, buildPairReliefWgsl, wrapParentErpHarnessWgsl,
-  stripParentErpMarkers, parseParentErpHelperFromModuleSource, rocketPadRayBank,
-  summarizeHarnessAb,
+  stripParentErpMarkers, parseParentErpHelperFromModuleSource, rocketPadHarnessRayBank,
+  summarizeHarnessAb, resolvePointDataHost,
 } from './point-pair-parent-erp-source.mjs';
 
 const output = document.getElementById('result');
 const runButton = document.getElementById('run');
 const R = 6371000;
 const params = new URLSearchParams(location.search);
-const dataHost = (params.get('dataHost') || DEFAULT_DATA_HOST).replace(/\/$/, '');
 const assetOrigin = params.get('assetOrigin') || location.origin;
+const dataHost = resolvePointDataHost(params, assetOrigin);
 
 async function sha256(bytes) {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -56,8 +56,8 @@ function shellWgsl() {
     intersection.indexOf('// Multipatch atlas'));
 }
 
-function buildShaderCode(reliefWgsl, trackErpW) {
-  return wrapParentErpHarnessWgsl(reliefWgsl, { trackErpW }).replace('%%SHELL%%', shellWgsl());
+function buildShaderCode(reliefWgsl, trackParentErpAdmission) {
+  return wrapParentErpHarnessWgsl(reliefWgsl, { trackParentErpAdmission }).replace('%%SHELL%%', shellWgsl());
 }
 
 async function runHarness() {
@@ -74,7 +74,7 @@ async function runHarness() {
   const actor = createPointRelief(parent, east.field, { radius: R });
   const camera = createPointRelief(parent, west.field, { radius: R });
   const pair = composePointReliefCamera(actor, camera, { radius: R, moatCells });
-  const rays = rocketPadRayBank(R);
+  const rays = rocketPadHarnessRayBank(R);
   const cases = new Float32Array(rays.length * 8);
   for (let i = 0; i < rays.length; i++) {
     cases.set([...rays[i].origin, 0, ...rays[i].direction, 0], i * 8);
@@ -155,7 +155,7 @@ async function runHarness() {
   output.textContent = 'Running baseline and candidate dispatches...';
   const baselineOut = await dispatch(baselineCode, 'baseline');
   const candidateOut = await dispatch(candidateCode, 'candidate');
-  const summary = summarizeHarnessAb(baselineOut, candidateOut);
+  const summary = summarizeHarnessAb(baselineOut, candidateOut, { rays });
   const report = {
     status: summary.status,
     harnessRevision: HARNESS_REVISION,

@@ -5,8 +5,9 @@ export { PARENT_ERP_CANDIDATE_REVISION };
 
 export const MARKER = '// pointPairParentERPDirectional:schema4-exterior-v1\n';
 export const PAIR_MARKER = '// pointPairReliefSource:v3-v4-parent1\n';
-export const HARNESS_REVISION = 'rocket-glo30-pair-schema4-first-hit-v1';
-export const DEFAULT_DATA_HOST = 'http://localhost:4198';
+export const HARNESS_REVISION = 'rocket-glo30-pair-schema4-erp-disc-v2';
+/** Empty: browser harness defaults to same-origin HTTPS (assetOrigin). */
+export const DEFAULT_DATA_HOST = '';
 export const POINT_HTTP_ROOT = '/world-data/terrain-detail/copernicus-point-v1';
 export const EXPECTED_PAIR_SCHEMA = 4;
 export const RAY_DISTANCE_TOL = 0.05;
@@ -96,48 +97,68 @@ export function parseParentErpHelperFromModuleSource(moduleText) {
   return parentErpHelperForPair(helperBase);
 }
 
-/** Instrument march to record max trace.w (ERP admission uses w=1.0 on exterior). */
-export function instrumentErpTraceWTracking(reliefWgsl) {
-  if (!reliefWgsl.includes('fn intersectGlobalReliefDistance(')) throw Error('Relief intersect missing');
-  let code = reliefWgsl.replace(
-    'fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> f32 {',
-    'var<private> harnessMaxErpTraceW: f32;\nfn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> f32 {\n  harnessMaxErpTraceW = 0.0;');
-  code = code.replaceAll(
-    'var trace = globalReliefTraceSample(ro + rd * t, rd, tangentSpeed);',
-    'var trace = globalReliefTraceSample(ro + rd * t, rd, tangentSpeed);\n  harnessMaxErpTraceW = max(harnessMaxErpTraceW, trace.w);');
-  code = code.replaceAll(
-    'let nextTrace = globalReliefTraceSample(ro + rd * tNext, rd, tangentSpeed);',
-    'let nextTrace = globalReliefTraceSample(ro + rd * tNext, rd, tangentSpeed);\n    harnessMaxErpTraceW = max(harnessMaxErpTraceW, nextTrace.w);');
-  return code;
+const ERP_ADMISSION_PATCH_FROM = `        if (localERP.x > 0.0) {
+          return vec4f(parentField, min(parentBound, localERP.x), min(distance, localERP.y), 1.0);`;
+const ERP_ADMISSION_PATCH_TO = `        if (localERP.x > 0.0) {
+          if (harnessIntersectPass == 1u) { harnessSolarErpAdmission = harnessSolarErpAdmission + 1.0; }
+          else { harnessParentErpAdmission = harnessParentErpAdmission + 1.0; }
+          return vec4f(parentField, min(parentBound, localERP.x), min(distance, localERP.y), 1.0);`;
+
+/** QA-only: count schema4 exterior parent-ERP accepts (w=1.0), not point-local trace.w. */
+export function instrumentErpParentAdmission(reliefWgsl) {
+  if (!/\bparentERPDirectionalTrace\b/.test(reliefWgsl)) throw Error('Parent ERP candidate relief required');
+  if (reliefWgsl.split(ERP_ADMISSION_PATCH_FROM).length !== 2) throw Error('ERP exterior admission anchor drift');
+  return reliefWgsl.replace(ERP_ADMISSION_PATCH_FROM, ERP_ADMISSION_PATCH_TO);
 }
 
-export function wrapParentErpHarnessWgsl(reliefWgsl, { trackErpW = false } = {}) {
-  const body = trackErpW ? instrumentErpTraceWTracking(reliefWgsl) : reliefWgsl;
-  const erpRead = trackErpW ? 'harnessMaxErpTraceW' : '0.0';
+export function resolvePointDataHost(searchParams, assetOrigin) {
+  const raw = searchParams?.get?.('dataHost');
+  const origin = typeof assetOrigin === 'string' && assetOrigin ? assetOrigin : 'https://localhost';
+  return (raw && raw.length ? raw : origin).replace(/\/$/, '');
+}
+
+export function wrapParentErpHarnessWgsl(reliefWgsl, { trackParentErpAdmission = false } = {}) {
+  const qaDecl = trackParentErpAdmission
+    ? 'var<private> harnessParentErpAdmission: f32;\nvar<private> harnessSolarErpAdmission: f32;\nvar<private> harnessIntersectPass: u32;\n'
+    : '';
+  const body = trackParentErpAdmission ? instrumentErpParentAdmission(reliefWgsl) : reliefWgsl;
+  const erpReads = trackParentErpAdmission
+    ? 'harnessParentErpAdmission, harnessSolarErpAdmission'
+    : '0.0, 0.0';
+  const qaReset = trackParentErpAdmission
+    ? `  harnessParentErpAdmission = 0.0;
+  harnessSolarErpAdmission = 0.0;
+  harnessIntersectPass = 0u;
+`
+    : '';
+  const solarPass = trackParentErpAdmission ? `    harnessIntersectPass = 1u;
+` : '';
+  const solarDone = trackParentErpAdmission ? `    harnessIntersectPass = 0u;
+` : '';
   return `@group(0) @binding(2) var<uniform> frame: vec4f;
 @group(0) @binding(3) var<uniform> sunDir: vec4f;
 fn uGravityBodyRadius()->f32 { return 6371000.0; }
 fn uCameraHeight()->f32 { return frame.w; }
 fn uCamPos()->vec3f { return vec3f(0.0); }
 fn uBodyCenter()->vec3f { return frame.xyz; }
-%%SHELL%%
+${qaDecl}%%SHELL%%
 ${body}
 struct RayCase { origin: vec4f, direction: vec4f }
 @group(0) @binding(0) var<storage, read> cases: array<RayCase>;
 @group(0) @binding(1) var<storage, read_write> results: array<vec4f>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= arrayLength(&cases)) { return; }
-  let ro = cases[id.x].origin.xyz;
+${qaReset}  let ro = cases[id.x].origin.xyz;
   let rd = cases[id.x].direction.xyz;
   let hitT = intersectGlobalReliefDistance(ro, rd, 0.01, 40000.0);
   var solar = 1.0;
   if (hitT >= 0.0) {
     let pos = ro + rd * hitT;
     let n = globalReliefNormal(pos);
-    let shadowT = intersectGlobalReliefDistance(pos + n * 0.025 + sunDir.xyz * 0.002, sunDir.xyz, 0.01, 50000.0);
-    if (shadowT > 0.0) { solar = 0.0; }
+${solarPass}    let shadowT = intersectGlobalReliefDistance(pos + n * 0.025 + sunDir.xyz * 0.002, sunDir.xyz, 0.01, 50000.0);
+${solarDone}    if (shadowT > 0.0) { solar = 0.0; }
   }
-  results[id.x] = vec4f(hitT, solar, ${erpRead}, 0.0);
+  results[id.x] = vec4f(hitT, solar, ${erpReads});
 }`;
 }
 
@@ -239,18 +260,66 @@ export function parentERPDirectionalTraceOracle(packet, hooks, pos, rd, ll, fiel
 
 function dotRd(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
 
-export function rocketPadRayBank(R, RAD = Math.PI / 180) {
-  const { padLat, padLon } = ROCKET_PAD_PAIR;
-  const position = (lat, lon, r) => [
+function ecefPosition(lat, lon, r, RAD) {
+  return [
     r * Math.cos(lat * RAD) * Math.sin(lon * RAD),
     r * Math.sin(lat * RAD),
     r * Math.cos(lat * RAD) * Math.cos(lon * RAD),
   ];
+}
+
+function cross3(a, b) {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+function normalize3(v) {
+  const len = Math.hypot(...v) || 1;
+  return v.map(x => Math.fround(x / len));
+}
+
+/** Grazing rays: exterior to both point supports, still inside parent fine core near overlap phase. */
+export function rocketPadGrazingRayBank(R, RAD = Math.PI / 180) {
+  const { padLat, padLon, overlapCols, colOffset } = ROCKET_PAD_PAIR;
+  // Parent fine mesh is 10800; overlap seam offset is layout-derived, not terrain guess.
+  const seamLon = f32(padLon + (overlapCols - colOffset) / 10800);
+  const probes = [
+    { lat: padLat + 0.035, lon: seamLon + 0.11, alt: 2400, axis: 'east', tilt: 0.018 },
+    { lat: padLat - 0.028, lon: seamLon - 0.09, alt: 2800, axis: 'north', tilt: 0.022 },
+    { lat: padLat + 0.052, lon: padLon + 0.08, alt: 3200, axis: 'east', tilt: 0.015 },
+    { lat: padLat - 0.041, lon: padLon - 0.13, alt: 2600, axis: 'north', tilt: 0.020 },
+  ];
+  return probes.map(p => {
+    const origin = ecefPosition(p.lat, p.lon, R + p.alt, RAD);
+    const radial = normalize3(origin);
+    let east = cross3([0, 1, 0], radial);
+    if (Math.hypot(...east) < 1e-8) east = [1, 0, 0];
+    east = normalize3(east);
+    const north = normalize3(cross3(radial, east));
+    const tangent = p.axis === 'north' ? north : east;
+    const direction = normalize3(tangent.map((v, i) => v - p.tilt * radial[i]));
+    const radialDot = Math.abs(direction[0] * radial[0] + direction[1] * radial[1] + direction[2] * radial[2]);
+    return {
+      id: `grazing:${p.lat},${p.lon},${p.alt},${p.axis}`,
+      probe: 'grazing',
+      origin,
+      direction,
+      radialDot,
+    };
+  });
+}
+
+export function rocketPadRayBank(R, RAD = Math.PI / 180) {
+  const { padLat, padLon } = ROCKET_PAD_PAIR;
   const radialRay = (lat, lon, altitude) => {
-    const origin = position(lat, lon, R + altitude);
+    const origin = ecefPosition(lat, lon, R + altitude, RAD);
     const direction = origin.map(v => -v);
     const len = Math.hypot(...direction);
-    return { id: `${lat},${lon},${altitude}`, origin, direction: direction.map(v => Math.fround(v / len)) };
+    return {
+      id: `${lat},${lon},${altitude}`,
+      probe: 'radial',
+      origin,
+      direction: direction.map(v => Math.fround(v / len)),
+    };
   };
   return [
     radialRay(padLat, padLon, 800),
@@ -264,13 +333,20 @@ export function rocketPadRayBank(R, RAD = Math.PI / 180) {
   ];
 }
 
-export function summarizeHarnessAb(baseline, candidate, { distanceTol = RAY_DISTANCE_TOL } = {}) {
+export function rocketPadHarnessRayBank(R, RAD = Math.PI / 180) {
+  return [...rocketPadRayBank(R, RAD), ...rocketPadGrazingRayBank(R, RAD)];
+}
+
+export function summarizeHarnessAb(baseline, candidate, { distanceTol = RAY_DISTANCE_TOL, rays = null } = {}) {
   const n = baseline.length / 4;
   const rows = [];
   let hitMismatches = 0;
   let distanceMax = 0;
   let solarMismatches = 0;
-  let erpAdmittedRays = 0;
+  let parentErpRays = 0;
+  let grazingRays = 0;
+  let grazingParentErpRays = 0;
+  const candidateSolarHits = [];
   for (let i = 0; i < n; i++) {
     const bHit = baseline[i * 4];
     const cHit = candidate[i * 4];
@@ -278,8 +354,14 @@ export function summarizeHarnessAb(baseline, candidate, { distanceTol = RAY_DIST
     const cMiss = cHit < 0;
     const bSolar = baseline[i * 4 + 1];
     const cSolar = candidate[i * 4 + 1];
-    const erpW = candidate[i * 4 + 2];
-    if (erpW > 0.5) erpAdmittedRays++;
+    const parentErpAdmits = candidate[i * 4 + 2];
+    const solarErpAdmits = candidate[i * 4 + 3];
+    const probe = rays?.[i]?.probe ?? 'unknown';
+    if (parentErpAdmits > 0.5) parentErpRays++;
+    if (probe === 'grazing') {
+      grazingRays++;
+      if (parentErpAdmits > 0.5) grazingParentErpRays++;
+    }
     let hitOk = true;
     if (bMiss !== cMiss) {
       hitMismatches++;
@@ -289,14 +371,26 @@ export function summarizeHarnessAb(baseline, candidate, { distanceTol = RAY_DIST
       distanceMax = Math.max(distanceMax, err);
       if (err > distanceTol) hitMismatches++;
       hitOk = err <= distanceTol;
+      candidateSolarHits.push(cSolar);
     }
     if (Math.abs(bSolar - cSolar) > 1e-6) solarMismatches++;
-    rows.push({ index: i, baselineHit: bHit, candidateHit: cHit, hitOk,
-      baselineSolar: bSolar, candidateSolar: cSolar, erpTraceW: erpW });
+    rows.push({
+      index: i, probe, baselineHit: bHit, candidateHit: cHit, hitOk,
+      baselineSolar: bSolar, candidateSolar: cSolar,
+      parentErpAdmits, solarErpAdmits,
+    });
   }
-  const erpExercised = erpAdmittedRays > 0;
+  const allSameSolarControl = candidateSolarHits.length >= 4
+    && candidateSolarHits.every(v => v === candidateSolarHits[0]);
+  const grazingErpExercised = grazingRays === 0 || grazingParentErpRays > 0;
+  const erpExercised = grazingErpExercised && parentErpRays > 0;
   let status = 'PASS';
   if (hitMismatches > 0 || solarMismatches > 0) status = 'FAIL';
-  else if (!erpExercised) status = 'INCONCLUSIVE';
-  return { status, rays: n, hitMismatches, distanceMax, solarMismatches, erpAdmittedRays, erpExercised, rows };
+  else if (allSameSolarControl) status = 'INCONCLUSIVE';
+  else if (!grazingErpExercised || parentErpRays === 0) status = 'INCONCLUSIVE';
+  return {
+    status, rays: n, hitMismatches, distanceMax, solarMismatches,
+    parentErpRays, solarErpRays: rows.reduce((s, r) => s + (r.solarErpAdmits > 0.5 ? 1 : 0), 0),
+    grazingRays, grazingParentErpRays, allSameSolarControl, erpExercised, rows,
+  };
 }
