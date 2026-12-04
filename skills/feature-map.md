@@ -90,9 +90,14 @@ packet once per frame; `FrameState` Sun/atmosphere; cutoff darkens radiance only
 Source tests: `tests/rocket-smoke-lighting.test.mjs` (ran PASS 4/4),
 `prepare_plume_cutoff_smoke_stays_opaque` (native `cargo test` blocked here by
 missing `pngjs` build export). Headless Vulkan/DX12 `native_rocket_plume_gpu`;
-browser `tools/rocket-smoke-gpu.mjs`. Runtime: DX12 Jolt66% throttle80 flame
-then0 flame+46 visible dark smoke after cutoff; Vulkan full window surface
-acquisition timeout unqualified; web temporal history OPEN separate. Public:
+browser `tools/rocket-smoke-gpu.mjs`. Native regression CPU PASS; focused Node
+22 pass 1 skip. Runtime DX12: Jolt66% throttle80 flame then0 flame+46 visible
+dark smoke after cutoff. Bounded coordinator window Vulkan `f3e1b8822`: Windows
+native Jolt RTX3060Ti 5% throttle; pre-cutoff sim7.2s flame80 smoke180; post-E
+sim10.6s flame0 smoke155 and sim13.6s flame0 smoke65; frames continued; stderr
+0 invalid plume particle and 0 timeout vs prior pre-HDR Vulkan witness 2 and 33;
+not controlled perf A/B; no night/high-throttle visual, deploy, or general
+swapchain-recovery claim. Web temporal history OPEN separate. Public:
 `website/docs/mechanisms.md` platforms Rocket smoke bullet.
 
 Per-view actor/output demand: docs/forest-view-demand-2026-11-09.md. Resolve
