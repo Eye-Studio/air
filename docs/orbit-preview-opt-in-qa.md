@@ -332,3 +332,16 @@ was 18091 ms; embedded glass and both compositions later reached readiness.
 This verifies earlier presentation on this RTX 3060 Ti/DX12 package, not a
 first-canonical-frame speedup, visual parity, or a cold-cache timing. The
 early preview remains opt-in.
+
+## Primary-miss sky budget: no promotion (2026-12-04)
+
+At `edd981512`, run the fixed Orbit lib test with DX12/no-debug and embed
+disabled. The existing build flag `AIR_QA_PRIMARY_SKY_BUDGET=1` changes
+eligible dry-relief Direct Prepare assembly; use `=0` for the control.
+Candidate first, control second on RTX 3060 Ti: `directPrepare` **6954 / 3933
+ms**, `atmosphere` **4789 / 4645 ms**, whole-graph median **14.13 / 14.21 ms**.
+Both passed with 249639 ring pixels and identical HDR SHA-256
+`163e1263769f76b0fe2fdaf340364763b90dab774f3c5fe7ccf5b4cce5a5c203`.
+CPU atmosphere/reachability tests: 34 pass, 2 skip. This pair does not
+demonstrate a startup win (driver cache state uncontrolled) or broader scene
+parity. Keep the existing flag experimental; no new default or deploy.
