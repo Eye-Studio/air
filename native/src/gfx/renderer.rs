@@ -67,6 +67,7 @@ pub struct GpuRenderer {
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
+    launch_timing: crate::native_launch_timing::State,
     /// Last settings pushed through `apply_settings` for idle menu/loading frames.
     applied_host_settings: Option<Settings>,
 }
@@ -240,10 +241,16 @@ impl GpuRenderer {
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
+            launch_timing: crate::native_launch_timing::State::default(),
             applied_host_settings: None,
         };
 
         Ok((renderer, ui))
+    }
+
+    pub fn begin_scene_launch_timing(&mut self) {
+        self.launch_timing
+            .reset_scene_request(self.requested_warmup.profile.id());
     }
 
     pub fn start_ray_warmup(&mut self) {
@@ -378,6 +385,35 @@ impl GpuRenderer {
         self.queued_warmup = false;
         self.preview_session = None;
         self.progress.cancel_pending();
+        self.launch_timing.clear();
+    }
+
+    fn record_launch_timing_after_present(
+        &mut self,
+        kind: crate::native_launch_timing::EncodedPresentKind,
+    ) {
+        use crate::native_launch_timing::{diagnostic_enabled, PresentMarker};
+        let diagnostic_enabled = diagnostic_enabled();
+        let Some(marker) = self
+            .launch_timing
+            .on_encoded_presented(kind, diagnostic_enabled)
+        else {
+            return;
+        };
+        let (kind_label, elapsed_ms) = match marker {
+            PresentMarker::PreviewPresent { elapsed_ms } => ("preview-present", elapsed_ms),
+            PresentMarker::CanonicalPresent { elapsed_ms } => ("canonical-present", elapsed_ms),
+            PresentMarker::CanonicalPresentBaseline { elapsed_ms } => {
+                ("canonical-present-baseline", elapsed_ms)
+            }
+        };
+        log::info!(
+            target: "air_native_launch_timing",
+            "AIR_NATIVE_LAUNCH_TIMING kind={kind_label} enabled={} backend={} profile={} elapsed_ms={elapsed_ms:.3}",
+            u8::from(diagnostic_enabled),
+            self.backend_name,
+            self.requested_warmup.profile.id(),
+        );
     }
 
     pub fn progressive_preview_active(&self) -> bool {
@@ -676,6 +712,8 @@ impl GpuRenderer {
         }
 
         let ray_ready = self.is_ray_ready();
+        let mut encoded_scene_present: Option<crate::native_launch_timing::EncodedPresentKind> =
+            None;
         if draw_scene && ray_ready {
             self.schedule_optional();
         }
@@ -908,6 +946,13 @@ impl GpuRenderer {
                 log::error!("Pro frame admission: {error}");
                 return Err(wgpu::SurfaceError::Other);
             }
+            if self
+                .launch_timing
+                .should_record_present(crate::native_launch_timing::EncodedPresentKind::Canonical)
+            {
+                encoded_scene_present =
+                    Some(crate::native_launch_timing::EncodedPresentKind::Canonical);
+            }
             self.frame_targets.mark_view_drawn();
 
             write_post_uniforms(
@@ -1018,6 +1063,13 @@ impl GpuRenderer {
             if let Err(error) = encode_result {
                 log::error!("Progressive preview frame: {error}");
                 return Err(wgpu::SurfaceError::Other);
+            }
+            if self
+                .launch_timing
+                .should_record_present(crate::native_launch_timing::EncodedPresentKind::Preview)
+            {
+                encoded_scene_present =
+                    Some(crate::native_launch_timing::EncodedPresentKind::Preview);
             }
 
             write_post_uniforms(
@@ -1151,6 +1203,9 @@ impl GpuRenderer {
             character.commit(uniforms);
         }
         output.present();
+        if let Some(kind) = encoded_scene_present {
+            self.record_launch_timing_after_present(kind);
+        }
         if draw_scene && ray_ready {
             if let Some(p) = &mut self.frame_profile {
                 let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.;

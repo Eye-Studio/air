@@ -159,6 +159,18 @@ Preview compile failure falls back to canonical core order; scene/cancel clears
 preview rows and session when `requested_warmup` or progress cancel disagree.
 Assembler/Naga ≠ GPU or visual acceptance.
 
+Native first-scene present timing (opt-in QA): `AIR_NATIVE_LAUNCH_TIMING=1` enables
+one-shot `log` lines with target `air_native_launch_timing` after the first successful
+queue submit and `Surface::present` per scene request for (a) encoded progressive
+preview blit and (b) encoded canonical post/blit separately. Elapsed ms anchor at
+`App::begin_scene_load` → `GpuRenderer::begin_scene_launch_timing` (same menu/CLI
+request), not shader-ready HUD or loading overlay clear. Without the flag, still emit
+a single `canonical-present-baseline` marker on first canonical present for A/B control.
+Reset on scene cancel (`cancel_queued_warmup`) and each new request; no per-frame logs,
+GPU readback, backend or lifecycle policy changes. Implementation:
+`native/src/lib.rs` (`native_launch_timing`), `native/src/gfx/renderer.rs` (post-present hook).
+Not compile-time or display-confirmation proof; coordinator owns live A/B.
+
 Native reflection demand: docs/native-reflection-demand-main-2026-11-05.md.
 CanonicalJS needsGlossy +Cargoexport16featuremasks; nativeFrameOptions omits
 dryOFF/no-consumer Specular, retainswater/GI/Glossy andmandatoryprimaryGlass.
