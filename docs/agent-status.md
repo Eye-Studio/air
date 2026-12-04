@@ -2,6 +2,15 @@
 
 ## Goal And Release
 
+2026-12-04 dry mono Rocket default candidate `475000de5`: local source HTTPS,
+normal Rocket entry with only `scene=rocket&framePerf=1&gpuPassPerf=1`.
+Observed opaque-pending pipeline in checklist, then canonical atmosphere
+with no observed full Glass prepare/dispatch at pad. Stationary single-point
+GPU median/p95 18.48/19.68 ms (120, reflections still preparing), no console
+errors; not full load or FPS comparison. Owned tab closed. Public main at
+`e17984752` still excludes Rocket from default lazy policy by source; select
+the policy/docs/test delta only, not the experimental QA branch history.
+
 2026-12-04 same-owner Rocket Glass QA (`187142084`), Chrome RTX 3060 Ti:
 pad observer delivered 736 negatives, 0 positive/unknown, Glass unrequested.
 Apply camera coordinates 0/0/200000 m (no scene reload): sample 737 positive,
