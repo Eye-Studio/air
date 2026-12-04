@@ -5,12 +5,17 @@ use std::{
 
 use super::shader_profile::ShaderProfile;
 
-/// Explicit `AIR_NATIVE_PROGRESSIVE_LAUNCH` only; unset uses the DX12 default candidate.
+/// `AIR_NATIVE_PROGRESSIVE_LAUNCH`: `0` off, `1` prior dry opt-in; unset keeps Windows DX12 `world-dry` default.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProgressiveLaunchEnv {
     Unset,
     ForceOff,
     ForceOn,
+}
+
+/// `AIR_NATIVE_ORBIT_EARLY_PREVIEW=1` — Orbit scene + `WorldDryRelief` QA only (see docs/orbit-preview-opt-in-qa.md).
+pub fn read_orbit_early_preview_env() -> bool {
+    std::env::var("AIR_NATIVE_ORBIT_EARLY_PREVIEW").ok().as_deref() == Some("1")
 }
 
 /// Resolved once per scene warmup request; shared by checklist queueing, worker and display.
@@ -34,11 +39,65 @@ impl ProgressiveLaunchPolicy {
         }
     }
 
+    fn orbit_early_preview_qa(
+        backend: wgpu::Backend,
+        profile: ShaderProfile,
+        orbit_scene: bool,
+        env: ProgressiveLaunchEnv,
+        orbit_early_preview_armed: bool,
+    ) -> bool {
+        if matches!(env, ProgressiveLaunchEnv::ForceOff) {
+            return false;
+        }
+        if !orbit_scene || profile != ShaderProfile::WorldDryRelief {
+            return false;
+        }
+        if !orbit_early_preview_armed {
+            return false;
+        }
+        cfg!(target_os = "windows")
+            && backend == wgpu::Backend::Dx12
+    }
+
     pub fn resolve(
         backend: wgpu::Backend,
         profile: ShaderProfile,
         ordinary_world_dry_earth_or_rocket: bool,
         env: ProgressiveLaunchEnv,
+    ) -> Self {
+        Self::resolve_with_scene(
+            backend,
+            profile,
+            ordinary_world_dry_earth_or_rocket,
+            false,
+            env,
+        )
+    }
+
+    pub fn resolve_with_scene(
+        backend: wgpu::Backend,
+        profile: ShaderProfile,
+        ordinary_world_dry_earth_or_rocket: bool,
+        orbit_scene: bool,
+        env: ProgressiveLaunchEnv,
+    ) -> Self {
+        Self::resolve_with_scene_inputs(
+            backend,
+            profile,
+            ordinary_world_dry_earth_or_rocket,
+            orbit_scene,
+            env,
+            read_orbit_early_preview_env(),
+        )
+    }
+
+    pub fn resolve_with_scene_inputs(
+        backend: wgpu::Backend,
+        profile: ShaderProfile,
+        ordinary_world_dry_earth_or_rocket: bool,
+        orbit_scene: bool,
+        env: ProgressiveLaunchEnv,
+        orbit_early_preview_armed: bool,
     ) -> Self {
         let opt_in_profile = matches!(
             profile,
@@ -46,12 +105,27 @@ impl ProgressiveLaunchPolicy {
         );
         let compile_progressive_core = match env {
             ProgressiveLaunchEnv::ForceOff => false,
-            ProgressiveLaunchEnv::ForceOn => opt_in_profile,
+            ProgressiveLaunchEnv::ForceOn => {
+                opt_in_profile
+                    || Self::orbit_early_preview_qa(
+                        backend,
+                        profile,
+                        orbit_scene,
+                        env,
+                        orbit_early_preview_armed,
+                    )
+            }
             ProgressiveLaunchEnv::Unset => {
-                cfg!(target_os = "windows")
+                Self::orbit_early_preview_qa(
+                    backend,
+                    profile,
+                    orbit_scene,
+                    env,
+                    orbit_early_preview_armed,
+                ) || (cfg!(target_os = "windows")
                     && backend == wgpu::Backend::Dx12
                     && profile == ShaderProfile::WorldDry
-                    && ordinary_world_dry_earth_or_rocket
+                    && ordinary_world_dry_earth_or_rocket)
             }
         };
         let display_progressive_preview =
@@ -272,6 +346,66 @@ mod tests {
             ProgressiveLaunchEnv::ForceOn,
         )
         .compile_progressive_core);
+    }
+
+    #[test]
+    fn orbit_early_preview_policy() {
+        let relief = ShaderProfile::WorldDryRelief;
+        let orbit_on = |orbit_scene: bool, orbit_armed: bool| {
+            ProgressiveLaunchPolicy::resolve_with_scene_inputs(
+                wgpu::Backend::Dx12,
+                relief,
+                true,
+                orbit_scene,
+                ProgressiveLaunchEnv::Unset,
+                orbit_armed,
+            )
+        };
+        assert_eq!(orbit_on(false, false), ProgressiveLaunchPolicy::DISABLED);
+        assert_eq!(orbit_on(true, false), ProgressiveLaunchPolicy::DISABLED);
+        assert_eq!(orbit_on(false, true), ProgressiveLaunchPolicy::DISABLED);
+        let armed = orbit_on(true, true);
+        assert_eq!(
+            armed.compile_progressive_core,
+            cfg!(target_os = "windows")
+        );
+        assert_eq!(
+            armed.display_progressive_preview,
+            cfg!(target_os = "windows") && armed.compile_progressive_core
+        );
+        assert_eq!(
+            ProgressiveLaunchPolicy::resolve_with_scene_inputs(
+                wgpu::Backend::Dx12,
+                relief,
+                true,
+                true,
+                ProgressiveLaunchEnv::ForceOff,
+                true,
+            ),
+            ProgressiveLaunchPolicy::DISABLED
+        );
+        assert_eq!(
+            ProgressiveLaunchPolicy::resolve_with_scene_inputs(
+                wgpu::Backend::Vulkan,
+                relief,
+                true,
+                true,
+                ProgressiveLaunchEnv::Unset,
+                true,
+            ),
+            ProgressiveLaunchPolicy::DISABLED
+        );
+        assert_eq!(
+            ProgressiveLaunchPolicy::resolve_with_scene_inputs(
+                wgpu::Backend::Dx12,
+                ShaderProfile::Forest,
+                false,
+                true,
+                ProgressiveLaunchEnv::Unset,
+                true,
+            ),
+            ProgressiveLaunchPolicy::DISABLED
+        );
     }
 
     fn cancellation_keeps_active_timing_and_prevents_next_stage() {

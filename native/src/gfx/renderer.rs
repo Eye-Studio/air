@@ -15,9 +15,10 @@ use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
 use super::shader_progress::{ProgressiveLaunchPolicy, ShaderLine, ShaderProgress};
 use crate::gfx::ray_init::{
-    poll_ray_warmup, resolve_progressive_launch_policy, spawn_ray_warmup, RayWarmupPoll,
+    poll_ray_warmup, resolve_progressive_launch_policy_for_scene, spawn_ray_warmup, RayWarmupPoll,
     RayWarmupState, SceneActors, WarmupRequest,
 };
+use crate::scene::GameSceneKind;
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
 use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
@@ -81,6 +82,18 @@ struct ProgressivePreviewSession {
 }
 
 impl GpuRenderer {
+    fn progressive_launch_policy_for_scene(
+        backend: wgpu::Backend,
+        request: WarmupRequest,
+        scene_kind: Option<GameSceneKind>,
+    ) -> ProgressiveLaunchPolicy {
+        resolve_progressive_launch_policy_for_scene(
+            backend,
+            request,
+            scene_kind == Some(GameSceneKind::Orbit),
+        )
+    }
+
     pub async fn new(window: Arc<Window>) -> Result<(Self, UiLayer), String> {
         let size = window.inner_size();
         let setup = super::instance::descriptor()?;
@@ -194,8 +207,11 @@ impl GpuRenderer {
             profile: ShaderProfile::WorldDry,
             actors: SceneActors::Astronaut,
         };
-        let progressive_launch_policy =
-            resolve_progressive_launch_policy(resolved_backend, requested_warmup);
+        let progressive_launch_policy = Self::progressive_launch_policy_for_scene(
+            resolved_backend,
+            requested_warmup,
+            None,
+        );
         let renderer = Self {
             window,
             surface,
@@ -637,7 +653,11 @@ impl GpuRenderer {
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
         self.progressive_launch_policy =
-            resolve_progressive_launch_policy(self.resolved_backend, request);
+            Self::progressive_launch_policy_for_scene(
+                self.resolved_backend,
+                request,
+                Some(scene.kind()),
+            );
         if request != self.requested_warmup {
             self.progress.cancel_pending();
             self.requested_warmup = request;
