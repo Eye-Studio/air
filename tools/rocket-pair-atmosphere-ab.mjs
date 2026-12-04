@@ -34,6 +34,87 @@ export const FRAME_CONTROLS = Object.freeze([
   { id: 'miss-off', enableAtmosphere: 0, miss: true },
 ]);
 
+export const REPLICATE_COUNT = 4;
+
+export function captureArtifactKey(controlId, arm) {
+  return `${controlId}__${arm}`;
+}
+
+export function cameraRelativeBodyCenter(eyeWorld) {
+  return eyeWorld.map(v => Math.fround(-v));
+}
+
+export function buildFiniteAtmosphereFrame(overrides = {}) {
+  const xyz = { x: 0, y: 0, z: 0 };
+  const rgb = { r: 1, g: 1, b: 1 };
+  return {
+    time: 0, fov: 60, aperture: 0, focusDist: 100, exposure: 1, frameAlpha: 1,
+    showCrosshair: 0, enableShadows: 0, shadowMethod: 0, enableReflections: 0,
+    enableSmartReflections: 0, reflectionBlurMethod: 0, enableReflectionShadows: 0,
+    dofMode: 0, ambientMethod: 0, enableAA: 0, reflectionMaxDist: 0,
+    proceduralMipFiltering: 0, enableLensGhosts: 0, enableLensStreak: 0,
+    enableSun: 1, sunIntensity: 36, sunDir: { x: 0.1, y: 0.2, z: -0.97 }, sunAngularRadius: 0.00465,
+    enableAtmosphere: 1, atmosphereDensity: 1, atmosphereThickness: 100, atmosphereColor: rgb,
+    gravityBodyRadius: R, lightColor: rgb, lightIntensity: 1, glowStrength: 0, sphereCount: 0,
+    playerLightPos: xyz, playerLightColor: rgb, playerLightIntensity: 0,
+    playerLightDir: { x: 0, y: 0, z: 1 }, playerLightSpot: { lampRadius: 0.05 },
+    cloudLayer: { enabled: false, bottom: 1800, top: 12000, density: 0 },
+    params0: { z: 2 }, ...overrides,
+  };
+}
+
+export function buildPadView(eyeWorld, basis, cameraHeight) {
+  const bodyCenter = cameraRelativeBodyCenter(eyeWorld);
+  return {
+    resolutionWidth: VIEW_W, resolutionHeight: VIEW_H, eyeOffsetX: EYE_OFFSET,
+    bodyCenter: { x: bodyCenter[0], y: bodyCenter[1], z: bodyCenter[2] },
+    renderOrigin: { x: eyeWorld[0], y: eyeWorld[1], z: eyeWorld[2] },
+    camPos: { x: 0, y: 0, z: 0 }, camYaw: 0, camPitch: 0, camRoll: 0,
+    camForward: { x: basis.forward[0], y: basis.forward[1], z: basis.forward[2] },
+    camRight: { x: basis.right[0], y: basis.right[1], z: basis.right[2] },
+    camUp: { x: basis.up[0], y: basis.up[1], z: basis.up[2] },
+    cameraHeight, coverageSampleIndex: 0,
+  };
+}
+
+function cross3(a, b) {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+}
+
+export function padCameraBasis(eyeWorld) {
+  const radial = eyeWorld.map(v => v / Math.hypot(...eyeWorld));
+  let east = cross3([0, 1, 0], radial);
+  if (Math.hypot(...east) < 1e-8) east = [1, 0, 0];
+  east = east.map(v => v / Math.hypot(...east));
+  const forward = radial.map(v => -v);
+  let up = [
+    forward[1] * east[2] - forward[2] * east[1],
+    forward[2] * east[0] - forward[0] * east[2],
+    forward[0] * east[1] - forward[1] * east[0],
+  ];
+  up = up.map(v => v / Math.hypot(...up));
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  for (const axis of [forward, east, up]) assert.ok(Math.abs(Math.hypot(...axis) - 1) < 1e-5);
+  for (const [a, b] of [[forward, east], [forward, up], [east, up]]) assert.ok(Math.abs(dot(a, b)) < 1e-4, 'orthonormal pad basis');
+  const triple = dot(forward, [
+    east[1] * up[2] - east[2] * up[1],
+    east[2] * up[0] - east[0] * up[2],
+    east[0] * up[1] - east[1] * up[0],
+  ]);
+  assert.ok(triple > 0.5, 'right-handed pad basis');
+  return { forward, right: east, up, radial };
+}
+
+function assertFiniteUniform(uniformData) {
+  for (let i = 0; i < uniformData.length; i++) {
+    assert.ok(Number.isFinite(uniformData[i]), `uniform[${i}] must be finite`);
+  }
+}
+
 function tilePaths(root, x, y) {
   const base = join(resolve(root), 'regions/16', String(x), String(y));
   return { bin: base + '.bin', json: base + '.json' };
@@ -97,7 +178,7 @@ async function bootstrapRoot(globals) {
   const h = await loadRayTransport('direct'), root = h.window;
   const scripts = ['rhi/utils.js', 'engine/character/ray-lod.js', 'engine/terrain/gpu-packet.js',
     'engine/water/gpu-packet.js', 'rhi/webgpu-scene-buffers.js', 'rhi/webgpu-uniforms.js', 'rhi/webgpu-pro-pipelines.js'];
-  for (const rel of scripts) vm.runInNewContext(await readFile(new URL('../' + rel, import.meta.url), 'utf8'), { ...globals, window: root });
+  for (const rel of scripts) vm.runInNewContext(await readFile(new URL('../' + rel, import.meta.url), 'utf8'), { ...globals, window: root, Float32Array });
   return { root, h };
 }
 
@@ -124,17 +205,18 @@ function writeFrameUniforms(root, device, buffer, view, frame) {
   const uniformData = new Float32Array(124);
   root.EngineWebGPUUniforms.writeWebGPUUniforms({
     device, viewCameraBasis: root.EngineRHIUtils.viewCameraBasis, uniformData, frame, view,
-    buffer, terrainTileUniform: [0, 0, 0, 0],
+    buffer, terrainTileUniform: [0, 0, 0, 0], stochasticSampleTick: 1,
   });
+  assertFiniteUniform(uniformData);
 }
 
 function seedTargets(device, contract, textures, control, poisonBuf) {
   const hit = new Float32Array(W * H * 4);
   const staged = new Uint16Array(W * H * 4);
-  const baseT = control.miss ? -1 : 5200;
+  const baseT = control.miss ? -1 : 458;
   for (let i = 0; i < W * H; i++) {
     const active = i % 2 === 0;
-    hit.set([active ? baseT : -1, 0, 1, 0], i * 4);
+    hit.set([0, 0, 1, active ? baseT : -1], i * 4);
     staged.set([0x3000, 0x3400, 0x3800, 0x3c00], i * 4);
   }
   device.queue.writeTexture({ texture: textures.get(0) }, hit, { bytesPerRow: W * 16 }, [W, H]);
@@ -233,82 +315,75 @@ export async function run(argv) {
         white.createView(), terrainArray.createView({ dimension: '2d-array' }), sampler);
       const poison = new Uint16Array(W * H * 4).fill(POISON);
       const eye = context.pose.eyeWorld;
-      const radial = eye.map(v => v / Math.hypot(...eye));
-      let east = [0, 1, 0].map((_, i, u) => u[1] * radial[2] - u[2] * radial[1]);
-      if (Math.hypot(...east) < 1e-8) east = [1, 0, 0];
-      east = east.map(v => v / Math.hypot(...east));
-      const north = east.map((_, i) => radial[(i + 2) % 3] * east[(i + 1) % 3] - radial[(i + 1) % 3] * east[(i + 2) % 3]);
-      const view = {
-        resolutionWidth: W, resolutionHeight: H, eyeOffsetX: EYE_OFFSET,
-        bodyCenter: { x: 0, y: 0, z: 0 }, renderOrigin: { x: eye[0], y: eye[1], z: eye[2] },
-        camPos: { x: 0, y: 0, z: 0 }, camYaw: 0, camPitch: 0, camRoll: 0,
-        camForward: { x: -radial[0], y: -radial[1], z: -radial[2] },
-        camRight: { x: east[0], y: east[1], z: east[2] },
-        camUp: { x: north[0], y: north[1], z: north[2] }, coverageSampleIndex: 0,
-      };
-      const frame = {
-        time: 0, fov: 60, aperture: 0, focusDist: 100, enableSun: 1, sunIntensity: 36,
-        sunDir: { x: 0, y: 0, z: -1 }, sunAngularRadius: 0.00465, enableAtmosphere: 1,
-        atmosphereDensity: 1, atmosphereThickness: 100, atmosphereColor: { r: 1, g: 1, b: 1 },
-        gravityBodyRadius: R, lightColor: { r: 1, g: 1, b: 1 }, exposure: 1, frameAlpha: 1,
-        cloudLayer: { enabled: false }, params0: { z: 2 },
-      };
+      const reliefFrame = { bodyCenter: [0, 0, 0], renderOrigin: eye };
+      const cameraHeight = Math.fround(Math.hypot(...eye) - R);
+      assert.ok(Number.isFinite(cameraHeight) && cameraHeight > 0);
+      const basis = padCameraBasis(eye);
+      const view = buildPadView(eye, basis, cameraHeight);
+      const frame = buildFiniteAtmosphereFrame();
       const query = own(device.createQuerySet({ type: 'timestamp', count: 2 }));
       const resolve = own(device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }));
-      const timings = { pair: [], single: [] };
+      const timingsByControl = Object.fromEntries(FRAME_CONTROLS.map(c => [c.id, { pair: [], single: [] }]));
       const captures = {};
-      const order = ['pair', 'single'];
       for (const control of FRAME_CONTROLS) {
         frame.enableAtmosphere = control.enableAtmosphere;
         writeFrameUniforms(root, device, uniform, view, frame);
         seedTargets(device, contract, textures, control, poison);
-        for (let round = 0; round < 4; round++) {
-          const arm = order[round % 2];
-          const relief = arm === 'pair' ? context.relief.pair : context.relief.single;
-          sceneOwner.uploadGlobalRelief(relief.gpuPacket(R, { bodyCenter: [0, 0, 0], renderOrigin: eye }));
-          sceneOwner.updateGlobalReliefPointFrame(relief.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: eye }));
-          const pipeline = arm === 'pair' ? pairPipeline : singlePipeline;
-          const real = device.createCommandEncoder();
-          const encoder = new Proxy(real, { get(target, key) {
-            if (key === 'beginComputePass') {
-              return desc => target.beginComputePass({ ...desc, timestampWrites: { querySet: query, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } });
-            }
-            const v = Reflect.get(target, key, target);
-            return typeof v === 'function' ? v.bind(target) : v;
-          } });
-          const pass = encoder.beginComputePass({ label: `${control.id}/${arm}/r${round}` });
-          pass.setPipeline(pipeline);
-          pass.setBindGroup(0, sceneGroupStatic);
-          pass.setBindGroup(1, targets);
-          pass.dispatchWorkgroups(Math.ceil(VIEW_W / 8), Math.ceil(VIEW_H / 8));
-          pass.end();
-          real.resolveQuerySet(query, 0, 2, resolve, 0);
-          const timing = own(device.createBuffer({ size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
-          real.copyBufferToBuffer(resolve, 0, timing, 0, 16);
-          const read = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
-          real.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: W * 8 }, [W, H]);
-          device.queue.submit([real.finish()]);
-          await timing.mapAsync(GPUMapMode.READ);
-          const tbuf = Buffer.from(timing.getMappedRange().slice(0));
-          timing.unmap();
-          const ms = Number(tbuf.readBigUInt64LE(8) - tbuf.readBigUInt64LE(0)) / 1e6;
-          assert.ok(Number.isFinite(ms) && ms >= 0);
-          timings[arm].push(ms);
-          await read.mapAsync(GPUMapMode.READ);
-          const raw = Buffer.from(read.getMappedRange().slice(0));
-          read.unmap();
-          if (round === 0) {
-            const key = `${control.id}:${arm}`;
-            captures[key] = raw;
-            await save(key + '.bin', raw);
+        for (let replicate = 0; replicate < REPLICATE_COUNT; replicate++) {
+          const arms = replicate % 2 === 0 ? ['pair', 'single'] : ['single', 'pair'];
+          for (const arm of arms) {
+            const relief = arm === 'pair' ? context.relief.pair : context.relief.single;
+            sceneOwner.uploadGlobalRelief(relief.gpuPacket(R, reliefFrame));
+            sceneOwner.updateGlobalReliefPointFrame(relief.pointFrames(reliefFrame));
+            const pipeline = arm === 'pair' ? pairPipeline : singlePipeline;
+            const real = device.createCommandEncoder();
+            const encoder = new Proxy(real, { get(target, key) {
+              if (key === 'beginComputePass') {
+                return desc => target.beginComputePass({ ...desc, timestampWrites: { querySet: query, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } });
+              }
+              const v = Reflect.get(target, key, target);
+              return typeof v === 'function' ? v.bind(target) : v;
+            } });
+            const pass = encoder.beginComputePass({ label: `${control.id}/${arm}/r${replicate}` });
+            pass.setPipeline(pipeline);
+            pass.setBindGroup(0, sceneGroupStatic);
+            pass.setBindGroup(1, targets);
+            pass.dispatchWorkgroups(Math.ceil(VIEW_W / 8), Math.ceil(VIEW_H / 8));
+            pass.end();
+            real.resolveQuerySet(query, 0, 2, resolve, 0);
+            const timing = own(device.createBuffer({ size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+            real.copyBufferToBuffer(resolve, 0, timing, 0, 16);
+            const read = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+            real.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: W * 8 }, [W, H]);
+            device.queue.submit([real.finish()]);
+            await timing.mapAsync(GPUMapMode.READ);
+            const tbuf = Buffer.from(timing.getMappedRange().slice(0));
+            timing.unmap();
+            const ms = Number(tbuf.readBigUInt64LE(8) - tbuf.readBigUInt64LE(0)) / 1e6;
+            assert.ok(Number.isFinite(ms) && ms >= 0);
+            timingsByControl[control.id][arm].push(ms);
+            await read.mapAsync(GPUMapMode.READ);
+            const raw = Buffer.from(read.getMappedRange().slice(0));
+            read.unmap();
             const stats = summarizeReadback(raw, control);
-            await save(key + '-stats.json', JSON.stringify(stats));
+            assert.ok(stats.active > 0, `${control.id}/${arm} active pixels`);
+            if (replicate === REPLICATE_COUNT - 1) {
+              const key = captureArtifactKey(control.id, arm);
+              captures[key] = raw;
+              await save(key + '.bin', raw);
+              await save(key + '-stats.json', JSON.stringify(stats));
+            }
           }
         }
       }
+      for (const control of FRAME_CONTROLS) {
+        for (const arm of ['pair', 'single']) {
+          assert.ok(captures[captureArtifactKey(control.id, arm)], `missing capture ${control.id}/${arm}`);
+        }
+      }
       let pairSingleDiff = 0, maxHalfDelta = 0;
-      const ref = captures['resolved-on:pair'];
-      const cand = captures['resolved-on:single'];
+      const ref = captures[captureArtifactKey('resolved-on', 'pair')];
+      const cand = captures[captureArtifactKey('resolved-on', 'single')];
       assert.ok(ref && cand);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const i = y * W + x, on = x >= EYE_OFFSET && x < EYE_OFFSET + VIEW_W && y < VIEW_H && i % 2 === 0;
@@ -319,20 +394,42 @@ export async function run(argv) {
           maxHalfDelta = Math.max(maxHalfDelta, Math.abs(a - b));
         }
       }
-      const off = captures['resolved-off:pair'], on = captures['resolved-on:pair'];
+      const off = captures[captureArtifactKey('resolved-off', 'pair')];
+      const on = captures[captureArtifactKey('resolved-on', 'pair')];
       let enabledChanged = 0;
       for (let i = 0; i < W * H * 8; i += 2) if (off[i] !== on[i] || off[i + 1] !== on[i + 1]) enabledChanged++;
       assert.ok(enabledChanged > 0, 'atmosphere enable control must change output');
+      const missOn = captures[captureArtifactKey('miss-on', 'pair')];
+      const missOff = captures[captureArtifactKey('miss-off', 'pair')];
+      let missEnabledChanged = 0;
+      for (let i = 0; i < W * H * 8; i += 2) if (missOff[i] !== missOn[i] || missOff[i + 1] !== missOn[i + 1]) missEnabledChanged++;
+      assert.equal(missEnabledChanged, 0, 'resolved-only atmosphere must not change miss pixels');
+      let missResolvedDiff = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x, onPx = x >= EYE_OFFSET && x < EYE_OFFSET + VIEW_W && y < VIEW_H && i % 2 === 0;
+        if (!onPx) continue;
+        if (!missOn.subarray(i * 8, i * 8 + 6).equals(on.subarray(i * 8, i * 8 + 6))) missResolvedDiff++;
+      }
+      assert.ok(missResolvedDiff > 0, 'miss vs resolved surface discriminator must change active pixels');
       const median = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+      const timingMs = Object.fromEntries(FRAME_CONTROLS.map(c => {
+        const t = timingsByControl[c.id];
+        const warm = Math.max(0, t.pair.length - 2);
+        return [c.id, {
+          pairMedian: median(t.pair.slice(warm)),
+          singleMedian: median(t.single.slice(warm)),
+          pairSamples: t.pair.length,
+          singleSamples: t.single.length,
+        }];
+      }));
       assert.equal(await device.popErrorScope(), null);
       scoped = false;
       assert.deepEqual(errors, []);
       result = {
         executionPassed: true, harnessRevision: HARNESS_REVISION, adapter: adapter.info.description,
         width: W, height: H, viewWidth: VIEW_W, viewHeight: VIEW_H, eyeOffset: EYE_OFFSET,
-        preflight, compileMs, pairSingleDiff, maxHalfDelta, enabledChanged,
-        timingMs: { pairMedian: median(timings.pair.slice(4)), singleMedian: median(timings.single.slice(4)),
-          pairSamples: timings.pair.length, singleSamples: timings.single.length },
+        preflight, compileMs, pairSingleDiff, maxHalfDelta, enabledChanged, missEnabledChanged, missResolvedDiff,
+        cameraHeight, timingMs,
         controls: FRAME_CONTROLS.map(c => c.id), errors,
         ordinaryAccepted: false, performanceAccepted: false, visualAccepted: false,
       };

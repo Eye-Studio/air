@@ -4,8 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  HARNESS_REVISION, SCOPE, FRAME_CONTROLS, loadPointTile, loadPadReliefContext,
-  preflightPadContext, run,
+  HARNESS_REVISION, SCOPE, FRAME_CONTROLS, REPLICATE_COUNT, loadPointTile, loadPadReliefContext,
+  preflightPadContext, run, captureArtifactKey, buildFiniteAtmosphereFrame, buildPadView,
+  cameraRelativeBodyCenter, padCameraBasis,
 } from '../tools/rocket-pair-atmosphere-ab.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
@@ -23,9 +24,13 @@ test('harness revision and four finite atmosphere output controls', () => {
 test('runner fails closed without assets, absolute dawn path, and timestamp-query', async () => {
   const source = await readFile(new URL('../tools/rocket-pair-atmosphere-ab.mjs', import.meta.url), 'utf8');
   for (const token of ['timestamp-query required', 'withDawnRuntime', "flag: 'wx'", 'device.popErrorScope()',
-    'backend=d3d12', 'visualAccepted: false', 'AIR_POINT_PAIR_UNION_ROOT']) {
+    'backend=d3d12', 'visualAccepted: false', 'AIR_POINT_PAIR_UNION_ROOT', 'playerLightPos',
+    'playerLightColor', 'assertFiniteUniform', 'captureArtifactKey', 'timingsByControl',
+    'resolved-only atmosphere must not change miss pixels', 'miss vs resolved surface']) {
     assert.ok(source.includes(token), token);
   }
+  assert.equal(captureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair');
+  assert.doesNotMatch(captureArtifactKey('miss-on', 'single'), /:/);
   await assert.rejects(run([]), /Absolute Dawn/);
   const prior = process.env.AIR_POINT_PAIR_UNION_ROOT;
   delete process.env.AIR_POINT_PAIR_UNION_ROOT;
@@ -54,6 +59,24 @@ test('verified 2879/2880 tiles and ETOPO parent preflight', {
   assert.equal(preflight.singleSchema, 3);
   assert.equal(preflight.controls, 4);
   assert.match(preflight.eastKey, /2880\/1072/);
+});
+
+test('camera-relative pad view and finite frame satisfy uniform writer', () => {
+  const eye = [1, 2, 3].map(Math.fround);
+  const body = cameraRelativeBodyCenter(eye);
+  assert.deepEqual(body, eye.map(v => -v));
+  const basis = padCameraBasis(eye);
+  const view = buildPadView(eye, basis, 800);
+  assert.equal(view.camPos.x, 0);
+  assert.equal(view.camPos.y, 0);
+  assert.equal(view.camPos.z, 0);
+  assert.equal(view.bodyCenter.x, body[0]);
+  assert.equal(view.resolutionWidth, 24);
+  assert.equal(view.resolutionHeight, 6);
+  const frame = buildFiniteAtmosphereFrame();
+  assert.ok(Number.isFinite(frame.playerLightPos.x));
+  assert.ok(Number.isFinite(frame.playerLightColor.r));
+  assert.equal(REPLICATE_COUNT, 4);
 });
 
 test('exact atmosphere WGSL differs by relief capability only on globalReliefTraceSample', async () => {
