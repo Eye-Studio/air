@@ -277,8 +277,10 @@ mod tests {
     #[ignore = "requires shared exporter output in AIR_QA_FINE_WINDOW"]
     fn block_envelope_covers_real_window_and_shared_edges() {
         let root = std::path::PathBuf::from(std::env::var_os("AIR_QA_FINE_WINDOW").unwrap());
+        let manifest = std::fs::read(root.join("window.json")).unwrap();
+        let bytes = std::fs::read(root.join("window.bin")).unwrap();
         let parent = crate::world::default_relief::load_default_relief(6_371_000.).unwrap();
-        let window = FineReliefWindow::load(parent, &root).unwrap();
+        let window = FineReliefWindow::decode(parent, &manifest, &bytes).unwrap();
         let envelope = window.height_envelope();
         let north = 90.0 - f64::from(window.y) * 5.0;
         let west = f64::from(window.x) * 5.0 - 180.0;
