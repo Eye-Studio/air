@@ -186,6 +186,20 @@ and native build import same mission data: body-relative f64 state/propulsion,
 uses existing RocketFlight; actual WASM/Jolt host tests pass. Ordinary native
 menu/game/contacts/follow are now covered above; flame/smoke/stages remain open.
 
+Browser Rocket pad scene membership (`engine/scene.js`): menu id `rocket` still
+maps hosts to Earth `sceneMode`, DEM/surface tools and imagery owners, but
+`SCENE_CONTENT_PROFILE.ROCKET_PAD` / `createRocketPadScene` omit the ordinary
+Earth house, decorative prop spheres and `EngineRing` torus. Slot0 remains a
+hidden lifecycle sentinel (`lifecycleSentinel`) for player-controller/Jolt
+compatibility only; rigid draw and `hasCharacter` stay off via `rocketMission`.
+`env/browser/app.js` `shouldPresentSceneSphere` (autofocus via `presentSceneSphere`
+alias) hides lifecycle sentinels from GPU sphere packets, autofocus scans and
+`raySceneOcclusionDistance` even when
+`getVisibilityFlags().hidePlayerSphere` is false (no loaded character). Must
+not fallback-create an orbital ring when the factory returns `orbitalRing: null`.
+Native authored dry Rocket exports are unchanged.
+Source gate: `tests/rocket-scene-membership.test.mjs` (no GPU/runtime FPS claim).
+
 Shared Lab authoring: docs/native-lab-authoring-2026-10-26.md. Actual browser
 factory -> local wrapper1/common geometry2 -> strict native import;8boxes,
 2emitters,31prop slots and authored player spawn. Common Jolt metadata path

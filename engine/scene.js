@@ -216,8 +216,70 @@
     };
   }
 
+  const SCENE_CONTENT_PROFILE = Object.freeze({
+    ROCKET_PAD: 'rocket-pad',
+  });
+  const ROCKET_PAD_SENTINEL_EAST = 0;
+  const ROCKET_PAD_SENTINEL_NORTH = -40;
+
+  function createRocketPadScene({
+    sceneMode = 'earth',
+    maxSpheres,
+    playerIndex,
+    bodyCenter,
+    bodyRadius,
+    normalize3,
+    spawnLatDeg,
+    spawnLonDeg,
+    playerCollisionRadius = 0.36,
+    playerGroundOffset = 0.89,
+    terrainPatch = null,
+  }) {
+    if (sceneMode !== 'earth') {
+      throw new RangeError('Rocket pad scene admission keeps sceneMode earth for surface tools and DEM');
+    }
+    if (playerIndex !== 0 || !Number.isInteger(maxSpheres) || maxSpheres < 1 || maxSpheres > 32) {
+      throw new RangeError('Rocket pad requires player slot0 and sphere capacity 1..32');
+    }
+    const tools = createSurfaceTools({
+      bodyCenter,
+      bodyRadius,
+      normalize3,
+      spawnLatDeg,
+      spawnLonDeg,
+      terrainPatch,
+    });
+    const playerSphere = {
+      pos: tools.localSurfacePoint(
+        ROCKET_PAD_SENTINEL_EAST,
+        playerGroundOffset,
+        ROCKET_PAD_SENTINEL_NORTH
+      ),
+      vel: { x: 0.0, y: 0.0, z: 0.0 },
+      radius: playerCollisionRadius,
+      mass: playerCollisionRadius * playerCollisionRadius * playerCollisionRadius * 2.0,
+      restitution: 0,
+      friction: 0.85,
+      color: { r: 0.0, g: 0.0, b: 0.0 },
+      reflectivity: 0.1,
+      roughness: 0,
+      lifecycleSentinel: true,
+    };
+    return {
+      contentProfile: SCENE_CONTENT_PROFILE.ROCKET_PAD,
+      sceneMode,
+      spheres: [playerSphere],
+      sceneObjects: [],
+      playerSphere,
+      orbitalRing: null,
+      terrainPatch: tools.terrainPatch,
+      ...tools,
+    };
+  }
+
   function createDefaultScene({
     sceneMode = 'earth',
+    contentProfile,
     spawnMode = 'surface',
     maxSpheres,
     playerIndex,
@@ -231,6 +293,21 @@
     terrainPatch = null,
     sceneSeed,
   }) {
+    if (contentProfile === SCENE_CONTENT_PROFILE.ROCKET_PAD) {
+      return createRocketPadScene({
+        sceneMode,
+        maxSpheres,
+        playerIndex,
+        bodyCenter,
+        bodyRadius,
+        normalize3,
+        spawnLatDeg,
+        spawnLonDeg,
+        playerCollisionRadius,
+        playerGroundOffset,
+        terrainPatch,
+      });
+    }
     if (sceneSeed !== undefined && (!Number.isInteger(sceneSeed) || sceneSeed < 0 || sceneSeed > 0xffffffff)) {
       throw new RangeError('Scene sceneSeed must be an unsigned 32-bit integer');
     }
@@ -309,6 +386,10 @@
     START_LON_DEG,
     PLAYER_SPAWN_EAST,
     PLAYER_SPAWN_NORTH,
+    SCENE_CONTENT_PROFILE,
+    ROCKET_PAD_SENTINEL_EAST,
+    ROCKET_PAD_SENTINEL_NORTH,
+    createRocketPadScene,
     createDefaultScene,
     createSurfaceTools,
     createLocalBox,
