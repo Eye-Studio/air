@@ -14,12 +14,23 @@ import {
 
 export const ORBIT_GLASS_SOLAR_DXIL_EMBED_SCHEMA = 'orbit-glass-solar-dxil-embed-v0';
 export const ORBIT_GLASS_SOLAR_DXIL_EMBED_CONTRACT_FILE = 'orbit-glass-solar-dxil-embed-contract.json';
+export const ORBIT_GLASS_SOLAR_DXIL_EMBED_NODEBUG_CONTRACT_FILE =
+  'orbit-glass-solar-dxil-embed-nodebug-contract.json';
 export const ORBIT_GLASS_SOLAR_DXIL_EMBED_BUILD_ENV = 'AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE';
+export const ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV = 'AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT';
+export const ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_DEBUG = 'debug';
+export const ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG = 'nodebug';
 export const ORBIT_GLASS_SOLAR_DXIL_EMBED_RUNTIME_ENV = 'AIR_DXIL_EMBED_QA';
 export const ORBIT_GLASS_SOLAR_DXIL_EMBED_OUT_DXIL = ORBIT_GLASS_SOLAR_DXIL_BLOB_FILE;
 export const ORBIT_GLASS_SOLAR_DXIL_EMBED_OUT_RS = 'orbit_glass_solar_dxil_embed.rs';
 
-const contractPath = new URL('./orbit-glass-solar-dxil-embed-contract.json', import.meta.url);
+const contractPath = new URL(`./${ORBIT_GLASS_SOLAR_DXIL_EMBED_CONTRACT_FILE}`, import.meta.url);
+const nodebugContractPath = new URL(
+  `./${ORBIT_GLASS_SOLAR_DXIL_EMBED_NODEBUG_CONTRACT_FILE}`,
+  import.meta.url,
+);
+
+export const ORBIT_GLASS_SOLAR_NODEBUG_FORBIDDEN_DXC_ARGV = ['-Zi', '-Od'];
 
 function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
@@ -34,8 +45,61 @@ function sha256BytesFromHex(hex) {
   return out;
 }
 
-export function loadOrbitGlassSolarDxilEmbedContract() {
-  const contract = JSON.parse(readFileSync(contractPath, 'utf8'));
+export function assertDxcArgvHasNoForbiddenDebugFlags(
+  argv,
+  forbidden = ORBIT_GLASS_SOLAR_NODEBUG_FORBIDDEN_DXC_ARGV,
+) {
+  assert.ok(Array.isArray(argv), 'dxcArgs must be an array');
+  for (const flag of forbidden) {
+    assert.ok(!argv.includes(flag), `dxc argv must not include ${flag}`);
+  }
+}
+
+export function assertNodebugDxcArgvMatchesContract(argv) {
+  const expected = loadOrbitGlassSolarDxilEmbedNodebugContract().invocation.dxcArgs;
+  assertDxcArgvHasNoForbiddenDebugFlags(argv);
+  assert.deepEqual(argv, expected, 'nodebug DXC argv must match contract exactly');
+}
+
+export function formatSha256HexAsRustU8ArrayLiteral(sha256Hex) {
+  return rustByteArray(sha256BytesFromHex(sha256Hex));
+}
+
+export function parseRustU8ArrayConst(rsSource, constName) {
+  const re = new RegExp(
+    `pub\\(crate\\) const ${constName}: \\[u8; 32\\] = \\[([^\\]]+)\\];`,
+  );
+  const match = rsSource.match(re);
+  assert.ok(match, `missing ${constName} in embed rs`);
+  return match[1].split(',').map((part) => {
+    const tok = part.trim();
+    if (/^0x[0-9a-fA-F]+$/.test(tok)) {
+      return Number.parseInt(tok, 16);
+    }
+    return Number.parseInt(tok, 10);
+  });
+}
+
+export function assertEmbedRsSha256MatchesHex(rsSource, constName, sha256Hex) {
+  const parsed = parseRustU8ArrayConst(rsSource, constName);
+  assert.equal(parsed.length, 32, `${constName} must have 32 bytes`);
+  const expected = [...sha256BytesFromHex(sha256Hex)];
+  assert.deepEqual(parsed, expected, `${constName} must match contract digest bytes`);
+}
+
+export function parseEmbedRsDxcArgs(rsSource) {
+  const block = rsSource.match(
+    /ORBIT_GLASS_SOLAR_DXIL_EMBED_DXC_ARGS: &\[&str\] = &\[([\s\S]*?)\n\];/,
+  );
+  assert.ok(block, 'missing ORBIT_GLASS_SOLAR_DXIL_EMBED_DXC_ARGS in embed rs');
+  const args = [];
+  for (const part of block[1].matchAll(/"((?:\\.|[^"\\])*)"/g)) {
+    args.push(part[1].replace(/\\\\/g, '\\').replace(/\\"/g, '"'));
+  }
+  return args;
+}
+
+function assertOrbitGlassSolarDxilEmbedContractShape(contract, { expectedVariant = null } = {}) {
   assert.equal(contract.schema, ORBIT_GLASS_SOLAR_DXIL_EMBED_SCHEMA);
   assert.equal(contract.defaultIntegration, false);
   assert.equal(contract.stockSeam.stageId, 'glassSolarLighting');
@@ -46,7 +110,59 @@ export function loadOrbitGlassSolarDxilEmbedContract() {
   assert.match(contract.invocation.dxilSha256, /^[a-f0-9]{64}$/);
   assert.match(contract.compilerIdentity.dxcompilerDllSha256, /^[a-f0-9]{64}$/);
   assert.match(contract.compilerIdentity.dxilDllSha256, /^[a-f0-9]{64}$/);
+  if (expectedVariant === ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG) {
+    assert.equal(contract.embedVariant, ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG);
+    assertDxcArgvHasNoForbiddenDebugFlags(contract.invocation.dxcArgs);
+  } else if (expectedVariant === ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_DEBUG) {
+    assert.ok(
+      contract.embedVariant === undefined
+        || contract.embedVariant === ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_DEBUG,
+    );
+  }
+}
+
+function readOrbitGlassSolarDxilEmbedContractFromUrl(url, options) {
+  const contract = JSON.parse(readFileSync(url, 'utf8'));
+  assertOrbitGlassSolarDxilEmbedContractShape(contract, options);
   return contract;
+}
+
+export function resolveOrbitGlassSolarDxilEmbedVariant(env = process.env) {
+  const raw = env[ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV];
+  if (typeof raw !== 'string') {
+    return ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_DEBUG;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_DEBUG) {
+    return ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_DEBUG;
+  }
+  if (trimmed === ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG) {
+    return ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG;
+  }
+  throw new Error(
+    `${ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV} must be unset, debug, or nodebug (got ${JSON.stringify(trimmed)})`,
+  );
+}
+
+export function loadOrbitGlassSolarDxilEmbedContract() {
+  return readOrbitGlassSolarDxilEmbedContractFromUrl(contractPath, {
+    expectedVariant: ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_DEBUG,
+  });
+}
+
+export function loadOrbitGlassSolarDxilEmbedNodebugContract() {
+  return readOrbitGlassSolarDxilEmbedContractFromUrl(nodebugContractPath, {
+    expectedVariant: ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG,
+  });
+}
+
+export function loadOrbitGlassSolarDxilEmbedContractForVariant(
+  variant = resolveOrbitGlassSolarDxilEmbedVariant(),
+) {
+  if (variant === ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG) {
+    return loadOrbitGlassSolarDxilEmbedNodebugContract();
+  }
+  return loadOrbitGlassSolarDxilEmbedContract();
 }
 
 export function assertEmbedSinkMatchesContract(sinkDir, contract = loadOrbitGlassSolarDxilEmbedContract()) {
@@ -91,7 +207,7 @@ export function validateTwoExportOrbitGlassSolarWitness(primarySink, secondarySi
 }
 
 function rustByteArray(bytes) {
-  return bytes.map(b => `0x${b.toString(16).padStart(2, '0')}`).join(', ');
+  return [...bytes].map(b => `0x${b.toString(16).padStart(2, '0')}`).join(', ');
 }
 
 function rustEscaped(value) {
@@ -126,7 +242,8 @@ export function exportOrbitGlassSolarDxilEmbed(outDir, embedSourceDir) {
     return { active: false };
   }
   assert.ok(isAbsolute(embedSourceDir), 'Embed source directory must be absolute');
-  const contract = loadOrbitGlassSolarDxilEmbedContract();
+  const variant = resolveOrbitGlassSolarDxilEmbedVariant();
+  const contract = loadOrbitGlassSolarDxilEmbedContractForVariant(variant);
   const receipt = assertEmbedSinkMatchesContract(embedSourceDir, contract);
   if (receipt.dxil.length > ORBIT_GLASS_SOLAR_EXPORT_MAX_DXIL_BYTES
     || receipt.hlsl.length > ORBIT_GLASS_SOLAR_EXPORT_MAX_SOURCE_BYTES) {
@@ -157,6 +274,7 @@ pub(crate) static ORBIT_GLASS_SOLAR_DXIL_EMBED_BYTES: &[u8] = include_bytes!("${
     active: true,
     output,
     files,
+    variant,
     sourceByteLength: receipt.hlsl.length,
     dxilByteLength: receipt.dxil.length,
   };

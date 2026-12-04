@@ -13,9 +13,18 @@ import {
   ORBIT_GLASS_SOLAR_DXIL_EMBED_BUILD_ENV,
   ORBIT_GLASS_SOLAR_DXIL_EMBED_RUNTIME_ENV,
   ORBIT_GLASS_SOLAR_DXIL_EMBED_SCHEMA,
+  ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV,
+  ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG,
+  assertDxcArgvHasNoForbiddenDebugFlags,
+  assertEmbedRsSha256MatchesHex,
   assertEmbedSinkMatchesContract,
+  assertNodebugDxcArgvMatchesContract,
   exportOrbitGlassSolarDxilEmbed,
+  formatSha256HexAsRustU8ArrayLiteral,
   loadOrbitGlassSolarDxilEmbedContract,
+  loadOrbitGlassSolarDxilEmbedNodebugContract,
+  parseEmbedRsDxcArgs,
+  resolveOrbitGlassSolarDxilEmbedVariant,
   validateTwoExportOrbitGlassSolarWitness,
 } from '../tools/helpers/dx12-orbit-glass-solar-dxil-embed.mjs';
 
@@ -134,6 +143,10 @@ test('embed identity guards cover source argv profile and compiler DLL digests',
 
 const ORBIT_GLASS_SOLAR_DXIL_WITNESS_PRIMARY_ENV = 'AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_PRIMARY';
 const ORBIT_GLASS_SOLAR_DXIL_WITNESS_SECONDARY_ENV = 'AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_SECONDARY';
+const ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_PRIMARY_ENV =
+  'AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_PRIMARY';
+const ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_SECONDARY_ENV =
+  'AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_SECONDARY';
 
 function witnessSinkReadyFromEnv(envKey) {
   const raw = process.env[envKey];
@@ -159,6 +172,82 @@ test('pinned embed contract uses -Ges (not -Gis) on stock glassSolarLighting arg
   const { invocation } = loadOrbitGlassSolarDxilEmbedContract();
   assert.ok(invocation.dxcArgs.includes('-Ges'), 'expected DXC -Ges');
   assert.doesNotMatch(invocation.dxcArgs.join(' '), /-Gis\b/);
+});
+
+test('debug and nodebug embed contracts share HLSL/compiler identity but differ on argv and DXIL pin', () => {
+  const debug = loadOrbitGlassSolarDxilEmbedContract();
+  const nodebug = loadOrbitGlassSolarDxilEmbedNodebugContract();
+  assert.equal(nodebug.invocation.sourceSha256, debug.invocation.sourceSha256);
+  assert.equal(nodebug.invocation.sourceByteLength, debug.invocation.sourceByteLength);
+  assert.equal(nodebug.compilerIdentity.dxcompilerDllSha256, debug.compilerIdentity.dxcompilerDllSha256);
+  assert.equal(nodebug.compilerIdentity.dxilDllSha256, debug.compilerIdentity.dxilDllSha256);
+  assert.notEqual(nodebug.invocation.dxilSha256, debug.invocation.dxilSha256);
+  assert.equal(nodebug.invocation.dxilByteLength, 235440);
+  assert.equal(nodebug.invocation.dxilSha256, '359e823d23ce89b11965a56ffcfd2234723ed95e7dfa43cc17a9db15656784e6');
+  assert.ok(debug.invocation.dxcArgs.includes('-Zi') && debug.invocation.dxcArgs.includes('-Od'));
+  assertNodebugDxcArgvMatchesContract(nodebug.invocation.dxcArgs);
+});
+
+test('nodebug argv guard uses token includes and rejects injected -Zi/-Od', () => {
+  const { invocation } = loadOrbitGlassSolarDxilEmbedNodebugContract();
+  assertDxcArgvHasNoForbiddenDebugFlags(invocation.dxcArgs);
+  const injectedZi = [...invocation.dxcArgs, '-Zi'];
+  assert.ok(injectedZi.includes('-Zi'));
+  assert.equal(/\b-Zi\b/.test(injectedZi.join(' ')), false);
+  assert.throws(() => assertDxcArgvHasNoForbiddenDebugFlags(injectedZi), /-Zi/);
+  assert.throws(
+    () => assertDxcArgvHasNoForbiddenDebugFlags([...invocation.dxcArgs, '-Od']),
+    /-Od/,
+  );
+  assert.throws(() => assertNodebugDxcArgvMatchesContract(injectedZi), /-Zi/);
+});
+
+test('embed exporter emits full 32-byte SHA256 rust arrays from contract hex digests', () => {
+  const contract = loadOrbitGlassSolarDxilEmbedNodebugContract();
+  const literal = formatSha256HexAsRustU8ArrayLiteral(contract.invocation.dxilSha256);
+  const rs = `pub(crate) const ORBIT_GLASS_SOLAR_DXIL_EMBED_DXIL_SHA256: [u8; 32] = [${literal}];`;
+  assertEmbedRsSha256MatchesHex(
+    rs,
+    'ORBIT_GLASS_SOLAR_DXIL_EMBED_DXIL_SHA256',
+    contract.invocation.dxilSha256,
+  );
+  assert.match(literal, /^0x[0-9a-f]{2}(, 0x[0-9a-f]{2}){31}$/);
+});
+
+test('embed variant resolver accepts only debug default or explicit nodebug', () => {
+  assert.equal(resolveOrbitGlassSolarDxilEmbedVariant({}), 'debug');
+  assert.equal(
+    resolveOrbitGlassSolarDxilEmbedVariant({ [ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV]: '  ' }),
+    'debug',
+  );
+  assert.equal(
+    resolveOrbitGlassSolarDxilEmbedVariant({
+      [ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV]: ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG,
+    }),
+    ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG,
+  );
+  assert.throws(
+    () => resolveOrbitGlassSolarDxilEmbedVariant({ [ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV]: 'release' }),
+    /nodebug/,
+  );
+});
+
+test('verified two-export nodebug witness matches nodebug contract digests', (t) => {
+  const primary = witnessSinkReadyFromEnv(ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_PRIMARY_ENV);
+  const secondary = witnessSinkReadyFromEnv(ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_SECONDARY_ENV);
+  if (!primary || !secondary) {
+    t.skip(
+      `Set absolute export dirs via ${ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_PRIMARY_ENV} and ${ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_SECONDARY_ENV}`,
+    );
+    return;
+  }
+  const contract = loadOrbitGlassSolarDxilEmbedNodebugContract();
+  const witness = validateTwoExportOrbitGlassSolarWitness(primary, secondary, contract);
+  assert.equal(witness.sourceByteLength, contract.invocation.sourceByteLength);
+  assert.equal(witness.dxilByteLength, contract.invocation.dxilByteLength);
+  assert.equal(witness.hlslSha256, contract.invocation.sourceSha256);
+  assert.equal(witness.dxilSha256, contract.invocation.dxilSha256);
+  assert.equal(witness.argsAgree, true);
 });
 
 test('verified two-export witness matches pinned contract digests', (t) => {
@@ -205,12 +294,54 @@ test('active embed export writes include_bytes from bounded verified sink only',
     assertEmbedSinkMatchesContract(sourceDir);
     const receipt = exportOrbitGlassSolarDxilEmbed(out, sourceDir);
     assert.equal(receipt.active, true);
+    assert.equal(receipt.variant, 'debug');
     const rs = readFileSync(join(out, 'orbit_glass_solar_dxil_embed.rs'), 'utf8');
     assert.match(rs, /ORBIT_GLASS_SOLAR_DXIL_EMBED_ACTIVE: bool = true;/);
     assert.match(rs, /include_bytes!\("orbit-glass-solar-lighting\.dxil"\)/);
     assert.match(rs, /glassSolarLighting/);
     assert.match(rs, /cs_6_7/);
   } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('active nodebug embed export pins no -Zi/-Od argv and 235440-byte DXIL digest', (t) => {
+  const sourceDir = witnessSinkReadyFromEnv(ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_PRIMARY_ENV);
+  if (!sourceDir) {
+    t.skip(
+      `Set absolute verified export dir via ${ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_PRIMARY_ENV}`,
+    );
+    return;
+  }
+  const out = mkdtempSync(join(tmpdir(), 'air-orbit-glass-solar-dxil-embed-nodebug-active-'));
+  const priorVariant = process.env[ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV];
+  try {
+    process.env[ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV] = ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG;
+    const contract = loadOrbitGlassSolarDxilEmbedNodebugContract();
+    assertEmbedSinkMatchesContract(sourceDir, contract);
+    const receipt = exportOrbitGlassSolarDxilEmbed(out, sourceDir);
+    assert.equal(receipt.active, true);
+    assert.equal(receipt.variant, ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG);
+    assert.equal(receipt.dxilByteLength, 235440);
+    const rs = readFileSync(join(out, 'orbit_glass_solar_dxil_embed.rs'), 'utf8');
+    assert.match(rs, /ORBIT_GLASS_SOLAR_DXIL_EMBED_ACTIVE: bool = true;/);
+    assertNodebugDxcArgvMatchesContract(parseEmbedRsDxcArgs(rs));
+    assertEmbedRsSha256MatchesHex(
+      rs,
+      'ORBIT_GLASS_SOLAR_DXIL_EMBED_DXIL_SHA256',
+      contract.invocation.dxilSha256,
+    );
+    assertEmbedRsSha256MatchesHex(
+      rs,
+      'ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE_SHA256',
+      contract.invocation.sourceSha256,
+    );
+  } finally {
+    if (priorVariant === undefined) {
+      delete process.env[ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV];
+    } else {
+      process.env[ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV] = priorVariant;
+    }
     rmSync(out, { recursive: true, force: true });
   }
 });
@@ -258,6 +389,7 @@ test('negative controls reject drifted sinks and tampered pins', () => {
 test('helper exports exact fresh-process env key names', () => {
   assert.match(embedHelper, new RegExp(ORBIT_GLASS_SOLAR_DXIL_EMBED_RUNTIME_ENV));
   assert.match(embedHelper, new RegExp(ORBIT_GLASS_SOLAR_DXIL_EMBED_BUILD_ENV));
+  assert.match(embedHelper, new RegExp(ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV));
   assert.match(embedHelper, new RegExp(ORBIT_GLASS_SOLAR_DXIL_EMBED_SCHEMA));
 });
 
@@ -294,8 +426,10 @@ test('wgpu-hal build records embed exporter without default env requirement', ()
     'utf8',
   );
   assert.match(build, /AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE/);
+  assert.match(build, /AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT/);
   assert.match(build, /export-orbit-glass-solar-dxil-embed\.mjs/);
   assert.match(build, /orbit-glass-solar-dxil-embed-contract\.json/);
+  assert.match(build, /orbit-glass-solar-dxil-embed-nodebug-contract\.json/);
   assert.doesNotMatch(build, /AIR_DXIL_EMBED_QA/);
   assert.doesNotMatch(build, /direct-prepare|DIRECT_PREPARE/);
 });

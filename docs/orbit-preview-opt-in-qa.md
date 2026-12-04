@@ -158,6 +158,35 @@ No `cargo build`, GPU PSO timing, or frame images in this assignment.
 matching `AIR_DXC_DIRECTORY` DLL digests when the embed is active; assembly/Naga success
 does not prove DX12 PSO reuse or Orbit glass frame parity.
 
+### Build-only no-debug DXIL witness (opt-in, debug contract unchanged)
+
+| Input | Meaning |
+| --- | --- |
+| `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT=nodebug` | Selects `tools/helpers/orbit-glass-solar-dxil-embed-nodebug-contract.json`; unset or `debug` keeps the existing `-Zi`/`-Od` pin. Any other spelling fails the exporter. |
+| `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE=<abs-export-dir>` | Same as debug: one verified three-artifact sink per build; witness bytes stay outside Git. |
+| Pin | HLSL **117368** B / `ad02b584…1c8ab2` and DLL digests match debug; DXIL **235440** B / `359e823d…6784e6`; argv is debug minus `-Zi` and `-Od`. |
+| Runtime | Unchanged: still `AIR_DXIL_EMBED_QA=1` + argv/DLL identity guards in `shader_compilation.rs`. |
+
+**Witness checks (coordinator, not run here):**
+
+```text
+set AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_PRIMARY=D:\Air-QA-Temp-20261120\orbit-glass-nodebug-fbe358d8
+set AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_NODEBUG_SECONDARY=D:\Air-QA-Temp-20261120\orbit-glass-nodebug-69f6872f
+node --test tests/dx12-dxil-embed.test.mjs
+```
+
+**Nodebug bake (Windows + `dx12` feature only):**
+
+```text
+set AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT=nodebug
+set AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE=D:\Air-QA-Temp-20261120\orbit-glass-nodebug-fbe358d8
+cargo build -p wgpu-hal --features dx12
+```
+
+**No non-debug HDR acceptance yet:** fixed-frame HDR parity, window timing, and visual
+quality gates in this doc remain tied to the debug embed pin only; a nodebug-enabled
+binary must not be treated as release-qualified without a separate HDR witness run.
+
 ## Windowed DX12 observation (2026-12-04)
 
 Same debug Jolt executable from `6cafc7a14` (SHA-256
@@ -210,3 +239,15 @@ Whole-graph medians of 14.60 and 14.51 ms do not establish an FPS improvement.
 The current pin includes `-Zi` and `-Od`: an instance without the DEBUG flag
 does not match and falls back to live DXC. A separately verified release pin
 and release-frame comparison are required before considering production use.
+
+## Non-debug compiler invocation, windowed QA (2026-12-04)
+
+The separate `nodebug` pin passed all 22 focused Node tests with both debug
+and both non-debug export witnesses. The native dev/Jolt executable built with
+this pin and ran with `WGPU_DEBUG=0` on RTX 3060 Ti/DX12. The log confirmed a
+235440-byte DXIL hit for `glassMain` / `cs_6_7`, `glassSolarLighting` ready
+in 311 ms, and readiness of `glassCompose` and `specularCompose`. Earlier
+non-debug live-export runs took 9281 and 13017 ms for the same stage, but are
+not a matched timing control. This dev executable with a non-debug compiler
+invocation is not a packaged release build. Non-debug fixed-frame HDR parity
+remains unverified. Default behavior is unchanged.
