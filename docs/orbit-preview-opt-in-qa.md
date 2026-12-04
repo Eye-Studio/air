@@ -278,3 +278,18 @@ and 9579 ms disabled; both runs reached `glassCompose` and `specularCompose`.
 These are stage readiness times, not a cold-cache or first-frame benchmark.
 An optimized executable using pre-existing packaged assets is not a new
 standalone installer test. The opt-in remains off by default.
+
+## Relocated Windows staging package (2026-12-04)
+
+The regular `native-demo-package.mjs` packager produced 29 manifest entries
+and 111367609 bytes from the same optimized executable and current assets.
+Seven missing Earth payloads and `assets/README.md` were sparse-checkout
+omissions, not missing upstream content; they were materialized from Git.
+Every staged entry was checked against its manifest length and SHA-256.
+`GROUND.exe --scene orbit` ran from a separate working directory with no
+`AIR_RESOURCE_ROOT` override, RTX 3060 Ti/DX12 and the host SDK DXC pair.
+It presented a canonical frame and logged a 235440-byte embed hit plus glass
+and specular composition readiness. The glass stage took 3779 ms in this run:
+an embed hit avoids live DXC work, but does not guarantee low PSO setup time.
+No independent package A/B, clean-machine dependency test, installation,
+redistribution clearance or store delivery is implied. Not publication-ready.
