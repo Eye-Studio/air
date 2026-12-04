@@ -2,6 +2,17 @@
 
 ## Goal And Release
 
+2026-12-04 native real-data geo GPU checks, RTX 3060 Ti, existing test
+binary at `7428281d7`. BMNG `native_publication_changes_hdr_primary_center`
+passed Vulkan (9.43 s) and DX12 (60.10 s) with `AIR_NATIVE_BMNG_DATA_ROOT`
+set to existing `D:/AirWorldData`. Times are end-to-end test wall duration,
+not compile times or FPS. Fine ETOPO radial + tilted GPU test passed both
+backends with `AIR_QA_FINE_WINDOW`: max radial trace error 0.0396 m;
+max tilted 0.861 m Vulkan, 0.843 m DX12, expected miss also matched.
+Ordinary world CPU suite 58 pass and all seven ignored real-data cases
+pass, including tiled ETOPO adjacent-window load. No rebuild or new data
+for these runs; no whole-scene/Metal/Android GPU acceptance.
+
 2026-12-04 Windows native direct CPU checks at `7428281d7`: offline locked
 `cargo check --manifest-path native/Cargo.toml --bin gl-native` passed;
 existing target on D, no downloads. `FineReliefWindow::load` is gated by
