@@ -98,6 +98,7 @@ impl GameRocket {
                 seconds: 0.,
                 fuel_kg: authored.components.chunks_exact(6).map(|c| c[2]).sum(),
                 plume_particles: Vec::new(),
+                plume_lights: Vec::new(),
             },
             fault: false,
             plume,
@@ -262,6 +263,10 @@ impl GameRocket {
             seconds: self.ticks as f64 * self.step,
             fuel_kg: self.flight.components().chunks_exact(6).map(|c| c[2]).sum(),
             plume_particles: self.plume.particles([0.; 3])?,
+            plume_lights: self.plume.lights(
+                [state[1], state[2], state[3]],
+                self.ground_radius,
+            )?,
         };
         Ok(())
     }
@@ -388,7 +393,22 @@ mod tests {
         assert_eq!(game.snapshot().seconds, before_pause.seconds);
         assert_eq!(game.snapshot().state[13], 0.);
         assert!(!game.snapshot().plume_particles.iter().any(|p| !p.smoke));
+        assert!(game.snapshot().plume_lights.is_empty());
         game.advance(1. / 120., 0., 0., true, false).unwrap();
         assert!(!game.running);
+    }
+
+    #[test]
+    fn shared_plume_lights_follow_cutoff_and_ignition_bounds() {
+        let mut game = GameRocket::new().unwrap();
+        assert!(game.snapshot().plume_lights.is_empty());
+        for _ in 0..60 {
+            game.advance(1. / 120., 0., 0., true, true).unwrap();
+        }
+        let burning = game.snapshot();
+        assert!(!burning.plume_lights.is_empty());
+        assert!(burning.plume_lights.len() <= 8);
+        game.advance(0., 0., 0., false, true).unwrap();
+        assert!(game.snapshot().plume_lights.is_empty());
     }
 }

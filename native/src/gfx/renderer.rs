@@ -569,6 +569,24 @@ impl GpuRenderer {
         let render_origin = camera_pos.as_f32();
         let cam_local = [0.0, 0.0, 0.0];
         let mut scene_gpu = self.scene_gpu_base.shifted_by(shift);
+        if let Some(rocket) = rocket.filter(|_| {
+            scene.kind() == crate::scene::GameSceneKind::Rocket
+        }) {
+            let vehicle = scene.body_center_world().add(crate::math::Vec3::new(
+                rocket.state[1],
+                rocket.state[2],
+                rocket.state[3],
+            ));
+            if let Err(error) = crate::scene::pack_plume_exhaust_lights(
+                &mut scene_gpu,
+                &rocket.plume_lights,
+                vehicle,
+                camera_pos,
+            ) {
+                log::error!("Rocket exhaust light pack: {error}");
+                return Err(wgpu::SurfaceError::Other);
+            }
+        }
         if let Some(gameplay) = gameplay {
             if gameplay.spheres.len() != scene_gpu.sphere_count as usize
                 || gameplay.previous_spheres.len() != gameplay.spheres.len()

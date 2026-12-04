@@ -26,6 +26,7 @@ pub enum ShaderProfile {
     Full,
     Lab,
     WorldDry,
+    WorldDryLit,
     WorldDryRelief,
     WorldWater,
     Forest,
@@ -79,6 +80,8 @@ impl ShaderProfile {
             Self::Forest
         } else if scene.use_lab_materials() {
             Self::Lab
+        } else if scene.kind() == GameSceneKind::Rocket {
+            Self::WorldDryLit
         } else if scene.kind() == GameSceneKind::Orbit {
             Self::WorldDryRelief
         } else if line_light_count == 0 {
@@ -93,6 +96,7 @@ impl ShaderProfile {
             Self::Full => "full",
             Self::Lab => "lab",
             Self::WorldDry => "world-dry",
+            Self::WorldDryLit => "world-dry-lit",
             Self::WorldDryRelief => "world-dry-relief",
             Self::WorldWater => "world-water",
             Self::Forest => "forest",
@@ -266,7 +270,7 @@ mod tests {
             (GameSceneKind::LabRoom, ShaderProfile::Lab),
             (GameSceneKind::Orbit, ShaderProfile::WorldDryRelief),
             (GameSceneKind::Lake, ShaderProfile::WorldWater),
-            (GameSceneKind::Rocket, ShaderProfile::WorldDry),
+            (GameSceneKind::Rocket, ShaderProfile::WorldDryLit),
             (GameSceneKind::Forest, ShaderProfile::Forest),
         ] {
             let scene = ActiveScene::new(kind);
@@ -274,6 +278,17 @@ mod tests {
                 ShaderProfile::for_scene(&scene, scene.to_gpu().line_light_count),
                 expected,
                 "{kind:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn rocket_keeps_dry_lit_profile_instead_of_full_fallback() {
+        let scene = ActiveScene::new(GameSceneKind::Rocket);
+        for count in [0, 1, u32::MAX] {
+            assert_eq!(
+                ShaderProfile::for_scene(&scene, count),
+                ShaderProfile::WorldDryLit,
             );
         }
     }
@@ -338,6 +353,7 @@ mod tests {
             ShaderProfile::Full,
             ShaderProfile::Lab,
             ShaderProfile::WorldDry,
+            ShaderProfile::WorldDryLit,
             ShaderProfile::WorldDryRelief,
             ShaderProfile::WorldWater,
             ShaderProfile::Forest,
@@ -380,6 +396,7 @@ mod tests {
             ShaderProfile::Full,
             ShaderProfile::Lab,
             ShaderProfile::WorldDry,
+            ShaderProfile::WorldDryLit,
             ShaderProfile::WorldDryRelief,
             ShaderProfile::WorldWater,
         ] {
