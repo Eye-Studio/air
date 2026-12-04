@@ -97,8 +97,16 @@ native Jolt RTX3060Ti 5% throttle; pre-cutoff sim7.2s flame80 smoke180; post-E
 sim10.6s flame0 smoke155 and sim13.6s flame0 smoke65; frames continued; stderr
 0 invalid plume particle and 0 timeout vs prior pre-HDR Vulkan witness 2 and 33;
 not controlled perf A/B; no night/high-throttle visual, deploy, or general
-swapchain-recovery claim. Web temporal history OPEN separate. Public:
-`website/docs/mechanisms.md` platforms Rocket smoke bullet.
+swapchain-recovery claim. Bounded Chrome WebGPU rocket cutoff QA `b4bab1451`
+(NOT deploy): Windows Chrome; night Sun -8deg; temporalBlend 50%; atmosphere
+ready; reflections ready/idle/idle; paused manual +1s thrust +1s coast; FG off
+sim3-4s flame on-off smokeRetains32; FG on sim5-6s retains48; bright plume
+then black; console errors0; dark night output smoke not clearly visible
+(counts prove retention; pre-cutoff preview showed dark smoke). Not screenshot
+first-frame timing, controlled FPS, path tracing, Mac, or deploy. Source CPU:
+`tests/rocket-cutoff-presented-history.test.mjs`,
+`engine/game/rocket-rigid-layer.mjs`. Mac/ordinary web GPU visual/deploy OPEN.
+Public: `website/docs/mechanisms.md` platforms Rocket smoke bullet.
 
 Per-view actor/output demand: docs/forest-view-demand-2026-11-09.md. Resolve
 once before world dispatch; proven culled actor/no projected shadow permits
