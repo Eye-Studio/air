@@ -610,6 +610,14 @@ fn validate_profile_wgsl(manifest: &Path) {
                 pass["entryPoint"].as_str().expect("atomic entry"),
             ));
         }
+        if let Some(preview) = profile.get("previewPass") {
+            sources.push((
+                preview["file"].as_str().expect("preview file"),
+                preview["entryPoint"].as_str().expect("preview entry"),
+            ));
+            assert_eq!(preview["id"].as_str(), Some("preview"));
+            assert_eq!(preview["entryPoint"].as_str(), Some("previewMain"));
+        }
         for (file, entry) in sources {
             assert!(file.starts_with(&format!("ray-profiles/{id}/")) && file.ends_with(".wgsl"));
             assert!(Path::new(file)

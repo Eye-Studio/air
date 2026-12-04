@@ -11,6 +11,7 @@ use std::sync::Arc;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ImagePassKind {
     Resolve,
+    Preview,
     Indirect,
     Atmosphere,
     Output,
@@ -20,6 +21,7 @@ impl ImagePassKind {
     pub fn id(self) -> &'static str {
         match self {
             Self::Resolve => "resolve",
+            Self::Preview => "preview",
             Self::Indirect => "indirect",
             Self::Atmosphere => "atmosphere",
             Self::Output => "output",

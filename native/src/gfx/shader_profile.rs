@@ -245,13 +245,21 @@ impl ShaderProfile {
         } else {
             self.metadata()?
         };
-        meta["passes"]
+        if let Some(pass) = meta["passes"]
             .as_array()
             .ok_or("Missing atomic passes")?
             .iter()
             .find(|p| p["id"] == id)
-            .cloned()
-            .ok_or_else(|| format!("Missing atomic pass {id}"))
+        {
+            return Ok(pass.clone());
+        }
+        if id == "preview" {
+            return meta
+                .get("previewPass")
+                .cloned()
+                .ok_or_else(|| format!("Missing atomic pass {id}"));
+        }
+        Err(format!("Missing atomic pass {id}"))
     }
 }
 
@@ -402,6 +410,15 @@ mod tests {
                     .source(pass["file"].as_str().unwrap())
                     .unwrap()
                     .contains(&format!("fn {}", pass["entryPoint"].as_str().unwrap())));
+            }
+            if profile != ShaderProfile::Full {
+                let pass = profile.atomic_pass("preview").unwrap();
+                assert_eq!(pass["id"], "preview");
+                assert_eq!(pass["entryPoint"], "previewMain");
+                assert!(profile
+                    .source(pass["file"].as_str().unwrap())
+                    .unwrap()
+                    .contains("fn previewMain"));
             }
             let graph = profile.direct_graph().unwrap();
             assert_eq!(

@@ -533,6 +533,13 @@ owner+revision target admission. Explicit mip0 storage views; read/read aliases
 allowed, writable aliases rejected. HDR16F/shared presentation; full native
 parity and fast world startup remain open. Lab actual Vulkan/DXC frame passed.
 
+Native shared progressive preview (research-only candidate): `native/tools/assemble-shaders.mjs`
+exports the browser canonical `preview` leaf into each scene profile as `previewPass`
+(`previewMain`, shared `effects` image layout via `ray-resource-contract.json`).
+`ImagePassKind::Preview` resolves that metadata through `ShaderProfile::atomic_pass`.
+Not enabled in `pro_frame`/renderer startup order; assembler/Naga success is not GPU
+or visual acceptance. Extend host dispatch only after coordinator-owned integration.
+
 Native scene profiles: docs/native-scene-profiles-2026-10-25.md. Shared-generated
 capability tuples/source index, compact16B dry Direct, unchanged816B water. Guard
 capture AND encode, enforce water-free buffer ownership, bind Direct target cache
