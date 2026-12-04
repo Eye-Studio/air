@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import {
-  HARNESS_REVISION, SCOPE, FRAME_CONTROLS, REPLICATE_COUNT, loadPointTile, loadPadReliefContext,
-  preflightPadContext, run, captureArtifactKey, buildFiniteAtmosphereFrame, buildPadView,
-  cameraRelativeBodyCenter, padCameraBasis,
+  HARNESS_REVISION, SCOPE, DIAGNOSTIC_MODE, FRAME_CONTROLS, REPLICATE_COUNT, loadPointTile,
+  loadPadReliefContext, preflightPadContext, run, captureArtifactKey, diagnosticCaptureArtifactKey,
+  buildFiniteAtmosphereFrame, buildPadView, buildBaselineAtmosphereWgsl, instrumentAtmosphereTraceCounts,
+  validateTraceCountTuple, TRACE_COUNT_COLOR_STORE, TRACE_COUNT_DIAGNOSTIC_STORE, TRACE_COUNT_LOOP,
+  TRACE_COUNT_TRACE_MISS_RETURN, cameraRelativeBodyCenter, padCameraBasis,
 } from '../tools/rocket-pair-atmosphere-ab.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
@@ -14,7 +17,7 @@ const worktree = fileURLToPath(new URL('..', import.meta.url));
 const assetRoot = process.env.AIR_POINT_PAIR_UNION_ROOT;
 
 test('harness revision and four finite atmosphere output controls', () => {
-  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v1/);
+  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v2-dawn-counts/);
   assert.equal(FRAME_CONTROLS.length, 4);
   assert.match(SCOPE, /exact shared atmosphereMain/i);
   assert.deepEqual(FRAME_CONTROLS.map(c => c.id),
@@ -24,14 +27,18 @@ test('harness revision and four finite atmosphere output controls', () => {
 test('runner fails closed without assets, absolute dawn path, and timestamp-query', async () => {
   const source = await readFile(new URL('../tools/rocket-pair-atmosphere-ab.mjs', import.meta.url), 'utf8');
   for (const token of ['timestamp-query required', 'withDawnRuntime', "flag: 'wx'", 'device.popErrorScope()',
-    'backend=d3d12', 'visualAccepted: false', 'AIR_POINT_PAIR_UNION_ROOT', 'playerLightPos',
-    'playerLightColor', 'assertFiniteUniform', 'captureArtifactKey', 'timingsByControl',
+    'backend=d3d12', 'visualAccepted: false', 'traceCountsAccepted: false', 'AIR_POINT_PAIR_UNION_ROOT',
+    'playerLightPos', 'playerLightColor', 'assertFiniteUniform', 'captureArtifactKey', 'timingsByControl',
+    'instrumentAtmosphereTraceCounts', 'summarizeDiagnosticReadback', 'trace-counts/', DIAGNOSTIC_MODE,
+    'pair-atmosphere-trace-counts.wgsl', 'Atmosphere trace count anchors changed',
     'resolved-only atmosphere must not change miss pixels', 'miss vs resolved surface']) {
     assert.ok(source.includes(token), token);
   }
+  assert.equal(diagnosticCaptureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair__trace-counts');
   assert.equal(captureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair');
   assert.doesNotMatch(captureArtifactKey('miss-on', 'single'), /:/);
   await assert.rejects(run([]), /Absolute Dawn/);
+  await assert.rejects(run(['C:/dawn.node', 'C:/out', 'bogus']), /Unknown mode/);
   const prior = process.env.AIR_POINT_PAIR_UNION_ROOT;
   delete process.env.AIR_POINT_PAIR_UNION_ROOT;
   try {
@@ -77,6 +84,47 @@ test('camera-relative pad view and finite frame satisfy uniform writer', () => {
   assert.ok(Number.isFinite(frame.playerLightPos.x));
   assert.ok(Number.isFinite(frame.playerLightColor.r));
   assert.equal(REPLICATE_COUNT, 4);
+});
+
+test('trace-count instrumentation matches assemble-shaders anchors and leaves baseline bytes intact', async () => {
+  const h = await loadRayTransport('direct');
+  const range = h.window.EngineWgslModuleSelector.functionRange;
+  const params = { reliefSourceCapability: 'point-pair-v3-v4' };
+  const baseline = buildBaselineAtmosphereWgsl(h.manifest, h.ray, params.reliefSourceCapability);
+  const baselineSha = createHash('sha256').update(baseline).digest('hex');
+  const instrumented = instrumentAtmosphereTraceCounts(baseline, range);
+  assert.notEqual(instrumented, baseline);
+  assert.equal(createHash('sha256').update(baseline).digest('hex'), baselineSha);
+  assert.match(instrumented, /qaTraceQueries/);
+  assert.match(instrumented, /qaTraceSteps/);
+  assert.match(instrumented, /qaTraceInside/);
+  assert.match(instrumented, /qaTraceCaps/);
+  assert.equal(instrumented.split(TRACE_COUNT_COLOR_STORE).length, 1, 'HDR color store must be replaced in diagnostic shader');
+  assert.ok(instrumented.includes(TRACE_COUNT_DIAGNOSTIC_STORE));
+  const trace = range(baseline, 'intersectGlobalReliefDistance').text;
+  assert.ok(trace.includes(TRACE_COUNT_LOOP));
+  assert.ok(trace.includes(TRACE_COUNT_TRACE_MISS_RETURN));
+  assert.throws(() => instrumentAtmosphereTraceCounts(baseline + TRACE_COUNT_COLOR_STORE, range),
+    /Atmosphere trace count anchors changed/);
+  assert.throws(() => instrumentAtmosphereTraceCounts(baseline.replace(TRACE_COUNT_LOOP, ''), range),
+    /Atmosphere trace count anchors changed/);
+  const assembler = await readFile(new URL('../native/tools/assemble-shaders.mjs', import.meta.url), 'utf8');
+  for (const anchor of [TRACE_COUNT_LOOP, TRACE_COUNT_COLOR_STORE, 'qaTraceCaps += 1u',
+    'qaTraceQueries += 1u', 'qaTraceSteps += 1u', 'qaTraceInside += select(0u, 1u, f < 0.0)']) {
+    assert.ok(assembler.includes(anchor), `assemble-shaders missing shared anchor ${anchor}`);
+  }
+  for (const patch of ['qaTraceCaps += 1u', 'qaTraceQueries += 1u', 'qaTraceSteps += 1u',
+    'qaTraceInside += select(0u, 1u, f < 0.0)', TRACE_COUNT_DIAGNOSTIC_STORE]) {
+    assert.ok(instrumented.includes(patch), `instrumented shader missing ${patch}`);
+  }
+});
+
+test('trace-count tuple validation enforces integer range and ordering', () => {
+  validateTraceCountTuple(3, 10, 4, 1);
+  assert.throws(() => validateTraceCountTuple(1, 10, 11, 0), /inside cannot exceed steps/);
+  assert.throws(() => validateTraceCountTuple(1, 10, 1, 2), /caps cannot exceed queries/);
+  assert.throws(() => validateTraceCountTuple(1, 4096, 0, 0), /steps out of range/);
+  assert.throws(() => validateTraceCountTuple(1.5, 0, 0, 0), /queries must be a non-negative integer/);
 });
 
 test('exact atmosphere WGSL differs by relief capability only on globalReliefTraceSample', async () => {
