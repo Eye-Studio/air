@@ -1,0 +1,46 @@
+{
+  "schema": "orbit-glass-solar-dxil-embed-v0",
+  "purpose": "qa-build-embedded-orbit-glass-solar-lighting",
+  "defaultIntegration": false,
+  "stockSeam": {
+    "stageId": "glassSolarLighting",
+    "entry": "glassMain",
+    "hlslProfile": "cs_6_7",
+    "shaderProfileHint": "world-dry-relief"
+  },
+  "invocation": {
+    "dxcArgs": [
+      "glassSolarLighting",
+      "-E",
+      "glassMain",
+      "-T",
+      "cs_6_7",
+      "-HV",
+      "2018",
+      "-no-warnings",
+      "-Ges",
+      "-Vd",
+      "-Zi",
+      "-Od"
+    ],
+    "sourceByteLength": 117368,
+    "dxilByteLength": 640732,
+    "sourceSha256": "ad02b584b9dbad44d0c220549d79eec1ae9b39ea19d613c7adf70250aa1c8ab2",
+    "dxilSha256": "db8c4154d90b6a0ee3595874090f140e3f4c71e8517849817ac4e41daddb9b2a"
+  },
+  "compilerIdentity": {
+    "dxcDirectoryEnvKey": "AIR_DXC_DIRECTORY",
+    "dxcDirectoryClass": "10.0.26100.0/x64",
+    "dxcompilerDllSha256": "78b5e21a91707b4a567ef281a519c52a45b709561202f54c5ad79c5a315847ed",
+    "dxilDllSha256": "77e039c905030a641e53658a008b74e90635a5ea9b6b79eabd0f2003bdfca59a",
+    "dxcompilerDllBytes": 14316920,
+    "dxilDllBytes": 1509760
+  },
+  "twoExportWitness": {
+    "sinkA": "orbit-glass-current-export-1",
+    "sinkB": "orbit-glass-current-export-2",
+    "hlslSha256Agree": true,
+    "dxilSha256Agree": true,
+    "invocationArgsAgree": true
+  }
+}

@@ -314,6 +314,9 @@ version = "0.2.5"
 [target."cfg(unix)".dependencies.libc]
 version = "0.2"
 
+[target."cfg(windows)".dependencies.sha2]
+version = "0.10.9"
+
 [target."cfg(windows)".dependencies.bit-set]
 version = "0.8"
 optional = true

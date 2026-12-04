@@ -99,6 +99,65 @@ success ≠ GPU/images; no browser/window/renderer integration proof.
   and every queued core stage finished ready. No desktop present, glass-ready
   timing, cold-cache comparison, or visual quality acceptance is claimed.
 
+## DX12 live export witness `glassSolarLighting` (QA isolate, default off)
+
+Bounded **runtime** export after a successful live DXC compile + validator pass on the
+stock seam only. Does not arm embed consumption, reuse cache, or runtime DXIL file reads.
+
+| Input | Meaning |
+| --- | --- |
+| `AIR_DXIL_EXPORT_QA=1` | Exact spelling; unset/0 → no writes (forensic log only if seam matches). |
+| `AIR_DXIL_EXPORT_SINK=<abs-existing-empty-dir>` | Must be an absolute existing directory; writes three artifacts with `create_new` (never overwrite). |
+| Stock seam | `glassSolarLighting` / `glassMain` / `cs_6_7`; pin schema `orbit-glass-solar-dxil-pin-v0`. |
+| Cap | One successful export per process (`write_cap` thereafter); HLSL/DXIL each ≤ 8 MiB. |
+
+**Coordinator export invocation (not run in this assignment):**
+
+```text
+set AIR_DXIL_EXPORT_QA=1
+set AIR_DXIL_EXPORT_SINK=D:\path\to\empty\air-orbit-glass-solar-dxil-export-YYYYMMDD-HHMM
+set AIR_DXC_DIRECTORY=D:\Windows Kits\10\bin\10.0.26100.0\x64
+set WGPU_BACKEND=dx12
+rem run native once through Orbit glass compile; RUST_LOG=debug surfaces air::dxil_export
+```
+
+Stale build-embed pin still misses with `phase=miss reason=source_identity` until the
+coordinator rebakes from a fresh verified sink (`tools/helpers/dx12-orbit-glass-solar-dxil-pin.mjs`).
+
+## DX12 build-embedded `glassSolarLighting` DXIL (QA isolate, default off)
+
+Glass-only port from packed-light-shadow-release; **not** bundled with
+`directPrepare`, DXIL export QA, reuse diagnostic, or unrelated HAL deltas.
+
+| Input | Meaning |
+| --- | --- |
+| `AIR_DXIL_EMBED_QA=1` | Runtime opt-in; exact spelling; unset/0 → live DXC only. |
+| `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE=<abs-export-dir>` | Build-time only on **Windows + `dx12` feature**; verified sink → `include_bytes!` in `OUT_DIR` via Node exporter. Unset, empty, non-Windows, or non-DX12 builds write the inactive Rust stub in `build.rs` with **no Node requirement**. |
+| Stock seam | `glassSolarLighting` / `glassMain` / `cs_6_7`; pin schema `orbit-glass-solar-dxil-pin-v0`. |
+| Identity | Pinned HLSL/DXIL SHA256, full DXC argv, `AIR_DXC_DIRECTORY` `dxcompiler.dll` + `dxil.dll` digests (`tools/helpers/orbit-glass-solar-dxil-embed-contract.json`). |
+| Miss path | Any guard failure, validator miss, or DXIL blob reconstruction miss → log `phase=miss` and unchanged live `compile_dxc`; no runtime `.dxil` file reads. |
+
+**Bounded CPU checks (this port):**
+
+```text
+set AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_PRIMARY=<abs-dir-export-1>
+set AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_SECONDARY=<abs-dir-export-2>
+node --test tests/dx12-dxil-embed.test.mjs
+```
+
+Two-export pin tests skip until both env vars point at absolute directories with the
+standard three export artifacts; stale `-Gis` or mismatched HLSL/DXIL digests fail
+`assertEmbedSinkMatchesContract`. Current pin (independent re-hash): HLSL **117368** B /
+`ad02b584…1c8ab2`, DXIL **640732** B / `db8c4154…ddb9b2a`, argv includes **`-Ges`** (not
+`-Gis`); `10.0.26100.0/x64` `dxcompiler.dll` / `dxil.dll` digests unchanged in contract.
+No `cargo build`, GPU PSO timing, or frame images in this assignment.
+
+**Release caveat:** coordinator / CI default `cargo` graphs must not depend on Node for
+`wgpu-hal` embed export; only opt-in Windows DX12 builds with an explicit verified
+`AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE` invoke the exporter. Runtime QA still needs
+matching `AIR_DXC_DIRECTORY` DLL digests when the embed is active; assembly/Naga success
+does not prove DX12 PSO reuse or Orbit glass frame parity.
+
 ## Windowed DX12 observation (2026-12-04)
 
 Same debug Jolt executable from `6cafc7a14` (SHA-256
@@ -117,3 +176,21 @@ image comparison. Pipeline cache/order and background load were not controlled;
 the result proves early presentation, not a cold-start speedup or a lower total
 compile time. No default change. Both owned test windows were closed; the
 pre-existing Vulkan process was left running.
+
+## Verified DXIL hit on RTX 3060 Ti (2026-12-04)
+
+Three sequential windowed runs used the same Windows DX12 debug Jolt binary,
+Orbit assets, Windows SDK 10.0.26100.0 compiler, and early preview enabled.
+Only `AIR_DXIL_EMBED_QA` differed. The enabled runs logged a verified
+640732-byte `glassMain` / `cs_6_7` hit. All three reached glass and specular
+composition readiness.
+
+| Embed | Preview present | Canonical present | `glassSolarLighting` ready duration |
+| --- | ---: | ---: | ---: |
+| On | 5.248 s | 17.030 s | 369 ms |
+| Off | 5.103 s | 16.334 s | 8942 ms |
+| On | 4.995 s | 16.393 s | 368 ms |
+
+This verifies the opt-in stage path, not a cold-cache benchmark, image parity,
+steady-state FPS, Vulkan improvement, or first-frame speedup. The glass stage
+started after the initial canonical frame. No production default was changed.
