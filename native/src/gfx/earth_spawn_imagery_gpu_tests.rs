@@ -22,6 +22,17 @@ use crate::world::indexed_bmng_imagery::{
 const WIDTH: u32 = 17;
 const HEIGHT: u32 = 13;
 
+fn log_bmng_hdr_phase_host_wall(label: &str, started: std::time::Instant) {
+    let host_wall_ms = started.elapsed().as_secs_f64() * 1000.0;
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs_f64() * 1000.0)
+        .unwrap_or(f64::NAN);
+    println!(
+        "BMNG HDR phase={label} host_wall_ms={host_wall_ms:.3} ts_unix_ms={ts_unix_ms:.3}"
+    );
+}
+
 fn test_imagery_hosts() -> (std::path::PathBuf, std::path::PathBuf, IndexedBmngImageryResidencyHost) {
     let bmng_root = native_bmng_data_root();
     let packaged_root = native_packaged_imagery_root();
@@ -127,6 +138,7 @@ fn native_publication_changes_hdr_primary_center() {
         .expect("packaged overview while BMNG is external");
     let anchor = imagery_window_at_z7(23.0, 1.6).expect("east anchor past overview lon 1.40625");
     assert_eq!((anchor.x0, anchor.y0), (128, 47));
+    let phase_real_bmng_loading = std::time::Instant::now();
     let atlas = admit_indexed_bmng_z7_window_atlas(
         &bmng_root,
         indexed_bmng_pack_root_rel(),
@@ -134,7 +146,9 @@ fn native_publication_changes_hdr_primary_center() {
         anchor.y0,
     )
     .expect("installed BMNG at explicit data root");
+    log_bmng_hdr_phase_host_wall("real_bmng_loading", phase_real_bmng_loading);
 
+    let phase_adapter_device = std::time::Instant::now();
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
         backends: backend,
         ..Default::default()
@@ -160,11 +174,31 @@ fn native_publication_changes_hdr_primary_center() {
         None,
     ))
     .unwrap();
+    log_bmng_hdr_phase_host_wall("adapter_device", phase_adapter_device);
 
+    let phase_bootstrap = std::time::Instant::now();
     let textures = host.bootstrap_textures(&device, &queue);
+    log_bmng_hdr_phase_host_wall("bootstrap", phase_bootstrap);
+
     let progress = ShaderProgress::default();
+    let phase_pro_frame_graph_new = std::time::Instant::now();
     let graph =
         pollster::block_on(ProFrameGraph::new(&device, ShaderProfile::WorldDry, &progress)).unwrap();
+    log_bmng_hdr_phase_host_wall("pro_frame_graph_new", phase_pro_frame_graph_new);
+    for row in progress.rows() {
+        if row.state == "ready" {
+            if let Some(host_wall_ms) = row.milliseconds {
+                let ts_unix_ms = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs_f64() * 1000.0)
+                    .unwrap_or(f64::NAN);
+                println!(
+                    "BMNG HDR shader_pipeline id={} state={} host_wall_ms={host_wall_ms:.3} ts_unix_ms={ts_unix_ms:.3}",
+                    row.id, row.state
+                );
+            }
+        }
+    }
     let buffers = SceneBuffers::new_with_water_capability(&device, false);
     buffers.upload(&queue, &pack_scene_gpu(&[], &[], &[]));
     let scene = pro_resources::image(
@@ -222,6 +256,7 @@ fn native_publication_changes_hdr_primary_center() {
         cam_up: Some(basis.up.as_f32()),
     };
 
+    let phase_initial_render_readback = std::time::Instant::now();
     let before_overview = render_center(
         &device,
         &queue,
@@ -233,8 +268,10 @@ fn native_publication_changes_hdr_primary_center() {
         &frame,
         &view,
     );
+    log_bmng_hdr_phase_host_wall("initial_render_readback", phase_initial_render_readback);
     assert_eq!(frame.terrain_tile, overview_tile);
 
+    let phase_atlas_publish = std::time::Instant::now();
     host.publish_cpu_atlas(
         &queue,
         &textures,
@@ -243,6 +280,9 @@ fn native_publication_changes_hdr_primary_center() {
         atlas.terrain_tile,
         &atlas.window_key,
     );
+    log_bmng_hdr_phase_host_wall("atlas_publish", phase_atlas_publish);
+
+    let phase_post_publish_render_readback = std::time::Instant::now();
     let inside_window = render_center(
         &device,
         &queue,
@@ -254,6 +294,7 @@ fn native_publication_changes_hdr_primary_center() {
         &frame,
         &view,
     );
+    log_bmng_hdr_phase_host_wall("post_publish_render_readback", phase_post_publish_render_readback);
     let inside_diff = inside_window
         .iter()
         .zip(before_overview.iter())

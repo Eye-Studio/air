@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+2026-12-04 native BMNG WorldDry HDR phase attribution, RTX 3060 Ti,
+same installed atlas, sequential Vulkan then DX12, driver caches untouched.
+Both passed. Host wall: atlas load 11.045/10.445 ms, graph creation
+424.202/52563.865 ms, initial render+readback 3.282/19.127 ms;
+publication 0.594/0.581 ms, post-publish render+readback 1.985/4.382 ms.
+DX12 pipeline wall: directPrepare 21.238 s, atmosphere 12.018 s,
+directSolarVisibility 7.800 s, directLighting 7.483 s. The large gap in
+this run was graph creation, not BMNG I/O. Warm/cache state uncontrolled;
+these are test phase timings, not production cold-start or GPU frame times.
+
 2026-12-04 native real-data geo GPU checks, RTX 3060 Ti, existing test
 binary at `7428281d7`. BMNG `native_publication_changes_hdr_primary_center`
 passed Vulkan (9.43 s) and DX12 (60.10 s) with `AIR_NATIVE_BMNG_DATA_ROOT`
