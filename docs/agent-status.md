@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+2026-12-04 automatic Rocket aerial QA (`e180e1fea`): loopback Rocket,
+RTX 3060 Ti Chrome, 1097x570 render. On single-point v3 canonical atmosphere
+was the only observed atmosphere dispatch while the pair compiled. After
+pair v4 ready and pitching toward terrain, Produce/Resolve appeared without
+manual selection (35.72 ms GPU frame median, not a matched timing comparison).
+Then sky-only recovered canonical (2.36 ms atmosphere median); terrain
+returned to Produce/Resolve (2.82/5.05 ms), no console errors. This verifies
+browser auto admission and current-view fallback, not bank rollback on GPU,
+mobile/native, or release eligibility. QA tab closed. No default change.
+
 2026-12-04 Rocket manual field after liftoff: at simulation t=5.00 s,
 Rocket HUD altitude 542.19 m, 71.19 m/s, engine on, 80 smoke particles,
 follow view, paused on one simulation pose, schema 4 and 1097x570 render.
