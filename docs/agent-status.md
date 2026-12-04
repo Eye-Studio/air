@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+2026-12-04 schema4 opaque actor-core field elision, lab only: skips parent
+and camera sampling at exact actor weight 1 and actor mask 0. Synthetic
+resolved medians 11.174 -> 9.863 ms (two measured samples/arm after
+warmup); real capture 35710, 24 alternating pairs with two warmups:
+3.539 -> 3.441 ms arm medians but paired median delta +0.131 ms
+(12 slower, 10 faster). Real trace steps identical (10,874), RGB exact
+in both fixtures. Real timing does not demonstrate a speedup; keep it
+experimental, no browser/production promotion. Report:
+`D:/AirBmngSeamQA/rocket-atmosphere-elision-35710-24rep/report.json`.
+
 2026-12-04 captured adaptive timing follow-up: 24 alternating pairs with
 two warmups discarded per arm and correct even-sample median. Baseline
 2.818 ms, adaptive 3.703 ms; paired median delta +0.131 ms (12 slower,

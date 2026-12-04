@@ -7,6 +7,10 @@ import { createHash } from 'node:crypto';
 import {
   HARNESS_REVISION, SCOPE, DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, SAFE_STEP_MODE, SAFE_STEP_ARMS,
   ADAPTIVE_OVERRELAX_MODE, CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE, ADAPTIVE_OVERRELAX_ARMS,
+  POINT_PARENT_ELISION_MODE, CAPTURED_REPLAY_POINT_PARENT_ELISION_MODE, POINT_PARENT_ELISION_ARMS,
+  GLOBAL_RELIEF_FIELD_POINT_BLOCK_CANONICAL, POINT_PARENT_ELISION_HEADER,
+  applyAtmospherePointParentElision, stripAtmospherePointParentElision,
+  assertOnlyGlobalReliefFieldElisionDiff, pointParentElisionDiagnosticCaptureArtifactKey,
   ADAPTIVE_OVERRELAX_STREAK_LIMIT, ADAPTIVE_OVERRELAX_COOLDOWN_ITERS, ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED,
   ADAPTIVE_OVERRELAX_OBSERVED_SYNTHETIC, ADAPTIVE_OVERRELAX_FACTOR_LINE, ADAPTIVE_OVERRELAX_CERTIFICATE_BLOCK,
   CAPTURED_REPLAY_MODE, CAPTURED_REPLAY_SAFE_STEP_MODE, CAPTURE_PAYLOAD_FORMAT,
@@ -38,7 +42,7 @@ const assetRoot = process.env.AIR_POINT_PAIR_UNION_ROOT;
 const REPRESENTATIVE_CAPTURE_PATH = 'D:/AirBmngSeamQA/rocket-pair-frame-35710.json';
 
 test('harness revision and four finite atmosphere output controls', () => {
-  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v5-dawn-adaptive-overrelax/);
+  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v6-dawn-schema4-field-elision/);
   assert.equal(FRAME_CONTROLS.length, 4);
   assert.match(SCOPE, /exact shared atmosphereMain/i);
   assert.match(SCOPE, /adaptive-overrelax mode patches intersectGlobalReliefDistance/i);
@@ -65,6 +69,11 @@ test('runner fails closed without assets, absolute dawn path, and timestamp-quer
     'adaptiveOverrelaxHdrRejected', 'adaptiveOverrelaxStepsRejected',
     'adaptiveOverrelaxObservedSynthetic', 'adaptiveOverrelaxObservedCaptured',
     'capturedReplayAdaptiveAccepted: false', 'qaAdaptiveRejectStreak',
+    POINT_PARENT_ELISION_MODE, CAPTURED_REPLAY_POINT_PARENT_ELISION_MODE,
+    'applyAtmospherePointParentElision', 'stripAtmospherePointParentElision',
+    'pair-atmosphere-point-parent-elision.wgsl', 'schema4-field-elision-rgb-drift',
+    'pointParentElisionAccepted', 'pointParentElisionRejected', 'observedPointParentLimiter',
+    'point-parent arms must share query total', 'atmosphereSchema4FieldElision',
     CAPTURED_REPLAY_MODE, CAPTURED_REPLAY_SAFE_STEP_MODE, CAPTURE_PAYLOAD_FORMAT,
     'pair-atmosphere-captured-replay.wgsl', 'captured-replay-metadata.json',
     'applyCapturedReplayAtmospherePatch', 'decodeRocketPairCaptureDocument',
@@ -82,8 +91,12 @@ test('runner fails closed without assets, absolute dawn path, and timestamp-quer
     'resolved-on__baseline__limiter-counts');
   assert.deepEqual(SAFE_STEP_ARMS, ['baseline', 'safe-step']);
   assert.deepEqual(ADAPTIVE_OVERRELAX_ARMS, ['baseline', 'adaptive-overrelax']);
+  assert.deepEqual(POINT_PARENT_ELISION_ARMS, ['baseline', 'point-parent-elision']);
   assert.equal(adaptiveOverrelaxDiagnosticCaptureArtifactKey('resolved-on', 'baseline', 'limiter-counts'),
     'resolved-on__baseline__adaptive-limiter-counts');
+  assert.equal(pointParentElisionDiagnosticCaptureArtifactKey('resolved-on', 'baseline', 'limiter-counts'),
+    'resolved-on__baseline__point-parent-limiter-counts');
+  await assert.rejects(run(['C:/dawn.node', 'C:/out', CAPTURED_REPLAY_POINT_PARENT_ELISION_MODE]), /Absolute capture path/);
   await assert.rejects(run(['C:/dawn.node', 'C:/out', CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE]), /Absolute capture path/);
   assert.doesNotMatch(captureArtifactKey('miss-on', 'single'), /:/);
   await assert.rejects(run([]), /Absolute Dawn/);
@@ -252,6 +265,32 @@ test('adaptive overrelax observed baselines separate synthetic retries from capt
   assert.equal(ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.neverOverrelaxSteps, 14_786);
   assert.ok(ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.neverOverrelaxSteps
     > ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.rateLimitedSteps);
+});
+
+test('schema4 point-parent elision patch touches only globalReliefField with explicit mask guard', async () => {
+  const h = await loadRayTransport('direct');
+  const range = h.window.EngineWgslModuleSelector.functionRange;
+  const baseline = buildBaselineAtmosphereWgsl(h.manifest, h.ray, 'point-pair-v3-v4');
+  const baselineSha = createHash('sha256').update(baseline).digest('hex');
+  assert.ok(baseline.includes(GLOBAL_RELIEF_FIELD_POINT_BLOCK_CANONICAL));
+  const patched = applyAtmospherePointParentElision(baseline, range);
+  assert.match(patched, /atmosphereSchema4FieldElision:weight-one-mask-zero-v1/);
+  assert.equal(stripAtmospherePointParentElision(patched, range), baseline);
+  assertOnlyGlobalReliefFieldElisionDiff(baseline, patched, range);
+  assert.equal(createHash('sha256').update(baseline).digest('hex'), baselineSha);
+  const field = range(patched, 'globalReliefField').text;
+  assert.match(field, /sample\.y == 1\.0 && actorMask == 0\.0/);
+  assert.match(field, /let actorMask = globalReliefPointActorMask\(pos\)/);
+  assert.equal((field.match(/globalReliefPointSample\(pos\)/g) ?? []).length, 1);
+  assert.doesNotMatch(field, /globalReliefPointActorMask\(pos\)[\s\S]*globalReliefPointActorMask\(pos\)/);
+  assert.throws(() => applyAtmospherePointParentElision(patched, range), /already present/);
+  assert.throws(() => applyAtmospherePointParentElision(
+    baseline.replace(GLOBAL_RELIEF_FIELD_POINT_BLOCK_CANONICAL, ''), range),
+  /field elision anchors changed/);
+  const singleSha = createHash('sha256').update(
+    buildBaselineAtmosphereWgsl(h.manifest, h.ray, 'single-point-v3')).digest('hex');
+  assert.equal(singleSha, createHash('sha256').update(
+    buildBaselineAtmosphereWgsl(h.manifest, h.ray, 'single-point-v3')).digest('hex'));
 });
 
 test('safe-step ablation changes only GLOBAL_RELIEF_OVERRELAX after pair assembly', async () => {
