@@ -25,8 +25,11 @@ Independent of boot arm `rocketTraceActorCoordinateQA=0|1` (oracle compiles
    ready clear `point-pair-v3-v4` bank only:
    `trace__pair-oracle-baseline` and `trace__pair-oracle-qa`. Active bank
    `pipelines.trace` is not replaced.
-2. **Admission:** First full-target mono primary view with relief `current ===
-   point-pair-v3-v4` and `state === ready` requests one capture.
+2. **Admission:** `admitRocketTracePairOracleCapture()` in
+   `rhi/webgpu-frame-targets.js` (wired from `drawView`): first view whose
+   width/height match `targets.state` target dimensions, `view.x`/`view.y` and
+   `eyeOffsetX` are zero, pair-oracle runtime pipelines are ready, relief
+   `current === point-pair-v3-v4` and `state === ready`, oracle `idle`.
 3. **Encode (same command buffer):** After the ordinary **trace** pass completes,
    dual isolated scratch primary layouts dispatch baseline then QA; stratified
    1×1 `copyTextureToBuffer` rows (256 B stride) for hit0 (`rgba32float`) and hit2

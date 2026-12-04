@@ -24,6 +24,34 @@
     return { flags, gravity };
   }
 
+  /** Pure drawView admission: full target rect, mono eye offset, relief bank ready, oracle idle. */
+  function admitRocketTracePairOracleCapture({
+    viewWidth,
+    viewHeight,
+    viewX = 0,
+    viewY = 0,
+    viewOffsetX = 0,
+    targetWidth,
+    targetHeight,
+    reliefCurrent,
+    reliefState,
+    oracleState,
+    runtimeReady,
+    alreadyRequested = false,
+  }) {
+    if (alreadyRequested || !runtimeReady || oracleState !== 'idle'
+        || reliefCurrent !== 'point-pair-v3-v4' || reliefState !== 'ready') return false;
+    const tw = targetWidth;
+    const th = targetHeight;
+    const vw = Math.max(1, viewWidth);
+    const vh = Math.max(1, viewHeight);
+    const monoFullView = vw === tw && vh === th
+      && Math.trunc(Math.fround(viewOffsetX)) === 0
+      && Math.trunc(viewX || 0) === 0
+      && Math.trunc(viewY || 0) === 0;
+    return monoFullView;
+  }
+
   function createRocketTracePairOracle({ device, createPrimaryBufferBindGroup }) {
     if (!device || typeof createPrimaryBufferBindGroup !== 'function') throw TypeError('Trace pair oracle dependencies required');
     let closed = false, active = null, state = 'idle', error = null, published = null;
@@ -838,6 +866,7 @@
   window.EngineWebGPUFrameTargets = {
     createWebGPUFrameTargets,
     createRocketTracePairOracle,
+    admitRocketTracePairOracleCapture,
     TRACE_PAIR_ORACLE_CONTRACT: Object.freeze({
       sampleCount: TRACE_PAIR_ORACLE_SAMPLE_COUNT,
       rowBytes: TRACE_PAIR_ORACLE_ROW_BYTES,

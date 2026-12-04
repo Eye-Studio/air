@@ -191,6 +191,42 @@ test('trace capture witness rejects poison, all-zero, and miss captures', () => 
   assert.throws(() => assertTraceCaptureWitness(miss, hit2), /terrain relief hits/);
 });
 
+test('drawView trace pair oracle admission uses target state and mono view rect', async () => {
+  const globals = { window: {} };
+  vm.runInNewContext(
+    await readFile(new URL('../rhi/webgpu-frame-targets.js', import.meta.url), 'utf8'),
+    globals,
+  );
+  const { admitRocketTracePairOracleCapture } = globals.window.EngineWebGPUFrameTargets;
+  const base = {
+    viewWidth: TARGET_W,
+    viewHeight: TARGET_H,
+    viewX: 0,
+    viewY: 0,
+    viewOffsetX: 0,
+    targetWidth: TARGET_W,
+    targetHeight: TARGET_H,
+    reliefCurrent: 'point-pair-v3-v4',
+    reliefState: 'ready',
+    oracleState: 'idle',
+    runtimeReady: true,
+    alreadyRequested: false,
+  };
+  assert.equal(admitRocketTracePairOracleCapture(base), true);
+  assert.equal(admitRocketTracePairOracleCapture({ ...base, viewWidth: TARGET_W - 1 }), false);
+  assert.equal(admitRocketTracePairOracleCapture({ ...base, viewOffsetX: EYE_OFFSET }), false);
+  assert.equal(admitRocketTracePairOracleCapture({ ...base, viewX: 12 }), false);
+  assert.equal(admitRocketTracePairOracleCapture({ ...base, oracleState: 'requested' }), false);
+  assert.equal(admitRocketTracePairOracleCapture({ ...base, runtimeReady: false }), false);
+  assert.equal(admitRocketTracePairOracleCapture({ ...base, reliefState: 'pending' }), false);
+  assert.equal(admitRocketTracePairOracleCapture({ ...base, alreadyRequested: true }), false);
+  const webgpu = await readFile(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  assert.match(webgpu, /admitRocketTracePairOracleCapture/);
+  assert.doesNotMatch(webgpu, /viewWidth === tw && viewHeight === th/);
+  assert.match(webgpu, /targetWidth:\s*targets\.state\.targetWidth/);
+  assert.match(webgpu, /runtimeReady:\s*Boolean\(runtime\?\.baseline && runtime\?\.qa\)/);
+});
+
 test('browser trace pair oracle encode/map uses 128KiB staging and f16 flag witness', async () => {
   const globals = {
     window: {},

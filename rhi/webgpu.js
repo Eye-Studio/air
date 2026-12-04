@@ -5,7 +5,7 @@
   const { createWebGPUPostPipelines } = window.EngineWebGPUPipelines;
   const { createWebGPUProRenderPipelines } = window.EngineWebGPUProPipelines;
   const { writeWebGPUUniforms, nextStochasticSampleTick } = window.EngineWebGPUUniforms;
-  const { createWebGPUFrameTargets } = window.EngineWebGPUFrameTargets;
+  const { createWebGPUFrameTargets, admitRocketTracePairOracleCapture } = window.EngineWebGPUFrameTargets;
 
   const FRAME_GPU_TIMING_SLOTS = 8;
   const TIMESTAMP_BYTES = 8;
@@ -1298,9 +1298,22 @@ async function createWebGPURHI(canvas, {
             const relief = proPipelines.getReliefSourceStatus?.();
             const runtime = proPipelines.getRocketTracePairOracleRuntime();
             const oracleStatus = targets.getRocketTracePairOracleStatus();
-            const monoFullView = viewWidth === tw && viewHeight === th && proDispatch.viewOffsetX === 0;
-            if (!tracePairOracleRequested && runtime && monoFullView
-                && relief?.current === 'point-pair-v3-v4' && relief?.state === 'ready' && oracleStatus.state === 'idle') {
+            const viewX = Math.trunc(view.x || 0);
+            const viewY = Math.trunc(view.y || 0);
+            if (admitRocketTracePairOracleCapture({
+              viewWidth,
+              viewHeight,
+              viewX,
+              viewY,
+              viewOffsetX: proDispatch.viewOffsetX,
+              targetWidth: targets.state.targetWidth,
+              targetHeight: targets.state.targetHeight,
+              reliefCurrent: relief?.current,
+              reliefState: relief?.state,
+              oracleState: oracleStatus.state,
+              runtimeReady: Boolean(runtime?.baseline && runtime?.qa),
+              alreadyRequested: tracePairOracleRequested,
+            })) {
               targets.requestRocketTracePairOracle();
               tracePairOracleRequested = true;
             }
