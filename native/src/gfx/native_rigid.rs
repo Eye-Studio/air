@@ -4,6 +4,7 @@ use super::{
     textures::mipmap::{mip_level_count, MipmapPass},
     uniforms::FrameState,
 };
+use air_physics::rocket_plume::{shade_smoke_particles_in_air, PlumeLight, SmokeAtmosphere};
 use crate::{
     camera::Camera,
     math::Vec3,
@@ -13,6 +14,54 @@ use crate::{
         ActiveScene,
     },
 };
+
+fn body_relative_plume_lights(pose: &RocketFrame) -> Vec<PlumeLight> {
+    let com = [pose.state[1], pose.state[2], pose.state[3]];
+    pose.plume_lights
+        .iter()
+        .map(|light| PlumeLight {
+            p0: [
+                light.p0[0] + com[0],
+                light.p0[1] + com[1],
+                light.p0[2] + com[2],
+            ],
+            p1: [
+                light.p1[0] + com[0],
+                light.p1[1] + com[1],
+                light.p1[2] + com[2],
+            ],
+            radius: light.radius,
+            emission: light.emission,
+            color: light.color,
+        })
+        .collect()
+}
+
+fn smoke_atmosphere_from_frame(lighting: &FrameState) -> Option<SmokeAtmosphere> {
+    if lighting.enable_atmosphere > 0.5 {
+        Some(SmokeAtmosphere {
+            thickness_scale: lighting.atmosphere_thickness as f64,
+            density: lighting.atmosphere_density as f64,
+        })
+    } else {
+        None
+    }
+}
+
+fn plume_sun_frame(lighting: &FrameState) -> ([f64; 3], f64) {
+    let sun = Vec3::new(
+        lighting.sun_dir[0] as f64,
+        lighting.sun_dir[1] as f64,
+        lighting.sun_dir[2] as f64,
+    )
+    .normalize();
+    let intensity = if lighting.enable_sun > 0.5 {
+        lighting.sun_intensity as f64
+    } else {
+        0.
+    };
+    ([sun.x, sun.y, sun.z], intensity)
+}
 
 fn rocket_ambient(lighting: &FrameState, radial_dot_sun: f64) -> [f32; 4] {
     let scale = if lighting.enable_sun > 0.5 && lighting.enable_atmosphere > 0.5 {
@@ -120,6 +169,59 @@ mod upload_tests {
         assert_eq!(rocket.address_mode_v, wgpu::AddressMode::Repeat);
         assert_eq!(rocket.anisotropy_clamp, 8);
     }
+    #[test]
+    fn prepare_plume_cutoff_smoke_stays_opaque_with_dark_radiance_and_single_eye_subtract() {
+        use crate::camera::Camera;
+        use crate::scene::{rocket_authoring::RocketFrame, ActiveScene, GameSceneKind};
+        use air_physics::rocket_plume::PlumeParticle;
+        let scene = ActiveScene::new(GameSceneKind::Rocket);
+        let radius = scene.gravity_body_radius_f64();
+        let camera = Camera::at_planet_spawn(scene.render_origin());
+        let eye = camera.pos.sub(scene.body_center_world());
+        let lighting = super::FrameState {
+            enable_sun: 0.,
+            enable_atmosphere: 1.,
+            atmosphere_density: 1.,
+            atmosphere_thickness: 1.,
+            sun_dir: [0., -1., 0.],
+            sun_intensity: 36.,
+            fov: 60.,
+            ..Default::default()
+        };
+        let body = [0., radius + 8., 0.];
+        let pose = RocketFrame {
+            state: [1., body[0], body[1], body[2], 0., 0., 0., 0., 1., 0., 0., 0., 0., 0., 1., 0., 0., 0., 0., 0.],
+            columns: [[1., 0., 0.], [0., 1., 0.], [0., 0., -1.]],
+            seconds: 1.,
+            fuel_kg: 1.,
+            plume_particles: vec![PlumeParticle {
+                position: body,
+                radius: 2.,
+                color: [0.55, 0.58, 0.62],
+                opacity: 0.85,
+                smoke: true,
+            }],
+            plume_lights: Vec::new(),
+        };
+        let mut rigid = [0f32; 104];
+        rigid[0] = 1.;
+        rigid[5] = 1.;
+        rigid[10] = 1.;
+        rigid[15] = 1.;
+        let frame =
+            super::NativeRigid::prepare_plume(&pose, &camera, &scene, &lighting, &rigid).unwrap();
+        assert_eq!(frame.particles.len(), 1);
+        let row = &frame.particles[0];
+        assert_eq!(row[7], 0.85);
+        assert!(row[4].abs() < 1e-6 && row[5].abs() < 1e-6 && row[6].abs() < 1e-6);
+        let expected = [
+            (body[0] - eye.x) as f32,
+            (body[1] - eye.y) as f32,
+            (body[2] - eye.z) as f32,
+        ];
+        assert_eq!(&row[..3], &expected);
+    }
+
     #[test]
     fn atlas_admission_checks_dimensions_exact_bytes_and_pivot_before_gpu_work() {
         assert!(validate_rgba(8, 1, 32, 8192, [0.;3]).is_ok());
@@ -349,11 +451,35 @@ impl NativeRigid {
         pose: &RocketFrame,
         camera: &Camera,
         scene: &ActiveScene,
+        lighting: &FrameState,
         rigid_frame: &[f32; 104],
     ) -> Result<super::rocket_plume::PlumeFrame, String> {
         let basis = camera.basis_for_scene(scene);
         let eye = camera.pos.sub(scene.body_center_world());
-        let origin = [eye.x, eye.y, eye.z];
+        let eye_body = [eye.x, eye.y, eye.z];
+        let particles = if pose.plume_particles.iter().any(|p| p.smoke) {
+            let (sun, sun_intensity) = plume_sun_frame(lighting);
+            shade_smoke_particles_in_air(
+                &pose.plume_particles,
+                &body_relative_plume_lights(pose),
+                eye_body,
+                scene.gravity_body_radius_f64(),
+                sun,
+                sun_intensity,
+                smoke_atmosphere_from_frame(lighting),
+            )?
+        } else {
+            pose.plume_particles
+                .iter()
+                .map(|p| {
+                    let mut out = p.clone();
+                    for axis in 0..3 {
+                        out.position[axis] -= eye_body[axis];
+                    }
+                    out
+                })
+                .collect()
+        };
         let mut frame = super::rocket_plume::PlumeFrame {
             camera: [0.; 24],
             particles: Vec::new(),
@@ -370,15 +496,14 @@ impl NativeRigid {
             basis.up.z as f32,
         ]);
         let mut rows = Vec::new();
-        for p in &pose.plume_particles {
-            let relative = std::array::from_fn::<_, 3, _>(|i| p.position[i] - origin[i]);
-            // Out-of-view distant emitters must not overflow the local render packet.
-            if relative.iter().any(|v| v.abs() > 1e7) {
+        for p in &particles {
+            // Shared smoke shading already returns eye-relative centers.
+            if p.position.iter().any(|v| v.abs() > 1e7) {
                 continue;
             }
             let mut row = [0f32; 12];
             for i in 0..3 {
-                row[i] = relative[i] as f32;
+                row[i] = p.position[i] as f32;
                 row[4 + i] = p.color[i] as f32;
             }
             row[3] = p.radius as f32;

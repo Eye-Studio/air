@@ -730,7 +730,7 @@ impl GpuRenderer {
             None
         };
         let plume_frame=self.plume.as_ref().zip(rocket).zip(rigid_frame.as_ref())
-            .map(|((_,pose),frame)|super::native_rigid::NativeRigid::prepare_plume(pose,camera,scene,frame))
+            .map(|((_,pose),frame)|super::native_rigid::NativeRigid::prepare_plume(pose,camera,scene,&self.frame_state,frame))
             .transpose().map_err(|error| {
                 log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
             })?;
