@@ -11,6 +11,12 @@ Last 120 pair samples: Atmosphere 28.18, Trace 17.17, Direct 9.50, Glass 5.51,
 Specular 2.36 ms median. Pair Specular Lighting took 134.373 s, Solar Lighting
 77.131 s; no console errors. This reproduces a GPU regression (~2.27x cost),
 not the reported 3 FPS. Earlier queue admission cannot fix it. QA tab closed.
+The point host contains adjacent `terrain/16/2879/1072` and `2880/1072`
+verified 513x513 grids straddling longitude zero. Their origins differ by
+225 columns, and all 147,744 samples in the 288-column overlap are bitwise
+equal. The distinct extents are not duplicates. A single rectangular 738x513
+storage candidate can preserve their samples, but pair moat, edge blending,
+normal/first-hit and actor collision semantics must be checked separately.
 
 2026-12-04 local Rocket with verified Copernicus GLO-30 `terrain/16/2880/1072`
 on the same source revision, stationary 1097x570 Ray/free, scale 2. HUD
