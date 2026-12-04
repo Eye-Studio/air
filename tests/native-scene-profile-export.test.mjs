@@ -44,6 +44,18 @@ const EXPECTED_PROFILES = Object.freeze([
     specularBytes: 384,
   }),
   Object.freeze({
+    id: 'world-dry-lit',
+    params: Object.freeze({
+      maxSpheres: 32,
+      worldGeometry: true,
+      primaryWater: false,
+      lineLighting: true,
+      orbitalGeometry: false,
+    }),
+    directBytes: 16,
+    specularBytes: 384,
+  }),
+  Object.freeze({
     id: 'world-dry-relief',
     params: Object.freeze({
       maxSpheres: 32,

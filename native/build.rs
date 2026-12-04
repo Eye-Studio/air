@@ -575,20 +575,28 @@ fn validate_profile_wgsl(manifest: &Path) {
     .expect("parse native shader profiles");
     assert_eq!(catalog["schemaVersion"], 1);
     let profiles = catalog["profiles"].as_array().expect("native profile list");
-    assert_eq!(profiles.len(), 5);
+    assert_eq!(profiles.len(), 6);
     let mut count = 0;
     for profile in profiles {
         let id = profile["id"].as_str().expect("native profile id");
-        assert!(matches!(id, "lab" | "world-dry" | "world-dry-relief" | "world-water" | "forest"));
+        assert!(matches!(
+            id,
+            "lab" | "world-dry" | "world-dry-lit" | "world-dry-relief" | "world-water" | "forest"
+        ));
         let orbital_geometry = match profile["params"].get("orbitalGeometry") {
             None => true,
             Some(value) => value.as_bool().expect("strict orbitalGeometry capability"),
         };
-        assert_eq!(orbital_geometry, id != "forest");
+        assert_eq!(orbital_geometry, !matches!(id, "forest" | "world-dry-lit"));
         if id == "forest" {
             assert_eq!(profile["params"]["worldGeometry"], true);
             assert_eq!(profile["params"]["primaryWater"], false);
             assert_eq!(profile["params"]["lineLighting"], false);
+        }
+        if id == "world-dry-lit" {
+            assert_eq!(profile["params"]["worldGeometry"], true);
+            assert_eq!(profile["params"]["primaryWater"], false);
+            assert_eq!(profile["params"]["lineLighting"], true);
         }
         let mut sources = vec![(
             profile["traceFile"].as_str().expect("profile trace"),

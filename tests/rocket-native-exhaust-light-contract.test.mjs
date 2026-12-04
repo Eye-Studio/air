@@ -10,6 +10,7 @@ const catalog = JSON.parse(vm.runInNewContext(
   `${declarations}\nJSON.stringify([{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES])`,
 ));
 
+const buildRs = readFileSync(new URL('native/build.rs', root), 'utf8').replaceAll('\r\n', '\n');
 const shaderProfile = readFileSync(new URL('native/src/gfx/shader_profile.rs', root), 'utf8').replaceAll('\r\n', '\n');
 const rocketRs = readFileSync(new URL('native/src/rocket.rs', root), 'utf8').replaceAll('\r\n', '\n');
 const renderer = readFileSync(new URL('native/src/gfx/renderer.rs', root), 'utf8').replaceAll('\r\n', '\n');
@@ -29,6 +30,13 @@ test('native dry-lit profile is exported for Rocket without full fallback', () =
   assert.match(shaderProfile, /scene\.kind\(\) == GameSceneKind::Rocket[\s\S]*?Self::WorldDryLit/);
   assert.match(shaderProfile, /WorldDryLit => "world-dry-lit"/);
   assert.doesNotMatch(shaderProfile, /GameSceneKind::Rocket,\s*ShaderProfile::WorldDry\)/);
+  assert.match(buildRs, /profiles\.len\(\), 6/);
+  assert.match(
+    buildRs,
+    /"lab" \| "world-dry" \| "world-dry-lit" \| "world-dry-relief" \| "world-water" \| "forest"/,
+  );
+  assert.match(buildRs, /!matches!\(id, "forest" \| "world-dry-lit"\)/);
+  assert.match(buildRs, /if id == "world-dry-lit"/);
 });
 
 test('Rocket uses shared RocketPlume lights and renderer pack before upload', () => {
