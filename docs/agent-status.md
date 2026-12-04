@@ -2,6 +2,18 @@
 
 ## Goal And Release
 
+2026-12-04 Rocket same-frame aerial HDR: fixed the canonical aerial builder
+to recognize the exact runtime provider (not just legacy raw source), still
+rejecting mutations. Browser serial 8483, ready pair, 1097x570 dry clear,
+camera altitude 406.389 m: provisional stored-HDR gate PASS, 625,290 pixels,
+0 failed components, max absolute 0.00146484, max relative 0.7353% (1%
+relative policy). No GPU errors. This was an explicit comparison, not
+automatic cost admission: coverage telemetry 0 is initial/unrequested
+while field presentation is disabled. Next measure the existing manual
+loopback field enable/disable, with estimated coverage and matched windows;
+preserve canonical on fallback, keep Rocket defaults unchanged. Horizon,
+movement, timing and native gates remain open. Owned QA tab closed.
+
 2026-12-04 schema4 opaque actor-core field elision, lab only: skips parent
 and camera sampling at exact actor weight 1 and actor mask 0. Synthetic
 resolved medians 11.174 -> 9.863 ms (two measured samples/arm after

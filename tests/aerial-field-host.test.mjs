@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import {chooseAerialField} from '../engine/render/aerial-field-policy.mjs';
 import {createReliefPreparationLease} from '../rhi/relief-preparation-lease.mjs';
+import {loadRayTransport} from './helpers/ray-transport.mjs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const groundView = Object.freeze({ cameraHeight: 2, atmosphereThickness: 1,
   atmosphereEnabled: true, cloudsEnabled: false, waterEnabled: false, worldRadius: 6371000, bodyCoverage: 1 });
@@ -279,6 +280,36 @@ test('comparison runtime is private preparation access, never enables presentati
   assert.equal(f.pro.getAerialFieldComparisonRuntime(),null);
   await f.pro.stopCompilation();
   assert.equal(f.pro.getAerialFieldComparisonRuntime(),null);
+});
+
+test('Rocket clear graph prepares aerial field from runtime atmosphere source', async () => {
+  const actual = await loadRayTransport('direct');
+  const events = [];
+  const device = {
+    limits: { maxStorageTexturesPerShaderStage: 8 },
+    createBindGroupLayout: desc => desc,
+    createPipelineLayout: desc => desc,
+    createShaderModule: desc => ({ desc, getCompilationInfo: async () => ({ messages: [] }) }),
+    createComputePipelineAsync: async desc => { events.push(desc.compute.entryPoint); return { desc }; },
+  };
+  const window = {
+    ...actual.window,
+    EngineAerialFieldPolicy: { chooseAerialField },
+    EngineReliefPreparationLease: { create: createReliefPreparationLease },
+  };
+  vm.runInNewContext(read('rhi/webgpu-pro-pipelines.js'), {
+    window, GPUShaderStage: { COMPUTE: 4 }, performance: { now: () => 0 }, console: { info() {} },
+  });
+  const pro = await window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, {
+    maxSpheres: 32, worldGeometry: true, orbitalGeometry: false, primaryWater: false,
+    primaryTransmission: false, cloudTransport: false, globalRelief: false,
+    sceneBuffers: {}, sceneTextures: {},
+  });
+  await pro.prepareAerialField();
+  pro.setAerialFieldEnabled(true);
+  assert.ok(pro.getAerialFieldRuntime(groundView));
+  assert.ok(events.includes('aerialFieldMain'));
+  await pro.stopCompilation();
 });
 
 test('same-view comparison runs before canonical atmosphere without redirecting presentation bindings',()=>{
