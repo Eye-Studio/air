@@ -103,6 +103,18 @@ mod tests {
     }
 
     #[test]
+    fn cancellation_leaves_preview_queued_rows_cancelled() {
+        let progress = ShaderProgress::default();
+        progress.queue("preview");
+        progress.queue("output");
+        progress.cancel_pending();
+        for row in progress.rows() {
+            assert_eq!(row.state, "cancelled");
+        }
+        assert_eq!(progress.check_cancelled().unwrap_err(), CANCELLED);
+    }
+
+    #[test]
     fn cancellation_keeps_active_timing_and_prevents_next_stage() {
         let progress = ShaderProgress::default();
         progress.queue("glassPrepare");

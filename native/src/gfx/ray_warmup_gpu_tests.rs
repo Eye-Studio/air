@@ -204,7 +204,9 @@ fn actorless_native_warmup_gpu() {
         let mut state =
             spawn_ray_warmup(device.clone(), queue.clone(), request, 32, progress.clone());
         let ready = loop {
-            if let Some(result) = poll_ray_warmup(&mut state) {
+            if let Some(crate::gfx::ray_init::RayWarmupPoll::Terminal(result)) =
+                poll_ray_warmup(&mut state)
+            {
                 break result.unwrap();
             }
             assert!(

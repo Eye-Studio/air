@@ -15,7 +15,8 @@ use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
 use super::shader_progress::{ShaderLine, ShaderProgress};
 use crate::gfx::ray_init::{
-    poll_ray_warmup, spawn_ray_warmup, RayWarmupState, SceneActors, WarmupRequest,
+    poll_ray_warmup, spawn_ray_warmup, RayWarmupPoll, RayWarmupPreviewReady, RayWarmupState,
+    SceneActors, WarmupRequest,
 };
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
@@ -48,6 +49,7 @@ pub struct GpuRenderer {
     )>,
     optional_failures: Vec<(OptionalKind, String)>,
     ray_warmup: RayWarmupState,
+    preview_warmup: Option<RayWarmupPreviewReady>,
     max_texture_dim: u32,
     post_pipelines: PostPipelines,
     post_uniform_buffer: wgpu::Buffer,
@@ -200,6 +202,7 @@ impl GpuRenderer {
             optional_job: None,
             optional_failures: vec![],
             ray_warmup: RayWarmupState::Idle,
+            preview_warmup: None,
             max_texture_dim,
             post_pipelines,
             post_uniform_buffer,
@@ -247,6 +250,7 @@ impl GpuRenderer {
             return;
         }
         self.queued_warmup = false;
+        self.preview_warmup = None;
         self.progress = ShaderProgress::default();
         if let Err(error) = self.requested_warmup.queue_progress(&self.progress) {
             self.ray_warmup = RayWarmupState::Failed(error);
@@ -267,29 +271,48 @@ impl GpuRenderer {
 
     pub fn poll_ray_warmup(&mut self) -> bool {
         let mut became_ready = false;
-        if let Some(result) = poll_ray_warmup(&mut self.ray_warmup) {
-            if let Ok(ready) = result {
-                if ready.request == self.requested_warmup && self.progress.check_cancelled().is_ok() {
-                    self.scene_textures = ready.scene_textures;
-                    if let Some(host) = &mut self.bmng_imagery {
-                        host.rebind_after_texture_swap(
-                            &self.queue,
-                            &self.scene_textures,
-                            &mut self.frame_state,
+        while let Some(message) = poll_ray_warmup(&mut self.ray_warmup) {
+            match message {
+                RayWarmupPoll::Preview(ready) => {
+                    if ready.request == self.requested_warmup
+                        && self.progress.check_cancelled().is_ok()
+                    {
+                        log::info!(
+                            "Shared Pro preview launch ready: {:?} profile={}",
+                            ready.request,
+                            ready.profile.id()
                         );
+                        self.preview_warmup = Some(ready);
                     }
-                    self.graph = Some(ready.graph);
-                    self.character = ready.character;
-                    self.rigid = ready.rigid;
-                    self.plume = ready.plume;
-                    self.fog = ready.fog;
-                    self.ready_warmup = Some(ready.request);
-                    self.reset_character = true;
-                    log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
-                    self.graph_targets = None;
-                    self.post_camera_valid = false;
-                    self.frame_targets.first_pass = true;
-                    became_ready = true;
+                }
+                RayWarmupPoll::Terminal(result) => {
+                    if let Ok(ready) = result {
+                        if ready.request == self.requested_warmup
+                            && self.progress.check_cancelled().is_ok()
+                        {
+                            self.scene_textures = ready.scene_textures;
+                            if let Some(host) = &mut self.bmng_imagery {
+                                host.rebind_after_texture_swap(
+                                    &self.queue,
+                                    &self.scene_textures,
+                                    &mut self.frame_state,
+                                );
+                            }
+                            self.graph = Some(ready.graph);
+                            self.character = ready.character;
+                            self.rigid = ready.rigid;
+                            self.plume = ready.plume;
+                            self.fog = ready.fog;
+                            self.ready_warmup = Some(ready.request);
+                            self.reset_character = true;
+                            log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
+                            self.graph_targets = None;
+                            self.post_camera_valid = false;
+                            self.frame_targets.first_pass = true;
+                            became_ready = true;
+                        }
+                    }
+                    break;
                 }
             }
         }
@@ -344,7 +367,12 @@ impl GpuRenderer {
 
     pub fn cancel_queued_warmup(&mut self) {
         self.queued_warmup = false;
+        self.preview_warmup = None;
         self.progress.cancel_pending();
+    }
+
+    pub fn preview_warmup(&self) -> Option<&RayWarmupPreviewReady> {
+        self.preview_warmup.as_ref()
     }
     pub fn shader_rows(&self) -> Vec<ShaderLine> {
         self.progress.rows()

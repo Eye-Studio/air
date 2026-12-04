@@ -566,12 +566,16 @@ owner+revision target admission. Explicit mip0 storage views; read/read aliases
 allowed, writable aliases rejected. HDR16F/shared presentation; full native
 parity and fast world startup remain open. Lab actual Vulkan/DXC frame passed.
 
-Native shared progressive preview (research-only candidate): `native/tools/assemble-shaders.mjs`
-exports the browser canonical `preview` leaf into each scene profile as `previewPass`
-(`previewMain`, shared `effects` image layout via `ray-resource-contract.json`).
-`ImagePassKind::Preview` resolves that metadata through `ShaderProfile::atomic_pass`.
-Not enabled in `pro_frame`/renderer startup order; assembler/Naga success is not GPU
-or visual acceptance. Extend host dispatch only after coordinator-owned integration.
+Native progressive launch foundation (opt-in, not display-enabled): set
+`AIR_NATIVE_PROGRESSIVE_LAUNCH=1` on the existing single `ray-warmup` worker for
+`world-dry` and `world-dry-fine-relief` only (`ProFrameGraph::progressive_launch_eligible`).
+The worker compiles shared trace, exported `preview` (`previewMain`), and output once,
+publishes request-scoped `RayWarmupPreviewReady` on the same channel, then compiles
+Direct and Atmosphere while reusing the shared graph `Arc` owner for image passes.
+Default order is unchanged when opt-in is off. Preview compile failures fall back to
+canonical core order; terminal warmup semantics, cancellation and texture ownership are
+unchanged. `GpuRenderer` stores `preview_warmup` but does not dispatch preview yet.
+Assembler/Naga/Cargo success is not GPU or visual acceptance.
 
 Native scene profiles: docs/native-scene-profiles-2026-10-25.md. Shared-generated
 capability tuples/source index, compact16B dry Direct, unchanged816B water. Guard

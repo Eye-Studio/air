@@ -1,4 +1,4 @@
-use std::sync::mpsc;
+use std::sync::{mpsc, Arc};
 use std::thread;
 use std::time::Instant;
 
@@ -21,6 +21,18 @@ pub struct RayWarmupResult {
     pub rigid: Option<super::native_rigid::NativeRigid>,
     pub plume: Option<super::rocket_plume::PlumePass>,
     pub fog: Option<super::local_fog::LocalFog>,
+}
+
+/// Early readiness on the same ray-warmup worker after trace/preview/output compile.
+pub struct RayWarmupPreviewReady {
+    pub request: WarmupRequest,
+    pub profile: super::shader_profile::ShaderProfile,
+    pub owner: Arc<()>,
+}
+
+pub enum RayWarmupMessage {
+    Preview(RayWarmupPreviewReady),
+    Terminal(Result<RayWarmupResult, String>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -61,7 +73,7 @@ pub enum RayWarmupState {
     Idle,
     Running {
         started: Instant,
-        receiver: mpsc::Receiver<Result<RayWarmupResult, String>>,
+        receiver: mpsc::Receiver<RayWarmupMessage>,
     },
     Done,
     Failed(String),
@@ -243,8 +255,50 @@ pub fn spawn_ray_warmup(
                 }
                 progress.ready("textures");
                 progress.check_cancelled()?;
-                let graph =
-                    pollster::block_on(ProFrameGraph::new(&device, request.profile, &progress))?;
+                let graph = pollster::block_on(async {
+                    if ProFrameGraph::progressive_launch_eligible(request.profile) {
+                        match ProFrameGraph::compile_preview_launch(
+                            &device,
+                            request.profile,
+                            &progress,
+                        )
+                        .await
+                        {
+                            Ok(preview) => {
+                                let owner = preview.owner.clone();
+                                if tx
+                                    .send(RayWarmupMessage::Preview(RayWarmupPreviewReady {
+                                        request,
+                                        profile: request.profile,
+                                        owner,
+                                    }))
+                                    .is_err()
+                                {
+                                    log::warn!("ray-warmup preview result dropped");
+                                }
+                                progress.check_cancelled()?;
+                                ProFrameGraph::finish_progressive_launch(
+                                    &device,
+                                    preview,
+                                    &progress,
+                                )
+                                .await
+                            }
+                            Err(error) => {
+                                log::warn!(
+                                    "Progressive preview launch failed for {}: {error}; using canonical core order",
+                                    request.profile.id()
+                                );
+                                for id in ["preview", "output", "trace"] {
+                                    progress.queue(id);
+                                }
+                                ProFrameGraph::new(&device, request.profile, &progress).await
+                            }
+                        }
+                    } else {
+                        ProFrameGraph::new(&device, request.profile, &progress).await
+                    }
+                })?;
                 progress.check_cancelled()?;
                 let character = if matches!(request.actors, SceneActors::Astronaut | SceneActors::Forest) {
                     progress.start("character");
@@ -281,7 +335,7 @@ pub fn spawn_ray_warmup(
             if let Err(err) = &result {
                 if err != super::shader_progress::CANCELLED { log::error!("ray-warmup failed: {err}"); }
             }
-            if tx.send(result).is_err() {
+            if tx.send(RayWarmupMessage::Terminal(result)).is_err() {
                 log::warn!("ray-warmup result dropped");
             }
         })
@@ -301,10 +355,44 @@ mod tests {
     fn cancelled_warmup_does_not_latch_an_error() {
         let (send, receiver) = mpsc::channel();
         let mut state = RayWarmupState::Running { started: Instant::now(), receiver };
-        send.send(Err(crate::gfx::shader_progress::CANCELLED.into())).unwrap();
-        assert!(poll_ray_warmup(&mut state).unwrap().is_err());
+        send.send(RayWarmupMessage::Terminal(Err(
+            crate::gfx::shader_progress::CANCELLED.into(),
+        )))
+        .unwrap();
+        assert!(matches!(
+            poll_ray_warmup(&mut state),
+            Some(RayWarmupPoll::Terminal(Err(_)))
+        ));
         assert!(matches!(state, RayWarmupState::Idle));
         assert!(state.failed_message().is_none());
+    }
+
+    #[test]
+    fn preview_message_is_non_terminal_and_preserves_worker_state() {
+        let (send, receiver) = mpsc::channel();
+        let mut state = RayWarmupState::Running {
+            started: Instant::now(),
+            receiver,
+        };
+        let request = WarmupRequest {
+            profile: ShaderProfile::WorldDry,
+            actors: SceneActors::None,
+        };
+        send.send(RayWarmupMessage::Preview(RayWarmupPreviewReady {
+            request,
+            profile: ShaderProfile::WorldDry,
+            owner: Arc::new(()),
+        }))
+        .unwrap();
+        match poll_ray_warmup(&mut state).unwrap() {
+            RayWarmupPoll::Preview(ready) => {
+                assert_eq!(ready.request, request);
+                assert_eq!(ready.profile, ShaderProfile::WorldDry);
+            }
+            RayWarmupPoll::Terminal(_) => panic!("preview must not close the worker"),
+        }
+        assert!(matches!(state, RayWarmupState::Running { .. }));
+        assert!(poll_ray_warmup(&mut state).is_none());
     }
     #[test]
     fn forest_requests_character_and_local_passes_but_no_earth_maps_or_plume() {
@@ -358,25 +446,31 @@ mod tests {
     }
 }
 
-pub fn poll_ray_warmup(state: &mut RayWarmupState) -> Option<Result<RayWarmupResult, String>> {
+pub enum RayWarmupPoll {
+    Preview(RayWarmupPreviewReady),
+    Terminal(Result<RayWarmupResult, String>),
+}
+
+pub fn poll_ray_warmup(state: &mut RayWarmupState) -> Option<RayWarmupPoll> {
     let RayWarmupState::Running { receiver, .. } = state else {
         return None;
     };
 
     match receiver.try_recv() {
-        Ok(result) => {
+        Ok(RayWarmupMessage::Preview(ready)) => Some(RayWarmupPoll::Preview(ready)),
+        Ok(RayWarmupMessage::Terminal(result)) => {
             *state = match &result {
                 Ok(_) => RayWarmupState::Done,
                 Err(msg) if msg == super::shader_progress::CANCELLED => RayWarmupState::Idle,
                 Err(msg) => RayWarmupState::Failed(msg.clone()),
             };
-            Some(result)
+            Some(RayWarmupPoll::Terminal(result))
         }
         Err(mpsc::TryRecvError::Empty) => None,
         Err(mpsc::TryRecvError::Disconnected) => {
             let err = "ray-warmup thread exited unexpectedly".to_string();
             *state = RayWarmupState::Failed(err.clone());
-            Some(Err(err))
+            Some(RayWarmupPoll::Terminal(Err(err)))
         }
     }
 }
