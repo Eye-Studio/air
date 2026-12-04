@@ -1,5 +1,6 @@
 use super::*;
 use crate::gfx::pro_frame::ProPreviewLaunch;
+use crate::scene::{ActiveScene, GameSceneKind};
 use crate::gfx::pro_transport::ProTransportPass;
 use crate::gfx::textures::SceneTextures;
 
@@ -508,4 +509,19 @@ fn actorless_native_warmup_gpu() {
         drop(ready);
     }
     device.poll(wgpu::Maintain::Wait);
+}
+
+#[test]
+fn rocket_scene_matches_world_dry_without_authored_transmission() {
+    use crate::gfx::pro_frame::compile_primary_glass_admission;
+    use crate::gfx::shader_profile::ShaderProfile;
+    let scene = ActiveScene::new(GameSceneKind::Rocket);
+    assert!(!scene.authored_primary_transmission().unwrap());
+    assert_eq!(
+        ShaderProfile::for_scene(&scene, scene.to_gpu().line_light_count),
+        ShaderProfile::WorldDry
+    );
+    let authored = scene.authored_primary_transmission().unwrap();
+    assert!(!compile_primary_glass_admission(true, GameSceneKind::Rocket, ShaderProfile::WorldDry, authored));
+    assert!(!compile_primary_glass_admission(false, GameSceneKind::Rocket, ShaderProfile::WorldDry, authored));
 }

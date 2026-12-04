@@ -228,6 +228,20 @@ impl ActiveScene {
         }
     }
 
+    /// Whether authored scene geometry can produce primary Glass transport hits.
+    ///
+    /// Producers are only the shared trace paths in `shaders/webgpu/ray-scene.js`:
+    /// `intersectOrbitalTube` sets `Hit.isRing` (native: `PlanetScene.ring`), and
+    /// `intersectWaterSurface` sets `Hit.isWater` (native: `PlanetScene.lake` water packet).
+    /// `ray-glass-entry.js` / `ray-glass-transport-builder.js` consume those flags only.
+    /// Ordinary Rocket authoring has neither producer; rigid mesh does not set them.
+    pub fn authored_primary_transmission(&self) -> Result<bool, String> {
+        Ok(match self {
+            Self::LabRoom(_) => false,
+            Self::Planet(planet) => planet.ring.is_some() || planet.lake.is_some(),
+        })
+    }
+
     pub fn render_origin(&self) -> Vec3 {
         match self {
             Self::Planet(s) => s.render_origin,
@@ -339,6 +353,21 @@ impl ActiveScene {
             Self::LabRoom(s) => (&s.spheres, &s.boxes, &s.line_lights),
         };
         pack_scene_gpu(spheres, boxes, line_lights)
+    }
+}
+
+#[cfg(test)]
+mod transmission_authoring_tests {
+    use super::*;
+
+    #[test]
+    fn ordinary_rocket_has_no_primary_transmission_producers() {
+        let rocket = ActiveScene::new(GameSceneKind::Rocket);
+        assert!(!rocket.authored_primary_transmission().unwrap());
+        let orbit = ActiveScene::new(GameSceneKind::Orbit);
+        assert!(orbit.authored_primary_transmission().unwrap());
+        let lake = ActiveScene::new(GameSceneKind::Lake);
+        assert!(lake.authored_primary_transmission().unwrap());
     }
 }
 

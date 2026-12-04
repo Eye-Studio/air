@@ -8,8 +8,10 @@ use crate::gfx::pipelines::{create_post_pipelines, PostPipelines};
 use std::sync::mpsc;
 
 use super::pro_frame::{
-    CharacterComposition, FrameOptions, OptionalKind, OptionalPasses, ProFrameGraph,
-    ProFrameTargets, ProPreviewLaunch, ProPreviewTargets, RigidComposition,
+    compile_primary_glass_admission, optional_admission_accepts, optional_admission_token,
+    reflection_optional_demand,
+    CharacterComposition, FrameOptions, OptionalKind, OptionalAdmissionToken, OptionalPasses,
+    ProFrameGraph, ProFrameTargets, ProPreviewLaunch, ProPreviewTargets, RigidComposition,
 };
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
@@ -24,6 +26,10 @@ use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, Vie
 use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
+
+fn transmission_admission_qa_enabled() -> bool {
+    std::env::var("AIR_NATIVE_TRANSMISSION_ADMISSION_QA").as_deref() == Ok("1")
+}
 
 pub struct GpuRenderer {
     window: Arc<Window>,
@@ -47,8 +53,13 @@ pub struct GpuRenderer {
     optional_job: Option<(
         WarmupRequest,
         OptionalKind,
+        OptionalAdmissionToken,
         mpsc::Receiver<Result<OptionalPasses, String>>,
     )>,
+    authored_primary_transmission: bool,
+    admit_primary_glass: bool,
+    admit_primary_glass_epoch: u64,
+    transmission_admission_qa: bool,
     optional_failures: Vec<(OptionalKind, String)>,
     ray_warmup: RayWarmupState,
     preview_session: Option<ProgressivePreviewSession>,
@@ -216,6 +227,10 @@ impl GpuRenderer {
             progress: ShaderProgress::default(),
             optional_job: None,
             optional_failures: vec![],
+            authored_primary_transmission: false,
+            admit_primary_glass: false,
+            admit_primary_glass_epoch: 0,
+            transmission_admission_qa: transmission_admission_qa_enabled(),
             ray_warmup: RayWarmupState::Idle,
             preview_session: None,
             max_texture_dim,
@@ -348,7 +363,7 @@ impl GpuRenderer {
         let optional_result =
             self.optional_job
                 .as_ref()
-                .and_then(|(_, _, rx)| match rx.try_recv() {
+                .and_then(|(_, _, _, rx)| match rx.try_recv() {
                     Ok(result) => Some(result),
                     Err(mpsc::TryRecvError::Empty) => None,
                     Err(mpsc::TryRecvError::Disconnected) => {
@@ -356,8 +371,15 @@ impl GpuRenderer {
                     }
                 });
         if let Some(result) = optional_result {
-            let (request, kind, _) = self.optional_job.take().unwrap();
-            if request == self.requested_warmup && self.progress.check_cancelled().is_ok() {
+            let (request, kind, job_admission, _) = self.optional_job.take().unwrap();
+            if request == self.requested_warmup
+                && optional_admission_accepts(
+                    job_admission,
+                    self.admit_primary_glass,
+                    self.admit_primary_glass_epoch,
+                )
+                && self.progress.check_cancelled().is_ok()
+            {
                 match result {
                     Ok(passes) => {
                         if let Some(graph) = &mut self.graph {
@@ -378,6 +400,13 @@ impl GpuRenderer {
                         }
                     }
                 }
+            } else {
+                log::info!(
+                    "Discarding stale optional {kind:?} compile (job admission {:?}, current admit={} epoch={})",
+                    job_admission,
+                    self.admit_primary_glass,
+                    self.admit_primary_glass_epoch,
+                );
             }
         }
         if self.queued_warmup && !self.ray_warmup.is_running() && self.optional_job.is_none() {
@@ -449,6 +478,17 @@ impl GpuRenderer {
             .or_else(|| self.optional_failures.last().map(|(_, e)| e.as_str()))
     }
 
+    fn invalidate_reflection_optional_state(&mut self) {
+        self.optional_failures
+            .retain(|(kind, _)| *kind != OptionalKind::Reflections);
+        if let Some(graph) = &mut self.graph {
+            graph.clear_optional(OptionalKind::Reflections);
+        }
+        self.graph_targets = None;
+        self.post_camera_valid = false;
+        self.frame_targets.first_pass = true;
+    }
+
     fn schedule_optional(&mut self) {
         if self.ray_warmup.is_running() || self.optional_job.is_some() {
             return;
@@ -457,7 +497,12 @@ impl GpuRenderer {
             return;
         };
         let options = FrameOptions::from_frame(&self.frame_state);
-        let reflections = options.needs_reflection_pipelines(graph.profile);
+        let reflections = reflection_optional_demand(
+            options,
+            graph.profile,
+            self.transmission_admission_qa,
+            self.admit_primary_glass,
+        );
         let next = [
             (OptionalKind::Reflections, reflections),
             (
@@ -485,9 +530,13 @@ impl GpuRenderer {
         let profile = graph.profile;
         let request = self.requested_warmup;
         self.progress.resume();
-        if let Err(error) = ProFrameGraph::queue_progress(
+        let admit = self.admit_primary_glass;
+        let job_admission =
+            optional_admission_token(self.admit_primary_glass, self.admit_primary_glass_epoch);
+        if let Err(error) = ProFrameGraph::queue_progress_with_admission(
             profile,
             Some(kind),
+            admit,
             &self.progress,
             ProgressiveLaunchPolicy::DISABLED,
         ) {
@@ -500,11 +549,16 @@ impl GpuRenderer {
         match std::thread::Builder::new()
             .name("pro-optional-warmup".into())
             .spawn(move || {
-                let result =
-                    pollster::block_on(OptionalPasses::compile(&device, profile, kind, &progress));
+                let result = pollster::block_on(OptionalPasses::compile_with_admission(
+                    &device,
+                    profile,
+                    kind,
+                    admit,
+                    &progress,
+                ));
                 let _ = tx.send(progress.check_cancelled().and(result));
             }) {
-            Ok(_) => self.optional_job = Some((request, kind, rx)),
+            Ok(_) => self.optional_job = Some((request, kind, job_admission, rx)),
             Err(e) => self
                 .optional_failures
                 .push((kind, format!("Shader worker: {e}"))),
@@ -582,6 +636,13 @@ impl GpuRenderer {
             _ => None,
         };
         let profile = ShaderProfile::for_scene(scene, scene_gpu_base.line_light_count);
+        let authored_primary_transmission = scene.authored_primary_transmission()?;
+        let admit_primary_glass = compile_primary_glass_admission(
+            self.transmission_admission_qa,
+            scene.kind(),
+            profile,
+            authored_primary_transmission,
+        );
         let request = WarmupRequest { profile, actors };
         // Admit the body-scoped packet before changing the active renderer cohort.
         let relief = if profile.capabilities().global_relief {
@@ -599,6 +660,12 @@ impl GpuRenderer {
             None
         };
         self.reset_character = true;
+        if request == self.requested_warmup && self.admit_primary_glass != admit_primary_glass {
+            self.admit_primary_glass_epoch = self.admit_primary_glass_epoch.wrapping_add(1);
+            self.invalidate_reflection_optional_state();
+        }
+        self.authored_primary_transmission = authored_primary_transmission;
+        self.admit_primary_glass = admit_primary_glass;
         self.scene_gpu_base = scene_gpu_base;
         self.progressive_launch_policy =
             resolve_progressive_launch_policy(self.resolved_backend, request);

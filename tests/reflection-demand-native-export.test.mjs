@@ -22,5 +22,13 @@ test('Cargo regenerates demand from canonical JS and host uses it for admission'
   assert.match(frame, /if use_specular \{\s*specular_pass\.encode/);
   assert.match(frame, /else \{ &r\.atmosphere_glass \}/);
   const renderer = await readFile(new URL('../native/src/gfx/renderer.rs', import.meta.url), 'utf8');
-  assert.match(renderer, /let reflections = options\.needs_reflection_pipelines\(graph\.profile\)/);
+  assert.match(
+    renderer,
+    /let reflections = reflection_optional_demand\(\s*options,\s*graph\.profile,\s*self\.transmission_admission_qa,\s*self\.admit_primary_glass,\s*\)/,
+  );
+  assert.match(
+    frame,
+    /if transmission_admission_qa[\s\S]*!admit_primary_glass[\s\S]*return options\.encode_specular\(profile\.capabilities\(\)\.primary_water\)/,
+  );
+  assert.match(frame, /let use_specular = options\.encode_specular\(self\.profile\.capabilities\(\)\.primary_water\)/);
 });

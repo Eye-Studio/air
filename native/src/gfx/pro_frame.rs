@@ -28,6 +28,145 @@ use super::{
     shader_progress::{ProgressiveLaunchEnv, ProgressiveLaunchPolicy, ShaderProgress},
     uniforms::FrameState,
 };
+use crate::scene::GameSceneKind;
+
+/// Whether optional reflection warmup should compile primary Glass stages.
+pub fn compile_primary_glass_admission(
+    transmission_admission_qa: bool,
+    scene_kind: GameSceneKind,
+    profile: ShaderProfile,
+    authored_primary_transmission: bool,
+) -> bool {
+    if transmission_admission_qa
+        && scene_kind == GameSceneKind::Rocket
+        && profile == ShaderProfile::WorldDry
+        && !authored_primary_transmission
+    {
+        return false;
+    }
+    profile.primary_transmission()
+}
+
+/// Optional Reflections warmup demand; QA ordinary Rocket skips when specular has no demand.
+pub fn reflection_optional_demand(
+    options: FrameOptions,
+    profile: ShaderProfile,
+    transmission_admission_qa: bool,
+    admit_primary_glass: bool,
+) -> bool {
+    if transmission_admission_qa
+        && profile == ShaderProfile::WorldDry
+        && !admit_primary_glass
+    {
+        return options.encode_specular(profile.capabilities().primary_water);
+    }
+    options.needs_reflection_pipelines(profile)
+}
+
+/// Immutable optional-warmup admission captured when a reflection worker is scheduled.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OptionalAdmissionToken {
+    pub admit_primary_glass: bool,
+    pub epoch: u64,
+}
+
+pub fn optional_admission_token(admit_primary_glass: bool, epoch: u64) -> OptionalAdmissionToken {
+    OptionalAdmissionToken {
+        admit_primary_glass,
+        epoch,
+    }
+}
+
+pub fn optional_admission_accepts(
+    job: OptionalAdmissionToken,
+    current_admit_primary_glass: bool,
+    current_epoch: u64,
+) -> bool {
+    job.admit_primary_glass == current_admit_primary_glass && job.epoch == current_epoch
+}
+
+#[cfg(test)]
+mod optional_admission_lifecycle_tests {
+    use super::*;
+
+    #[derive(Debug, Default)]
+    struct Slot {
+        inflight: Option<OptionalAdmissionToken>,
+        current_admit: bool,
+        epoch: u64,
+    }
+
+    impl Slot {
+        fn on_admission_change(&mut self, admit: bool) {
+            if self.current_admit != admit {
+                self.epoch = self.epoch.wrapping_add(1);
+                self.current_admit = admit;
+            }
+        }
+
+        fn schedule_if_empty(&mut self) -> bool {
+            if self.inflight.is_some() {
+                return false;
+            }
+            self.inflight = Some(optional_admission_token(self.current_admit, self.epoch));
+            true
+        }
+
+        fn poll_terminal(&mut self, job: OptionalAdmissionToken) -> Option<bool> {
+            let inflight = self.inflight?;
+            if inflight != job {
+                return None;
+            }
+            self.inflight = None;
+            Some(optional_admission_accepts(
+                job,
+                self.current_admit,
+                self.epoch,
+            ))
+        }
+    }
+
+    #[test]
+    fn occupied_slot_blocks_further_optional_workers() {
+        let mut slot = Slot::default();
+        assert!(slot.schedule_if_empty());
+        assert!(!slot.schedule_if_empty());
+    }
+
+    #[test]
+    fn stale_aba_replay_discards_matching_admit_after_epoch_advances() {
+        let mut slot = Slot {
+            current_admit: true,
+            ..Default::default()
+        };
+        assert!(slot.schedule_if_empty());
+        let job = slot.inflight.unwrap();
+        slot.on_admission_change(false);
+        slot.on_admission_change(true);
+        assert_eq!(slot.current_admit, true);
+        assert_eq!(job.admit_primary_glass, true);
+        assert_ne!(job.epoch, slot.epoch);
+        assert!(!slot.schedule_if_empty());
+        let accepted = slot.poll_terminal(job).unwrap();
+        assert!(!accepted);
+        assert!(slot.schedule_if_empty());
+    }
+
+    #[test]
+    fn single_admission_flip_discards_then_frees_slot_on_terminal_poll() {
+        let mut slot = Slot {
+            current_admit: true,
+            ..Default::default()
+        };
+        assert!(slot.schedule_if_empty());
+        let job = slot.inflight.unwrap();
+        slot.on_admission_change(false);
+        assert!(!slot.schedule_if_empty());
+        let accepted = slot.poll_terminal(job).unwrap();
+        assert!(!accepted);
+        assert!(slot.schedule_if_empty());
+    }
+}
 
 /// Request-scoped preview pipelines compiled before Direct/Atmosphere on the warmup worker.
 pub struct ProPreviewLaunch {
@@ -119,9 +258,19 @@ impl OptionalPasses {
         kind: OptionalKind,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
+        Self::compile_with_admission(device, profile, kind, false, progress).await
+    }
+
+    pub async fn compile_with_admission(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        kind: OptionalKind,
+        admit_primary_glass: bool,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
         Ok(match kind {
             OptionalKind::Reflections => Self::Reflections {
-                glass: if profile.primary_transmission() {
+                glass: if admit_primary_glass {
                     Some(
                         ProTransportPass::new_reporting(
                             device,
@@ -187,9 +336,35 @@ impl FrameOptions {
     }
     pub fn needs_reflection_pipelines(self, profile: ShaderProfile) -> bool {
         let caps = profile.capabilities();
-        // Actual ring/water transmission is independent of reflected radiance.
         profile.primary_transmission() || self.encode_specular(caps.primary_water)
     }
+}
+
+#[cfg(test)]
+pub(crate) fn optional_schedule_chain(
+    options: FrameOptions,
+    profile: ShaderProfile,
+    graph_has: impl Fn(OptionalKind) -> bool,
+    failed: &[OptionalKind],
+) -> Option<OptionalKind> {
+    let reflections = options.needs_reflection_pipelines(profile);
+    [
+        (OptionalKind::Reflections, reflections),
+        (
+            OptionalKind::Glossy,
+            options.glossy && graph_has(OptionalKind::Reflections),
+        ),
+        (
+            OptionalKind::Indirect,
+            options.indirect && graph_has(OptionalKind::Reflections),
+        ),
+        (OptionalKind::Dof, options.dof),
+    ]
+    .into_iter()
+    .find(|(kind, enabled)| {
+        *enabled && !graph_has(*kind) && !failed.iter().any(|failed| failed == kind)
+    })
+    .map(|(kind, _)| kind)
 }
 
 #[cfg(test)]
@@ -578,10 +753,20 @@ impl ProFrameGraph {
         progress: &ShaderProgress,
         policy: ProgressiveLaunchPolicy,
     ) -> Result<(), String> {
+        Self::queue_progress_with_admission(profile, kind, false, progress, policy)
+    }
+
+    pub fn queue_progress_with_admission(
+        profile: ShaderProfile,
+        kind: Option<OptionalKind>,
+        admit_primary_glass: bool,
+        progress: &ShaderProgress,
+        policy: ProgressiveLaunchPolicy,
+    ) -> Result<(), String> {
         let graphs = match kind {
             None => vec!["direct"],
             Some(OptionalKind::Reflections) => {
-                if profile.primary_transmission() {
+                if admit_primary_glass {
                     vec!["glass", "specular"]
                 } else {
                     vec!["specular"]
@@ -639,6 +824,15 @@ impl ProFrameGraph {
             OptionalPasses::Indirect(p) => self.indirect = Some(p),
             OptionalPasses::Dof(p) => self.dof = Some(p),
         };
+        self.revision += 1;
+    }
+    pub fn clear_optional(&mut self, kind: OptionalKind) {
+        match kind {
+            OptionalKind::Reflections => self.reflection = None,
+            OptionalKind::Glossy => self.glossy = None,
+            OptionalKind::Indirect => self.indirect = None,
+            OptionalKind::Dof => self.dof = None,
+        }
         self.revision += 1;
     }
     pub fn revision(&self) -> u64 {

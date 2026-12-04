@@ -727,9 +727,31 @@ implemented. Do not remove device.destroy alone or claim serialized WebGPU
 pipeline binaries. Preserve initial-menu zero-GPU and scene cancellation gates.
 
 Scene-demand primary transmission: `docs/scene-primary-transmission.md`.
-Browser capability filters only the four primary glass stages for no-world,
-no-water scenes. Preserve secondary optics and lamp-glow atmosphere. Actual
-A/B/A2 fixed-image equality passed; stable FPS and fast compilation remain open.
+Browser derives `primaryTransmission` from orbital ring / water bodies in
+`env/browser/app.js`; native mirrors authored producers at `load_scene`:
+`ActiveScene::authored_primary_transmission` (ring + lake only; trace producers
+`ray-scene.js` `isRing`/`isWater`). `compile_primary_glass_admission` rides the
+optional warmup job (`compile_with_admission` / `queue_progress_with_admission`)
+as immutable job identity (`OptionalAdmissionToken`: admit + epoch) with renderer
+`admit_primary_glass`; policy changes on the same `WarmupRequest` invalidate
+reflection output and bump epoch without dropping the optional `rx` or releasing
+the slot early—inflight workers run to terminal/disconnect, results discard on
+epoch/admit mismatch including ABA replay, then the next worker may schedule.
+Core ray warmup progress is not globally cancelled for reflection-only churn.
+`FrameOptions::needs_reflection_pipelines(profile)` keeps shared
+`profile.primary_transmission()` demand wiring (WorldDry schedules Reflections
+even when `#enableReflections` is off). Default `compile_primary_glass_admission`
+follows `profile.primary_transmission()` except the exact QA predicate. Effective
+Glass omission only with `AIR_NATIVE_TRANSMISSION_ADMISSION_QA=1` + Rocket +
+`WorldDry` + no producers; authored ring/water keeps glass. QA ordinary Rocket
+uses `reflection_optional_demand` so inactive reflections skip optional warmup;
+baseline still queues Glass for WorldDry capability. Preserve
+secondary optics and lamp-glow atmosphere. Browser A/B/A2 fixed-image equality
+passed. Measured DX12 dirty Rocket transmission QA (coordinator, not visual):
+launch-to-reflection optional ready A full Glass+Specular 34.814s, B Specular-only
+18.155s, A recovery 28.106s; core ray warmup ~11s on same machine. Native fixed
+Rocket pad HDR A/B gate lives in `reflection_demand_gpu_tests.rs` (ignored GPU);
+no pixel/visual acceptance until that test runs.
 
 Whole-module pruning candidate: docs/stage-module-function-scope-2026-10-10.md.
 Shared tiled finalization preserves exact retained bodies/globals/ABI; nested
