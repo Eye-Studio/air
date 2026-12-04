@@ -148,7 +148,12 @@ test('native profile assembler exports canonical preview per scene profile witho
     assert.match(proImage, /Preview,\s*\n\s*Indirect/);
     assert.match(proImage, /Self::Preview => "preview"/);
     const proFrame = readFileSync(join(root, 'native/src/gfx/pro_frame.rs'), 'utf8');
-    assert.doesNotMatch(proFrame, /ImagePassKind::Preview/);
+    const canonicalNew = proFrame.slice(
+      proFrame.indexOf('pub async fn new('),
+      proFrame.indexOf('pub async fn compile_preview_launch('),
+    );
+    assert.doesNotMatch(canonicalNew, /ImagePassKind::Preview/);
+    assert.match(proFrame, /compile_preview_launch[\s\S]*?ImagePassKind::Preview/);
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
