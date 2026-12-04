@@ -2,6 +2,15 @@
 
 ## Goal And Release
 
+2026-12-04 Rocket `49224d2d1` Chrome, stationary pad, Ray/free 1097x570,
+`regional-v1`, focused HUD, reflections still compiling: matched 120-frame
+windows on the same HTTPS source revision. Control vs
+`regionalAtmosphereDirectionalQA=1`: GPU 17.14/17.70 vs 22.35/23.07 ms
+median/p95; Atmosphere 5.05/5.64 vs 9.93/10.69 ms; Direct 7.93/8.65 vs
+8.13/8.85 ms. The candidate regresses the target pass and whole GPU frame;
+keep off. Do not use the older `98dbbbb66` baseline to claim a speedup.
+Browser scheduling, final reflected performance, and HDR parity remain open.
+
 2026-12-04 local Chrome Rocket pad (`98dbbbb66`, source HTTPS, scale 2,
 1097x570 Ray/free, no launch): later 120-sample window after preview,
 GPU median/p95 25.56/27.00 ms, CPU 2.10/3.80 ms, scene submission interval
