@@ -239,7 +239,7 @@ fn run_fixed_frame(kind: GameSceneKind) {
     .unwrap();
     let mut targets = graph.create_targets(&device, &scene, &focus).unwrap();
     let captured = graph
-        .trace
+        .trace()
         .capture_view(&device, &frame, &view, &buffers, &textures)
         .unwrap();
     let queries = device.create_query_set(&wgpu::QuerySetDescriptor {
@@ -485,7 +485,7 @@ fn render_fixed_orbit_identity(
     surface_shift: [f64; 3],
 ) -> (Vec<u8>, Vec<String>) {
     let captured = graph
-        .trace
+        .trace()
         .capture_view(device, frame, view, buffers, textures)
         .unwrap();
     let poison = 0x7e01u16

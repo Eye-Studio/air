@@ -60,6 +60,10 @@ struct App {
     fps_samples: f32,
     last_speed: f64,
     pending_scene: Option<GameSceneKind>,
+    /// Scene admitted during warmup; retained for loading preview frames (not rebuilt each redraw).
+    loading_scene: Option<ActiveScene>,
+    /// Static planet backdrop for the scene menu when no gameplay scene is mounted.
+    menu_backdrop: Option<ActiveScene>,
     /// Desktop `--scene` request; applied once after the first GPU surface is ready.
     startup_scene: Option<GameSceneKind>,
     loading_started: Option<Instant>,
@@ -95,6 +99,8 @@ impl App {
             fps_samples: 0.0,
             last_speed: 0.0,
             pending_scene: None,
+            loading_scene: None,
+            menu_backdrop: None,
             startup_scene,
             loading_started: None,
             player: None,
@@ -129,6 +135,7 @@ impl App {
             }
             gpu.start_ray_warmup();
         }
+        self.loading_scene = Some(scene);
         self.pending_scene = Some(kind);
         self.loading_started = Some(Instant::now());
         self.mode = AppMode::Loading;
@@ -181,6 +188,7 @@ impl App {
         self.scene = Some(scene);
         self.mode = AppMode::Playing;
         self.pending_scene = None;
+        self.loading_scene = None;
         self.loading_started = None;
     }
 
@@ -210,6 +218,7 @@ impl App {
         self.mode = AppMode::SceneMenu;
         self.settings_open = false;
         self.pending_scene = None;
+        self.loading_scene = None;
         self.loading_started = None;
         self.input.release_pointer_lock();
     }
@@ -602,14 +611,30 @@ impl App {
                 log::error!("render error: {err}");
             }
         } else if let (Some(gpu), Some(ui)) = (self.gpu.as_mut(), self.ui.as_mut()) {
-            let dummy = ActiveScene::new(GameSceneKind::Planet);
-            let camera = Camera::at_planet_spawn(dummy.render_origin());
+            if self.mode == AppMode::Loading && self.loading_scene.is_none() {
+                if let Some(kind) = self.pending_scene {
+                    self.loading_scene = Some(ActiveScene::new(kind));
+                }
+            }
+            if self.menu_backdrop.is_none() {
+                self.menu_backdrop = Some(ActiveScene::new(GameSceneKind::Planet));
+            }
             let mode = self.mode;
+            let menu_backdrop = self.menu_backdrop.as_ref().expect("menu backdrop");
+            let scene_for_frame = if mode == AppMode::Loading {
+                self.loading_scene.as_ref().unwrap_or(menu_backdrop)
+            } else {
+                menu_backdrop
+            };
+            let camera = match mode {
+                AppMode::Loading => scene_for_frame.default_camera(),
+                _ => Camera::at_planet_spawn(scene_for_frame.render_origin()),
+            };
             if let Err(err) = gpu.render(
                 ui,
                 elapsed,
                 &camera,
-                &dummy,
+                scene_for_frame,
                 &settings,
                 false,
                 None,
@@ -969,5 +994,17 @@ mod host_lifecycle_tests {
         assert!(app.window.is_none() && app.gpu.is_none() && app.ui.is_none());
         assert!(app.mode == AppMode::SceneMenu);
         assert!(app.scene.is_none() && app.player.is_none() && app.rocket.is_none());
+    }
+
+    #[test]
+    fn return_to_menu_clears_retained_loading_preview_scene() {
+        let mut app = App::new(None);
+        app.mode = AppMode::Loading;
+        app.pending_scene = Some(GameSceneKind::Orbit);
+        app.loading_scene = Some(ActiveScene::new(GameSceneKind::Orbit));
+        app.return_to_menu();
+        assert!(app.loading_scene.is_none());
+        assert!(app.pending_scene.is_none());
+        assert!(app.mode == AppMode::SceneMenu);
     }
 }

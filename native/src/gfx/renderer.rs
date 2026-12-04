@@ -9,13 +9,13 @@ use std::sync::mpsc;
 
 use super::pro_frame::{
     CharacterComposition, FrameOptions, OptionalKind, OptionalPasses, ProFrameGraph,
-    ProFrameTargets, RigidComposition,
+    ProFrameTargets, ProPreviewLaunch, ProPreviewTargets, RigidComposition,
 };
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
 use super::shader_progress::{ShaderLine, ShaderProgress};
 use crate::gfx::ray_init::{
-    poll_ray_warmup, spawn_ray_warmup, RayWarmupState, SceneActors, WarmupRequest,
+    poll_ray_warmup, spawn_ray_warmup, RayWarmupPoll, RayWarmupState, SceneActors, WarmupRequest,
 };
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
@@ -48,6 +48,7 @@ pub struct GpuRenderer {
     )>,
     optional_failures: Vec<(OptionalKind, String)>,
     ray_warmup: RayWarmupState,
+    preview_session: Option<ProgressivePreviewSession>,
     max_texture_dim: u32,
     post_pipelines: PostPipelines,
     post_uniform_buffer: wgpu::Buffer,
@@ -66,6 +67,15 @@ pub struct GpuRenderer {
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
+    /// Last settings pushed through `apply_settings` for idle menu/loading frames.
+    applied_host_settings: Option<Settings>,
+}
+
+struct ProgressivePreviewSession {
+    request: WarmupRequest,
+    launch: std::sync::Arc<ProPreviewLaunch>,
+    targets: Option<ProPreviewTargets>,
+    targets_size: (u32, u32),
 }
 
 impl GpuRenderer {
@@ -197,6 +207,7 @@ impl GpuRenderer {
             optional_job: None,
             optional_failures: vec![],
             ray_warmup: RayWarmupState::Idle,
+            preview_session: None,
             max_texture_dim,
             post_pipelines,
             post_uniform_buffer,
@@ -229,6 +240,7 @@ impl GpuRenderer {
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
+            applied_host_settings: None,
         };
 
         Ok((renderer, ui))
@@ -243,6 +255,7 @@ impl GpuRenderer {
             return;
         }
         self.queued_warmup = false;
+        self.preview_session = None;
         self.progress = ShaderProgress::default();
         if let Err(error) = self.requested_warmup.queue_progress(&self.progress) {
             self.ray_warmup = RayWarmupState::Failed(error);
@@ -263,22 +276,52 @@ impl GpuRenderer {
 
     pub fn poll_ray_warmup(&mut self) -> bool {
         let mut became_ready = false;
-        if let Some(result) = poll_ray_warmup(&mut self.ray_warmup) {
-            if let Ok(ready) = result {
-                if ready.request == self.requested_warmup {
-                    self.scene_textures = ready.scene_textures;
-                    self.graph = Some(ready.graph);
-                    self.character = ready.character;
-                    self.rigid = ready.rigid;
-                    self.plume = ready.plume;
-                    self.fog = ready.fog;
-                    self.ready_warmup = Some(ready.request);
-                    self.reset_character = true;
-                    log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
-                    self.graph_targets = None;
-                    self.post_camera_valid = false;
-                    self.frame_targets.first_pass = true;
-                    became_ready = true;
+        while let Some(message) = poll_ray_warmup(&mut self.ray_warmup) {
+            match message {
+                RayWarmupPoll::Preview(ready) => {
+                    if ready.request == self.requested_warmup
+                        && self.progress.check_cancelled().is_ok()
+                    {
+                        log::info!(
+                            "Shared Pro preview launch ready: {:?} profile={}",
+                            ready.request,
+                            ready.profile.id()
+                        );
+                        self.scene_textures = ready.scene_textures;
+                        self.preview_session = Some(ProgressivePreviewSession {
+                            request: ready.request,
+                            launch: ready.launch,
+                            targets: None,
+                            targets_size: (0, 0),
+                        });
+                        self.graph_targets = None;
+                        self.post_camera_valid = false;
+                    }
+                }
+                RayWarmupPoll::Terminal(result) => {
+                    if let Ok(ready) = result {
+                        if ready.request == self.requested_warmup
+                            && self.progress.check_cancelled().is_ok()
+                        {
+                            self.preview_session = None;
+                            if let Some(scene_textures) = ready.scene_textures {
+                                self.scene_textures = scene_textures;
+                            }
+                            self.graph = Some(ready.graph);
+                            self.character = ready.character;
+                            self.rigid = ready.rigid;
+                            self.plume = ready.plume;
+                            self.fog = ready.fog;
+                            self.ready_warmup = Some(ready.request);
+                            self.reset_character = true;
+                            log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
+                            self.graph_targets = None;
+                            self.post_camera_valid = false;
+                            self.frame_targets.first_pass = true;
+                            became_ready = true;
+                        }
+                    }
+                    break;
                 }
             }
         }
@@ -294,7 +337,7 @@ impl GpuRenderer {
                 });
         if let Some(result) = optional_result {
             let (request, kind, _) = self.optional_job.take().unwrap();
-            if request == self.requested_warmup {
+            if request == self.requested_warmup && self.progress.check_cancelled().is_ok() {
                 match result {
                     Ok(passes) => {
                         if let Some(graph) = &mut self.graph {
@@ -309,8 +352,10 @@ impl GpuRenderer {
                         }
                     }
                     Err(error) => {
-                        log::error!("Optional {kind:?}: {error}");
-                        self.optional_failures.push((kind, error));
+                        if error != super::shader_progress::CANCELLED {
+                            log::error!("Optional {kind:?}: {error}");
+                            self.optional_failures.push((kind, error));
+                        }
                     }
                 }
             }
@@ -331,6 +376,20 @@ impl GpuRenderer {
 
     pub fn cancel_queued_warmup(&mut self) {
         self.queued_warmup = false;
+        self.preview_session = None;
+        self.progress.cancel_pending();
+    }
+
+    pub fn progressive_preview_active(&self) -> bool {
+        self.preview_session.as_ref().is_some_and(|session| {
+            session.request == self.requested_warmup
+                && ProFrameGraph::progressive_preview_display_eligible(self.requested_warmup.profile)
+                && !self.is_ray_ready()
+        })
+    }
+
+    pub fn preview_warmup(&self) -> bool {
+        self.progressive_preview_active()
     }
     pub fn shader_rows(&self) -> Vec<ShaderLine> {
         self.progress.rows()
@@ -376,6 +435,7 @@ impl GpuRenderer {
         };
         let profile = graph.profile;
         let request = self.requested_warmup;
+        self.progress.resume();
         if let Err(error) = ProFrameGraph::queue_progress(profile, Some(kind), &self.progress) {
             self.optional_failures.push((kind, error));
             return;
@@ -388,7 +448,7 @@ impl GpuRenderer {
             .spawn(move || {
                 let result =
                     pollster::block_on(OptionalPasses::compile(&device, profile, kind, &progress));
-                let _ = tx.send(result);
+                let _ = tx.send(progress.check_cancelled().and(result));
             }) {
             Ok(_) => self.optional_job = Some((request, kind, rx)),
             Err(e) => self
@@ -421,6 +481,10 @@ impl GpuRenderer {
         if self.frame_targets.width() != w || self.frame_targets.height() != h {
             self.graph_targets = None;
             self.post_camera_valid = false;
+            if let Some(session) = &mut self.preview_session {
+                session.targets = None;
+                session.targets_size = (0, 0);
+            }
         }
         self.frame_targets.resize(
             &self.device,
@@ -483,8 +547,10 @@ impl GpuRenderer {
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
         if request != self.requested_warmup {
+            self.progress.cancel_pending();
             self.requested_warmup = request;
             self.ready_warmup = None;
+            self.preview_session = None;
             self.character = None;
             self.rigid = None;
             self.plume = None;
@@ -513,6 +579,7 @@ impl GpuRenderer {
         self.post_camera_valid = false;
         self.frame_targets.first_pass = true;
         self.apply_settings(scene, settings);
+        self.applied_host_settings = Some(settings.clone());
         Ok(())
     }
 
@@ -558,7 +625,13 @@ impl GpuRenderer {
         hud_label: &str,
     ) -> Result<(), wgpu::SurfaceError> {
         let profile_start = std::time::Instant::now();
-        self.apply_settings(scene, settings);
+        if draw_scene
+            || self.progressive_preview_active()
+            || self.applied_host_settings.as_ref() != Some(settings)
+        {
+            self.apply_settings(scene, settings);
+            self.applied_host_settings = Some(settings.clone());
+        }
 
         let (render_w, render_h) = self.render_size(settings);
         let basis = camera.basis_for_scene(scene);
@@ -598,7 +671,7 @@ impl GpuRenderer {
         self.frame_state.render_width = render_w as f32;
         self.frame_state.render_height = render_h as f32;
 
-        if draw_scene {
+        if draw_scene || self.progressive_preview_active() {
             self.scene_buffers.upload(&self.queue, &scene_gpu);
         }
 
@@ -796,7 +869,7 @@ impl GpuRenderer {
                         self.frame_targets.focus_texture(),
                     )?);
                 }
-                let captured = graph.trace.capture_view(
+                let captured = graph.trace().capture_view(
                     &self.device,
                     &self.frame_state,
                     &view,
@@ -896,6 +969,109 @@ impl GpuRenderer {
             }
 
             self.frame_targets.copy_post_to_history(&mut encoder);
+        } else if self.progressive_preview_active() {
+            let preview_post_cam = PostCameraState {
+                fov: self.frame_state.fov,
+                ray_y_sign: -1.0,
+                cam_pos: cam_local,
+                cam_forward: basis.forward.as_f32(),
+                cam_right: basis.right.as_f32(),
+                cam_up: basis.up.as_f32(),
+            };
+            self.frame_targets.begin_frame();
+            self.frame_targets
+                .write_blit(&self.queue, false, settings.enable_aa);
+            let encode_result = (|| -> Result<(), String> {
+                let session = self
+                    .preview_session
+                    .as_mut()
+                    .ok_or_else(|| "progressive preview session missing".to_string())?;
+                if session.request != self.requested_warmup {
+                    return Err("stale progressive preview request".into());
+                }
+                let launch = session.launch.clone();
+                let size = (render_w, render_h);
+                if session.targets.is_none() || session.targets_size != size {
+                    session.targets = Some(launch.create_preview_targets(
+                        &self.device,
+                        self.frame_targets.scene_texture(),
+                        self.frame_targets.focus_texture(),
+                    )?);
+                    session.targets_size = size;
+                }
+                let targets = session.targets.as_mut().expect("preview targets");
+                let surface_shift = anchor.sub(camera_pos);
+                self.scene_buffers.encode_surface_rebase(
+                    &self.device,
+                    &mut encoder,
+                    [surface_shift.x, surface_shift.y, surface_shift.z],
+                )?;
+                let captured = launch.trace.capture_view(
+                    &self.device,
+                    &self.frame_state,
+                    &view,
+                    &self.scene_buffers,
+                    &self.scene_textures,
+                )?;
+                launch.encode_preview_launch(&mut encoder, &captured, targets)
+            })();
+            if let Err(error) = encode_result {
+                log::error!("Progressive preview frame: {error}");
+                return Err(wgpu::SurfaceError::Other);
+            }
+
+            write_post_uniforms(
+                &mut self.post_uniform_data,
+                render_w as f32,
+                render_h as f32,
+                &self.frame_state,
+                &preview_post_cam,
+                &preview_post_cam,
+                true,
+            );
+            self.queue.write_buffer(
+                &self.post_uniform_buffer,
+                0,
+                bytemuck::cast_slice(&self.post_uniform_data),
+            );
+
+            {
+                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                    label: Some("preview-post-pass"),
+                    timestamp_writes: None,
+                });
+                pass.set_pipeline(&self.post_pipelines.post_pipeline);
+                pass.set_bind_group(0, &self.frame_targets.post_bind_group, &[]);
+                let wg_x = (render_w + 7) / 8;
+                let wg_y = (render_h + 7) / 8;
+                pass.dispatch_workgroups(wg_x, wg_y, 1);
+            }
+
+            {
+                let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("preview-blit-pass"),
+                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+                        view: &canvas_view,
+                        resolve_target: None,
+                        ops: wgpu::Operations {
+                            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
+                            store: wgpu::StoreOp::Store,
+                        },
+                    })],
+                    depth_stencil_attachment: None,
+                    occlusion_query_set: None,
+                    timestamp_writes: None,
+                });
+                pass.set_pipeline(
+                    if render_w < self.config.width || render_h < self.config.height {
+                        &self.post_pipelines.upscale_pipeline
+                    } else {
+                        &self.post_pipelines.blit_pipeline
+                    },
+                );
+                pass.set_bind_group(0, &self.frame_targets.blit_bind_group, &[]);
+                pass.draw(0..6, 0..1);
+            }
         } else {
             {
                 let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {

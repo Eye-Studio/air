@@ -148,6 +148,17 @@ use the same mount. Release must not borrow the compile-time checkout. This is
 trusted filesystem selection, not an archive provider or symlink sandbox.
 Relocated CPU decoding is not a complete installed game or mobile/VR acceptance.
 
+Native progressive launch (opt-in): set `AIR_NATIVE_PROGRESSIVE_LAUNCH=1` on the
+existing single `ray-warmup` worker for `world-dry` only (not `world-dry-relief`).
+The worker compiles trace, shared browser `preview` (`previewMain`, layout
+`effects`) and output once, then Direct/Atmosphere reuse the same image-pass `Arc`
+owner. Default/non-Windows order is unchanged. Windows mono may publish
+`RayWarmupPreviewReady` before terminal warmup and blit trace→preview→output behind
+the Loading overlay via shared `FrameTargets` (no post history or default env).
+Preview compile failure falls back to canonical core order; scene/cancel clears
+preview rows and session when `requested_warmup` or progress cancel disagree.
+Assembler/Naga ≠ GPU or visual acceptance.
+
 Native reflection demand: docs/native-reflection-demand-main-2026-11-05.md.
 CanonicalJS needsGlossy +Cargoexport16featuremasks; nativeFrameOptions omits
 dryOFF/no-consumer Specular, retainswater/GI/Glossy andmandatoryprimaryGlass.
@@ -533,12 +544,12 @@ owner+revision target admission. Explicit mip0 storage views; read/read aliases
 allowed, writable aliases rejected. HDR16F/shared presentation; full native
 parity and fast world startup remain open. Lab actual Vulkan/DXC frame passed.
 
-Native shared progressive preview (research-only candidate): `native/tools/assemble-shaders.mjs`
-exports the browser canonical `preview` leaf into each scene profile as `previewPass`
-(`previewMain`, shared `effects` image layout via `ray-resource-contract.json`).
-`ImagePassKind::Preview` resolves that metadata through `ShaderProfile::atomic_pass`.
-Not enabled in `pro_frame`/renderer startup order; assembler/Naga success is not GPU
-or visual acceptance. Extend host dispatch only after coordinator-owned integration.
+Native shared progressive preview (opt-in): `assemble-shaders.mjs` exports browser
+`preview` for `world-dry` (`previewMain`, effects layout 0=rgba32f + bindings 1–5 rgba16f).
+`ImagePassKind::Preview` + `compile_preview_launch` share one `Arc` owner with terminal
+graph; Windows `GpuRenderer` blits trace→preview→output behind Loading when
+`AIR_NATIVE_PROGRESSIVE_LAUNCH=1` (no default env, no `world-dry-relief`, no post history).
+Assembler/Naga ≠ GPU or visual acceptance.
 
 Native scene profiles: docs/native-scene-profiles-2026-10-25.md. Shared-generated
 capability tuples/source index, compact16B dry Direct, unchanged816B water. Guard

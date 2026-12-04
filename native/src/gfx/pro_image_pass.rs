@@ -29,6 +29,7 @@ impl ImagePassKind {
         }
     }
 }
+#[derive(Clone)]
 pub struct ProImagePass {
     owner: Arc<()>,
     profile: ShaderProfile,
@@ -56,6 +57,17 @@ impl ProImagePass {
         kind: ImagePassKind,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
+        Self::new_reporting_owned(device, profile, kind, progress, Arc::new(())).await
+    }
+
+    pub(crate) async fn new_reporting_owned(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        kind: ImagePassKind,
+        progress: &ShaderProgress,
+        owner: Arc<()>,
+    ) -> Result<Self, String> {
+        progress.check_cancelled()?;
         let meta = profile.atomic_pass(kind.id())?;
         let source = profile.source(meta["file"].as_str().ok_or("Missing image pass source")?)?;
         let entry = meta["entryPoint"]
@@ -110,7 +122,7 @@ impl ProImagePass {
             start.elapsed().as_secs_f64() * 1000.0
         );
         Ok(Self {
-            owner: Arc::new(()),
+            owner,
             profile,
             pipeline,
             layout,
