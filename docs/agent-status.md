@@ -2,6 +2,20 @@
 
 ## Goal And Release
 
+2026-12-04 isolated Dawn D3D12 Rocket Atmosphere dispatch (`a7cdb52f7`):
+verified GLO-30 2879/2880 and ETOPO fine parent, 24x6 dispatch with 72
+resolved pixels, shared device/targets and alternating arm order. Four
+timestamp samples per arm/control: resolved-on pair 11.010 ms vs single
+4.129 ms; resolved-off 1.835 vs 0.590; miss-on 0.721 vs 0.590; miss-off
+0.655 vs 0.655. Resolved atmosphere-on/off changed output; miss control
+did not; active resolved pair/single HDR half words agreed. Neither arm
+uses the browser's v3 fusion/support-step switches. This is one synthetic
+G-buffer pose over real relief, not browser FPS, a representative ray
+distribution, isolated per-branch cost, or full-image parity. Retained
+report: `D:/AirBmngSeamQA/rocket-atmosphere-ab-20261204-v7/report.json`.
+Next use this bounded runner for an independent ray-step/query ablation;
+keep counters out of timed shaders and retain exact baseline output.
+
 2026-12-04 exact camera-only moat guard rejected for runtime promotion.
 Loopback Rocket QA at 1097x570 Ray/free, 120 samples, ready pair schema 4:
 GPU 394.17 ms median / 411.05 p95, Atmosphere 250.71 / 265.23, Trace
