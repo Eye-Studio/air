@@ -418,6 +418,19 @@ pass for the active `regional-v1` clear bank (`rhi/webgpu-pro-pipelines.js`);
 not Trace, Direct, transport graphs, Output, cloud, water, or cooperative
 modes. QA timing/evidence only; default off; not production or accepted
 quality/perf.
+**Trace actor coordinate reuse (isolated D, not shipped):** assembly param
+`rocketTraceActorCoordinateQA: true` with `reliefSourceCapability:
+point-pair-v3-v4` runs `specializePointPairReliefSource(..., {
+traceActorCoordinateQA: true })` only when `buildRayPassWGSL` targets pass
+`trace` (`shaders/webgpu/ray-pass-manifest.js`). After the four pinned pair
+functions, a fail-closed anchor replaces the inner `globalReliefField` block
+only: one `pointHeightCoordinate` for the actor frame, shared by actor
+`pointHeightSample` and inlined mask math; camera still uses
+`globalReliefPointSampleAt` on the camera descriptor. Canonical
+`global-relief.js`, transport graphs, non-trace passes and default assembly
+stay byte-identical. No claimed FPS; GPU harness should pass the same flag
+into manifest trace builds (browser URL hook pending). Bad anchors throw before
+GPU.
 It keeps 192 steps
 and tightens the positive-side bound using constant ray impact parameter,
 the padded outer shell and the admitted height slope. The -3 degree root

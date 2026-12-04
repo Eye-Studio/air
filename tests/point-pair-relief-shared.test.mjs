@@ -10,9 +10,9 @@ const { ray, manifest, window: host } = await loadRayTransport('specular');
 const selector = host.EngineWgslModuleSelector, capability = 'point-pair-v3-v4';
 const base = { maxSpheres: 32, worldGeometry: true, globalRelief: true,
   primaryWater: false, cloudTransport: false, reliefDirectionalBounds: true };
-const expected = (source, entry, prune = true) => {
+const expected = (source, entry, prune = true, traceActorCoordinateQA = false) => {
   if (!source.includes('fn globalReliefHeaderOk(')) return source;
-  const changed = shared(source, selector.functionRange);
+  const changed = shared(source, selector.functionRange, traceActorCoordinateQA ? { traceActorCoordinateQA: true } : undefined);
   return prune ? selector.selectStageModuleSource(changed, entry) : changed;
 };
 test('shared implementation and registration are identical in tools, browser and native assemblers', () => {
@@ -49,6 +49,31 @@ test('selected and unpruned four-family graphs preserve ordinary source and reso
       expected(source, manifest.PASSES[id].entryPoints.compute));
   }
 });
+test('rocketTraceActorCoordinateQA applies only on trace pass; disabled and non-trace stay byte-identical', () => {
+  const qa = { ...base, reliefSourceCapability: capability, rocketTraceActorCoordinateQA: true };
+  const trace = manifest.buildRayPassWGSL(ray, 'trace', qa);
+  const traceOff = manifest.buildRayPassWGSL(ray, 'trace', { ...base, reliefSourceCapability: capability });
+  assert.notEqual(trace, traceOff);
+  assert.match(trace, /pointPairReliefTraceActorCoordinateQA:v1/);
+  assert.match(trace, /let actorCoordinate = pointHeightCoordinate\(actorFrame, pos\)/);
+  for (const id of ['atmosphere', 'output', 'resolve', 'preview']) {
+  assert.equal(manifest.buildRayPassWGSL(ray, id, qa),
+    manifest.buildRayPassWGSL(ray, id, { ...base, reliefSourceCapability: capability }), id);
+  }
+  for (const family of ['Direct', 'Glass', 'Specular', 'Glossy']) {
+    const build = manifest[`build${family}TransportWGSL`];
+    assert.deepEqual(build(ray, { ...base, reliefSourceCapability: capability, rocketTraceActorCoordinateQA: true }),
+      build(ray, { ...base, reliefSourceCapability: capability }), family);
+  }
+  assert.throws(() => manifest.buildRayPassWGSL(ray, 'trace',
+    { ...base, reliefSourceCapability: 'single-point-v3', rocketTraceActorCoordinateQA: true }), /point-pair-v3-v4/);
+});
+
+test('rocketTraceActorCoordinateQA rejects incompatible capability before assembly', () => {
+  assert.throws(() => manifest.buildRayPassWGSL(ray, 'trace', { ...base, rocketTraceActorCoordinateQA: true }), /point-pair-v3-v4/);
+  assert.throws(() => manifest.buildRayPassWGSL(ray, 'trace', { ...base, reliefSourceCapability: 'regional-v1', rocketTraceActorCoordinateQA: true }), /point-pair-v3-v4/);
+});
+
 test('missing registration and incompatible graph reject instead of silently changing geometry', () => {
   for (const extra of [{ globalRelief: false }, { worldGeometry: false }, { reliefSourceCapability: 'invalid' }]) {
     assert.throws(() => manifest.buildSpecularTransportWGSL(ray, { ...base, reliefSourceCapability: capability, ...extra }), /capability/);

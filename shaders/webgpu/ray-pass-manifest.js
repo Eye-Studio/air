@@ -424,14 +424,14 @@
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
       const composite = ray.createAtmosphereCooperativeCompositePassWGSL(source,
         { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });
-      return finalizePointSampleFusion(selectReliefSourceCapability(composite, params, pass.entryPoints.compute), params);
+      return finalizePointSampleFusion(selectReliefSourceCapability(composite, params, pass.entryPoints.compute, passId), params);
     }
     if (SIMPLE_COMPUTE_PASSES.has(passId) && params?.pruneStageFunctions !== false) {
       const select = window.EngineWgslModuleSelector?.selectStageModuleSource;
       if (typeof select !== 'function') throw new Error('Shared primary module selector missing');
-      return finalizePointSampleFusion(selectReliefSourceCapability(select(source, pass.entryPoints.compute), params, pass.entryPoints.compute), params);
+      return finalizePointSampleFusion(selectReliefSourceCapability(select(source, pass.entryPoints.compute), params, pass.entryPoints.compute, passId), params);
     }
-    return SIMPLE_COMPUTE_PASSES.has(passId) ? finalizePointSampleFusion(applyReliefSourceCapability(source, params), params) : source;
+    return SIMPLE_COMPUTE_PASSES.has(passId) ? finalizePointSampleFusion(applyReliefSourceCapability(source, params, passId), params) : source;
   }
 
   function listRayPasses() {
@@ -471,6 +471,14 @@
     if (params?.pointParentElision !== undefined && typeof params.pointParentElision !== 'boolean') {
       throw TypeError('Point parent elision must be boolean');
     }
+    if (params?.rocketTraceActorCoordinateQA !== undefined
+        && typeof params.rocketTraceActorCoordinateQA !== 'boolean') {
+      throw TypeError('rocketTraceActorCoordinateQA must be boolean');
+    }
+    if (params?.rocketTraceActorCoordinateQA === true
+        && params?.reliefSourceCapability !== 'point-pair-v3-v4') {
+      throw TypeError('Trace actor coordinate QA requires point-pair-v3-v4 relief');
+    }
     const capability = params?.reliefSourceCapability ?? 'full';
     if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)
         || capability !== 'full' && (params?.globalRelief !== true || params?.worldGeometry !== true)) {
@@ -502,7 +510,7 @@
     return step(fused, range);
   }
 
-  function applyReliefSourceCapability(source, params) {
+  function applyReliefSourceCapability(source, params, passId) {
     const capability = params?.reliefSourceCapability;
     if (!['overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability) || !source.includes('fn globalReliefHeaderOk(')) return source;
     const specialize = capability === 'overview-v1'
@@ -514,12 +522,15 @@
         : window.EnginePointPairReliefSource?.specializePointPairReliefSource;
     const range = window.EngineWgslModuleSelector?.functionRange;
     if (typeof specialize !== 'function' || typeof range !== 'function') throw Error('Shared ' + capability + ' relief source generator missing');
+    const pairTraceActorCoordinateQA = capability === 'point-pair-v3-v4' && passId === 'trace'
+      && params?.rocketTraceActorCoordinateQA === true;
     return specialize(source, range, capability === 'regional-v1'
-      ? { directionalRateQA: params.regionalDirectionalRateQA === true } : undefined);
+      ? { directionalRateQA: params.regionalDirectionalRateQA === true }
+      : pairTraceActorCoordinateQA ? { traceActorCoordinateQA: true } : undefined);
   }
 
-  function selectReliefSourceCapability(source, params, entryPoint) {
-    const changed = applyReliefSourceCapability(source, params);
+  function selectReliefSourceCapability(source, params, entryPoint, passId) {
+    const changed = applyReliefSourceCapability(source, params, passId);
     return changed === source ? source : window.EngineWgslModuleSelector.selectStageModuleSource(changed, entryPoint);
   }
 

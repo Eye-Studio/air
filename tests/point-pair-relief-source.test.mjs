@@ -8,6 +8,7 @@ import { specializePointPairReliefSource as specialize } from '../tools/candidat
 const { manifest, ray, builder } = await loadRayTransport('specular');
 const range = builder.functionRange, source = ray.createGlobalReliefWGSL();
 const output = specialize(source, range), marker = '// pointPairReliefSource:v3-v4-parent1\n';
+const qaMarker = '// pointPairReliefTraceActorCoordinateQA:v1\n';
 const names = ['globalReliefHeaderOk', 'globalReliefParentVersion', 'globalReliefSampleHeight', 'globalReliefNormal'];
 const fn = (s, n) => range(s, n).text;
 function restore(s, old) {
@@ -103,6 +104,29 @@ test('canonical and published directional variants leave every non-target functi
     }
     if (reliefDirectionalBounds) assert.equal(fn(changed, 'parentERPDirectionalTrace'), fn(s, 'parentERPDirectionalTrace'));
   }
+});
+
+test('trace actor coordinate QA replaces only globalReliefField after pair specialization', () => {
+  const qa = specialize(source, range, { traceActorCoordinateQA: true });
+  assert.match(qa, new RegExp('^' + marker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + qaMarker.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.equal(qa.replace(fn(qa, 'globalReliefField'), fn(output, 'globalReliefField')).replace(qaMarker, ''), output);
+  assert.notEqual(fn(qa, 'globalReliefField'), fn(output, 'globalReliefField'));
+  assert.match(fn(qa, 'globalReliefField'), /let actorCoordinate = pointHeightCoordinate\(actorFrame, pos\)/);
+  assert.match(fn(qa, 'globalReliefField'), /let actorMask = smoothstep/);
+  assert.doesNotMatch(fn(qa, 'globalReliefField'), /globalReliefPointActorMask\(pos\)/);
+  assert.doesNotMatch(fn(qa, 'globalReliefField'), /globalReliefPointSample\(pos\)/);
+  for (const n of ['globalReliefTraceSample', 'intersectGlobalReliefDistance', 'globalReliefPointActorMask',
+    'globalReliefPointLocalTrace', 'globalReliefPointSample', 'globalReliefPointSampleAt']) {
+    assert.equal(fn(qa, n), fn(output, n), n);
+  }
+});
+
+test('trace actor coordinate QA requires canonical pair output and rejects anchor drift', () => {
+  const badField = fn(source, 'globalReliefField').replace('globalReliefPointSample(pos)', 'globalReliefPointSample( pos)');
+  assert.throws(() => specialize(source.replace(fn(source, 'globalReliefField'), badField),
+    range, { traceActorCoordinateQA: true }), /anchor drift/);
+  assert.throws(() => specialize(output, range, { traceActorCoordinateQA: true }), /Unmodified/);
+  assert.throws(() => specialize(specialize(source, range, { traceActorCoordinateQA: true }), range), /Unmodified/);
 });
 
 test('drift, duplicate functions, malformed ranges and repeated specialization fail closed; pure module', () => {
