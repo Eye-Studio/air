@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+
+const proPipelinesSource = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
 
 const h = await loadRayTransport('direct');
 const { build } = h.window.EngineAerialField;
@@ -44,6 +47,49 @@ test('builder canonical anchor requires shared runtime provider registration', (
   assert.match(source, /createRuntimeRaySourceProvider\(ray\)/);
   assert.match(source, /for \(const provider of \[runtimeRay, ray\]\)/);
   assert.match(source, /rgbTransport/);
+  assert.match(source, /@binding\(11\) var aerialFieldTransmission/);
+});
+
+test('production AERIAL_FIELD_ENTRIES bind transmission plane on binding 11 within device cap', () => {
+  const produce = proPipelinesSource.slice(proPipelinesSource.indexOf('aerialFieldProduce:'),
+    proPipelinesSource.indexOf('aerialFieldResolve:'));
+  const resolve = proPipelinesSource.slice(proPipelinesSource.indexOf('aerialFieldResolve:'),
+    proPipelinesSource.indexOf('const PRO_BUFFER_VIEW_KEYS'));
+  assert.match(produce, /binding: 11[\s\S]*write-only[\s\S]*rgba32float/);
+  assert.match(resolve, /binding: 11[\s\S]*read-only[\s\S]*rgba32float/);
+  assert.match(proPipelinesSource, /maxStorageTexturesPerShaderStage >= 8/);
+});
+
+test('prepareAerialField rejects resolve layout when storage texture cap is seven', async () => {
+  const events = [], passes = ['trace', 'direct', 'resolve', 'output', 'atmosphere'];
+  const window = { EngineShaderChunks: { webgpuRay: {} }, EngineAerialFieldPolicy: { chooseAerialField: () => true },
+    EngineAerialField: { build() { events.push('field'); return { producer: 'p', resolve: 'r' }; } },
+    EngineWgslModuleSelector: { selectStageModuleSource: (s, e) => s + e },
+    EngineReliefPreparationLease: { create: () => ({}) },
+    EngineRayPassManifest: {
+      createRuntimeRaySourceProvider: ray => ray,
+      buildRayPassWGSL: (_, id) => { events.push(id); return id; },
+      buildDirectTransportWGSL: () => ({ files: { 'direct.wgsl': 'd' }, manifest: { bytesPerPixel: 16 } }),
+      buildGlassTransportWGSL: () => ({ files: {}, manifest: {} }), buildSpecularTransportWGSL: () => ({ files: {}, manifest: {} }),
+      buildGlossyTransportWGSL: () => ({ files: {}, manifest: {} }),
+      getGlassTransportStages: () => [], getSpecularTransportStages: () => [], getDirectTransportStages: () => [{ id: 'directLeaf', file: 'direct.wgsl' }],
+      DIRECT_TRANSPORT_STAGES: [{ id: 'directLeaf', file: 'direct.wgsl' }], GLOSSY_TRANSPORT_STAGES: [],
+      PASSES: Object.fromEntries(passes.map(id => [id, { entryPoints: { compute: 'main' } }])),
+      PRO_RENDER_CORE_ORDER: ['trace', 'direct', 'resolve', 'output'], PRO_RENDER_REFLECTION_ORDER: [], PRO_RENDER_OPTIONAL_ORDER: ['atmosphere'],
+    } };
+  const device = { limits: { maxStorageTexturesPerShaderStage: 7 },
+    createBindGroupLayout: desc => ({ desc }), createPipelineLayout: desc => desc,
+    createShaderModule: () => ({ getCompilationInfo: async () => ({ messages: [] }) }),
+    createComputePipelineAsync: async () => ({}),
+  };
+  vm.runInNewContext(proPipelinesSource, { window, GPUShaderStage: { COMPUTE: 4 }, performance: { now: () => 0 }, console });
+  const pro = await window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, {
+    maxSpheres: 1, worldGeometry: true, primaryWater: false, primaryTransmission: false, cloudTransport: false,
+    sceneBuffers: {}, sceneTextures: {},
+  });
+  await assert.rejects(pro.prepareAerialField(), /eight storage textures/);
+  assert.equal(events.filter(id => id === 'field').length, 0, 'field WGSL must not compile when layout exceeds cap');
+  await pro.stopCompilation();
 });
 
 test('strict rejection on disabled variants and mutated runtime source', () => {

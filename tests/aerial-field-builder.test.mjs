@@ -24,7 +24,7 @@ function producerResources(s) {
   const bodies = masked.replace(/@group\([^;]+;/g, '');
   const resources = declarations.filter(([, , name]) => new RegExp(`\\b${name}\\b`).test(bodies))
     .map(([, binding, name]) => [Number(binding), name]);
-  assert.deepEqual(resources, [[0, 'gbufHit0'], [2, 'gbufHit2'], [10, 'aerialField']]);
+  assert.deepEqual(resources, [[0, 'gbufHit0'], [2, 'gbufHit2'], [10, 'aerialField'], [11, 'aerialFieldTransmission']]);
   const operations = [...bodies.matchAll(/\btexture(Load|Store|Dimensions)\(\s*(\w+)/g)];
   const group1 = new Set(declarations.map(([, , name]) => name));
   const reads = [...new Set(operations.filter(([ , op, name]) => op === 'Load' && group1.has(name))
@@ -32,7 +32,7 @@ function producerResources(s) {
   const writes = [...new Set(operations.filter(([ , op, name]) => op === 'Store' && group1.has(name))
     .map(([, , name]) => name))].sort();
   assert.deepEqual(reads, ['gbufHit0', 'gbufHit2']);
-  assert.deepEqual(writes, ['aerialField']);
+  assert.deepEqual(writes, ['aerialField', 'aerialFieldTransmission']);
   assert.doesNotMatch(pruned, /\bloadPrimaryHit\s*\(/);
 }
 
@@ -52,6 +52,7 @@ test('reachable producer resources use only owner bindings 0, 2, 10', () => {
 test('dense independent producer and full-resolution resolve have explicit resource contracts', () => {
   for (const [kind, entry, access] of [['producer', producer, 'write'], ['resolve', resolve, 'read']]) {
     assert.match(output[kind], new RegExp(`@group\\(1\\) @binding\\(10\\) var aerialField: texture_storage_2d<rgba32float, ${access}>;`));
+    assert.match(output[kind], new RegExp(`@group\\(1\\) @binding\\(11\\) var aerialFieldTransmission: texture_storage_2d<rgba32float, ${access}>;`));
     assert.match(output[kind], /@compute @workgroup_size\(8, 8\)/);
     assert.doesNotMatch(output[kind], /var<workgroup>|workgroupBarrier|storageBarrier|local_invocation_id/);
     assert.equal((entry.match(/integrateAtmosphereToResolvedSurface\(/g) || []).length, 1);
@@ -59,12 +60,13 @@ test('dense independent producer and full-resolution resolve have explicit resou
     assert.equal(output[kind].slice(0, source.indexOf('fn applyProEffectsAtmos(')),
       source.slice(0, source.indexOf('fn applyProEffectsAtmos(')));
     const bindings = output[kind].match(/@group\([^\n]+/g);
-    assert.deepEqual(bindings.slice(0, -1), source.match(/@group\([^\n]+/g));
+    assert.deepEqual(bindings.slice(0, -2), source.match(/@group\([^\n]+/g));
   }
   assert.match(producer, /let base = gid.xy \* 2u;/);
   assert.match(producer, /let coarse = gid.xy;/);
   assert.match(resolve, /let coarse = gid.xy \/ 2u;/);
   assert.doesNotMatch(producer + resolve, /uEyeOffsetX|local_invocation|% 2u/);
+  assert.match(producer, /textureStore\(aerialFieldTransmission, coord, vec4f\(0.0, 0.0, 0.0, -1.0\)\)/);
   assert.match(producer, /vec4f\(0.0, 0.0, 0.0, -1.0\)/);
   assert.match(resolve, /if \(leaderLayer.a >= 0.0\)/);
   assert.match(resolve, /hit.t > 0.0 && hit.isRing < 0.5 && u.atmosphereParams.z > 0.5 && !waterContains\(uCamPos\(\)\)/);
@@ -99,6 +101,7 @@ test('rejects unknown policies, anchors, bindings and mutated canonical dependen
     output.producer, output.resolve, source + '\n// cached custom policy',
     source + '\nfn applyProEffectsAtmosLayer() {}', source + '\n// atmosphereCooperative',
     source + '\n@group(1) @binding(10) var collision: texture_storage_2d<rgba32float, read>;',
+    source + '\n@group(1) @binding(11) var collisionRgb: texture_storage_2d<rgba32float, read>;',
     source + ray.createRayEffectsAtmosEntryWGSL(),
     source.replace('hit1.t > 0.0', 'hit1.t >= 0.0'),
     source.replace('color = color + u.lightColor.xyz * glow;', 'color = color;'),
@@ -128,7 +131,7 @@ function runProducer(shader, width, height, offset, targetWidth, hits = new Map(
   const writes = new Map(), calls = [], reads = [];
   const execute = new Function('gid', 'viewSize', 'targetWidth', 'height', 'on', 'wet',
     'outside', 'proPixelCoord', 'textureLoad', 'unpackHitFlags', 'gbufHit0', 'gbufHit2',
-    'textureStore', 'aerialField', 'vec4f',
+    'textureStore', 'aerialField', 'aerialFieldTransmission', 'vec4f',
     'integrateAtmosphereToResolvedSurface', 'min', 'max', 'abs', 'dot', body);
   const outside = p => p[0] < 0 || p[1] < 0 || p[0] >= targetWidth || p[1] >= height;
   for (let y = 0; y < Math.ceil(height / 16) * 8; y++) {
@@ -143,7 +146,7 @@ function runProducer(shader, width, height, offset, targetWidth, hits = new Map(
         return { b: 1 + 2 + 8 + 64 + (hit.isRing >= 0.5 ? 4 : 0) };
       },
       flags => ({ z: (Math.trunc(flags + 0.01) & 4) !== 0 ? 1 : 0 }), 'hit0', 'hit2',
-      (_, p, v) => writes.set(p.join(), v), null, (...v) => v,
+      (resource, p, v) => writes.set(`${resource}:${p.join()}`, v), 'aerialField', 'aerialFieldTransmission', (...v) => v,
       (p, t) => { calls.push([p, t]); return [p[0], p[1], t, 0.2]; },
       Math.min, Math.max, Math.abs, (a, b) => a.reduce((s, v, i) => s + v * b[i], 0));
   }
@@ -154,11 +157,12 @@ test('generated dense mapping: odd/partial views, stereo offsets and target clip
   for (const w of [1, 2, 3, 15, 16, 17, 31, 32, 33]) for (const h of [1, 2, 3, 15, 17]) {
     for (const offset of [0, 1, 19, w]) {
       const { writes, calls, reads } = runProducer(output.producer, w, h, offset, w + offset);
-      assert.equal(writes.size, Math.ceil(w / 2) * Math.ceil(h / 2));
+      assert.equal(writes.size, Math.ceil(w / 2) * Math.ceil(h / 2) * 2);
       assert.equal(calls.length, Math.floor(w / 2) * Math.floor(h / 2));
       for (let y = 0; y < Math.ceil(h / 2); y++) for (let x = 0; x < Math.ceil(w / 2); x++) {
-        const layer = writes.get([x, y].join());
+        const layer = writes.get(`aerialField:${[x, y].join()}`);
         assert.deepEqual(layer, x * 2 + 1 < w && y * 2 + 1 < h ? [x * 2 + offset, y * 2, 100, 0.2] : [0, 0, 0, -1]);
+        assert.deepEqual(writes.get(`aerialFieldTransmission:${[x, y].join()}`), [0, 0, 0, -1]);
       }
       assert.ok(reads.every(p => p[0] >= offset && p[0] < offset + w));
     }
@@ -182,12 +186,12 @@ test('generated all-four gate: inclusive thresholds, strict positive, rings, atm
     if (member.join() === '0,0' && (delta !== 0 || normal !== 1)) continue;
     const r = runProducer(output.producer, 2, 2, 0, 2, hits);
     assert.equal(r.calls.length, Number(expected));
-    assert.equal(r.writes.get('0,0')[3] >= 0, expected);
+    assert.equal(r.writes.get(`aerialField:0,0`)[3] >= 0, expected);
   }
   for (const [on, wet] of [[0, false], [0.5, false], [NaN, false], [1, true]]) {
     const r = runProducer(output.producer, 2, 2, 0, 2, new Map(), on, wet);
     assert.equal(r.calls.length, 0);
-    assert.deepEqual(r.writes.get('0,0'), [0, 0, 0, -1]);
+    assert.deepEqual(r.writes.get('aerialField:0,0'), [0, 0, 0, -1]);
   }
 });
 
@@ -219,11 +223,14 @@ function runResolve(shader, gid, offset, field, hit, on = 1, wet = false) {
 }
 
 test('generated resolve dataflow: own-lane fallback, local coarse reads and leader depth ratio', () => {
+  const fieldMap = writes => new Map([...writes].filter(([key]) => key.startsWith('aerialField:'))
+    .map(([key, value]) => [key.slice('aerialField:'.length), value]));
   for (const w of [1, 3, 16, 17]) for (const h of [1, 3, 16, 17]) for (const offset of [0, 1, 23]) {
     const { writes } = runProducer(output.producer, w, h, offset, w + offset);
+    const field = fieldMap(writes);
     let exact = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const r = runResolve(output.resolve, [x, y], offset, writes, { t: 100.5, isRing: 0 });
+      const r = runResolve(output.resolve, [x, y], offset, field, { t: 100.5, isRing: 0 });
       assert.deepEqual(r.reads, [[Math.floor(x / 2), Math.floor(y / 2)]]);
       const full = (x & ~1) + 1 < w && (y & ~1) + 1 < h;
       assert.equal(r.calls.length, full ? 0 : 1);
@@ -267,6 +274,47 @@ test('generated homogeneous transfer: identity, tiny linear, saturated and Beer-
       const result = scale([0.2 * a, 0.7 * a, 2 * a, a], r);
       for (const [i, k] of [0.2, 0.7, 2, 1].entries()) assert.ok(Math.abs(result[i] - k * expected) < 2e-13);
     }
+  }
+});
+
+const runtimeRay = manifest.createRuntimeRaySourceProvider(ray);
+const rgbSource = manifest.buildRayPassWGSL(runtimeRay, 'atmosphere', params);
+const rgbOutput = build(rgbSource);
+
+test('RGB runtime transport keeps per-channel transmission on binding 11', () => {
+  const rgbProducer = fn(rgbOutput.producer, 'aerialFieldMain');
+  const rgbResolve = fn(rgbOutput.resolve, 'atmosphereMain');
+  assert.match(rgbProducer, /textureStore\(aerialFieldTransmission, coord, vec4f\(atmosphereLayer.transmission, 0.0\)\)/);
+  assert.match(rgbResolve, /textureLoad\(aerialFieldTransmission, vec2i\(coarse\)\)/);
+  assert.match(rgbResolve, /aerialFieldRescaleAtmosphereLayer\(/);
+  assert.doesNotMatch(rgbResolve, /aerialFieldUnpackLayer|vec3f\(1.0 - packed\.a\)/);
+  assert.doesNotMatch(output.producer, /textureStore\(aerialFieldTransmission, coord, vec4f\(atmosphereLayer.transmission/);
+  assert.doesNotMatch(resolve, /textureLoad\(aerialFieldTransmission/);
+});
+
+test('RGB transmission pack and ratio=1 rescale preserve adversarial channels', () => {
+  const scale = rescaler(rgbOutput.resolve);
+  assert.match(fn(rgbOutput.resolve, 'aerialFieldRescaleTransmission'), /log\(max\(trans, vec3f\(1e-8\)\)\) \* vec3f\(ratio\)/);
+  const rescaleTrans = (trans, ratio) => {
+    if (ratio === 1) return [...trans];
+    return trans.map(t => Math.min(1, Math.max(0, Math.exp(Math.log(Math.max(t, 1e-8)) * ratio))));
+  };
+  const pack = (scatter, transmission) => {
+    const alpha = 1 - Math.min(1, Math.max(0, transmission[0] * 0.299 + transmission[1] * 0.587 + transmission[2] * 0.114));
+    return [...scatter, alpha];
+  };
+  const cases = [
+    { scatter: [0.1, 0.2, 0.3], transmission: [0.2, 0.5, 0.9] },
+    { scatter: [1.0, 0.0, 0.5], transmission: [0.95, 0.15, 0.4] },
+  ];
+  for (const sample of cases) {
+    const packed = pack(sample.scatter, sample.transmission);
+    assert.deepEqual(scale(packed, 1), packed);
+    assert.deepEqual(rescaleTrans(sample.transmission, 1), sample.transmission);
+    const expectedHalf = sample.transmission.map(t => Math.min(1, Math.max(0, Math.sqrt(t))));
+    const uneven = rescaleTrans(sample.transmission, 0.5);
+    assert.ok(new Set(uneven).size > 1);
+    uneven.forEach((v, i) => assert.ok(Math.abs(v - expectedHalf[i]) < 1e-12));
   }
 });
 

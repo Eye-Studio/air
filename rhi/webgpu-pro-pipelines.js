@@ -129,9 +129,11 @@
       { binding: 0, visibility: COMPUTE, storageTexture: ST('read-only', HIT_FORMAT) },
       { binding: 2, visibility: COMPUTE, storageTexture: ST('read-only', GBUF_FORMAT) },
       { binding: 10, visibility: COMPUTE, storageTexture: ST('write-only', 'rgba32float') },
+      { binding: 11, visibility: COMPUTE, storageTexture: ST('write-only', 'rgba32float') },
     ],
     aerialFieldResolve: [...PRO_BUFFER_LAYOUT_ENTRIES.atmosphere,
-      { binding: 10, visibility: COMPUTE, storageTexture: ST('read-only', 'rgba32float') }],
+      { binding: 10, visibility: COMPUTE, storageTexture: ST('read-only', 'rgba32float') },
+      { binding: 11, visibility: COMPUTE, storageTexture: ST('read-only', 'rgba32float') }],
   };
 
   const PRO_BUFFER_VIEW_KEYS = [
@@ -1126,7 +1128,8 @@
         requireBankOpen(activeBank);
         if (!worldGeometry || primaryWater || cooperativeAtmosphere || !canUseAerialFieldSource())
           throw Error('Aerial field requires ordinary clear dry-world full source or admitted point source');
-        if (!(device.limits?.maxStorageTexturesPerShaderStage >= 7)) throw Error('Aerial field requires seven storage textures');
+        if (!(device.limits?.maxStorageTexturesPerShaderStage >= 8))
+          throw Error('Aerial field resolve requires eight storage textures per stage');
         const bank = bankFor('full', false);
         await whenCorePrepared();
         await compilePass('aerialFieldProduce', { quiet: true }, bank);

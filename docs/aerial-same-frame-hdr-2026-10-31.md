@@ -119,6 +119,33 @@ bank-specific transport bug, but this capture alone does not isolate which
 contributor dominates. Field default admission remains OFF. No promotion,
 deploy, or repeat of the stationary pad HDR capture in this batch.
 
+## QA RGB Transmission Plane (2026-12-04)
+
+Working-branch candidate only; field admission stays OFF and presentation/readback
+contracts are unchanged. Prior quarter-density storage projected
+`AtmosphereTransport.transmission` to luminance on binding 10 and rebuilt a gray
+transmission vector at resolve, which removes unequal R/G/B channel data before
+homogeneous depth ratio. QA adds binding **11** `aerialFieldTransmission` as a
+second `rgba32float` quarter plane (`ceil(W/2)×ceil(H/2)×16` bytes each; two
+planes per view). Binding 10 still stores scatter RGB plus legacy luminance alpha
+for admission OFF scalar comparison. Invalid quads clear **both** planes to
+`vec4(0,0,0,-1)` before the depth/normal gate. RGB runtime resolves load binding
+11 and rescale scatter plus per-channel Beer transmission; legacy vec4f sources
+keep vec4f rescale and never read binding 11.
+
+**RHI binding contract (2026-12-04):** `AERIAL_FIELD_ENTRIES` now lists binding
+**11** on produce (write) and resolve (read). Producer resolve stage storage
+counts: **4** and **8** (`atmosphere` six + field planes 10/11). Production
+`requestDevice` caps `maxStorageTexturesPerShaderStage` at **8** (`webgpu.js`,
+`webgpu-device-session.js`); RGB field admission fits that cap and does **not**
+raise global limits. If a future host stayed at **7**, options stay separate
+planes on **sampled** `texture_2d` bindings (scene group already has float
+textures) or a quarter **storage buffer**—not a second storage texture on group
+1. `prepareAerialField` rejects when the device limit is below **8**.
+
+Ascent HDR FAIL on both relief inputs (serials 5769/11670) is **not** claimed
+fixed until a measured same-frame Rocket capture passes the predeclared gate.
+
 **Next distinct approach (decision evidence):** one matched ascent-altitude pose
 with thrust off and zero live smoke particles, holding camera near 577.513 m, to
 see whether HDR excess persists without particle-heavy content—without treating

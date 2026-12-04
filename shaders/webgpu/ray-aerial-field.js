@@ -17,7 +17,7 @@
   function build(source) {
     if (typeof source !== 'string') throw TypeError('Aerial field requires WGSL source');
     if (/aerialField|aerialQuad|applyProEffectsAtmosLayer|[Cc]ooperative|primarySkyDeferred/.test(source)
-        || /@group\(1\)\s*@binding\(10\)/.test(source)) {
+        || /@group\(1\)\s*@binding\(1[01]\)/.test(source)) {
       throw Error('Aerial field incompatible source or name collision');
     }
     const ray = window.EngineShaderChunks.webgpuRay;
@@ -82,33 +82,48 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
     layer = replaceOne(layer, `primarySegmentResolved: bool) -> vec3f`,
       `primarySegmentResolved: bool, atmosphereLayer: ${layerType}) -> vec3f`);
     layer = replaceOne(layer, layerBlock, '');
-    const packLayer = rgbTransport ? `
+    const rgbBindings = `
+@group(1) @binding(11) var aerialFieldTransmission: texture_storage_2d<rgba32float, write>;`;
+    const packFn = rgbTransport ? `
 fn aerialFieldPackLayer(layer: AtmosphereTransport) -> vec4f {
   let alpha = 1.0 - clamp(dot(layer.transmission, vec3f(0.299, 0.587, 0.114)), 0.0, 1.0);
   return vec4f(layer.scatter, alpha);
 }
 ` : '';
-    const unpackLayer = rgbTransport ? `
-fn aerialFieldUnpackLayer(packed: vec4f) -> AtmosphereTransport {
-  return AtmosphereTransport(packed.rgb, vec3f(1.0 - packed.a));
+    const rgbRescaleFns = rgbTransport ? `
+fn aerialFieldRescaleTransmission(trans: vec3f, ratio: f32) -> vec3f {
+  if (ratio == 1.0) { return trans; }
+  return clamp(exp(log(max(trans, vec3f(1e-8))) * vec3f(ratio)), vec3f(0.0), vec3f(1.0));
+}
+
+fn aerialFieldRescaleAtmosphereLayer(leaderLayer: AtmosphereTransport, ratio: f32) -> AtmosphereTransport {
+  if (ratio == 1.0) { return leaderLayer; }
+  let scatterPacked = aerialFieldRescaleLayer(aerialFieldPackLayer(leaderLayer), ratio);
+  return AtmosphereTransport(scatterPacked.rgb, aerialFieldRescaleTransmission(leaderLayer.transmission, ratio));
 }
 ` : '';
     const producerStore = rgbTransport
-      ? 'textureStore(aerialField, coord, aerialFieldPackLayer(atmosphereLayer));'
+      ? `textureStore(aerialField, coord, aerialFieldPackLayer(atmosphereLayer));
+  textureStore(aerialFieldTransmission, coord, vec4f(atmosphereLayer.transmission, 0.0));`
       : 'textureStore(aerialField, coord, atmosphereLayer);';
+    const invalidClear = `textureStore(aerialField, coord, vec4f(0.0, 0.0, 0.0, -1.0));
+  textureStore(aerialFieldTransmission, coord, vec4f(0.0, 0.0, 0.0, -1.0));`;
     const resolveLayerAssign = rgbTransport
-      ? 'atmosphereLayer = aerialFieldUnpackLayer(aerialFieldRescaleLayer(leaderLayer, hit.t / leaderDepth));'
+      ? `let leaderPacked = leaderLayer;
+      let leaderTransmission = textureLoad(aerialFieldTransmission, vec2i(coarse));
+      atmosphereLayer = aerialFieldRescaleAtmosphereLayer(
+        AtmosphereTransport(leaderPacked.rgb, leaderTransmission.rgb), hit.t / leaderDepth);`
       : 'atmosphereLayer = aerialFieldRescaleLayer(leaderLayer, hit.t / leaderDepth);';
     const producer = replaceOne(source, original, `
-@group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, write>;
-${packLayer}
+@group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, write>;${rgbBindings}
+${packFn}
 @compute @workgroup_size(8, 8)
 fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
   let coarse = gid.xy;
   let view = vec2u(uResolution());
   if (any(coarse >= (view + vec2u(1u)) / 2u)) { return; }
   let coord = vec2i(coarse);
-  textureStore(aerialField, coord, vec4f(0.0, 0.0, 0.0, -1.0));
+  ${invalidClear}
   let base = gid.xy * 2u;
   if (any(base + vec2u(1u) >= view)) { return; }
   if (!(u.atmosphereParams.z > 0.5) || waterContains(uCamPos())) { return; }
@@ -134,9 +149,10 @@ fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
   ${producerStore}
 }
 `);
+    const resolveRgbBindings = `
+@group(1) @binding(11) var aerialFieldTransmission: texture_storage_2d<rgba32float, read>;`;
     const resolve = replaceOne(source, original, layer + `
-@group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, read>;
-${unpackLayer}
+@group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, read>;${resolveRgbBindings}
 // Homogeneous length correction, not a visibility correction.
 fn aerialFieldRescaleLayer(leaderLayer: vec4f, ratio: f32) -> vec4f {
   if (ratio == 1.0) { return leaderLayer; }
@@ -147,6 +163,7 @@ fn aerialFieldRescaleLayer(leaderLayer: vec4f, ratio: f32) -> vec4f {
   let alpha = clamp(1.0 - exp(log(max(1.0 - leaderLayer.a, 1e-8)) * ratio), 0.0, 1.0);
   return vec4f(leaderLayer.rgb * (alpha / leaderLayer.a), alpha);
 }
+${packFn}${rgbRescaleFns}
 
 @compute @workgroup_size(8, 8)
 fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {

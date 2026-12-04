@@ -55,8 +55,8 @@ test('field is explicit and fully ready before selection; ordinary graph has no 
   assert.equal(pro.getAerialFieldRuntime({...groundView,atmosphereEnabled:false}), null);
   assert.equal(runtime.producer.desc.compute.entryPoint, 'aerialFieldMain');
   assert.equal(runtime.resolve.desc.compute.entryPoint, 'main');
-  assert.deepEqual(Array.from(runtime.producerLayout.desc.entries, e => e.binding), [0, 2, 10]);
-  assert.deepEqual(Array.from(runtime.resolveLayout.desc.entries, e => e.binding), [0, 1, 2, 3, 5, 9, 10]);
+  assert.deepEqual(Array.from(runtime.producerLayout.desc.entries, e => e.binding), [0, 2, 10, 11]);
+  assert.deepEqual(Array.from(runtime.resolveLayout.desc.entries, e => e.binding), [0, 1, 2, 3, 5, 9, 10, 11]);
   pro.setAerialFieldEnabled(false); assert.equal(pro.getAerialFieldRuntime(), null);
   assert.throws(() => pro.setAerialFieldEnabled(1), /boolean/);
   await pro.stopCompilation(); await assert.rejects(pro.prepareAerialField(), /disposed/);
@@ -67,9 +67,21 @@ test('unsupported graphs and storage limits fail without field compilation', asy
     const f = await fixture(extra); await assert.rejects(f.pro.prepareAerialField(), /ordinary clear dry-world/);
     assert.equal(f.events.filter(row => row[0] === 'field').length, 0); await f.pro.stopCompilation();
   }
-  const f = await fixture(); f.device.limits.maxStorageTexturesPerShaderStage = 6;
-  await assert.rejects(f.pro.prepareAerialField(), /seven storage textures/);
+  const f = await fixture(); f.device.limits.maxStorageTexturesPerShaderStage = 7;
+  await assert.rejects(f.pro.prepareAerialField(), /eight storage textures/);
   assert.equal(f.events.filter(row => row[0] === 'field').length, 0);
+  const aerialCompiled = code => f.events.some(row => row[0] === 'pipeline' && row[1].compute?.module?.desc?.code === code);
+  assert.equal(aerialCompiled('produce:aerialFieldMain'), false);
+  assert.equal(aerialCompiled('resolve:main'), false);
+  await f.pro.stopCompilation();
+  const ok = await fixture();
+  assert.equal(ok.device.limits.maxStorageTexturesPerShaderStage, 8);
+  await ok.pro.prepareAerialField();
+  ok.pro.setAerialFieldEnabled(true);
+  const admitted = ok.pro.getAerialFieldRuntime(groundView);
+  assert.deepEqual(Array.from(admitted.producerLayout.desc.entries, e => e.binding), [0, 2, 10, 11]);
+  assert.deepEqual(Array.from(admitted.resolveLayout.desc.entries, e => e.binding), [0, 1, 2, 3, 5, 9, 10, 11]);
+  await ok.pro.stopCompilation();
 });
 
 test('clear field preparation stays independent of cloud capability and actual cloud demand', async () => {
@@ -187,8 +199,8 @@ test('regional, single and pair transport reuse one full-clear aerial pair witho
     pro.setAerialFieldEnabled(true);const canonical=pro.getAerialFieldRuntime(groundView);assert.ok(canonical);
     assert.equal(canonical.producer.desc.compute.module.desc.code,'produce:aerialFieldMain');
     assert.equal(canonical.resolve.desc.compute.module.desc.code,'resolve:main');
-    assert.deepEqual(Array.from(canonical.producerLayout.desc.entries,e=>e.binding),[0,2,10]);
-    assert.deepEqual(Array.from(canonical.resolveLayout.desc.entries,e=>e.binding),[0,1,2,3,5,9,10]);
+    assert.deepEqual(Array.from(canonical.producerLayout.desc.entries,e=>e.binding),[0,2,10,11]);
+    assert.deepEqual(Array.from(canonical.resolveLayout.desc.entries,e=>e.binding),[0,1,2,3,5,9,10,11]);
     assert.equal(pro.getAerialFieldRuntime({...groundView,bodyCoverage:0}),null);
     const full=await pro.prepareReliefSourceCapability('full');full.commit();
     assert.equal(pro.reliefSourceCapability,'full');

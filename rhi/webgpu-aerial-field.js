@@ -1,12 +1,34 @@
 (function () {
   function create({ device }) {
-    let texture = null, fieldView = null, width = 0, height = 0, disposed = false;
+    let texture = null, fieldView = null, transmissionTexture = null, transmissionView = null;
+    let width = 0, height = 0, disposed = false;
     let identity = null, producerGroup = null;
     const resolveGroups = new Map();
 
     function destroyTexture() {
-      texture?.destroy(); texture = fieldView = null;
+      texture?.destroy(); transmissionTexture?.destroy();
+      texture = fieldView = transmissionTexture = transmissionView = null;
       identity = producerGroup = null; resolveGroups.clear();
+    }
+    function ensureTextures(w, h) {
+      const size = [Math.ceil(w / 2), Math.ceil(h / 2)];
+      const desc = { label: 'aerial-field-transfer', size, format: 'rgba32float',
+        usage: GPUTextureUsage.STORAGE_BINDING };
+      const alloc = label => {
+        const candidate = device.createTexture({ ...desc, label });
+        try { return { texture: candidate, view: candidate.createView() }; }
+        catch (error) { candidate.destroy(); throw error; }
+      };
+      let scatter;
+      try {
+        scatter = alloc('aerial-field-scatter');
+        const transmission = alloc('aerial-field-transmission');
+        texture = scatter.texture; fieldView = scatter.view;
+        transmissionTexture = transmission.texture; transmissionView = transmission.view;
+      } catch (error) {
+        scatter?.texture?.destroy();
+        throw error;
+      }
     }
     function encode({ encoder, runtime, sceneBindGroup, views, input, targetWidth, targetHeight,
       viewWidth, viewHeight, viewOffsetX = 0 }) {
@@ -22,13 +44,8 @@
       const keys = ['gbufHit0View', 'gbufHit1View', 'gbufHit2View', 'gbufHit3View', 'fxColorView'];
       if (!source || !views?.[source] || keys.some(key => !views[key])) throw TypeError('Aerial field views incomplete');
       if (views[source] === views.fxColorView) throw Error('Aerial field input/output alias');
-      if (targetWidth !== width || targetHeight !== height || !texture) {
-        destroyTexture(); width = targetWidth; height = targetHeight;
-        const candidate = device.createTexture({ label: 'aerial-field-transfer',
-          size: [Math.ceil(width / 2), Math.ceil(height / 2)], format: 'rgba32float',
-          usage: GPUTextureUsage.STORAGE_BINDING });
-        try { fieldView = candidate.createView(); texture = candidate; }
-        catch (error) { candidate.destroy(); throw error; }
+      if (targetWidth !== width || targetHeight !== height || !texture || !transmissionTexture) {
+        destroyTexture(); width = targetWidth; height = targetHeight; ensureTextures(width, height);
       }
       const nextIdentity = [...keys.map(key => views[key]), runtime.producerLayout, runtime.resolveLayout];
       if (!identity || identity.some((value, index) => value !== nextIdentity[index])) {
@@ -36,14 +53,14 @@
       }
       producerGroup ||= device.createBindGroup({ layout: runtime.producerLayout, entries: [
         { binding: 0, resource: views.gbufHit0View }, { binding: 2, resource: views.gbufHit2View },
-        { binding: 10, resource: fieldView },
+        { binding: 10, resource: fieldView }, { binding: 11, resource: transmissionView },
       ] });
       let resolveEntry = resolveGroups.get(input);
       if (!resolveEntry || resolveEntry.source !== views[source]) {
         const group = device.createBindGroup({ layout: runtime.resolveLayout, entries: [
           ...[0, 1, 2, 3].map(binding => ({ binding, resource: views[`gbufHit${binding}View`] })),
           { binding: 5, resource: views.fxColorView }, { binding: 9, resource: views[source] },
-          { binding: 10, resource: fieldView },
+          { binding: 10, resource: fieldView }, { binding: 11, resource: transmissionView },
         ] });
         resolveEntry = { source: views[source], group }; resolveGroups.set(input, resolveEntry);
       }
