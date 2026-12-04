@@ -579,6 +579,18 @@ preview session (frame-boundary switch to canonical graph). Host draw during
 HDR without post/history (no temporal/exposure contamination); character/optional
 passes wait for core readiness. Assembler/Naga/Cargo ≠ GPU or visual acceptance.
 
+Native first-scene present timing (opt-in QA): `AIR_NATIVE_LAUNCH_TIMING=1` enables
+one-shot `log` lines with target `air_native_launch_timing` after the first successful
+queue submit and `Surface::present` per scene request for (a) encoded progressive
+preview blit and (b) encoded canonical post/blit separately. Elapsed ms anchor at
+`App::prepare_scene_load` → `GpuRenderer::begin_scene_launch_timing` (same menu/CLI
+request), not shader-ready HUD or loading overlay clear. Without the flag, still emit
+a single `canonical-present-baseline` marker on first canonical present for A/B control.
+Reset on scene cancel (`cancel_queued_warmup`) and each new request; no per-frame logs,
+GPU readback, backend or lifecycle policy changes. Implementation:
+`native/src/lib.rs` (`native_launch_timing`), `native/src/gfx/renderer.rs` (post-present hook).
+Not compile-time or display-confirmation proof; coordinator owns live A/B.
+
 Native scene profiles: docs/native-scene-profiles-2026-10-25.md. Shared-generated
 capability tuples/source index, compact16B dry Direct, unchanged816B water. Guard
 capture AND encode, enforce water-free buffer ownership, bind Direct target cache
