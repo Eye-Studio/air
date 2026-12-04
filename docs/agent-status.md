@@ -15,6 +15,15 @@ one pose, not presented FPS or default eligibility across movement, horizon,
 clouds, or native. Same-frame HDR comparison requires `aerialCompare=1`
 at boot; do not reload this warm session casually. No promotion or deploy.
 
+2026-12-04 same warmed Rocket run: repeated stationary field/canonical GPU
+medians 44.50/51.71 ms. Stabilized horizon crops had no obvious new seam
+on this pose (qualitative, not same-frame HDR). With manual field request
+held ON, pitching into sky dispatched only canonical Atmosphere (8.72 ms
+median); pitching back to terrain restored Produce/Resolve (3.80/6.36 ms,
+120 samples each), no console errors. Different camera poses are not a
+timing A/B. Manual request turned OFF and rocket input restored; no flight,
+cloud, weather, or native acceptance from this test.
+
 2026-12-04 Rocket same-frame aerial HDR: fixed the canonical aerial builder
 to recognize the exact runtime provider (not just legacy raw source), still
 rejecting mutations. Browser serial 8483, ready pair, 1097x570 dry clear,
