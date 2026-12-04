@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Optional QA path to exercise the shared progressive **preview** launch on Orbit
-without changing default native behavior or the ordinary Windows `WorldDry`
-default.
+Shared progressive **preview** launch on Orbit. The QA branch defaults to it
+only for optimized Windows DX12 Orbit with `WorldDryRelief`; the ordinary
+Windows `WorldDry` default and other scene/backend combinations are unchanged.
 
 ## Arming (all required)
 
@@ -12,7 +12,7 @@ default.
 | --- | --- |
 | `GameSceneKind::Orbit` | Scene identity at `GpuRenderer` warmup resolution (`load_scene` / pre-scene init uses non-Orbit). Not inferred from `WorldDryRelief` alone. |
 | `ShaderProfile::WorldDryRelief` | Orbit production profile from `ShaderProfile::for_scene`. |
-| `AIR_NATIVE_ORBIT_EARLY_PREVIEW=1` | Explicit opt-in env (runtime reads process env once per resolve). |
+| `AIR_NATIVE_ORBIT_EARLY_PREVIEW` | `0` force off; `1` explicit dev/QA opt-in; **unset** arms only when `debug_assertions` is false (optimized release). Any other spelling fails closed (off). Process env read once per `resolve_progressive_launch_policy_for_scene*`. |
 | Windows + DXGI backend (`Dx12`) | Same backend gate as ordinary progressive default. |
 
 `AIR_NATIVE_PROGRESSIVE_LAUNCH=0` (**ForceOff**) disables orbit preview and
@@ -83,7 +83,8 @@ success ≠ GPU/images; no browser/window/renderer integration proof.
 ## Negative cases (unit-tested)
 
 - Relief profile without `GameSceneKind::Orbit` → disabled.
-- Orbit scene without env arm → disabled.
+- Orbit scene with `=0`, unknown env, or unset in debug/dev builds → disabled.
+- Orbit + relief + unset env in optimized release → release default candidate (same scene/backend gates).
 - `ForceOff`, Vulkan, or non-relief profile → disabled.
 - Tests inject `orbit_early_preview_armed` via `resolve_*_inputs`; no env mutation.
 
@@ -331,7 +332,16 @@ at their packaged defaults. Preview present was 1896 ms; canonical present
 was 18091 ms; embedded glass and both compositions later reached readiness.
 This verifies earlier presentation on this RTX 3060 Ti/DX12 package, not a
 first-canonical-frame speedup, visual parity, or a cold-cache timing. The
-early preview remains opt-in.
+early preview remains opt-in unless unset on an optimized release build (see arming table).
+
+## Source-only policy checks (release default candidate)
+
+```text
+cargo test -p gl-native orbit_early_preview --lib
+cargo test -p gl-native progressive_policy_respects_env_backend_profile_and_actors --lib -- --exact
+```
+
+Interpretation: first test pins pure `resolve_orbit_early_preview_armed`; release-default integration uses injected `optimized_release_build=true`; debug `cfg!(debug_assertions)` keeps unset off via `orbit_early_preview_armed_from_process_env`. Worker/display share `resolve_progressive_launch_policy_for_scene*` → `orbit_early_preview_armed_from_process_env` (not a second mirror).
 
 ## Primary-miss sky budget: no promotion (2026-12-04)
 
@@ -345,3 +355,16 @@ Both passed with 249639 ring pixels and identical HDR SHA-256
 CPU atmosphere/reachability tests: 34 pass, 2 skip. This pair does not
 demonstrate a startup win (driver cache state uncontrolled) or broader scene
 parity. Keep the existing flag experimental; no new default or deploy.
+
+## Release-default preview package verification (2026-12-04)
+
+Windows Rust policy tests passed 6/6. The optimized native-Jolt package had
+29 manifest entries; all lengths and SHA-256 digests verified. On RTX 3060 Ti
+DX12, the same packaged executable ran twice with automatic DXC discovery:
+unset Orbit flag first (preview present **2280 ms**, canonical present
+**22325 ms**), then `AIR_NATIVE_ORBIT_EARLY_PREVIEW=0` (no preview present,
+canonical present **14441 ms**). Both reached glass/specular composition
+readiness with the 235440-byte DXIL hit; both QA windows were closed.
+This verifies earlier presentation and the escape switch, not visual parity,
+steady-state FPS or a fair canonical timing comparison (cache state not reset).
+The package was not published.

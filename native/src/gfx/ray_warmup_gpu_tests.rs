@@ -740,6 +740,31 @@ fn render_orbit_relief_canonical_frame(
 }
 
 #[test]
+fn orbit_early_preview_armed_does_not_change_earth_world_dry_progressive_default() {
+    use crate::gfx::shader_progress::ProgressiveLaunchPolicy;
+    let earth = WarmupRequest {
+        profile: ShaderProfile::WorldDry,
+        actors: SceneActors::Astronaut,
+    };
+    let env = ProgressiveLaunchPolicy::read_env();
+    let expected = ProgressiveLaunchPolicy::resolve_with_scene_inputs(
+        wgpu::Backend::Dx12,
+        ShaderProfile::WorldDry,
+        true,
+        true,
+        env,
+        true,
+    );
+    let via_worker = resolve_progressive_launch_policy_for_scene_inputs(
+        wgpu::Backend::Dx12,
+        earth,
+        true,
+        true,
+    );
+    assert_eq!(via_worker, expected);
+}
+
+#[test]
 #[ignore = "Opt-in Orbit WorldDryRelief progressive preview witness; Windows+AIR_GPU_BACKEND=dx12; AIR_NATIVE_ORBIT_PREVIEW_GPU=1; topology/HDR radiance only, not preview==canonical visual acceptance"]
 fn orbit_world_dry_relief_progressive_preview_gpu() {
     match std::env::var("AIR_NATIVE_ORBIT_PREVIEW_GPU").as_deref() {

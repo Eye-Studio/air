@@ -1,4 +1,5 @@
 use std::{
+    ffi::OsStr,
     sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex},
     time::Instant,
 };
@@ -13,9 +14,45 @@ pub enum ProgressiveLaunchEnv {
     ForceOn,
 }
 
-/// `AIR_NATIVE_ORBIT_EARLY_PREVIEW=1` — Orbit scene + `WorldDryRelief` QA only (see docs/orbit-preview-opt-in-qa.md).
-pub fn read_orbit_early_preview_env() -> bool {
-    std::env::var("AIR_NATIVE_ORBIT_EARLY_PREVIEW").ok().as_deref() == Some("1")
+/// `AIR_NATIVE_ORBIT_EARLY_PREVIEW`: exact `0` off, `1` dev/QA opt-in; unset arms only in optimized release; any other value fail-closed off.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OrbitEarlyPreviewEnv {
+    Unset,
+    ForceOff,
+    ForceOn,
+}
+
+/// OS-string parser for [`OrbitEarlyPreviewEnv`]; `None` is only genuinely unset (not `var` NotUnicode).
+pub fn parse_orbit_early_preview_env(value: Option<&OsStr>) -> OrbitEarlyPreviewEnv {
+    match value {
+        None => OrbitEarlyPreviewEnv::Unset,
+        Some(v) if v == "0" => OrbitEarlyPreviewEnv::ForceOff,
+        Some(v) if v == "1" => OrbitEarlyPreviewEnv::ForceOn,
+        Some(_) => OrbitEarlyPreviewEnv::ForceOff,
+    }
+}
+
+pub fn read_orbit_early_preview_env() -> OrbitEarlyPreviewEnv {
+    parse_orbit_early_preview_env(std::env::var_os("AIR_NATIVE_ORBIT_EARLY_PREVIEW").as_deref())
+}
+
+/// Pure env + build-mode arm bit; shared by worker/display resolvers and unit tests.
+pub fn resolve_orbit_early_preview_armed(
+    env: OrbitEarlyPreviewEnv,
+    optimized_release_build: bool,
+) -> bool {
+    match env {
+        OrbitEarlyPreviewEnv::ForceOff => false,
+        OrbitEarlyPreviewEnv::ForceOn => true,
+        OrbitEarlyPreviewEnv::Unset => optimized_release_build,
+    }
+}
+
+pub fn orbit_early_preview_armed_from_process_env() -> bool {
+    resolve_orbit_early_preview_armed(
+        read_orbit_early_preview_env(),
+        !cfg!(debug_assertions),
+    )
 }
 
 /// Resolved once per scene warmup request; shared by checklist queueing, worker and display.
@@ -87,7 +124,7 @@ impl ProgressiveLaunchPolicy {
             ordinary_world_dry_earth_or_rocket,
             orbit_scene,
             env,
-            read_orbit_early_preview_env(),
+            orbit_early_preview_armed_from_process_env(),
         )
     }
 
@@ -346,6 +383,103 @@ mod tests {
             ProgressiveLaunchEnv::ForceOn,
         )
         .compile_progressive_core);
+    }
+
+    #[test]
+    fn orbit_early_preview_env_os_parser_exact_unset_and_fail_closed() {
+        assert_eq!(
+            parse_orbit_early_preview_env(None),
+            OrbitEarlyPreviewEnv::Unset,
+        );
+        assert_eq!(
+            parse_orbit_early_preview_env(Some(OsStr::new("0"))),
+            OrbitEarlyPreviewEnv::ForceOff,
+        );
+        assert_eq!(
+            parse_orbit_early_preview_env(Some(OsStr::new("1"))),
+            OrbitEarlyPreviewEnv::ForceOn,
+        );
+        assert_eq!(
+            parse_orbit_early_preview_env(Some(OsStr::new(""))),
+            OrbitEarlyPreviewEnv::ForceOff,
+        );
+        assert_eq!(
+            parse_orbit_early_preview_env(Some(OsStr::new("2"))),
+            OrbitEarlyPreviewEnv::ForceOff,
+        );
+        assert_eq!(
+            parse_orbit_early_preview_env(Some(OsStr::new("true"))),
+            OrbitEarlyPreviewEnv::ForceOff,
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn orbit_early_preview_env_os_parser_non_unicode_unix_fail_closed() {
+        use std::os::unix::ffi::OsStrExt;
+        let non_unicode = OsStr::from_bytes(b"\xff\xfe\xfe");
+        assert_eq!(
+            parse_orbit_early_preview_env(Some(non_unicode)),
+            OrbitEarlyPreviewEnv::ForceOff,
+        );
+        assert!(!resolve_orbit_early_preview_armed(
+            parse_orbit_early_preview_env(Some(non_unicode)),
+            true,
+        ));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn orbit_early_preview_env_os_parser_non_ascii_wide_windows_fail_closed() {
+        use std::ffi::OsString;
+        use std::os::windows::ffi::OsStringExt;
+        let wide = OsString::from_wide(&[0x00E9]);
+        assert_eq!(
+            parse_orbit_early_preview_env(Some(wide.as_os_str())),
+            OrbitEarlyPreviewEnv::ForceOff,
+        );
+    }
+
+    #[test]
+    fn orbit_early_preview_env_resolves_armed_from_build_mode() {
+        assert!(!resolve_orbit_early_preview_armed(
+            OrbitEarlyPreviewEnv::ForceOff,
+            true,
+        ));
+        assert!(!resolve_orbit_early_preview_armed(
+            OrbitEarlyPreviewEnv::ForceOff,
+            false,
+        ));
+        assert!(resolve_orbit_early_preview_armed(OrbitEarlyPreviewEnv::ForceOn, false));
+        assert!(resolve_orbit_early_preview_armed(OrbitEarlyPreviewEnv::ForceOn, true));
+        assert!(!resolve_orbit_early_preview_armed(OrbitEarlyPreviewEnv::Unset, false));
+        assert!(resolve_orbit_early_preview_armed(OrbitEarlyPreviewEnv::Unset, true));
+    }
+
+    #[test]
+    fn orbit_early_preview_release_default_via_policy_inputs() {
+        let relief = ShaderProfile::WorldDryRelief;
+        let release_armed = ProgressiveLaunchPolicy::resolve_with_scene_inputs(
+            wgpu::Backend::Dx12,
+            relief,
+            true,
+            true,
+            ProgressiveLaunchEnv::Unset,
+            resolve_orbit_early_preview_armed(OrbitEarlyPreviewEnv::Unset, true),
+        );
+        assert_eq!(
+            release_armed.compile_progressive_core,
+            cfg!(target_os = "windows")
+        );
+        let debug_default = ProgressiveLaunchPolicy::resolve_with_scene_inputs(
+            wgpu::Backend::Dx12,
+            relief,
+            true,
+            true,
+            ProgressiveLaunchEnv::Unset,
+            resolve_orbit_early_preview_armed(OrbitEarlyPreviewEnv::Unset, false),
+        );
+        assert_eq!(debug_default, ProgressiveLaunchPolicy::DISABLED);
     }
 
     #[test]

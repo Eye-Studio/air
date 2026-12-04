@@ -101,7 +101,7 @@ pub fn resolve_progressive_launch_policy_for_scene(
         backend,
         request,
         orbit_scene,
-        super::shader_progress::read_orbit_early_preview_env(),
+        super::shader_progress::orbit_early_preview_armed_from_process_env(),
     )
 }
 
