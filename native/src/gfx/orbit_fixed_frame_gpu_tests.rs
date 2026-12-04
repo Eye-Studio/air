@@ -173,11 +173,18 @@ fn run_fixed_frame(kind: GameSceneKind) {
         Ok("dx12") => wgpu::Backends::DX12,
         _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
     };
-    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
+    let orbit_dx12_nodebug = std::env::var("AIR_QA_ORBIT_DX12_NODEBUG").as_deref() == Ok("1");
+    if orbit_dx12_nodebug && (kind != GameSceneKind::Orbit || backend != wgpu::Backends::DX12) {
+        panic!("AIR_QA_ORBIT_DX12_NODEBUG=1 requires Orbit and AIR_GPU_BACKEND=dx12");
+    }
+    let mut instance_descriptor = wgpu::InstanceDescriptor {
         backends: backend,
         ..Default::default()
-    })
-    .unwrap();
+    };
+    if orbit_dx12_nodebug {
+        instance_descriptor.flags.remove(wgpu::InstanceFlags::DEBUG);
+    }
+    let setup = crate::gfx::instance::configure_descriptor(instance_descriptor).unwrap();
     assert!(!setup.legacy_fallback);
     let instance = wgpu::Instance::new(&setup.descriptor);
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
@@ -187,7 +194,8 @@ fn run_fixed_frame(kind: GameSceneKind) {
     }))
     .unwrap();
     println!(
-        "Fixed {label} adapter: {:?}; compiler={:?}",
+        "Fixed {label} instanceFlags={:?} adapter: {:?}; compiler={:?}",
+        setup.descriptor.flags,
         adapter.get_info(),
         setup.compiler_note
     );
@@ -696,7 +704,8 @@ fn run_fixed_frame(kind: GameSceneKind) {
     println!("Fixed {label} uniformsSha256={:x} characterUniformsSha256={:x} shadowSha256={:x} primarySha256={:?}",
         Sha256::digest(bytemuck::cast_slice(&uniform_words)), Sha256::digest(bytemuck::cast_slice(&character_uniforms)),
         Sha256::digest(bytemuck::cast_slice(&character.shadow.data)), primary_identity.unwrap());
-    println!("Fixed {label} source={} payload={} camera={:?} basis={:?} time={} ringPixels={} HDRsha256={} warmup={} reheat={} samples={} wholeGraphMs={costs:?}",
+    println!("Fixed {label} instanceFlags={:?} source={} payload={} camera={:?} basis={:?} time={} ringPixels={} HDRsha256={} warmup={} reheat={} samples={} wholeGraphMs={costs:?}",
+        setup.descriptor.flags,
         packet.as_ref().map_or("none", |p| p.source_sha256()), packet.as_ref().map_or("none", |p| p.payload_sha256()), camera.pos, basis.forward, frame.time,
         ring_pixels, digest, WARMUP, REHEAT_FRAMES, SAMPLES);
     costs.sort_by(f64::total_cmp);

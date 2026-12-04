@@ -249,5 +249,18 @@ this pin and ran with `WGPU_DEBUG=0` on RTX 3060 Ti/DX12. The log confirmed a
 in 311 ms, and readiness of `glassCompose` and `specularCompose`. Earlier
 non-debug live-export runs took 9281 and 13017 ms for the same stage, but are
 not a matched timing control. This dev executable with a non-debug compiler
-invocation is not a packaged release build. Non-debug fixed-frame HDR parity
-remains unverified. Default behavior is unchanged.
+invocation is not a packaged release build. Default behavior is unchanged.
+
+## Non-debug fixed-frame HDR comparison (2026-12-04)
+
+Repeat the fixed Orbit lib test above with the `nodebug` pin and
+`AIR_QA_ORBIT_DX12_NODEBUG=1`. This test-only flag removes `DEBUG` and
+retains `VALIDATION`; it is valid only for the Orbit DX12 replay. Run the
+same binary with `AIR_DXIL_EMBED_QA=0` and then `=1`. Both passed on RTX
+3060 Ti/DX12, with 249639 ring pixels per run and the 235440-byte hit only
+in the enabled run. Uniforms, character uniforms, shadow, all four primary
+buffers and HDR SHA-256 matched between these two non-debug runs.
+HDR SHA-256: `163e1263769f76b0fe2fdaf340364763b90dab774f3c5fe7ccf5b4cce5a5c203`.
+Whole-graph medians were 14.10 and 14.18 ms, not an FPS improvement.
+Packaged release behavior, alternate driver coverage and default activation
+are still open.
