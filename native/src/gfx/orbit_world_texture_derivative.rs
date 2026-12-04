@@ -19,6 +19,21 @@ const MANIFEST_FILE: &str = "manifest.json";
 const MANIFEST_PURPOSE: &str = "orbit-native-world-texture-qa-prebake";
 const PACKAGE_DELIVERY_PNG_ONLY: &str = "png-only";
 
+/// Native ray-warmup profile ids that may reuse pinned 4096 day/night derivatives
+/// when [`crate::gfx::textures::SceneTextureRequirements::world`] is true.
+pub const WARMUP_DERIVATIVE_PROFILE_IDS: &[&str] = &[
+    "world-dry",
+    "world-dry-relief",
+    "world-dry-fine-relief",
+];
+
+pub fn warmup_derivative_eligible(profile_id: &str, world_textures_requested: bool) -> bool {
+    world_textures_requested
+        && WARMUP_DERIVATIVE_PROFILE_IDS
+            .iter()
+            .any(|id| *id == profile_id)
+}
+
 #[derive(Debug, Deserialize)]
 struct ManifestTexture {
     slot: String,
@@ -448,6 +463,26 @@ mod tests {
             DerivativeLoadOutcome::Miss(reason) => panic!("expected package png hit: {reason}"),
         }
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn warmup_derivative_eligibility_matches_world_dry_family_only() {
+        for (profile, world, expected) in [
+            ("world-dry", true, true),
+            ("world-dry-relief", true, true),
+            ("world-dry-fine-relief", true, true),
+            ("world-dry", false, false),
+            ("world-water", true, false),
+            ("lab", true, false),
+            ("forest", true, false),
+            ("full", true, false),
+        ] {
+            assert_eq!(
+                warmup_derivative_eligible(profile, world),
+                expected,
+                "profile={profile} world={world}"
+            );
+        }
     }
 
     #[test]

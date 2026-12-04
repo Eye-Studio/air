@@ -102,8 +102,10 @@ impl RayWarmupState {
 }
 
 fn supports_world_texture_derivatives(request: WarmupRequest) -> bool {
-    matches!(request.profile, ShaderProfile::WorldDryRelief | ShaderProfile::WorldDryFineRelief)
-        && request.textures().world
+    super::textures::orbit_world_texture_derivative::warmup_derivative_eligible(
+        request.profile.id(),
+        request.textures().world,
+    )
 }
 
 fn orbit_world_derivative_ab_enabled(request: WarmupRequest, root: &std::path::Path) -> bool {
@@ -144,13 +146,18 @@ fn decode_scene_textures_cpu(
 
 #[cfg(test)]
 #[test]
-fn world_texture_derivatives_cover_both_dry_relief_profiles_only() {
+fn world_texture_derivatives_eligible_for_world_dry_family_with_world_maps_only() {
     for (profile, actors, expected) in [
+        (ShaderProfile::WorldDry, SceneActors::Astronaut, true),
+        (ShaderProfile::WorldDry, SceneActors::Rocket, true),
+        (ShaderProfile::WorldDry, SceneActors::Forest, false),
         (ShaderProfile::WorldDryRelief, SceneActors::Astronaut, true),
         (ShaderProfile::WorldDryFineRelief, SceneActors::Astronaut, true),
         (ShaderProfile::WorldDryRelief, SceneActors::Forest, false),
         (ShaderProfile::WorldWater, SceneActors::Astronaut, false),
         (ShaderProfile::Lab, SceneActors::Astronaut, false),
+        (ShaderProfile::Forest, SceneActors::Forest, false),
+        (ShaderProfile::Full, SceneActors::Astronaut, false),
     ] {
         assert_eq!(supports_world_texture_derivatives(WarmupRequest { profile, actors }), expected);
     }

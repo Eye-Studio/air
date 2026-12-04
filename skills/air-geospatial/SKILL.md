@@ -50,12 +50,21 @@ after a larger jump. This reduces height-driven decode churn, not lateral churni
 Native imagery z1-z6 anchors to the center camera ray's F64 near sphere hit;
 z7 and sky misses keep the body-relative camera nadir. This affects imagery
 interest only, not relief residency or collision; it is not frustum-wide LOD.
-`native/src/gfx/ray_init.rs` admits existing verified day/night world texture
-derivatives for both dry relief profiles. Same release Vulkan binary at
-`22.499,179.999`: JPEG control spent ~1.57 s resizing the two textures;
-the mounted PNG package hit both 4096x2048 entries and skipped those resizes.
-Both published the same BMNG window; first reflection-ready profile appeared
-about two seconds earlier with PNG in this single pair, not a startup SLA.
+`native/src/gfx/orbit_world_texture_derivative.rs` centralizes warmup eligibility
+(`warmup_derivative_eligible`) for `world-dry`, `world-dry-relief`, and
+`world-dry-fine-relief` when `SceneTextureRequirements::world` is true; forest
+replaces ground maps, and lab/water/full stay on authored JPEG. Pin checks,
+manifest purpose/schema, source hash/byte caps, and JPEG fallback on Miss are
+unchanged; no new derivative blobs. `native/src/gfx/ray_init.rs` selects
+`load_for_scene_orbit_derivative_ab` only when a resolved derivative directory
+exists. Prior release Vulkan at `22.499,179.999` on relief profiles: JPEG
+control spent ~1.57 s resizing the two textures; the mounted PNG package hit
+both 4096x2048 entries and skipped those resizes. DX12 QA on ordinary
+`world-dry` logged ~2.94 s + ~1.18 s JPEG decode/resize for the pair; same-binary
+A/B vs packaged PNG or `--orbit-jpeg-only` packaging is coordinator-owned, not
+re-measured here. Both relief arms published the same BMNG window; first
+reflection-ready profile appeared about two seconds earlier with PNG in that
+single pair, not a startup SLA.
 Loading or rejecting a replacement retains the last verified atlas and its
 bounds; the shader uses the global map outside those bounds. A scene reset
 still restores the packaged overview. Publication and residency share the
