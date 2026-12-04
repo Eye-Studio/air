@@ -293,3 +293,13 @@ and specular composition readiness. The glass stage took 3779 ms in this run:
 an embed hit avoids live DXC work, but does not guarantee low PSO setup time.
 No independent package A/B, clean-machine dependency test, installation,
 redistribution clearance or store delivery is implied. Not publication-ready.
+
+An additional run of that package left `AIR_DXC_DIRECTORY` and
+`WGPU_DX12_COMPILER` unset while keeping the embed opt-in on. Native discovery
+requested the same SDK 10.0.26100.0 x64 pair as the pinned run, but the embed
+logged `miss reason=compiler_identity`, because its hash check reads only
+the explicit environment directory. Normal DXC completed the stage in 9335 ms
+and both compositions reached readiness. To admit embedded bytecode without
+player environment setup, tie the identity check to the compiler/validator pair
+owned by the dynamic DXC loader. Preserve hash matching, validation, and fallback
+for unverified identities. This run does not cover machines without DXC.
