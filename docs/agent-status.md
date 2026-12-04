@@ -2,6 +2,19 @@
 
 ## Goal And Release
 
+2026-12-04 Rocket atmosphere A/B/A, QA commit `5115184e2`:
+local Chrome RTX 3060 Ti, stationary pad camera, clear dry pair schema 4,
+1097x570 render / 2195x1140 display, three 120-frame windows. GPU frame
+median/p95 ms: 51.90/53.15 -> 44.76/46.47 -> 51.87/53.35.
+Scene submission intervals: 49.90/72.11 -> 47.40/59.62 -> 50.05/70.30 ms.
+Canonical atmosphere medians 16.19 and 16.12 ms; the field used Produce
+2.56 and Resolve 6.75 ms (separate pass medians). Trace stayed around 16 ms.
+Console errors: none. Single-point smoke check showed no clear improvement.
+Field reset to OFF. This proves a local 13.8% median GPU improvement at
+one pose, not presented FPS or default eligibility across movement, horizon,
+clouds, or native. Same-frame HDR comparison requires `aerialCompare=1`
+at boot; do not reload this warm session casually. No promotion or deploy.
+
 2026-12-04 Rocket same-frame aerial HDR: fixed the canonical aerial builder
 to recognize the exact runtime provider (not just legacy raw source), still
 rejecting mutations. Browser serial 8483, ready pair, 1097x570 dry clear,
