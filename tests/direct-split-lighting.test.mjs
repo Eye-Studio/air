@@ -145,3 +145,68 @@ test('directLightingLineShadowLoop fails closed on unexpected lineLightIrradianc
   const looped = manifest.applyDirectLightingLineShadowLoop(control.files['direct-lighting.wgsl']);
   assert.throws(() => manifest.applyDirectLightingLineShadowLoop(looped), /already applied/);
 });
+
+const { manifest: specManifest, ray: specRay, builder: specBuilder } = await loadRayTransport('specular');
+
+test('specularLightingLineShadowLoop is QA-only, default-off, and strictly boolean', () => {
+  const control = specManifest.buildSpecularTransportWGSL(specRay, options);
+  assert.equal(JSON.stringify(control), JSON.stringify(specManifest.buildSpecularTransportWGSL(specRay, options)));
+  assert.equal(JSON.stringify(control), JSON.stringify(
+    specManifest.buildSpecularTransportWGSL(specRay, { ...options, specularLightingLineShadowLoop: false })));
+  for (const value of invalid) {
+    assert.throws(() => specManifest.buildSpecularTransportWGSL(specRay, { ...options, specularLightingLineShadowLoop: value }),
+      /specularLightingLineShadowLoop must be boolean/);
+  }
+});
+
+test('specularLightingLineShadowLoop patches only specular-lighting.wgsl and preserves manifest ABI', () => {
+  const control = specManifest.buildSpecularTransportWGSL(specRay, options);
+  const candidate = specManifest.buildSpecularTransportWGSL(specRay, { ...options, specularLightingLineShadowLoop: true });
+  assert.deepEqual(candidate.manifest, control.manifest);
+  assert.deepEqual(abiCore(candidate.manifest), abiCore(control.manifest));
+  const changed = Object.keys(control.files).filter((file) => control.files[file] !== candidate.files[file]);
+  assert.deepEqual(changed, ['specular-lighting.wgsl']);
+  const irradiance = specBuilder.functionRange(candidate.files['specular-lighting.wgsl'], 'lineLightIrradiance').text;
+  assert.match(irradiance, /let multiSample = u\.flags0\.z > 1\.5/);
+  assert.doesNotMatch(irradiance, /let q0 = a \+ ba \* 0\.18/);
+});
+
+test('specularLightingLineShadowLoop leaves direct and glass transports byte-identical', () => {
+  for (const [name, build] of [['direct', manifest.buildDirectTransportWGSL], ['glass', manifest.buildGlassTransportWGSL]]) {
+    const control = build(ray, options);
+    const overlay = build(ray, { ...options, specularLightingLineShadowLoop: true });
+    assert.equal(digest(control.files), digest(overlay.files), name);
+  }
+});
+
+test('lineLighting:false does not gain line-shadow visibility when specularLightingLineShadowLoop is true', () => {
+  const reduced = specManifest.buildSpecularTransportWGSL(specRay, { ...options, lineLighting: false });
+  const overlay = specManifest.buildSpecularTransportWGSL(specRay,
+    { ...options, lineLighting: false, specularLightingLineShadowLoop: true });
+  assert.equal(JSON.stringify(reduced), JSON.stringify(overlay));
+});
+
+test('direct and specular line-shadow loops are independently scoped', () => {
+  const control = digest(manifest.buildDirectTransportWGSL(ray, options).files);
+  const specOnly = digest(manifest.buildDirectTransportWGSL(ray, { ...options, specularLightingLineShadowLoop: true }).files);
+  assert.equal(control, specOnly);
+  const directOnly = digest(specManifest.buildSpecularTransportWGSL(specRay, { ...options, directLightingLineShadowLoop: true }).files);
+  assert.equal(digest(specManifest.buildSpecularTransportWGSL(specRay, options).files), directOnly);
+  const bothDirect = manifest.buildDirectTransportWGSL(ray,
+    { ...options, directLightingLineShadowLoop: true, specularLightingLineShadowLoop: true });
+  const bothSpecular = specManifest.buildSpecularTransportWGSL(specRay,
+    { ...options, directLightingLineShadowLoop: true, specularLightingLineShadowLoop: true });
+  assert.deepEqual(['direct-lighting.wgsl'],
+    Object.keys(bothDirect.files).filter((f) => bothDirect.files[f] !== manifest.buildDirectTransportWGSL(ray, options).files[f]));
+  assert.deepEqual(['specular-lighting.wgsl'],
+    Object.keys(bothSpecular.files).filter((f) => bothSpecular.files[f] !== specManifest.buildSpecularTransportWGSL(specRay, options).files[f]));
+});
+
+test('specularLightingLineShadowLoop fails closed on unexpected lineLightIrradiance source', () => {
+  const control = specManifest.buildSpecularTransportWGSL(specRay, options);
+  const mutated = control.files['specular-lighting.wgsl'].replace('let q0 = a + ba * 0.18', 'let q0 = a + ba * 0.19');
+  assert.throws(() => manifest.applyDirectLightingLineShadowLoop(mutated),
+    /requires canonical lineLightIrradiance visibility branch/);
+  const looped = manifest.applyDirectLightingLineShadowLoop(control.files['specular-lighting.wgsl']);
+  assert.throws(() => manifest.applyDirectLightingLineShadowLoop(looped), /already applied/);
+});

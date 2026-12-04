@@ -566,11 +566,27 @@
     return source.slice(0, fn.start) + patched + source.slice(fn.end);
   }
 
+  function readSpecularLightingLineShadowLoop(params) {
+    const enabled = params?.specularLightingLineShadowLoop;
+    if (enabled === undefined) return false;
+    if (typeof enabled !== 'boolean') throw new TypeError('specularLightingLineShadowLoop must be boolean');
+    return enabled;
+  }
+
   function applyDirectLightingBuilderQa(transport, params) {
     if (!readDirectLightingLineShadowLoop(params)) return transport;
     const file = 'direct-lighting.wgsl';
     const current = transport.files?.[file];
     if (typeof current !== 'string') throw new Error('Direct lighting stage missing');
+    const next = applyDirectLightingLineShadowLoop(current);
+    return next === current ? transport : { ...transport, files: { ...transport.files, [file]: next } };
+  }
+
+  function applySpecularLightingBuilderQa(transport, params) {
+    if (!readSpecularLightingLineShadowLoop(params)) return transport;
+    const file = 'specular-lighting.wgsl';
+    const current = transport.files?.[file];
+    if (typeof current !== 'string') throw new Error('Specular lighting stage missing');
     const next = applyDirectLightingLineShadowLoop(current);
     return next === current ? transport : { ...transport, files: { ...transport.files, [file]: next } };
   }
@@ -615,7 +631,7 @@
       if (!directional?.applySolarParentERPDirectionalGraph) throw new Error('Shared Solar parent bound builder missing');
       selected = directional.applySolarParentERPDirectionalGraph(selected, builder.functionRange);
     }
-    return finalizeStageGraph(selected, params);
+    return applySpecularLightingBuilderQa(finalizeStageGraph(selected, params), params);
   }
 
   function buildDirectTransportWGSL(ray, params) {
