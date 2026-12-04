@@ -26,6 +26,14 @@ test('CPU bit snapshot preserves signed zero, nonfinite payloads and independent
   bits.fill(0);assert.equal(json.words[4],0x80000000);assert.equal(json.words[5],0x7fc01234);
 });
 
+test('submitted primary frame owns exact staged uniform words, not the live getter',()=>{
+  const rhi=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+  assert.match(rhi,/primaryFrameUniform = Object\.freeze\(\{[\s\S]*?words: Array\.from\(new Uint32Array\(uniformData/);
+  assert.match(rhi,/encodedViewUniforms: primaryFrameUniform/);
+  assert.match(rhi,/reliefProfile: status \? Object\.freeze/);
+  assert.doesNotMatch(rhi,/getPrimaryHitSnapshot\(\)[\s\S]{0,400}getEncodedViewUniforms/);
+});
+
 test('getter exposes the real uniform writer output, including effective solver and shadow mode',()=>{
   const context={window:{}};
   vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-uniforms.js',import.meta.url),'utf8'),context);

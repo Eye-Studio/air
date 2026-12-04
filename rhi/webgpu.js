@@ -278,7 +278,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0, primarySkyBudgetQA = false,
     regionalAtmosphereDirectionalQA = false, rocketReliefCompileFairnessQA = false,
-    primaryHitDiagnostics = false, primaryGlassDemand = false,
+    primaryHitDiagnostics = false, rocketPrimaryHitProbe = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     staticSunShadows = false,
@@ -306,6 +306,9 @@ async function createWebGPURHI(canvas, {
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryHitDiagnostics !== 'boolean') throw new TypeError('Primary hit diagnostics must be boolean');
+    if (typeof rocketPrimaryHitProbe !== 'boolean' || rocketPrimaryHitProbe && !primaryHitDiagnostics) {
+      throw new TypeError('Rocket primary-hit probe requires primary hit diagnostics');
+    }
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof lazyCloudTransport !== 'boolean') throw TypeError('lazyCloudTransport must be boolean');
@@ -704,12 +707,24 @@ async function createWebGPURHI(canvas, {
 
     let frame = null;
     let stochasticSampleTick = 0;
-    let primaryFrame = null, primaryViews = null, primaryFrameSerial = 0;
+    let primaryFrame = null, primaryViews = null, primaryFrameUniform = null, primaryFrameSerial = 0;
     let lastAerialSelection = null;
     const aerialSelectionByView = [];
     if (primaryHitDiagnostics) {
       primaryReadback = window.EngineWebGPUPrimaryReadback.create({ device, targets,
-        getFrame: () => primaryFrame, isClosed: () => disposed || !!signal?.aborted });
+        getFrame: () => primaryFrame,
+        getSchemaProfile: () => {
+          const status = proPipelines.getReliefSourceStatus?.();
+          if (!status) return null;
+          return Object.freeze({
+            current: status.current,
+            requested: status.requested,
+            state: status.state,
+            preparation: status.preparation,
+          });
+        },
+        rocketStratifiedSample: rocketPrimaryHitProbe,
+        isClosed: () => disposed || !!signal?.aborted });
     }
     let encoder = null;
     let refitPublication = null;
@@ -1093,7 +1108,7 @@ async function createWebGPURHI(canvas, {
           frame.frameAlpha = 1;
           frame.resetMotionBlur = true;
         }
-        if (primaryHitDiagnostics) primaryViews = [];
+        if (primaryHitDiagnostics) { primaryViews = []; primaryFrameUniform = null; }
         if (lazyCloudTransport) {
           proPipelines.setCloudTransportDemand(frame.cloudLayer?.enabled === true);
           if (!frame.skipSceneRender && proPipelines.publishCloudTransport()) {
@@ -1246,7 +1261,16 @@ async function createWebGPURHI(canvas, {
             proBufferBindGroups,
             proDispatch,
           );
-          if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight });
+          if (primaryHitDiagnostics) {
+            primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight, viewSlot });
+            primaryFrameUniform = Object.freeze({
+              format: 'cpu-f32-u32/v1',
+              scope: 'view CPU staging written for this submitted mono primary view',
+              viewSlot,
+              wordCount: uniformData.length,
+              words: Array.from(new Uint32Array(uniformData.buffer, uniformData.byteOffset, uniformData.length)),
+            });
+          }
           frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
             ? { viewSlot, outputPassId, viewWidth, viewHeight, sunLensBindGroup:proDispatch.sunLensBindGroup } : null;
           targets.markViewDrawn();
@@ -1618,8 +1642,22 @@ async function createWebGPURHI(canvas, {
         }
         if (primaryHitDiagnostics) {
           const view = primaryViews?.length === 1 ? primaryViews[0] : null;
+          const status = proPipelines.getReliefSourceStatus?.();
           primaryFrame = view && view.x === 0 && view.y === 0 && view.width === tw && view.height === th
-            ? { serial: ++primaryFrameSerial, generation: targets.state.generation, width: tw, height: th, view: { ...view } } : null;
+            ? Object.freeze({
+              serial: ++primaryFrameSerial,
+              generation: targets.state.generation,
+              width: tw,
+              height: th,
+              view: { x: view.x, y: view.y, width: view.width, height: view.height, viewSlot: view.viewSlot },
+              encodedViewUniforms: primaryFrameUniform,
+              reliefProfile: status ? Object.freeze({
+                current: status.current,
+                requested: status.requested,
+                state: status.state,
+                preparation: status.preparation,
+              }) : null,
+            }) : null;
         }
         exposureMeter?.afterSubmit(encoder);
         characterPass?.afterSubmit?.(encoder);

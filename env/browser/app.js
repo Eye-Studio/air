@@ -59,6 +59,7 @@ const primaryHitDiagnostics = framePerfEnabled
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
+const rocketPrimaryHitProbe = primaryHitDiagnostics && rocketMission;
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
 if (selectedScene === 'glass-liquid') {
   window.__glBrowserAppBoot = function glassLiquidBoot() {};
@@ -1791,6 +1792,7 @@ async function initRHI() {
     primaryGlassDemand: precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('primaryGlassDemand') === '1',
     primaryHitDiagnostics,
     maxSpheres: MAX_SPHERES,
+    rocketPrimaryHitProbe,
     maxBoxes: MAX_BOXES,
     maxLineLights: MAX_LINE_LIGHTS,
     groundTextureURL,
@@ -1869,10 +1871,12 @@ async function initRHI() {
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
     language: document.documentElement.lang || 'en' });
   if (primaryHitDiagnostics) window.EnginePrimaryHitProbe.mount({ renderer: rhi,
-    signal: sceneLifetime.signal, getContext: () => {
+    signal: sceneLifetime.signal, rocketPrimaryHitProbe, getContext: () => {
       const local = terrainPatch?.worldToLocal(viewCamPos);
       const sample = local ? terrainPatch.queryLocal(local.x, local.z) : null;
-      return { scene: ACTIVE_SCENE, sceneMode, cameraMode,
+      return { scene: rocketMission ? 'rocket' : ACTIVE_SCENE, sceneMode, cameraMode,
+        rocketPrimaryHitProbe,
+        reliefSource: rhi.getReliefSourceStatus?.() ?? null,
         terrainStatus: terrainActivation.status, globalReliefReady: !!globalReliefPayload,
         hostSnapshotScope: 'CPU context at request; submitted GPU frame may precede it',
         cameraWorld: { ...viewCamPos }, bodyCenter: { ...gravityBody.center }, bodyRadius: gravityBody.radius,

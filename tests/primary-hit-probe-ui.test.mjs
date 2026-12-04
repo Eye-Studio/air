@@ -9,7 +9,8 @@ test('actual app context distinguishes reference-datum height from collider clea
  const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
  const callback=app.match(/getContext: (\(\) => \{[\s\S]*?\n    \}) \}\);/)?.[1];
  assert.ok(callback);
- const context={ACTIVE_SCENE:'earth',sceneMode:'earth',cameraMode:'ball',
+ const context={ACTIVE_SCENE:'earth',rocketMission:false,rocketPrimaryHitProbe:false,rhi:{getReliefSourceStatus:()=>null},
+   sceneMode:'earth',cameraMode:'ball',
    terrainActivation:{status:'ready'},globalReliefPayload:{},viewCamPos:{x:0,y:1010,z:0},
    gravityBody:{center:{x:0,y:0,z:0},radius:1000,spawn:{latDeg:23,lonDeg:0}},
    terrainPatch:{worldToLocal:p=>({x:p.x,y:4,z:p.z}),queryLocal:()=>({height:3.8,normal:{x:0,y:1,z:0}})}};
@@ -45,6 +46,43 @@ test('scene abort removes panel/listener and late map result cannot revive it',a
  f.controller.abort();assert.equal(f.body.length,0);f.resolve({serial:3});await tick();
  assert.equal(f.output.textContent,before);f.button.dispatchEvent(new Event('click'));assert.equal(f.requests,1);
 });
+test('rocket stratified primary readback stays bounded and generation-owned',async()=>{
+ const window={};vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-primary-readback.js',import.meta.url),'utf8'),
+   {window,GPUBufferUsage:{COPY_DST:1,MAP_READ:2},GPUMapMode:{READ:1}});
+ const coords=window.EngineWebGPUPrimaryReadback.stratifiedCoords(1097,570);
+ assert.equal(coords.length,128);assert.throws(()=>window.EngineWebGPUPrimaryReadback.stratifiedCoords(1,1,65,1),/1\.\.64/);
+ const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return{promise,resolve,reject};};
+ const copies=[],gates=[deferred(),deferred()];let submissions=0;
+ const device={createBuffer({size}){const i=copies.length;const buffer={bytes:new Uint8Array(size),mapState:'unmapped',
+   mapAsync(){return gates[i].promise.then(()=>{this.mapState='mapped';});},getMappedRange(){return this.bytes.buffer;},
+   unmap(){this.mapState='unmapped';},destroy(){}};copies.push(buffer);return buffer;},
+   createCommandEncoder(){return{copyTextureToBuffer(src,dst){
+     const data=new DataView(dst.buffer.bytes.buffer);
+     if(src.texture===source.hit0)data.setFloat32(dst.offset+12,src.origin.x+1,true);
+     else data.setUint16(dst.offset+4,0x3c00,true);
+   },finish(){return{};}};},
+   queue:{submit(){submissions++;}}};
+ const source={hit0:{},hit2:{},width:1097,height:570,generation:9};
+ let frame={serial:3,width:1097,height:570,generation:9,reliefProfile:{current:'point-pair-v3-v4',requested:'point-pair-v3-v4',state:'ready'}};
+ const owner=window.EngineWebGPUPrimaryReadback.create({device,targets:{getPrimaryReadbackTextures:()=>source},
+   getFrame:()=>frame,getSchemaProfile:()=>({current:'point-pair-v3-v4',requested:'point-pair-v3-v4',state:'ready'}),
+   rocketStratifiedSample:true,isClosed:()=>false});
+ const job=owner.request();gates.forEach(g=>g.resolve());const result=await job;
+ assert.equal(result.mode,'rocket-stratified-raw');assert.equal(result.stratified.count,128);
+ for(const sample of result.stratified.samples){
+   const bits=new DataView(new ArrayBuffer(4));bits.setUint32(0,sample.hit0Words[3],true);
+   assert.equal(bits.getFloat32(0,true),sample.x+1);assert.equal(sample.flags,0x3c00);
+ }
+ assert.equal(submissions,1);frame.generation=8;
+ await assert.rejects(owner.request(),/generation changed/);
+});
+
+test('rocket primary-hit gate activates only on loopback rocket probe',()=>{
+ const app=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
+ assert.match(app,/const rocketPrimaryHitProbe = primaryHitDiagnostics && rocketMission;/);
+ assert.match(app,/rocketPrimaryHitProbe,/);
+});
+
 test('pre-aborted scene allocates no UI and rejected/context-failed request unlocks control',async()=>{
  assert.equal(fixture({aborted:true}).nodes.length,0);
  const f=fixture();f.button.dispatchEvent(new Event('click'));f.reject(Error('map failed'));await tick();
