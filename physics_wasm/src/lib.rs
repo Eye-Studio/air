@@ -10,6 +10,7 @@ pub mod rocket_controls;
 pub mod rocket_controls_api;
 pub mod rocket_plume;
 pub mod rocket_plume_api;
+pub mod rocket_exhaust;
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;

@@ -87,6 +87,15 @@ alone never lights ground. Deep-night rigid ambient is zero, with approximate
 day/twilight fill only. Native ground source/profile and rigid local-light
 reception remain OPEN; isolated line-integral GPU proof is not game/FPS proof.
 
+Shared candidate kernel (not shipped parity): `physics_wasm/src/rocket_exhaust.rs`
+`rocket_exhaust_lights` mirrors `engine/effects/rocket-exhaust-lighting.mjs`
+`rocketExhaustLights` on snapshot indices 1..3 position, 7..9 thrust axis,
+11 actual thrust N, 13 engine on; sqrt-normalized power/extent; stable sphere
+clip at `bodyRadius+0.05`; <=8 nozzles; 0.001 m min segment; fixed radius/
+emission/color. Pure f64 body-local endpoints, no origin rebase or mutable state.
+Browser `rocket-rigid-layer.mjs` and plume `lights()` remain authoritative until
+an explicit WASM bridge; `physics_wasm` unit tests are the acceptance gate here.
+
 Prepared fog rays: ../../docs/local-fog-prepared-2026-11-09.md. Shared WGSL
 cached crossings/total and exact homogeneous core; eight scattering samples
 and shadow quality retained. Actual HDR parity and isolated fog-pass timing,
