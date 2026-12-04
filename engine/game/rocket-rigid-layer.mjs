@@ -2,6 +2,28 @@ import {rocketModelFromFlight} from './rocket-render-frame.mjs';
 import {ROCKET_MESH_PIVOT} from './rocket-mission-spec.mjs';
 import {rocketExhaustLights,rocketSkyFill} from '../effects/rocket-exhaust-lighting.mjs';
 const axes=['x','y','z'];
+/** Matches finite exhaust emitters and line-light packing; smoke can stay lit while this is true. */
+export function rocketFlightIlluminated(snapshot){
+  return snapshot[13]===1&&snapshot[11]>0;
+}
+/** Host temporal policy for rocket cutoff vs last presented illumination (browser app.js). */
+export function applyRocketCutoffTemporalPolicy({
+  rocketMission,temporalBlend,illuminatedThisFrame,lastAcceptedIlluminated,
+  pendingCutoffHistoryReset,forceResetAccumulation,
+}){
+  let pending=pendingCutoffHistoryReset,force=forceResetAccumulation;
+  if(rocketMission&&temporalBlend>0.0001&&illuminatedThisFrame!==null){
+    if(lastAcceptedIlluminated===true&&illuminatedThisFrame===false)pending=true;
+    if(pending)force=true;
+  }else if(temporalBlend<=0.0001)pending=false;
+  return {pendingCutoffHistoryReset:pending,forceResetAccumulation:force};
+}
+/** Updates last accepted illumination only after a real presented rocket drawable. */
+export function acceptRocketPresentedIllumination({rocketMission,skipSceneRender,illuminatedThisFrame}){
+  if(rocketMission&&!skipSceneRender&&illuminatedThisFrame!==null)
+    return {lastAcceptedIlluminated:illuminatedThisFrame,pendingCutoffHistoryReset:false};
+  return null;
+}
 export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,makeViewProjection,getPlume=null,nozzles=[],nominalThrustN=1}){
   let previous=new Map(),disposed=false;
   const vector=v=>axes.map(k=>v[k]);
@@ -15,7 +37,9 @@ export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,mak
       const attitude=structuredClone(flight.attitude),pending=new Map();let closed=false;
       const lights=getPlume?.lights ? getPlume.lights([0,0,0],bodyRadius)
         : rocketExhaustLights({snapshot,attitude,nozzles,nominalThrustN,bodyRadius});
+      const exhaustActive=lights.length>0;
       const captured={
+        exhaustActive,
         lightsForOrigin(origin){
           if(disposed||closed)throw Error('Rocket rigid frame expired');
           const offset=axes.map(k=>origin[k]-bodyCenter[k]);

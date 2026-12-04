@@ -254,6 +254,8 @@ listenScene(window, 'air:return-to-menu', () => {
   document.getElementById('globalReliefStatus')?.remove();
   try{rocketWorld?.dispose();}catch(error){console.error('Rocket scene teardown failed:',error);}
   rocketWorld=null;
+  lastAcceptedRocketIlluminated=null;
+  pendingRocketCutoffHistoryReset=false;
   forestWorld?.dispose();forestWorld=null;
   document.exitPointerLock?.();
   document.getElementById('renderStartupStatus')?.remove();
@@ -993,6 +995,8 @@ let targetTimeScale = 1;
 let playerLightEnabled = false;
 let wasTemporalAccumActive = false;
 let forceResetAccumulation = false;
+let lastAcceptedRocketIlluminated = null;
+let pendingRocketCutoffHistoryReset = false;
 
 // Мышь
 let mouseDown = false;
@@ -2770,6 +2774,7 @@ function render(timeMs) {
   const lineLightColors = new Float32Array(MAX_LINE_LIGHTS * 3);
   let lineLightOutIndex = 0;
   const rocketRenderFrame = rocketWorld?.captureFrame() ?? null;
+  const rocketIlluminatedThisFrame = rocketRenderFrame?.exhaustActive ?? null;
   for (const light of rocketRenderFrame?.lightsForOrigin(renderOrigin) ?? []) {
     if (lineLightOutIndex >= MAX_LINE_LIGHTS) throw Error('Rocket exhaust exceeds scene light capacity');
     lineLightP0.set(light.p0, lineLightOutIndex * 3);
@@ -3209,6 +3214,20 @@ function render(timeMs) {
   // ==== рендер ====
   const pathTracingActive = rhi.backend === 'webgpu' && renderSolverMode > 0;
   const pathTemporalMotionActive = pathTracingActive && temporalBlend > 0.0001;
+  {
+    const cutoff = window.EngineRocketWorld?.applyRocketCutoffTemporalPolicy?.({
+      rocketMission,
+      temporalBlend,
+      illuminatedThisFrame: rocketIlluminatedThisFrame,
+      lastAcceptedIlluminated: lastAcceptedRocketIlluminated,
+      pendingCutoffHistoryReset,
+      forceResetAccumulation,
+    });
+    if (cutoff) {
+      pendingRocketCutoffHistoryReset = cutoff.pendingCutoffHistoryReset;
+      forceResetAccumulation = cutoff.forceResetAccumulation;
+    }
+  }
   // A transport accumulation reset during ordinary movement is not a camera cut.
   const motionCutRequested = forceResetAccumulation;
   if (pathTracingActive && lastRayCamState) {
@@ -3622,7 +3641,16 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
+  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();
+    const acceptedIllumination = window.EngineRocketWorld?.acceptRocketPresentedIllumination?.({
+      rocketMission,
+      skipSceneRender,
+      illuminatedThisFrame: rocketIlluminatedThisFrame,
+    });
+    if (acceptedIllumination) {
+      lastAcceptedRocketIlluminated = acceptedIllumination.lastAcceptedIlluminated;
+      pendingRocketCutoffHistoryReset = acceptedIllumination.pendingCutoffHistoryReset;
+    }}
   catch(error){
     framePacket.render.rigidDraw?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
@@ -3946,6 +3974,8 @@ async function createRocketMission(){
     }});
   if(sceneClosed){created.dispose();return;}
   rocketWorld=created;
+  lastAcceptedRocketIlluminated=null;
+  pendingRocketCutoffHistoryReset=false;
   cameraMode='free';freeCamPos=localSurfacePoint(...window.EngineRocketWorld.site.camera);
   freeCamForward=normalize3({x:anchor.x-freeCamPos.x,y:anchor.y-freeCamPos.y,z:anchor.z-freeCamPos.z});
   freeCamRight=normalize3(cross3(up,freeCamForward));freeCamUp=normalize3(cross3(freeCamForward,freeCamRight));

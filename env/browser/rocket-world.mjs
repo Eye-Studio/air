@@ -1,7 +1,7 @@
 import init,{RocketFlight,step_rocket_attitude,RocketPlumeState,step_rocket_throttle,rocket_min_throttle,toggle_rocket_throttle} from '../../assets/physics/rocket-flight/rocket-flight.js';
 import {createRocketControlStep} from '../../engine/game/rocket-controls-kernel.mjs';
 import {createRocketFlightRuntime} from '../../engine/game/rocket-flight-runtime.mjs';
-import {createRocketRigidLayer} from '../../engine/game/rocket-rigid-layer.mjs';
+import {createRocketRigidLayer,applyRocketCutoffTemporalPolicy,acceptRocketPresentedIllumination} from '../../engine/game/rocket-rigid-layer.mjs';
 import {createRocketPadContacts,rocketContactCloud} from '../../engine/physics/rocket-pad-contacts.mjs';
 import {createRocketFlightSession} from '../../engine/game/rocket-flight-session.mjs';
 import {createRocketPlumeKernel} from '../../engine/effects/rocket-plume-kernel.mjs';
@@ -122,4 +122,5 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
       session.tick(nowMs,{active:!document.hidden&&document.hasFocus()});update();},dispose};
   }catch(error){try{dispose();}catch(cleanup){throw new AggregateError([error,cleanup],'Rocket world initialization failed');}throw error;}
 }
-window.EngineRocketWorld=Object.freeze({create:createRocketWorld,site:ROCKET_SITE});
+window.EngineRocketWorld=Object.freeze({create:createRocketWorld,site:ROCKET_SITE,
+  applyRocketCutoffTemporalPolicy,acceptRocketPresentedIllumination});
