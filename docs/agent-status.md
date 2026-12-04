@@ -2,6 +2,27 @@
 
 ## Goal And Release
 
+2026-12-04 Rocket research-only scheduler validation on RTX 3060 Ti:
+loopback `framePerf=1&gpuPassPerf=1&rocketReliefCompileFairnessQA=1`,
+1097x570 Ray/free, scale 2, stationary real Copernicus GLO-30 pad. Pair
+Trace waited 28.008 s (prior separate run 338.369 s) and compiled in
+9.293 s (prior 10.005 s); it ran between single-bank glassPrepare and
+glassExpand. Pair Direct Prepare waited 5.870 s; pair Direct Lighting
+waited 79.270 s and compiled in 120.099 s. Both banks reached ready without
+console errors. This verifies earlier admission, not a cache-controlled
+comparison of time-to-ready or a default policy change.
+
+Same-session median GPU frame rose from 29.03 ms (reflected single during
+pair compilation, p95 30.22) to 76.61 ms (ready pair schema 4, p95 77.94).
+Scene interval 77.25 ms and CPU 1.80 ms median on ready pair (120 samples).
+Atmosphere 9.04 -> 40.30 ms and Trace 6.42 -> 17.24 ms dominate the
+increase; Direct 6.29 -> 9.18, Glass 3.34 -> 5.44, Specular 2.23 -> 2.75 ms.
+Owned QA tab closed. Prioritize a fidelity-preserving Atmosphere/Trace
+optimization on authentic pair data; do not promote scheduler QA as an
+FPS fix. Worker `pair-trace-steps-b2856c59` timed out; its unintegrated
+fixture passed 3/5 checks and failed byte-equivalence checks. No GPU
+diagnostic dispatch or production change from that fixture.
+
 2026-12-04 same-session Rocket GLO-30 control, 1097x570 Ray/free, scale 2:
 publication changed active `single-point-v3` schema 3 to `point-pair-v3-v4`
 schema 4, reflections ready, without leaving the pad. Settled pair GPU
