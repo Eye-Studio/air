@@ -368,3 +368,14 @@ readiness with the 235440-byte DXIL hit; both QA windows were closed.
 This verifies earlier presentation and the escape switch, not visual parity,
 steady-state FPS or a fair canonical timing comparison (cache state not reset).
 The package was not published.
+
+## Selective PR #6 port, Vulkan negative control (2026-12-04)
+
+The optimized unbaked PR #6 port executable (code at `31727d8c6`, same code
+in `08b188cde` with public docs) ran on RTX 3060 Ti with `WGPU_BACKEND=vulkan`,
+existing staged assets and no preview overrides. No preview-present receipt
+was emitted; canonical present was 473 ms, Direct Prepare 8 ms, atmosphere
+7 ms, glass compose 5 ms, and specular compose 2 ms. The QA process closed
+and the pre-existing game process remained running. This verifies Vulkan
+exclusion from the Windows DX12 default on this executable. Driver caches
+were not controlled; the observation does not close Vulkan cold startup.
