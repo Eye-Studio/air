@@ -127,18 +127,82 @@ test('compile phase diagnostics attribute live DXC separately from embed validat
 
 test('embed identity guards cover source argv profile and compiler DLL digests', () => {
   const embedBody = section(
-    'fn orbit_glass_solar_embed_compiler_identity_match()',
+    'fn try_orbit_glass_solar_build_embed_hit(',
     'fn dxil_blob_from_bytes(',
   );
   assert.match(embedBody, /ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE_SHA256/);
   assert.match(embedBody, /ORBIT_GLASS_SOLAR_DXIL_EMBED_DXIL_SHA256/);
-  assert.match(embedBody, /ORBIT_GLASS_SOLAR_DXIL_EMBED_DXC_ARGS/);
-  assert.match(embedBody, /ORBIT_GLASS_SOLAR_DXIL_EMBED_DXCOMPILER_SHA256/);
-  assert.match(embedBody, /ORBIT_GLASS_SOLAR_DXIL_EMBED_DXIL_DLL_SHA256/);
-  assert.match(embedBody, /dxcompiler\.dll/);
-  assert.match(embedBody, /dxil\.dll/);
+  assert.match(embedBody, /orbit_glass_solar_embed_invocation_match/);
+  assert.match(embedBody, /phase=miss reason=invocation_argv/);
   assert.match(embedBody, /phase=miss reason=source_identity/);
+  const argvBody = section(
+    'fn orbit_glass_solar_embed_invocation_match(',
+    '#[cfg(all(windows, feature = "dx12"))]',
+  );
+  assert.match(argvBody, /ORBIT_GLASS_SOLAR_DXIL_EMBED_DXC_ARGS/);
   assert.match(embedBody, /phase=miss reason=compiler_identity/);
+  assert.match(embedBody, /orbit_glass_solar_embed_compiler_identity_match\(dxc_container\)/);
+  const identityBody = section(
+    'fn embed_compiler_identity_matches_pin(&self)',
+    '#[derive(Debug, Error)]',
+  );
+  assert.match(identityBody, /ORBIT_GLASS_SOLAR_DXIL_EMBED_DXCOMPILER_SHA256/);
+  assert.match(identityBody, /ORBIT_GLASS_SOLAR_DXIL_EMBED_DXIL_DLL_SHA256/);
+  assert.match(identityBody, /loader_compiler_dll/);
+  assert.match(identityBody, /loader_validator_dll/);
+  assert.match(identityBody, /embed_compiler_identity_verified/);
+  assert.match(identityBody, /self\._dxc\.is_none\(\)/);
+  assert.match(identityBody, /read_bounded_embed_dll/);
+  assert.match(identityBody, /AIR_DXIL_EMBED_MAX_COMPILER_DLL_BYTES/);
+  const boundedDllBody = section(
+    'fn read_bounded_embed_dll(',
+    '/// Trusted loader-owned path',
+  );
+  assert.match(boundedDllBody, /File::open/);
+  assert.match(boundedDllBody, /\.take\(max_bytes as u64 \+ 1\)/);
+  assert.doesNotMatch(boundedDllBody, /std::fs::read\(path\)/);
+  assert.doesNotMatch(identityBody, /AIR_DXC_DIRECTORY/);
+  assert.doesNotMatch(identityBody, /std::env::var/);
+});
+
+test('embed compiler identity binds to DxcContainer loader paths not AIR_DXC_DIRECTORY', () => {
+  const containerBody = section('pub(super) struct DxcContainer', 'impl DxcContainer {');
+  assert.match(containerBody, /loader_compiler_dll: Option<PathBuf>/);
+  assert.match(containerBody, /loader_validator_dll: Option<PathBuf>/);
+  const dynamicCtor = section(
+    'pub(super) fn get_dynamic_dxc_container(',
+    '/// Creates a [`DxcContainer`] that delegates to the statically-linked version of DXC.',
+  );
+  ordered(dynamicCtor, [
+    'canonical_loader_owned_dll_path(dxc_path.clone())',
+    'canonical_loader_owned_dll_path(dxil_path.clone())',
+    'DxcLib::new_dynamic(dxc_path)',
+    'DxcLib::new_dynamic(dxil_path)',
+    'loader_confirmed_dll_path(requested_compiler_dll, &dxc)',
+    'loader_confirmed_dll_path(requested_validator_dll, &dxil)',
+  ]);
+  assert.match(source, /fn loader_mapped_canonical_path\(&self\)/);
+  assert.doesNotMatch(
+    section('fn orbit_glass_solar_embed_compiler_identity_match(', 'fn orbit_glass_solar_embed_invocation_match('),
+    /AIR_DXC_DIRECTORY/,
+  );
+});
+
+test('dynamic DXC loader path binds mapped module to requested canonical path', () => {
+  assert.match(source, /fn loader_mapped_canonical_path_from_symbol\(/);
+  assert.match(source, /GetModuleHandleExW/);
+  assert.match(source, /GetModuleFileNameW/);
+  assert.match(source, /fn loader_confirmed_dll_path\(/);
+  assert.match(
+    source,
+    /let address = unsafe \{ symbol\.into_raw\(\) \}\s*\.as_raw_ptr\(\)/,
+  );
+  assert.doesNotMatch(source, /symbol\.into_raw\(\) \}\.cast\(\)/);
+  assert.match(source, /\(written as usize\) < wide\.len\(\)/);
+  assert.match(
+    source,
+    /if requested == mapped \{\s*Some\(mapped\)\s*\} else \{\s*None\s*\}/,
+  );
 });
 
 const ORBIT_GLASS_SOLAR_DXIL_WITNESS_PRIMARY_ENV = 'AIR_ORBIT_GLASS_SOLAR_DXIL_WITNESS_PRIMARY';

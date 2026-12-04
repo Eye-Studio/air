@@ -4,6 +4,7 @@ use std::num::NonZeroU64;
 use std::path::PathBuf;
 use std::io::Write;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::OnceLock;
 use std::time::Instant;
 use thiserror::Error;
 use windows::{
@@ -109,6 +110,22 @@ impl DxcLib {
         unsafe { crate::dx12::DynLib::new(lib_path).map(|lib| Self { lib }) }
     }
 
+    /// Canonical path of the module actually mapped for `DxcCreateInstance` (Windows dynamic DXC only).
+    #[cfg(windows)]
+    fn loader_mapped_canonical_path(&self) -> Option<PathBuf> {
+        type DxcCreateInstanceFn = unsafe extern "system" fn(
+            rclsid: *const windows_core::GUID,
+            riid: *const windows_core::GUID,
+            ppv: *mut *mut core::ffi::c_void,
+        ) -> windows_core::HRESULT;
+        let symbol: libloading::Symbol<DxcCreateInstanceFn> =
+            unsafe { self.lib.get(b"DxcCreateInstance\0") }.ok()?;
+        let address = unsafe { symbol.into_raw() }
+            .as_raw_ptr()
+            .cast::<core::ffi::c_void>();
+        loader_mapped_canonical_path_from_symbol(address)
+    }
+
     pub fn create_instance<T: DxcObj>(&self) -> Result<T, crate::DeviceError> {
         unsafe {
             type DxcCreateInstanceFn = unsafe extern "system" fn(
@@ -143,6 +160,7 @@ unsafe fn dxc_create_instance<T: DxcObj>(
 static DXC_INSTANCE_COUNTER: AtomicU64 = AtomicU64::new(1);
 
 const AIR_DXIL_EMBED_MAX_DXIL_BYTES: usize = 8 * 1024 * 1024;
+const AIR_DXIL_EMBED_MAX_COMPILER_DLL_BYTES: usize = 32 * 1024 * 1024;
 const AIR_DXIL_EXPORT_QA_MAX_DXIL_BYTES: usize = 8 * 1024 * 1024;
 const AIR_DXIL_EXPORT_QA_MAX_SOURCE_BYTES: usize = 8 * 1024 * 1024;
 const AIR_DXIL_EXPORT_QA_MAX_WRITES: usize = 1;
@@ -228,29 +246,96 @@ fn orbit_glass_solar_dxil_embed_sha256(bytes: &[u8]) -> [u8; 32] {
     digest.finalize().into()
 }
 
-#[cfg(all(windows, feature = "dx12"))]
-fn orbit_glass_solar_embed_compiler_identity_match() -> bool {
-    if !ORBIT_GLASS_SOLAR_DXIL_EMBED_ACTIVE {
-        return false;
+/// Fail-closed: only absolute canonical paths owned by the dynamic loader pair qualify.
+fn canonical_loader_owned_dll_path(path: PathBuf) -> Option<PathBuf> {
+    if !path.is_absolute() {
+        return None;
     }
-    let Some(directory) = std::env::var_os("AIR_DXC_DIRECTORY") else {
-        return false;
-    };
-    let directory = PathBuf::from(directory);
-    let compiler = directory.join("dxcompiler.dll");
-    let validator = directory.join("dxil.dll");
-    let compiler_bytes = match std::fs::read(&compiler) {
-        Ok(bytes) => bytes,
-        Err(_) => return false,
-    };
-    let validator_bytes = match std::fs::read(&validator) {
-        Ok(bytes) => bytes,
-        Err(_) => return false,
-    };
-    orbit_glass_solar_dxil_embed_sha256(&compiler_bytes)
-        == ORBIT_GLASS_SOLAR_DXIL_EMBED_DXCOMPILER_SHA256
-        && orbit_glass_solar_dxil_embed_sha256(&validator_bytes)
-            == ORBIT_GLASS_SOLAR_DXIL_EMBED_DXIL_DLL_SHA256
+    std::fs::canonicalize(path).ok()
+}
+
+#[cfg(windows)]
+fn loader_mapped_canonical_path_from_symbol(address: *const core::ffi::c_void) -> Option<PathBuf> {
+    use std::os::windows::ffi::OsStringExt;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetModuleHandleExW(
+            dw_flags: u32,
+            lp_module_name: *const core::ffi::c_void,
+            ph_module: *mut *mut core::ffi::c_void,
+        ) -> i32;
+        fn GetModuleFileNameW(
+            h_module: *mut core::ffi::c_void,
+            lp_filename: *mut u16,
+            n_size: u32,
+        ) -> u32;
+    }
+
+    const GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS: u32 = 0x0000_0004;
+    const GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT: u32 = 0x0000_0002;
+
+    if address.is_null() {
+        return None;
+    }
+    let mut module = std::ptr::null_mut();
+    let flags = GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT;
+    let ok = unsafe { GetModuleHandleExW(flags, address, &mut module) };
+    if ok == 0 || module.is_null() {
+        return None;
+    }
+
+    let mut wide = vec![0u16; 260];
+    loop {
+        let written =
+            unsafe { GetModuleFileNameW(module, wide.as_mut_ptr(), wide.len() as u32) };
+        if written == 0 {
+            return None;
+        }
+        if (written as usize) < wide.len() {
+            let path = PathBuf::from(std::ffi::OsString::from_wide(&wide[..written as usize]));
+            return std::fs::canonicalize(path).ok();
+        }
+        if wide.len() >= 32_768 {
+            return None;
+        }
+        wide.resize(wide.len() * 2, 0);
+    }
+}
+
+#[cfg(all(windows, feature = "dx12"))]
+fn read_bounded_embed_dll(path: &std::path::Path, max_bytes: usize) -> Option<Vec<u8>> {
+    use std::io::Read;
+
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut buf = Vec::new();
+    file.take(max_bytes as u64 + 1)
+        .read_to_end(&mut buf)
+        .ok()?;
+    if buf.is_empty() || buf.len() > max_bytes {
+        return None;
+    }
+    Some(buf)
+}
+
+/// Trusted loader-owned path: mapped module must match the requested absolute canonical path.
+#[cfg(windows)]
+fn loader_confirmed_dll_path(
+    requested_canonical: Option<PathBuf>,
+    loaded: &DxcLib,
+) -> Option<PathBuf> {
+    let requested = requested_canonical?;
+    let mapped = loaded.loader_mapped_canonical_path()?;
+    if requested == mapped {
+        Some(mapped)
+    } else {
+        None
+    }
+}
+
+#[cfg(all(windows, feature = "dx12"))]
+fn orbit_glass_solar_embed_compiler_identity_match(dxc_container: &DxcContainer) -> bool {
+    dxc_container.embed_compiler_identity_matches_pin()
 }
 
 #[cfg(all(windows, feature = "dx12"))]
@@ -335,7 +420,7 @@ fn try_orbit_glass_solar_build_embed_hit(
         );
         return None;
     }
-    if !orbit_glass_solar_embed_compiler_identity_match() {
+    if !orbit_glass_solar_embed_compiler_identity_match(dxc_container) {
         log::debug!(
             target: "air::dxil_embed",
             "air_dxil_embed phase=miss reason=compiler_identity"
@@ -686,12 +771,56 @@ pub(super) struct DxcContainer {
     utils: Dxc::IDxcUtils,
     validator: Option<Dxc::IDxcValidator>,
     instance_id: NonZeroU64,
+    /// Absolute canonical `dxcompiler.dll` path used for this dynamic pair; unset for static DXC.
+    loader_compiler_dll: Option<PathBuf>,
+    /// Absolute canonical `dxil.dll` path used for this dynamic pair; unset for static DXC.
+    loader_validator_dll: Option<PathBuf>,
+    /// Cached embed pin digest check for the loader-owned DLL pair (once per container).
+    #[cfg(all(windows, feature = "dx12"))]
+    embed_compiler_identity_verified: OnceLock<bool>,
     // Has to be held onto for the lifetime of the device otherwise shaders will fail to compile.
     // Only needed when using dynamic linking.
     _dxc: Option<DxcLib>,
     // Also Has to be held onto for the lifetime of the device otherwise shaders will fail to validate.
     // Only needed when using dynamic linking.
     _dxil: Option<DxcLib>,
+}
+
+impl DxcContainer {
+    #[cfg(all(windows, feature = "dx12"))]
+    fn embed_compiler_identity_matches_pin(&self) -> bool {
+        if self._dxc.is_none() || self._dxil.is_none() || self.validator.is_none() {
+            return false;
+        }
+        let (Some(compiler_path), Some(validator_path)) =
+            (&self.loader_compiler_dll, &self.loader_validator_dll)
+        else {
+            return false;
+        };
+        if !compiler_path.is_absolute() || !validator_path.is_absolute() {
+            return false;
+        }
+        *self.embed_compiler_identity_verified.get_or_init(|| {
+            let compiler_bytes = match read_bounded_embed_dll(
+                compiler_path,
+                AIR_DXIL_EMBED_MAX_COMPILER_DLL_BYTES,
+            ) {
+                Some(bytes) => bytes,
+                None => return false,
+            };
+            let validator_bytes = match read_bounded_embed_dll(
+                validator_path,
+                AIR_DXIL_EMBED_MAX_COMPILER_DLL_BYTES,
+            ) {
+                Some(bytes) => bytes,
+                None => return false,
+            };
+            orbit_glass_solar_dxil_embed_sha256(&compiler_bytes)
+                == ORBIT_GLASS_SOLAR_DXIL_EMBED_DXCOMPILER_SHA256
+                && orbit_glass_solar_dxil_embed_sha256(&validator_bytes)
+                    == ORBIT_GLASS_SOLAR_DXIL_EMBED_DXIL_DLL_SHA256
+        })
+    }
 }
 
 #[derive(Debug, Error)]
@@ -706,6 +835,9 @@ pub(super) fn get_dynamic_dxc_container(
     dxc_path: PathBuf,
     dxil_path: PathBuf,
 ) -> Result<DxcContainer, GetDynamicDXCContainerError> {
+    let requested_compiler_dll = canonical_loader_owned_dll_path(dxc_path.clone());
+    let requested_validator_dll = canonical_loader_owned_dll_path(dxil_path.clone());
+
     let dxc = DxcLib::new_dynamic(dxc_path)
         .map_err(|e| GetDynamicDXCContainerError::FailedToLoad("dxcompiler.dll", e))?;
 
@@ -716,11 +848,24 @@ pub(super) fn get_dynamic_dxc_container(
     let utils = dxc.create_instance::<Dxc::IDxcUtils>()?;
     let validator = dxil.create_instance::<Dxc::IDxcValidator>()?;
 
+    #[cfg(windows)]
+    let loader_compiler_dll = loader_confirmed_dll_path(requested_compiler_dll, &dxc);
+    #[cfg(windows)]
+    let loader_validator_dll = loader_confirmed_dll_path(requested_validator_dll, &dxil);
+    #[cfg(not(windows))]
+    let loader_compiler_dll = None;
+    #[cfg(not(windows))]
+    let loader_validator_dll = None;
+
     Ok(DxcContainer {
         compiler,
         utils,
         validator: Some(validator),
         instance_id: next_dxc_instance_id(),
+        loader_compiler_dll,
+        loader_validator_dll,
+        #[cfg(all(windows, feature = "dx12"))]
+        embed_compiler_identity_verified: OnceLock::new(),
         _dxc: Some(dxc),
         _dxil: Some(dxil),
     })
@@ -751,6 +896,10 @@ pub(super) fn get_static_dxc_container() -> Result<DxcContainer, crate::DeviceEr
                 utils,
                 validator: None,
                 instance_id: next_dxc_instance_id(),
+                loader_compiler_dll: None,
+                loader_validator_dll: None,
+                #[cfg(all(windows, feature = "dx12"))]
+                embed_compiler_identity_verified: OnceLock::new(),
                 _dxc: None,
                 _dxil: None,
             })
@@ -1014,5 +1163,20 @@ mod dxil_embed_tests {
     #[test]
     fn export_qa_allows_one_write_per_process() {
         assert_eq!(AIR_DXIL_EXPORT_QA_MAX_WRITES, 1);
+    }
+
+    #[test]
+    fn loader_owned_dll_path_rejects_relative_and_nonexistent_absolute() {
+        assert!(canonical_loader_owned_dll_path(PathBuf::from("dxcompiler.dll")).is_none());
+        assert!(canonical_loader_owned_dll_path(PathBuf::from("dxil.dll")).is_none());
+        let missing = PathBuf::from(r"C:\air-nonexistent-dxc-embed-identity\dxcompiler.dll");
+        if missing.is_absolute() {
+            assert!(canonical_loader_owned_dll_path(missing).is_none());
+        }
+    }
+
+    #[test]
+    fn embed_compiler_dll_read_cap_matches_pinned_contract_headroom() {
+        assert!(AIR_DXIL_EMBED_MAX_COMPILER_DLL_BYTES >= 14_316_920);
     }
 }

@@ -134,7 +134,7 @@ Glass-only port from packed-light-shadow-release; **not** bundled with
 | `AIR_DXIL_EMBED_QA=1` | Runtime opt-in; exact spelling; unset/0 → live DXC only. |
 | `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE=<abs-export-dir>` | Build-time only on **Windows + `dx12` feature**; verified sink → `include_bytes!` in `OUT_DIR` via Node exporter. Unset, empty, non-Windows, or non-DX12 builds write the inactive Rust stub in `build.rs` with **no Node requirement**. |
 | Stock seam | `glassSolarLighting` / `glassMain` / `cs_6_7`; pin schema `orbit-glass-solar-dxil-pin-v0`. |
-| Identity | Pinned HLSL/DXIL SHA256, full DXC argv, `AIR_DXC_DIRECTORY` `dxcompiler.dll` + `dxil.dll` digests (`tools/helpers/orbit-glass-solar-dxil-embed-contract.json`). |
+| Identity | Pinned HLSL/DXIL SHA256, full DXC argv, and SHA256 of the **loader-confirmed** dynamic `dxcompiler.dll` + `dxil.dll` pair in `DxcContainer`. At dynamic load, requested paths are canonicalized first; `GetModuleHandleExW` / `GetModuleFileNameW` on `DxcCreateInstance` must resolve the same canonical paths or identity stays unset (fail closed). Bounded DLL reads (≤32 MiB each) run only on an embed hit attempt. Digests must match `tools/helpers/orbit-glass-solar-dxil-embed-contract.json`. Static DXC, FXC, relative paths, mapping mismatch, or digest drift → `phase=miss reason=compiler_identity`. **Embed does not read `AIR_DXC_DIRECTORY`.** |
 | Miss path | Any guard failure, validator miss, or DXIL blob reconstruction miss → log `phase=miss` and unchanged live `compile_dxc`; no runtime `.dxil` file reads. |
 
 **Bounded CPU checks (this port):**
@@ -154,9 +154,10 @@ No `cargo build`, GPU PSO timing, or frame images in this assignment.
 
 **Release caveat:** coordinator / CI default `cargo` graphs must not depend on Node for
 `wgpu-hal` embed export; only opt-in Windows DX12 builds with an explicit verified
-`AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE` invoke the exporter. Runtime QA still needs
-matching `AIR_DXC_DIRECTORY` DLL digests when the embed is active; assembly/Naga success
-does not prove DX12 PSO reuse or Orbit glass frame parity.
+`AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE` invoke the exporter. Runtime embed QA still
+requires the same pinned DLL digests on the **instance’s loaded dynamic DXC pair**
+(autodiscovered SDK or explicit `AIR_DXC_DIRECTORY` at instance setup only); assembly/Naga
+success does not prove DX12 PSO reuse or Orbit glass frame parity.
 
 ### Build-only no-debug DXIL witness (opt-in, debug contract unchanged)
 
@@ -165,7 +166,7 @@ does not prove DX12 PSO reuse or Orbit glass frame parity.
 | `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT=nodebug` | Selects `tools/helpers/orbit-glass-solar-dxil-embed-nodebug-contract.json`; unset or `debug` keeps the existing `-Zi`/`-Od` pin. Any other spelling fails the exporter. |
 | `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE=<abs-export-dir>` | Same as debug: one verified three-artifact sink per build; witness bytes stay outside Git. |
 | Pin | HLSL **117368** B / `ad02b584…1c8ab2` and DLL digests match debug; DXIL **235440** B / `359e823d…6784e6`; argv is debug minus `-Zi` and `-Od`. |
-| Runtime | Unchanged: still `AIR_DXIL_EMBED_QA=1` + argv/DLL identity guards in `shader_compilation.rs`. |
+| Runtime | Unchanged: still `AIR_DXIL_EMBED_QA=1` + argv/loader-owned DLL identity guards in `shader_compilation.rs` (export pin JSON may still record `AIR_DXC_DIRECTORY` when set). |
 
 **Witness checks (coordinator, not run here):**
 
@@ -297,9 +298,16 @@ redistribution clearance or store delivery is implied. Not publication-ready.
 An additional run of that package left `AIR_DXC_DIRECTORY` and
 `WGPU_DX12_COMPILER` unset while keeping the embed opt-in on. Native discovery
 requested the same SDK 10.0.26100.0 x64 pair as the pinned run, but the embed
-logged `miss reason=compiler_identity`, because its hash check reads only
-the explicit environment directory. Normal DXC completed the stage in 9335 ms
-and both compositions reached readiness. To admit embedded bytecode without
-player environment setup, tie the identity check to the compiler/validator pair
-owned by the dynamic DXC loader. Preserve hash matching, validation, and fallback
-for unverified identities. This run does not cover machines without DXC.
+logged `miss reason=compiler_identity` on the pre-fix build (requested path only,
+no mapped-module confirmation). Normal DXC completed the stage in 9335 ms and both
+compositions reached readiness. The port now binds identity to loader-confirmed
+canonical paths with hash matching, validation, and live-DXC fallback when mapping
+or digests do not match. This run does not cover machines without DXC.
+
+With loader-confirmed identity in a new dev/Jolt executable, the same
+auto-discovered SDK pair produced a 235440-byte embed hit without
+`AIR_DXC_DIRECTORY` or `WGPU_DX12_COMPILER`. On RTX 3060 Ti/DX12 with
+`WGPU_DEBUG=0`, glass solar was ready in 319 ms and both compositions were
+ready. Windows Cargo check/build and all 24 focused Node tests passed with
+the four live export witnesses. This run reused staged assets; the updated
+optimized package and a different DXC pair have not been tested.
