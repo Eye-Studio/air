@@ -123,6 +123,10 @@ Hard проверяет видимость выбранного направле
 
 Лимиты: filehost/ETOPO fallback и тонкий streaming — отдельные runtime gates; полный глобальный LOD/imagery parity не утверждается. Не публиковать адреса LAN/учётки ключей.
 
+### Повтор HTTP-кэша fine relief ETOPO60 {#fine-relief-http-cache-retry}
+
+Уточняющий рельеф 60″ из [загрузчика](engine/terrain/fine-relief-loader.mjs) проверяет manifest и `.airtile` по размеру и SHA-256. Если ответ HTTP 404 при `cache: force-cache`, тот же путь один раз запрашивается с `cache: reload`. Лимит передачи, SHA-256, 30‑секундный deadline и отмена `AbortSignal` сохраняются; ошибки целостности, другие коды HTTP и повторный 404 после `reload` не приводят к дополнительным запросам. Это не кнопка `#terrainRetryBtn` и не повтор индекса NASA BMNG/JPEG.
+
 ## Вода {#water}
 
 Назначение: поверхность озера и погода волн; диэлектрик water/glass в трассировке.
