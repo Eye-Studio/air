@@ -12,9 +12,10 @@ import {createPointRelief,composePointReliefCamera} from '../engine/terrain/poin
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {decodeHalf} from './helpers/half-float.mjs';
 
-export const HARNESS_REVISION = 'rocket-glo30-atmosphere-pair-ab-v2-dawn-counts';
+export const HARNESS_REVISION = 'rocket-glo30-atmosphere-pair-ab-v2-dawn-limiter';
 export const DIAGNOSTIC_MODE = 'diagnostic';
-export const SCOPE = 'Exact shared atmosphereMain on verified Copernicus 2879/2880 pair vs same-position single-point-v3 actor tile + ETOPO parent; tiny deterministic controls; alternating pair/single timestamps on one D3D12 device. Optional Dawn trace-count diagnostic copies canonical intersectGlobalReliefDistance instrumentation (native/tools/assemble-shaders.mjs AIR_QA_ATMOSPHERE_TRACE_COUNTS) into separate pipelines; counts write fxColor binding only in diagnostic dispatch, never timed HDR. Not browser FPS, HDR gate, or native parity.';
+export const DIAGNOSTIC_LIMITER_MODE = 'diagnostic-limiter';
+export const SCOPE = 'Exact shared atmosphereMain on verified Copernicus 2879/2880 pair vs same-position single-point-v3 actor tile + ETOPO parent; tiny deterministic controls; alternating pair/single timestamps on one D3D12 device. Optional Dawn trace-count diagnostic copies canonical intersectGlobalReliefDistance instrumentation (native/tools/assemble-shaders.mjs AIR_QA_ATMOSPHERE_TRACE_COUNTS) into separate pipelines; optional limiter-counter diagnostic instruments the same intersect loop only (trace.z/rdLen vs abs(f)/rate*factor partition, retry branch) on untimed pipelines writing fxColor. Not browser FPS, HDR gate, or native parity.';
 
 /** Matches assemble-shaders.mjs AIR_QA_ATMOSPHERE_TRACE_COUNTS anchors (fail closed on drift). */
 export const TRACE_COUNT_COLOR_STORE = '  textureStore(fxColor, pixel, vec4f(color, 1.0));';
@@ -28,7 +29,27 @@ var<private> qaTraceSteps: u32;
 var<private> qaTraceInside: u32;
 var<private> qaTraceCaps: u32;
 `;
+/** Step limiter partition anchors in intersectGlobalReliefDistance (fail closed on drift). */
+export const LIMITER_STEP_T = '    let stepT = min(abs(f) / rate * factor, trace.z / rdLen);';
+export const LIMITER_STEP_T_INSTRUMENTED = `    let qaLimitZ = trace.z / rdLen;
+    let qaLimitRate = abs(f) / rate * factor;
+    let stepT = min(qaLimitRate, qaLimitZ);
+    qaLimiterZSteps += select(0u, 1u, qaLimitZ <= qaLimitRate);
+    qaLimiterRateSteps += select(0u, 1u, qaLimitRate < qaLimitZ);`;
+export const LIMITER_RETRY_CONTINUE = `      retryConservative = true;
+      continue;`;
+export const LIMITER_RETRY_INSTRUMENTED = `      qaLimiterRetries += 1u;
+      retryConservative = true;
+      continue;`;
+export const LIMITER_DIAGNOSTIC_STORE =
+  '  textureStore(fxColor, pixel, vec4f(f32(qaLimiterQueries), f32(qaLimiterZSteps), f32(qaLimiterRateSteps), f32(qaLimiterRetries)));';
+export const LIMITER_PRIVATE_VARS = `var<private> qaLimiterQueries: u32;
+var<private> qaLimiterZSteps: u32;
+var<private> qaLimiterRateSteps: u32;
+var<private> qaLimiterRetries: u32;
+`;
 const TRACE_STEP_LIMIT_MAX = 2048;
+const LIMITER_HALF_EXACT_MAX = 2048;
 
 const R = 6371000, RAD = Math.PI / 180;
 const WEST_X = 2879, EAST_X = 2880, REGION_Y = 1072;
@@ -220,6 +241,44 @@ export function instrumentAtmosphereTraceCounts(code, functionRange) {
   return TRACE_COUNT_PRIVATE_VARS + code.replace(trace, traced).replace(store, TRACE_COUNT_DIAGNOSTIC_STORE);
 }
 
+/**
+ * Limiter-only diagnostic: query count plus per-iteration min(step) partition and retry continues.
+ * Does not touch globalReliefTraceSample (no duplicate terrain ops).
+ */
+export function instrumentAtmosphereLimiterCounts(code, functionRange) {
+  if (typeof functionRange !== 'function') throw TypeError('functionRange required');
+  const trace = functionRange(code, 'intersectGlobalReliefDistance').text;
+  const loop = TRACE_COUNT_LOOP;
+  const store = TRACE_COUNT_COLOR_STORE;
+  if (trace.split(loop).length !== 2 || trace.split(LIMITER_STEP_T).length !== 2
+      || trace.split(LIMITER_RETRY_CONTINUE).length !== 2 || code.split(store).length !== 2) {
+    throw Error('Atmosphere limiter count anchors changed');
+  }
+  const traced = trace
+    .replace(TRACE_COUNT_TRACE_MISS_LET, '  qaLimiterQueries += 1u;\n  let miss = -1.0;')
+    .replace(LIMITER_STEP_T, LIMITER_STEP_T_INSTRUMENTED)
+    .replace(LIMITER_RETRY_CONTINUE, LIMITER_RETRY_INSTRUMENTED);
+  return LIMITER_PRIVATE_VARS + code.replace(trace, traced).replace(store, LIMITER_DIAGNOSTIC_STORE);
+}
+
+export function stripAtmosphereLimiterCounts(code, functionRange) {
+  if (typeof functionRange !== 'function') throw TypeError('functionRange required');
+  if (!code.startsWith(LIMITER_PRIVATE_VARS)) throw Error('Limiter instrumentation header missing');
+  let stripped = code.slice(LIMITER_PRIVATE_VARS.length);
+  if (stripped.split(LIMITER_DIAGNOSTIC_STORE).length !== 2) throw Error('Limiter diagnostic store missing');
+  stripped = stripped.replace(LIMITER_DIAGNOSTIC_STORE, TRACE_COUNT_COLOR_STORE);
+  const trace = functionRange(stripped, 'intersectGlobalReliefDistance').text;
+  if (trace.split(LIMITER_STEP_T_INSTRUMENTED).length !== 2
+      || trace.split(LIMITER_RETRY_INSTRUMENTED).length !== 2) {
+    throw Error('Limiter instrumentation body missing');
+  }
+  const restored = trace
+    .replace('  qaLimiterQueries += 1u;\n  let miss = -1.0;', TRACE_COUNT_TRACE_MISS_LET)
+    .replace(LIMITER_STEP_T_INSTRUMENTED, LIMITER_STEP_T)
+    .replace(LIMITER_RETRY_INSTRUMENTED, LIMITER_RETRY_CONTINUE);
+  return stripped.replace(trace, restored);
+}
+
 export function validateTraceCountTuple(queries, steps, inside, caps) {
   for (const [name, value] of [['queries', queries], ['steps', steps], ['inside', inside], ['caps', caps]]) {
     assert.ok(Number.isFinite(value), `${name} must be finite`);
@@ -228,6 +287,32 @@ export function validateTraceCountTuple(queries, steps, inside, caps) {
   assert.ok(steps < TRACE_STEP_LIMIT_MAX, 'steps out of range');
   assert.ok(inside <= steps, 'inside cannot exceed steps');
   assert.ok(caps <= queries, 'caps cannot exceed queries');
+}
+
+function assertLimiterHalfExact(name, value) {
+  assert.ok(value >= 0 && value <= LIMITER_HALF_EXACT_MAX && value === Math.trunc(value),
+    `${name} must be a non-negative integer representable in rgba16float`);
+}
+
+export function validateLimiterCountTuple(queries, zSteps, rateSteps, retries) {
+  for (const [name, value] of [['queries', queries], ['zSteps', zSteps], ['rateSteps', rateSteps], ['retries', retries]]) {
+    assert.ok(Number.isFinite(value), `${name} must be finite`);
+    assert.ok(value >= 0 && value === Math.trunc(value), `${name} must be a non-negative integer`);
+    assertLimiterHalfExact(name, value);
+  }
+  const steps = zSteps + rateSteps;
+  assert.ok(steps <= queries * TRACE_STEP_LIMIT_MAX, 'limiter step partition out of range');
+  assert.ok(retries <= steps, 'retries cannot exceed loop steps');
+}
+
+export function validateLimiterAggregate(stats) {
+  const { queryTotal, zStepTotal, rateStepTotal, retryTotal } = stats;
+  assert.ok(Number.isInteger(queryTotal) && Number.isInteger(zStepTotal)
+    && Number.isInteger(rateStepTotal) && Number.isInteger(retryTotal));
+  assert.equal(zStepTotal + rateStepTotal, stats.stepPartitionTotal,
+    'limiter z/rate partition must sum to loop steps');
+  assert.ok(retryTotal <= stats.stepPartitionTotal, 'aggregate retries cannot exceed loop steps');
+  if (queryTotal > 0) assert.ok(stats.stepPartitionTotal > 0, 'limiter steps required when queries fire');
 }
 
 function isActivePixel(x, y, i) {
@@ -244,6 +329,23 @@ function readCountPixel(raw, i) {
   const [queries, steps, inside, caps] = channels;
   validateTraceCountTuple(queries, steps, inside, caps);
   return { queries, steps, inside, caps };
+}
+
+function readLimiterCountPixel(raw, i) {
+  const channels = [];
+  for (let c = 0; c < 4; c++) {
+    const half = raw.readUInt16LE(i * 8 + c * 2);
+    if (half === POISON) return null;
+    const decoded = decodeHalf(half);
+    if (!Number.isFinite(decoded) || decoded < 0 || decoded !== Math.trunc(decoded)
+        || decoded > LIMITER_HALF_EXACT_MAX) {
+      throw Error('limiter half channel overflow or saturation');
+    }
+    channels.push(decoded);
+  }
+  const [queries, zSteps, rateSteps, retries] = channels;
+  validateLimiterCountTuple(queries, zSteps, rateSteps, retries);
+  return { queries, zSteps, rateSteps, retries, stepPartitionTotal: zSteps + rateSteps };
 }
 
 export function summarizeDiagnosticReadback(raw, control) {
@@ -283,6 +385,47 @@ export function summarizeDiagnosticReadback(raw, control) {
 
 export function diagnosticCaptureArtifactKey(controlId, arm) {
   return `${captureArtifactKey(controlId, arm)}__trace-counts`;
+}
+
+export function diagnosticLimiterCaptureArtifactKey(controlId, arm) {
+  return `${captureArtifactKey(controlId, arm)}__limiter-counts`;
+}
+
+export function summarizeDiagnosticLimiterReadback(raw, control) {
+  let active = 0, touched = 0, poisoned = 0, queryTotal = 0, zStepTotal = 0, rateStepTotal = 0, retryTotal = 0;
+  let stepPartitionTotal = 0, maxQueries = 0, offMissZero = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, on = isActivePixel(x, y, i);
+    if (!on) {
+      for (let c = 0; c < 4; c++) if (raw.readUInt16LE(i * 8 + c * 2) === POISON) poisoned++;
+      continue;
+    }
+    active++;
+    const sample = readLimiterCountPixel(raw, i);
+    if (!sample) continue;
+    const { queries, zSteps, rateSteps, retries } = sample;
+    if (!control.enableAtmosphere) {
+      assert.equal(queries, 0, `${control.id} atmosphere-off active pixel must not emit limiter counts`);
+      assert.equal(zSteps, 0);
+      assert.equal(rateSteps, 0);
+      assert.equal(retries, 0);
+      offMissZero++;
+      continue;
+    }
+    touched += queries > 0 ? 1 : 0;
+    queryTotal += queries;
+    zStepTotal += zSteps;
+    rateStepTotal += rateSteps;
+    retryTotal += retries;
+    stepPartitionTotal += zSteps + rateSteps;
+    maxQueries = Math.max(maxQueries, queries);
+  }
+  const stats = {
+    active, touched, poisoned, queryTotal, zStepTotal, rateStepTotal, retryTotal, stepPartitionTotal,
+    maxQueries, offMissZero,
+  };
+  validateLimiterAggregate(stats);
+  return stats;
 }
 
 function makeSceneBindGroup(device, layout, sceneEntries, sceneOwner, uniform, whiteView, arrayView, sampler) {
@@ -346,7 +489,10 @@ export async function run(argv) {
   const [dawn, output, mode] = argv;
   if (!dawn || !output || !isAbsolute(dawn) || !isAbsolute(output)) throw Error('Absolute Dawn module and output required');
   const diagnosticCounts = mode === DIAGNOSTIC_MODE;
-  if (mode !== undefined && mode !== DIAGNOSTIC_MODE) throw Error(`Unknown mode ${mode}; use ${DIAGNOSTIC_MODE}`);
+  const diagnosticLimiter = mode === DIAGNOSTIC_LIMITER_MODE;
+  if (mode !== undefined && mode !== DIAGNOSTIC_MODE && mode !== DIAGNOSTIC_LIMITER_MODE) {
+    throw Error(`Unknown mode ${mode}; use ${DIAGNOSTIC_MODE} or ${DIAGNOSTIC_LIMITER_MODE}`);
+  }
   const worktree = fileURLToPath(new URL('..', import.meta.url));
   const assetRoot = process.env.AIR_POINT_PAIR_UNION_ROOT;
   if (!assetRoot) throw Error('Set AIR_POINT_PAIR_UNION_ROOT to rocket-pad-point-relief root');
@@ -404,6 +550,7 @@ export async function run(argv) {
       const singlePipeline = await compile(singleCode, 'single-atmosphere');
       const range = root.EngineWgslModuleSelector.functionRange;
       let pairDiagPipeline = null, singleDiagPipeline = null;
+      let pairLimiterPipeline = null, singleLimiterPipeline = null;
       if (diagnosticCounts) {
         const pairDiagCode = instrumentAtmosphereTraceCounts(pairCode, range);
         const singleDiagCode = instrumentAtmosphereTraceCounts(singleCode, range);
@@ -415,6 +562,20 @@ export async function run(argv) {
         await save('single-atmosphere-trace-counts.wgsl', singleDiagCode);
         pairDiagPipeline = await compile(pairDiagCode, 'pair-atmosphere-trace-counts');
         singleDiagPipeline = await compile(singleDiagCode, 'single-atmosphere-trace-counts');
+      }
+      if (diagnosticLimiter) {
+        const pairLimiterCode = instrumentAtmosphereLimiterCounts(pairCode, range);
+        const singleLimiterCode = instrumentAtmosphereLimiterCounts(singleCode, range);
+        assert.notEqual(pairLimiterCode, pairCode);
+        assert.notEqual(singleLimiterCode, singleCode);
+        assert.equal(stripAtmosphereLimiterCounts(pairLimiterCode, range), pairCode);
+        assert.equal(stripAtmosphereLimiterCounts(singleLimiterCode, range), singleCode);
+        assert.equal(createHash('sha256').update(pairCode).digest('hex'), pairBaselineSha);
+        assert.equal(createHash('sha256').update(singleCode).digest('hex'), singleBaselineSha);
+        await save('pair-atmosphere-limiter-counts.wgsl', pairLimiterCode);
+        await save('single-atmosphere-limiter-counts.wgsl', singleLimiterCode);
+        pairLimiterPipeline = await compile(pairLimiterCode, 'pair-atmosphere-limiter-counts');
+        singleLimiterPipeline = await compile(singleLimiterCode, 'single-atmosphere-limiter-counts');
       }
       const compileMs = performance.now() - compileStarted;
       const white = own(device.createTexture({ size: [1, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }));
@@ -443,6 +604,8 @@ export async function run(argv) {
       const timingsByControl = Object.fromEntries(FRAME_CONTROLS.map(c => [c.id, { pair: [], single: [] }]));
       const captures = {};
       const traceCountStats = diagnosticCounts
+        ? Object.fromEntries(FRAME_CONTROLS.map(c => [c.id, { pair: null, single: null }])) : null;
+      const limiterCountStats = diagnosticLimiter
         ? Object.fromEntries(FRAME_CONTROLS.map(c => [c.id, { pair: null, single: null }])) : null;
       for (const control of FRAME_CONTROLS) {
         frame.enableAtmosphere = control.enableAtmosphere;
@@ -536,6 +699,48 @@ export async function run(argv) {
           assert.equal(stats.offMissZero, stats.active, `${id} active pixels must stay at zero trace counts`);
         }
       }
+      if (diagnosticLimiter) {
+        for (const control of FRAME_CONTROLS) {
+          frame.enableAtmosphere = control.enableAtmosphere;
+          writeFrameUniforms(root, device, uniform, view, frame);
+          seedTargets(device, contract, textures, control, poison);
+          for (const arm of ['pair', 'single']) {
+            const relief = arm === 'pair' ? context.relief.pair : context.relief.single;
+            sceneOwner.uploadGlobalRelief(relief.gpuPacket(R, reliefFrame));
+            sceneOwner.updateGlobalReliefPointFrame(relief.pointFrames(reliefFrame));
+            const pipeline = arm === 'pair' ? pairLimiterPipeline : singleLimiterPipeline;
+            const encoder = device.createCommandEncoder({ label: `diag-limiter/${control.id}/${arm}` });
+            const pass = encoder.beginComputePass({ label: `limiter-counts/${control.id}/${arm}` });
+            pass.setPipeline(pipeline);
+            pass.setBindGroup(0, sceneGroupStatic);
+            pass.setBindGroup(1, targets);
+            pass.dispatchWorkgroups(Math.ceil(VIEW_W / 8), Math.ceil(VIEW_H / 8));
+            pass.end();
+            const read = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+            encoder.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: W * 8 }, [W, H]);
+            device.queue.submit([encoder.finish()]);
+            await read.mapAsync(GPUMapMode.READ);
+            const raw = Buffer.from(read.getMappedRange().slice(0));
+            read.unmap();
+            const stats = summarizeDiagnosticLimiterReadback(raw, control);
+            const key = diagnosticLimiterCaptureArtifactKey(control.id, arm);
+            limiterCountStats[control.id][arm] = stats;
+            await save(key + '.bin', raw);
+            await save(key + '-stats.json', JSON.stringify(stats));
+          }
+        }
+        const resolvedOnPair = limiterCountStats['resolved-on'].pair;
+        const resolvedOnSingle = limiterCountStats['resolved-on'].single;
+        assert.ok(resolvedOnPair?.queryTotal > 0 && resolvedOnPair.stepPartitionTotal > 0, 'pair limiter telemetry missing');
+        assert.ok(resolvedOnSingle?.queryTotal > 0 && resolvedOnSingle.stepPartitionTotal > 0, 'single limiter telemetry missing');
+        assert.equal(resolvedOnPair.queryTotal, resolvedOnSingle.queryTotal, 'pair/single must share query total');
+        assert.equal(limiterCountStats['resolved-off'].pair.queryTotal, 0);
+        assert.equal(limiterCountStats['resolved-off'].single.queryTotal, 0);
+        for (const id of ['resolved-off', 'miss-off']) {
+          const stats = limiterCountStats[id].pair;
+          assert.equal(stats.offMissZero, stats.active, `${id} active pixels must stay at zero limiter counts`);
+        }
+      }
       for (const control of FRAME_CONTROLS) {
         for (const arm of ['pair', 'single']) {
           assert.ok(captures[captureArtifactKey(control.id, arm)], `missing capture ${control.id}/${arm}`);
@@ -591,9 +796,10 @@ export async function run(argv) {
         preflight, compileMs, pairSingleDiff, maxHalfDelta, enabledChanged, missEnabledChanged, missResolvedDiff,
         cameraHeight, timingMs,
         controls: FRAME_CONTROLS.map(c => c.id), errors,
-        diagnosticCounts, traceCountStats,
+        diagnosticCounts, traceCountStats, diagnosticLimiter, limiterCountStats,
         baselineShaderSha256: { pair: pairBaselineSha, single: singleBaselineSha },
-        ordinaryAccepted: false, performanceAccepted: false, visualAccepted: false, traceCountsAccepted: false,
+        ordinaryAccepted: false, performanceAccepted: false, visualAccepted: false,
+        traceCountsAccepted: false, limiterCountsAccepted: false,
       };
     } catch (e) { failure = e; }
     const cleanup = [];
@@ -616,7 +822,7 @@ export async function run(argv) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   run(process.argv.slice(2)).then(r => console.log(JSON.stringify({
     passed: r.executionPassed, harnessRevision: HARNESS_REVISION, diagnosticCounts: r.diagnosticCounts,
-    pairSingleDiff: r.pairSingleDiff, maxHalfDelta: r.maxHalfDelta, timingMs: r.timingMs, compileMs: r.compileMs,
-    traceCountStats: r.traceCountStats,
+    diagnosticLimiter: r.diagnosticLimiter, pairSingleDiff: r.pairSingleDiff, maxHalfDelta: r.maxHalfDelta,
+    timingMs: r.timingMs, compileMs: r.compileMs, traceCountStats: r.traceCountStats, limiterCountStats: r.limiterCountStats,
   }))).catch(e => { console.error(e); process.exitCode = 1; });
 }

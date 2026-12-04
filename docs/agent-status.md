@@ -2,6 +2,20 @@
 
 ## Goal And Release
 
+2026-12-04 Dawn limiter readback, same real paired Rocket terrain and
+small 72-resolved-pixel control. Both arms issued 864 queries. Pair:
+30,880 rate-limited iterations, zero distance-cap-limited, 15,440
+overrelax rejection events. Single: 6,436 rate-limited, 570
+distance-cap-limited, 3,332 rejections. Partitions exactly match the
+separate count run. Uninstrumented dispatch medians 10.879/4.129 ms
+(pair/single, four samples); readback half words matched in this fixture.
+No loop-cap exhaustion in paired trace-count run. For these rays, removing
+the point-support distance cap would not address the extra work. Next
+ablate repeated overrelax retries in lab-only pair Atmosphere, preserving
+safe step and nearest occluder; require horizon/HDR controls and timed
+uninstrumented comparisons before any runtime promotion. Report:
+`D:/AirBmngSeamQA/rocket-atmosphere-ab-limiter-20261204/report.json`.
+
 2026-12-04 isolated Dawn D3D12 Rocket Atmosphere dispatch (`a7cdb52f7`):
 verified GLO-30 2879/2880 and ETOPO fine parent, 24x6 dispatch with 72
 resolved pixels, shared device/targets and alternating arm order. Four

@@ -5,11 +5,14 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {
-  HARNESS_REVISION, SCOPE, DIAGNOSTIC_MODE, FRAME_CONTROLS, REPLICATE_COUNT, loadPointTile,
+  HARNESS_REVISION, SCOPE, DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, FRAME_CONTROLS, REPLICATE_COUNT, loadPointTile,
   loadPadReliefContext, preflightPadContext, run, captureArtifactKey, diagnosticCaptureArtifactKey,
-  buildFiniteAtmosphereFrame, buildPadView, buildBaselineAtmosphereWgsl, instrumentAtmosphereTraceCounts,
-  validateTraceCountTuple, TRACE_COUNT_COLOR_STORE, TRACE_COUNT_DIAGNOSTIC_STORE, TRACE_COUNT_LOOP,
-  TRACE_COUNT_TRACE_MISS_RETURN, cameraRelativeBodyCenter, padCameraBasis,
+  diagnosticLimiterCaptureArtifactKey, buildFiniteAtmosphereFrame, buildPadView, buildBaselineAtmosphereWgsl,
+  instrumentAtmosphereTraceCounts, instrumentAtmosphereLimiterCounts, stripAtmosphereLimiterCounts,
+  validateTraceCountTuple, validateLimiterCountTuple, validateLimiterAggregate,
+  TRACE_COUNT_COLOR_STORE, TRACE_COUNT_DIAGNOSTIC_STORE, TRACE_COUNT_LOOP, TRACE_COUNT_TRACE_MISS_RETURN,
+  LIMITER_STEP_T, LIMITER_STEP_T_INSTRUMENTED, LIMITER_RETRY_CONTINUE, LIMITER_RETRY_INSTRUMENTED,
+  LIMITER_DIAGNOSTIC_STORE, cameraRelativeBodyCenter, padCameraBasis,
 } from '../tools/rocket-pair-atmosphere-ab.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
@@ -17,7 +20,7 @@ const worktree = fileURLToPath(new URL('..', import.meta.url));
 const assetRoot = process.env.AIR_POINT_PAIR_UNION_ROOT;
 
 test('harness revision and four finite atmosphere output controls', () => {
-  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v2-dawn-counts/);
+  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v2-dawn-limiter/);
   assert.equal(FRAME_CONTROLS.length, 4);
   assert.match(SCOPE, /exact shared atmosphereMain/i);
   assert.deepEqual(FRAME_CONTROLS.map(c => c.id),
@@ -27,14 +30,19 @@ test('harness revision and four finite atmosphere output controls', () => {
 test('runner fails closed without assets, absolute dawn path, and timestamp-query', async () => {
   const source = await readFile(new URL('../tools/rocket-pair-atmosphere-ab.mjs', import.meta.url), 'utf8');
   for (const token of ['timestamp-query required', 'withDawnRuntime', "flag: 'wx'", 'device.popErrorScope()',
-    'backend=d3d12', 'visualAccepted: false', 'traceCountsAccepted: false', 'AIR_POINT_PAIR_UNION_ROOT',
-    'playerLightPos', 'playerLightColor', 'assertFiniteUniform', 'captureArtifactKey', 'timingsByControl',
-    'instrumentAtmosphereTraceCounts', 'summarizeDiagnosticReadback', 'trace-counts/', DIAGNOSTIC_MODE,
-    'pair-atmosphere-trace-counts.wgsl', 'Atmosphere trace count anchors changed',
-    'resolved-only atmosphere must not change miss pixels', 'miss vs resolved surface']) {
+    'backend=d3d12', 'visualAccepted: false', 'traceCountsAccepted: false', 'limiterCountsAccepted: false',
+    'AIR_POINT_PAIR_UNION_ROOT', 'playerLightPos', 'playerLightColor', 'assertFiniteUniform', 'captureArtifactKey',
+    'timingsByControl', 'instrumentAtmosphereTraceCounts', 'instrumentAtmosphereLimiterCounts',
+    'stripAtmosphereLimiterCounts', 'summarizeDiagnosticReadback', 'summarizeDiagnosticLimiterReadback',
+    'trace-counts/', 'limiter-counts/', DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE,
+    'pair-atmosphere-trace-counts.wgsl', 'pair-atmosphere-limiter-counts.wgsl',
+    'Atmosphere trace count anchors changed', 'Atmosphere limiter count anchors changed',
+    'resolved-only atmosphere must not change miss pixels', 'miss vs resolved surface',
+    'limiter half channel overflow']) {
     assert.ok(source.includes(token), token);
   }
   assert.equal(diagnosticCaptureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair__trace-counts');
+  assert.equal(diagnosticLimiterCaptureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair__limiter-counts');
   assert.equal(captureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair');
   assert.doesNotMatch(captureArtifactKey('miss-on', 'single'), /:/);
   await assert.rejects(run([]), /Absolute Dawn/);
@@ -125,6 +133,45 @@ test('trace-count tuple validation enforces integer range and ordering', () => {
   assert.throws(() => validateTraceCountTuple(1, 10, 1, 2), /caps cannot exceed queries/);
   assert.throws(() => validateTraceCountTuple(1, 4096, 0, 0), /steps out of range/);
   assert.throws(() => validateTraceCountTuple(1.5, 0, 0, 0), /queries must be a non-negative integer/);
+});
+
+test('limiter-count instrumentation anchors, partition validation, and strip round-trip', async () => {
+  const h = await loadRayTransport('direct');
+  const range = h.window.EngineWgslModuleSelector.functionRange;
+  const baseline = buildBaselineAtmosphereWgsl(h.manifest, h.ray, 'point-pair-v3-v4');
+  const baselineSha = createHash('sha256').update(baseline).digest('hex');
+  const instrumented = instrumentAtmosphereLimiterCounts(baseline, range);
+  assert.notEqual(instrumented, baseline);
+  assert.equal(createHash('sha256').update(baseline).digest('hex'), baselineSha);
+  assert.equal(stripAtmosphereLimiterCounts(instrumented, range), baseline);
+  assert.match(instrumented, /qaLimiterQueries/);
+  assert.match(instrumented, /qaLimiterZSteps/);
+  assert.match(instrumented, /qaLimiterRateSteps/);
+  assert.match(instrumented, /qaLimiterRetries/);
+  assert.equal(instrumented.split(TRACE_COUNT_COLOR_STORE).length, 1, 'HDR color store must be replaced in limiter shader');
+  assert.ok(instrumented.includes(LIMITER_DIAGNOSTIC_STORE));
+  const trace = range(baseline, 'intersectGlobalReliefDistance').text;
+  assert.ok(trace.includes(LIMITER_STEP_T));
+  assert.ok(trace.includes(LIMITER_RETRY_CONTINUE));
+  for (const patch of [LIMITER_STEP_T_INSTRUMENTED, LIMITER_RETRY_INSTRUMENTED, LIMITER_DIAGNOSTIC_STORE]) {
+    assert.ok(instrumented.includes(patch), `instrumented shader missing ${patch}`);
+  }
+  assert.throws(() => instrumentAtmosphereLimiterCounts(baseline.replace(LIMITER_STEP_T, ''), range),
+    /Atmosphere limiter count anchors changed/);
+  assert.throws(() => instrumentAtmosphereLimiterCounts(baseline.replace(LIMITER_RETRY_CONTINUE, ''), range),
+    /Atmosphere limiter count anchors changed/);
+});
+
+test('limiter-count tuple validation enforces partition sum and half-safe integers', () => {
+  validateLimiterCountTuple(12, 350, 79, 3);
+  validateLimiterAggregate({
+    queryTotal: 864, zStepTotal: 23874, rateStepTotal: 7006, retryTotal: 1, stepPartitionTotal: 30880,
+  });
+  assert.throws(() => validateLimiterCountTuple(1, 4, 4, 9), /retries cannot exceed loop steps/);
+  assert.throws(() => validateLimiterCountTuple(1, 3000, 0, 0), /representable in rgba16float/);
+  assert.throws(() => validateLimiterAggregate({
+    queryTotal: 1, zStepTotal: 2, rateStepTotal: 2, retryTotal: 0, stepPartitionTotal: 5,
+  }), /partition must sum/);
 });
 
 test('exact atmosphere WGSL differs by relief capability only on globalReliefTraceSample', async () => {
