@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+2026-12-04 same-session Rocket GLO-30 control, 1097x570 Ray/free, scale 2:
+publication changed active `single-point-v3` schema 3 to `point-pair-v3-v4`
+schema 4, reflections ready, without leaving the pad. Settled pair GPU
+medians 64.03 and 64.62 ms (p95 65.60/65.87), versus 28.44 ms for reflected
+single; CPU median 1.90 ms and scene submission interval 66.75/80.51 ms.
+Last 120 pair samples: Atmosphere 28.18, Trace 17.17, Direct 9.50, Glass 5.51,
+Specular 2.36 ms median. Pair Specular Lighting took 134.373 s, Solar Lighting
+77.131 s; no console errors. This reproduces a GPU regression (~2.27x cost),
+not the reported 3 FPS. Earlier queue admission cannot fix it. QA tab closed.
+
 2026-12-04 local Rocket with verified Copernicus GLO-30 `terrain/16/2880/1072`
 on the same source revision, stationary 1097x570 Ray/free, scale 2. HUD
 confirmed GLO-30 active, `single-point-v3`, with `point-pair-v3-v4` queued.
