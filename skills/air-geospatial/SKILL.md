@@ -433,9 +433,18 @@ stay byte-identical. Loopback dry Rocket boot URL
 flag only while compiling clear `point-pair-v3-v4` trace (`rhi/webgpu-pro-pipelines.js`);
 compare/VR/cloud/cooperative/water/non-Rocket reject the route. Compiled arm is
 read-only in scene diagnostics receipt `air-rocket-trace-actor-coordinate-qa/v1`.
-Isolated Dawn pad harness: 72 active pixels exact across arms; four timestamp
-samples/arm inconclusive (~4.194 vs ~3.998 ms scratch); full game gates open.
-Bad anchors throw before GPU.
+2026-12-04 paired browser control A (RTX 3060 Ti Chrome loopback, dry Rocket,
+stationary Ray/free pad, 1097x570 at display scale 2, orbit day/night maps,
+ready schema 4 pair, focus true, 120 samples): whole-frame GPU 42.60/44.37
+ms median/p95; Trace 16.68/18.16; Atmosphere 12.85/13.64. Pair compile
+witness: Trace queue 143.423 s + compile 9.165 s; Direct Lighting 122.892 s;
+Specular Lighting 132.326 s; Specular Solar Lighting 80.158 s. Earlier control
+without day/night maps is not paired. Boot arm B in progress; no FPS win claim.
+Manifest source audit: 7/10 lighting-transport leaves differ single vs pair on
+dry Rocket; directCompose and specularPrepare byte-identical. Isolated Dawn pad
+harness: 72 active terrain samples exact across trace arms only; four timestamp
+samples/arm inconclusive (~4.194 vs ~3.998 ms scratch); 1097x570 browser oracle
+and native gates open. Bad anchors throw before GPU.
 It keeps 192 steps
 and tightens the positive-side bound using constant ray impact parameter,
 the padded outer shell and the admitted height slope. The -3 degree root

@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+2026-12-04 Rocket trace baseline paired control A (docs record): Chrome WebGPU
+loopback, RTX 3060 Ti, dry mono Rocket, Ray/free initial camera stationary,
+1097x570 render / 2195x1140 display scale 2, 120 samples, tab focused.
+Ordinary orbit day/night maps admitted; active clear bank `point-pair-v3-v4`
+schema 4 ready. GPU frame median/p95 42.60/44.37 ms; Trace 16.68/18.16;
+Atmosphere 12.85/13.64 ms. Pair Trace checklist 143.423 s queued, 9.165 s
+compile; pair Direct Lighting 122.892 s, Specular Lighting 132.326 s,
+Specular Solar Lighting 80.158 s. An earlier initial control in the same effort
+lacked Earth day/night maps and is not paired evidence. Control B
+(`rocketTraceActorCoordinateQA=1`) in progress; no candidate FPS or HDR/parity
+claims. Source manifest audit on dry Rocket: seven of ten lighting-transport
+leaf modules differ between `single-point-v3` and `point-pair-v3-v4`;
+`directCompose` and `specularPrepare` identical. Isolated Dawn harness still
+72 exact active terrain samples only; full browser G-buffer oracle and native
+gates open. No promotion.
+
 2026-12-04 Windows DX12 progressive default candidate (source only, no build/GPU
 here): ordinary `world-dry` Earth/Rocket default-enables existing progressive
 launch when env unset; `AIR_NATIVE_PROGRESSIVE_LAUNCH=0` forces off, `=1` keeps
