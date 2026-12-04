@@ -82,6 +82,19 @@ line capability, cutoff clears sources, night ambient is zero in web/native.
 Actual isolated GPU integral/CPU agreement and raw archive, not game/FPS proof.
 Native ground emitters and rigid reception of flame light remain OPEN.
 
+Native Rocket smoke shading QA91b17fd9c (candidate, NOT deployed): shared
+`physics_wasm/src/rocket_plume.rs::shade_smoke_particles_in_air` through
+`native/src/gfx/native_rigid.rs::prepare_plume` and `gfx/rocket_plume.rs`;
+vehicle-relative nozzle lights -> body shading coords -> eye-relative plume
+packet once per frame; `FrameState` Sun/atmosphere; cutoff darkens radiance only.
+Source tests: `tests/rocket-smoke-lighting.test.mjs` (ran PASS 4/4),
+`prepare_plume_cutoff_smoke_stays_opaque` (native `cargo test` blocked here by
+missing `pngjs` build export). Headless Vulkan/DX12 `native_rocket_plume_gpu`;
+browser `tools/rocket-smoke-gpu.mjs`. Runtime: DX12 Jolt66% throttle80 flame
+then0 flame+46 visible dark smoke after cutoff; Vulkan full window surface
+acquisition timeout unqualified; web temporal history OPEN separate. Public:
+`website/docs/mechanisms.md` platforms Rocket smoke bullet.
+
 Per-view actor/output demand: docs/forest-view-demand-2026-11-09.md. Resolve
 once before world dispatch; proven culled actor/no projected shadow permits
 existing Output deferral. Actual HDR/focus/SSR input equality, not full FPS.

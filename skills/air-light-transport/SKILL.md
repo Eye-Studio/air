@@ -75,10 +75,19 @@ ordinary screenshot, observer-path air or NVIDIA33% startup acceptance.
 Lit persistent smoke/shared emitters: ../../docs/rocket-smoke-fuller-grass-2026-11-10.md.
 Rust/WASM owns snapshot illumination; no authored white smoke radiance at night.
 HG/finite-line source estimate +planet eclipse, Beer sphere-chord coverage.
-90s profile coarsens at192kernels, never erases smoke on cutoff. Native dry-lit
-profile and lamp packet adapter are source/CPU-qualified; actual native window
-and general smoke occlusion/multiple scattering remain OPEN. Cold DirectLighting
-compile failure is separate and is not fixed by the small plume pass.
+90s profile coarsens at192kernels, never erases smoke on cutoff. Native Windows
+uses the same `shade_smoke_particles_in_air` via `native/src/gfx/native_rigid.rs`
+`prepare_plume`: vehicle-relative `plume_lights` -> body coords for shading ->
+eye-relative billboard output; `FrameState` Sun/atmosphere gates match browser.
+Cutoff clears sources only; opacity/lifetime unchanged. QA candidate91b17fd9c
+(NOT deployed): CPU `tests/rocket-smoke-lighting.test.mjs` +
+`prepare_plume_cutoff_smoke_stays_opaque`; headless `native_rocket_plume_gpu`
+Vulkan/DX12 + `tools/rocket-smoke-gpu.mjs`. DX12 Jolt66% throttle witness80
+flame->0 flame+46 dark smoke; Vulkan window surface timeout unqualified; web
+temporal history stays OPEN elsewhere. Native dry-lit line pack is separate CPU
+path; window irradiance/volumetric smoke/multiple scattering remain OPEN. Cold
+DirectLighting compile failure is separate and is not fixed by the small plume
+pass.
 
 Rocket night/ground lighting: ../../docs/rocket-exhaust-lighting-2026-11-10.md.
 Browser finite nozzle emitters must be admitted at startup and packed before
