@@ -2,6 +2,19 @@
 
 ## Goal And Release
 
+2026-12-04 Dawn replay of real Rocket primary sample 35710: 16x8
+cell centers from the 1097x570 ready pair view; 96 hits (131.34..829.69 m)
+and 32 misses, exact captured camera/atmosphere words. Same pair baseline
+vs overrelax=1.0: 1152 queries each; 10,874 -> 14,786 rate-limited steps
+with zero retries in either arm. Active RGB matched in this replay.
+One uninstrumented timing per arm, 1.966 -> 4.063 ms, is directional
+only. This agrees with the full-frame regression and contradicts the
+retry-heavy synthetic pose; successful overrelax matters on the captured
+rays. Neither mixed policy nor browser HDR acceptance is established.
+Replay substitutes material/lighting inputs and omits explicit terrain, so
+do not call it exact frame replay. Report:
+`D:/AirBmngSeamQA/rocket-atmosphere-replay-35710-e/report.json`.
+
 2026-12-04 full Rocket safe-step rejected: same-tab A/B/A without reload,
 active pair schema 4, stationary 1097x570 Ray/free, 120 samples each.
 Atmosphere medians 51.31 / 69.44 / 51.12 ms (canonical / safe / canonical);

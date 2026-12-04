@@ -6,25 +6,34 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {
   HARNESS_REVISION, SCOPE, DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, SAFE_STEP_MODE, SAFE_STEP_ARMS,
+  CAPTURED_REPLAY_MODE, CAPTURED_REPLAY_SAFE_STEP_MODE, CAPTURE_PAYLOAD_FORMAT,
+  REPRESENTATIVE_CAPTURE_SERIAL, REPRESENTATIVE_CAPTURE_PAYLOAD_SHA256, CAPTURED_REPLAY_SLOT_COUNT,
   GLOBAL_RELIEF_OVERRELAX_BASELINE, GLOBAL_RELIEF_OVERRELAX_SAFE_STEP, SAFE_STEP_HORIZON_CONTROL_ID,
   FRAME_CONTROLS, REPLICATE_COUNT, loadPointTile,
   loadPadReliefContext, preflightPadContext, run, captureArtifactKey, diagnosticCaptureArtifactKey,
   diagnosticLimiterCaptureArtifactKey, safeStepDiagnosticCaptureArtifactKey,
   buildFiniteAtmosphereFrame, buildPadView, buildBaselineAtmosphereWgsl,
   applyAtmosphereSafeStepOverrelax, assertOnlyOverrelaxConstantDiff,
+  applyCapturedReplayAtmospherePatch, decodeRocketPairCaptureDocument, loadRocketPairCapture,
+  validateCapturedReplayRayCpu, buildCapturedReplayStagingMetadata,
+  stratifiedCellCenterPixel, reconstructWorldBodyCenter, rebuildReliefFrameFromCapture,
+  capturedReplayScreenUvCpu, CAPTURED_REPLAY_ATMOSPHERE_ANCHOR, CAPTURED_REPLAY_SCOPE,
   instrumentAtmosphereTraceCounts, instrumentAtmosphereLimiterCounts, stripAtmosphereLimiterCounts,
   validateTraceCountTuple, validateLimiterCountTuple, validateLimiterAggregate,
   TRACE_COUNT_COLOR_STORE, TRACE_COUNT_DIAGNOSTIC_STORE, TRACE_COUNT_LOOP, TRACE_COUNT_TRACE_MISS_RETURN,
   LIMITER_STEP_T, LIMITER_STEP_T_INSTRUMENTED, LIMITER_RETRY_CONTINUE, LIMITER_RETRY_INSTRUMENTED,
   LIMITER_DIAGNOSTIC_STORE, cameraRelativeBodyCenter, padCameraBasis,
 } from '../tools/rocket-pair-atmosphere-ab.mjs';
+import { readFileSync } from 'node:fs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 const worktree = fileURLToPath(new URL('..', import.meta.url));
 const assetRoot = process.env.AIR_POINT_PAIR_UNION_ROOT;
 
+const REPRESENTATIVE_CAPTURE_PATH = 'D:/AirBmngSeamQA/rocket-pair-frame-35710.json';
+
 test('harness revision and four finite atmosphere output controls', () => {
-  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v3-dawn-safe-step/);
+  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v4-dawn-captured-replay/);
   assert.equal(FRAME_CONTROLS.length, 4);
   assert.match(SCOPE, /exact shared atmosphereMain/i);
   assert.deepEqual(FRAME_CONTROLS.map(c => c.id),
@@ -43,6 +52,11 @@ test('runner fails closed without assets, absolute dawn path, and timestamp-quer
     'safe-step-overrelax-ablation-rgb-drift', 'pair-atmosphere-safe-step.wgsl', GLOBAL_RELIEF_OVERRELAX_BASELINE,
     SAFE_STEP_HORIZON_CONTROL_ID,
     'pair-atmosphere-trace-counts.wgsl', 'pair-atmosphere-limiter-counts.wgsl',
+    CAPTURED_REPLAY_MODE, CAPTURED_REPLAY_SAFE_STEP_MODE, CAPTURE_PAYLOAD_FORMAT,
+    'pair-atmosphere-captured-replay.wgsl', 'captured-replay-metadata.json',
+    'applyCapturedReplayAtmospherePatch', 'decodeRocketPairCaptureDocument',
+    'Absolute capture path required', 'capturedReplayAccepted: false',
+    'Atmosphere captured-replay anchors changed', 'Captured replay mode cannot combine',
     'Atmosphere trace count anchors changed', 'Atmosphere limiter count anchors changed',
     'resolved-only atmosphere must not change miss pixels', 'miss vs resolved surface',
     'limiter half channel overflow']) {
@@ -58,6 +72,8 @@ test('runner fails closed without assets, absolute dawn path, and timestamp-quer
   await assert.rejects(run([]), /Absolute Dawn/);
   await assert.rejects(run(['C:/dawn.node', 'C:/out', 'bogus']), /Unknown mode/);
   await assert.rejects(run(['C:/dawn.node', 'C:/out', SAFE_STEP_MODE + '-bogus']), /Unknown mode/);
+  await assert.rejects(run(['C:/dawn.node', 'C:/out', CAPTURED_REPLAY_MODE]), /Absolute capture path/);
+  await assert.rejects(run(['C:/dawn.node', 'C:/out', DIAGNOSTIC_MODE, 'C:/cap.json']), /cannot combine/);
   const prior = process.env.AIR_POINT_PAIR_UNION_ROOT;
   delete process.env.AIR_POINT_PAIR_UNION_ROOT;
   try {
@@ -204,6 +220,61 @@ test('safe-step ablation changes only GLOBAL_RELIEF_OVERRELAX after pair assembl
   assert.ok(trace.includes('let stepT = min(abs(f) / rate * factor, trace.z / rdLen);'));
   assert.ok(trace.includes('GLOBAL_RELIEF_OVERRELAX > 1.0'));
   assert.equal(h.window.EngineWgslModuleSelector.functionRange(safe, 'intersectGlobalReliefDistance').text, trace);
+});
+
+test('representative rocket capture decodes stratified primary rays and relief frame', {
+  skip: !existsSync(REPRESENTATIVE_CAPTURE_PATH) && 'Representative capture file absent',
+}, async () => {
+  const capture = await loadRocketPairCapture(REPRESENTATIVE_CAPTURE_PATH);
+  assert.equal(capture.serial, REPRESENTATIVE_CAPTURE_SERIAL);
+  assert.equal(capture.payloadSha256, REPRESENTATIVE_CAPTURE_PAYLOAD_SHA256);
+  assert.equal(capture.profile, 'point-pair-v3-v4');
+  assert.equal(capture.samples.length, CAPTURED_REPLAY_SLOT_COUNT);
+  assert.equal(capture.hits, 96);
+  assert.equal(capture.misses, 32);
+  assert.ok(capture.hitDepthSpanM.min >= 131 && capture.hitDepthSpanM.max <= 830.5);
+  const body = reconstructWorldBodyCenter(capture.uniform);
+  assert.ok(Math.abs(body.y + 6_371_000) < 120_000);
+  const relief = rebuildReliefFrameFromCapture(capture.uniform);
+  assert.equal(relief.renderOrigin[0] + relief.bodyCenter[0], body.x);
+  const rayCheck = validateCapturedReplayRayCpu(capture);
+  assert.equal(rayCheck.samples, 128);
+  const meta = buildCapturedReplayStagingMetadata(capture);
+  assert.match(meta.scope, /Not bit-identical/);
+  assert.equal(meta.slots.length, 128);
+  const corner = stratifiedCellCenterPixel(0, 0, capture.width, capture.height);
+  assert.equal(capture.samples[0].x, corner.x);
+  const uv = capturedReplayScreenUvCpu(capture.samples[0].x, capture.samples[0].y, capture.uniform);
+  assert.ok(Number.isFinite(uv.x) && Number.isFinite(uv.y));
+});
+
+test('captured-replay atmosphere patch remaps slot pixels to full-frame rays only', {
+  skip: !existsSync(REPRESENTATIVE_CAPTURE_PATH) && 'Representative capture file absent',
+}, async () => {
+  const h = await loadRayTransport('direct');
+  const range = h.window.EngineWgslModuleSelector.functionRange;
+  const baseline = buildBaselineAtmosphereWgsl(h.manifest, h.ray, 'point-pair-v3-v4');
+  const capture = decodeRocketPairCaptureDocument(JSON.parse(
+    readFileSync(REPRESENTATIVE_CAPTURE_PATH, 'utf8')));
+  const patched = applyCapturedReplayAtmospherePatch(baseline, capture, range);
+  assert.notEqual(patched, baseline);
+  assert.match(patched, /capturedReplayScreenUv/);
+  assert.match(patched, /textureLoad\(gbufHit3, slot\)/);
+  assert.match(patched, /uCapturedReplayFrameResolution/);
+  assert.ok(!patched.includes(CAPTURED_REPLAY_ATMOSPHERE_ANCHOR));
+  assert.throws(() => applyCapturedReplayAtmospherePatch(baseline.replace(CAPTURED_REPLAY_ATMOSPHERE_ANCHOR, ''),
+    capture, range), /captured-replay anchors/);
+});
+
+test('capture decoder rejects stale shape and absent atmosphere enable', {
+  skip: !existsSync(REPRESENTATIVE_CAPTURE_PATH) && 'Representative capture file absent',
+}, () => {
+  const base = JSON.parse(readFileSync(REPRESENTATIVE_CAPTURE_PATH, 'utf8'));
+  decodeRocketPairCaptureDocument(base);
+  assert.throws(() => decodeRocketPairCaptureDocument({ ...base, profile: 'single-point-v3' }), /profile/);
+  assert.throws(() => decodeRocketPairCaptureDocument({ ...base, grid: [8, 8] }), /grid/);
+  const doc = { ...base, payload: Buffer.alloc(100).toString('base64') };
+  assert.throws(() => decodeRocketPairCaptureDocument(doc), /byte length/);
 });
 
 test('exact atmosphere WGSL differs by relief capability only on globalReliefTraceSample', async () => {

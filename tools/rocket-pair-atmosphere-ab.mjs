@@ -12,11 +12,23 @@ import {createPointRelief,composePointReliefCamera} from '../engine/terrain/poin
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {decodeHalf} from './helpers/half-float.mjs';
 
-export const HARNESS_REVISION = 'rocket-glo30-atmosphere-pair-ab-v3-dawn-safe-step';
+export const HARNESS_REVISION = 'rocket-glo30-atmosphere-pair-ab-v4-dawn-captured-replay';
 export const DIAGNOSTIC_MODE = 'diagnostic';
 export const DIAGNOSTIC_LIMITER_MODE = 'diagnostic-limiter';
 export const SAFE_STEP_MODE = 'safe-step';
-export const SCOPE = 'Exact shared atmosphereMain on verified Copernicus 2879/2880 pair vs same-position single-point-v3 actor tile + ETOPO parent; tiny deterministic controls; alternating pair/single timestamps on one D3D12 device. Optional Dawn trace-count diagnostic copies canonical intersectGlobalReliefDistance instrumentation (native/tools/assemble-shaders.mjs AIR_QA_ATMOSPHERE_TRACE_COUNTS) into separate pipelines; optional limiter-counter diagnostic instruments the same intersect loop only (trace.z/rdLen vs abs(f)/rate*factor partition, retry branch) on untimed pipelines writing fxColor. Optional safe-step mode ablates only GLOBAL_RELIEF_OVERRELAX on schema4 pair baseline vs 1.0 with same packet/frame/bindings, untimed counter passes, and exact active RGB16f equality. Not browser FPS, HDR gate, or native parity.';
+export const CAPTURED_REPLAY_MODE = 'captured-replay';
+export const CAPTURED_REPLAY_SAFE_STEP_MODE = 'captured-replay-safe-step';
+/** Inline capture schema (browser stratified primary export, not a work-admission certificate). */
+export const CAPTURE_PAYLOAD_FORMAT = 'u32le-base64:124-uniform-words,128-depth-word-and-half-flag-pairs';
+export const REPRESENTATIVE_CAPTURE_SERIAL = 35710;
+export const REPRESENTATIVE_CAPTURE_PAYLOAD_SHA256 =
+  'bbb131e962d6c855b69823ce78e07ff112a002d7fba7b21e1ee0192887436c6b';
+export const CAPTURED_REPLAY_SLOT_COLS = 16;
+export const CAPTURED_REPLAY_SLOT_ROWS = 8;
+export const CAPTURED_REPLAY_SLOT_COUNT = CAPTURED_REPLAY_SLOT_COLS * CAPTURED_REPLAY_SLOT_ROWS;
+export const CAPTURED_REPLAY_SCOPE =
+  'Bounded replay of captured Rocket stratified primary rays (depth+flags only) through pair schema4 relief with renderOrigin/bodyCenter from the 124-word uniform block; full-frame cell-center pixels drive proScreenUv/proCameraRay while gbuf slots stay 16x8. Not bit-identical norms/colors/terrain buffers or browser FPS.';
+export const SCOPE = 'Exact shared atmosphereMain on verified Copernicus 2879/2880 pair vs same-position single-point-v3 actor tile + ETOPO parent; tiny deterministic controls; alternating pair/single timestamps on one D3D12 device. Optional Dawn trace-count diagnostic copies canonical intersectGlobalReliefDistance instrumentation (native/tools/assemble-shaders.mjs AIR_QA_ATMOSPHERE_TRACE_COUNTS) into separate pipelines; optional limiter-counter diagnostic instruments the same intersect loop only (trace.z/rdLen vs abs(f)/rate*factor partition, retry branch) on untimed pipelines writing fxColor. Optional safe-step mode ablates only GLOBAL_RELIEF_OVERRELAX on schema4 pair baseline vs 1.0 with same packet/frame/bindings, untimed counter passes, and exact active RGB16f equality. Optional captured-replay mode replays representative stratified primary rays through pair relief only (CAPTURED_REPLAY_SCOPE). Not browser FPS, HDR gate, or native parity.';
 /** Single shared relaxation constant in assembled global-relief trace (fail closed on drift). */
 export const GLOBAL_RELIEF_OVERRELAX_BASELINE = 'const GLOBAL_RELIEF_OVERRELAX: f32 = 1.5;';
 export const GLOBAL_RELIEF_OVERRELAX_SAFE_STEP = 'const GLOBAL_RELIEF_OVERRELAX: f32 = 1.0;';
@@ -254,6 +266,295 @@ export function safeStepDiagnosticCaptureArtifactKey(controlId, arm, kind) {
   return `${captureArtifactKey(controlId, arm)}__${kind}`;
 }
 
+export function capturedReplayCaptureArtifactKey(controlId, arm) {
+  return `${captureArtifactKey(controlId, arm)}__captured-replay`;
+}
+
+export function stratifiedCellCenterPixel(col, row, width, height,
+  cols = CAPTURED_REPLAY_SLOT_COLS, rows = CAPTURED_REPLAY_SLOT_ROWS) {
+  if (!Number.isInteger(col) || col < 0 || col >= cols || !Number.isInteger(row) || row < 0 || row >= rows) {
+    throw new RangeError('stratified col/row out of grid');
+  }
+  const y = Math.min(height - 1, Math.max(0, Math.floor(((row + 0.5) * height) / rows)));
+  const x = Math.min(width - 1, Math.max(0, Math.floor(((col + 0.5) * width) / cols)));
+  return Object.freeze({ x, y, col, row });
+}
+
+export function reconstructWorldBodyCenter(uniform) {
+  assert.equal(uniform.length, 124, 'capture uniform must be 124 floats');
+  return Object.freeze({
+    x: Math.fround(uniform[60] + uniform[56]),
+    y: Math.fround(uniform[61] + uniform[57]),
+    z: Math.fround(uniform[62] + uniform[58]),
+  });
+}
+
+export function rebuildReliefFrameFromCapture(uniform) {
+  assert.equal(uniform.length, 124);
+  return {
+    bodyCenter: [Math.fround(uniform[56]), Math.fround(uniform[57]), Math.fround(uniform[58])],
+    renderOrigin: [Math.fround(uniform[60]), Math.fround(uniform[61]), Math.fround(uniform[62])],
+  };
+}
+
+export function capturedReplayScreenUvCpu(pixelX, pixelY, uniform, eyeOffsetX = uniform[2]) {
+  const resX = uniform[0], resY = uniform[1];
+  const fragX = pixelX + 0.5 - eyeOffsetX;
+  const fragY = pixelY + 0.5;
+  return Object.freeze({
+    x: Math.fround((fragX - 0.5 * resX) / resY),
+    y: Math.fround(-((fragY - 0.5 * resY) / resY)),
+  });
+}
+
+export function capturedReplayCameraRayCpu(baseUv, uniform) {
+  const fovScale = Math.tan((uniform[7] * RAD) * 0.5);
+  const fwd = [uniform[72], uniform[73], uniform[74]];
+  const right = [uniform[76], uniform[77], uniform[78]];
+  const up = [uniform[80], uniform[81], uniform[82]];
+  const rd = [
+    fwd[0] + baseUv.x * fovScale * right[0] + baseUv.y * fovScale * up[0],
+    fwd[1] + baseUv.x * fovScale * right[1] + baseUv.y * fovScale * up[1],
+    fwd[2] + baseUv.x * fovScale * right[2] + baseUv.y * fovScale * up[2],
+  ];
+  const len = Math.hypot(...rd);
+  assert.ok(len > 0, 'camera ray degenerate');
+  return rd.map(v => Math.fround(v / len));
+}
+
+function capturedReplayResolutionWgsl(width, height) {
+  return `fn uCapturedReplayFrameResolution() -> vec2f {
+  return vec2f(${width}.0, ${height}.0);
+}
+fn capturedReplayScreenUv(pixel: vec2i) -> vec2f {
+  var frag = vec2f(f32(pixel.x) + 0.5, f32(pixel.y) + 0.5);
+  frag.x = frag.x - uEyeOffsetX();
+  var baseUv = (frag - 0.5 * uCapturedReplayFrameResolution()) / uCapturedReplayFrameResolution().y;
+  baseUv.y = -baseUv.y;
+  let coverage = coverageSampleFramebufferOffset(u.orbitalDetail.w);
+  if (u.orbitalDetail.w != 0.0) {
+    let resY = uCapturedReplayFrameResolution().y;
+    baseUv.x = baseUv.x + coverage.x / resY;
+    baseUv.y = baseUv.y + coverage.y * u.prevCamRight.w / resY;
+  }
+  return baseUv;
+}`;
+}
+
+function capturedReplayProPixelCoordWgsl(cols, rows) {
+  return `fn proPixelCoord(gid: vec3u) -> vec2i {
+  let local = vec2i(i32(gid.x), i32(gid.y));
+  if (u32(local.x) >= ${cols}u || u32(local.y) >= ${rows}u) {
+    return vec2i(-1, -1);
+  }
+  return local;
+}`;
+}
+
+export const CAPTURED_REPLAY_ATMOSPHERE_BODY = `  let slot = proPixelCoord(gid);
+  let slotDims = textureDimensions(gbufHit0);
+  if (slot.x < 0 || u32(slot.x) >= slotDims.x || u32(slot.y) >= slotDims.y) { return; }
+  let slotCoordinates = textureLoad(gbufHit3, slot);
+  let pixel = vec2i(i32(slotCoordinates.x), i32(slotCoordinates.y));
+  let baseUv = capturedReplayScreenUv(pixel);
+  let hit = loadPrimaryHit(slot);
+  let rd = proCameraRay(baseUv, vec2f(0.0), 0.0);
+  let staged = textureLoad(fxTemp, slot);
+  var color = staged.rgb;
+  if (!waterContains(uCamPos())) {
+    color = applyProEffectsAtmos(rd, hit, color, hit.t, true);
+  }
+  textureStore(fxColor, slot, vec4f(color, 1.0));`;
+
+export const CAPTURED_REPLAY_ATMOSPHERE_ANCHOR = `  let pixel = proPixelCoord(gid);
+  let dims = textureDimensions(gbufHit0);
+  if (u32(pixel.x) >= dims.x || u32(pixel.y) >= dims.y) { return; }
+  let baseUv = proScreenUv(pixel, dims);
+  let hit = loadPrimaryHit(pixel);
+  let rd = proCameraRay(baseUv, vec2f(0.0), 0.0);
+  let staged = textureLoad(fxTemp, pixel);
+  // Integrate only the primary segment. Secondary glass paths are shaded separately.
+  // Half-float log distance can jump tens of kilometres at orbital distances.
+  var color = staged.rgb;
+  if (!waterContains(uCamPos())) {
+    color = applyProEffectsAtmos(rd, hit, color, hit.t, true);
+  }
+  textureStore(fxColor, pixel, vec4f(color, 1.0));`;
+
+export function applyCapturedReplayAtmospherePatch(code, capture, functionRange) {
+  if (typeof functionRange !== 'function') throw TypeError('functionRange required');
+  if (!capture?.frame) throw TypeError('decoded capture required');
+  const main = functionRange(code, 'atmosphereMain').text;
+  const ppc = functionRange(code, 'proPixelCoord').text;
+  if (!main.includes(CAPTURED_REPLAY_ATMOSPHERE_ANCHOR) || code.split(CAPTURED_REPLAY_ATMOSPHERE_ANCHOR).length !== 2) {
+    throw Error('Atmosphere captured-replay anchors changed');
+  }
+  const { width, height, slotCols, slotRows } = capture.frame;
+  const patched = code
+    .replace(main, main.replace(CAPTURED_REPLAY_ATMOSPHERE_ANCHOR, CAPTURED_REPLAY_ATMOSPHERE_BODY))
+    .replace(ppc, capturedReplayProPixelCoordWgsl(slotCols, slotRows));
+  return capturedReplayResolutionWgsl(width, height) + '\n' + patched;
+}
+
+export function decodeRocketPairCaptureDocument(doc) {
+  if (!doc || typeof doc !== 'object') throw TypeError('capture document required');
+  if (doc.format !== CAPTURE_PAYLOAD_FORMAT) throw Error(`Unsupported capture format ${String(doc.format)}`);
+  if (!Number.isInteger(doc.serial) || doc.serial <= 0) throw Error('capture serial required');
+  if (!Number.isInteger(doc.generation) || doc.generation <= 0) throw Error('capture generation required');
+  if (doc.profile !== 'point-pair-v3-v4') throw Error('capture profile must be point-pair-v3-v4');
+  if (!Array.isArray(doc.grid) || doc.grid.length !== 2
+      || doc.grid[0] !== CAPTURED_REPLAY_SLOT_COLS || doc.grid[1] !== CAPTURED_REPLAY_SLOT_ROWS) {
+    throw Error('capture grid must be 16x8');
+  }
+  if (!Number.isInteger(doc.width) || !Number.isInteger(doc.height) || doc.width <= 0 || doc.height <= 0) {
+    throw Error('capture dimensions required');
+  }
+  if (typeof doc.payload !== 'string' || !doc.payload) throw Error('capture payload required');
+  const payload = Buffer.from(doc.payload, 'base64');
+  const expectedBytes = (124 + CAPTURED_REPLAY_SLOT_COUNT * 2) * 4;
+  if (payload.length !== expectedBytes) {
+    throw Error(`capture payload byte length ${payload.length} != ${expectedBytes}`);
+  }
+  const payloadSha256 = createHash('sha256').update(payload).digest('hex');
+  const f32 = new Float32Array(payload.buffer, payload.byteOffset, payload.length / 4);
+  const u32 = new Uint32Array(payload.buffer, payload.byteOffset, payload.length / 4);
+  const uniform = Float32Array.from(f32.subarray(0, 124));
+  if (uniform[0] !== doc.width || uniform[1] !== doc.height) {
+    throw Error('capture header width/height mismatch uniform block');
+  }
+  const samples = [];
+  let hits = 0, misses = 0, minHit = Infinity, maxHit = -Infinity;
+  for (let index = 0; index < CAPTURED_REPLAY_SLOT_COUNT; index++) {
+    const col = index % CAPTURED_REPLAY_SLOT_COLS;
+    const row = Math.floor(index / CAPTURED_REPLAY_SLOT_COLS);
+    const pixel = stratifiedCellCenterPixel(col, row, doc.width, doc.height);
+    const depth = f32[124 + index * 2];
+    const flagsU16 = u32[124 + index * 2 + 1] & 0xffff;
+    const miss = !(Number.isFinite(depth) && depth >= 0);
+    if (miss) misses++;
+    else {
+      hits++;
+      minHit = Math.min(minHit, depth);
+      maxHit = Math.max(maxHit, depth);
+    }
+    samples.push(Object.freeze({
+      index, col, row, x: pixel.x, y: pixel.y, depth, flagsU16, miss,
+    }));
+  }
+  if (uniform[46] <= 0.5) throw Error('capture rejects atmosphere-disabled uniform');
+  const worldBody = reconstructWorldBodyCenter(uniform);
+  return Object.freeze({
+    format: doc.format,
+    serial: doc.serial,
+    generation: doc.generation,
+    width: doc.width,
+    height: doc.height,
+    grid: Object.freeze(doc.grid.slice()),
+    profile: doc.profile,
+    payloadSha256,
+    uniform,
+    samples: Object.freeze(samples),
+    hits,
+    misses,
+    hitDepthSpanM: hits ? Object.freeze({ min: minHit, max: maxHit }) : null,
+    worldBodyCenter: worldBody,
+    frame: Object.freeze({
+      width: doc.width,
+      height: doc.height,
+      slotCols: CAPTURED_REPLAY_SLOT_COLS,
+      slotRows: CAPTURED_REPLAY_SLOT_ROWS,
+    }),
+    reliefFrame: rebuildReliefFrameFromCapture(uniform),
+  });
+}
+
+export async function loadRocketPairCapture(capturePath) {
+  assert.ok(capturePath && isAbsolute(capturePath), 'Absolute capture path required');
+  if (!existsSync(capturePath)) throw Error(`Missing capture ${capturePath}`);
+  const raw = JSON.parse(await readFile(capturePath, 'utf8'));
+  const capture = decodeRocketPairCaptureDocument(raw);
+  if (capture.serial === REPRESENTATIVE_CAPTURE_SERIAL) {
+    assert.equal(capture.payloadSha256, REPRESENTATIVE_CAPTURE_PAYLOAD_SHA256);
+    assert.equal(capture.hits, 96);
+    assert.equal(capture.misses, 32);
+    assert.ok(capture.hitDepthSpanM.min >= 131 && capture.hitDepthSpanM.max <= 830.5,
+      'representative capture depth span');
+  }
+  return capture;
+}
+
+export function validateCapturedReplayRayCpu(capture) {
+  let minDepth = Infinity, maxDepth = -Infinity;
+  for (const sample of capture.samples) {
+    const uv = capturedReplayScreenUvCpu(sample.x, sample.y, capture.uniform);
+    const rd = capturedReplayCameraRayCpu(uv, capture.uniform);
+    assert.ok(rd.every(Number.isFinite));
+    const pixel = stratifiedCellCenterPixel(sample.col, sample.row, capture.width, capture.height);
+    assert.equal(pixel.x, sample.x);
+    assert.equal(pixel.y, sample.y);
+    if (!sample.miss) {
+      minDepth = Math.min(minDepth, sample.depth);
+      maxDepth = Math.max(maxDepth, sample.depth);
+    }
+  }
+  return Object.freeze({ samples: capture.samples.length, hitDepthSpanM: { min: minDepth, max: maxDepth } });
+}
+
+export function buildCapturedReplayStagingMetadata(capture) {
+  return Object.freeze({
+    harnessRevision: HARNESS_REVISION,
+    scope: CAPTURED_REPLAY_SCOPE,
+    capture: {
+      serial: capture.serial,
+      generation: capture.generation,
+      profile: capture.profile,
+      payloadSha256: capture.payloadSha256,
+      hits: capture.hits,
+      misses: capture.misses,
+      hitDepthSpanM: capture.hitDepthSpanM,
+      worldBodyCenter: capture.worldBodyCenter,
+      reliefFrame: capture.reliefFrame,
+    },
+    slots: capture.samples.map(s => Object.freeze({
+      index: s.index, slot: { x: s.col, y: s.row }, fullFramePixel: { x: s.x, y: s.y },
+      depthM: s.miss ? null : s.depth, flagsU16: s.flagsU16, miss: s.miss,
+    })),
+  });
+}
+
+function writeCaptureUniforms(device, buffer, uniform) {
+  assert.equal(uniform.length, 124);
+  assertFiniteUniform(uniform);
+  device.queue.writeBuffer(buffer, 0, uniform, 0, 124);
+}
+
+function seedCapturedReplayTargets(device, textures, capture, control, poisonBuf) {
+  const slotW = CAPTURED_REPLAY_SLOT_COLS;
+  const slotH = CAPTURED_REPLAY_SLOT_ROWS;
+  const hit = new Float32Array(slotW * slotH * 4);
+  const half = new Uint16Array(slotW * slotH * 4);
+  const meta = new Float32Array(slotW * slotH * 4);
+  const staged = new Uint16Array(slotW * slotH * 4);
+  for (let i = 0; i < slotW * slotH; i++) half.fill(0x3c00, i * 4, i * 4 + 1);
+  for (const sample of capture.samples) {
+    const i = sample.row * slotW + sample.col;
+    const depth = control.miss ? -1 : (sample.miss ? -1 : sample.depth);
+    hit.set([0, 0, 1, depth], i * 4);
+    meta.set([sample.x, sample.y, 0, 0], i * 4);
+    const flagsHalf = sample.flagsU16 & 0xffff;
+    half[i * 4 + 1] = flagsHalf;
+    half[i * 4 + 2] = 0xbc00; // packHitFlags stub channel
+    staged.set([0x3000, 0x3400, 0x3800, 0x3c00], i * 4);
+  }
+  device.queue.writeTexture({ texture: textures.get(0) }, hit, { bytesPerRow: slotW * 16 }, [slotW, slotH]);
+  for (const binding of [1, 2, 3]) {
+    device.queue.writeTexture({ texture: textures.get(binding) },
+      binding === 3 ? meta : half, { bytesPerRow: slotW * 8 }, [slotW, slotH]);
+  }
+  device.queue.writeTexture({ texture: textures.get(9) }, staged, { bytesPerRow: slotW * 8 }, [slotW, slotH]);
+  device.queue.writeTexture({ texture: textures.get(5) }, poisonBuf, { bytesPerRow: slotW * 8 }, [slotW, slotH]);
+}
+
 /**
  * Mirror of native/tools/assemble-shaders.mjs AIR_QA_ATMOSPHERE_TRACE_COUNTS (queries/steps/inside/caps).
  * Diagnostic pipelines replace the HDR store with counter output; baseline bytes stay untouched.
@@ -277,11 +578,12 @@ export function instrumentAtmosphereTraceCounts(code, functionRange) {
  * Limiter-only diagnostic: query count plus per-iteration min(step) partition and retry continues.
  * Does not touch globalReliefTraceSample (no duplicate terrain ops).
  */
-export function instrumentAtmosphereLimiterCounts(code, functionRange) {
+export function instrumentAtmosphereLimiterCounts(code, functionRange, { capturedSlot = false } = {}) {
   if (typeof functionRange !== 'function') throw TypeError('functionRange required');
   const trace = functionRange(code, 'intersectGlobalReliefDistance').text;
   const loop = TRACE_COUNT_LOOP;
-  const store = TRACE_COUNT_COLOR_STORE;
+  const store = capturedSlot ? TRACE_COUNT_COLOR_STORE.replace('fxColor, pixel,', 'fxColor, slot,') : TRACE_COUNT_COLOR_STORE;
+  const diagnosticStore = capturedSlot ? LIMITER_DIAGNOSTIC_STORE.replace('fxColor, pixel,', 'fxColor, slot,') : LIMITER_DIAGNOSTIC_STORE;
   if (trace.split(loop).length !== 2 || trace.split(LIMITER_STEP_T).length !== 2
       || trace.split(LIMITER_RETRY_CONTINUE).length !== 2 || code.split(store).length !== 2) {
     throw Error('Atmosphere limiter count anchors changed');
@@ -290,7 +592,7 @@ export function instrumentAtmosphereLimiterCounts(code, functionRange) {
     .replace(TRACE_COUNT_TRACE_MISS_LET, '  qaLimiterQueries += 1u;\n  let miss = -1.0;')
     .replace(LIMITER_STEP_T, LIMITER_STEP_T_INSTRUMENTED)
     .replace(LIMITER_RETRY_CONTINUE, LIMITER_RETRY_INSTRUMENTED);
-  return LIMITER_PRIVATE_VARS + code.replace(trace, traced).replace(store, LIMITER_DIAGNOSTIC_STORE);
+  return LIMITER_PRIVATE_VARS + code.replace(trace, traced).replace(store, diagnosticStore);
 }
 
 export function stripAtmosphereLimiterCounts(code, functionRange) {
@@ -423,11 +725,15 @@ export function diagnosticLimiterCaptureArtifactKey(controlId, arm) {
   return `${captureArtifactKey(controlId, arm)}__limiter-counts`;
 }
 
-export function summarizeDiagnosticLimiterReadback(raw, control) {
+export function summarizeDiagnosticLimiterReadback(raw, control, layout = {}) {
+  const width = layout.width ?? W;
+  const height = layout.height ?? H;
+  const capturedReplayLayout = layout.capturedReplay === true;
   let active = 0, touched = 0, poisoned = 0, queryTotal = 0, zStepTotal = 0, rateStepTotal = 0, retryTotal = 0;
   let stepPartitionTotal = 0, maxQueries = 0, offMissZero = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, on = isActivePixel(x, y, i);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = y * width + x;
+    const on = capturedReplayLayout ? true : isActivePixel(x, y, i);
     if (!on) {
       for (let c = 0; c < 4; c++) if (raw.readUInt16LE(i * 8 + c * 2) === POISON) poisoned++;
       continue;
@@ -499,10 +805,14 @@ function seedTargets(device, contract, textures, control, poisonBuf) {
   device.queue.writeTexture({ texture: textures.get(5) }, poisonBuf, { bytesPerRow: W * 8 }, [W, H]);
 }
 
-function countActiveRgbHalfDrift(ref, cand) {
+function countActiveRgbHalfDrift(ref, cand, layout = {}) {
+  const width = layout.width ?? W;
+  const height = layout.height ?? H;
+  const capturedReplayLayout = layout.capturedReplay === true;
   let driftChannels = 0, maxHalfDelta = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, on = isActivePixel(x, y, i);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = y * width + x;
+    const on = capturedReplayLayout ? true : isActivePixel(x, y, i);
     if (!on) continue;
     for (let c = 0; c < 3; c++) {
       const a = decodeHalf(ref.readUInt16LE(i * 8 + c * 2)), b = decodeHalf(cand.readUInt16LE(i * 8 + c * 2));
@@ -513,10 +823,16 @@ function countActiveRgbHalfDrift(ref, cand) {
   return { driftChannels, maxHalfDelta };
 }
 
-function summarizeReadback(raw, control) {
+function summarizeReadback(raw, control, layout = {}) {
+  const width = layout.width ?? W;
+  const height = layout.height ?? H;
+  const capturedReplayLayout = layout.capturedReplay === true;
   let active = 0, changed = 0, poisoned = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x, on = isActivePixel(x, y, i);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = y * width + x;
+    const on = capturedReplayLayout
+      ? true
+      : isActivePixel(x, y, i);
     if (!on) {
       for (let c = 0; c < 4; c++) if (raw.readUInt16LE(i * 8 + c * 2) === POISON) poisoned++;
       continue;
@@ -532,19 +848,40 @@ function summarizeReadback(raw, control) {
 }
 
 export async function run(argv) {
-  const [dawn, output, mode] = argv;
+  const [dawn, output, mode, capturePath] = argv;
   if (!dawn || !output || !isAbsolute(dawn) || !isAbsolute(output)) throw Error('Absolute Dawn module and output required');
   const diagnosticCounts = mode === DIAGNOSTIC_MODE;
   const diagnosticLimiter = mode === DIAGNOSTIC_LIMITER_MODE;
-  const safeStep = mode === SAFE_STEP_MODE;
-  if (mode !== undefined && mode !== DIAGNOSTIC_MODE && mode !== DIAGNOSTIC_LIMITER_MODE && !safeStep) {
-    throw Error(`Unknown mode ${mode}; use ${DIAGNOSTIC_MODE}, ${DIAGNOSTIC_LIMITER_MODE}, or ${SAFE_STEP_MODE}`);
+  const capturedReplaySafeStep = mode === CAPTURED_REPLAY_SAFE_STEP_MODE;
+  const capturedReplay = mode === CAPTURED_REPLAY_MODE || capturedReplaySafeStep;
+  const safeStep = mode === SAFE_STEP_MODE || capturedReplaySafeStep;
+  const knownModes = new Set([
+    undefined, DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, SAFE_STEP_MODE,
+    CAPTURED_REPLAY_MODE, CAPTURED_REPLAY_SAFE_STEP_MODE,
+  ]);
+  if (!knownModes.has(mode)) {
+    throw Error(`Unknown mode ${mode}; use ${DIAGNOSTIC_MODE}, ${DIAGNOSTIC_LIMITER_MODE}, ${SAFE_STEP_MODE}, ${CAPTURED_REPLAY_MODE}, or ${CAPTURED_REPLAY_SAFE_STEP_MODE}`);
+  }
+  if (capturedReplay && (!capturePath || !isAbsolute(capturePath))) {
+    throw Error('Absolute capture path required for captured-replay modes');
+  }
+  if ((diagnosticCounts || diagnosticLimiter) && capturePath) {
+    throw Error('Captured replay mode cannot combine with trace/limiter diagnostic modes');
   }
   const worktree = fileURLToPath(new URL('..', import.meta.url));
   const assetRoot = process.env.AIR_POINT_PAIR_UNION_ROOT;
   if (!assetRoot) throw Error('Set AIR_POINT_PAIR_UNION_ROOT to rocket-pad-point-relief root');
   const context = await loadPadReliefContext(worktree, assetRoot);
   const preflight = preflightPadContext(context);
+  let capture = null;
+  let replayRayValidation = null;
+  if (capturedReplay) {
+    capture = await loadRocketPairCapture(capturePath);
+    replayRayValidation = validateCapturedReplayRayCpu(capture);
+  }
+  const frameControls = capturedReplay
+    ? FRAME_CONTROLS.filter(c => c.id === 'resolved-on' || c.id === 'resolved-off')
+    : FRAME_CONTROLS;
   await mkdir(output);
   const pins = {}, save = async (name, b) => {
     b = typeof b === 'string' ? Buffer.from(b) : Buffer.from(b.buffer ?? b, b.byteOffset ?? 0, b.byteLength ?? b.length);
@@ -560,7 +897,15 @@ export async function run(argv) {
   const singleBaselineSha = createHash('sha256').update(singleCode).digest('hex');
   await save('pair-atmosphere.wgsl', pairCode);
   await save('single-atmosphere.wgsl', singleCode);
-  await save('preflight.json', JSON.stringify({ harnessRevision: HARNESS_REVISION, preflight, scope: SCOPE }, null, 2));
+  await save('preflight.json', JSON.stringify({
+    harnessRevision: HARNESS_REVISION, preflight, scope: SCOPE,
+    capturedReplay, capture: capture ? { serial: capture.serial, payloadSha256: capture.payloadSha256 } : null,
+    replayRayValidation,
+  }, null, 2));
+  if (capture) {
+    await save('captured-replay-metadata.json', JSON.stringify(buildCapturedReplayStagingMetadata(capture), null, 2));
+    await save('captured-replay-payload.bin', Buffer.from(capture.uniform.buffer, capture.uniform.byteOffset, 124 * 4));
+  }
   for (const name of ['tools/rocket-pair-atmosphere-ab.mjs', 'tools/dawn-runtime-owner.mjs', 'tools/helpers/half-float.mjs']) {
     await save('source-' + name.replaceAll('/', '__'), await readFile(new URL('../' + name, import.meta.url)));
   }
@@ -580,6 +925,17 @@ export async function run(argv) {
     try {
       device.pushErrorScope('validation');
       scoped = true;
+      const texW = capturedReplay ? CAPTURED_REPLAY_SLOT_COLS : W;
+      const texH = capturedReplay ? CAPTURED_REPLAY_SLOT_ROWS : H;
+      const readRowBytes = Math.ceil(texW * 8 / 256) * 256;
+      const readTight = buffer => {
+        const padded = Buffer.from(buffer.getMappedRange());
+        const tight = Buffer.alloc(texW * texH * 8);
+        for (let y = 0; y < texH; y++) padded.copy(tight, y * texW * 8, y * readRowBytes, y * readRowBytes + texW * 8);
+        return tight;
+      };
+      const viewW = capturedReplay ? CAPTURED_REPLAY_SLOT_COLS : VIEW_W;
+      const viewH = capturedReplay ? CAPTURED_REPLAY_SLOT_ROWS : VIEW_H;
       const compileStarted = performance.now();
       const contract = root.EngineWebGPUProPipelines.getProResourceContracts();
       const sceneEntries = contract.sceneLayout;
@@ -593,17 +949,23 @@ export async function run(argv) {
         if (compileErrors.length) throw Error(compileErrors.map(m => m.message).join('\n'));
         return device.createComputePipelineAsync({ layout, compute: { module, entryPoint: 'atmosphereMain' } });
       }
-      const pairPipeline = await compile(pairCode, 'pair-atmosphere');
-      const singlePipeline = safeStep ? null : await compile(singleCode, 'single-atmosphere');
+      const range = root.EngineWgslModuleSelector.functionRange;
+      let pairExecCode = pairCode;
+      if (capturedReplay) {
+        pairExecCode = applyCapturedReplayAtmospherePatch(pairCode, capture, range);
+        assert.notEqual(pairExecCode, pairCode);
+        await save('pair-atmosphere-captured-replay.wgsl', pairExecCode);
+      }
+      const pairPipeline = await compile(pairExecCode, 'pair-atmosphere');
+      const singlePipeline = (safeStep || capturedReplay) ? null : await compile(singleCode, 'single-atmosphere');
       let pairSafeStepCode = null, pairSafeStepPipeline = null;
       if (safeStep) {
-        pairSafeStepCode = applyAtmosphereSafeStepOverrelax(pairCode);
-        assertOnlyOverrelaxConstantDiff(pairCode, pairSafeStepCode);
+        pairSafeStepCode = applyAtmosphereSafeStepOverrelax(pairExecCode);
+        assertOnlyOverrelaxConstantDiff(pairExecCode, pairSafeStepCode);
         assert.equal(createHash('sha256').update(pairCode).digest('hex'), pairBaselineSha);
         await save('pair-atmosphere-safe-step.wgsl', pairSafeStepCode);
         pairSafeStepPipeline = await compile(pairSafeStepCode, 'pair-atmosphere-safe-step');
       }
-      const range = root.EngineWgslModuleSelector.functionRange;
       let pairDiagPipeline = null, singleDiagPipeline = null;
       let pairLimiterPipeline = null, singleLimiterPipeline = null;
       if (diagnosticCounts) {
@@ -633,7 +995,7 @@ export async function run(argv) {
         singleLimiterPipeline = await compile(singleLimiterCode, 'single-atmosphere-limiter-counts');
       }
       let safeStepTracePipelines = null, safeStepLimiterPipelines = null;
-      if (safeStep) {
+      if (safeStep && !capturedReplay) {
         const baselineTraceCode = instrumentAtmosphereTraceCounts(pairCode, range);
         const candidateTraceCode = instrumentAtmosphereTraceCounts(pairSafeStepCode, range);
         const baselineLimiterCode = instrumentAtmosphereLimiterCounts(pairCode, range);
@@ -658,51 +1020,70 @@ export async function run(argv) {
       device.queue.writeTexture({ texture: terrainArray }, new Uint8Array([255, 255, 255, 255]), {}, [1, 1, 1]);
       const sampler = device.createSampler();
       const usage = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC;
-      const textures = new Map(contract.layouts.atmosphere.map(e => [e.binding, own(device.createTexture({ size: [W, H], format: e.storageTexture.format, usage }))]));
+      const textures = new Map(contract.layouts.atmosphere.map(e => [e.binding, own(device.createTexture({ size: [texW, texH], format: e.storageTexture.format, usage }))]));
       const targets = device.createBindGroup({ layout: targetLayout, entries: [...textures].map(([binding, t]) => ({ binding, resource: t.createView() })) });
       const sceneOwner = root.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device, { maxSpheres: 32, globalRelief: true });
       owned.push({ destroy: () => sceneOwner.dispose() });
       const uniform = own(device.createBuffer({ size: 496, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
       const sceneGroupStatic = makeSceneBindGroup(device, sceneLayout, sceneEntries, sceneOwner, uniform,
         white.createView(), terrainArray.createView({ dimension: '2d-array' }), sampler);
-      const poison = new Uint16Array(W * H * 4).fill(POISON);
+      const poison = new Uint16Array(texW * texH * 4).fill(POISON);
       const eye = context.pose.eyeWorld;
-      const reliefFrame = { bodyCenter: [0, 0, 0], renderOrigin: eye };
-      const cameraHeight = Math.fround(Math.hypot(...eye) - R);
+      const reliefFrame = capturedReplay
+        ? {
+          bodyCenter: capture.reliefFrame.bodyCenter,
+          renderOrigin: capture.reliefFrame.renderOrigin,
+        }
+        : { bodyCenter: [0, 0, 0], renderOrigin: eye };
+      const cameraHeight = capturedReplay
+        ? Math.fround(capture.uniform[59])
+        : Math.fround(Math.hypot(...eye) - R);
       assert.ok(Number.isFinite(cameraHeight) && cameraHeight > 0);
       const basis = padCameraBasis(eye);
       const view = buildPadView(eye, basis, cameraHeight);
       const frame = buildFiniteAtmosphereFrame();
       const query = own(device.createQuerySet({ type: 'timestamp', count: 2 }));
       const resolve = own(device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }));
-      const timingArms = safeStep ? SAFE_STEP_ARMS : ['pair', 'single'];
-      const timingsByControl = Object.fromEntries(FRAME_CONTROLS.map(c => [
+      const timingArms = capturedReplay
+        ? (safeStep ? SAFE_STEP_ARMS : ['baseline'])
+        : (safeStep ? SAFE_STEP_ARMS : ['pair', 'single']);
+      const timingsByControl = Object.fromEntries(frameControls.map(c => [
         c.id, Object.fromEntries(timingArms.map(arm => [arm, []])),
       ]));
       const captures = {};
-      const traceCountStats = (diagnosticCounts || safeStep)
-        ? Object.fromEntries(FRAME_CONTROLS.map(c => [
+      const traceCountStats = (diagnosticCounts || (safeStep && !capturedReplay))
+        ? Object.fromEntries(frameControls.map(c => [
           c.id, Object.fromEntries((safeStep ? SAFE_STEP_ARMS : ['pair', 'single']).map(arm => [arm, null])),
         ])) : null;
-      const limiterCountStats = (diagnosticLimiter || safeStep)
-        ? Object.fromEntries(FRAME_CONTROLS.map(c => [
+      const limiterCountStats = (diagnosticLimiter || (safeStep && !capturedReplay))
+        ? Object.fromEntries(frameControls.map(c => [
           c.id, Object.fromEntries((safeStep ? SAFE_STEP_ARMS : ['pair', 'single']).map(arm => [arm, null])),
         ])) : null;
-      for (const control of FRAME_CONTROLS) {
-        frame.enableAtmosphere = control.enableAtmosphere;
-        writeFrameUniforms(root, device, uniform, view, frame);
-        seedTargets(device, contract, textures, control, poison);
-        for (let replicate = 0; replicate < REPLICATE_COUNT; replicate++) {
-          const arms = safeStep
-            ? (replicate % 2 === 0 ? [...SAFE_STEP_ARMS] : [...SAFE_STEP_ARMS].reverse())
-            : (replicate % 2 === 0 ? ['pair', 'single'] : ['single', 'pair']);
+      const replicateCount = capturedReplay ? 1 : REPLICATE_COUNT;
+      for (const control of frameControls) {
+        if (capturedReplay) {
+          const uni = Float32Array.from(capture.uniform);
+          uni[46] = control.enableAtmosphere;
+          writeCaptureUniforms(device, uniform, uni);
+          seedCapturedReplayTargets(device, textures, capture, control, poison);
+        } else {
+          frame.enableAtmosphere = control.enableAtmosphere;
+          writeFrameUniforms(root, device, uniform, view, frame);
+          seedTargets(device, contract, textures, control, poison);
+        }
+        for (let replicate = 0; replicate < replicateCount; replicate++) {
+          const arms = capturedReplay
+            ? (safeStep ? SAFE_STEP_ARMS : ['baseline'])
+            : (safeStep
+              ? (replicate % 2 === 0 ? [...SAFE_STEP_ARMS] : [...SAFE_STEP_ARMS].reverse())
+              : (replicate % 2 === 0 ? ['pair', 'single'] : ['single', 'pair']));
           for (const arm of arms) {
-            const relief = safeStep ? context.relief.pair
+            const relief = (safeStep || capturedReplay) ? context.relief.pair
               : (arm === 'pair' ? context.relief.pair : context.relief.single);
             sceneOwner.uploadGlobalRelief(relief.gpuPacket(R, reliefFrame));
             sceneOwner.updateGlobalReliefPointFrame(relief.pointFrames(reliefFrame));
-            const pipeline = safeStep
-              ? (arm === 'baseline' ? pairPipeline : pairSafeStepPipeline)
+            const pipeline = (safeStep || capturedReplay)
+              ? (arm === 'baseline' || arm === 'pair' ? pairPipeline : pairSafeStepPipeline)
               : (arm === 'pair' ? pairPipeline : singlePipeline);
             const real = device.createCommandEncoder();
             const encoder = new Proxy(real, { get(target, key) {
@@ -716,13 +1097,13 @@ export async function run(argv) {
             pass.setPipeline(pipeline);
             pass.setBindGroup(0, sceneGroupStatic);
             pass.setBindGroup(1, targets);
-            pass.dispatchWorkgroups(Math.ceil(VIEW_W / 8), Math.ceil(VIEW_H / 8));
+            pass.dispatchWorkgroups(Math.ceil(viewW / 8), Math.ceil(viewH / 8));
             pass.end();
             real.resolveQuerySet(query, 0, 2, resolve, 0);
             const timing = own(device.createBuffer({ size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
             real.copyBufferToBuffer(resolve, 0, timing, 0, 16);
-            const read = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
-            real.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: W * 8 }, [W, H]);
+            const read = own(device.createBuffer({ size: readRowBytes * texH, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+            real.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: readRowBytes }, [texW, texH]);
             device.queue.submit([real.finish()]);
             await timing.mapAsync(GPUMapMode.READ);
             const tbuf = Buffer.from(timing.getMappedRange().slice(0));
@@ -731,11 +1112,14 @@ export async function run(argv) {
             assert.ok(Number.isFinite(ms) && ms >= 0);
             timingsByControl[control.id][arm].push(ms);
             await read.mapAsync(GPUMapMode.READ);
-            const raw = Buffer.from(read.getMappedRange().slice(0));
+            const raw = readTight(read);
             read.unmap();
-            const stats = summarizeReadback(raw, control);
+            const readLayout = capturedReplay
+              ? { width: texW, height: texH, capturedReplay: true }
+              : undefined;
+            const stats = summarizeReadback(raw, control, readLayout);
             assert.ok(stats.active > 0, `${control.id}/${arm} active pixels`);
-            if (replicate === REPLICATE_COUNT - 1) {
+            if (replicate === replicateCount - 1) {
               const key = captureArtifactKey(control.id, arm);
               captures[key] = raw;
               await save(key + '.bin', raw);
@@ -744,7 +1128,7 @@ export async function run(argv) {
           }
         }
       }
-      if (safeStep) {
+      if (safeStep && !capturedReplay) {
         const horizonControl = FRAME_CONTROLS.find(c => c.id === 'resolved-on');
         assert.ok(horizonControl);
         frame.enableAtmosphere = horizonControl.enableAtmosphere;
@@ -789,7 +1173,7 @@ export async function run(argv) {
             pass.setPipeline(pipeline);
             pass.setBindGroup(0, sceneGroupStatic);
             pass.setBindGroup(1, targets);
-            pass.dispatchWorkgroups(Math.ceil(VIEW_W / 8), Math.ceil(VIEW_H / 8));
+            pass.dispatchWorkgroups(Math.ceil(viewW / 8), Math.ceil(viewH / 8));
             pass.end();
             const read = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
             encoder.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: W * 8 }, [W, H]);
@@ -830,7 +1214,7 @@ export async function run(argv) {
             pass.setPipeline(pipeline);
             pass.setBindGroup(0, sceneGroupStatic);
             pass.setBindGroup(1, targets);
-            pass.dispatchWorkgroups(Math.ceil(VIEW_W / 8), Math.ceil(VIEW_H / 8));
+            pass.dispatchWorkgroups(Math.ceil(viewW / 8), Math.ceil(viewH / 8));
             pass.end();
             const read = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
             encoder.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: W * 8 }, [W, H]);
@@ -874,7 +1258,7 @@ export async function run(argv) {
               pass.setPipeline(pipelines[arm]);
               pass.setBindGroup(0, sceneGroupStatic);
               pass.setBindGroup(1, targets);
-              pass.dispatchWorkgroups(Math.ceil(VIEW_W / 8), Math.ceil(VIEW_H / 8));
+              pass.dispatchWorkgroups(Math.ceil(viewW / 8), Math.ceil(viewH / 8));
               pass.end();
               const read = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
               encoder.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: W * 8 }, [W, H]);
@@ -897,26 +1281,68 @@ export async function run(argv) {
         assert.ok(candidateLimiter?.queryTotal > 0, 'safe-step candidate limiter telemetry missing');
         assert.equal(baselineLimiter.queryTotal, candidateLimiter.queryTotal, 'safe-step arms must share query total');
       }
-      const captureArms = safeStep ? SAFE_STEP_ARMS : ['pair', 'single'];
-      for (const control of FRAME_CONTROLS) {
+      let capturedReplayLimiterStats = null;
+      if (safeStep && capturedReplay) {
+        const baselineLimiterCode = instrumentAtmosphereLimiterCounts(pairExecCode, range, { capturedSlot: true });
+        const candidateLimiterCode = instrumentAtmosphereLimiterCounts(pairSafeStepCode, range, { capturedSlot: true });
+        const baselineLimiterPipeline = await compile(baselineLimiterCode, 'captured-replay-baseline-limiter');
+        const candidateLimiterPipeline = await compile(candidateLimiterCode, 'captured-replay-safe-step-limiter');
+        const control = frameControls.find(c => c.id === 'resolved-on');
+        assert.ok(control);
+        const uni = Float32Array.from(capture.uniform);
+        writeCaptureUniforms(device, uniform, uni);
+        seedCapturedReplayTargets(device, textures, capture, control, poison);
+        sceneOwner.uploadGlobalRelief(context.relief.pair.gpuPacket(R, reliefFrame));
+        sceneOwner.updateGlobalReliefPointFrame(context.relief.pair.pointFrames(reliefFrame));
+        capturedReplayLimiterStats = {};
+        for (const [arm, pipeline] of [['baseline', baselineLimiterPipeline], ['safe-step', candidateLimiterPipeline]]) {
+          const encoder = device.createCommandEncoder({ label: `captured-replay-limiter/${arm}` });
+          const pass = encoder.beginComputePass({ label: `limiter/${arm}` });
+          pass.setPipeline(pipeline);
+          pass.setBindGroup(0, sceneGroupStatic);
+          pass.setBindGroup(1, targets);
+          pass.dispatchWorkgroups(Math.ceil(viewW / 8), Math.ceil(viewH / 8));
+          pass.end();
+          const read = own(device.createBuffer({ size: readRowBytes * texH, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+          encoder.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: readRowBytes }, [texW, texH]);
+          device.queue.submit([encoder.finish()]);
+          await read.mapAsync(GPUMapMode.READ);
+          const raw = readTight(read);
+          read.unmap();
+          capturedReplayLimiterStats[arm] = summarizeDiagnosticLimiterReadback(raw, control,
+            { width: texW, height: texH, capturedReplay: true });
+        }
+        assert.ok(capturedReplayLimiterStats.baseline?.queryTotal > 0, 'captured replay limiter baseline missing');
+        assert.equal(capturedReplayLimiterStats.baseline.queryTotal,
+          capturedReplayLimiterStats['safe-step'].queryTotal, 'captured replay arms share query total');
+      }
+      const captureArms = capturedReplay
+        ? (safeStep ? SAFE_STEP_ARMS : ['baseline'])
+        : (safeStep ? SAFE_STEP_ARMS : ['pair', 'single']);
+      for (const control of frameControls) {
         for (const arm of captureArms) {
           assert.ok(captures[captureArtifactKey(control.id, arm)], `missing capture ${control.id}/${arm}`);
         }
       }
       let pairSingleDiff = 0, maxHalfDelta = 0, safeStepRgbDrift = null, horizonSafeStepRgbDrift = null;
       let safeStepRejected = false, safeStepHorizonRejected = false;
+      const driftLayout = capturedReplay ? { width: texW, height: texH, capturedReplay: true } : undefined;
       if (safeStep) {
         const baselineRef = captures[captureArtifactKey('resolved-on', 'baseline')];
         const safeRef = captures[captureArtifactKey('resolved-on', 'safe-step')];
         assert.ok(baselineRef && safeRef);
-        safeStepRgbDrift = countActiveRgbHalfDrift(baselineRef, safeRef);
+        safeStepRgbDrift = countActiveRgbHalfDrift(baselineRef, safeRef, driftLayout);
         if (safeStepRgbDrift.driftChannels > 0) safeStepRejected = true;
-        const horizonBase = captures[captureArtifactKey(SAFE_STEP_HORIZON_CONTROL_ID, 'baseline')];
-        const horizonCand = captures[captureArtifactKey(SAFE_STEP_HORIZON_CONTROL_ID, 'safe-step')];
-        assert.ok(horizonBase && horizonCand);
-        horizonSafeStepRgbDrift = countActiveRgbHalfDrift(horizonBase, horizonCand);
-        if (horizonSafeStepRgbDrift.driftChannels > 0) safeStepHorizonRejected = true;
-        maxHalfDelta = Math.max(safeStepRgbDrift.maxHalfDelta, horizonSafeStepRgbDrift.maxHalfDelta);
+        if (!capturedReplay) {
+          const horizonBase = captures[captureArtifactKey(SAFE_STEP_HORIZON_CONTROL_ID, 'baseline')];
+          const horizonCand = captures[captureArtifactKey(SAFE_STEP_HORIZON_CONTROL_ID, 'safe-step')];
+          assert.ok(horizonBase && horizonCand);
+          horizonSafeStepRgbDrift = countActiveRgbHalfDrift(horizonBase, horizonCand);
+          if (horizonSafeStepRgbDrift.driftChannels > 0) safeStepHorizonRejected = true;
+          maxHalfDelta = Math.max(safeStepRgbDrift.maxHalfDelta, horizonSafeStepRgbDrift.maxHalfDelta);
+        } else {
+          maxHalfDelta = safeStepRgbDrift.maxHalfDelta;
+        }
       } else {
         const ref = captures[captureArtifactKey('resolved-on', 'pair')];
         const cand = captures[captureArtifactKey('resolved-on', 'single')];
@@ -925,26 +1351,28 @@ export async function run(argv) {
         pairSingleDiff = drift.driftChannels;
         maxHalfDelta = drift.maxHalfDelta;
       }
-      const primaryArm = safeStep ? 'baseline' : 'pair';
+      const primaryArm = capturedReplay ? 'baseline' : (safeStep ? 'baseline' : 'pair');
       const off = captures[captureArtifactKey('resolved-off', primaryArm)];
       const on = captures[captureArtifactKey('resolved-on', primaryArm)];
       let enabledChanged = 0;
-      for (let i = 0; i < W * H * 8; i += 2) if (off[i] !== on[i] || off[i + 1] !== on[i + 1]) enabledChanged++;
+      const byteSpan = texW * texH * 8;
+      for (let i = 0; i < byteSpan; i += 2) if (off[i] !== on[i] || off[i + 1] !== on[i + 1]) enabledChanged++;
       assert.ok(enabledChanged > 0, 'atmosphere enable control must change output');
-      const missOn = captures[captureArtifactKey('miss-on', primaryArm)];
-      const missOff = captures[captureArtifactKey('miss-off', primaryArm)];
-      let missEnabledChanged = 0;
-      for (let i = 0; i < W * H * 8; i += 2) if (missOff[i] !== missOn[i] || missOff[i + 1] !== missOn[i + 1]) missEnabledChanged++;
-      assert.equal(missEnabledChanged, 0, 'resolved-only atmosphere must not change miss pixels');
-      let missResolvedDiff = 0;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const i = y * W + x, onPx = isActivePixel(x, y, i);
-        if (!onPx) continue;
-        if (!missOn.subarray(i * 8, i * 8 + 6).equals(on.subarray(i * 8, i * 8 + 6))) missResolvedDiff++;
+      let missEnabledChanged = 0, missResolvedDiff = 0;
+      if (!capturedReplay) {
+        const missOn = captures[captureArtifactKey('miss-on', primaryArm)];
+        const missOff = captures[captureArtifactKey('miss-off', primaryArm)];
+        for (let i = 0; i < W * H * 8; i += 2) if (missOff[i] !== missOn[i] || missOff[i + 1] !== missOn[i + 1]) missEnabledChanged++;
+        assert.equal(missEnabledChanged, 0, 'resolved-only atmosphere must not change miss pixels');
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const i = y * W + x, onPx = isActivePixel(x, y, i);
+          if (!onPx) continue;
+          if (!missOn.subarray(i * 8, i * 8 + 6).equals(on.subarray(i * 8, i * 8 + 6))) missResolvedDiff++;
+        }
+        assert.ok(missResolvedDiff > 0, 'miss vs resolved surface discriminator must change active pixels');
       }
-      assert.ok(missResolvedDiff > 0, 'miss vs resolved surface discriminator must change active pixels');
       const median = a => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-      const timingMs = Object.fromEntries(FRAME_CONTROLS.map(c => {
+      const timingMs = Object.fromEntries(frameControls.map(c => {
         const t = timingsByControl[c.id];
         const warmArms = Object.fromEntries(timingArms.map(arm => {
           const samples = t[arm];
@@ -959,13 +1387,18 @@ export async function run(argv) {
       const priorPairLimiter = safeStep ? limiterCountStats?.['resolved-on']?.baseline : null;
       result = {
         executionPassed: true, harnessRevision: HARNESS_REVISION, adapter: adapter.info.description,
-        width: W, height: H, viewWidth: VIEW_W, viewHeight: VIEW_H, eyeOffset: EYE_OFFSET,
+        width: texW, height: texH, viewWidth: viewW, viewHeight: viewH,
+        eyeOffset: capturedReplay ? 0 : EYE_OFFSET,
         preflight, compileMs, pairSingleDiff, maxHalfDelta, enabledChanged, missEnabledChanged, missResolvedDiff,
         cameraHeight, timingMs,
-        controls: FRAME_CONTROLS.map(c => c.id), errors,
+        controls: frameControls.map(c => c.id), errors,
         diagnosticCounts, traceCountStats, diagnosticLimiter, limiterCountStats, safeStep,
+        capturedReplay, capturedReplaySafeStep, captureSerial: capture?.serial ?? null,
+        capturePayloadSha256: capture?.payloadSha256 ?? null, replayRayValidation,
+        capturedReplayLimiterStats,
+        capturedReplayAccepted: false,
         safeStepRgbDrift, horizonSafeStepRgbDrift, safeStepRejected, safeStepHorizonRejected,
-        safeStepHorizonControlId: safeStep ? SAFE_STEP_HORIZON_CONTROL_ID : null,
+        safeStepHorizonControlId: safeStep && !capturedReplay ? SAFE_STEP_HORIZON_CONTROL_ID : null,
         priorPairLimiterObservation: safeStep ? { retries: 15440, rateLimitedSteps: 30880, zCapSteps: 0 } : null,
         observedBaselineLimiter: priorPairLimiter ? {
           retryTotal: priorPairLimiter.retryTotal,
@@ -1002,7 +1435,10 @@ export async function run(argv) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   run(process.argv.slice(2)).then(r => console.log(JSON.stringify({
     passed: r.executionPassed, harnessRevision: HARNESS_REVISION, diagnosticCounts: r.diagnosticCounts,
-    diagnosticLimiter: r.diagnosticLimiter, safeStep: r.safeStep, pairSingleDiff: r.pairSingleDiff,
+    diagnosticLimiter: r.diagnosticLimiter, safeStep: r.safeStep, capturedReplay: r.capturedReplay,
+    captureSerial: r.captureSerial, replayRayValidation: r.replayRayValidation,
+    capturedReplayLimiterStats: r.capturedReplayLimiterStats,
+    pairSingleDiff: r.pairSingleDiff,
     safeStepRgbDrift: r.safeStepRgbDrift, horizonSafeStepRgbDrift: r.horizonSafeStepRgbDrift,
     safeStepRejected: r.safeStepRejected, safeStepAccepted: r.safeStepAccepted,
     maxHalfDelta: r.maxHalfDelta, timingMs: r.timingMs, compileMs: r.compileMs,
