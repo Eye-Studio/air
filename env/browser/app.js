@@ -3220,7 +3220,7 @@ function render(timeMs) {
       temporalBlend,
       illuminatedThisFrame: rocketIlluminatedThisFrame,
       lastAcceptedIlluminated: lastAcceptedRocketIlluminated,
-      pendingCutoffHistoryReset,
+      pendingCutoffHistoryReset: pendingRocketCutoffHistoryReset,
       forceResetAccumulation,
     });
     if (cutoff) {

@@ -150,6 +150,7 @@ test('host wiring: one capture, exhaustActive, EngineRocketWorld policy, present
   assert.match(app, /rocketRenderFrame\?\.exhaustActive/);
   assert.doesNotMatch(app, /isIlluminated/);
   assert.match(app, /EngineRocketWorld\?\.applyRocketCutoffTemporalPolicy/);
+  assert.match(app, /pendingCutoffHistoryReset:\s*pendingRocketCutoffHistoryReset/);
   assert.match(app, /EngineRocketWorld\?\.acceptRocketPresentedIllumination/);
   const presentIdx = app.indexOf('framePacket.render.rigidDraw?.commit()');
   const acceptIdx = app.indexOf('acceptRocketPresentedIllumination');
