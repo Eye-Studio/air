@@ -83,6 +83,7 @@
       label: 'global-relief',
     });
     device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
+    let committedGlobalReliefSchema = 0;
     let reliefTransaction = null;
     let reliefDisposed = false;
     let pointFrames = [];
@@ -162,11 +163,14 @@
       validateGlobalRelief(packet);
       device.queue.writeBuffer(globalReliefBuffer, 0, packet);
       pointFrames = packetPointFrames(packet);
+      committedGlobalReliefSchema = packet[0];
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       const previous = globalReliefBuffer;
+      const previousSchema = committedGlobalReliefSchema;
+      const candidateSchema = packet[0];
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -179,8 +183,14 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; },
+        commit() {
+          check(); globalReliefBuffer = candidate; pointFrames = candidateFrames;
+          committedGlobalReliefSchema = candidateSchema; committed = true;
+        },
+        rollback() {
+          check(); globalReliefBuffer = previous; pointFrames = previousFrames;
+          committedGlobalReliefSchema = previousSchema; committed = false;
+        },
         dispose() {
           if (closed) return;
           closed = true;
@@ -388,6 +398,7 @@
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
+      get committedGlobalReliefSchema() { return committedGlobalReliefSchema; },
       uploadGlobalRelief,
       validateGlobalReliefPacket,
       prepareGlobalRelief,

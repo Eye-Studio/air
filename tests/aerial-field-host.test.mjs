@@ -136,11 +136,51 @@ test('actual frame dispatch delegates the atmosphere owner and never encodes bas
   assert.match(source, /aerialField\?\.dispose\(\); aerialField = null;/);
 });
 
-test('QA control is only admitted inside loopback precision path', () => {
-  const app = read('env/browser/app.js'), start = app.indexOf('    if (precisionQA) {', app.indexOf('async function boot()'));
-  const block = app.slice(start, app.indexOf('    if(rocketMission)', start));
-  assert.match(block, /framePerfEnabled[^\n]+get\('aerialField'\) === '1'/);
-  assert.match(block, /EngineRenderVariantQA.create\(\{ signal: sceneLifetime.signal/);
+test('QA control is only admitted on exact loopback precision or rocket aerial routes', () => {
+  const app = read('env/browser/app.js');
+  assert.match(app, /const rocketAerialFieldQA = rocketMission && framePerfEnabled/);
+  assert.match(app, /get\('scene'\) === 'rocket'/);
+  assert.match(app, /const aerialFieldVariantQA = \(precisionQA \|\| rocketAerialFieldQA\)/);
+  const boot = app.indexOf('async function boot()');
+  const start = app.indexOf('    if (precisionQA) {', boot);
+  const aerial = app.indexOf('    if (aerialFieldVariantQA) {', boot);
+  const block = app.slice(start, aerial > start ? aerial : app.indexOf('    if(rocketMission)', start));
+  assert.doesNotMatch(block, /rocketAerialAutoQA/);
+  assert.doesNotMatch(block, /if \(aerialFieldVariantQA\)/);
+  assert.match(app, /    \}\r?\n    if \(aerialFieldVariantQA\) \{/);
+  assert.match(app, /EngineRenderVariantQA\.create\(\{ signal: sceneLifetime\.signal/);
+});
+
+test('rocket aerial auto QA reuses adaptive ownership without manual aerialField variant', () => {
+  const app = read('env/browser/app.js');
+  const rhi = read('rhi/webgpu.js');
+  assert.match(app, /const rocketAerialAutoQARoute = rocketMission && framePerfEnabled/);
+  assert.match(app, /get\('rocketAerialAutoQA'\) === '1'/);
+  assert.match(app, /const rocketAerialAutoQA = rocketAerialAutoQARoute/);
+  assert.match(app, /rocketAerialAutoQA,/);
+  assert.match(rhi, /sceneBuffers\.committedGlobalReliefSchema !== 4/);
+  assert.match(rhi, /const rocketAerialPairGateOpen = \(\) => !rocketAerialAutoQA \|\| rocketPairReliefPresented\(\)/);
+  assert.doesNotMatch(rhi, /status\?\.current === 'point-pair-v3-v4'/);
+  assert.doesNotMatch(rhi, /resyncRocketAerialAdaptiveRelief/);
+});
+
+test('cohort point-pair v3/v4/v3 publication keeps identical ready pair bank', async () => {
+  const f = await fixture({ globalRelief: true, reliefSourceCapability: 'single-point-v3' }), { pro } = f;
+  const pair = await pro.prepareReliefSourceCapability('point-pair-v3-v4');
+  pair.commit();
+  const readyBank = pro.pipelines;
+  assert.equal(pro.getReliefSourceStatus().state, 'ready');
+  for (const capability of ['single-point-v3', 'point-pair-v3-v4', 'single-point-v3']) {
+    const tx = await pro.prepareReliefSourceCapability(capability);
+    tx.commit();
+    assert.equal(pro.getReliefSourceStatus().state, 'ready');
+    if (capability === 'point-pair-v3-v4') assert.equal(pro.pipelines, readyBank);
+  }
+  const restore = await pro.prepareReliefSourceCapability('point-pair-v3-v4');
+  restore.commit();
+  assert.equal(pro.pipelines, readyBank);
+  assert.equal(pro.getReliefSourceStatus().state, 'ready');
+  await pro.stopCompilation();
 });
 
 test('current-view gate excludes space and shell boundary but retains canonical atmosphere unchanged', async()=>{

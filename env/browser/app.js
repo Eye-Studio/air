@@ -77,6 +77,17 @@ const primaryHitDiagnostics = framePerfEnabled
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
+const rocketAerialFieldQA = rocketMission && framePerfEnabled
+  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('scene') === 'rocket'
+  && new URLSearchParams(location.search).get('aerialField') === '1';
+const rocketAerialAutoQARoute = rocketMission && framePerfEnabled
+  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('scene') === 'rocket'
+  && new URLSearchParams(location.search).get('rocketAerialAutoQA') === '1'
+  && new URLSearchParams(location.search).get('aerialField') !== '1';
+const aerialFieldVariantQA = (precisionQA || rocketAerialFieldQA)
+  && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1';
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
 if (selectedScene === 'glass-liquid') {
   window.__glBrowserAppBoot = function glassLiquidBoot() {};
@@ -1787,6 +1798,11 @@ async function initRHI() {
     packet: globalReliefPayload?.packet, location,
     ordinaryAdaptive: ACTIVE_SCENE === 'earth' && waterBodies.length === 0,
   });
+  const rocketAerialAutoQA = rocketAerialAutoQARoute
+    && waterBodies.length === 0 && !forcePrimaryTransmission && cloudLayer.enabled !== true
+    && !enableStereo
+    && !(new URLSearchParams(location.search).get('framePerf') === '1'
+      && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1');
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
@@ -1794,10 +1810,12 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'
       ? window.EngineAtmosphereQueryBudget.DEFAULT_ERROR : 0,
-    adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
+    adaptiveAerialField: (ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
       && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
         && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
-        && new URLSearchParams(location.search).get('aerialAuto') === '1'),
+        && new URLSearchParams(location.search).get('aerialAuto') === '1'))
+      || rocketAerialAutoQA,
+    rocketAerialAutoQA,
     lazyPrimaryTransmission,
     reliefSourcePolicy: initialReliefSourcePolicy.mode,
     reliefSourceCapability: initialReliefSourcePolicy.capability,
@@ -4083,7 +4101,7 @@ async function boot() {
         }
       }
     }
-    if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
+    if (aerialFieldVariantQA) {
       window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',
         prepare: () => rhi.prepareAerialField(),
         setEnabled(enabled) { rhi.setAerialFieldEnabled(enabled); forceResetAccumulation = true; },
