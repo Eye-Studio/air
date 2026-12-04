@@ -190,3 +190,271 @@ fn native_rocket_plume_gpu() {
     }
     assert!(pollster::block_on(device.pop_error_scope()).is_none());
 }
+
+#[cfg(all(test, feature = "native-jolt"))]
+#[test]
+fn rocket_ignition_near_pad_emitter_vector_cpu_witness() {
+    use crate::math::Vec3;
+    use crate::rocket::ignition_altitude_diag;
+    use crate::scene::{rocket_authoring::RocketAuthoring, ActiveScene, GameSceneKind};
+    use crate::gfx::renderer::rocket_pad_light_witness;
+
+    let dual = ignition_altitude_diag::dual_ignition_sessions().expect("dual sessions");
+    ignition_altitude_diag::log_dual_sessions(&dual);
+
+    let scene = ActiveScene::new(GameSceneKind::Rocket);
+    let ActiveScene::Planet(planet) = &scene else {
+        panic!("Rocket scene must be planet-backed");
+    };
+    assert!(
+        planet.terrain_packet().is_some(),
+        "shared DEM terrain must be present for pad witness"
+    );
+    let authored = RocketAuthoring::shared();
+    let body_center = scene.body_center_world();
+    let render_radius = scene.gravity_body_radius_f64();
+    let contact_radius = (authored.contact.origin[0].powi(2)
+        + authored.contact.origin[1].powi(2)
+        + authored.contact.origin[2].powi(2))
+    .sqrt();
+    let mut game = crate::rocket::GameRocket::new().unwrap();
+    for _ in 0..60 {
+        game.advance(1. / 120., 0., 0., true, true).unwrap();
+    }
+    let frame = game.snapshot();
+    let row = dual.contact.iter().find(|r| r.tick == 60).expect("tick 60");
+    println!(
+        "session@60 game_alt={:.6} dual_contact_alt={:.6} body_radius auth/render={}/{} ground_radius_plume={}",
+        frame.state[15],
+        row.com_altitude_m,
+        authored.body[0],
+        render_radius,
+        authored.contact.origin.iter().map(|v| v * v).sum::<f64>().sqrt(),
+    );
+
+    let (camera, target) =
+        rocket_pad_light_witness::near_pad_camera(&scene, &frame).expect("near camera");
+    let vehicle = body_center.add(Vec3::new(
+        frame.state[1],
+        frame.state[2],
+        frame.state[3],
+    ));
+    let first = frame.plume_lights.first().expect("burning lights");
+    let p0_world = vehicle.add(Vec3::new(first.p0[0], first.p0[1], first.p0[2]));
+    let p1_world = vehicle.add(Vec3::new(first.p1[0], first.p1[1], first.p1[2]));
+    let cam_to_p0 = camera.pos.sub(p0_world).length();
+    let cam_to_target = camera.pos.sub(target).length();
+    let cam_to_vehicle = camera.pos.sub(vehicle).length();
+    let kernel_vs_render_p0 = row.first_p0_kernel_alt_m.zip(row.first_p0_render_alt_m).map(
+        |(k, r)| k - r,
+    );
+    let cam_h_dem = rocket_pad_light_witness::witness_camera_height(&scene, &camera);
+    let p0_dem = rocket_pad_light_witness::dem_surface_under(&scene, p0_world).unwrap();
+    let p0_radial_above_mean = p0_world.sub(body_center).length() - render_radius;
+    let dem_radial_above_mean = p0_dem.sub(body_center).length() - render_radius;
+    println!(
+        "near-pad@60 cam_h_dem={:.3} cam_h_sphere={:.3} contact_radius={:.9} cam->p0={:.3} \
+cam->p1={:.3} cam->target={:.3} cam->vehicle={:.3} p0_radial/dem_radial_above_mean={:.3}/{:.3} \
+kernel_vs_render_p0_alt={kernel_vs_render_p0:?} p0_local={:?}",
+        cam_h_dem,
+        camera.height_above_surface(&scene),
+        contact_radius,
+        cam_to_p0,
+        camera.pos.sub(p1_world).length(),
+        cam_to_target,
+        cam_to_vehicle,
+        p0_radial_above_mean,
+        dem_radial_above_mean,
+        first.p0,
+    );
+    assert!(
+        cam_h_dem > 10. && cam_h_dem < 25.,
+        "near-pad eye should sit ~15m above DEM: {cam_h_dem}"
+    );
+    let mut gpu = scene.to_gpu().shifted_by(scene.render_origin().sub(camera.pos).as_f32());
+    crate::scene::pack_plume_exhaust_lights(&mut gpu, &frame.plume_lights, vehicle, camera.pos)
+        .expect("pack lights");
+    let packed_p0 = Vec3::new(
+        gpu.line_light_data[0] as f64,
+        gpu.line_light_data[1] as f64,
+        gpu.line_light_data[2] as f64,
+    );
+    let packed_len = packed_p0.length();
+    println!(
+        "packed_p0_eye_relative len={:.6} cam->p0_world={:.6} delta={:.6}",
+        packed_len,
+        cam_to_p0,
+        (packed_len - cam_to_p0).abs(),
+    );
+    assert!(cam_to_p0.is_finite() && packed_len.is_finite());
+    assert!(
+        (frame.state[15] - row.com_altitude_m).abs() < 1e-6,
+        "GameRocket vs mirrored contact session altitude @60",
+    );
+}
+
+#[cfg(all(test, feature = "native-jolt"))]
+#[test]
+fn near_pad_witness_camera_aims_at_emitter_surface_projection() {
+    use crate::gfx::renderer::rocket_pad_light_witness;
+    use crate::rocket::GameRocket;
+    use crate::scene::{ActiveScene, GameSceneKind};
+    let scene = ActiveScene::new(GameSceneKind::Rocket);
+    let mut game = GameRocket::new().unwrap();
+    for _ in 0..60 {
+        game.advance(1. / 120., 0., 0., true, true).unwrap();
+    }
+    let on_frame = game.snapshot();
+    assert!(!on_frame.plume_lights.is_empty());
+    let (camera, target) =
+        rocket_pad_light_witness::near_pad_camera(&scene, &on_frame).expect("near camera");
+    let cam_h_dem = rocket_pad_light_witness::witness_camera_height(&scene, &camera);
+    assert!(
+        (cam_h_dem - 15.).abs() < 2.,
+        "eye should sit ~15m above authored DEM: {cam_h_dem}"
+    );
+    let vehicle = scene.body_center_world().add(crate::math::Vec3::new(
+        on_frame.state[1],
+        on_frame.state[2],
+        on_frame.state[3],
+    ));
+    let first_light_world = vehicle.add(crate::math::Vec3::new(
+        on_frame.plume_lights[0].p0[0],
+        on_frame.plume_lights[0].p0[1],
+        on_frame.plume_lights[0].p0[2],
+    ));
+    let dem_surface =
+        rocket_pad_light_witness::dem_surface_under(&scene, first_light_world).expect("DEM sample");
+    let to_target = target.sub(dem_surface).length();
+    assert!(
+        to_target < 2.,
+        "aim target must lie on/near DEM pad under emitter: delta={to_target}"
+    );
+}
+
+#[cfg(all(test, feature = "native-jolt"))]
+#[test]
+#[ignore = "Actual Rocket world-dry-lit ground HDR; shared GameRocket emitters off/on/cutoff; AIR_GPU_BACKEND=vulkan"]
+fn native_rocket_ground_pad_light_gpu() {
+    match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") | Ok("dx12") => {}
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan (preferred) or dx12"),
+    }
+    use crate::gfx::renderer::rocket_pad_light_witness::{self, LIT_THRESHOLD};
+    use crate::rocket::GameRocket;
+    let (mut harness, adapter) = rocket_pad_light_witness::open().expect("witness harness");
+    println!(
+        "Rocket pad ground GPU {adapter}; scope=production world-dry-lit trace/direct/atmosphere/output, local DEM terrain uploaded, no rigid/plume composite; not screenshot/FPS acceptance"
+    );
+    let mut game = GameRocket::new().unwrap();
+    let off_frame = game.snapshot();
+    assert!(off_frame.plume_lights.is_empty());
+    for _ in 0..60 {
+        game.advance(1. / 120., 0., 0., true, true).unwrap();
+    }
+    let on_frame = game.snapshot();
+    assert!(!on_frame.plume_lights.is_empty());
+    game.advance(0., 0., 0., false, true).unwrap();
+    let cutoff_frame = game.snapshot();
+    assert!(cutoff_frame.plume_lights.is_empty());
+    rocket_pad_light_witness::set_near_pad_camera(&mut harness, &on_frame)
+        .expect("near-pad witness camera from active emitter/nozzle surface projection");
+    let near_off = rocket_pad_light_witness::capture(&mut harness, &off_frame).unwrap();
+    assert!(
+        near_off.frame_diag.terrain_enabled && near_off.frame_diag.profile_validate_ok,
+        "witness must carry uploaded DEM and validate world-dry-lit: {:?}",
+        near_off.frame_diag
+    );
+    let near_on = rocket_pad_light_witness::capture(&mut harness, &on_frame).unwrap();
+    let near_cutoff = rocket_pad_light_witness::capture(&mut harness, &cutoff_frame).unwrap();
+    rocket_pad_light_witness::set_authored_camera(&mut harness);
+    let authored_on = rocket_pad_light_witness::capture(&mut harness, &on_frame).unwrap();
+    println!(
+        "plume snapshot lights off/on/cutoff={}/{}/{}",
+        off_frame.plume_lights.len(),
+        on_frame.plume_lights.len(),
+        cutoff_frame.plume_lights.len(),
+    );
+    if let Some(first) = on_frame.plume_lights.first() {
+        println!(
+            "plume first emission={:.3} radius={:.3} body_local p0={:?} p1={:?}",
+            first.emission, first.radius, first.p0, first.p1,
+        );
+    }
+    for (label, capture) in [
+        ("near-off", &near_off),
+        ("near-on", &near_on),
+        ("near-cutoff", &near_cutoff),
+    ] {
+        println!("{}", rocket_pad_light_witness::format_witness_diag(label, capture));
+        println!("{}", rocket_pad_light_witness::format_framing_diag(label, capture));
+    }
+    println!(
+        "authored comparison (non-acceptance): {}",
+        rocket_pad_light_witness::format_witness_diag("authored-on", &authored_on),
+    );
+    assert_eq!(near_off.line_light_count, 0);
+    assert!(near_on.line_light_count > 0);
+    assert_eq!(near_cutoff.line_light_count, 0);
+    assert_eq!(near_off.framing.target_distance, near_on.framing.target_distance);
+    assert_eq!(near_off.frame_diag.camera_height, near_on.frame_diag.camera_height);
+    assert_eq!(near_on.framing, near_cutoff.framing);
+    assert!(near_on.framing.aim_surface_points > 0);
+    assert!(
+        near_on.framing.ground_pixels > 8192,
+        "near pad must frame mostly ground: {:?}",
+        near_on.framing
+    );
+    assert!(
+        near_on.framing.world_span_m > 6.,
+        "near pad world span must cover pad region: {:?}",
+        near_on.framing
+    );
+    assert!(
+        (near_on.framing.center_hit_distance - near_on.framing.target_distance).abs() < 4.,
+        "center hit distance must match aim target: {:?}",
+        near_on.framing
+    );
+    assert!(
+        near_on.metrics.lit_pixels > near_off.metrics.lit_pixels,
+        "emitters on: lit {} vs off {}",
+        near_on.metrics.lit_pixels,
+        near_off.metrics.lit_pixels
+    );
+    assert!(
+        near_on.metrics.max_rgb > near_off.metrics.max_rgb + LIT_THRESHOLD,
+        "max HDR on={} off={}",
+        near_on.metrics.max_rgb,
+        near_off.metrics.max_rgb
+    );
+    assert!(
+        near_on.metrics.mean_rgb > near_off.metrics.mean_rgb * 1.2,
+        "mean ground on={} off={}",
+        near_on.metrics.mean_rgb,
+        near_off.metrics.mean_rgb
+    );
+    assert!(
+        near_cutoff.metrics.lit_pixels <= near_off.metrics.lit_pixels + 4,
+        "cutoff lit {} baseline {}",
+        near_cutoff.metrics.lit_pixels,
+        near_off.metrics.lit_pixels
+    );
+    assert!(
+        (near_cutoff.metrics.mean_rgb - near_off.metrics.mean_rgb).abs() < 0.02,
+        "cutoff mean {} vs off {}",
+        near_cutoff.metrics.mean_rgb,
+        near_off.metrics.mean_rgb
+    );
+    println!(
+        "PASS near-pad ground HDR ground_pixels={} framing_span={:.2}m cam_h={:.1} on lit/max/mean={}/{}/{} authored-on lit/max/mean={}/{}/{} (authored diagnostic only)",
+        near_on.metrics.ground_pixels,
+        near_on.framing.world_span_m,
+        near_on.frame_diag.camera_height,
+        near_on.metrics.lit_pixels,
+        near_on.metrics.max_rgb,
+        near_on.metrics.mean_rgb,
+        authored_on.metrics.lit_pixels,
+        authored_on.metrics.max_rgb,
+        authored_on.metrics.mean_rgb,
+    );
+}

@@ -1021,3 +1021,911 @@ impl GpuRenderer {
         Ok(())
     }
 }
+
+#[cfg(all(test, feature = "native-jolt"))]
+pub mod rocket_pad_light_witness {
+    //! Production world-dry-lit capture for Rocket pad ground HDR; no rigid/plume composite.
+    use super::super::pro_frame::{FrameOptions, ProFrameGraph, ProFrameTargets};
+    use super::super::pro_resources;
+    use super::super::pro_transport::ProTransportPass;
+    use super::super::scene_buffers::SceneBuffers;
+    use super::super::shader_profile::ShaderProfile;
+    use super::super::shader_progress::ShaderProgress;
+    use super::super::textures::{DecodedSceneTextures, SceneTextureRequirements, SceneTextures};
+    use super::super::uniforms::{FrameState, OrbitalCoordinates, ViewState};
+    use crate::camera::Camera;
+    use crate::constants::scene_abi::line_light_prim;
+    use crate::math::Vec3;
+    use crate::scene::{
+        pack_plume_exhaust_lights, rocket_authoring::{RocketAuthoring, RocketFrame},
+        ActiveScene, GameSceneKind, SceneGpuData,
+    };
+    use crate::settings::Settings;
+    use super::super::shader_profile::SceneRequirements;
+
+    pub const WIDTH: u32 = 128;
+    pub const HEIGHT: u32 = 128;
+    pub const LIT_THRESHOLD: f32 = 0.001;
+    const NEAR_PAD_EYE_HEIGHT_M: f64 = 15.;
+    const NEAR_PAD_STANDOFF_M: f64 = 8.;
+
+    #[derive(Debug)]
+    pub struct GroundHdrMetrics {
+        pub ground_pixels: usize,
+        pub lit_pixels: usize,
+        pub max_rgb: f32,
+        pub mean_rgb: f32,
+    }
+
+    #[derive(Debug, Clone, Copy)]
+    pub struct RawHdrSummary {
+        pub pixels: usize,
+        pub rgb_nonzero: usize,
+        pub above_threshold: usize,
+        pub max_rgb: f32,
+        pub mean_rgb: f32,
+    }
+
+    #[derive(Debug)]
+    pub struct PackedLightDiag {
+        pub count: u32,
+        pub max_emission: f32,
+        pub max_radius: f32,
+        pub first_p0: [f32; 3],
+        pub first_p1: [f32; 3],
+        pub first_emission: f32,
+        pub min_endpoint_y: f32,
+        pub max_endpoint_y: f32,
+    }
+
+    #[derive(Debug)]
+    pub struct WitnessFrameDiag {
+        pub profile_id: &'static str,
+        pub profile_line_lighting: bool,
+        pub requirements: SceneRequirements,
+        pub profile_validate_ok: bool,
+        pub frame_line_light_count: f32,
+        pub enable_sun: f32,
+        pub enable_atmosphere: f32,
+        pub enable_shadows: f32,
+        pub ambient_method: f32,
+        pub render_solver_mode: f32,
+        pub gravity_body_radius: f32,
+        pub skip_specular: bool,
+        pub indirect: bool,
+        pub camera_height: f32,
+        pub terrain_enabled: bool,
+    }
+
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct GroundFramingStats {
+        pub ground_pixels: usize,
+        pub hit_distance_min: f32,
+        pub hit_distance_max: f32,
+        pub hit_distance_span: f32,
+        pub center_hit_distance: f32,
+        pub target_distance: f32,
+        pub world_span_m: f32,
+        pub aim_surface_points: usize,
+    }
+
+    #[derive(Debug)]
+    pub struct Capture {
+        pub line_light_count: u32,
+        pub metrics: GroundHdrMetrics,
+        pub output_raw: RawHdrSummary,
+        pub direct_raw: RawHdrSummary,
+        pub lights: PackedLightDiag,
+        pub frame_diag: WitnessFrameDiag,
+        pub framing: GroundFramingStats,
+    }
+
+    pub struct Harness {
+        pub device: wgpu::Device,
+        pub queue: wgpu::Queue,
+        authored: ActiveScene,
+        pub authored_camera: Camera,
+        camera: Camera,
+        near_pad_target: Option<Vec3>,
+        near_pad_aim_points: usize,
+        buffers: SceneBuffers,
+        textures: SceneTextures,
+        graph: ProFrameGraph,
+        targets: ProFrameTargets,
+        frame: FrameState,
+        view: ViewState,
+        color: wgpu::Texture,
+    }
+
+    pub fn scene_gpu_for_rocket(
+        authored: &ActiveScene,
+        camera: &Camera,
+        rocket: &RocketFrame,
+    ) -> Result<SceneGpuData, String> {
+        let shift = authored.render_origin().sub(camera.pos).as_f32();
+        let mut gpu = authored.to_gpu().shifted_by(shift);
+        let vehicle = authored.body_center_world().add(Vec3::new(
+            rocket.state[1],
+            rocket.state[2],
+            rocket.state[3],
+        ));
+        pack_plume_exhaust_lights(&mut gpu, &rocket.plume_lights, vehicle, camera.pos)?;
+        Ok(gpu)
+    }
+
+    pub fn open() -> Result<(Harness, String), String> {
+        let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+            Ok("vulkan") => wgpu::Backends::VULKAN,
+            Ok("dx12") => wgpu::Backends::DX12,
+            _ => return Err("Set AIR_GPU_BACKEND=vulkan or dx12".into()),
+        };
+        let setup = super::super::instance::configure_descriptor(wgpu::InstanceDescriptor {
+            backends: backend,
+            ..Default::default()
+        })?;
+        assert!(!setup.legacy_fallback);
+        let instance = wgpu::Instance::new(&setup.descriptor);
+        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            compatible_surface: None,
+            force_fallback_adapter: false,
+        }))
+        .ok_or("No GPU adapter")?;
+        let features = ProTransportPass::required_features();
+        let (device, queue) = pollster::block_on(adapter.request_device(
+            &wgpu::DeviceDescriptor {
+                required_features: features,
+                required_limits: ProTransportPass::aggregate_limits(),
+                ..Default::default()
+            },
+            None,
+        ))
+        .map_err(|e| e.to_string())?;
+        let adapter_info = format!("{:?}; compiler={:?}", adapter.get_info(), setup.compiler_note);
+        let authored = ActiveScene::new(GameSceneKind::Rocket);
+        assert_eq!(
+            ShaderProfile::for_scene(&authored, 0),
+            ShaderProfile::WorldDryLit,
+        );
+        let camera = authored.default_camera();
+        let basis = camera.basis_for_scene(&authored);
+        let mut settings = authored.default_settings();
+        settings.enable_sun = false;
+        settings.sun_intensity = 0.;
+        settings.enable_atmosphere = false;
+        settings.enable_reflections = false;
+        settings.enable_shadows = false;
+        let mut frame = FrameState::default();
+        frame.apply_scene_settings(&authored, &settings);
+        frame.render_width = WIDTH as f32;
+        frame.render_height = HEIGHT as f32;
+        frame.line_light_count = 0.;
+        frame.time = 0.25;
+        let view = ViewState {
+            orbital_coordinates: Some(OrbitalCoordinates::from_body_relative(
+                camera.pos.sub(authored.body_center_world()),
+                authored.gravity_body_radius_f64(),
+            )),
+            ray_y_sign: -1.,
+            coverage_sample_index: 0,
+            resolution_width: WIDTH as f32,
+            resolution_height: HEIGHT as f32,
+            eye_offset_x: 0.,
+            cam_pos: [0.; 3],
+            cam_yaw: camera.yaw as f32,
+            cam_pitch: camera.pitch as f32,
+            cam_roll: camera.roll as f32,
+            body_center: authored.body_center_at(camera.pos),
+            camera_height: witness_camera_height(&authored, &camera),
+            render_origin: camera.pos.as_f32(),
+            cam_forward: Some(basis.forward.as_f32()),
+            cam_right: Some(basis.right.as_f32()),
+            cam_up: Some(basis.up.as_f32()),
+        };
+        let root = super::super::textures::resource_root()?;
+        let decoded = DecodedSceneTextures::load_for_scene(
+            &root,
+            1024,
+            SceneTextureRequirements::WORLD_ONLY,
+        )?;
+        let textures = decoded.upload(&device, &queue, None)?;
+        let mut buffers = SceneBuffers::new_with_water_capability(&device, false);
+        let profile = ShaderProfile::WorldDryLit;
+        if !profile.capabilities().world_geometry {
+            return Err(format!(
+                "Rocket pad witness profile {} lacks world geometry / local terrain support",
+                profile.id()
+            ));
+        }
+        let terrain = match &authored {
+            ActiveScene::Planet(planet) => planet.terrain_packet(),
+            _ => None,
+        };
+        if let Some(packet) = terrain {
+            buffers.upload_terrain(&device, &queue, packet)?;
+        } else {
+            return Err(
+                "Rocket pad witness requires authored Planet.terrain_packet(); missing shared DEM"
+                    .into(),
+            );
+        }
+        if !buffers.terrain_enabled() {
+            return Err("Rocket pad witness DEM upload did not enable local terrain".into());
+        }
+        use crate::scene::surface_packets::contract::water;
+        buffers.upload_water(&queue, &[0.; water::HEADER_FLOATS])?;
+        let progress = ShaderProgress::default();
+        let graph =
+            pollster::block_on(ProFrameGraph::new(&device, profile, &progress))?;
+        let color = pro_resources::image(
+            &device,
+            "rocket-pad-ground",
+            WIDTH,
+            HEIGHT,
+            wgpu::TextureFormat::Rgba16Float,
+        )?;
+        let focus = pro_resources::image(
+            &device,
+            "rocket-pad-focus",
+            WIDTH,
+            HEIGHT,
+            wgpu::TextureFormat::Rgba16Float,
+        )?;
+        let targets = graph.create_targets(&device, &color, &focus)?;
+        Ok((
+            Harness {
+                device,
+                queue,
+                authored,
+                authored_camera: camera.clone(),
+                camera,
+                near_pad_target: None,
+                near_pad_aim_points: 0,
+                buffers,
+                textures,
+                graph,
+                targets,
+                frame,
+                view,
+                color,
+            },
+            adapter_info,
+        ))
+    }
+
+    pub fn set_authored_camera(harness: &mut Harness) {
+        harness.near_pad_target = None;
+        harness.near_pad_aim_points = 0;
+        apply_harness_camera(harness, harness.authored_camera.clone());
+    }
+
+    /// Near-pad witness view from nozzle/emitter surface projection; geometry-only, not HDR acceptance.
+    pub fn set_near_pad_camera(harness: &mut Harness, rocket: &RocketFrame) -> Result<(), String> {
+        let body_center = harness.authored.body_center_world();
+        let radius = harness.authored.gravity_body_radius_f64();
+        let vehicle = vehicle_world(&harness.authored, rocket);
+        let surfaces =
+            pad_aim_surface_points(&harness.authored, rocket, vehicle, body_center, radius)?;
+        let (camera, target) = near_pad_camera_from_surfaces(
+            &harness.authored,
+            &surfaces,
+            vehicle,
+            body_center,
+            radius,
+        )?;
+        harness.near_pad_aim_points = surfaces.len();
+        harness.near_pad_target = Some(target);
+        apply_harness_camera(harness, camera);
+        Ok(())
+    }
+
+    fn apply_harness_camera(harness: &mut Harness, camera: Camera) {
+        harness.camera = camera;
+        let authored = &harness.authored;
+        let basis = harness.camera.basis_for_scene(authored);
+        harness.view = ViewState {
+            orbital_coordinates: Some(OrbitalCoordinates::from_body_relative(
+                harness.camera.pos.sub(authored.body_center_world()),
+                authored.gravity_body_radius_f64(),
+            )),
+            ray_y_sign: -1.,
+            coverage_sample_index: 0,
+            resolution_width: WIDTH as f32,
+            resolution_height: HEIGHT as f32,
+            eye_offset_x: 0.,
+            cam_pos: [0.; 3],
+            cam_yaw: harness.camera.yaw as f32,
+            cam_pitch: harness.camera.pitch as f32,
+            cam_roll: harness.camera.roll as f32,
+            body_center: authored.body_center_at(harness.camera.pos),
+            camera_height: witness_camera_height(authored, &harness.camera),
+            render_origin: harness.camera.pos.as_f32(),
+            cam_forward: Some(basis.forward.as_f32()),
+            cam_right: Some(basis.right.as_f32()),
+            cam_up: Some(basis.up.as_f32()),
+        };
+    }
+
+    pub fn near_pad_camera(scene: &ActiveScene, rocket: &RocketFrame) -> Result<(Camera, Vec3), String> {
+        let body_center = scene.body_center_world();
+        let radius = scene.gravity_body_radius_f64();
+        let vehicle = vehicle_world(scene, rocket);
+        let surfaces = pad_aim_surface_points(scene, rocket, vehicle, body_center, radius)?;
+        near_pad_camera_from_surfaces(scene, &surfaces, vehicle, body_center, radius)
+    }
+
+    fn near_pad_camera_from_surfaces(
+        scene: &ActiveScene,
+        surfaces: &[Vec3],
+        vehicle: Vec3,
+        body_center: Vec3,
+        radius: f64,
+    ) -> Result<(Camera, Vec3), String> {
+        if surfaces.is_empty() {
+            return Err("No nozzle/emitter surface projections for near-pad witness".into());
+        }
+        let mut target = Vec3::ZERO;
+        for p in surfaces {
+            target = target.add(*p);
+        }
+        target = target.scale(1. / surfaces.len() as f64);
+        let up = Vec3::body_up(target, body_center);
+        let vehicle_surface = dem_pad_surface(scene, vehicle)?;
+        let mut tangent = target.sub(vehicle_surface);
+        let vertical = tangent.dot(up);
+        tangent = tangent.sub(up.scale(vertical));
+        if tangent.length() < 1e-3 {
+            let (east, _) = Vec3::tangent_basis(up);
+            tangent = east;
+        } else {
+            tangent = tangent.normalize();
+        }
+        let eye = target
+            .add(up.scale(NEAR_PAD_EYE_HEIGHT_M))
+            .add(tangent.scale(NEAR_PAD_STANDOFF_M));
+        let mut camera = Camera::at_planet_spawn(scene.render_origin());
+        camera.pos = eye;
+        camera.look_at(target, body_center);
+        Ok((camera, target))
+    }
+
+    fn vehicle_world(scene: &ActiveScene, rocket: &RocketFrame) -> Vec3 {
+        scene.body_center_world().add(Vec3::new(
+            rocket.state[1],
+            rocket.state[2],
+            rocket.state[3],
+        ))
+    }
+
+    fn nozzle_world(vehicle: Vec3, rocket: &RocketFrame, nozzle: [f64; 3]) -> Vec3 {
+        let right = Vec3::new(
+            rocket.columns[0][0],
+            rocket.columns[0][1],
+            rocket.columns[0][2],
+        );
+        let forward = Vec3::new(
+            rocket.columns[1][0],
+            rocket.columns[1][1],
+            rocket.columns[1][2],
+        );
+        let up_neg = Vec3::new(
+            rocket.columns[2][0],
+            rocket.columns[2][1],
+            rocket.columns[2][2],
+        );
+        vehicle
+            .add(right.scale(nozzle[0]))
+            .add(forward.scale(nozzle[1]))
+            .add(up_neg.scale(-nozzle[2]))
+    }
+
+    fn dem_pad_surface(scene: &ActiveScene, world: Vec3) -> Result<Vec3, String> {
+        let ActiveScene::Planet(planet) = scene else {
+            return Err("Rocket pad witness requires planet scene with DEM".into());
+        };
+        let relative = world.sub(scene.render_origin());
+        let (clearance, up) = planet
+            .ground_clearance(relative)
+            .ok_or_else(|| "Rocket pad witness aim point outside authored DEM".to_string())?;
+        Ok(world.sub(up.scale(clearance)))
+    }
+
+    /// Height above authored DEM when available; mean-sphere fallback for diagnostic only.
+    pub fn witness_camera_height(scene: &ActiveScene, camera: &Camera) -> f32 {
+        let ActiveScene::Planet(planet) = scene else {
+            return camera.height_above_surface(scene);
+        };
+        if let Some((clearance, _)) = planet.ground_clearance(camera.pos.sub(scene.render_origin()))
+        {
+            clearance.max(0.) as f32
+        } else {
+            camera.height_above_surface(scene)
+        }
+    }
+
+    pub fn dem_surface_under(scene: &ActiveScene, world: Vec3) -> Result<Vec3, String> {
+        dem_pad_surface(scene, world)
+    }
+
+    fn pad_aim_surface_points(
+        scene: &ActiveScene,
+        rocket: &RocketFrame,
+        vehicle: Vec3,
+        _body_center: Vec3,
+        _radius: f64,
+    ) -> Result<Vec<Vec3>, String> {
+        let mut locals: Vec<[f64; 3]> = rocket
+            .plume_lights
+            .iter()
+            .map(|light| light.p0)
+            .collect();
+        if locals.is_empty() {
+            let authored = RocketAuthoring::shared();
+            for nozzle in &authored.render.nozzles {
+                let world = nozzle_world(vehicle, rocket, *nozzle);
+                let offset = world.sub(vehicle);
+                if !offset.x.is_finite() || !offset.y.is_finite() || !offset.z.is_finite() {
+                    return Err("Nonfinite nozzle offset for near-pad witness".into());
+                }
+                locals.push([offset.x, offset.y, offset.z]);
+            }
+        }
+        Ok(locals
+            .iter()
+            .map(|local| {
+                let world = vehicle.add(Vec3::new(local[0], local[1], local[2]));
+                dem_pad_surface(scene, world)
+            })
+            .collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn capture(harness: &mut Harness, rocket: &RocketFrame) -> Result<Capture, String> {
+        harness.device.push_error_scope(wgpu::ErrorFilter::Validation);
+        let gpu = scene_gpu_for_rocket(&harness.authored, &harness.camera, rocket)?;
+        let lights = summarize_packed_lights(&gpu);
+        harness.frame.line_light_count = gpu.line_light_count as f32;
+        harness.frame.sphere_count = gpu.sphere_count as f32;
+        harness.frame.box_count = gpu.box_count as f32;
+        let options = FrameOptions::from_frame(&harness.frame);
+        let requirements = SceneRequirements::from_frame(&harness.frame, &harness.buffers);
+        let profile = harness.graph.profile;
+        let frame_diag = WitnessFrameDiag {
+            profile_id: profile.id(),
+            profile_line_lighting: profile.capabilities().line_lighting,
+            requirements,
+            profile_validate_ok: profile.validate(requirements).is_ok(),
+            frame_line_light_count: harness.frame.line_light_count,
+            enable_sun: harness.frame.enable_sun,
+            enable_atmosphere: harness.frame.enable_atmosphere,
+            enable_shadows: harness.frame.enable_shadows,
+            ambient_method: harness.frame.ambient_method,
+            render_solver_mode: harness.frame.render_solver_mode,
+            gravity_body_radius: harness.frame.gravity_body_radius,
+            skip_specular: options.skip_specular,
+            indirect: options.indirect,
+            camera_height: harness.view.camera_height,
+            terrain_enabled: harness.buffers.terrain_enabled(),
+        };
+        harness.buffers.upload(&harness.queue, &gpu);
+        let captured = harness.graph.trace.capture_view(
+            &harness.device,
+            &harness.frame,
+            &harness.view,
+            &harness.buffers,
+            &harness.textures,
+        )?;
+        let mut encoder = harness
+            .device
+            .create_command_encoder(&Default::default());
+        let surface_shift = harness.authored.render_origin().sub(harness.camera.pos);
+        harness.buffers.encode_surface_rebase(
+            &harness.device,
+            &mut encoder,
+            [surface_shift.x, surface_shift.y, surface_shift.z],
+        )?;
+        harness.graph.encode(
+            &harness.device,
+            &mut encoder,
+            &captured,
+            &mut harness.targets,
+            options,
+        )?;
+        harness.queue.submit([encoder.finish()]);
+        let color = read_texture(
+            &harness.device,
+            &harness.queue,
+            &harness.color,
+            8,
+        );
+        let direct_tex = harness.targets.diagnostic_images()[0].1;
+        let direct = read_texture(&harness.device, &harness.queue, direct_tex, 8);
+        let hit0 = read_texture(
+            &harness.device,
+            &harness.queue,
+            &harness.targets.primary.textures()[0],
+            16,
+        );
+        let material = read_texture(
+            &harness.device,
+            &harness.queue,
+            &harness.targets.primary.textures()[2],
+            8,
+        );
+        let output_raw = summarize_raw_hdr(&color);
+        let direct_raw = summarize_raw_hdr(&direct);
+        let metrics = measure_ground_hdr(&color, &hit0, &material);
+        let target_distance = harness
+            .near_pad_target
+            .map(|target| harness.camera.pos.sub(target).length() as f32)
+            .unwrap_or(0.);
+        let framing = measure_ground_framing(
+            &hit0,
+            &material,
+            &harness.camera,
+            &harness.frame,
+            &harness.view,
+            target_distance,
+            harness.near_pad_aim_points,
+        );
+        if pollster::block_on(harness.device.pop_error_scope()).is_some() {
+            return Err("GPU validation during Rocket pad ground capture".into());
+        }
+        assert!(
+            metrics.ground_pixels > 64,
+            "Need gravity-body ground coverage: {metrics:?}"
+        );
+        Ok(Capture {
+            line_light_count: gpu.line_light_count,
+            metrics,
+            output_raw,
+            direct_raw,
+            lights,
+            frame_diag,
+            framing,
+        })
+    }
+
+    pub fn summarize_raw_hdr(color: &[u8]) -> RawHdrSummary {
+        let pixels = WIDTH as usize * HEIGHT as usize;
+        assert_eq!(color.len(), pixels * 8);
+        let mut rgb_nonzero = 0usize;
+        let mut above_threshold = 0usize;
+        let mut max_rgb = 0f32;
+        let mut rgb_sum = 0f32;
+        for i in 0..pixels {
+            let rgb = rgba16(&color[i * 8..i * 8 + 8]);
+            let peak = rgb[0].max(rgb[1]).max(rgb[2]);
+            if rgb[0] != 0. || rgb[1] != 0. || rgb[2] != 0. {
+                rgb_nonzero += 1;
+            }
+            max_rgb = max_rgb.max(peak);
+            rgb_sum += (rgb[0] + rgb[1] + rgb[2]) / 3.;
+            if peak > LIT_THRESHOLD {
+                above_threshold += 1;
+            }
+        }
+        RawHdrSummary {
+            pixels,
+            rgb_nonzero,
+            above_threshold,
+            max_rgb,
+            mean_rgb: rgb_sum / pixels as f32,
+        }
+    }
+
+    pub fn summarize_packed_lights(gpu: &SceneGpuData) -> PackedLightDiag {
+        let mut diag = PackedLightDiag {
+            count: gpu.line_light_count,
+            max_emission: 0.,
+            max_radius: 0.,
+            first_p0: [0.; 3],
+            first_p1: [0.; 3],
+            first_emission: 0.,
+            min_endpoint_y: f32::INFINITY,
+            max_endpoint_y: f32::NEG_INFINITY,
+        };
+        if gpu.line_light_count == 0 {
+            diag.min_endpoint_y = 0.;
+            diag.max_endpoint_y = 0.;
+            return diag;
+        }
+        for index in 0..gpu.line_light_count as usize {
+            let b = index * line_light_prim::FLOATS;
+            let p0 = [
+                gpu.line_light_data[b + line_light_prim::P0_RADIUS],
+                gpu.line_light_data[b + line_light_prim::P0_RADIUS + 1],
+                gpu.line_light_data[b + line_light_prim::P0_RADIUS + 2],
+            ];
+            let p1 = [
+                gpu.line_light_data[b + line_light_prim::P1_EMISSION],
+                gpu.line_light_data[b + line_light_prim::P1_EMISSION + 1],
+                gpu.line_light_data[b + line_light_prim::P1_EMISSION + 2],
+            ];
+            let radius = gpu.line_light_data[b + line_light_prim::P0_RADIUS + 3];
+            let emission = gpu.line_light_data[b + line_light_prim::P1_EMISSION + 3];
+            diag.max_emission = diag.max_emission.max(emission);
+            diag.max_radius = diag.max_radius.max(radius);
+            for y in [p0[1], p1[1]] {
+                diag.min_endpoint_y = diag.min_endpoint_y.min(y);
+                diag.max_endpoint_y = diag.max_endpoint_y.max(y);
+            }
+            if index == 0 {
+                diag.first_p0 = p0;
+                diag.first_p1 = p1;
+                diag.first_emission = emission;
+            }
+        }
+        diag
+    }
+
+    pub fn format_framing_diag(label: &str, capture: &Capture) -> String {
+        format!(
+            "{label} framing ground={} aim_pts={} hit=[{:.2},{:.2}] span={:.2} center={:.2} \
+target={:.2} world_span={:.2} cam_h={:.2}",
+            capture.framing.ground_pixels,
+            capture.framing.aim_surface_points,
+            capture.framing.hit_distance_min,
+            capture.framing.hit_distance_max,
+            capture.framing.hit_distance_span,
+            capture.framing.center_hit_distance,
+            capture.framing.target_distance,
+            capture.framing.world_span_m,
+            capture.frame_diag.camera_height,
+        )
+    }
+
+    pub fn format_witness_diag(label: &str, capture: &Capture) -> String {
+        format!(
+            "{label}: lines={} ground={}/lit={} gmax/gmean={:.4}/{:.4} \
+out nz/th/max/mean={}/{}/{:.4}/{:.4} direct nz/th/max/mean={}/{}/{:.4}/{:.4} \
+lights count={} em0={:.3} p0={:?} p1={:?} y=[{:.1},{:.1}] cam_h={:.1} \
+frame line={:.0} sun={:.0} atm={:.0} sh={:.0} amb={:.0} solver={:.0} \
+profile={} cap_lines={} req_lines={} validate={} skip_spec={} indirect={}",
+            capture.line_light_count,
+            capture.metrics.ground_pixels,
+            capture.metrics.lit_pixels,
+            capture.metrics.max_rgb,
+            capture.metrics.mean_rgb,
+            capture.output_raw.rgb_nonzero,
+            capture.output_raw.above_threshold,
+            capture.output_raw.max_rgb,
+            capture.output_raw.mean_rgb,
+            capture.direct_raw.rgb_nonzero,
+            capture.direct_raw.above_threshold,
+            capture.direct_raw.max_rgb,
+            capture.direct_raw.mean_rgb,
+            capture.lights.count,
+            capture.lights.first_emission,
+            capture.lights.first_p0,
+            capture.lights.first_p1,
+            capture.lights.min_endpoint_y,
+            capture.lights.max_endpoint_y,
+            capture.frame_diag.camera_height,
+            capture.frame_diag.frame_line_light_count,
+            capture.frame_diag.enable_sun,
+            capture.frame_diag.enable_atmosphere,
+            capture.frame_diag.enable_shadows,
+            capture.frame_diag.ambient_method,
+            capture.frame_diag.render_solver_mode,
+            capture.frame_diag.profile_id,
+            capture.frame_diag.profile_line_lighting,
+            capture.frame_diag.requirements.line_lighting,
+            capture.frame_diag.profile_validate_ok,
+            capture.frame_diag.skip_specular,
+            capture.frame_diag.indirect,
+        )
+    }
+
+    pub fn measure_ground_framing(
+        hit0: &[u8],
+        material: &[u8],
+        camera: &Camera,
+        frame: &FrameState,
+        view: &ViewState,
+        target_distance: f32,
+        aim_surface_points: usize,
+    ) -> GroundFramingStats {
+        let pixels = (WIDTH * HEIGHT) as usize;
+        assert_eq!(hit0.len(), pixels * 16);
+        assert_eq!(material.len(), pixels * 8);
+        let basis = if let (Some(f), Some(r), Some(u)) =
+            (view.cam_forward, view.cam_right, view.cam_up)
+        {
+            (
+                Vec3::new(f[0] as f64, f[1] as f64, f[2] as f64).normalize(),
+                Vec3::new(r[0] as f64, r[1] as f64, r[2] as f64).normalize(),
+                Vec3::new(u[0] as f64, u[1] as f64, u[2] as f64).normalize(),
+            )
+        } else {
+            let b = crate::math::camera_basis(
+                view.cam_yaw as f64,
+                view.cam_pitch as f64,
+                view.cam_roll as f64,
+            );
+            (b.forward, b.right, b.up)
+        };
+        let aspect = view.resolution_width / view.resolution_height;
+        let fov_scale = (frame.fov.to_radians() * 0.5).tan() as f64;
+        let center_index = ((HEIGHT / 2) * WIDTH + WIDTH / 2) as usize;
+        let mut ground_pixels = 0usize;
+        let mut hit_min = f32::INFINITY;
+        let mut hit_max = 0f32;
+        let mut center_hit = 0f32;
+        let mut world_points: Vec<Vec3> = Vec::new();
+        for i in 0..pixels {
+            let distance = f32::from_le_bytes(
+                hit0[i * 16 + 12..i * 16 + 16]
+                    .try_into()
+                    .expect("hit0 stride"),
+            );
+            let mat = rgba16(&material[i * 8..i * 8 + 8]);
+            if !is_gravity_ground(mat, distance) {
+                continue;
+            }
+            ground_pixels += 1;
+            hit_min = hit_min.min(distance);
+            hit_max = hit_max.max(distance);
+            let x = (i % WIDTH as usize) as f32;
+            let y = (i / WIDTH as usize) as f32;
+            if i == center_index {
+                center_hit = distance;
+            }
+            let uv_x = (x + 0.5) / view.resolution_width;
+            let uv_y = (y + 0.5) / view.resolution_height;
+            let screen_x = f64::from((uv_x - 0.5) * aspect);
+            let screen_y = f64::from((uv_y - 0.5) * view.ray_y_sign);
+            let dir = basis
+                .0
+                .add(basis.1.scale(screen_x * fov_scale))
+                .add(basis.2.scale(screen_y * fov_scale))
+                .normalize();
+            world_points.push(camera.pos.add(dir.scale(distance as f64)));
+        }
+        let world_span_m = if world_points.len() < 2 {
+            0.
+        } else {
+            let mut span = 0f32;
+            for a in 0..world_points.len() {
+                for b in a + 1..world_points.len() {
+                    span = span.max(world_points[a].sub(world_points[b]).length() as f32);
+                }
+            }
+            span
+        };
+        GroundFramingStats {
+            ground_pixels,
+            hit_distance_min: if ground_pixels == 0 {
+                0.
+            } else {
+                hit_min
+            },
+            hit_distance_max: hit_max,
+            hit_distance_span: if ground_pixels == 0 {
+                0.
+            } else {
+                hit_max - hit_min
+            },
+            center_hit_distance: center_hit,
+            target_distance,
+            world_span_m,
+            aim_surface_points,
+        }
+    }
+
+    pub fn measure_ground_hdr(color: &[u8], hit0: &[u8], material: &[u8]) -> GroundHdrMetrics {
+        let pixels = (WIDTH * HEIGHT) as usize;
+        assert_eq!(color.len(), pixels * 8);
+        assert_eq!(hit0.len(), pixels * 16);
+        assert_eq!(material.len(), pixels * 8);
+        let mut ground_pixels = 0usize;
+        let mut lit_pixels = 0usize;
+        let mut max_rgb = 0f32;
+        let mut rgb_sum = 0f32;
+        for i in 0..pixels {
+            let distance = f32::from_le_bytes(
+                hit0[i * 16 + 12..i * 16 + 16]
+                    .try_into()
+                    .expect("hit0 stride"),
+            );
+            let mat = rgba16(&material[i * 8..i * 8 + 8]);
+            if !is_gravity_ground(mat, distance) {
+                continue;
+            }
+            ground_pixels += 1;
+            let rgb = rgba16(&color[i * 8..i * 8 + 8]);
+            let peak = rgb[0].max(rgb[1]).max(rgb[2]);
+            max_rgb = max_rgb.max(peak);
+            rgb_sum += (rgb[0] + rgb[1] + rgb[2]) / 3.;
+            if peak > LIT_THRESHOLD {
+                lit_pixels += 1;
+            }
+        }
+        GroundHdrMetrics {
+            ground_pixels,
+            lit_pixels,
+            max_rgb,
+            mean_rgb: if ground_pixels == 0 {
+                0.
+            } else {
+                rgb_sum / ground_pixels as f32
+            },
+        }
+    }
+
+    fn is_gravity_ground(material: [f32; 4], distance: f32) -> bool {
+        distance.is_finite()
+            && distance > 0.
+            && material[2] == 1.
+            && material[3] == -1.
+    }
+
+    fn rgba16(bytes: &[u8]) -> [f32; 4] {
+        std::array::from_fn(|channel| {
+            half(u16::from_le_bytes([bytes[channel * 2], bytes[channel * 2 + 1]]))
+        })
+    }
+
+    fn half(word: u16) -> f32 {
+        let sign = if word & 0x8000 == 0 { 1. } else { -1. };
+        let exponent = (word >> 10) & 31;
+        let fraction = word & 1023;
+        match exponent {
+            0 => sign * f32::from(fraction) * 2f32.powi(-24),
+            31 => {
+                if fraction == 0 {
+                    sign * f32::INFINITY
+                } else {
+                    f32::NAN
+                }
+            }
+            _ => sign * (1. + f32::from(fraction) / 1024.) * 2f32.powi(i32::from(exponent) - 15),
+        }
+    }
+
+    fn read_texture(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        texture: &wgpu::Texture,
+        bytes_per_pixel: u32,
+    ) -> Vec<u8> {
+        let width = texture.width();
+        let height = texture.height();
+        let row = (width * bytes_per_pixel).div_ceil(256) * 256;
+        let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("rocket-pad-readback"),
+            size: u64::from(row) * u64::from(height),
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+        let mut encoder = device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(
+            texture.as_image_copy(),
+            wgpu::TexelCopyBufferInfo {
+                buffer: &buffer,
+                layout: wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(row),
+                    rows_per_image: Some(height),
+                },
+            },
+            texture.size(),
+        );
+        queue.submit([encoder.finish()]);
+        let (tx, rx) = std::sync::mpsc::channel();
+        buffer
+            .slice(..)
+            .map_async(wgpu::MapMode::Read, move |result| tx.send(result).unwrap());
+        device.poll(wgpu::Maintain::Wait);
+        rx.recv().unwrap().unwrap();
+        let mapped = buffer.slice(..).get_mapped_range();
+        let mut bytes = Vec::new();
+        for y in 0..height {
+            let start = (y * row) as usize;
+            bytes.extend_from_slice(&mapped[start..start + (width * bytes_per_pixel) as usize]);
+        }
+        drop(mapped);
+        buffer.unmap();
+        bytes
+    }
+
+}
