@@ -1872,7 +1872,7 @@ async function initRHI() {
       && !(new URLSearchParams(location.search).get('framePerf') === '1'
         && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1')
       && !enableStereo && !graphicsCompare.state.enabled,
-    rocketTracePairOracleRoute: rocketMission && framePerfEnabled
+    rocketTracePairOracleRoute: rocketMission
       && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
       && new URLSearchParams(location.search).get('scene') === 'rocket'
       && new URLSearchParams(location.search).get('rocketTracePairOracle') === '1'

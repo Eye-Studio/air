@@ -1,8 +1,28 @@
 (function () {
   const TRACE_PAIR_ORACLE_STRAT_COLS = 16;
   const TRACE_PAIR_ORACLE_STRAT_ROWS = 8;
+  const TRACE_PAIR_ORACLE_SAMPLE_COUNT = TRACE_PAIR_ORACLE_STRAT_COLS * TRACE_PAIR_ORACLE_STRAT_ROWS;
   const TRACE_PAIR_ORACLE_ROW_BYTES = 256;
-  const TRACE_PAIR_ORACLE_BYTE_BUDGET = 64 * 1024;
+  const TRACE_PAIR_ORACLE_STAGING_BYTE_BUDGET = 128 * 1024;
+  const TRACE_PAIR_ORACLE_REPORT_BYTE_BUDGET = 64 * 1024;
+  const TRACE_PAIR_ORACLE_POISON_F32 = 0x7fc00000;
+  const TRACE_PAIR_ORACLE_HIT0_DEPTH_OFFSET = 12;
+  const TRACE_PAIR_ORACLE_HIT2_FLAGS_F16_OFFSET = 4;
+
+  function decodeBinary16(word) {
+    const sign = word & 32768 ? -1 : 1;
+    const exponent = word >> 10 & 31;
+    const mantissa = word & 1023;
+    return exponent === 31 ? mantissa ? NaN : sign * Infinity : exponent === 0
+      ? sign * 2 ** -14 * mantissa / 1024 : sign * 2 ** (exponent - 15) * (1 + mantissa / 1024);
+  }
+
+  function tracePairOracleFlagsFromSample(view, baseOff) {
+    const flags = decodeBinary16(view.getUint16(baseOff + TRACE_PAIR_ORACLE_HIT2_FLAGS_F16_OFFSET, true));
+    const packed = Math.round(flags);
+    const gravity = Number.isFinite(flags) && Math.abs(flags - packed) < 0.05 && (packed & 1) === 1;
+    return { flags, gravity };
+  }
 
   function createRocketTracePairOracle({ device, createPrimaryBufferBindGroup }) {
     if (!device || typeof createPrimaryBufferBindGroup !== 'function') throw TypeError('Trace pair oracle dependencies required');
@@ -22,25 +42,38 @@
       return Object.freeze(coords);
     }
     function summarizeStratified({ coords, baselineHit0, baselineHit2, qaHit0, qaHit2 }) {
-      let terrainHits = 0, depthFlagDrift = 0, poisoned = 0;
-      const poisonBits = 0x7fc00000;
-      for (const [index, { x, y }] of coords.entries()) {
+      let terrainHits = 0, depthFlagDrift = 0, poisoned = 0, allZero = 0;
+      for (const [index] of coords.entries()) {
         const off = index * TRACE_PAIR_ORACLE_ROW_BYTES;
         const view0 = new DataView(baselineHit0.buffer, baselineHit0.byteOffset + off, 16);
-        const view2 = new DataView(baselineHit2.buffer, baselineHit2.byteOffset + off, 16);
+        const view2 = new DataView(baselineHit2.buffer, baselineHit2.byteOffset + off, 8);
         const qaView0 = new DataView(qaHit0.buffer, qaHit0.byteOffset + off, 16);
-        const qaView2 = new DataView(qaHit2.buffer, qaHit2.byteOffset + off, 16);
-        const depthF = view0.getFloat32(12, true);
-        const flagsF = view2.getFloat32(8, true);
-        const qaDepthF = qaView0.getFloat32(12, true);
-        const qaFlagsF = qaView2.getFloat32(8, true);
-        const depthBits = view0.getUint32(12, true);
-        const qaDepthBits = qaView0.getUint32(12, true);
-        if ((depthBits & 0x7fffffff) === poisonBits || (qaDepthBits & 0x7fffffff) === poisonBits) poisoned++;
-        if (depthF > 0 && flagsF > 0) terrainHits++;
+        const qaView2 = new DataView(qaHit2.buffer, qaHit2.byteOffset + off, 8);
+        let poison = false;
+        for (let c = 0; c < 4; c++) {
+          if (view0.getUint32(c * 4, true) === TRACE_PAIR_ORACLE_POISON_F32
+              || qaView0.getUint32(c * 4, true) === TRACE_PAIR_ORACLE_POISON_F32) poison = true;
+        }
+        if (poison) {
+          poisoned++;
+          continue;
+        }
+        let zero = true;
+        for (let b = 0; b < 16; b++) {
+          if (view0.getUint8(b) !== 0) { zero = false; break; }
+        }
+        if (zero) {
+          allZero++;
+          continue;
+        }
+        const depthF = view0.getFloat32(TRACE_PAIR_ORACLE_HIT0_DEPTH_OFFSET, true);
+        const qaDepthF = qaView0.getFloat32(TRACE_PAIR_ORACLE_HIT0_DEPTH_OFFSET, true);
+        const { flags: flagsF, gravity } = tracePairOracleFlagsFromSample(view2, 0);
+        const { flags: qaFlagsF } = tracePairOracleFlagsFromSample(qaView2, 0);
+        if (Number.isFinite(depthF) && depthF > 0 && gravity) terrainHits++;
         if (depthF !== qaDepthF || flagsF !== qaFlagsF) depthFlagDrift++;
       }
-      return { samples: coords.length, terrainHits, depthFlagDrift, poisoned };
+      return { samples: coords.length, terrainHits, depthFlagDrift, poisoned, allZero };
     }
     function request() {
       if (closed) return Promise.reject(Error('Trace pair oracle closed'));
@@ -70,7 +103,10 @@
         const sampleCount = record.coords.length;
         const hit0Bytes = TRACE_PAIR_ORACLE_ROW_BYTES * sampleCount;
         const hit2Bytes = TRACE_PAIR_ORACLE_ROW_BYTES * sampleCount;
-        if (hit0Bytes * 2 + hit2Bytes * 2 > TRACE_PAIR_ORACLE_BYTE_BUDGET) throw RangeError('Trace pair oracle readback budget');
+        const stagingBytes = hit0Bytes * 2 + hit2Bytes * 2;
+        if (stagingBytes > TRACE_PAIR_ORACLE_STAGING_BYTE_BUDGET) {
+          throw RangeError('Trace pair oracle readback staging budget');
+        }
         const makeScratch = label => {
           const hit0 = device.createTexture({ label: `${label}-hit0`, size: [targetWidth, targetHeight], format: 'rgba32float',
             usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST });
@@ -103,15 +139,20 @@
           gbufHit2View: qaScratch.gbufHit2View,
           gbufHit3View: qaScratch.gbufHit3View,
         }));
-        const baselineHit0Buf = device.createBuffer({ label: 'trace-pair-oracle-baseline-hit0', size: hit0Bytes,
-          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
-        const baselineHit2Buf = device.createBuffer({ label: 'trace-pair-oracle-baseline-hit2', size: hit2Bytes,
-          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
-        const qaHit0Buf = device.createBuffer({ label: 'trace-pair-oracle-qa-hit0', size: hit0Bytes,
-          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
-        const qaHit2Buf = device.createBuffer({ label: 'trace-pair-oracle-qa-hit2', size: hit2Bytes,
-          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
-        record.buffers.push(baselineHit0Buf, baselineHit2Buf, qaHit0Buf, qaHit2Buf);
+        const stagingBuf = device.createBuffer({
+          label: 'trace-pair-oracle-staging',
+          size: stagingBytes,
+          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+        });
+        record.stagingLayout = Object.freeze({
+          hit0Bytes,
+          hit2Bytes,
+          baselineHit0Off: 0,
+          baselineHit2Off: hit0Bytes,
+          qaHit0Off: hit0Bytes + hit2Bytes,
+          qaHit2Off: hit0Bytes * 2 + hit2Bytes,
+        });
+        record.buffers.push(stagingBuf);
         const wgX = Math.ceil(viewWidth / 8), wgY = Math.ceil(viewHeight / 8);
         const runTrace = (pipeline, bindGroup, label) => {
           const pass = encoder.beginComputePass({ label });
@@ -125,19 +166,25 @@
         record.frame = Object.freeze({ generation, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX, reliefProfile });
         runTrace(baselinePipeline, record.bindGroups[0], 'trace-pair-oracle-baseline');
         runTrace(qaPipeline, record.bindGroups[1], 'trace-pair-oracle-qa');
-        const copyStratified = (texture, buffer, armLabel, channel) => {
+        const copyStratified = (texture, buffer, baseOffset) => {
           record.coords.forEach(({ x, y }, index) => {
             encoder.copyTextureToBuffer(
               { texture, origin: { x: x + viewOffsetX, y, z: 0 } },
-              { buffer, offset: index * TRACE_PAIR_ORACLE_ROW_BYTES, bytesPerRow: TRACE_PAIR_ORACLE_ROW_BYTES, rowsPerImage: 1 },
+              {
+                buffer,
+                offset: baseOffset + index * TRACE_PAIR_ORACLE_ROW_BYTES,
+                bytesPerRow: TRACE_PAIR_ORACLE_ROW_BYTES,
+                rowsPerImage: 1,
+              },
               { width: 1, height: 1 },
             );
           });
         };
-        copyStratified(baselineScratch.hit0, baselineHit0Buf, 'baseline', 'hit0');
-        copyStratified(baselineScratch.hit2, baselineHit2Buf, 'baseline', 'hit2');
-        copyStratified(qaScratch.hit0, qaHit0Buf, 'qa', 'hit0');
-        copyStratified(qaScratch.hit2, qaHit2Buf, 'qa', 'hit2');
+        const layout = record.stagingLayout;
+        copyStratified(baselineScratch.hit0, stagingBuf, layout.baselineHit0Off);
+        copyStratified(baselineScratch.hit2, stagingBuf, layout.baselineHit2Off);
+        copyStratified(qaScratch.hit0, stagingBuf, layout.qaHit0Off);
+        copyStratified(qaScratch.hit2, stagingBuf, layout.qaHit2Off);
         state = 'encoded';
         return true;
       } catch (failure) {
@@ -167,14 +214,18 @@
         try {
           await device.queue.onSubmittedWorkDone();
           if (closed) throw Error('Trace pair oracle closed');
-          await Promise.all(record.buffers.map(buffer => buffer.mapAsync(GPUMapMode.READ)));
-          const baselineHit0 = new Uint8Array(record.buffers[0].getMappedRange().slice(0));
-          const baselineHit2 = new Uint8Array(record.buffers[1].getMappedRange().slice(0));
-          const qaHit0 = new Uint8Array(record.buffers[2].getMappedRange().slice(0));
-          const qaHit2 = new Uint8Array(record.buffers[3].getMappedRange().slice(0));
+          const stagingBuf = record.buffers[0];
+          await stagingBuf.mapAsync(GPUMapMode.READ);
+          const layout = record.stagingLayout;
+          const mapped = new Uint8Array(stagingBuf.getMappedRange().slice(0));
+          const baselineHit0 = mapped.subarray(layout.baselineHit0Off, layout.baselineHit0Off + layout.hit0Bytes);
+          const baselineHit2 = mapped.subarray(layout.baselineHit2Off, layout.baselineHit2Off + layout.hit2Bytes);
+          const qaHit0 = mapped.subarray(layout.qaHit0Off, layout.qaHit0Off + layout.hit0Bytes);
+          const qaHit2 = mapped.subarray(layout.qaHit2Off, layout.qaHit2Off + layout.hit2Bytes);
           const stats = summarizeStratified({ coords: record.coords, baselineHit0, baselineHit2, qaHit0, qaHit2 });
           if (stats.poisoned) throw Error('Trace pair oracle poisoned stratified samples');
-          if (stats.terrainHits <= 0) throw Error('Trace pair oracle requires nonzero terrain hits');
+          if (stats.allZero >= record.coords.length) throw Error('Trace pair oracle all-zero stratified samples');
+          if (stats.terrainHits <= 0) throw Error('Trace pair oracle requires terrain relief hits');
           published = Object.freeze({
             format: 'air-rocket-trace-pair-oracle-capture/v1',
             scope: 'one admitted mono frame stratified hit0 depth and hit2 flags; production gbuffer untouched; not HDR',
@@ -183,7 +234,9 @@
             pairwiseParity: stats.depthFlagDrift === 0,
             liveTraceAccepted: false,
           });
-          if (JSON.stringify(published).length > TRACE_PAIR_ORACLE_BYTE_BUDGET) throw RangeError('Trace pair oracle report budget');
+          if (JSON.stringify(published).length > TRACE_PAIR_ORACLE_REPORT_BYTE_BUDGET) {
+            throw RangeError('Trace pair oracle report budget');
+          }
           record.settled = true;
           record.resolve(published);
           state = 'complete';
@@ -782,5 +835,15 @@
     };
   }
 
-  window.EngineWebGPUFrameTargets = { createWebGPUFrameTargets };
+  window.EngineWebGPUFrameTargets = {
+    createWebGPUFrameTargets,
+    createRocketTracePairOracle,
+    TRACE_PAIR_ORACLE_CONTRACT: Object.freeze({
+      sampleCount: TRACE_PAIR_ORACLE_SAMPLE_COUNT,
+      rowBytes: TRACE_PAIR_ORACLE_ROW_BYTES,
+      stagingByteBudget: TRACE_PAIR_ORACLE_STAGING_BYTE_BUDGET,
+      reportByteBudget: TRACE_PAIR_ORACLE_REPORT_BYTE_BUDGET,
+      hit2FlagsF16Offset: TRACE_PAIR_ORACLE_HIT2_FLAGS_F16_OFFSET,
+    }),
+  };
 })();

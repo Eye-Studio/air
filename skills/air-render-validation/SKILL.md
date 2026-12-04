@@ -5,15 +5,17 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 Rocket trace pair browser oracle seam (2026-12-04, source/Node only):
 ../../docs/rocket-trace-browser-oracle.md.
-Loopback `framePerf=1&scene=rocket&rocketTracePairOracle=1` wires
-`prepareRocketTracePairOracle`, dual `trace__pair-oracle-*` compiles on clear
-`point-pair-v3-v4`, same-encoder scratch trace + stratified hit0/flags readback,
-publish after `onSubmittedWorkDone` + map (no pre-submit map). Verification:
-`node --test tests/rocket-pair-trace-ab.test.mjs`. Limits: not GPU/browser run
-here; not HDR; not 1097×570 byte oracle; Dawn harness
-`tools/rocket-pair-trace-ab.mjs` remains separate acceptance;
-`liveTraceAccepted: false` on capture receipt. A/B/A2 Trace medians
-16.68/15.40/16.65 ms are timing records only, not promotion.
+Loopback `scene=rocket&rocketTracePairOracle=1` (capture-only; `framePerf` optional
+for unrelated benchmark modes) wires `prepareRocketTracePairOracle`, dual
+`trace__pair-oracle-*` compiles on clear `point-pair-v3-v4`, same-encoder scratch
+trace + **128** stratified 1×1 hit0/hit2 copies into ≤128 KiB staging (hit2 flags
+via f16 word 2; JSON payload ≤64 KiB separate), publish after
+`onSubmittedWorkDone` + map (no pre-submit map); frame GPU timestamps gated off on
+this route. Verification: `node --test tests/rocket-pair-trace-ab.test.mjs`
+(includes fake-device encode/map contract). Limits: not GPU/browser run here; not
+HDR/full-frame; not 1097×570 byte oracle; Dawn harness `tools/rocket-pair-trace-ab.mjs`
+remains separate acceptance; `liveTraceAccepted: false` on capture receipt.
+A/B/A2 Trace medians 16.68/15.40/16.65 ms are timing records only, not promotion.
 
 Native atmosphere/detail isolation at `216489640`, RTX 3060 Ti Vulkan,
 `22.499,179.999`, stationary Ray 640x400, reflections ready. Build release

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -105,6 +106,7 @@ test('loopback Rocket boot query gates and pro trace compile admission', () => {
   assert.match(pro, /getRocketTraceActorCoordinateQAReceipt/);
   assert.match(webgpu, /rocketTraceActorCoordinateQARoute/);
   assert.match(app, /get\('rocketTracePairOracle'\)\s*===\s*'1'/);
+  assert.match(app, /rocketTracePairOracleRoute:\s*rocketMission(?![\s\S]{0,80}framePerfEnabled)/);
   assert.match(app, /rocketTracePairOracleRoute/);
   assert.match(app, /getRocketTracePairOracleCapture/);
   assert.match(pro, /pairOracleVariant/);
@@ -113,9 +115,12 @@ test('loopback Rocket boot query gates and pro trace compile admission', () => {
   assert.match(webgpu, /rocketTracePairOracleRoute/);
   assert.match(webgpu, /afterRocketTracePairOracleSubmit/);
   assert.match(targets, /createRocketTracePairOracle/);
+  assert.match(targets, /TRACE_PAIR_ORACLE_STAGING_BYTE_BUDGET/);
   assert.match(targets, /onSubmittedWorkDone/);
   assert.match(targets, /copyTextureToBuffer/);
+  assert.match(targets, /HIT2_FLAGS_F16_OFFSET/);
   assert.doesNotMatch(targets, /mapAsync[\s\S]{0,120}copyTextureToBuffer/);
+  assert.match(webgpu, /captureOnlyTracePairOracle/);
   assert.match(oracleDoc, /liveTraceAccepted: false/);
   assert.match(oracleDoc, /trace__pair-oracle-qa/);
 });
@@ -184,6 +189,115 @@ test('trace capture witness rejects poison, all-zero, and miss captures', () => 
     }
   }
   assert.throws(() => assertTraceCaptureWitness(miss, hit2), /terrain relief hits/);
+});
+
+test('browser trace pair oracle encode/map uses 128KiB staging and f16 flag witness', async () => {
+  const globals = {
+    window: {},
+    GPUTextureUsage: { STORAGE_BINDING: 0x80, COPY_SRC: 0x04, COPY_DST: 0x08 },
+    GPUBufferUsage: { COPY_DST: 0x08, MAP_READ: 0x01 },
+    GPUMapMode: { READ: 0x01 },
+  };
+  vm.runInNewContext(
+    await readFile(new URL('../rhi/webgpu-frame-targets.js', import.meta.url), 'utf8'),
+    globals,
+  );
+  const { createRocketTracePairOracle, TRACE_PAIR_ORACLE_CONTRACT } = globals.window.EngineWebGPUFrameTargets;
+  assert.equal(TRACE_PAIR_ORACLE_CONTRACT.sampleCount, 128);
+  assert.equal(TRACE_PAIR_ORACLE_CONTRACT.stagingByteBudget, 128 * 1024);
+  const expectedStaging = TRACE_PAIR_ORACLE_CONTRACT.sampleCount * TRACE_PAIR_ORACLE_CONTRACT.rowBytes * 4;
+  assert.equal(expectedStaging, 131072);
+  const copies = [];
+  let stagingBuffer = null;
+  const passStub = { setPipeline() {}, setBindGroup() {}, dispatchWorkgroups() {}, end() {} };
+  const encoder = {
+    beginComputePass: () => passStub,
+    copyTextureToBuffer(src, dst, size) {
+      copies.push({ dst, size });
+    },
+  };
+  const device = {
+    createTexture() {
+      return {
+        createView: () => ({}),
+        destroy() {},
+      };
+    },
+    createBuffer(desc) {
+      const backing = new ArrayBuffer(desc.size);
+      const buf = {
+        size: desc.size,
+        mapState: 'unmapped',
+        destroy() {},
+        async mapAsync() { buf.mapState = 'mapped'; },
+        getMappedRange: () => backing,
+        unmap() { buf.mapState = 'unmapped'; },
+      };
+      if (desc.label === 'trace-pair-oracle-staging') stagingBuffer = buf;
+      return buf;
+    },
+    queue: { onSubmittedWorkDone: async () => {} },
+  };
+  const encodeHalf = value => {
+    const f = new Float32Array([value]);
+    const bits = new Uint32Array(f.buffer)[0];
+    const s = (bits >> 16) & 0x8000;
+    let e = ((bits >> 23) & 0xff) - 127 + 15;
+    const m = bits & 0x7fffff;
+    if (e <= 0) return s;
+    if (e >= 31) return s | 0x7c00;
+    return s | (e << 10) | (m >> 13);
+  };
+  const oracle = createRocketTracePairOracle({
+    device,
+    createPrimaryBufferBindGroup: () => ({}),
+  });
+  const capturePromise = oracle.request();
+  assert.equal(oracle.encode({
+    encoder,
+    sceneBindGroup: {},
+    baselinePipeline: {},
+    qaPipeline: {},
+    createPrimaryBufferBindGroup: () => ({}),
+    viewWidth: 64,
+    viewHeight: 64,
+    targetWidth: 64,
+    targetHeight: 64,
+    generation: 1,
+    reliefProfile: null,
+  }), true);
+  assert.equal(stagingBuffer?.size, expectedStaging);
+  assert.equal(copies.length, TRACE_PAIR_ORACLE_CONTRACT.sampleCount * 4);
+  for (const copy of copies) {
+    assert.equal(copy.size.width, 1);
+    assert.equal(copy.size.height, 1);
+    assert.equal(copy.dst.bytesPerRow, TRACE_PAIR_ORACLE_CONTRACT.rowBytes);
+  }
+  const row = TRACE_PAIR_ORACLE_CONTRACT.rowBytes;
+  const hit0Bytes = row * TRACE_PAIR_ORACLE_CONTRACT.sampleCount;
+  const hit2Bytes = hit0Bytes;
+  const bases = [0, hit0Bytes, hit0Bytes + hit2Bytes, hit0Bytes * 2 + hit2Bytes];
+  const originalMapAsync = stagingBuffer.mapAsync.bind(stagingBuffer);
+  stagingBuffer.mapAsync = async (...args) => {
+    await originalMapAsync(...args);
+    const mapped = new DataView(stagingBuffer.getMappedRange());
+    const gravityHalf = encodeHalf(1);
+    for (let index = 0; index < TRACE_PAIR_ORACLE_CONTRACT.sampleCount; index++) {
+      const sample = index * row;
+      for (const base of [bases[0], bases[2]]) {
+        mapped.setFloat32(base + sample + 12, 2.5, true);
+      }
+      for (const base of [bases[1], bases[3]]) {
+        mapped.setFloat32(base + sample + 8, 999, true);
+        mapped.setUint16(base + sample + 4, gravityHalf, true);
+      }
+    }
+  };
+  oracle.submitted();
+  const published = await capturePromise;
+  assert.equal(published.pairwiseParity, true);
+  assert.ok(published.stats.terrainHits > 0);
+  await oracle.close();
 });
 
 test('rgba16 hit2 readback unpack matches float comparator layout', () => {

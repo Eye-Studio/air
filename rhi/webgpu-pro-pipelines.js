@@ -1206,7 +1206,7 @@
         await compilePass('trace', { quiet: true, pairOracleVariant: 'qa' }, bank);
         rocketTracePairOracleReceipt = Object.freeze({
           format: 'air-rocket-trace-pair-oracle/v1',
-          scope: 'same-frame production-input stratified hit0/flags diagnostic; not HDR or admission',
+          scope: 'capture-only same-frame stratified hit0/flags diagnostic; not HDR, admission, or framePerf timing',
           reliefBank: `${capability}/clear`,
           pairSchema: 4,
           pipelines: [tracePairOraclePipelineId('baseline'), tracePairOraclePipelineId('qa')],

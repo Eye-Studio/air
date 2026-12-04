@@ -361,7 +361,8 @@ async function createWebGPURHI(canvas, {
     };
     checkOpen();
     await onStage?.('WebGPU · init');
-    const wantGpuTiming = framePerfGpuTimingRequested();
+    const captureOnlyTracePairOracle = rocketTracePairOracleRoute;
+    const wantGpuTiming = !captureOnlyTracePairOracle && framePerfGpuTimingRequested();
     const session = window.EngineWebGPUDeviceSession;
     const lease = session ? await session.acquire({ gpu: navigator.gpu, wantGpuTiming, signal }) : null;
     let device = lease?.device;
@@ -724,7 +725,7 @@ async function createWebGPURHI(canvas, {
     if (rocketTracePairOracleRoute) {
       tracePairOraclePreparation = proPipelines.prepareRocketTracePairOracle().catch(error => {
         if (!disposed) console.warn('Rocket trace pair oracle preparation failed:', error);
-        throw error;
+        return null;
       });
     }
 
@@ -1039,9 +1040,10 @@ async function createWebGPURHI(canvas, {
        */
       getFrameGpuTimingStatus() {
         return Object.freeze({
-          requested: wantGpuTiming,
+          requested: !captureOnlyTracePairOracle && framePerfGpuTimingRequested(),
           available: !!gpuTimer && !gpuTimer.disposed,
-          reason: gpuTimer ? null : gpuTimingReason,
+          reason: captureOnlyTracePairOracle ? 'rocket-trace-pair-oracle-capture'
+            : gpuTimer ? null : gpuTimingReason,
         });
       },
       getEncodedViewUniforms() {

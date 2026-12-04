@@ -11,10 +11,13 @@ Stratified hit0 depth (word 3) and hit2 flags (word 2) only; final HDR/post excl
 
 ## Opt-in
 
-`framePerf=1&scene=rocket&rocketTracePairOracle=1` on localhost / 127.0.0.1 / ::1,
-with the same dry Rocket constraints as other relief QA routes (no water, clouds,
-cooperative atmosphere, stereo, compare). Independent of boot arm
-`rocketTraceActorCoordinateQA=0|1` (oracle compiles **both** trace variants).
+`scene=rocket&rocketTracePairOracle=1` on localhost / 127.0.0.1 / ::1, with the
+same dry Rocket constraints as other relief QA routes (no water, clouds,
+cooperative atmosphere, stereo, compare). **Capture-only:** does not require
+`framePerf=1`; when active, RHI refuses frame GPU timestamp profiling even if
+`framePerf` is present (benchmark timing remains a separate loopback mode).
+Independent of boot arm `rocketTraceActorCoordinateQA=0|1` (oracle compiles
+**both** trace variants).
 
 ## Capture contract
 
@@ -26,14 +29,18 @@ cooperative atmosphere, stereo, compare). Independent of boot arm
    point-pair-v3-v4` and `state === ready` requests one capture.
 3. **Encode (same command buffer):** After the ordinary **trace** pass completes,
    dual isolated scratch primary layouts dispatch baseline then QA; stratified
-   `copyTextureToBuffer` for hit0/hit2 land in bounded readback buffers **before**
-   `encoder.finish()`. Production gbuffer textures are not rebound.
+   1×1 `copyTextureToBuffer` rows (256 B stride) for hit0 (`rgba32float`) and hit2
+   (`rgba16float`) into one **128 KiB** GPU staging buffer (payload JSON is
+   separate, ≤64 KiB) **before** `encoder.finish()`. Production gbuffer textures
+   are not rebound. Hit2 flags use **binary16 word 2** (bytes 4–5 of the texel), not
+   float32 at word 2; terrain witness requires the known gravity material flag bit.
 4. **Publish:** `submitted()` awaits `queue.onSubmittedWorkDone()` then `mapAsync`;
-   no pre-submit map. Report `air-rocket-trace-pair-oracle-capture/v1` includes
-   `stats.terrainHits`, `stats.depthFlagDrift`, `pairwiseParity`,
-   `liveTraceAccepted: false`.
-5. **Budget:** 16×8 stratified samples, ≤64 KiB JSON; abort/close destroys scratch
-   and readbacks.
+   no pre-submit map. Reject poison, all-zero, and miss witnesses fail-closed.
+   Report `air-rocket-trace-pair-oracle-capture/v1` includes `stats.terrainHits`,
+   `stats.depthFlagDrift`, `pairwiseParity`, `liveTraceAccepted: false`.
+5. **Budget:** 16×8 = **128** stratified samples (not full-frame, not HDR);
+   ≤128 KiB staging, ≤64 KiB JSON; abort/close settles promises and destroys
+   scratch without unhandled rejections.
 
 ## Evidence already on record (timing only)
 
