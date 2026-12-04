@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {
   HARNESS_REVISION, SCOPE, DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, SAFE_STEP_MODE, SAFE_STEP_ARMS,
+  ADAPTIVE_OVERRELAX_MODE, CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE, ADAPTIVE_OVERRELAX_ARMS,
+  ADAPTIVE_OVERRELAX_STREAK_LIMIT, ADAPTIVE_OVERRELAX_COOLDOWN_ITERS, ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED,
+  ADAPTIVE_OVERRELAX_OBSERVED_SYNTHETIC, ADAPTIVE_OVERRELAX_FACTOR_LINE, ADAPTIVE_OVERRELAX_CERTIFICATE_BLOCK,
   CAPTURED_REPLAY_MODE, CAPTURED_REPLAY_SAFE_STEP_MODE, CAPTURE_PAYLOAD_FORMAT,
   REPRESENTATIVE_CAPTURE_SERIAL, REPRESENTATIVE_CAPTURE_PAYLOAD_SHA256, CAPTURED_REPLAY_SLOT_COUNT,
   GLOBAL_RELIEF_OVERRELAX_BASELINE, GLOBAL_RELIEF_OVERRELAX_SAFE_STEP, SAFE_STEP_HORIZON_CONTROL_ID,
@@ -14,6 +17,8 @@ import {
   diagnosticLimiterCaptureArtifactKey, safeStepDiagnosticCaptureArtifactKey,
   buildFiniteAtmosphereFrame, buildPadView, buildBaselineAtmosphereWgsl,
   applyAtmosphereSafeStepOverrelax, assertOnlyOverrelaxConstantDiff,
+  applyAtmosphereAdaptiveOverrelax, stripAtmosphereAdaptiveOverrelax,
+  adaptiveOverrelaxDiagnosticCaptureArtifactKey,
   applyCapturedReplayAtmospherePatch, decodeRocketPairCaptureDocument, loadRocketPairCapture,
   validateCapturedReplayRayCpu, buildCapturedReplayStagingMetadata,
   stratifiedCellCenterPixel, reconstructWorldBodyCenter, rebuildReliefFrameFromCapture,
@@ -33,9 +38,10 @@ const assetRoot = process.env.AIR_POINT_PAIR_UNION_ROOT;
 const REPRESENTATIVE_CAPTURE_PATH = 'D:/AirBmngSeamQA/rocket-pair-frame-35710.json';
 
 test('harness revision and four finite atmosphere output controls', () => {
-  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v4-dawn-captured-replay/);
+  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v5-dawn-adaptive-overrelax/);
   assert.equal(FRAME_CONTROLS.length, 4);
   assert.match(SCOPE, /exact shared atmosphereMain/i);
+  assert.match(SCOPE, /adaptive-overrelax mode patches intersectGlobalReliefDistance/i);
   assert.deepEqual(FRAME_CONTROLS.map(c => c.id),
     ['resolved-on', 'resolved-off', 'miss-on', 'miss-off']);
 });
@@ -52,6 +58,13 @@ test('runner fails closed without assets, absolute dawn path, and timestamp-quer
     'safe-step-overrelax-ablation-rgb-drift', 'pair-atmosphere-safe-step.wgsl', GLOBAL_RELIEF_OVERRELAX_BASELINE,
     SAFE_STEP_HORIZON_CONTROL_ID,
     'pair-atmosphere-trace-counts.wgsl', 'pair-atmosphere-limiter-counts.wgsl',
+    ADAPTIVE_OVERRELAX_MODE, CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE,
+    'applyAtmosphereAdaptiveOverrelax', 'stripAtmosphereAdaptiveOverrelax',
+    'pair-atmosphere-adaptive-overrelax.wgsl', 'adaptive-overrelax-hdr-drift',
+    'adaptive-overrelax-captured-steps-regression', 'adaptiveOverrelaxAccepted',
+    'adaptiveOverrelaxHdrRejected', 'adaptiveOverrelaxStepsRejected',
+    'adaptiveOverrelaxObservedSynthetic', 'adaptiveOverrelaxObservedCaptured',
+    'capturedReplayAdaptiveAccepted: false', 'qaAdaptiveRejectStreak',
     CAPTURED_REPLAY_MODE, CAPTURED_REPLAY_SAFE_STEP_MODE, CAPTURE_PAYLOAD_FORMAT,
     'pair-atmosphere-captured-replay.wgsl', 'captured-replay-metadata.json',
     'applyCapturedReplayAtmospherePatch', 'decodeRocketPairCaptureDocument',
@@ -68,6 +81,10 @@ test('runner fails closed without assets, absolute dawn path, and timestamp-quer
   assert.equal(safeStepDiagnosticCaptureArtifactKey('resolved-on', 'baseline', 'limiter-counts'),
     'resolved-on__baseline__limiter-counts');
   assert.deepEqual(SAFE_STEP_ARMS, ['baseline', 'safe-step']);
+  assert.deepEqual(ADAPTIVE_OVERRELAX_ARMS, ['baseline', 'adaptive-overrelax']);
+  assert.equal(adaptiveOverrelaxDiagnosticCaptureArtifactKey('resolved-on', 'baseline', 'limiter-counts'),
+    'resolved-on__baseline__adaptive-limiter-counts');
+  await assert.rejects(run(['C:/dawn.node', 'C:/out', CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE]), /Absolute capture path/);
   assert.doesNotMatch(captureArtifactKey('miss-on', 'single'), /:/);
   await assert.rejects(run([]), /Absolute Dawn/);
   await assert.rejects(run(['C:/dawn.node', 'C:/out', 'bogus']), /Unknown mode/);
@@ -199,6 +216,42 @@ test('limiter-count tuple validation enforces partition sum and half-safe intege
   assert.throws(() => validateLimiterAggregate({
     queryTotal: 1, zStepTotal: 2, rateStepTotal: 2, retryTotal: 0, stepPartitionTotal: 5,
   }), /partition must sum/);
+});
+
+test('adaptive overrelax patch preserves baseline strip round-trip and limiter anchors', async () => {
+  const h = await loadRayTransport('direct');
+  const range = h.window.EngineWgslModuleSelector.functionRange;
+  const baseline = buildBaselineAtmosphereWgsl(h.manifest, h.ray, 'point-pair-v3-v4');
+  const baselineSha = createHash('sha256').update(baseline).digest('hex');
+  assert.ok(baseline.includes(ADAPTIVE_OVERRELAX_FACTOR_LINE));
+  assert.ok(baseline.includes(ADAPTIVE_OVERRELAX_CERTIFICATE_BLOCK));
+  const patched = applyAtmosphereAdaptiveOverrelax(baseline, range);
+  assert.notEqual(patched, baseline);
+  assert.equal(stripAtmosphereAdaptiveOverrelax(patched, range), baseline);
+  assert.equal(createHash('sha256').update(baseline).digest('hex'), baselineSha);
+  assert.match(patched, /qaAdaptiveRejectStreak/);
+  assert.ok(patched.includes(`QA_ADAPTIVE_OVERRELAX_STREAK_LIMIT: u32 = ${ADAPTIVE_OVERRELAX_STREAK_LIMIT}u`));
+  assert.ok(patched.includes(`QA_ADAPTIVE_OVERRELAX_COOLDOWN: u32 = ${ADAPTIVE_OVERRELAX_COOLDOWN_ITERS}u`));
+  assert.match(patched, /qaAdaptiveWasMandatorySafe/);
+  assert.ok(patched.includes(GLOBAL_RELIEF_OVERRELAX_BASELINE));
+  const trace = range(baseline, 'intersectGlobalReliefDistance').text;
+  assert.ok(trace.includes('let stepT = min(abs(f) / rate * factor, trace.z / rdLen);'));
+  const instrumented = instrumentAtmosphereLimiterCounts(patched, range);
+  assert.equal(stripAtmosphereLimiterCounts(instrumented, range), patched);
+  assert.throws(() => applyAtmosphereAdaptiveOverrelax(patched, range), /already present/);
+  assert.throws(() => applyAtmosphereAdaptiveOverrelax(baseline.replace(ADAPTIVE_OVERRELAX_FACTOR_LINE, ''), range),
+    /adaptive overrelax anchors changed/);
+});
+
+test('adaptive overrelax observed baselines separate synthetic retries from captured zero-retry rays', () => {
+  assert.equal(ADAPTIVE_OVERRELAX_OBSERVED_SYNTHETIC.retries,
+    ADAPTIVE_OVERRELAX_OBSERVED_SYNTHETIC.rateLimitedSteps / 2);
+  assert.equal(ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.serial, REPRESENTATIVE_CAPTURE_SERIAL);
+  assert.equal(ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.retries, 0);
+  assert.equal(ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.rateLimitedSteps, 10_874);
+  assert.equal(ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.neverOverrelaxSteps, 14_786);
+  assert.ok(ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.neverOverrelaxSteps
+    > ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED.rateLimitedSteps);
 });
 
 test('safe-step ablation changes only GLOBAL_RELIEF_OVERRELAX after pair assembly', async () => {

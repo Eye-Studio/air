@@ -2,6 +2,17 @@
 
 ## Goal And Release
 
+2026-12-04 Dawn adaptive overrelax lab-only, bounded cooldown after
+consecutive rejects. Retry-heavy synthetic pose: 30,880 -> 22,197 steps,
+15,440 -> 6,757 retries, 13.238 -> 9.372 ms median (four samples/arm).
+Captured Rocket 35710 pose: exact 10,874 steps and zero retries in both
+arms, 3.736 -> 4.194 ms (four samples/arm). Active RGB exact in both
+fixtures. The captured timing increase is not cleared by the step/HDR
+gate; do not promote as a runtime win. Next separate no-retry control
+overhead from sample variance before any full-frame QA. Reports:
+`D:/AirBmngSeamQA/rocket-atmosphere-adaptive-synthetic-20261204/report.json`
+and `D:/AirBmngSeamQA/rocket-atmosphere-adaptive-35710/report.json`.
+
 2026-12-04 Dawn replay of real Rocket primary sample 35710: 16x8
 cell centers from the 1097x570 ready pair view; 96 hits (131.34..829.69 m)
 and 32 misses, exact captured camera/atmosphere words. Same pair baseline

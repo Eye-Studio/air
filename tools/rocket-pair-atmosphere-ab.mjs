@@ -12,12 +12,14 @@ import {createPointRelief,composePointReliefCamera} from '../engine/terrain/poin
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {decodeHalf} from './helpers/half-float.mjs';
 
-export const HARNESS_REVISION = 'rocket-glo30-atmosphere-pair-ab-v4-dawn-captured-replay';
+export const HARNESS_REVISION = 'rocket-glo30-atmosphere-pair-ab-v5-dawn-adaptive-overrelax';
 export const DIAGNOSTIC_MODE = 'diagnostic';
 export const DIAGNOSTIC_LIMITER_MODE = 'diagnostic-limiter';
 export const SAFE_STEP_MODE = 'safe-step';
 export const CAPTURED_REPLAY_MODE = 'captured-replay';
 export const CAPTURED_REPLAY_SAFE_STEP_MODE = 'captured-replay-safe-step';
+export const ADAPTIVE_OVERRELAX_MODE = 'adaptive-overrelax';
+export const CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE = 'captured-replay-adaptive-overrelax';
 /** Inline capture schema (browser stratified primary export, not a work-admission certificate). */
 export const CAPTURE_PAYLOAD_FORMAT = 'u32le-base64:124-uniform-words,128-depth-word-and-half-flag-pairs';
 export const REPRESENTATIVE_CAPTURE_SERIAL = 35710;
@@ -28,11 +30,57 @@ export const CAPTURED_REPLAY_SLOT_ROWS = 8;
 export const CAPTURED_REPLAY_SLOT_COUNT = CAPTURED_REPLAY_SLOT_COLS * CAPTURED_REPLAY_SLOT_ROWS;
 export const CAPTURED_REPLAY_SCOPE =
   'Bounded replay of captured Rocket stratified primary rays (depth+flags only) through pair schema4 relief with renderOrigin/bodyCenter from the 124-word uniform block; full-frame cell-center pixels drive proScreenUv/proCameraRay while gbuf slots stay 16x8. Not bit-identical norms/colors/terrain buffers or browser FPS.';
-export const SCOPE = 'Exact shared atmosphereMain on verified Copernicus 2879/2880 pair vs same-position single-point-v3 actor tile + ETOPO parent; tiny deterministic controls; alternating pair/single timestamps on one D3D12 device. Optional Dawn trace-count diagnostic copies canonical intersectGlobalReliefDistance instrumentation (native/tools/assemble-shaders.mjs AIR_QA_ATMOSPHERE_TRACE_COUNTS) into separate pipelines; optional limiter-counter diagnostic instruments the same intersect loop only (trace.z/rdLen vs abs(f)/rate*factor partition, retry branch) on untimed pipelines writing fxColor. Optional safe-step mode ablates only GLOBAL_RELIEF_OVERRELAX on schema4 pair baseline vs 1.0 with same packet/frame/bindings, untimed counter passes, and exact active RGB16f equality. Optional captured-replay mode replays representative stratified primary rays through pair relief only (CAPTURED_REPLAY_SCOPE). Not browser FPS, HDR gate, or native parity.';
+export const SCOPE = 'Exact shared atmosphereMain on verified Copernicus 2879/2880 pair vs same-position single-point-v3 actor tile + ETOPO parent; tiny deterministic controls; alternating pair/single timestamps on one D3D12 device. Optional Dawn trace-count diagnostic copies canonical intersectGlobalReliefDistance instrumentation (native/tools/assemble-shaders.mjs AIR_QA_ATMOSPHERE_TRACE_COUNTS) into separate pipelines; optional limiter-counter diagnostic instruments the same intersect loop only (trace.z/rdLen vs abs(f)/rate*factor partition, retry branch) on untimed pipelines writing fxColor. Optional safe-step mode ablates only GLOBAL_RELIEF_OVERRELAX on schema4 pair baseline vs 1.0 with same packet/frame/bindings, untimed counter passes, and exact active RGB16f equality. Optional adaptive-overrelax mode patches intersectGlobalReliefDistance only in lab WGSL: retain GLOBAL_RELIEF_OVERRELAX=1.5 until two consecutive actual overrelax certificate rejections (streak not cleared on mandated safe retry), then a bounded factor=1.0 cooldown before resuming probes; baseline bytes unchanged when mode off. Optional captured-replay mode replays representative stratified primary rays through pair relief only (CAPTURED_REPLAY_SCOPE). Not browser FPS, HDR gate, or native parity.';
 /** Single shared relaxation constant in assembled global-relief trace (fail closed on drift). */
 export const GLOBAL_RELIEF_OVERRELAX_BASELINE = 'const GLOBAL_RELIEF_OVERRELAX: f32 = 1.5;';
 export const GLOBAL_RELIEF_OVERRELAX_SAFE_STEP = 'const GLOBAL_RELIEF_OVERRELAX: f32 = 1.0;';
 export const SAFE_STEP_ARMS = Object.freeze(['baseline', 'safe-step']);
+export const ADAPTIVE_OVERRELAX_ARMS = Object.freeze(['baseline', 'adaptive-overrelax']);
+/** Lab-only consecutive overrelax failure policy (fail closed on drift vs global-relief.js). */
+export const ADAPTIVE_OVERRELAX_STREAK_LIMIT = 2;
+export const ADAPTIVE_OVERRELAX_COOLDOWN_ITERS = 4;
+export const ADAPTIVE_OVERRELAX_PRIVATE_HEADER = `const QA_ADAPTIVE_OVERRELAX_STREAK_LIMIT: u32 = ${ADAPTIVE_OVERRELAX_STREAK_LIMIT}u;
+const QA_ADAPTIVE_OVERRELAX_COOLDOWN: u32 = ${ADAPTIVE_OVERRELAX_COOLDOWN_ITERS}u;
+`;
+export const ADAPTIVE_OVERRELAX_FACTOR_LINE = '    let factor = select(GLOBAL_RELIEF_OVERRELAX, 1.0, retryConservative);';
+export const ADAPTIVE_OVERRELAX_FACTOR_PATCH = `    let qaAdaptiveForceSafe = retryConservative || qaAdaptiveCooldown > 0u;
+    let factor = select(GLOBAL_RELIEF_OVERRELAX, 1.0, qaAdaptiveForceSafe);`;
+export const ADAPTIVE_OVERRELAX_RETRY_INIT = '  var retryConservative = false;';
+export const ADAPTIVE_OVERRELAX_RETRY_INIT_PATCH = `  var retryConservative = false;
+  var qaAdaptiveRejectStreak = 0u;
+  var qaAdaptiveCooldown = 0u;`;
+export const ADAPTIVE_OVERRELAX_CERTIFICATE_BLOCK = `    if (!retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
+      && (f * fNext <= 0.0 || abs(f) + abs(fNext) <= rate * (tNext - t) * 1.00001)) {
+      retryConservative = true;
+      continue;
+    }
+    retryConservative = false;`;
+export const ADAPTIVE_OVERRELAX_CERTIFICATE_PATCH = `    let qaAdaptiveWasMandatorySafe = retryConservative;
+    if (!retryConservative && GLOBAL_RELIEF_OVERRELAX > 1.0
+      && (f * fNext <= 0.0 || abs(f) + abs(fNext) <= rate * (tNext - t) * 1.00001)) {
+      qaAdaptiveRejectStreak += 1u;
+      if (qaAdaptiveRejectStreak >= QA_ADAPTIVE_OVERRELAX_STREAK_LIMIT) {
+        qaAdaptiveCooldown = QA_ADAPTIVE_OVERRELAX_COOLDOWN;
+        qaAdaptiveRejectStreak = 0u;
+      }
+      retryConservative = true;
+      continue;
+    }
+    retryConservative = false;
+    if (qaAdaptiveCooldown > 0u) {
+      qaAdaptiveCooldown -= 1u;
+    }
+    if (!qaAdaptiveWasMandatorySafe) {
+      qaAdaptiveRejectStreak = 0u;
+    }`;
+/** Observed synthetic pad vs captured replay 35710 baseline (not acceptance by assembly). */
+export const ADAPTIVE_OVERRELAX_OBSERVED_SYNTHETIC = Object.freeze({
+  rateLimitedSteps: 30_880, retries: 15_440, queries: 864,
+});
+export const ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED = Object.freeze({
+  serial: REPRESENTATIVE_CAPTURE_SERIAL,
+  rateLimitedSteps: 10_874, retries: 0, neverOverrelaxSteps: 14_786, queries: 1152,
+});
 /** Distinct near-horizon sun for safe-step-only RGB gate (does not alter FRAME_CONTROLS). */
 export const SAFE_STEP_HORIZON_CONTROL_ID = 'horizon-sun-resolved';
 export const SAFE_STEP_NEAR_HORIZON_SUN_DIR = Object.freeze({ x: 0.98, y: 0.05, z: -0.18 });
@@ -260,6 +308,47 @@ export function assertOnlyOverrelaxConstantDiff(baseline, candidate) {
     candidate,
     'safe-step shader must differ only by GLOBAL_RELIEF_OVERRELAX',
   );
+}
+
+/**
+ * Lab-only adaptive overrelax: preserve min(cap,rate), iteration cap, and factor=1 safe path;
+ * throttle repeated certificate failures without changing GLOBAL_RELIEF_OVERRELAX constant.
+ */
+export function applyAtmosphereAdaptiveOverrelax(code, functionRange) {
+  if (typeof functionRange !== 'function') throw TypeError('functionRange required');
+  if (code.includes('qaAdaptiveRejectStreak')) throw Error('Adaptive overrelax patch already present');
+  const trace = functionRange(code, 'intersectGlobalReliefDistance').text;
+  if (trace.split(ADAPTIVE_OVERRELAX_FACTOR_LINE).length !== 2
+      || trace.split(ADAPTIVE_OVERRELAX_RETRY_INIT).length !== 2
+      || trace.split(ADAPTIVE_OVERRELAX_CERTIFICATE_BLOCK).length !== 2) {
+    throw Error('Atmosphere adaptive overrelax anchors changed');
+  }
+  const traced = trace
+    .replace(ADAPTIVE_OVERRELAX_RETRY_INIT, ADAPTIVE_OVERRELAX_RETRY_INIT_PATCH)
+    .replace(ADAPTIVE_OVERRELAX_FACTOR_LINE, ADAPTIVE_OVERRELAX_FACTOR_PATCH)
+    .replace(ADAPTIVE_OVERRELAX_CERTIFICATE_BLOCK, ADAPTIVE_OVERRELAX_CERTIFICATE_PATCH);
+  return ADAPTIVE_OVERRELAX_PRIVATE_HEADER + code.replace(trace, traced);
+}
+
+export function stripAtmosphereAdaptiveOverrelax(code, functionRange) {
+  if (typeof functionRange !== 'function') throw TypeError('functionRange required');
+  if (!code.startsWith(ADAPTIVE_OVERRELAX_PRIVATE_HEADER)) throw Error('Adaptive overrelax header missing');
+  let stripped = code.slice(ADAPTIVE_OVERRELAX_PRIVATE_HEADER.length);
+  const trace = functionRange(stripped, 'intersectGlobalReliefDistance').text;
+  if (trace.split(ADAPTIVE_OVERRELAX_FACTOR_PATCH).length !== 2
+      || trace.split(ADAPTIVE_OVERRELAX_RETRY_INIT_PATCH).length !== 2
+      || trace.split(ADAPTIVE_OVERRELAX_CERTIFICATE_PATCH).length !== 2) {
+    throw Error('Adaptive overrelax instrumentation body missing');
+  }
+  const restored = trace
+    .replace(ADAPTIVE_OVERRELAX_RETRY_INIT_PATCH, ADAPTIVE_OVERRELAX_RETRY_INIT)
+    .replace(ADAPTIVE_OVERRELAX_FACTOR_PATCH, ADAPTIVE_OVERRELAX_FACTOR_LINE)
+    .replace(ADAPTIVE_OVERRELAX_CERTIFICATE_PATCH, ADAPTIVE_OVERRELAX_CERTIFICATE_BLOCK);
+  return stripped.replace(trace, restored);
+}
+
+export function adaptiveOverrelaxDiagnosticCaptureArtifactKey(controlId, arm, kind) {
+  return `${captureArtifactKey(controlId, arm)}__adaptive-${kind}`;
 }
 
 export function safeStepDiagnosticCaptureArtifactKey(controlId, arm, kind) {
@@ -853,14 +942,22 @@ export async function run(argv) {
   const diagnosticCounts = mode === DIAGNOSTIC_MODE;
   const diagnosticLimiter = mode === DIAGNOSTIC_LIMITER_MODE;
   const capturedReplaySafeStep = mode === CAPTURED_REPLAY_SAFE_STEP_MODE;
-  const capturedReplay = mode === CAPTURED_REPLAY_MODE || capturedReplaySafeStep;
+  const capturedReplayAdaptive = mode === CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE;
+  const capturedReplay = mode === CAPTURED_REPLAY_MODE || capturedReplaySafeStep || capturedReplayAdaptive;
   const safeStep = mode === SAFE_STEP_MODE || capturedReplaySafeStep;
+  const adaptiveOverrelax = mode === ADAPTIVE_OVERRELAX_MODE || capturedReplayAdaptive;
+  const relaxCompare = safeStep || adaptiveOverrelax;
+  const compareArms = safeStep ? SAFE_STEP_ARMS : (adaptiveOverrelax ? ADAPTIVE_OVERRELAX_ARMS : null);
   const knownModes = new Set([
     undefined, DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, SAFE_STEP_MODE,
     CAPTURED_REPLAY_MODE, CAPTURED_REPLAY_SAFE_STEP_MODE,
+    ADAPTIVE_OVERRELAX_MODE, CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE,
   ]);
   if (!knownModes.has(mode)) {
-    throw Error(`Unknown mode ${mode}; use ${DIAGNOSTIC_MODE}, ${DIAGNOSTIC_LIMITER_MODE}, ${SAFE_STEP_MODE}, ${CAPTURED_REPLAY_MODE}, or ${CAPTURED_REPLAY_SAFE_STEP_MODE}`);
+    throw Error(`Unknown mode ${mode}; use ${DIAGNOSTIC_MODE}, ${DIAGNOSTIC_LIMITER_MODE}, ${SAFE_STEP_MODE}, ${CAPTURED_REPLAY_MODE}, ${CAPTURED_REPLAY_SAFE_STEP_MODE}, ${ADAPTIVE_OVERRELAX_MODE}, or ${CAPTURED_REPLAY_ADAPTIVE_OVERRELAX_MODE}`);
+  }
+  if (safeStep && adaptiveOverrelax) {
+    throw Error('Safe-step and adaptive-overrelax modes are mutually exclusive');
   }
   if (capturedReplay && (!capturePath || !isAbsolute(capturePath))) {
     throw Error('Absolute capture path required for captured-replay modes');
@@ -957,14 +1054,23 @@ export async function run(argv) {
         await save('pair-atmosphere-captured-replay.wgsl', pairExecCode);
       }
       const pairPipeline = await compile(pairExecCode, 'pair-atmosphere');
-      const singlePipeline = (safeStep || capturedReplay) ? null : await compile(singleCode, 'single-atmosphere');
+      const singlePipeline = (relaxCompare || capturedReplay) ? null : await compile(singleCode, 'single-atmosphere');
       let pairSafeStepCode = null, pairSafeStepPipeline = null;
+      let pairAdaptiveCode = null, pairAdaptivePipeline = null;
       if (safeStep) {
         pairSafeStepCode = applyAtmosphereSafeStepOverrelax(pairExecCode);
         assertOnlyOverrelaxConstantDiff(pairExecCode, pairSafeStepCode);
         assert.equal(createHash('sha256').update(pairCode).digest('hex'), pairBaselineSha);
         await save('pair-atmosphere-safe-step.wgsl', pairSafeStepCode);
         pairSafeStepPipeline = await compile(pairSafeStepCode, 'pair-atmosphere-safe-step');
+      }
+      if (adaptiveOverrelax) {
+        pairAdaptiveCode = applyAtmosphereAdaptiveOverrelax(pairExecCode, range);
+        assert.notEqual(pairAdaptiveCode, pairExecCode);
+        assert.equal(stripAtmosphereAdaptiveOverrelax(pairAdaptiveCode, range), pairExecCode);
+        assert.equal(createHash('sha256').update(pairCode).digest('hex'), pairBaselineSha);
+        await save('pair-atmosphere-adaptive-overrelax.wgsl', pairAdaptiveCode);
+        pairAdaptivePipeline = await compile(pairAdaptiveCode, 'pair-atmosphere-adaptive-overrelax');
       }
       let pairDiagPipeline = null, singleDiagPipeline = null;
       let pairLimiterPipeline = null, singleLimiterPipeline = null;
@@ -995,6 +1101,7 @@ export async function run(argv) {
         singleLimiterPipeline = await compile(singleLimiterCode, 'single-atmosphere-limiter-counts');
       }
       let safeStepTracePipelines = null, safeStepLimiterPipelines = null;
+      let adaptiveTracePipelines = null, adaptiveLimiterPipelines = null;
       if (safeStep && !capturedReplay) {
         const baselineTraceCode = instrumentAtmosphereTraceCounts(pairCode, range);
         const candidateTraceCode = instrumentAtmosphereTraceCounts(pairSafeStepCode, range);
@@ -1011,6 +1118,24 @@ export async function run(argv) {
         safeStepLimiterPipelines = {
           baseline: await compile(baselineLimiterCode, 'pair-baseline-limiter-counts'),
           'safe-step': await compile(candidateLimiterCode, 'pair-safe-step-limiter-counts'),
+        };
+      }
+      if (adaptiveOverrelax && !capturedReplay) {
+        const baselineTraceCode = instrumentAtmosphereTraceCounts(pairCode, range);
+        const candidateTraceCode = instrumentAtmosphereTraceCounts(pairAdaptiveCode, range);
+        const baselineLimiterCode = instrumentAtmosphereLimiterCounts(pairCode, range);
+        const candidateLimiterCode = instrumentAtmosphereLimiterCounts(pairAdaptiveCode, range);
+        assert.equal(stripAtmosphereLimiterCounts(baselineLimiterCode, range), pairCode);
+        assert.equal(stripAtmosphereLimiterCounts(candidateLimiterCode, range), pairAdaptiveCode);
+        await save('pair-atmosphere-adaptive-overrelax-trace-counts.wgsl', candidateTraceCode);
+        await save('pair-atmosphere-adaptive-overrelax-limiter-counts.wgsl', candidateLimiterCode);
+        adaptiveTracePipelines = {
+          baseline: await compile(baselineTraceCode, 'pair-adaptive-baseline-trace-counts'),
+          'adaptive-overrelax': await compile(candidateTraceCode, 'pair-adaptive-trace-counts'),
+        };
+        adaptiveLimiterPipelines = {
+          baseline: await compile(baselineLimiterCode, 'pair-adaptive-baseline-limiter-counts'),
+          'adaptive-overrelax': await compile(candidateLimiterCode, 'pair-adaptive-limiter-counts'),
         };
       }
       const compileMs = performance.now() - compileStarted;
@@ -1045,21 +1170,23 @@ export async function run(argv) {
       const query = own(device.createQuerySet({ type: 'timestamp', count: 2 }));
       const resolve = own(device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }));
       const timingArms = capturedReplay
-        ? (safeStep ? SAFE_STEP_ARMS : ['baseline'])
-        : (safeStep ? SAFE_STEP_ARMS : ['pair', 'single']);
+        ? (relaxCompare ? compareArms : ['baseline'])
+        : (relaxCompare ? compareArms : ['pair', 'single']);
       const timingsByControl = Object.fromEntries(frameControls.map(c => [
         c.id, Object.fromEntries(timingArms.map(arm => [arm, []])),
       ]));
       const captures = {};
-      const traceCountStats = (diagnosticCounts || (safeStep && !capturedReplay))
+      const traceCountStats = (diagnosticCounts || ((safeStep || adaptiveOverrelax) && !capturedReplay))
         ? Object.fromEntries(frameControls.map(c => [
-          c.id, Object.fromEntries((safeStep ? SAFE_STEP_ARMS : ['pair', 'single']).map(arm => [arm, null])),
+          c.id, Object.fromEntries((relaxCompare ? compareArms : ['pair', 'single']).map(arm => [arm, null])),
         ])) : null;
-      const limiterCountStats = (diagnosticLimiter || (safeStep && !capturedReplay))
+      const limiterCountStats = (diagnosticLimiter || ((safeStep || adaptiveOverrelax) && !capturedReplay))
         ? Object.fromEntries(frameControls.map(c => [
-          c.id, Object.fromEntries((safeStep ? SAFE_STEP_ARMS : ['pair', 'single']).map(arm => [arm, null])),
+          c.id, Object.fromEntries((relaxCompare ? compareArms : ['pair', 'single']).map(arm => [arm, null])),
         ])) : null;
-      const replicateCount = capturedReplay ? 1 : REPLICATE_COUNT;
+      const replicateCount = capturedReplay
+        ? (adaptiveOverrelax ? REPLICATE_COUNT : 1)
+        : REPLICATE_COUNT;
       for (const control of frameControls) {
         if (capturedReplay) {
           const uni = Float32Array.from(capture.uniform);
@@ -1073,17 +1200,19 @@ export async function run(argv) {
         }
         for (let replicate = 0; replicate < replicateCount; replicate++) {
           const arms = capturedReplay
-            ? (safeStep ? SAFE_STEP_ARMS : ['baseline'])
-            : (safeStep
-              ? (replicate % 2 === 0 ? [...SAFE_STEP_ARMS] : [...SAFE_STEP_ARMS].reverse())
+            ? (relaxCompare ? [...compareArms] : ['baseline'])
+            : (relaxCompare
+              ? (replicate % 2 === 0 ? [...compareArms] : [...compareArms].reverse())
               : (replicate % 2 === 0 ? ['pair', 'single'] : ['single', 'pair']));
           for (const arm of arms) {
-            const relief = (safeStep || capturedReplay) ? context.relief.pair
+            const relief = (relaxCompare || capturedReplay) ? context.relief.pair
               : (arm === 'pair' ? context.relief.pair : context.relief.single);
             sceneOwner.uploadGlobalRelief(relief.gpuPacket(R, reliefFrame));
             sceneOwner.updateGlobalReliefPointFrame(relief.pointFrames(reliefFrame));
-            const pipeline = (safeStep || capturedReplay)
-              ? (arm === 'baseline' || arm === 'pair' ? pairPipeline : pairSafeStepPipeline)
+            const pipeline = (relaxCompare || capturedReplay)
+              ? (arm === 'baseline' || arm === 'pair'
+                ? pairPipeline
+                : (safeStep ? pairSafeStepPipeline : pairAdaptivePipeline))
               : (arm === 'pair' ? pairPipeline : singlePipeline);
             const real = device.createCommandEncoder();
             const encoder = new Proxy(real, { get(target, key) {
@@ -1128,17 +1257,19 @@ export async function run(argv) {
           }
         }
       }
-      if (safeStep && !capturedReplay) {
+      if (relaxCompare && !capturedReplay) {
         const horizonControl = FRAME_CONTROLS.find(c => c.id === 'resolved-on');
         assert.ok(horizonControl);
         frame.enableAtmosphere = horizonControl.enableAtmosphere;
         frame.sunDir = { ...SAFE_STEP_NEAR_HORIZON_SUN_DIR };
         writeFrameUniforms(root, device, uniform, view, frame);
         seedTargets(device, contract, textures, horizonControl, poison);
-        for (const arm of SAFE_STEP_ARMS) {
+        for (const arm of compareArms) {
           sceneOwner.uploadGlobalRelief(context.relief.pair.gpuPacket(R, reliefFrame));
           sceneOwner.updateGlobalReliefPointFrame(context.relief.pair.pointFrames(reliefFrame));
-          const pipeline = arm === 'baseline' ? pairPipeline : pairSafeStepPipeline;
+          const pipeline = arm === 'baseline'
+            ? pairPipeline
+            : (safeStep ? pairSafeStepPipeline : pairAdaptivePipeline);
           const encoder = device.createCommandEncoder({ label: `${SAFE_STEP_HORIZON_CONTROL_ID}/${arm}` });
           const pass = encoder.beginComputePass({ label: `horizon/${arm}` });
           pass.setPipeline(pipeline);
@@ -1281,12 +1412,57 @@ export async function run(argv) {
         assert.ok(candidateLimiter?.queryTotal > 0, 'safe-step candidate limiter telemetry missing');
         assert.equal(baselineLimiter.queryTotal, candidateLimiter.queryTotal, 'safe-step arms must share query total');
       }
+      if (adaptiveOverrelax && adaptiveTracePipelines && adaptiveLimiterPipelines) {
+        for (const control of FRAME_CONTROLS) {
+          frame.enableAtmosphere = control.enableAtmosphere;
+          writeFrameUniforms(root, device, uniform, view, frame);
+          seedTargets(device, contract, textures, control, poison);
+          for (const arm of ADAPTIVE_OVERRELAX_ARMS) {
+            sceneOwner.uploadGlobalRelief(context.relief.pair.gpuPacket(R, reliefFrame));
+            sceneOwner.updateGlobalReliefPointFrame(context.relief.pair.pointFrames(reliefFrame));
+            for (const [kind, pipelines, summarize] of [
+              ['trace-counts', adaptiveTracePipelines, summarizeDiagnosticReadback],
+              ['limiter-counts', adaptiveLimiterPipelines, summarizeDiagnosticLimiterReadback],
+            ]) {
+              const encoder = device.createCommandEncoder({ label: `adaptive-diag/${kind}/${control.id}/${arm}` });
+              const pass = encoder.beginComputePass({ label: `${kind}/${control.id}/${arm}` });
+              pass.setPipeline(pipelines[arm]);
+              pass.setBindGroup(0, sceneGroupStatic);
+              pass.setBindGroup(1, targets);
+              pass.dispatchWorkgroups(Math.ceil(viewW / 8), Math.ceil(viewH / 8));
+              pass.end();
+              const read = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+              encoder.copyTextureToBuffer({ texture: textures.get(5) }, { buffer: read, bytesPerRow: W * 8 }, [W, H]);
+              device.queue.submit([encoder.finish()]);
+              await read.mapAsync(GPUMapMode.READ);
+              const raw = Buffer.from(read.getMappedRange().slice(0));
+              read.unmap();
+              const stats = summarize(raw, control);
+              const key = adaptiveOverrelaxDiagnosticCaptureArtifactKey(control.id, arm, kind);
+              if (kind === 'trace-counts') traceCountStats[control.id][arm] = stats;
+              else limiterCountStats[control.id][arm] = stats;
+              await save(key + '.bin', raw);
+              await save(key + '-stats.json', JSON.stringify(stats));
+            }
+          }
+        }
+        const baselineLimiter = limiterCountStats['resolved-on'].baseline;
+        assert.ok(baselineLimiter?.queryTotal > 0 && baselineLimiter.stepPartitionTotal > 0, 'adaptive baseline limiter telemetry missing');
+        const candidateLimiter = limiterCountStats['resolved-on']['adaptive-overrelax'];
+        assert.ok(candidateLimiter?.queryTotal > 0, 'adaptive candidate limiter telemetry missing');
+        assert.equal(baselineLimiter.queryTotal, candidateLimiter.queryTotal, 'adaptive arms must share query total');
+      }
       let capturedReplayLimiterStats = null;
-      if (safeStep && capturedReplay) {
+      if (relaxCompare && capturedReplay) {
         const baselineLimiterCode = instrumentAtmosphereLimiterCounts(pairExecCode, range, { capturedSlot: true });
-        const candidateLimiterCode = instrumentAtmosphereLimiterCounts(pairSafeStepCode, range, { capturedSlot: true });
+        const candidateLimiterCode = safeStep
+          ? instrumentAtmosphereLimiterCounts(pairSafeStepCode, range, { capturedSlot: true })
+          : instrumentAtmosphereLimiterCounts(pairAdaptiveCode, range, { capturedSlot: true });
         const baselineLimiterPipeline = await compile(baselineLimiterCode, 'captured-replay-baseline-limiter');
-        const candidateLimiterPipeline = await compile(candidateLimiterCode, 'captured-replay-safe-step-limiter');
+        const candidateLimiterPipeline = await compile(
+          candidateLimiterCode,
+          safeStep ? 'captured-replay-safe-step-limiter' : 'captured-replay-adaptive-limiter',
+        );
         const control = frameControls.find(c => c.id === 'resolved-on');
         assert.ok(control);
         const uni = Float32Array.from(capture.uniform);
@@ -1295,7 +1471,8 @@ export async function run(argv) {
         sceneOwner.uploadGlobalRelief(context.relief.pair.gpuPacket(R, reliefFrame));
         sceneOwner.updateGlobalReliefPointFrame(context.relief.pair.pointFrames(reliefFrame));
         capturedReplayLimiterStats = {};
-        for (const [arm, pipeline] of [['baseline', baselineLimiterPipeline], ['safe-step', candidateLimiterPipeline]]) {
+        const capturedCandidateArm = safeStep ? 'safe-step' : 'adaptive-overrelax';
+        for (const [arm, pipeline] of [['baseline', baselineLimiterPipeline], [capturedCandidateArm, candidateLimiterPipeline]]) {
           const encoder = device.createCommandEncoder({ label: `captured-replay-limiter/${arm}` });
           const pass = encoder.beginComputePass({ label: `limiter/${arm}` });
           pass.setPipeline(pipeline);
@@ -1314,11 +1491,11 @@ export async function run(argv) {
         }
         assert.ok(capturedReplayLimiterStats.baseline?.queryTotal > 0, 'captured replay limiter baseline missing');
         assert.equal(capturedReplayLimiterStats.baseline.queryTotal,
-          capturedReplayLimiterStats['safe-step'].queryTotal, 'captured replay arms share query total');
+          capturedReplayLimiterStats[capturedCandidateArm].queryTotal, 'captured replay arms share query total');
       }
       const captureArms = capturedReplay
-        ? (safeStep ? SAFE_STEP_ARMS : ['baseline'])
-        : (safeStep ? SAFE_STEP_ARMS : ['pair', 'single']);
+        ? (relaxCompare ? compareArms : ['baseline'])
+        : (relaxCompare ? compareArms : ['pair', 'single']);
       for (const control of frameControls) {
         for (const arm of captureArms) {
           assert.ok(captures[captureArtifactKey(control.id, arm)], `missing capture ${control.id}/${arm}`);
@@ -1326,22 +1503,44 @@ export async function run(argv) {
       }
       let pairSingleDiff = 0, maxHalfDelta = 0, safeStepRgbDrift = null, horizonSafeStepRgbDrift = null;
       let safeStepRejected = false, safeStepHorizonRejected = false;
+      let adaptiveOverrelaxRgbDrift = null, horizonAdaptiveOverrelaxRgbDrift = null;
+      let adaptiveOverrelaxHdrRejected = false, adaptiveOverrelaxHorizonHdrRejected = false;
+      let adaptiveOverrelaxStepsRejected = false;
       const driftLayout = capturedReplay ? { width: texW, height: texH, capturedReplay: true } : undefined;
-      if (safeStep) {
+      if (relaxCompare) {
+        const candidateArm = safeStep ? 'safe-step' : 'adaptive-overrelax';
         const baselineRef = captures[captureArtifactKey('resolved-on', 'baseline')];
-        const safeRef = captures[captureArtifactKey('resolved-on', 'safe-step')];
-        assert.ok(baselineRef && safeRef);
-        safeStepRgbDrift = countActiveRgbHalfDrift(baselineRef, safeRef, driftLayout);
-        if (safeStepRgbDrift.driftChannels > 0) safeStepRejected = true;
+        const candidateRef = captures[captureArtifactKey('resolved-on', candidateArm)];
+        assert.ok(baselineRef && candidateRef);
+        const rgbDrift = countActiveRgbHalfDrift(baselineRef, candidateRef, driftLayout);
+        if (safeStep) {
+          safeStepRgbDrift = rgbDrift;
+          if (safeStepRgbDrift.driftChannels > 0) safeStepRejected = true;
+        } else {
+          adaptiveOverrelaxRgbDrift = rgbDrift;
+          if (adaptiveOverrelaxRgbDrift.driftChannels > 0) adaptiveOverrelaxHdrRejected = true;
+        }
         if (!capturedReplay) {
           const horizonBase = captures[captureArtifactKey(SAFE_STEP_HORIZON_CONTROL_ID, 'baseline')];
-          const horizonCand = captures[captureArtifactKey(SAFE_STEP_HORIZON_CONTROL_ID, 'safe-step')];
+          const horizonCand = captures[captureArtifactKey(SAFE_STEP_HORIZON_CONTROL_ID, candidateArm)];
           assert.ok(horizonBase && horizonCand);
-          horizonSafeStepRgbDrift = countActiveRgbHalfDrift(horizonBase, horizonCand);
-          if (horizonSafeStepRgbDrift.driftChannels > 0) safeStepHorizonRejected = true;
-          maxHalfDelta = Math.max(safeStepRgbDrift.maxHalfDelta, horizonSafeStepRgbDrift.maxHalfDelta);
+          const horizonDrift = countActiveRgbHalfDrift(horizonBase, horizonCand);
+          if (safeStep) {
+            horizonSafeStepRgbDrift = horizonDrift;
+            if (horizonSafeStepRgbDrift.driftChannels > 0) safeStepHorizonRejected = true;
+            maxHalfDelta = Math.max(safeStepRgbDrift.maxHalfDelta, horizonSafeStepRgbDrift.maxHalfDelta);
+          } else {
+            horizonAdaptiveOverrelaxRgbDrift = horizonDrift;
+            if (horizonAdaptiveOverrelaxRgbDrift.driftChannels > 0) adaptiveOverrelaxHorizonHdrRejected = true;
+            maxHalfDelta = Math.max(adaptiveOverrelaxRgbDrift.maxHalfDelta, horizonAdaptiveOverrelaxRgbDrift.maxHalfDelta);
+          }
         } else {
-          maxHalfDelta = safeStepRgbDrift.maxHalfDelta;
+          maxHalfDelta = rgbDrift.maxHalfDelta;
+        }
+        if (adaptiveOverrelax && capturedReplay && capturedReplayLimiterStats) {
+          const baseSteps = capturedReplayLimiterStats.baseline.rateStepTotal;
+          const candSteps = capturedReplayLimiterStats['adaptive-overrelax'].rateStepTotal;
+          if (candSteps > baseSteps) adaptiveOverrelaxStepsRejected = true;
         }
       } else {
         const ref = captures[captureArtifactKey('resolved-on', 'pair')];
@@ -1351,7 +1550,7 @@ export async function run(argv) {
         pairSingleDiff = drift.driftChannels;
         maxHalfDelta = drift.maxHalfDelta;
       }
-      const primaryArm = capturedReplay ? 'baseline' : (safeStep ? 'baseline' : 'pair');
+      const primaryArm = capturedReplay ? 'baseline' : (relaxCompare ? 'baseline' : 'pair');
       const off = captures[captureArtifactKey('resolved-off', primaryArm)];
       const on = captures[captureArtifactKey('resolved-on', primaryArm)];
       let enabledChanged = 0;
@@ -1384,7 +1583,8 @@ export async function run(argv) {
       assert.equal(await device.popErrorScope(), null);
       scoped = false;
       assert.deepEqual(errors, []);
-      const priorPairLimiter = safeStep ? limiterCountStats?.['resolved-on']?.baseline : null;
+      const priorPairLimiter = relaxCompare ? limiterCountStats?.['resolved-on']?.baseline : null;
+      const adaptiveHdrRejected = adaptiveOverrelaxHdrRejected || adaptiveOverrelaxHorizonHdrRejected;
       result = {
         executionPassed: true, harnessRevision: HARNESS_REVISION, adapter: adapter.info.description,
         width: texW, height: texH, viewWidth: viewW, viewHeight: viewH,
@@ -1392,27 +1592,49 @@ export async function run(argv) {
         preflight, compileMs, pairSingleDiff, maxHalfDelta, enabledChanged, missEnabledChanged, missResolvedDiff,
         cameraHeight, timingMs,
         controls: frameControls.map(c => c.id), errors,
-        diagnosticCounts, traceCountStats, diagnosticLimiter, limiterCountStats, safeStep,
-        capturedReplay, capturedReplaySafeStep, captureSerial: capture?.serial ?? null,
+        diagnosticCounts, traceCountStats, diagnosticLimiter, limiterCountStats, safeStep, adaptiveOverrelax,
+        capturedReplay, capturedReplaySafeStep, capturedReplayAdaptive,
+        captureSerial: capture?.serial ?? null,
         capturePayloadSha256: capture?.payloadSha256 ?? null, replayRayValidation,
         capturedReplayLimiterStats,
-        capturedReplayAccepted: false,
+        capturedReplayAccepted: false, capturedReplayAdaptiveAccepted: false,
         safeStepRgbDrift, horizonSafeStepRgbDrift, safeStepRejected, safeStepHorizonRejected,
+        adaptiveOverrelaxRgbDrift, horizonAdaptiveOverrelaxRgbDrift,
+        adaptiveOverrelaxHdrRejected: adaptiveOverrelax ? adaptiveHdrRejected : null,
+        adaptiveOverrelaxStepsRejected: adaptiveOverrelax ? adaptiveOverrelaxStepsRejected : null,
+        adaptiveOverrelaxHorizonControlId: adaptiveOverrelax && !capturedReplay ? SAFE_STEP_HORIZON_CONTROL_ID : null,
         safeStepHorizonControlId: safeStep && !capturedReplay ? SAFE_STEP_HORIZON_CONTROL_ID : null,
         priorPairLimiterObservation: safeStep ? { retries: 15440, rateLimitedSteps: 30880, zCapSteps: 0 } : null,
+        adaptiveOverrelaxObservedSynthetic: adaptiveOverrelax && !capturedReplay
+          ? ADAPTIVE_OVERRELAX_OBSERVED_SYNTHETIC : null,
+        adaptiveOverrelaxObservedCaptured: adaptiveOverrelax && capturedReplay
+          ? ADAPTIVE_OVERRELAX_OBSERVED_CAPTURED : null,
         observedBaselineLimiter: priorPairLimiter ? {
           retryTotal: priorPairLimiter.retryTotal,
           stepPartitionTotal: priorPairLimiter.stepPartitionTotal,
           zStepTotal: priorPairLimiter.zStepTotal,
+          rateStepTotal: priorPairLimiter.rateStepTotal,
           capTraceTotal: traceCountStats?.['resolved-on']?.baseline?.capTotal ?? null,
         } : null,
+        observedAdaptiveLimiter: adaptiveOverrelax ? {
+          synthetic: !capturedReplay ? limiterCountStats?.['resolved-on']?.['adaptive-overrelax'] ?? null : null,
+          captured: capturedReplay ? capturedReplayLimiterStats?.['adaptive-overrelax'] ?? null : null,
+        } : null,
+        capturedReplayTimingReplicates: capturedReplay && adaptiveOverrelax ? replicateCount : null,
         baselineShaderSha256: { pair: pairBaselineSha, single: singleBaselineSha },
         ordinaryAccepted: false, performanceAccepted: false, visualAccepted: false,
         traceCountsAccepted: false, limiterCountsAccepted: false,
         safeStepAccepted: safeStep && !safeStepRejected && !safeStepHorizonRejected,
+        adaptiveOverrelaxAccepted: adaptiveOverrelax
+          && !adaptiveHdrRejected && !adaptiveOverrelaxStepsRejected,
       };
       if (safeStep && (safeStepRejected || safeStepHorizonRejected)) {
         result.safeStepRejectLabel = 'safe-step-overrelax-ablation-rgb-drift';
+      }
+      if (adaptiveOverrelax && adaptiveHdrRejected) {
+        result.adaptiveOverrelaxRejectLabel = 'adaptive-overrelax-hdr-drift';
+      } else if (adaptiveOverrelax && adaptiveOverrelaxStepsRejected) {
+        result.adaptiveOverrelaxRejectLabel = 'adaptive-overrelax-captured-steps-regression';
       }
     } catch (e) { failure = e; }
     const cleanup = [];
@@ -1435,14 +1657,18 @@ export async function run(argv) {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   run(process.argv.slice(2)).then(r => console.log(JSON.stringify({
     passed: r.executionPassed, harnessRevision: HARNESS_REVISION, diagnosticCounts: r.diagnosticCounts,
-    diagnosticLimiter: r.diagnosticLimiter, safeStep: r.safeStep, capturedReplay: r.capturedReplay,
-    captureSerial: r.captureSerial, replayRayValidation: r.replayRayValidation,
+    diagnosticLimiter: r.diagnosticLimiter, safeStep: r.safeStep, adaptiveOverrelax: r.adaptiveOverrelax,
+    capturedReplay: r.capturedReplay, captureSerial: r.captureSerial, replayRayValidation: r.replayRayValidation,
     capturedReplayLimiterStats: r.capturedReplayLimiterStats,
     pairSingleDiff: r.pairSingleDiff,
     safeStepRgbDrift: r.safeStepRgbDrift, horizonSafeStepRgbDrift: r.horizonSafeStepRgbDrift,
     safeStepRejected: r.safeStepRejected, safeStepAccepted: r.safeStepAccepted,
+    adaptiveOverrelaxRgbDrift: r.adaptiveOverrelaxRgbDrift,
+    adaptiveOverrelaxHdrRejected: r.adaptiveOverrelaxHdrRejected,
+    adaptiveOverrelaxStepsRejected: r.adaptiveOverrelaxStepsRejected,
+    adaptiveOverrelaxAccepted: r.adaptiveOverrelaxAccepted,
     maxHalfDelta: r.maxHalfDelta, timingMs: r.timingMs, compileMs: r.compileMs,
     traceCountStats: r.traceCountStats, limiterCountStats: r.limiterCountStats,
-    observedBaselineLimiter: r.observedBaselineLimiter,
+    observedBaselineLimiter: r.observedBaselineLimiter, observedAdaptiveLimiter: r.observedAdaptiveLimiter,
   }))).catch(e => { console.error(e); process.exitCode = 1; });
 }
