@@ -2,6 +2,15 @@
 
 ## Goal And Release
 
+2026-12-04 ordinary Rocket Chrome, local source `49224d2d1` plus docs,
+Ray/free 1097x570 at scale 2, stationary pad, `regional-v1`, point host
+unavailable. Same session, 120 samples before reflections: GPU 16.78/17.50
+ms median/p95. After `reflections=ready/idle/idle`: GPU 23.33/24.38 ms,
+Glass 1.97/2.69, Specular 4.19/4.79, Direct 8.09/8.85, Atmosphere
+4.78/5.31 ms; CPU 2.00/8.22 and scene submission interval 29.85/40.53 ms.
+No console errors. This verifies reflected execution and its GPU cost, not
+displayed FPS, point-relief behavior or the user's 3 FPS reproduction.
+
 2026-12-04 Rocket `49224d2d1` Chrome, stationary pad, Ray/free 1097x570,
 `regional-v1`, focused HUD, reflections still compiling: matched 120-frame
 windows on the same HTTPS source revision. Control vs
