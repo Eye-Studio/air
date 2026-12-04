@@ -509,3 +509,384 @@ fn actorless_native_warmup_gpu() {
     }
     device.poll(wgpu::Maintain::Wait);
 }
+
+fn dispatch_orbit_relief_progressive_preview(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    launch: &ProPreviewLaunch,
+    scene_textures: &SceneTextures,
+) -> Vec<u8> {
+    use crate::gfx::orbit_relief_gpu_tests::radial_view;
+    use crate::gfx::{
+        pro_resources,
+        scene_buffers::SceneBuffers,
+        uniforms::FrameState,
+    };
+    use crate::world::default_relief::load_default_relief;
+
+    const RADIUS: f32 = 6_371_000.0;
+    assert_eq!(launch.profile, ShaderProfile::WorldDryRelief);
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let image = pro_resources::image(
+        device,
+        "orbit-progressive-preview-scene",
+        13,
+        9,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        device,
+        "orbit-progressive-preview-focus",
+        13,
+        9,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let targets = launch
+        .create_preview_targets(device, &image, &focus)
+        .unwrap();
+    let packet = load_default_relief(f64::from(RADIUS)).expect("embedded relief packet");
+    let buffers = SceneBuffers::new_with_global_relief(device, packet).unwrap();
+    let frame = FrameState {
+        gravity_body_radius: RADIUS,
+        render_width: 13.,
+        render_height: 9.,
+        sphere_count: 0.,
+        ..Default::default()
+    };
+    let camera = radial_view([0.0, 0.0, 1.0], 100_000.0, false);
+    let view = launch
+        .trace
+        .capture_view(device, &frame, &camera, &buffers, scene_textures)
+        .unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    launch
+        .encode_preview_launch(&mut encoder, &view, &targets)
+        .unwrap();
+    let readback = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("orbit-progressive-preview-readback"),
+        size: 256 * 9,
+        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+    encoder.copy_texture_to_buffer(
+        wgpu::TexelCopyTextureInfo {
+            texture: &image,
+            mip_level: 0,
+            origin: wgpu::Origin3d::ZERO,
+            aspect: wgpu::TextureAspect::All,
+        },
+        wgpu::TexelCopyBufferInfo {
+            buffer: &readback,
+            layout: wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(256),
+                rows_per_image: Some(9),
+            },
+        },
+        image.size(),
+    );
+    queue.submit([encoder.finish()]);
+    let (tx, rx) = std::sync::mpsc::channel();
+    readback
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, move |result| {
+            tx.send(result).unwrap();
+        });
+    device.poll(wgpu::Maintain::Wait);
+    rx.recv().unwrap().unwrap();
+    let mapped = readback.slice(..).get_mapped_range();
+    let bytes: Vec<u8> = (0..9)
+        .flat_map(|row| mapped[row * 256..row * 256 + 13 * 8].iter().copied())
+        .collect();
+    assert!(
+        bytes
+            .chunks_exact(2)
+            .all(|word| u16::from_le_bytes([word[0], word[1]]) & 0x7c00 != 0x7c00),
+        "nonfinite HDR preview scene output"
+    );
+    assert!(
+        bytes
+            .chunks_exact(8)
+            .any(|pixel| pixel[..6].iter().any(|v| *v != 0)),
+        "orbit relief preview launch produced clear-only scene HDR"
+    );
+    drop(mapped);
+    readback.unmap();
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    bytes
+}
+
+fn render_orbit_relief_canonical_frame(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    ready: &RayWarmupResult,
+    scene_textures: &SceneTextures,
+) -> Vec<u8> {
+    use crate::gfx::orbit_relief_gpu_tests::radial_view;
+    use crate::gfx::{
+        pro_frame::FrameOptions,
+        pro_resources,
+        scene_buffers::SceneBuffers,
+        uniforms::FrameState,
+    };
+    use crate::world::default_relief::load_default_relief;
+
+    const RADIUS: f32 = 6_371_000.0;
+    assert_eq!(ready.graph.profile, ShaderProfile::WorldDryRelief);
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let image = pro_resources::image(
+        device,
+        "orbit-canonical-scene",
+        13,
+        9,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let focus = pro_resources::image(
+        device,
+        "orbit-canonical-focus",
+        13,
+        9,
+        wgpu::TextureFormat::Rgba16Float,
+    )
+    .unwrap();
+    let mut targets = ready
+        .graph
+        .create_targets(device, &image, &focus)
+        .unwrap();
+    let packet = load_default_relief(f64::from(RADIUS)).expect("embedded relief packet");
+    let buffers = SceneBuffers::new_with_global_relief(device, packet).unwrap();
+    let frame = FrameState {
+        gravity_body_radius: RADIUS,
+        render_width: 13.,
+        render_height: 9.,
+        sphere_count: 0.,
+        ..Default::default()
+    };
+    let camera = radial_view([0.0, 0.0, 1.0], 100_000.0, false);
+    let view = ready
+        .graph
+        .trace()
+        .capture_view(device, &frame, &camera, &buffers, scene_textures)
+        .unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    ready
+        .graph
+        .encode(
+            device,
+            &mut encoder,
+            &view,
+            &mut targets,
+            FrameOptions::default(),
+        )
+        .unwrap();
+    let output = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("orbit-canonical-readback"),
+        size: 256 * 9,
+        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+    encoder.copy_texture_to_buffer(
+        wgpu::TexelCopyTextureInfo {
+            texture: &image,
+            mip_level: 0,
+            origin: wgpu::Origin3d::ZERO,
+            aspect: wgpu::TextureAspect::All,
+        },
+        wgpu::TexelCopyBufferInfo {
+            buffer: &output,
+            layout: wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(256),
+                rows_per_image: Some(9),
+            },
+        },
+        image.size(),
+    );
+    queue.submit([encoder.finish()]);
+    let (tx, rx) = std::sync::mpsc::channel();
+    output
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, move |result| {
+            tx.send(result).unwrap();
+        });
+    device.poll(wgpu::Maintain::Wait);
+    rx.recv().unwrap().unwrap();
+    let mapped = output.slice(..).get_mapped_range();
+    let bytes: Vec<u8> = (0..9)
+        .flat_map(|row| mapped[row * 256..row * 256 + 13 * 8].iter().copied())
+        .collect();
+    assert!(
+        bytes
+            .chunks_exact(2)
+            .all(|word| u16::from_le_bytes([word[0], word[1]]) & 0x7c00 != 0x7c00),
+        "nonfinite HDR canonical output"
+    );
+    assert!(
+        bytes
+            .chunks_exact(8)
+            .any(|pixel| pixel[..6].iter().any(|v| *v != 0)),
+        "canonical publication produced clear-only scene HDR"
+    );
+    drop(mapped);
+    output.unmap();
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    bytes
+}
+
+#[test]
+fn orbit_early_preview_armed_does_not_change_earth_world_dry_progressive_default() {
+    use crate::gfx::shader_progress::ProgressiveLaunchPolicy;
+    let earth = WarmupRequest {
+        profile: ShaderProfile::WorldDry,
+        actors: SceneActors::Astronaut,
+    };
+    let env = ProgressiveLaunchPolicy::read_env();
+    let expected = ProgressiveLaunchPolicy::resolve_with_scene_inputs(
+        wgpu::Backend::Dx12,
+        ShaderProfile::WorldDry,
+        true,
+        true,
+        env,
+        true,
+    );
+    let via_worker = super::resolve_progressive_launch_policy_for_scene_inputs(
+        wgpu::Backend::Dx12,
+        earth,
+        true,
+        true,
+    );
+    assert_eq!(via_worker, expected);
+}
+
+#[test]
+#[ignore = "Opt-in Orbit WorldDryRelief progressive preview witness; Windows+AIR_GPU_BACKEND=dx12; AIR_NATIVE_ORBIT_PREVIEW_GPU=1; topology/HDR radiance only, not preview==canonical visual acceptance"]
+fn orbit_world_dry_relief_progressive_preview_gpu() {
+    match std::env::var("AIR_NATIVE_ORBIT_PREVIEW_GPU").as_deref() {
+        Ok("1") => {}
+        _ => panic!("Set AIR_NATIVE_ORBIT_PREVIEW_GPU=1 for this bounded witness"),
+    }
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Orbit early preview policy requires AIR_GPU_BACKEND=dx12 on Windows"),
+    };
+    let request = WarmupRequest {
+        profile: ShaderProfile::WorldDryRelief,
+        actors: SceneActors::None,
+    };
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: backend,
+        ..wgpu::InstanceDescriptor::from_env_or_default()
+    });
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .unwrap();
+    assert_eq!(adapter.get_info().backend, wgpu::Backend::Dx12);
+    let progressive = super::resolve_progressive_launch_policy_for_scene_inputs(
+        adapter.get_info().backend,
+        request,
+        true,
+        true,
+    );
+    assert!(
+        progressive.compile_progressive_core && progressive.display_progressive_preview,
+        "orbit armed policy must compile and display preview on Windows DX12: {progressive:?}"
+    );
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: ProTransportPass::required_features(),
+            required_limits: ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let progress = ShaderProgress::default();
+    request.queue_progress(&progress, progressive).unwrap();
+    let rows = progress.rows();
+    let queued: Vec<_> = rows.iter().map(|r| r.id.as_str()).collect();
+    assert!(
+        queued.iter().copied().eq([
+            "textures",
+            "trace",
+            "preview",
+            "output",
+            "directPrepare",
+            "directLighting",
+            "directSolarVisibility",
+            "directSolarLighting",
+            "directCompose",
+            "atmosphere"
+        ]
+        .into_iter()),
+        "unexpected progressive checklist order: {queued:?}"
+    );
+    let started = Instant::now();
+    let mut state = spawn_ray_warmup(
+        device.clone(),
+        queue.clone(),
+        request,
+        32,
+        progress.clone(),
+        progressive,
+    );
+    let mut preview_bytes = None;
+    let mut preview_textures = None;
+    let mut preview_before_terminal = false;
+    loop {
+        match poll_ray_warmup(&mut state) {
+            Some(RayWarmupPoll::Preview(ready)) => {
+                assert!(!preview_before_terminal);
+                preview_before_terminal = true;
+                assert_eq!(ready.request.profile, ShaderProfile::WorldDryRelief);
+                assert_eq!(ready.profile, ShaderProfile::WorldDryRelief);
+                assert_eq!(ready.launch.profile, ShaderProfile::WorldDryRelief);
+                let bytes = dispatch_orbit_relief_progressive_preview(
+                    &device,
+                    &queue,
+                    &ready.launch,
+                    &ready.scene_textures,
+                );
+                preview_bytes = Some(bytes);
+                preview_textures = Some(ready.scene_textures);
+            }
+            Some(RayWarmupPoll::Terminal(result)) => {
+                let terminal = result.unwrap();
+                assert_eq!(terminal.request.profile, ShaderProfile::WorldDryRelief);
+                assert!(preview_before_terminal, "Preview event must precede terminal");
+                assert!(terminal.scene_textures.is_none(), "textures stay with preview publish");
+                let launch = terminal
+                    .graph
+                    .preview_launch()
+                    .expect("canonical graph retains owned preview launch after finish_progressive_launch");
+                assert_eq!(launch.profile, ShaderProfile::WorldDryRelief);
+                let textures = preview_textures.as_ref().expect("preview-owned scene textures");
+                let canonical_bytes =
+                    render_orbit_relief_canonical_frame(&device, &queue, &terminal, textures);
+                let preview = preview_bytes.expect("preview witness bytes");
+                assert_ne!(
+                    preview, canonical_bytes,
+                    "intentionally incomplete preview must not be asserted equal to canonical HDR; witness only"
+                );
+                let rows = progress.rows();
+                assert!(rows.iter().all(|r| r.state == "ready"), "{rows:?}");
+                assert!(rows.iter().map(|r| r.id.as_str()).eq(queued.iter().copied()));
+                break;
+            }
+            None => {}
+        }
+        assert!(
+            started.elapsed().as_secs() < 300,
+            "orbit relief progressive warmup timeout: {:?}",
+            progress.rows()
+        );
+        device.poll(wgpu::Maintain::Poll);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    device.poll(wgpu::Maintain::Wait);
+}

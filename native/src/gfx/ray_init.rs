@@ -88,11 +88,36 @@ pub fn resolve_progressive_launch_policy(
     backend: wgpu::Backend,
     request: WarmupRequest,
 ) -> ProgressiveLaunchPolicy {
-    ProgressiveLaunchPolicy::resolve(
+    resolve_progressive_launch_policy_for_scene(backend, request, false)
+}
+
+/// Scene-aware resolver; set `orbit_scene` from `GameSceneKind::Orbit` at the warmup site.
+pub fn resolve_progressive_launch_policy_for_scene(
+    backend: wgpu::Backend,
+    request: WarmupRequest,
+    orbit_scene: bool,
+) -> ProgressiveLaunchPolicy {
+    resolve_progressive_launch_policy_for_scene_inputs(
+        backend,
+        request,
+        orbit_scene,
+        super::shader_progress::orbit_early_preview_armed_from_process_env(),
+    )
+}
+
+pub fn resolve_progressive_launch_policy_for_scene_inputs(
+    backend: wgpu::Backend,
+    request: WarmupRequest,
+    orbit_scene: bool,
+    orbit_early_preview_armed: bool,
+) -> ProgressiveLaunchPolicy {
+    ProgressiveLaunchPolicy::resolve_with_scene_inputs(
         backend,
         request.profile,
         ordinary_world_dry_earth_or_rocket(request),
+        orbit_scene,
         ProgressiveLaunchPolicy::read_env(),
+        orbit_early_preview_armed,
     )
 }
 
@@ -437,6 +462,31 @@ mod tests {
         for id in ["forest","localFog","character"] {assert!(ids.iter().any(|x|x==id));}
         for id in ["rocket","rocketPlume"] {assert!(!ids.iter().any(|x|x==id));}
     }
+    #[test]
+    fn orbit_preview_policy_requires_explicit_scene_flag() {
+        let relief_orbit = WarmupRequest {
+            profile: ShaderProfile::WorldDryRelief,
+            actors: SceneActors::Astronaut,
+        };
+        let off = resolve_progressive_launch_policy_for_scene_inputs(
+            wgpu::Backend::Dx12,
+            relief_orbit,
+            false,
+            true,
+        );
+        let on = resolve_progressive_launch_policy_for_scene_inputs(
+            wgpu::Backend::Dx12,
+            relief_orbit,
+            true,
+            true,
+        );
+        assert_eq!(off.compile_progressive_core, false);
+        assert_eq!(
+            on.compile_progressive_core,
+            cfg!(target_os = "windows")
+        );
+    }
+
     #[test]
     fn warmup_demand_distinguishes_same_shader_profile_actors() {
         for profile in [
