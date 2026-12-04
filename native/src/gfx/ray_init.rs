@@ -87,11 +87,16 @@ impl RayWarmupState {
     }
 }
 
+fn dry_world_texture_prebake_warmup_eligible(request: WarmupRequest) -> bool {
+    matches!(
+        request.profile,
+        ShaderProfile::WorldDry | ShaderProfile::WorldDryRelief
+    ) && request.textures().world
+        && request.actors != SceneActors::Forest
+}
+
 fn orbit_world_derivative_ab_enabled(request: WarmupRequest) -> bool {
-    if request.profile != ShaderProfile::WorldDryRelief
-        || !request.textures().world
-        || request.actors == SceneActors::Forest
-    {
+    if !dry_world_texture_prebake_warmup_eligible(request) {
         return false;
     }
     resource_root()
@@ -290,6 +295,27 @@ mod tests {
         for id in ["forest","localFog","character"] {assert!(ids.iter().any(|x|x==id));}
         for id in ["rocket","rocketPlume"] {assert!(!ids.iter().any(|x|x==id));}
     }
+    #[test]
+    fn dry_world_texture_prebake_warmup_eligibility() {
+        for (profile, actors, expected) in [
+            (ShaderProfile::WorldDry, SceneActors::None, true),
+            (ShaderProfile::WorldDry, SceneActors::Astronaut, true),
+            (ShaderProfile::WorldDry, SceneActors::Rocket, true),
+            (ShaderProfile::WorldDryRelief, SceneActors::None, true),
+            (ShaderProfile::WorldDry, SceneActors::Forest, false),
+            (ShaderProfile::WorldDryRelief, SceneActors::Forest, false),
+            (ShaderProfile::Lab, SceneActors::None, false),
+            (ShaderProfile::WorldWater, SceneActors::None, false),
+            (ShaderProfile::Full, SceneActors::None, false),
+        ] {
+            assert_eq!(
+                dry_world_texture_prebake_warmup_eligible(WarmupRequest { profile, actors }),
+                expected,
+                "profile={profile:?} actors={actors:?}"
+            );
+        }
+    }
+
     #[test]
     fn warmup_demand_distinguishes_same_shader_profile_actors() {
         for profile in [
