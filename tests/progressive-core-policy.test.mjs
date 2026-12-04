@@ -12,9 +12,9 @@ vm.runInNewContext(app.slice(start, end), context);
 const choose = options => context.shouldUseProgressiveCore({ scene: 'earth', rocketMission: false,
   precisionQA: false, hostname: 'airengine.tech', search: '', ...options });
 const rocketLoop = options => context.shouldUseRocketDirectLineShadowLoop({ rocketMission: true,
-  precisionQA: false, hostname: 'localhost', search: '?framePerf=1&rocketDirectLineShadowLoop=1', ...options });
+  precisionQA: false, hostname: 'localhost', search: '', ...options });
 const rocketSpecularLoop = options => context.shouldUseRocketSpecularLineShadowLoop({ rocketMission: true,
-  precisionQA: false, hostname: 'localhost', search: '?framePerf=1&rocketSpecularLineShadowLoop=1', ...options });
+  precisionQA: false, hostname: 'localhost', search: '', ...options });
 
 test('ordinary Earth previews without diagnostic flags on local and public hosts', () => {
   for (const hostname of ['airengine.tech', '192.168.2.80', 'localhost', '127.0.0.1', '[::1]']) {
@@ -51,18 +51,24 @@ test('other scenes retain explicit loopback diagnostic opt-in only', () => {
   assert.match(app, /const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission/);
 });
 
-test('rocketDirectLineShadowLoop is loopback Rocket-only, default off, and rejects malformed duplicates', () => {
-  for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
+test('rocketDirectLineShadowLoop defaults on for ordinary Rocket and rejects query scene without mission', () => {
+  for (const hostname of ['airengine.tech', '192.168.2.80', 'localhost', '127.0.0.1', '[::1]']) {
     assert.equal(rocketLoop({ hostname }), true);
-    assert.equal(rocketLoop({ hostname, search: '?framePerf=1' }), false);
-    assert.equal(rocketLoop({ hostname, search: '?rocketDirectLineShadowLoop=1' }), false);
-    assert.equal(rocketLoop({ hostname, search: '?framePerf=1&rocketDirectLineShadowLoop=0' }), false);
-    assert.equal(rocketLoop({ hostname, search: '?framePerf=1&rocketDirectLineShadowLoop=1&rocketDirectLineShadowLoop=1' }), false);
+    assert.equal(rocketLoop({ hostname, search: '?scene=rocket' }), true);
+  }
+  assert.equal(context.shouldUseRocketDirectLineShadowLoop({ rocketMission: false, precisionQA: false,
+    hostname: 'localhost', search: '?scene=rocket&rocketDirectLineShadowLoop=1' }), false);
+  for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
+    assert.equal(rocketLoop({ hostname, search: '?rocketDirectLineShadowLoop=0' }), false);
+    assert.equal(rocketLoop({ hostname, search: '?rocketDirectLineShadowLoop=1' }), true);
+    assert.equal(rocketLoop({ hostname, search: '?rocketDirectLineShadowLoop=2' }), false);
+    assert.equal(rocketLoop({ hostname,
+      search: '?rocketDirectLineShadowLoop=1&rocketDirectLineShadowLoop=1' }), false);
     assert.equal(rocketLoop({ rocketMission: false, hostname }), false);
     assert.equal(rocketLoop({ precisionQA: true, hostname }), false);
   }
-  assert.equal(rocketLoop({ hostname: 'airengine.tech' }), false);
-  assert.equal(rocketLoop({ hostname: '192.168.2.80', search: '?framePerf=1&rocketDirectLineShadowLoop=1' }), false);
+  assert.equal(rocketLoop({ hostname: 'airengine.tech', search: '?rocketDirectLineShadowLoop=0' }), true);
+  assert.equal(rocketLoop({ hostname: '192.168.2.80', search: '?rocketDirectLineShadowLoop=1' }), true);
 });
 
 test('production RHI forwards admitted Rocket loop flag without altering ordinary hosts', () => {
@@ -70,22 +76,25 @@ test('production RHI forwards admitted Rocket loop flag without altering ordinar
   assert.doesNotMatch(app, /rocketDirectLineShadowLoop.*glassSkyStage/);
 });
 
-test('rocketSpecularLineShadowLoop is loopback Rocket-only, default off, and rejects malformed duplicates', () => {
-  for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
+test('rocketSpecularLineShadowLoop defaults on independently with matching QA opt-out policy', () => {
+  for (const hostname of ['airengine.tech', '192.168.2.80', 'localhost', '127.0.0.1', '[::1]']) {
     assert.equal(rocketSpecularLoop({ hostname }), true);
-    assert.equal(rocketSpecularLoop({ hostname, search: '?framePerf=1' }), false);
-    assert.equal(rocketSpecularLoop({ hostname, search: '?rocketSpecularLineShadowLoop=1' }), false);
-    assert.equal(rocketSpecularLoop({ hostname, search: '?framePerf=1&rocketSpecularLineShadowLoop=0' }), false);
-    assert.equal(rocketSpecularLoop({ hostname, search: '?framePerf=1&rocketSpecularLineShadowLoop=1&rocketSpecularLineShadowLoop=1' }), false);
+  }
+  assert.equal(context.shouldUseRocketSpecularLineShadowLoop({ rocketMission: false, precisionQA: false,
+    hostname: 'localhost', search: '?scene=rocket&rocketSpecularLineShadowLoop=1' }), false);
+  for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
+    assert.equal(rocketSpecularLoop({ hostname, search: '?rocketSpecularLineShadowLoop=0' }), false);
+    assert.equal(rocketSpecularLoop({ hostname, search: '?rocketSpecularLineShadowLoop=1' }), true);
+    assert.equal(rocketSpecularLoop({ hostname,
+      search: '?rocketSpecularLineShadowLoop=1&rocketSpecularLineShadowLoop=1' }), false);
     assert.equal(rocketSpecularLoop({ rocketMission: false, hostname }), false);
     assert.equal(rocketSpecularLoop({ precisionQA: true, hostname }), false);
     assert.equal(rocketSpecularLoop({ hostname,
-      search: '?framePerf=1&rocketDirectLineShadowLoop=1&rocketSpecularLineShadowLoop=1' }), true);
+      search: '?rocketDirectLineShadowLoop=1&rocketSpecularLineShadowLoop=1' }), true);
     assert.equal(rocketLoop({ hostname,
-      search: '?framePerf=1&rocketDirectLineShadowLoop=1&rocketSpecularLineShadowLoop=1' }), true);
+      search: '?rocketDirectLineShadowLoop=1&rocketSpecularLineShadowLoop=1' }), true);
   }
-  assert.equal(rocketSpecularLoop({ hostname: 'airengine.tech' }), false);
-  assert.equal(rocketSpecularLoop({ hostname: '192.168.2.80', search: '?framePerf=1&rocketSpecularLineShadowLoop=1' }), false);
+  assert.equal(rocketSpecularLoop({ hostname: 'airengine.tech', search: '?rocketSpecularLineShadowLoop=0' }), true);
 });
 
 test('production RHI forwards admitted Rocket specular loop flag independently', () => {

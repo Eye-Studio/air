@@ -29,22 +29,25 @@ function shouldPresentSceneSphere(sphere, index, playerIndex, hidePlayerSphere) 
   return true;
 }
 
-function shouldUseRocketDirectLineShadowLoop({ rocketMission, precisionQA, hostname, search }) {
+function shouldUseRocketLineShadowLoopParam(paramName, { rocketMission, precisionQA, hostname, search }) {
   const params = new URLSearchParams(search);
   if (!rocketMission || precisionQA) return false;
-  return params.get('framePerf') === '1'
-    && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
-    && params.getAll('rocketDirectLineShadowLoop').length === 1
-    && params.get('rocketDirectLineShadowLoop') === '1';
+  const keys = params.getAll(paramName);
+  if (keys.length > 1) return false;
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+  if (loopback && keys.length === 1) {
+    if (keys[0] === '0') return false;
+    if (keys[0] !== '1') return false;
+  }
+  return true;
 }
 
-function shouldUseRocketSpecularLineShadowLoop({ rocketMission, precisionQA, hostname, search }) {
-  const params = new URLSearchParams(search);
-  if (!rocketMission || precisionQA) return false;
-  return params.get('framePerf') === '1'
-    && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
-    && params.getAll('rocketSpecularLineShadowLoop').length === 1
-    && params.get('rocketSpecularLineShadowLoop') === '1';
+function shouldUseRocketDirectLineShadowLoop(options) {
+  return shouldUseRocketLineShadowLoopParam('rocketDirectLineShadowLoop', options);
+}
+
+function shouldUseRocketSpecularLineShadowLoop(options) {
+  return shouldUseRocketLineShadowLoopParam('rocketSpecularLineShadowLoop', options);
 }
 
 function createSceneScope() {

@@ -305,28 +305,24 @@ reverse integral replay, GPU timestamps and13control cases/two negative mutants.
 Controlled-query RGB/call counts are NOT a full scene geometry oracle. Actual
 native global-toggle image inspected separately; continuous silhouette unresolved.
 
-Rocket Direct line-shadow loop (unpublished research, candidate 6b5b3aa46):
-loopback-only `?framePerf=1&scene=rocket&rocketDirectLineShadowLoop=1` admits
-`directLightingLineShadowLoop` through browser WebGPU RHI into the shared Direct
-transport graph only (`direct-lighting.wgsl` patches sampled visibility branch).
-Default off; duplicate/malformed query keys rejected like other local QA policies.
-
-Rocket Specular line-shadow loop (additive to same branch family):
-loopback-only `?framePerf=1&scene=rocket&rocketSpecularLineShadowLoop=1` admits
-`specularLightingLineShadowLoop` into the Specular transport only
-(`specular-lighting.wgsl` via shared `applyDirectLightingLineShadowLoop`, no duplicate
-patch body). Compatible with simultaneous `rocketDirectLineShadowLoop=1`; Direct flag
-unchanged. Relief/weather variants and non-specular stages stay byte-identical when
-off. Fail-closed on canonical `lineLightIrradiance` mismatch.
+Rocket Direct/Specular line-shadow loop (isolated release candidate `1a89fd9d0`,
+host selection only, not deployed/public default yet): `env/browser/app.js`
+admits `directLightingLineShadowLoop` and `specularLightingLineShadowLoop` for
+**actual** Rocket missions (`sessionStorage` marker `rocket`, not URL `?scene=rocket`
+alone) on ordinary browser hosts. Both default on; precision QA stays off;
+non-Rocket scenes unchanged; no shader/native math edits. Loopback may opt out per
+flag with a single `rocketDirectLineShadowLoop=0` or `rocketSpecularLineShadowLoop=0`;
+duplicate or malformed keys fail closed; remote query strings do not override
+ordinary admission. Shared Direct/Specular transports only (`direct-lighting.wgsl`,
+`specular-lighting.wgsl` via `applyDirectLightingLineShadowLoop`).
 
 Node tests: `tests/direct-split-lighting.test.mjs`, `tests/progressive-core-policy.test.mjs`.
-Direct-only schema4 headless (512×320 HDR) stayed exactly equal SHA
-`b91cd9dba690793885c11588efaee6f2f204eaebf4970ee4dd9f975eeb91e167` vs control;
-paired D3D12 Rocket proof run5-control→run6-combined HDR exact; observed full wall
-~320s→~163s (not sequential FPS proof). Prior Direct wall splits: core 156.936s vs
-76.677s, full 326.350s vs 243.283s, Direct 107.565s vs 28.801s. Not prod/FPS/native
-acceptance; warm/cold/browser image gates remain open. Global Lab p95 6.5% regression
-stays nonadmitted.
+Byte evidence at `1a89fd9d0`: schema4 headless 512×320 HDR exact SHA
+`b91cd9dba690793885c11588efaee6f2f204eaebf4970ee4dd9f975eeb91e167` (Direct-only);
+paired D3D12 HDR exact. RTX 3060 Ti warm v3 wall splits (not cold-cache/v4/FPS):
+Direct 79.03s→26.85s, Specular accelerated 29.71s, Solar 55.92s. Not prod/native
+parity; warm browser image and ordinary-host runtime gates remain open. Global Lab
+p95 6.5% regression stays nonadmitted.
 
 Actual Lake captures: docs/native-lake-images-and-texture-demand-2026-10-26.md.
 Use the shared6vertex fullscreen quad and correct named WORLD texture demand.
