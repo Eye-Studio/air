@@ -3,7 +3,8 @@ use std::thread;
 use std::time::Instant;
 
 use super::{
-    pro_frame::ProFrameGraph, shader_profile::ShaderProfile, shader_progress::ShaderProgress,
+    pro_frame::ProFrameGraph, shader_profile::ShaderProfile,
+    shader_progress::{ProgressiveLaunchPolicy, ShaderProgress},
 };
 use crate::gfx::textures::{
     resource_root, DecodedSceneTextures, SceneTextureRequirements, SceneTextures,
@@ -50,6 +51,14 @@ pub struct WarmupRequest {
     pub profile: ShaderProfile,
     pub actors: SceneActors,
 }
+pub fn ordinary_world_dry_earth_or_rocket(request: WarmupRequest) -> bool {
+    request.profile == ShaderProfile::WorldDry
+        && matches!(
+            request.actors,
+            SceneActors::None | SceneActors::Astronaut | SceneActors::Rocket
+        )
+}
+
 impl WarmupRequest {
     pub fn textures(self) -> SceneTextureRequirements {
         SceneTextureRequirements {
@@ -58,7 +67,11 @@ impl WarmupRequest {
             character: matches!(self.actors, SceneActors::Astronaut | SceneActors::Forest),
         }
     }
-    pub fn queue_progress(self, progress: &ShaderProgress) -> Result<(), String> {
+    pub fn queue_progress(
+        self,
+        progress: &ShaderProgress,
+        policy: ProgressiveLaunchPolicy,
+    ) -> Result<(), String> {
         progress.queue("textures");
         if matches!(self.actors, SceneActors::Astronaut | SceneActors::Forest) {
             progress.queue("character");
@@ -67,8 +80,20 @@ impl WarmupRequest {
             progress.queue("rocket");
         }
         if self.actors == SceneActors::Forest {progress.queue("forest");progress.queue("localFog");}
-        ProFrameGraph::queue_progress(self.profile, None, progress)
+        ProFrameGraph::queue_progress(self.profile, None, progress, policy)
     }
+}
+
+pub fn resolve_progressive_launch_policy(
+    backend: wgpu::Backend,
+    request: WarmupRequest,
+) -> ProgressiveLaunchPolicy {
+    ProgressiveLaunchPolicy::resolve(
+        backend,
+        request.profile,
+        ordinary_world_dry_earth_or_rocket(request),
+        ProgressiveLaunchPolicy::read_env(),
+    )
 }
 
 pub enum RayWarmupState {
@@ -170,6 +195,7 @@ pub fn spawn_ray_warmup(
     request: WarmupRequest,
     max_texture_dim: u32,
     progress: ShaderProgress,
+    progressive: ProgressiveLaunchPolicy,
 ) -> RayWarmupState {
     let (tx, rx) = mpsc::channel();
 
@@ -265,7 +291,7 @@ pub fn spawn_ray_warmup(
                 progress.ready("textures");
                 progress.check_cancelled()?;
                 let graph = pollster::block_on(async {
-                    if ProFrameGraph::progressive_launch_eligible(request.profile) {
+                    if progressive.compile_progressive_core {
                         match ProFrameGraph::compile_preview_launch(
                             &device,
                             request.profile,
@@ -275,8 +301,7 @@ pub fn spawn_ray_warmup(
                         {
                             Ok(preview) => {
                                 let launch = std::sync::Arc::new(preview);
-                                if ProFrameGraph::progressive_preview_display_eligible(request.profile)
-                                {
+                                if progressive.display_progressive_preview {
                                     match tx.send(RayWarmupMessage::Preview(
                                         RayWarmupPreviewReady {
                                             request,
@@ -402,7 +427,10 @@ mod tests {
         let forest=WarmupRequest{profile:ShaderProfile::Forest,actors:SceneActors::Forest};
         let textures=forest.textures();
         assert!(textures.character);assert!(!textures.world&&!textures.lab_materials);
-        let progress=ShaderProgress::default();forest.queue_progress(&progress).unwrap();
+        let progress=ShaderProgress::default();
+        forest
+            .queue_progress(&progress, ProgressiveLaunchPolicy::DISABLED)
+            .unwrap();
         let ids=progress.rows().into_iter().map(|r|r.id).collect::<Vec<_>>();
         for id in ["forest","localFog","character"] {assert!(ids.iter().any(|x|x==id));}
         for id in ["rocket","rocketPlume"] {assert!(!ids.iter().any(|x|x==id));}
@@ -427,7 +455,9 @@ mod tests {
             assert_ne!(astronaut, empty);
             for request in [astronaut, empty] {
                 let progress = ShaderProgress::default();
-                request.queue_progress(&progress).unwrap();
+                request
+                    .queue_progress(&progress, ProgressiveLaunchPolicy::DISABLED)
+                    .unwrap();
                 assert_eq!(
                     progress.rows().iter().any(|r| r.id == "character"),
                     request.actors == SceneActors::Astronaut

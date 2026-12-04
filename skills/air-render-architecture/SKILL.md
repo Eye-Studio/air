@@ -566,18 +566,24 @@ owner+revision target admission. Explicit mip0 storage views; read/read aliases
 allowed, writable aliases rejected. HDR16F/shared presentation; full native
 parity and fast world startup remain open. Lab actual Vulkan/DXC frame passed.
 
-Native progressive launch (opt-in): set `AIR_NATIVE_PROGRESSIVE_LAUNCH=1` on the
-existing single `ray-warmup` worker for `world-dry` and `world-dry-fine-relief`
-only. The worker compiles trace, shared browser `preview` (`previewMain`, layout
-`effects`) and output once, then (Windows mono host only) publishes
-`RayWarmupPreviewReady` with uploaded `SceneTextures` plus `Arc<ProPreviewLaunch>`
-before Direct/Atmosphere reuse the same image-pass `Arc` owner. Default/non-Windows
-order and behavior are unchanged. Preview compile failure falls back to canonical
-core order; scene-request changes cancel preview rows; terminal warmup clears the
-preview session (frame-boundary switch to canonical graph). Host draw during
-`Loading` runs trace→preview→output into separate `ProPreviewTargets`, blits scene
-HDR without post/history (no temporal/exposure contamination); character/optional
-passes wait for core readiness. Assembler/Naga/Cargo ≠ GPU or visual acceptance.
+Native progressive launch: `ProgressiveLaunchPolicy` resolves once per scene
+warmup from typed `wgpu::Backend`, `WarmupRequest` and
+`AIR_NATIVE_PROGRESSIVE_LAUNCH` (`0` off, `1` prior opt-in for `world-dry` /
+`world-dry-fine-relief`, unset defaults on **Windows DX12** only for ordinary
+`world-dry` Earth/Rocket actors). Renderer injects the same policy into checklist
+queueing, the single `ray-warmup` worker and Windows-mono preview display (not XR).
+Worker compiles trace, shared browser `preview` (`previewMain`, layout `effects`)
+and output once, then publishes `RayWarmupPreviewReady` before Direct/Atmosphere
+reuse the shared image-pass `Arc` owner when display is enabled. Non-candidate
+platforms/backends/scenes keep canonical order. Preview failure → canonical core;
+scene cancel clears preview rows; terminal warmup drops the preview session.
+Loading draw: trace→preview→output into `ProPreviewTargets`, scene HDR blit without
+post/history; optional passes wait for core readiness. Assembler/Naga/Cargo ≠ GPU
+or visual acceptance. QA 2026-12-04 RTX 3060 Ti DX12 Jolt: Rocket launch timing
+preview/canonical 4.577/10.873 s vs no-preview canonical 10.772 s; Earth PNG rotated
+6.930/13.223 s → with preview 4.460/10.770 s vs without 6.940/13.241 s
+(`AIR_NATIVE_LAUNCH_TIMING`, not display scanout); coordinator must verify unset
+matches explicit `0` after integration.
 
 Native first-scene present timing (opt-in QA): `AIR_NATIVE_LAUNCH_TIMING=1` enables
 one-shot `log` lines with target `air_native_launch_timing` after the first successful

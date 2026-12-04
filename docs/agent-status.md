@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+2026-12-04 Windows DX12 progressive default candidate (source only, no build/GPU
+here): ordinary `world-dry` Earth/Rocket default-enables existing progressive
+launch when env unset; `AIR_NATIVE_PROGRESSIVE_LAUNCH=0` forces off, `=1` keeps
+prior opt-in (`world-dry-fine-relief` included). Policy resolves once from typed
+backend + request and is injected into queue/worker/display. Measured Jolt RTX
+3060 Ti DX12: Rocket preview/canonical 4.577/10.873 s vs no-preview 10.772 s;
+Earth PNG rotated 6.930/13.223 s → preview on 4.460/10.770 s vs off 6.940/13.241
+s (`AIR_NATIVE_LAUNCH_TIMING`, PNG captures; not display scanout). Coordinator:
+unset vs `=0` on same binary, visual gates, other platforms.
+
 ## Goal And Release
 
 2026-12-04 native BMNG WorldDry HDR phase attribution, RTX 3060 Ti,
