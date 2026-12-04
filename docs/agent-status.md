@@ -2,6 +2,20 @@
 
 ## Goal And Release
 
+2026-12-04 Windows native direct CPU checks at `7428281d7`: offline locked
+`cargo check --manifest-path native/Cargo.toml --bin gl-native` passed;
+existing target on D, no downloads. `FineReliefWindow::load` is gated by
+`native-jolt`; the shared fixture test now reads the same two files and
+calls the same validating `decode`, with no runtime code change.
+Run the native lib test binary with `indexed_bmng_imagery --ignored`:
+set `AIR_INDEXED_BMNG_QA_FIXTURE` to the 11-file z7 fixture and
+`AIR_INDEXED_BMNG_Z6_FIXTURE`, `AIR_INDEXED_BMNG_DATELINE_FIXTURE` and
+`AIR_NATIVE_BMNG_DATA_ROOT` to the staged BMNG pyramid (`D:/AirWorldData`).
+All four real-data tests passed; the ordinary filter also passed 31.
+`world::fine_relief::tests --ignored` with `AIR_QA_FINE_WINDOW` at the
+staged ETOPO 71/12 window passed both tests, 400 blocks/32400 samples,
+minimum 1.1302 m envelope headroom. No GPU/runtime parity implied.
+
 2026-12-04 dry mono Rocket default candidate `475000de5`: local source HTTPS,
 normal Rocket entry with only `scene=rocket&framePerf=1&gpuPassPerf=1`.
 Observed opaque-pending pipeline in checklist, then canonical atmosphere
