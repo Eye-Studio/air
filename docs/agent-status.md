@@ -11,10 +11,13 @@ Direct Lighting 79.088 s, Direct Solar Visibility 10.038 s. After preview,
 ms, Atmosphere 7.86/8.39 ms. Reflections and the pair bank were not yet
 ready. Same-revision regional-only pre-reflection GPU median was 16.78 ms;
 this comparison is not a cache-controlled launch or displayed FPS result.
-The pair Trace was still queued after 317.4 s, not compiling. The active
-reflection chain recorded Glass Lighting 87.495 s, Glass Solar Lighting
-50.511 s, and Specular Lighting 89.003 s. Specular Solar Lighting was still
-running at 34.7 s; active GPU frame median 22.94 ms. The scheduling experiment
+The pair Trace eventually recorded 338.369 s queued and 10.005 s compiling.
+The active reflection chain recorded Glass Lighting 87.495 s, Glass Solar
+Lighting 50.511 s, Specular Lighting 89.003 s and Specular Solar Lighting
+55.689 s. Once reflections were ready, the active single-point GPU frame was
+28.44/29.95 ms median/p95 (120 frames); Glass 3.47/4.00 and Specular 2.03/2.76
+ms in an adjacent ready window. Pair compilation had begun but was not yet
+published; no console errors. The scheduling experiment
 `rocket-relief-compile-fairness-qa-ff43b93b` remains isolated: 27 host tests
 pass, but a cancelled lease can consume its queued fairness slot before the
 existing `assertWanted` rejects it without a driver call. No promotion.
