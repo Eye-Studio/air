@@ -278,6 +278,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0,
     primaryHitDiagnostics = false, primaryGlassDemand = false, directLightingLineShadowLoop = false,
+    specularLightingLineShadowLoop = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     staticSunShadows = false,
@@ -303,6 +304,7 @@ async function createWebGPURHI(canvas, {
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof directLightingLineShadowLoop !== 'boolean') throw TypeError('directLightingLineShadowLoop must be boolean');
+    if (typeof specularLightingLineShadowLoop !== 'boolean') throw TypeError('specularLightingLineShadowLoop must be boolean');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryHitDiagnostics !== 'boolean') throw new TypeError('Primary hit diagnostics must be boolean');
@@ -492,6 +494,7 @@ async function createWebGPURHI(canvas, {
       primaryWater,
       primaryGlassDemand,
       directLightingLineShadowLoop,
+      specularLightingLineShadowLoop,
       progressiveCore,
       lazyPrimaryTransmission,
       reliefSourceCapability,

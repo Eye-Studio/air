@@ -38,6 +38,15 @@ function shouldUseRocketDirectLineShadowLoop({ rocketMission, precisionQA, hostn
     && params.get('rocketDirectLineShadowLoop') === '1';
 }
 
+function shouldUseRocketSpecularLineShadowLoop({ rocketMission, precisionQA, hostname, search }) {
+  const params = new URLSearchParams(search);
+  if (!rocketMission || precisionQA) return false;
+  return params.get('framePerf') === '1'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    && params.getAll('rocketSpecularLineShadowLoop').length === 1
+    && params.get('rocketSpecularLineShadowLoop') === '1';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -1850,6 +1859,8 @@ async function initRHI() {
       && waterBodies.length === 0 && !forcePrimaryTransmission,
     lineLighting: rocketMission || sceneObjects.some(object => object.type === 'lineLight'),
     directLightingLineShadowLoop: shouldUseRocketDirectLineShadowLoop({ rocketMission, precisionQA,
+      hostname: location.hostname, search: location.search }),
+    specularLightingLineShadowLoop: shouldUseRocketSpecularLineShadowLoop({ rocketMission, precisionQA,
       hostname: location.hostname, search: location.search }),
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
       requested: characterShadowBackendSelect.value,
