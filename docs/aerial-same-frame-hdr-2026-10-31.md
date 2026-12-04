@@ -120,6 +120,39 @@ transmission overlay, both active relief inputs exceed the same budget (table
 above). Field default admission remains OFF. No promotion or deploy from this
 baseline checkout alone.
 
+## Observed Earth HDR (2026-12-04, commit `80ff42a5b`)
+
+**Scope:** this worktree checkout `80ff42a5b`, RTX 3060 Ti Chrome WebGPU
+loopback, no GPU console errors, 1097×570 (625290 pixels/capture),
+`aerialCompare=1`. Stationary mono Earth “ball” ray view, active
+`single-point-v3` relief with clear/dry Jolt, not compared against shipped
+main, temporal stacks, native, or other platforms. Isolated runtime evidence on
+the integrated main-tree RGB port snapshot; existing Earth and Rocket admission
+rules and preferences are unchanged.
+
+**HDR parity** (stored canonical versus field `rgba16float` before tonemapping,
+same real frame, GBuffer, scene uniforms, terrain16, global relief18, input
+color): frame serial **9782**, camera height **342.3564 m**,
+`bodyCoverage=0.5`, predeclared per-component budget unchanged.
+
+| Gate | Pixels | Max relative RGB | Max absolute RGB | Failed RGB |
+| --- | --- | --- | --- | --- |
+| PASS | 625290 | 0.0968992% | 0.000244140625 | 0 |
+
+Finite RGBA; zero failed components. Does not supersede discrete multi-view
+05ea Earth captures, prove continuous motion/stereo/water/cloud acceptance, or
+imply default field admission.
+
+**Field cost** (same stationary pose, `focus=true`, separate ON/OFF/ON legs,
+n=120 whole-frame GPU samples per leg; produce/resolve timings on field-ON legs
+only): median/p95 whole-frame GPU ms **31.06 / 33.89** (ON1), **33.26 / 37.30**
+(OFF, canonical atmosphere pass median **9.47** ms), **31.59 / 33.96** (ON2).
+Field produce/resolve medians were **3.18 / 3.87** ms (ON1) and **3.21 / 3.87**
+ms (ON2). The timing legs used ordinary frames, not HDR captures. This measures
+one pose, not a change versus production or a general FPS gain. Settings restored; test tab and
+local server closed. This docs batch did not build, rerun CPU/GPU tests, or
+archive raw HDR planes.
+
 ## Isolated main-tree RGB port (2026-12-04)
 
 This worktree integrates binding **11** `aerialFieldTransmission` (second
@@ -130,8 +163,10 @@ unchanged. No public UI control; field admission and Rocket defaults unchanged;
 RGB port is **not** released. Coordinator **43** CPU/Naga tests pass on this
 snapshot; this docs batch did not rerun tests, build, or browser GPU.
 
-**Runtime:** main-port HDR/FPS on the integrated tree is **unmeasured** here.
-Do not merge the RTX overlay table below into main-port acceptance.
+**Runtime:** one stationary Earth HDR plus ON/OFF/ON GPU sample on commit
+`80ff42a5b` is recorded above; Rocket integrated-tree HDR and multi-pose Earth
+acceptance remain open. Do not merge the RTX overlay table below into main-port
+acceptance.
 
 ## Observed Rocket RGB QA HDR (2026-12-04, overlay only)
 
@@ -224,4 +259,5 @@ remain useful-view cost admission (especially sky-heavy inside-shell), scoped
 ordinary policy with safe history publication, thrust-off/smoke isolation, and
 continuous-motion proof—not another unchanged05ea Earth capture, old ground C/R/C,
 or treating QA HDR as default enablement. Public runtime stays3745; integrated RGB
-port is unmeasured here; RTX overlay HDR is isolated candidate evidence only.
+port Earth evidence is the `80ff42a5b` stationary capture only (not shipped
+main); RTX overlay HDR is isolated candidate evidence only.
