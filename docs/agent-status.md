@@ -2,6 +2,17 @@
 
 ## Goal And Release
 
+2026-12-04 exact camera-only moat guard rejected for runtime promotion.
+Loopback Rocket QA at 1097x570 Ray/free, 120 samples, ready pair schema 4:
+GPU 394.17 ms median / 411.05 p95, Atmosphere 250.71 / 265.23, Trace
+16.42 / 18.09, scene interval 403.25 ms median. No console errors.
+Prior separate same-settings fairness-only run: GPU 76.61 ms, Atmosphere
+40.30, Trace 17.24. This was not an interleaved or load-controlled A/B;
+even the candidate run's warming single bank varied. No evidence of
+benefit; do not ship or repeat this candidate unchanged. QA runtime patch
+reversed and owned tab closed. The standalone semantics/Naga test at
+`1cd8b98c0` is not a performance result.
+
 2026-12-04 Rocket research-only scheduler validation on RTX 3060 Ti:
 loopback `framePerf=1&gpuPassPerf=1&rocketReliefCompileFairnessQA=1`,
 1097x570 Ray/free, scale 2, stationary real Copernicus GLO-30 pad. Pair
