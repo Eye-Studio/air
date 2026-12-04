@@ -14,6 +14,14 @@ or actual display presents. No-engine Chrome control on the same origin:
 independent timer lateness 5.60/14.14 ms. DOM reports visible/focused, not
 proof of native foreground. QA tabs closed; user tabs untouched.
 
+Same local source/scene/size with `cooperativeAtmosphere=1`: after preview,
+120 samples gave GPU 43.65/44.76 ms median/p95, CPU 1.90/3.00 ms, Atmosphere
+38.11/39.39 ms, Direct 0.85/1.31 ms. Reference GPU was 25.56/27.00 ms.
+Direct and Atmosphere cannot be compared in isolation because this variant
+moves sky work between them. Focus differed and reflections were compiling;
+do not infer exact foreground FPS or image parity. No promotion: the tested
+configuration showed no whole-frame GPU win. QA tab closed.
+
 Do not treat the regional directional-rate candidate (`aec06c07c`) as a new
 performance fix. The shared WGSL changes Atmosphere and Trace while preserving
 bindings, and both modules pass Naga. Existing native fine-relief A/B recovered
