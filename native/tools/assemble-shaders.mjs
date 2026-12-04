@@ -59,6 +59,16 @@ const NATIVE_PROFILES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'world-dry-lit',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES,
+      worldGeometry: true,
+      primaryWater: false,
+      lineLighting: true,
+      orbitalGeometry: false,
+    }),
+  }),
+  Object.freeze({
     id: 'world-dry-relief',
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,

@@ -188,6 +188,95 @@ impl SceneGpuData {
     }
 }
 
+fn f32_pack_component(value: f64, label: &str) -> Result<f32, String> {
+    if !value.is_finite() {
+        return Err(format!("Nonfinite {label}"));
+    }
+    let packed = value as f32;
+    if !packed.is_finite() {
+        return Err(format!("Overflow {label}"));
+    }
+    Ok(packed)
+}
+
+/// Pack shared [`RocketPlume::lights`] rows into camera-relative scene line-light ABI.
+/// Uses f64 vehicle body position and render eye before f32 conversion.
+/// Fails closed on overflow, nonfinite values, or capacity exceed.
+pub fn pack_plume_exhaust_lights(
+    data: &mut SceneGpuData,
+    lights: &[air_physics::rocket_plume::PlumeLight],
+    vehicle_body_position: Vec3,
+    eye_world: Vec3,
+) -> Result<(), String> {
+    if lights.len() > MAX_LINE_LIGHTS {
+        return Err(format!(
+            "Rocket exhaust exceeds scene light capacity ({}/{})",
+            lights.len(),
+            MAX_LINE_LIGHTS
+        ));
+    }
+    if data.line_light_count != 0 {
+        return Err("Rocket exhaust line lights require an empty lamp packet".into());
+    }
+    if !vehicle_body_position.x.is_finite()
+        || !vehicle_body_position.y.is_finite()
+        || !vehicle_body_position.z.is_finite()
+    {
+        return Err("Nonfinite rocket body position".into());
+    }
+    if !eye_world.x.is_finite() || !eye_world.y.is_finite() || !eye_world.z.is_finite() {
+        return Err("Nonfinite render eye".into());
+    }
+    let line_stride = scene_abi::line_light_prim::FLOATS;
+    let rebase_endpoint = |body_local: [f64; 3]| -> Result<[f64; 3], String> {
+        let point = Vec3::new(body_local[0], body_local[1], body_local[2]);
+        let world = vehicle_body_position.add(point);
+        let eye_relative = world.sub(eye_world);
+        if !eye_relative.x.is_finite()
+            || !eye_relative.y.is_finite()
+            || !eye_relative.z.is_finite()
+        {
+            return Err("Nonfinite plume light eye rebase".into());
+        }
+        Ok([eye_relative.x, eye_relative.y, eye_relative.z])
+    };
+    for (index, light) in lights.iter().enumerate() {
+        if !light.radius.is_finite()
+            || !light.emission.is_finite()
+            || light.radius <= 0.0
+            || light.emission < 0.0
+            || !light.color.iter().all(|c| c.is_finite() && *c >= 0.0)
+        {
+            return Err(format!("Invalid plume light row {index}"));
+        }
+        let p0 = rebase_endpoint(light.p0)?;
+        let p1 = rebase_endpoint(light.p1)?;
+        if p0 == p1 {
+            return Err(format!("Degenerate plume light segment {index}"));
+        }
+        let b = index * line_stride;
+        for (axis, value) in p0.into_iter().enumerate() {
+            data.line_light_data[b + scene_abi::line_light_prim::P0_RADIUS + axis] =
+                f32_pack_component(value, &format!("plume light p0[{index}][{axis}]"))?;
+        }
+        data.line_light_data[b + scene_abi::line_light_prim::P0_RADIUS + 3] =
+            f32_pack_component(light.radius, &format!("plume light radius[{index}]"))?;
+        for (axis, value) in p1.into_iter().enumerate() {
+            data.line_light_data[b + scene_abi::line_light_prim::P1_EMISSION + axis] =
+                f32_pack_component(value, &format!("plume light p1[{index}][{axis}]"))?;
+        }
+        data.line_light_data[b + scene_abi::line_light_prim::P1_EMISSION + 3] =
+            f32_pack_component(light.emission, &format!("plume light emission[{index}]"))?;
+        for (axis, value) in light.color.into_iter().enumerate() {
+            data.line_light_data[b + scene_abi::line_light_prim::COLOR_PAD + axis] =
+                f32_pack_component(value, &format!("plume light color[{index}][{axis}]"))?;
+        }
+        data.line_light_data[b + scene_abi::line_light_prim::COLOR_PAD + 3] = 0.0;
+    }
+    data.line_light_count = lights.len() as u32;
+    Ok(())
+}
+
 pub enum ActiveScene {
     Planet(PlanetScene),
     LabRoom(LabRoomScene),

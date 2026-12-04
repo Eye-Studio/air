@@ -84,8 +84,14 @@ Rocket night/ground lighting: ../../docs/rocket-exhaust-lighting-2026-11-10.md.
 Browser finite nozzle emitters must be admitted at startup and packed before
 scene capture, clipped above the surface and rebased in F64. Billboard emission
 alone never lights ground. Deep-night rigid ambient is zero, with approximate
-day/twilight fill only. Native ground source/profile and rigid local-light
-reception remain OPEN; isolated line-integral GPU proof is not game/FPS proof.
+day/twilight fill only. Native rocket now snapshots `RocketPlume::lights` from
+shared `physics_wasm` (not the duplicate JS exhaust kernel), packs rows into the
+existing `line_light_data` ABI in `native/src/scene/mod.rs` before uniform
+count/upload, and selects `ShaderProfile::WorldDryLit` / `world-dry-lit` at scene
+admission (world geometry + line loops, no water/orbital glass/relief). Source
+checks: `tests/rocket-native-exhaust-light-contract.test.mjs`. Actual native GPU
+window, shader regeneration and ground irradiance parity remain OPEN; isolated
+line-integral GPU proof is not game/FPS proof.
 
 Prepared fog rays: ../../docs/local-fog-prepared-2026-11-09.md. Shared WGSL
 cached crossings/total and exact homogeneous core; eight scattering samples
