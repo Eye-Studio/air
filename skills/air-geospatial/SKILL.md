@@ -428,9 +428,14 @@ only: one `pointHeightCoordinate` for the actor frame, shared by actor
 `pointHeightSample` and inlined mask math; camera still uses
 `globalReliefPointSampleAt` on the camera descriptor. Canonical
 `global-relief.js`, transport graphs, non-trace passes and default assembly
-stay byte-identical. No claimed FPS; GPU harness should pass the same flag
-into manifest trace builds (browser URL hook pending). Bad anchors throw before
-GPU.
+stay byte-identical. Loopback dry Rocket boot URL
+`framePerf=1&scene=rocket&rocketTraceActorCoordinateQA=0|1` wires the same manifest
+flag only while compiling clear `point-pair-v3-v4` trace (`rhi/webgpu-pro-pipelines.js`);
+compare/VR/cloud/cooperative/water/non-Rocket reject the route. Compiled arm is
+read-only in scene diagnostics receipt `air-rocket-trace-actor-coordinate-qa/v1`.
+Isolated Dawn pad harness: 72 active pixels exact across arms; four timestamp
+samples/arm inconclusive (~4.194 vs ~3.998 ms scratch); full game gates open.
+Bad anchors throw before GPU.
 It keeps 192 steps
 and tightens the positive-side bound using constant ray impact parameter,
 the padded outer shell and the admitted height slope. The -3 degree root

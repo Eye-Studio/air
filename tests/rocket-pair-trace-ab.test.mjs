@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
@@ -85,6 +85,23 @@ test('runner source fails closed on dawn path, union root, timestamp-query, and 
   } finally {
     if (prior) process.env.AIR_POINT_PAIR_UNION_ROOT = prior;
   }
+});
+
+test('loopback Rocket boot query gates and pro trace compile admission', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  const pro = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
+  const webgpu = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  assert.match(app, /rocketTraceActorCoordinateQABootQuery/);
+  assert.match(app, /rocketTraceActorCoordinateQARoute:\s*rocketMission/);
+  assert.match(app, /rocketTraceActorCoordinateQABootQuery\s*===\s*'1'/);
+  assert.match(app, /rocketTraceActorCoordinateQABootQuery\s*!==\s*null/);
+  assert.match(app, /!enableStereo\s*&&\s*!graphicsCompare\.state\.enabled/);
+  assert.match(app, /getRocketTraceActorCoordinateQAReceipt/);
+  assert.match(pro, /rocketTraceActorCoordinateQACompile\s*=\s*rocketTraceActorCoordinateQARoute\s*&&\s*passId\s*===\s*'trace'/);
+  assert.match(pro, /bank\.reliefSourceCapability\s*===\s*'point-pair-v3-v4'/);
+  assert.match(pro, /rocketTraceActorCoordinateQA:\s*rocketTraceActorCoordinateQACompile/);
+  assert.match(pro, /getRocketTraceActorCoordinateQAReceipt/);
+  assert.match(webgpu, /rocketTraceActorCoordinateQARoute/);
 });
 
 test('manifest builds isolated trace WGSL pair for rocketTraceActorCoordinateQA', async () => {

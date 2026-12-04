@@ -327,7 +327,8 @@
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const { atmosphereQueryBudget = 0, primarySkyBudgetQA = false, regionalAtmosphereDirectionalQA = false,
-      rocketReliefCompileFairnessQA = false } = options;
+      rocketReliefCompileFairnessQA = false, rocketTraceActorCoordinateQA = false,
+      rocketTraceActorCoordinateQARoute = false } = options;
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
     const pointSampleFusion = options.pointSampleFusion !== false;
@@ -374,6 +375,13 @@
         || rocketReliefCompileFairnessQA && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
       throw TypeError('Rocket relief compile fairness QA requires dry global relief');
     }
+    if (typeof rocketTraceActorCoordinateQA !== 'boolean' || typeof rocketTraceActorCoordinateQARoute !== 'boolean'
+        || rocketTraceActorCoordinateQA && !rocketTraceActorCoordinateQARoute
+        || (rocketTraceActorCoordinateQA || rocketTraceActorCoordinateQARoute)
+        && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
+      throw TypeError('Rocket trace actor coordinate QA requires dry global relief route');
+    }
+    let rocketTraceActorCoordinateQAReceipt = null;
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
@@ -667,6 +675,9 @@
         const regionalDirectionalRateQA = regionalAtmosphereDirectionalQA && passId === 'atmosphere'
           && bank.reliefSourceCapability === 'regional-v1' && bank.cloudTransport === false
           && primaryWater === false && cooperativeAtmosphere === false;
+        const rocketTraceActorCoordinateQACompile = rocketTraceActorCoordinateQARoute && passId === 'trace'
+          && bank.reliefSourceCapability === 'point-pair-v3-v4' && bank.cloudTransport === false
+          && primaryWater === false && cooperativeAtmosphere === false;
         let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
@@ -677,7 +688,18 @@
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
           regionalDirectionalRateQA,
+          rocketTraceActorCoordinateQA: rocketTraceActorCoordinateQACompile && rocketTraceActorCoordinateQA,
         });
+        if (rocketTraceActorCoordinateQACompile) {
+          rocketTraceActorCoordinateQAReceipt = Object.freeze({
+            format: 'air-rocket-trace-actor-coordinate-qa/v1',
+            scope: 'point-pair-v3-v4 clear trace pass compile only; boot arm not mutable at runtime',
+            bootArm: rocketTraceActorCoordinateQA ? '1' : '0',
+            compiledVariant: rocketTraceActorCoordinateQA ? 'actor-coordinate-qa' : 'baseline',
+            reliefBank: 'point-pair-v3-v4/clear',
+            passId: 'trace',
+          });
+        }
         if (atmosphereQueryBudget > 0 && passId === 'atmosphere' && worldGeometry && !primaryWater
             && !bank.cloudTransport && !cooperativeAtmosphere) {
           if (!window.EngineAtmosphereQueryBudget?.build) throw Error('Atmosphere query-budget builder required');
@@ -1152,6 +1174,9 @@
             : foregroundPreparations.size ? 'active-image' : null,
           preparation: target.preparationSnapshot,
           error: failure ? String(failure.error?.message ?? failure.error) : null });
+      },
+      getRocketTraceActorCoordinateQAReceipt() {
+        return rocketTraceActorCoordinateQARoute ? rocketTraceActorCoordinateQAReceipt : null;
       },
       getActivePipelinePreparationStatus() {
         return snapshotActivePipelinePreparation(activeBank.preparationSnapshot, {

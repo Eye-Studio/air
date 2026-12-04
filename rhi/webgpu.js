@@ -277,7 +277,8 @@ async function createWebGPURHI(canvas, {
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0, primarySkyBudgetQA = false,
-    regionalAtmosphereDirectionalQA = false, rocketReliefCompileFairnessQA = false, rocketAerialAutoQA = false,
+    regionalAtmosphereDirectionalQA = false, rocketReliefCompileFairnessQA = false,
+    rocketTraceActorCoordinateQA = false, rocketTraceActorCoordinateQARoute = false, rocketAerialAutoQA = false,
     primaryHitDiagnostics = false, rocketPrimaryHitProbe = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
@@ -321,6 +322,12 @@ async function createWebGPURHI(canvas, {
     if (typeof rocketReliefCompileFairnessQA !== 'boolean'
         || rocketReliefCompileFairnessQA && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
       throw new TypeError('Rocket relief compile fairness QA requires dry global relief');
+    }
+    if (typeof rocketTraceActorCoordinateQA !== 'boolean' || typeof rocketTraceActorCoordinateQARoute !== 'boolean'
+        || rocketTraceActorCoordinateQA && !rocketTraceActorCoordinateQARoute
+        || (rocketTraceActorCoordinateQA || rocketTraceActorCoordinateQARoute)
+        && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
+      throw new TypeError('Rocket trace actor coordinate QA requires dry global relief route');
     }
     if (typeof rocketAerialAutoQA !== 'boolean'
         || rocketAerialAutoQA && (!adaptiveAerialField || primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
@@ -520,6 +527,8 @@ async function createWebGPURHI(canvas, {
       sunLensTransmission: staticSunShadows, atmosphereQueryBudget, primarySkyBudgetQA,
       regionalAtmosphereDirectionalQA,
       rocketReliefCompileFairnessQA,
+      rocketTraceActorCoordinateQA,
+      rocketTraceActorCoordinateQARoute,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.
@@ -875,6 +884,9 @@ async function createWebGPURHI(canvas, {
       },
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
+      getRocketTraceActorCoordinateQAReceipt() {
+        return proPipelines.getRocketTraceActorCoordinateQAReceipt?.() ?? null;
+      },
       getActivePipelinePreparationStatus() {
         return proPipelines.getActivePipelinePreparationStatus?.() ?? null;
       },
