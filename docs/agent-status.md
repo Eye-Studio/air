@@ -2,6 +2,16 @@
 
 ## Goal And Release
 
+2026-12-04 local Rocket with verified Copernicus GLO-30 `terrain/16/2880/1072`
+on the same source revision, stationary 1097x570 Ray/free, scale 2. HUD
+confirmed GLO-30 active, `single-point-v3`, with `point-pair-v3-v4` queued.
+Browser pipeline checklist: Direct Prepare 15.960 s, Atmosphere 14.328 s,
+Direct Lighting 79.088 s, Direct Solar Visibility 10.038 s. After preview,
+120-frame GPU median/p95 22.68/23.54 ms, CPU 2.10/3.92 ms, Direct 6.88/7.27
+ms, Atmosphere 7.86/8.39 ms. Reflections and the pair bank were not yet
+ready. Same-revision regional-only pre-reflection GPU median was 16.78 ms;
+this comparison is not a cache-controlled launch or displayed FPS result.
+
 2026-12-04 ordinary Rocket Chrome, local source `49224d2d1` plus docs,
 Ray/free 1097x570 at scale 2, stationary pad, `regional-v1`, point host
 unavailable. Same session, 120 samples before reflections: GPU 16.78/17.50
