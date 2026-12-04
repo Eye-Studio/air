@@ -202,13 +202,52 @@ fn air_dxil_export_qa_enabled_for(value: Option<&OsStr>) -> bool {
     value == Some(OsStr::new("1"))
 }
 
-fn air_dxil_embed_qa_enabled() -> bool {
-    std::env::var_os("AIR_DXIL_EMBED_QA").as_deref() == Some(OsStr::new("1"))
+fn air_dxil_embed_qa_env(value: Option<&OsStr>) -> Option<bool> {
+    match value {
+        Some(v) if v == OsStr::new("1") => Some(true),
+        Some(v) if v == OsStr::new("0") => Some(false),
+        Some(_) => Some(false),
+        None => None,
+    }
+}
+
+#[cfg(all(windows, feature = "dx12"))]
+fn orbit_glass_solar_dxil_embed_release_launch_default(instance_debug: bool) -> bool {
+    ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_ARMED
+        && !instance_debug
+        && !cfg!(debug_assertions)
+}
+
+#[cfg(not(all(windows, feature = "dx12")))]
+fn orbit_glass_solar_dxil_embed_release_launch_default(_instance_debug: bool) -> bool {
+    false
+}
+
+fn air_dxil_embed_consumption_enabled(instance_debug: bool) -> bool {
+    match air_dxil_embed_qa_env(std::env::var_os("AIR_DXIL_EMBED_QA").as_deref()) {
+        Some(true) => true,
+        Some(false) => false,
+        None => orbit_glass_solar_dxil_embed_release_launch_default(instance_debug),
+    }
 }
 
 #[cfg(test)]
-fn air_dxil_embed_qa_enabled_for(value: Option<&OsStr>) -> bool {
-    value == Some(OsStr::new("1"))
+fn air_dxil_embed_qa_env_for(value: Option<&OsStr>) -> Option<bool> {
+    air_dxil_embed_qa_env(value)
+}
+
+#[cfg(test)]
+fn air_dxil_embed_consumption_enabled_for(
+    env: Option<&OsStr>,
+    instance_debug: bool,
+    release_launch_armed: bool,
+    debug_assertions: bool,
+) -> bool {
+    match air_dxil_embed_qa_env(env) {
+        Some(true) => true,
+        Some(false) => false,
+        None => release_launch_armed && !instance_debug && !debug_assertions,
+    }
 }
 
 fn air_compile_phase_enabled() -> bool {
@@ -963,7 +1002,7 @@ pub(super) fn compile_dxc(
         .private_caps
         .instance_flags
         .contains(wgt::InstanceFlags::DEBUG);
-    let dxil_embed_enabled = air_dxil_embed_qa_enabled();
+    let dxil_embed_enabled = air_dxil_embed_consumption_enabled(debug);
     let reuse_key = dxil_reuse_key(
         dxc_container,
         source,
@@ -1115,10 +1154,56 @@ mod dxil_embed_tests {
 
     #[test]
     fn embed_qa_gate_requires_exact_env_spelling() {
-        assert!(!air_dxil_embed_qa_enabled_for(None));
-        assert!(!air_dxil_embed_qa_enabled_for(Some(OsStr::new("0"))));
-        assert!(!air_dxil_embed_qa_enabled_for(Some(OsStr::new("true"))));
-        assert!(air_dxil_embed_qa_enabled_for(Some(OsStr::new("1"))));
+        assert_eq!(air_dxil_embed_qa_env_for(None), None);
+        assert_eq!(air_dxil_embed_qa_env_for(Some(OsStr::new("0"))), Some(false));
+        assert_eq!(air_dxil_embed_qa_env_for(Some(OsStr::new("true"))), Some(false));
+        assert_eq!(air_dxil_embed_qa_env_for(Some(OsStr::new("1"))), Some(true));
+    }
+
+    #[test]
+    fn embed_release_launch_policy_arms_nodebug_release_only_when_env_unset() {
+        assert!(!air_dxil_embed_consumption_enabled_for(
+            None,
+            false,
+            true,
+            true,
+        ));
+        assert!(air_dxil_embed_consumption_enabled_for(
+            None,
+            false,
+            true,
+            false,
+        ));
+        assert!(!air_dxil_embed_consumption_enabled_for(
+            None,
+            true,
+            true,
+            false,
+        ));
+        assert!(!air_dxil_embed_consumption_enabled_for(
+            None,
+            false,
+            false,
+            false,
+        ));
+        assert!(!air_dxil_embed_consumption_enabled_for(
+            Some(OsStr::new("0")),
+            false,
+            true,
+            false,
+        ));
+        assert!(!air_dxil_embed_consumption_enabled_for(
+            Some(OsStr::new("true")),
+            false,
+            true,
+            false,
+        ));
+        assert!(air_dxil_embed_consumption_enabled_for(
+            Some(OsStr::new("1")),
+            true,
+            false,
+            true,
+        ));
     }
 
     #[test]

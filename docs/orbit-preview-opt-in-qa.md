@@ -131,7 +131,7 @@ Glass-only port from packed-light-shadow-release; **not** bundled with
 
 | Input | Meaning |
 | --- | --- |
-| `AIR_DXIL_EMBED_QA=1` | Runtime opt-in; exact spelling; unset/0 → live DXC only. |
+| `AIR_DXIL_EMBED_QA` | `=1` keeps historical QA (embed attempts on any verified active bake). `=0` or any other spelling → live DXC only (fail closed). Unset: optimized **release** binaries baked with verified **nodebug** pin may consume embed when `ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_ARMED` is true and neither `cfg!(debug_assertions)` nor wgpu `InstanceFlags::DEBUG` is set. Unbaked stub, debug-pin bake, debug Rust builds, and non-Windows/non-DX12 unchanged (unset → live DXC). |
 | `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE=<abs-export-dir>` | Build-time only on **Windows + `dx12` feature**; verified sink → `include_bytes!` in `OUT_DIR` via Node exporter. Unset, empty, non-Windows, or non-DX12 builds write the inactive Rust stub in `build.rs` with **no Node requirement**. |
 | Stock seam | `glassSolarLighting` / `glassMain` / `cs_6_7`; pin schema `orbit-glass-solar-dxil-pin-v0`. |
 | Identity | Pinned HLSL/DXIL SHA256, full DXC argv, and SHA256 of the **loader-confirmed** dynamic `dxcompiler.dll` + `dxil.dll` pair in `DxcContainer`. At dynamic load, requested paths are canonicalized first; `GetModuleHandleExW` / `GetModuleFileNameW` on `DxcCreateInstance` must resolve the same canonical paths or identity stays unset (fail closed). Bounded DLL reads (≤32 MiB each) run only on an embed hit attempt. Digests must match `tools/helpers/orbit-glass-solar-dxil-embed-contract.json`. Static DXC, FXC, relative paths, mapping mismatch, or digest drift → `phase=miss reason=compiler_identity`. **Embed does not read `AIR_DXC_DIRECTORY`.** |
@@ -166,7 +166,7 @@ success does not prove DX12 PSO reuse or Orbit glass frame parity.
 | `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT=nodebug` | Selects `tools/helpers/orbit-glass-solar-dxil-embed-nodebug-contract.json`; unset or `debug` keeps the existing `-Zi`/`-Od` pin. Any other spelling fails the exporter. |
 | `AIR_ORBIT_GLASS_SOLAR_DXIL_EMBED_SOURCE=<abs-export-dir>` | Same as debug: one verified three-artifact sink per build; witness bytes stay outside Git. |
 | Pin | HLSL **117368** B / `ad02b584…1c8ab2` and DLL digests match debug; DXIL **235440** B / `359e823d…6784e6`; argv is debug minus `-Zi` and `-Od`. |
-| Runtime | Unchanged: still `AIR_DXIL_EMBED_QA=1` + argv/loader-owned DLL identity guards in `shader_compilation.rs` (export pin JSON may still record `AIR_DXC_DIRECTORY` when set). |
+| Runtime | `air_dxil_embed_consumption_enabled` in `shader_compilation.rs`: explicit `AIR_DXIL_EMBED_QA=1` **or** unset on nodebug-armed release builds; stage/source/argv/hash/validator gates and live fallback unchanged. Missing or mismatched dynamic compiler still `phase=miss reason=compiler_identity`. Export pin JSON may record `AIR_DXC_DIRECTORY` when set. |
 
 **Witness checks (coordinator, not run here):**
 
@@ -311,3 +311,16 @@ auto-discovered SDK pair produced a 235440-byte embed hit without
 ready. Windows Cargo check/build and all 24 focused Node tests passed with
 the four live export witnesses. This run reused staged assets; the updated
 optimized package and a different DXC pair have not been tested.
+
+## Explicitly baked release policy, packaged A/B (2026-12-04)
+
+The optimized native-Jolt build was explicitly baked with the verified nodebug
+pin. The regular packager staged 29 entries (111375801 bytes); size and SHA-256
+matched for each entry. On RTX 3060 Ti/DX12 the same packaged `GROUND.exe` ran
+outside the package directory with no resource or DXC path override and no
+`WGPU_DEBUG` override. With `AIR_DXIL_EMBED_QA` unset it auto-discovered the host
+SDK pair and logged the 235440-byte hit; `glassSolarLighting` was ready in
+3909 ms. With `AIR_DXIL_EMBED_QA=0` no embed hit occurred and the same stage was
+ready in 9258 ms. Both reached glass and specular composition readiness.
+Sequential stage timings are not cold-cache, first-frame, or FPS benchmarks.
+No change to unbaked builds, no clean-machine DXC/VC closure, and no publication.

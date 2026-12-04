@@ -15,10 +15,13 @@ import {
   ORBIT_GLASS_SOLAR_DXIL_EMBED_SCHEMA,
   ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV,
   ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_NODEBUG,
+  ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_RS_CONST,
+  ORBIT_GLASS_SOLAR_DXIL_EMBED_BUILD_VARIANT_RS_CONST,
   assertDxcArgvHasNoForbiddenDebugFlags,
   assertEmbedRsSha256MatchesHex,
   assertEmbedSinkMatchesContract,
   assertNodebugDxcArgvMatchesContract,
+  evaluateAirDxilEmbedLaunchPolicy,
   exportOrbitGlassSolarDxilEmbed,
   formatSha256HexAsRustU8ArrayLiteral,
   loadOrbitGlassSolarDxilEmbedContract,
@@ -46,14 +49,53 @@ const section = (start, end) => {
   return source.slice(from, to);
 };
 
-test('DXIL embed QA is opt-in with exact AIR_DXIL_EMBED_QA=1 spelling', () => {
-  assert.match(
-    source,
-    /fn air_dxil_embed_qa_enabled\(\) -> bool \{\s*std::env::var_os\("AIR_DXIL_EMBED_QA"\)\.as_deref\(\) == Some\(OsStr::new\("1"\)\)\s*\}/,
-  );
+test('DXIL embed consumption uses build-owned release launch when QA env unset', () => {
+  assert.match(source, /fn air_dxil_embed_consumption_enabled\(instance_debug: bool\)/);
+  assert.match(source, /ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_ARMED/);
+  assert.match(source, /!cfg!\(debug_assertions\)/);
+  assert.match(source, /fn embed_release_launch_policy_arms_nodebug_release_only_when_env_unset\(\)/);
   assert.match(source, /fn embed_qa_gate_requires_exact_env_spelling\(\)/);
-  assert.match(source, /assert!\(!air_dxil_embed_qa_enabled_for\(Some\(OsStr::new\("0"\)\)\)\)/);
-  assert.match(source, /assert!\(air_dxil_embed_qa_enabled_for\(Some\(OsStr::new\("1"\)\)\)\)/);
+});
+
+test('DXIL embed launch policy matrix matches Rust gate helper', () => {
+  assert.equal(
+    evaluateAirDxilEmbedLaunchPolicy({ runtimeEnv: '1', instanceDebug: true, releaseLaunchArmed: false }),
+    true,
+  );
+  assert.equal(
+    evaluateAirDxilEmbedLaunchPolicy({ runtimeEnv: '0', releaseLaunchArmed: true, debugAssertions: false }),
+    false,
+  );
+  assert.equal(
+    evaluateAirDxilEmbedLaunchPolicy({ runtimeEnv: 'true', releaseLaunchArmed: true, debugAssertions: false }),
+    false,
+  );
+  assert.equal(
+    evaluateAirDxilEmbedLaunchPolicy({
+      runtimeEnv: null,
+      releaseLaunchArmed: true,
+      instanceDebug: false,
+      debugAssertions: false,
+    }),
+    true,
+  );
+  assert.equal(
+    evaluateAirDxilEmbedLaunchPolicy({
+      runtimeEnv: null,
+      releaseLaunchArmed: true,
+      instanceDebug: true,
+      debugAssertions: false,
+    }),
+    false,
+  );
+  assert.equal(
+    evaluateAirDxilEmbedLaunchPolicy({
+      runtimeEnv: null,
+      releaseLaunchArmed: false,
+      debugAssertions: false,
+    }),
+    false,
+  );
 });
 
 test('embed consumption stays on one stock Orbit glassSolarLighting seam', () => {
@@ -83,7 +125,7 @@ test('embed hit blob reconstruction miss falls through to live DXC compile', () 
 
 test('glass-only compile path checks build embed before live DXC with canonical fallback', () => {
   ordered(source, [
-    'let dxil_embed_enabled = air_dxil_embed_qa_enabled();',
+    'let dxil_embed_enabled = air_dxil_embed_consumption_enabled(debug);',
     'if dxil_embed_enabled {',
     'try_orbit_glass_solar_build_embed_hit(',
     'target: "air::dxil_embed"',
@@ -338,6 +380,7 @@ test('default build embed stub keeps integration off without binary assets in tr
     assert.equal(receipt.active, false);
     const rs = readFileSync(join(out, 'orbit_glass_solar_dxil_embed.rs'), 'utf8');
     assert.match(rs, /ORBIT_GLASS_SOLAR_DXIL_EMBED_ACTIVE: bool = false;/);
+    assert.match(rs, new RegExp(`${ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_RS_CONST}: bool = false;`));
     assert.match(rs, /ORBIT_GLASS_SOLAR_DXIL_EMBED_BYTES: &\[u8\] = &\[\];/);
     assert.doesNotMatch(rs, /include_bytes!/);
   } finally {
@@ -361,6 +404,8 @@ test('active embed export writes include_bytes from bounded verified sink only',
     assert.equal(receipt.variant, 'debug');
     const rs = readFileSync(join(out, 'orbit_glass_solar_dxil_embed.rs'), 'utf8');
     assert.match(rs, /ORBIT_GLASS_SOLAR_DXIL_EMBED_ACTIVE: bool = true;/);
+    assert.match(rs, new RegExp(`${ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_RS_CONST}: bool = false;`));
+    assert.match(rs, new RegExp(`${ORBIT_GLASS_SOLAR_DXIL_EMBED_BUILD_VARIANT_RS_CONST}: &str = "debug";`));
     assert.match(rs, /include_bytes!\("orbit-glass-solar-lighting\.dxil"\)/);
     assert.match(rs, /glassSolarLighting/);
     assert.match(rs, /cs_6_7/);
@@ -389,6 +434,8 @@ test('active nodebug embed export pins no -Zi/-Od argv and 235440-byte DXIL dige
     assert.equal(receipt.dxilByteLength, 235440);
     const rs = readFileSync(join(out, 'orbit_glass_solar_dxil_embed.rs'), 'utf8');
     assert.match(rs, /ORBIT_GLASS_SOLAR_DXIL_EMBED_ACTIVE: bool = true;/);
+    assert.match(rs, new RegExp(`${ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_RS_CONST}: bool = true;`));
+    assert.match(rs, new RegExp(`${ORBIT_GLASS_SOLAR_DXIL_EMBED_BUILD_VARIANT_RS_CONST}: &str = "nodebug";`));
     assertNodebugDxcArgvMatchesContract(parseEmbedRsDxcArgs(rs));
     assertEmbedRsSha256MatchesHex(
       rs,
@@ -455,6 +502,8 @@ test('helper exports exact fresh-process env key names', () => {
   assert.match(embedHelper, new RegExp(ORBIT_GLASS_SOLAR_DXIL_EMBED_BUILD_ENV));
   assert.match(embedHelper, new RegExp(ORBIT_GLASS_SOLAR_DXIL_EMBED_VARIANT_ENV));
   assert.match(embedHelper, new RegExp(ORBIT_GLASS_SOLAR_DXIL_EMBED_SCHEMA));
+  assert.match(embedHelper, /evaluateAirDxilEmbedLaunchPolicy/);
+  assert.match(embedHelper, new RegExp(ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_RS_CONST));
 });
 
 test('DXIL export witness is opt-in with glass-only bounded live-compile sink', () => {
@@ -505,6 +554,7 @@ test('wgpu-hal default build writes local inactive stub without mandatory Node',
   );
   assert.match(build, /fn write_orbit_glass_solar_dxil_embed_stub/);
   assert.match(build, /ORBIT_GLASS_SOLAR_DXIL_EMBED_ACTIVE: bool = false;/);
+  assert.match(build, /ORBIT_GLASS_SOLAR_DXIL_EMBED_RELEASE_LAUNCH_ARMED: bool = false;/);
   assert.match(build, /should_dispatch_orbit_glass_solar_dxil_embed_exporter/);
   assert.match(build, /CARGO_CFG_TARGET_OS/);
   assert.match(build, /CARGO_FEATURE_DX12/);
