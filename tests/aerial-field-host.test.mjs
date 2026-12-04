@@ -124,11 +124,16 @@ test('actual frame dispatch delegates the atmosphere owner and never encodes bas
   assert.match(source, /aerialField\?\.dispose\(\); aerialField = null;/);
 });
 
-test('QA control is only admitted inside loopback precision path', () => {
-  const app = read('env/browser/app.js'), start = app.indexOf('    if (precisionQA) {', app.indexOf('async function boot()'));
+test('QA control is only admitted on exact loopback precision or rocket aerial routes', () => {
+  const app = read('env/browser/app.js');
+  assert.match(app, /const rocketAerialFieldQA = rocketMission && framePerfEnabled/);
+  assert.match(app, /get\('scene'\) === 'rocket'/);
+  assert.match(app, /const aerialFieldVariantQA = \(precisionQA \|\| rocketAerialFieldQA\)/);
+  const start = app.indexOf('    if (precisionQA) {', app.indexOf('async function boot()'));
   const block = app.slice(start, app.indexOf('    if(rocketMission)', start));
-  assert.match(block, /framePerfEnabled[^\n]+get\('aerialField'\) === '1'/);
+  assert.match(block, /if \(aerialFieldVariantQA\)/);
   assert.match(block, /EngineRenderVariantQA.create\(\{ signal: sceneLifetime.signal/);
+  assert.match(app, /    \}\r?\n    if \(aerialFieldVariantQA\) \{/);
 });
 
 test('current-view gate excludes space and shell boundary but retains canonical atmosphere unchanged', async()=>{

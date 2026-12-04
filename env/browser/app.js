@@ -59,6 +59,12 @@ const primaryHitDiagnostics = framePerfEnabled
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
+const rocketAerialFieldQA = rocketMission && framePerfEnabled
+  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+  && new URLSearchParams(location.search).get('scene') === 'rocket'
+  && new URLSearchParams(location.search).get('aerialField') === '1';
+const aerialFieldVariantQA = (precisionQA || rocketAerialFieldQA)
+  && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1';
 const rocketPrimaryHitProbe = primaryHitDiagnostics && rocketMission;
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
 if (selectedScene === 'glass-liquid') {
@@ -4079,7 +4085,7 @@ async function boot() {
         }
       }
     }
-    if (precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('aerialField') === '1') {
+    if (aerialFieldVariantQA) {
       window.EngineRenderVariantQA.create({ signal: sceneLifetime.signal, name: 'Aerial field',
         prepare: () => rhi.prepareAerialField(),
         setEnabled(enabled) { rhi.setAerialFieldEnabled(enabled); forceResetAccumulation = true; },
