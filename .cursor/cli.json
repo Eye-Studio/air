@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(ls)",
+      "Shell(rg)",
+      "Shell(node)",
+      "Shell(npm)",
+      "Shell(cargo)",
+      "Read(**)",
+      "Write(docs/mobile-and-xr-readiness.md)",
+      "Write(website/docs/mechanisms.md)"
+    ],
+    "deny": [
+      "Read(.env*)",
+      "Read(**/*.key)",
+      "Write(.cursor/cli.json)",
+      "Shell(git)",
+      "Shell(rm)",
+      "Shell(taskkill)"
+    ]
+  }
+}

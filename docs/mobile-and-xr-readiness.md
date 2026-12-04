@@ -72,6 +72,18 @@ across HOME/HOTresume; emulator shut down afterward. Earlier inventory below
 is historical, not a statement that the current main game remains unlaunched.
 Physical ARM64/input/design/thermal/FPS gates are still open.
 
+Receipt2026-12-04 (docs-only milestone; no new build this run): existing internal
+Orbit PNG profile x86_64 APK, not current main (SHA256
+4d7588476f473d42bc8ab4fc933a71440d7bed15e51e03bff609f4067b7d5d83). `apksigner`
+v2 passed on phone ARM64 debug, x86_64 profile and standalone ARM64 OpenXR debug
+APK. Owned AVD Android16.1 x86_64 with WHPX; guest Vulkan Goldfish GFXStream on
+host RTX3060 Ti. Streamed emulator install succeeded; cold `am start -W`
+NativeActivity reported TotalTime2452ms (activity launch only, not full scene
+load). Rust native library loaded; wgpu selected Vulkan; Android native surface
+wired; SurfaceFlinger presented frames. No gameplay, touch, scene image, FPS,
+physical-phone or headset verification. Emulator stopped afterward; signing and
+packaging checks do not close store/mobile/XR acceptance.
+
 Installed Android Studio + SDK platform-tools36.0.0. AVD
 Medium_Phone_API_36.1 booted with WHPX usable, 2cores/2048MiB. Android16,
 x86_64; package manager advertises Vulkan compute/level1. Android NDK is absent;
