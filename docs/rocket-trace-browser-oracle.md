@@ -45,14 +45,22 @@ Independent of boot arm `rocketTraceActorCoordinateQA=0|1` (oracle compiles
    ≤128 KiB staging, ≤64 KiB JSON; abort/close settles promises and destroys
    scratch without unhandled rejections.
 
-## Evidence already on record (timing only)
+## Evidence already on record
 
 2026-12-04 A/B/A2 loopback boot arms: Trace medians 16.68 / 15.40 / 16.65 ms;
 whole-frame GPU not accepted as promotion. This seam does not replay those timers.
 
+2026-12-04 loopback `rocketTracePairOracle=1`, Chrome, RTX 3060 Ti, dry Rocket,
+ready clear `point-pair-v3-v4` schema 4, 1097×570 primary view: capture
+`complete` on first admitted mono frame; **128** stratified samples, **95**
+`terrainHits`, `stats.depthFlagDrift` 0, `allZero` 0, `poisoned` 0,
+`pairwiseParity` true (`air-rocket-trace-pair-oracle-capture/v1`,
+`liveTraceAccepted: false`). Stratified hit0/hit2 witness only—not HDR, not
+whole-frame image or FPS qualification. Owned QA tab closed after observation.
+
 ## Open runtime gates
 
-- No authenticated 1097×570 byte oracle vs Dawn pad harness in this delivery.
+- No 1097×570 byte equivalence check vs isolated Dawn pad harness in this delivery.
 - Scene geometry parity (character/spheres/terrain arrays) not proven here.
 - CPU relief moat oracle and ordinary Rocket FPS/image gates remain open.
 - Coordinator integration test: browser capture vs `tools/rocket-pair-trace-ab.mjs`.

@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+2026-12-04 Rocket trace pair browser oracle capture (docs only): Chrome WebGPU
+loopback, RTX 3060 Ti, dry mono Rocket, ready clear `point-pair-v3-v4` schema 4,
+1097×570, `rocketTracePairOracle=1`. Same-frame oracle capture `complete`: 128
+stratified samples, 95 terrain hits, depth/flag drift 0, allZero 0, poisoned 0,
+pairwiseParity true; stratified G-buffer witness only, not HDR or whole-frame FPS.
+Public `website/docs/mechanisms.md` source link fixed to repo-relative
+`docs/rocket-trace-browser-oracle.md` per `tools/build-public-docs.mjs`. Keeps
+prior A/B/A2 Trace ~7.6% on B without whole-frame win; no rollout. QA tab/server
+stopped. Open: 1097×570 vs Dawn pad byte harness, scene geometry parity, Node
+coordinator vs live capture.
+
 2026-12-04 Rocket trace actor-coordinate browser A/B/A2 (docs record): Chrome
 WebGPU loopback, RTX 3060 Ti, dry mono Rocket, Ray/free initial camera
 stationary at 406.389 m altitude FOV 70, 1097x570 render / 2195x1140 display

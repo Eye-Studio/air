@@ -12,10 +12,14 @@ trace + **128** stratified 1×1 hit0/hit2 copies into ≤128 KiB staging (hit2 f
 via f16 word 2; JSON payload ≤64 KiB separate), publish after
 `onSubmittedWorkDone` + map (no pre-submit map); frame GPU timestamps gated off on
 this route. Verification: `node --test tests/rocket-pair-trace-ab.test.mjs`
-(includes fake-device encode/map contract). Limits: not GPU/browser run here; not
-HDR/full-frame; not 1097×570 byte oracle; Dawn harness `tools/rocket-pair-trace-ab.mjs`
-remains separate acceptance; `liveTraceAccepted: false` on capture receipt.
-A/B/A2 Trace medians 16.68/15.40/16.65 ms are timing records only, not promotion.
+(includes fake-device encode/map contract). Observed 2026-12-04 Chrome RTX 3060 Ti
+Rocket 1097×570 ready schema 4: capture `complete`, 128 samples, 95 terrain hits,
+zero depth/flag drift, `pairwiseParity` true, `allZero`/`poisoned` 0; not HDR or
+full-frame FPS. Limits: this skill pass did not re-run that browser session;
+Dawn pad harness `tools/rocket-pair-trace-ab.mjs` remains separate acceptance;
+`liveTraceAccepted: false` on capture receipt. A/B/A2 Trace medians
+16.68/15.40/16.65 ms (~7.6% on B vs mean A/A2) are timing only; whole-frame GPU
+inconclusive, not promotion.
 
 Native atmosphere/detail isolation at `216489640`, RTX 3060 Ti Vulkan,
 `22.499,179.999`, stationary Ray 640x400, reflections ready. Build release
