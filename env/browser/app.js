@@ -30,12 +30,13 @@ function shouldPresentSceneSphere(sphere, index, playerIndex, hidePlayerSphere) 
 }
 
 function shouldUseRocketLineShadowLoopParam(paramName, { rocketMission, precisionQA, hostname, search }) {
-  const params = new URLSearchParams(search);
   if (!rocketMission || precisionQA) return false;
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+  if (!loopback) return true;
+  const params = new URLSearchParams(search);
   const keys = params.getAll(paramName);
   if (keys.length > 1) return false;
-  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
-  if (loopback && keys.length === 1) {
+  if (keys.length === 1) {
     if (keys[0] === '0') return false;
     if (keys[0] !== '1') return false;
   }

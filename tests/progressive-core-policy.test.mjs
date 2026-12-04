@@ -67,8 +67,14 @@ test('rocketDirectLineShadowLoop defaults on for ordinary Rocket and rejects que
     assert.equal(rocketLoop({ rocketMission: false, hostname }), false);
     assert.equal(rocketLoop({ precisionQA: true, hostname }), false);
   }
-  assert.equal(rocketLoop({ hostname: 'airengine.tech', search: '?rocketDirectLineShadowLoop=0' }), true);
+  const remote = 'airengine.tech';
+  assert.equal(rocketLoop({ hostname: remote, search: '?rocketDirectLineShadowLoop=0' }), true);
   assert.equal(rocketLoop({ hostname: '192.168.2.80', search: '?rocketDirectLineShadowLoop=1' }), true);
+  assert.equal(rocketLoop({ hostname: remote, search: '?rocketDirectLineShadowLoop=2' }), true);
+  assert.equal(rocketLoop({ hostname: remote,
+    search: '?rocketDirectLineShadowLoop=0&rocketDirectLineShadowLoop=1' }), true);
+  assert.equal(rocketLoop({ hostname: remote,
+    search: '?rocketDirectLineShadowLoop=bad&rocketDirectLineShadowLoop=1' }), true);
 });
 
 test('production RHI forwards admitted Rocket loop flag without altering ordinary hosts', () => {
@@ -94,7 +100,13 @@ test('rocketSpecularLineShadowLoop defaults on independently with matching QA op
     assert.equal(rocketLoop({ hostname,
       search: '?rocketDirectLineShadowLoop=1&rocketSpecularLineShadowLoop=1' }), true);
   }
-  assert.equal(rocketSpecularLoop({ hostname: 'airengine.tech', search: '?rocketSpecularLineShadowLoop=0' }), true);
+  const remote = 'airengine.tech';
+  assert.equal(rocketSpecularLoop({ hostname: remote, search: '?rocketSpecularLineShadowLoop=0' }), true);
+  assert.equal(rocketSpecularLoop({ hostname: remote, search: '?rocketSpecularLineShadowLoop=2' }), true);
+  assert.equal(rocketSpecularLoop({ hostname: remote,
+    search: '?rocketSpecularLineShadowLoop=0&rocketSpecularLineShadowLoop=1' }), true);
+  assert.equal(rocketSpecularLoop({ hostname: remote,
+    search: '?rocketSpecularLineShadowLoop=bad&rocketSpecularLineShadowLoop=1' }), true);
 });
 
 test('production RHI forwards admitted Rocket specular loop flag independently', () => {
