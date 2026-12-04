@@ -2,6 +2,17 @@
 
 ## Goal And Release
 
+2026-12-04 same-owner Rocket Glass QA (`187142084`), Chrome RTX 3060 Ti:
+pad observer delivered 736 negatives, 0 positive/unknown, Glass unrequested.
+Apply camera coordinates 0/0/200000 m (no scene reload): sample 737 positive,
+`primary-view-demand` requested Glass. Same crop showed opaque gray shell
+while compiling and blue sky through the shell after publication. `ready`
+true, `fallbackRequired` false, Glass GPU pass 23.66/24.25 ms median/p95,
+120 samples and no console errors. Positive transition was on single-point
+v3 while pair preparation remained in progress; pair pad/no Glass was a
+separate run below. Does not shorten compile when glass is first seen.
+Owned QA tab closed, user tabs untouched, no default change or deploy.
+
 2026-12-04 Rocket pad deferred Glass QA (`151833a07`): local Chrome,
 RTX 3060 Ti, `scene=rocket&framePerf=1&gpuPassPerf=1&lazyPrimaryTransmission=1`
 with relief compile fairness QA. Schema4 pair reached ready at 1097x570
