@@ -8,8 +8,14 @@ const MANIFEST_SHA = ETOPO60_PACK.manifestSha256;
 
 async function readVerified(path, size, sha, { fetch, crypto, signal }) {
   signal.throwIfAborted();
-  const response = await fetch(`${ROOT}/${path}`, { signal, cache: 'force-cache' });
-  if (!response.ok) throw Error(`Fine relief ${path}: HTTP ${response.status}`);
+  let cache = 'force-cache';
+  let response = await fetch(`${ROOT}/${path}`, { signal, cache });
+  if (!response.ok && response.status === 404) {
+    signal.throwIfAborted();
+    cache = 'reload';
+    response = await fetch(`${ROOT}/${path}`, { signal, cache });
+  }
+  if (!response.ok) throw Error(`Fine relief HTTP ${response.status} · ${path} · cache ${cache}`);
   const reader = response.body.getReader(), bytes = new Uint8Array(size);
   let used = 0, chunks = 0;
   try {

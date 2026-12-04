@@ -92,6 +92,18 @@ capped at entry to both; v4/dual-fine need explicit handling, not geometry loss.
 
 ## Implementation Routes
 
+Pinned NASA BMNG index JSON: a 404 under `force-cache` triggers one same-URL
+`reload`; size, SHA-256 and cancellation checks still apply. See [public
+mechanism](../../website/docs/mechanisms.md#nasa-index-json-retry) and
+[`readJson`](../../env/browser/indexed-imagery-pack.mjs). This is not the
+manual geo retry or a JPEG retry.
+
+Pinned ETOPO60 fine relief manifest/tiles: same one-shot `force-cache`→`reload`
+on HTTP 404 only; transfer budget, SHA-256, deadline and abort stay strict with
+no retry after integrity or other errors. See [public
+mechanism](../../website/docs/mechanisms.md#fine-relief-http-cache-retry) and
+[`readVerified`](../../engine/terrain/fine-relief-loader.mjs).
+
 | Task | Read First |
 | --- | --- |
 | Shared data acquisition/residency and host ports | [Host boundary](../../docs/planet-relief-host-ports-2026-10-28.md) |

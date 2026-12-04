@@ -15,10 +15,27 @@ async function digest(bytes) {
   return Array.from(hash, value => value.toString(16).padStart(2, '0')).join('');
 }
 
-async function readJson(fetchPort, url, signal, expected) {
+function indexResourcePath(root, url) {
+  const pathOnly = url.split('?')[0];
+  const prefix = root.endsWith('/') ? root : `${root}/`;
+  if (pathOnly.startsWith(prefix)) return pathOnly.slice(prefix.length);
+  const marker = '/assets/world/imagery/';
+  const start = pathOnly.indexOf(marker);
+  if (start !== -1) return pathOnly.slice(start + marker.length);
+  const parts = pathOnly.split('/').filter(Boolean);
+  return parts.length > 1 ? parts.slice(-2).join('/') : (parts[0] || 'index');
+}
+
+async function readJson(fetchPort, root, url, signal, expected) {
   signal?.throwIfAborted();
-  const response = await fetchPort(url, { signal, credentials: 'omit', cache: expected ? 'force-cache' : 'no-cache' });
-  if (!response.ok) throw Error(`Imagery index HTTP ${response.status}`);
+  let cache = expected ? 'force-cache' : 'no-cache';
+  let response = await fetchPort(url, { signal, credentials: 'omit', cache });
+  if (!response.ok && response.status === 404 && expected) {
+    signal?.throwIfAborted();
+    cache = 'reload';
+    response = await fetchPort(url, { signal, credentials: 'omit', cache });
+  }
+  if (!response.ok) throw Error(`Imagery index HTTP ${response.status} · ${indexResourcePath(root, url)} · cache ${cache}`);
   if (Number(response.headers.get('content-length')) > LIMIT) throw Error('Imagery index budget');
   const reader = response.body.getReader(), parts = [];
   let size = 0;
@@ -58,7 +75,7 @@ export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.f
   async function getManifest(signal) {
     if (manifest) return manifest;
     const url = `${root}/manifest.json${expectedManifest ? `?sha256=${expectedManifest.sha256}` : ''}`;
-    const value = await readJson(fetchPort, url, signal, expectedManifest);
+    const value = await readJson(fetchPort, root, url, signal, expectedManifest);
     if (value.status !== 'complete' || value.tileSize !== 512 || !SHA.test(value.sourceSha256)) throw Error('Incomplete global imagery index');
     if (value.version === 2 && value.zoom === 7 && value.recipe === BMNG_PACK.recipe) validateColumns(value, 7);
     else if (value.version === 3 && value.minZoom === 1 && value.maxZoom === 7
@@ -75,7 +92,7 @@ export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.f
     let value = levels.get(zoom);
     if (!value) {
       const expected = catalog.levels[zoom];
-      value = await readJson(fetchPort, `${root}/${expected.file}?sha256=${expected.sha256}`, signal, expected);
+      value = await readJson(fetchPort, root, `${root}/${expected.file}?sha256=${expected.sha256}`, signal, expected);
       if (value.version !== 1 || value.zoom !== zoom) throw Error('Invalid imagery level');
       validateColumns(value, zoom);
     }
@@ -96,7 +113,7 @@ export function createIndexedImageryPack({ root, fetch: fetchPort = globalThis.f
     let column = columns.get(columnKey);
     if (!column) {
       const expected = index.columns[columnKey];
-      const value = await readJson(fetchPort, `${root}/${expected.file}?sha256=${expected.sha256}`, signal, expected);
+      const value = await readJson(fetchPort, root, `${root}/${expected.file}?sha256=${expected.sha256}`, signal, expected);
       if (value.version !== 1 || Object.keys(value.tiles || {}).length !== 2 ** zoom) throw Error('Invalid imagery column');
       for (let row = 0; row < 2 ** zoom; row++) {
         if (!entryValid(value.tiles[`imagery/${zoom}/${x}/${row}`], `${zoom}/${x}/${row}.jpg`)) throw Error('Invalid imagery tile entry');
