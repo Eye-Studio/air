@@ -10,17 +10,22 @@ const context={URLSearchParams};vm.runInNewContext(app.slice(start,end),context)
 const choose=patch=>context.shouldUseLazyPrimaryTransmission({scene:'earth',rocketMission:false,
   precisionQA:false,hostname:'airengine.tech',search:'',capable:true,water:false,stereo:false,compare:false,...patch});
 
-test('ordinary dry mono Earth defers primary-only preparation with explicit opt-out',()=>{
+test('ordinary dry mono Earth and Rocket defer primary-only preparation with explicit opt-out',()=>{
   for(const hostname of ['airengine.tech','192.168.2.80','localhost','127.0.0.1','[::1]']) {
-    assert.equal(choose({hostname}),true);
-    for(const search of ['?lazyPrimaryTransmission=0','?lazyPrimaryTransmission=1&lazyPrimaryTransmission=0'])
-      assert.equal(choose({hostname,search}),false);
+    for(const patch of [{},{rocketMission:true}]) {
+      assert.equal(choose({hostname,...patch}),true);
+      for(const search of ['?lazyPrimaryTransmission=0','?lazyPrimaryTransmission=1&lazyPrimaryTransmission=0'])
+        assert.equal(choose({hostname,search,...patch}),false);
+    }
   }
 });
-test('other scenes, rocket, water and multi-view retain eager defaults',()=>{
+test('other scenes, water and multi-view retain eager defaults',()=>{
   for(const scene of ['lab-room','orbit','lake','glass-liquid'])assert.equal(choose({scene}),false);
-  for(const patch of [{rocketMission:true},{water:true},{stereo:true},{compare:true},{capable:false},{precisionQA:true}])
+  for(const patch of [{water:true},{stereo:true},{compare:true},{capable:false},{precisionQA:true}])
     assert.equal(choose(patch),false);
+  assert.equal(choose({rocketMission:true,water:true}),false);
+  assert.equal(choose({rocketMission:true,stereo:true}),false);
+  assert.equal(choose({rocketMission:true,compare:true}),false);
 });
 test('existing loopback-only opt-in remains explicit and never overrides precision or capability',()=>{
   const search='?framePerf=1&lazyPrimaryTransmission=1';

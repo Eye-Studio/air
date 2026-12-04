@@ -735,6 +735,18 @@ Browser capability filters only the four primary glass stages for no-world,
 no-water scenes. Preserve secondary optics and lamp-glow atmosphere. Actual
 A/B/A2 fixed-image equality passed; stable FPS and fast compilation remain open.
 
+Rocket lazy-primary transmission QA candidate (browser policy only, not shipped
+public default): `env/browser/app.js` `shouldUseLazyPrimaryTransmission` admits
+ordinary dry initial-mono Rocket on the same path as Earth (`scene === 'earth'`,
+no water/stereo/compare, `lazyPrimaryTransmission=0` opt-out, precision and
+unsupported-topology gates unchanged). Loopback `framePerf=1&lazyPrimaryTransmission=1`
+still only opts Orbit/explicit hosts; WGSL/RHI scheduling/native unchanged.
+Measured local evidence `docs/agent-status.md` 2026-12-04 (`187142084`): pad
+observer 736 negatives / 0 positive, camera `0/0/200000` m → sample 737 positive
+`primary-view-demand`, opaque gray shell while compiling then sky through shell;
+Glass pass ~23.7/24.3 ms median/p95, 120 samples, no console errors — not startup
+savings, displayed FPS, HDR/native/stereo/water acceptance, or deploy proof.
+
 Whole-module pruning candidate: docs/stage-module-function-scope-2026-10-10.md.
 Shared tiled finalization preserves exact retained bodies/globals/ABI; nested
 template calls need balanced scanning, including inner calls. Full912/Naga15
