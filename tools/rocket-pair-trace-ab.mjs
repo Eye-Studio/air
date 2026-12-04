@@ -1,12 +1,16 @@
+// node tools/rocket-pair-trace-ab.mjs <absolute-webgpu-package-index.js> <absolute-new-output>
+// Dawn: prefer node_modules/webgpu/index.js; legacy absolute .node paths use createRequire.
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { join, isAbsolute, resolve } from 'node:path';
+import { join, isAbsolute } from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
+import { decodeHalf } from './helpers/half-float.mjs';
 import {
   REPLICATE_COUNT,
   buildFiniteAtmosphereFrame,
@@ -70,6 +74,11 @@ export const ROCKET_DRY_TRACE_PARAMS = Object.freeze({
   proPrimarySkyMiss: true,
   reliefSourceCapability: 'point-pair-v3-v4',
 });
+/** WGSL Sphere = 4×vec4f; must match rhi/webgpu-scene-buffers.js sphereStrideFloats. */
+export const SPHERE_WGSL_STRIDE_BYTES = 64;
+export const SPHERE_STORAGE_BYTES = ROCKET_DRY_TRACE_PARAMS.maxSpheres * SPHERE_WGSL_STRIDE_BYTES;
+export const TRACE_PRIMARY_HIT0_FORMAT = 'rgba32float';
+export const TRACE_PRIMARY_GBUF_FORMAT = 'rgba16float';
 
 export const SCENE_GEOMETRY_ABSENT = Object.freeze([
   'character BVH / skinned mesh uploads',
@@ -136,6 +145,86 @@ export function isActiveTracePixel(x, y, linearIndex) {
 }
 
 /** Depth (hit0.w) plus packed flags word (hit2.z) per active pad pixel; full vec4 bytes compared. */
+export async function importDawnModule(dawnPath) {
+  if (dawnPath.endsWith('.node')) {
+    return createRequire(import.meta.url)(dawnPath);
+  }
+  return import(pathToFileURL(dawnPath).href);
+}
+
+export function sceneStorageBufferForBinding(sceneOwner, binding) {
+  switch (binding) {
+    case 1: return sceneOwner.sphereBuffer;
+    case 6: return sceneOwner.boxBuffer;
+    case 7: return sceneOwner.characterBuffer;
+    case 12: return sceneOwner.lineLightBuffer;
+    case 16: return sceneOwner.terrainBuffer;
+    case 17: return sceneOwner.waterBuffer;
+    case 18: return sceneOwner.globalReliefBuffer;
+    default: return null;
+  }
+}
+
+export function summarizeTraceCapture(hit0, hit2) {
+  assert.equal(hit0.length, hit2.length);
+  let active = 0;
+  let terrainHits = 0;
+  let poisoned = 0;
+  let allZero = 0;
+  const width = TARGET_W;
+  const zeroVec = Buffer.alloc(16);
+  for (let y = 0; y < TARGET_H; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (!isActiveTracePixel(x, y, i)) continue;
+      active++;
+      const h0o = i * 16;
+      let poison = false;
+      for (let c = 0; c < 4; c++) {
+        if (hit0.readUInt32LE(h0o + c * 4) === POISON_F32) poison = true;
+      }
+      if (poison) {
+        poisoned++;
+        continue;
+      }
+      if (hit0.subarray(h0o, h0o + 16).equals(zeroVec)) {
+        allZero++;
+        continue;
+      }
+      const depth = hit0.readFloatLE(h0o + 12);
+      const flags = hit2.readFloatLE(h0o + 8);
+      const packed = Math.round(flags);
+      const gravity = Number.isFinite(flags) && Math.abs(flags - packed) < 0.05 && (packed & 1) === 1;
+      if (Number.isFinite(depth) && depth > 0 && gravity) terrainHits++;
+    }
+  }
+  return { active, terrainHits, poisoned, allZero };
+}
+
+export function assertTraceCaptureWitness(hit0, hit2) {
+  const stats = summarizeTraceCapture(hit0, hit2);
+  assert.ok(stats.active > 0, 'active trace pixels required');
+  assert.equal(stats.poisoned, 0, 'sentinel poison captures rejected');
+  assert.equal(stats.allZero, 0, 'all-zero captures rejected');
+  assert.ok(stats.terrainHits > 0, 'terrain relief hits required on active pad pixels');
+  return stats;
+}
+
+export function unpackTraceGbufferReadback(hit0Tight, hit2HalfTight) {
+  const pixels = TARGET_W * TARGET_H;
+  const hit0 = Buffer.alloc(pixels * 16);
+  const hit2 = Buffer.alloc(pixels * 16);
+  for (let i = 0; i < pixels; i++) {
+    const f32o = i * 16;
+    const f16o = i * 8;
+    hit0Tight.copy(hit0, f32o, f32o, f32o + 16);
+    for (let c = 0; c < 4; c++) {
+      hit2.writeFloatLE(decodeHalf(hit2HalfTight.readUInt16LE(f16o + c * 2)), f32o + c * 4);
+    }
+  }
+  return { hit0, hit2 };
+}
+
 export function compareTraceDepthAndFlagBytes(hit0Baseline, hit0Candidate, hit2Baseline, hit2Candidate) {
   assert.equal(hit0Baseline.length, hit0Candidate.length);
   assert.equal(hit2Baseline.length, hit2Candidate.length);
@@ -181,14 +270,14 @@ async function bootstrapRoot(globals) {
 }
 
 function makeSceneBindGroup(device, layout, sceneEntries, sceneOwner, uniform, whiteView, arrayView, sampler) {
-  const dummy = device.createBuffer({ size: 1024, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   return device.createBindGroup({ layout, entries: sceneEntries.map(e => {
     const binding = e.binding;
     if (binding === 0) return { binding, resource: { buffer: uniform } };
-    if (binding === 18) return { binding, resource: { buffer: sceneOwner.globalReliefBuffer } };
-    if (binding === 16) return { binding, resource: { buffer: sceneOwner.terrainBuffer } };
-    if (binding === 17) return { binding, resource: { buffer: sceneOwner.waterBuffer } };
-    if (e.buffer) return { binding, resource: { buffer: dummy } };
+    const sceneBuffer = sceneStorageBufferForBinding(sceneOwner, binding);
+    if (sceneBuffer) return { binding, resource: { buffer: sceneBuffer } };
+    if (e.buffer) {
+      throw Error(`group(0) binding ${binding} missing canonical scene buffer (sphere cap ${SPHERE_STORAGE_BYTES}B)`);
+    }
     if (e.sampler) return { binding, resource: sampler };
     if (binding === 5) return { binding, resource: arrayView };
     return { binding, resource: whiteView };
@@ -269,7 +358,7 @@ export async function run(argv) {
     syntheticAccepted: false,
   }, null, 2));
 
-  const api = await import(pathToFileURL(dawn));
+  const api = await importDawnModule(dawn);
   Object.assign(globalThis, api.globals);
   const { root, h } = await bootstrapRoot(api.globals);
   const baselineWgsl = buildTraceWgsl(h.manifest, h.ray, false);
@@ -342,6 +431,7 @@ export async function run(argv) {
         entries: [...textures].map(([binding, t]) => ({ binding, resource: t.createView() })),
       });
       const sceneOwner = root.EngineWebGPUSceneBuffers.createWebGPUSceneBuffers(device, { maxSpheres: 32, globalRelief: true });
+      assert.equal(sceneOwner.sphereBuffer.size, SPHERE_STORAGE_BYTES);
       owned.push({ destroy: () => sceneOwner.dispose() });
       const uniform = own(device.createBuffer({ size: 496, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
       const sceneGroup = makeSceneBindGroup(device, sceneLayout, sceneEntries, sceneOwner, uniform,
@@ -360,7 +450,10 @@ export async function run(argv) {
       const resolve = own(device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }));
       const timingsByArm = Object.fromEntries(TRACE_ARMS.map(arm => [arm, []]));
       const captures = {};
-      const readRowBytes = Math.ceil(TARGET_W * 16 / 256) * 256;
+      const readRowHit0 = Math.ceil(TARGET_W * 16 / 256) * 256;
+      const readRowHit2 = Math.ceil(TARGET_W * 8 / 256) * 256;
+      const tightRowHit0 = TARGET_W * 16;
+      const tightRowHit2 = TARGET_W * 8;
 
       for (let replicate = 0; replicate < REPLICATE_COUNT; replicate++) {
         const arms = replicate % 2 === 0 ? [...TRACE_ARMS] : [...TRACE_ARMS].reverse();
@@ -387,10 +480,10 @@ export async function run(argv) {
           real.resolveQuerySet(query, 0, 2, resolve, 0);
           const timing = own(device.createBuffer({ size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
           real.copyBufferToBuffer(resolve, 0, timing, 0, 16);
-          const read0 = own(device.createBuffer({ size: readRowBytes * TARGET_H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
-          const read2 = own(device.createBuffer({ size: readRowBytes * TARGET_H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
-          real.copyTextureToBuffer({ texture: textures.get(0) }, { buffer: read0, bytesPerRow: readRowBytes }, [TARGET_W, TARGET_H]);
-          real.copyTextureToBuffer({ texture: textures.get(2) }, { buffer: read2, bytesPerRow: readRowBytes }, [TARGET_W, TARGET_H]);
+          const read0 = own(device.createBuffer({ size: readRowHit0 * TARGET_H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+          const read2 = own(device.createBuffer({ size: readRowHit2 * TARGET_H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+          real.copyTextureToBuffer({ texture: textures.get(0) }, { buffer: read0, bytesPerRow: readRowHit0 }, [TARGET_W, TARGET_H]);
+          real.copyTextureToBuffer({ texture: textures.get(2) }, { buffer: read2, bytesPerRow: readRowHit2 }, [TARGET_W, TARGET_H]);
           device.queue.submit([real.finish()]);
           await timing.mapAsync(GPUMapMode.READ);
           const tbuf = Buffer.from(timing.getMappedRange().slice(0));
@@ -400,17 +493,17 @@ export async function run(argv) {
           timingsByArm[arm].push(ms);
           await read0.mapAsync(GPUMapMode.READ);
           await read2.mapAsync(GPUMapMode.READ);
-          const tightRow = TARGET_W * 16;
-          const hit0 = Buffer.alloc(TARGET_W * TARGET_H * 16);
-          const hit2 = Buffer.alloc(TARGET_W * TARGET_H * 16);
+          const hit0Tight = Buffer.alloc(TARGET_W * TARGET_H * 16);
+          const hit2Tight = Buffer.alloc(TARGET_W * TARGET_H * 8);
           const map0 = Buffer.from(read0.getMappedRange());
           const map2 = Buffer.from(read2.getMappedRange());
           for (let y = 0; y < TARGET_H; y++) {
-            map0.copy(hit0, y * tightRow, y * readRowBytes, y * readRowBytes + tightRow);
-            map2.copy(hit2, y * tightRow, y * readRowBytes, y * readRowBytes + tightRow);
+            map0.copy(hit0Tight, y * tightRowHit0, y * readRowHit0, y * readRowHit0 + tightRowHit0);
+            map2.copy(hit2Tight, y * tightRowHit2, y * readRowHit2, y * readRowHit2 + tightRowHit2);
           }
           read0.unmap();
           read2.unmap();
+          const { hit0, hit2 } = unpackTraceGbufferReadback(hit0Tight, hit2Tight);
           const key = captureArtifactKey(arm, replicate);
           captures[key] = { hit0, hit2 };
           if (replicate === REPLICATE_COUNT - 1) {
@@ -423,11 +516,14 @@ export async function run(argv) {
       const baseCapture = captures[captureArtifactKey('baseline', REPLICATE_COUNT - 1)];
       const qaCapture = captures[captureArtifactKey('actor-coordinate-qa', REPLICATE_COUNT - 1)];
       assert.ok(baseCapture && qaCapture, 'final replicate captures required');
+      const baselineWitness = assertTraceCaptureWitness(baseCapture.hit0, baseCapture.hit2);
+      const qaWitness = assertTraceCaptureWitness(qaCapture.hit0, qaCapture.hit2);
       const byteCompare = compareTraceDepthAndFlagBytes(
         baseCapture.hit0, qaCapture.hit0, baseCapture.hit2, qaCapture.hit2);
 
-      assert.equal(await device.popErrorScope(), null);
+      const validationErr = await device.popErrorScope();
       scoped = false;
+      if (validationErr) throw Error(validationErr.message ?? String(validationErr));
       const median = samples => {
         const s = samples.filter(v => v != null).slice().sort((a, b) => a - b);
         if (!s.length) return null;
@@ -443,6 +539,9 @@ export async function run(argv) {
         sceneGeometryAbsent: SCENE_GEOMETRY_ABSENT,
         dispatchAbiGaps: DISPATCH_ABI_GAPS,
         byteCompare,
+        baselineWitness,
+        qaWitness,
+        sphereStorageBytes: SPHERE_STORAGE_BYTES,
         timingsByArm: Object.fromEntries(TRACE_ARMS.map(arm => [arm, {
           medianMs: median(timingsByArm[arm]),
           samples: timingsByArm[arm],
@@ -464,7 +563,7 @@ export async function run(argv) {
     if (scoped) {
       try {
         const e = await device.popErrorScope();
-        if (e) cleanup.push(String(e.message));
+        if (e) cleanup.push(e.message ?? String(e));
       } catch (e) { cleanup.push(String(e)); }
     }
     for (const r of owned) try { r.destroy(); } catch (e) { cleanup.push(String(e)); }

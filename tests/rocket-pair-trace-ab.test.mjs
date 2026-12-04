@@ -17,12 +17,21 @@ import {
   SCENE_GEOMETRY_ABSENT,
   DISPATCH_ABI_GAPS,
   TARGET_W,
+  TARGET_H,
   VIEW_W,
   VIEW_H,
   EYE_OFFSET,
   buildTraceWgsl,
   assertOnlyTraceActorCoordinateQaShaderDiff,
   compareTraceDepthAndFlagBytes,
+  summarizeTraceCapture,
+  assertTraceCaptureWitness,
+  unpackTraceGbufferReadback,
+  sceneStorageBufferForBinding,
+  SPHERE_STORAGE_BYTES,
+  SPHERE_WGSL_STRIDE_BYTES,
+  TRACE_PRIMARY_HIT0_FORMAT,
+  TRACE_PRIMARY_GBUF_FORMAT,
   isActiveTracePixel,
   captureArtifactKey,
   run,
@@ -48,6 +57,10 @@ test('harness revision, trace arms, absent geometry and dispatch ABI gaps', () =
   assert.ok(DISPATCH_ABI_GAPS.missingForLiveAcceptance.length >= 4);
   assert.equal(DISPATCH_ABI_GAPS.syntheticResultsAreNotLiveAcceptance, true);
   assert.equal(captureArtifactKey('baseline', 2), 'baseline__r2');
+  assert.equal(SPHERE_WGSL_STRIDE_BYTES, 64);
+  assert.equal(SPHERE_STORAGE_BYTES, 2048);
+  assert.equal(TRACE_PRIMARY_HIT0_FORMAT, 'rgba32float');
+  assert.equal(TRACE_PRIMARY_GBUF_FORMAT, 'rgba16float');
 });
 
 test('runner source fails closed on dawn path, union root, timestamp-query, and live acceptance flags', async () => {
@@ -55,6 +68,9 @@ test('runner source fails closed on dawn path, union root, timestamp-query, and 
   for (const token of [
     'timestamp-query required', 'withDawnRuntime', "flag: 'wx'", 'backend=d3d12',
     'traceMain', 'rocketTraceActorCoordinateQA', 'compareTraceDepthAndFlagBytes',
+    'summarizeTraceCapture', 'assertTraceCaptureWitness', 'sceneStorageBufferForBinding',
+    'sphereBuffer', 'importDawnModule', 'createRequire', 'webgpu/index.js', 'popErrorScope',
+    'validationErr.message', 'readRowHit2', 'unpackTraceGbufferReadback',
     'liveTraceAccepted: false', 'gpuDepthFlagAccepted: false', 'syntheticAccepted: false',
     'AIR_POINT_PAIR_UNION_ROOT', 'SCENE_GEOMETRY_ABSENT', 'DISPATCH_ABI_GAPS',
     'hit0', 'hit2', 'actor-coordinate-qa', '2879', '2880',
@@ -90,6 +106,84 @@ test('manifest builds isolated trace WGSL pair for rocketTraceActorCoordinateQA'
     rocketTraceActorCoordinateQA: true,
   });
   assert.doesNotMatch(atmosphere, /pointPairReliefTraceActorCoordinateQA:v1/);
+});
+
+test('trace capture witness rejects poison, all-zero, and miss captures', () => {
+  const width = TARGET_W;
+  const height = TARGET_H;
+  const hit0 = Buffer.alloc(width * height * 16);
+  const hit2 = Buffer.alloc(width * height * 16);
+  const poisonBits = 0x7fc00000;
+  let active = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (!isActiveTracePixel(x, y, i)) continue;
+      active++;
+      const o = i * 16;
+      hit0.writeFloatLE(12.5, o + 12);
+      hit2.writeFloatLE(1, o + 8);
+    }
+  }
+  assert.equal(summarizeTraceCapture(hit0, hit2).terrainHits, active);
+  assertTraceCaptureWitness(hit0, hit2);
+  const firstActive = (() => {
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = y * width + x;
+        if (isActiveTracePixel(x, y, i)) return i;
+      }
+    }
+    return 0;
+  })();
+  const poison = Buffer.from(hit0);
+  poison.writeUInt32LE(poisonBits, firstActive * 16);
+  assert.throws(() => assertTraceCaptureWitness(poison, hit2), /sentinel poison/);
+  const zeros = Buffer.alloc(hit0.length);
+  assert.throws(() => assertTraceCaptureWitness(zeros, hit2), /all-zero/);
+  const miss = Buffer.from(hit0);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = y * width + x;
+      if (!isActiveTracePixel(x, y, i)) continue;
+      miss.writeFloatLE(-1, i * 16 + 12);
+      miss.writeFloatLE(0, i * 16 + 8);
+    }
+  }
+  assert.throws(() => assertTraceCaptureWitness(miss, hit2), /terrain relief hits/);
+});
+
+test('rgba16 hit2 readback unpack matches float comparator layout', () => {
+  const half = n => {
+    const f = new Float32Array([n]);
+    const u = new Uint32Array(f.buffer);
+    const bits = u[0];
+    const s = (bits >> 16) & 0x8000;
+    let e = ((bits >> 23) & 0xff) - 127 + 15;
+    let m = bits & 0x7fffff;
+    if (e <= 0) return s;
+    if (e >= 31) return s | 0x7c00;
+    return s | (e << 10) | (m >> 13);
+  };
+  const tight0 = Buffer.alloc(TARGET_W * TARGET_H * 16);
+  const tight2 = Buffer.alloc(TARGET_W * TARGET_H * 8);
+  const i = 0;
+  tight0.writeFloatLE(3, i * 16 + 12);
+  tight2.writeUInt16LE(half(1), i * 8 + 4);
+  const unpacked = unpackTraceGbufferReadback(tight0, tight2);
+  assert.equal(unpacked.hit2.readFloatLE(i * 16 + 8), 1);
+});
+
+test('scene storage bindings mirror browser scene bind group', () => {
+  const owner = {
+    sphereBuffer: { tag: 1 }, boxBuffer: { tag: 6 }, characterBuffer: { tag: 7 },
+    lineLightBuffer: { tag: 12 }, terrainBuffer: { tag: 16 }, waterBuffer: { tag: 17 },
+    globalReliefBuffer: { tag: 18 },
+  };
+  assert.equal(sceneStorageBufferForBinding(owner, 1), owner.sphereBuffer);
+  assert.equal(sceneStorageBufferForBinding(owner, 6), owner.boxBuffer);
+  assert.equal(sceneStorageBufferForBinding(owner, 18), owner.globalReliefBuffer);
+  assert.equal(sceneStorageBufferForBinding(owner, 3), null);
 });
 
 test('depth and flag byte comparator counts active pad pixels only', () => {
