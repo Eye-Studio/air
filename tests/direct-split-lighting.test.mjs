@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 
 const { builder, result, manifest, ray, lightingBuilder } = await loadRayTransport('direct');
@@ -84,4 +85,63 @@ test('buildDirectTransportWGSL returns prepare/lighting/solar/compose with local
 
   assertMainGuards(localWGSL, 'directLightLeaf');
   assertMainGuards(solarWGSL, 'directSolarLight');
+});
+
+const invalid = [null, 0, 1, 'false', '', [], {}, NaN];
+const options = { maxSpheres: 32 };
+const heavyLineNames = [...ray.createRayLineLightShadingWGSL().matchAll(/\bfn\s+(\w+)\(/g)]
+  .map((m) => m[1]).filter((name) => name !== 'shadeLineLights');
+
+function digest(files) {
+  return createHash('sha256').update(JSON.stringify(files)).digest('hex');
+}
+
+test('directLightingLineShadowLoop is QA-only, default-off, and strictly boolean', () => {
+  const control = manifest.buildDirectTransportWGSL(ray, options);
+  assert.equal(JSON.stringify(control), JSON.stringify(manifest.buildDirectTransportWGSL(ray, options)));
+  assert.equal(JSON.stringify(control), JSON.stringify(
+    manifest.buildDirectTransportWGSL(ray, { ...options, directLightingLineShadowLoop: false })));
+  for (const value of invalid) {
+    assert.throws(() => manifest.buildDirectTransportWGSL(ray, { ...options, directLightingLineShadowLoop: value }),
+      /directLightingLineShadowLoop must be boolean/);
+  }
+});
+
+test('directLightingLineShadowLoop patches only direct-lighting.wgsl and preserves manifest ABI', () => {
+  const control = manifest.buildDirectTransportWGSL(ray, options);
+  const candidate = manifest.buildDirectTransportWGSL(ray, { ...options, directLightingLineShadowLoop: true });
+  assert.deepEqual(candidate.manifest, control.manifest);
+  assert.deepEqual(abiCore(candidate.manifest), abiCore(control.manifest));
+  const changed = Object.keys(control.files).filter((file) => control.files[file] !== candidate.files[file]);
+  assert.deepEqual(changed, ['direct-lighting.wgsl']);
+  const irradiance = builder.functionRange(candidate.files['direct-lighting.wgsl'], 'lineLightIrradiance').text;
+  assert.match(irradiance, /let multiSample = u\.flags0\.z > 1\.5/);
+  assert.doesNotMatch(irradiance, /let q0 = a \+ ba \* 0\.18/);
+});
+
+test('directLightingLineShadowLoop leaves glass and specular transports byte-identical', () => {
+  for (const [name, build] of [['glass', manifest.buildGlassTransportWGSL], ['specular', manifest.buildSpecularTransportWGSL]]) {
+    const control = build(ray, options);
+    const overlay = build(ray, { ...options, directLightingLineShadowLoop: true });
+    assert.equal(digest(control.files), digest(overlay.files), name);
+  }
+});
+
+test('lineLighting:false does not gain line-shadow visibility when directLightingLineShadowLoop is true', () => {
+  const reduced = manifest.buildDirectTransportWGSL(ray, { ...options, lineLighting: false });
+  const overlay = manifest.buildDirectTransportWGSL(ray,
+    { ...options, lineLighting: false, directLightingLineShadowLoop: true });
+  assert.equal(JSON.stringify(reduced), JSON.stringify(overlay));
+  const local = reduced.files['direct-lighting.wgsl'];
+  assert.ok(local.includes(ray.createRayLineLightShadingWGSL(false).trim()));
+  for (const name of heavyLineNames) assert.ok(!local.includes(`fn ${name}(`));
+});
+
+test('directLightingLineShadowLoop fails closed on unexpected lineLightIrradiance source', () => {
+  const control = manifest.buildDirectTransportWGSL(ray, options);
+  const mutated = control.files['direct-lighting.wgsl'].replace('let q0 = a + ba * 0.18', 'let q0 = a + ba * 0.19');
+  assert.throws(() => manifest.applyDirectLightingLineShadowLoop(mutated),
+    /requires canonical lineLightIrradiance visibility branch/);
+  const looped = manifest.applyDirectLightingLineShadowLoop(control.files['direct-lighting.wgsl']);
+  assert.throws(() => manifest.applyDirectLightingLineShadowLoop(looped), /already applied/);
 });
