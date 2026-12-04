@@ -5,9 +5,13 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {
-  HARNESS_REVISION, SCOPE, DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, FRAME_CONTROLS, REPLICATE_COUNT, loadPointTile,
+  HARNESS_REVISION, SCOPE, DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, SAFE_STEP_MODE, SAFE_STEP_ARMS,
+  GLOBAL_RELIEF_OVERRELAX_BASELINE, GLOBAL_RELIEF_OVERRELAX_SAFE_STEP, SAFE_STEP_HORIZON_CONTROL_ID,
+  FRAME_CONTROLS, REPLICATE_COUNT, loadPointTile,
   loadPadReliefContext, preflightPadContext, run, captureArtifactKey, diagnosticCaptureArtifactKey,
-  diagnosticLimiterCaptureArtifactKey, buildFiniteAtmosphereFrame, buildPadView, buildBaselineAtmosphereWgsl,
+  diagnosticLimiterCaptureArtifactKey, safeStepDiagnosticCaptureArtifactKey,
+  buildFiniteAtmosphereFrame, buildPadView, buildBaselineAtmosphereWgsl,
+  applyAtmosphereSafeStepOverrelax, assertOnlyOverrelaxConstantDiff,
   instrumentAtmosphereTraceCounts, instrumentAtmosphereLimiterCounts, stripAtmosphereLimiterCounts,
   validateTraceCountTuple, validateLimiterCountTuple, validateLimiterAggregate,
   TRACE_COUNT_COLOR_STORE, TRACE_COUNT_DIAGNOSTIC_STORE, TRACE_COUNT_LOOP, TRACE_COUNT_TRACE_MISS_RETURN,
@@ -20,7 +24,7 @@ const worktree = fileURLToPath(new URL('..', import.meta.url));
 const assetRoot = process.env.AIR_POINT_PAIR_UNION_ROOT;
 
 test('harness revision and four finite atmosphere output controls', () => {
-  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v2-dawn-limiter/);
+  assert.match(HARNESS_REVISION, /rocket-glo30-atmosphere-pair-ab-v3-dawn-safe-step/);
   assert.equal(FRAME_CONTROLS.length, 4);
   assert.match(SCOPE, /exact shared atmosphereMain/i);
   assert.deepEqual(FRAME_CONTROLS.map(c => c.id),
@@ -34,7 +38,10 @@ test('runner fails closed without assets, absolute dawn path, and timestamp-quer
     'AIR_POINT_PAIR_UNION_ROOT', 'playerLightPos', 'playerLightColor', 'assertFiniteUniform', 'captureArtifactKey',
     'timingsByControl', 'instrumentAtmosphereTraceCounts', 'instrumentAtmosphereLimiterCounts',
     'stripAtmosphereLimiterCounts', 'summarizeDiagnosticReadback', 'summarizeDiagnosticLimiterReadback',
-    'trace-counts/', 'limiter-counts/', DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE,
+    'trace-counts/', 'limiter-counts/', DIAGNOSTIC_MODE, DIAGNOSTIC_LIMITER_MODE, SAFE_STEP_MODE,
+    'applyAtmosphereSafeStepOverrelax', 'assertOnlyOverrelaxConstantDiff', 'safeStepRejected',
+    'safe-step-overrelax-ablation-rgb-drift', 'pair-atmosphere-safe-step.wgsl', GLOBAL_RELIEF_OVERRELAX_BASELINE,
+    SAFE_STEP_HORIZON_CONTROL_ID,
     'pair-atmosphere-trace-counts.wgsl', 'pair-atmosphere-limiter-counts.wgsl',
     'Atmosphere trace count anchors changed', 'Atmosphere limiter count anchors changed',
     'resolved-only atmosphere must not change miss pixels', 'miss vs resolved surface',
@@ -44,9 +51,13 @@ test('runner fails closed without assets, absolute dawn path, and timestamp-quer
   assert.equal(diagnosticCaptureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair__trace-counts');
   assert.equal(diagnosticLimiterCaptureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair__limiter-counts');
   assert.equal(captureArtifactKey('resolved-on', 'pair'), 'resolved-on__pair');
+  assert.equal(safeStepDiagnosticCaptureArtifactKey('resolved-on', 'baseline', 'limiter-counts'),
+    'resolved-on__baseline__limiter-counts');
+  assert.deepEqual(SAFE_STEP_ARMS, ['baseline', 'safe-step']);
   assert.doesNotMatch(captureArtifactKey('miss-on', 'single'), /:/);
   await assert.rejects(run([]), /Absolute Dawn/);
   await assert.rejects(run(['C:/dawn.node', 'C:/out', 'bogus']), /Unknown mode/);
+  await assert.rejects(run(['C:/dawn.node', 'C:/out', SAFE_STEP_MODE + '-bogus']), /Unknown mode/);
   const prior = process.env.AIR_POINT_PAIR_UNION_ROOT;
   delete process.env.AIR_POINT_PAIR_UNION_ROOT;
   try {
@@ -172,6 +183,27 @@ test('limiter-count tuple validation enforces partition sum and half-safe intege
   assert.throws(() => validateLimiterAggregate({
     queryTotal: 1, zStepTotal: 2, rateStepTotal: 2, retryTotal: 0, stepPartitionTotal: 5,
   }), /partition must sum/);
+});
+
+test('safe-step ablation changes only GLOBAL_RELIEF_OVERRELAX after pair assembly', async () => {
+  const h = await loadRayTransport('direct');
+  const baseline = buildBaselineAtmosphereWgsl(h.manifest, h.ray, 'point-pair-v3-v4');
+  const baselineSha = createHash('sha256').update(baseline).digest('hex');
+  assert.ok(baseline.includes(GLOBAL_RELIEF_OVERRELAX_BASELINE));
+  assert.equal(baseline.split(GLOBAL_RELIEF_OVERRELAX_BASELINE).length, 2);
+  assert.doesNotMatch(baseline, /GLOBAL_RELIEF_OVERRELAX: f32 = 1\.0;/);
+  const safe = applyAtmosphereSafeStepOverrelax(baseline);
+  assertOnlyOverrelaxConstantDiff(baseline, safe);
+  assert.ok(safe.includes(GLOBAL_RELIEF_OVERRELAX_SAFE_STEP));
+  assert.equal(createHash('sha256').update(baseline).digest('hex'), baselineSha);
+  const single = buildBaselineAtmosphereWgsl(h.manifest, h.ray, 'single-point-v3');
+  assert.equal(single.split(GLOBAL_RELIEF_OVERRELAX_BASELINE).length, 2);
+  assert.throws(() => applyAtmosphereSafeStepOverrelax(baseline.replace(GLOBAL_RELIEF_OVERRELAX_BASELINE, '')), /overrelax anchor/);
+  assert.throws(() => applyAtmosphereSafeStepOverrelax(safe), /Safe-step constant already present/);
+  const trace = h.window.EngineWgslModuleSelector.functionRange(baseline, 'intersectGlobalReliefDistance').text;
+  assert.ok(trace.includes('let stepT = min(abs(f) / rate * factor, trace.z / rdLen);'));
+  assert.ok(trace.includes('GLOBAL_RELIEF_OVERRELAX > 1.0'));
+  assert.equal(h.window.EngineWgslModuleSelector.functionRange(safe, 'intersectGlobalReliefDistance').text, trace);
 });
 
 test('exact atmosphere WGSL differs by relief capability only on globalReliefTraceSample', async () => {

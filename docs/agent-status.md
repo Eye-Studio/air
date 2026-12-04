@@ -2,6 +2,17 @@
 
 ## Goal And Release
 
+2026-12-04 same-pair Dawn safe-step ablation: exact assembled Atmosphere
+with only `GLOBAL_RELIEF_OVERRELAX` changed 1.5 -> 1.0, same real GLO-30
+packet and alternating dispatch order. Resolved-on median 12.780 -> 6.947
+ms (four samples/arm), steps 30,880 -> 15,440, retries 15,440 -> 0;
+864 queries on both, no cap exhaustion. Active HDR half RGB matched
+exactly in regular and separate horizon control. Tiny reference fixture,
+not full scene, broad nearest-hit equivalence, or native acceptance.
+Candidate is lab-only; next gate is a dry Rocket schema4 Atmosphere-only
+real viewport comparison, with regular/horizon image controls. Report:
+`D:/AirBmngSeamQA/rocket-atmosphere-ab-safe-step-20261204/report.json`.
+
 2026-12-04 Dawn limiter readback, same real paired Rocket terrain and
 small 72-resolved-pixel control. Both arms issued 864 queries. Pair:
 30,880 rate-limited iterations, zero distance-cap-limited, 15,440
