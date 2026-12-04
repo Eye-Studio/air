@@ -15,6 +15,12 @@ Rocket earlypreview: app shouldUseProgressiveCore, existing specialized/adaptive
 RHI. Pairpreference rejected beforepublication. Implementation, actualGPU scope,
 selectedchecks and public/LAN receipts: docs/rocket-preview-release-2026-11-11.md.
 
+Rocket transport loop compiler QA (not shipped): docs/rocket-transport-loop-evidence-2026-12-04.md.
+AirGlassRelease headless pair-bootstrap; run5-control vs run6-combined on one D3D12
+RTX3060Ti scene; HDR3e99c537… and fixture parity; split2ed0bde5/8a37de05 vs combined
+ec87e81b/d4cd86f2 modules;22 WGSL/65 resolved compile ends each; global all-pass rejected.
+No public mechanism page, browser FPS, cold-cache, or native claim until promotion.
+
 Native desktop `--scene <id>`: cli.rs parse + GameSceneKind stable IDs, applied
 once via existing begin_scene_load after first GPU surface; menu default and
 Android untouched. Skill/public manual:

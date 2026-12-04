@@ -149,6 +149,14 @@ One shared Solar sky site, unchanged math/ABI; measured DXC gain27.3..27.6%,
 Vk<1%component regression within5%gate, native images preserved. CI/public
 HTTPS verified; not Chrome/Dawn startup or whole-sceneFPS acceptance.
 
+Rocket combined direct/specular loop (QA only): docs/rocket-transport-loop-evidence-2026-12-04.md.
+Paired D3D12 RTX3060Ti in-memory archives run5-control vs run6-combined; exact HDR
+3e99c537…, identical fixture/input; split modules2ed0bde5/8a37de05 vs combined
+ec87e81b/d4cd86f2 with ~320s->~163s fullyReady and matched solar/specularSolar band.
+22 saved WGSL each,65/65 resolved WebGPU compile ends; prior global all-pass candidate
+NOT adopted. Vulkan run7 Dawn Error87 pre-adapter only. NOT shipped/browser FPS/native;
+both changed archived WGSL modules pass Naga; native GPU pipeline checks remain open.
+
 Exact longitude-wrap guard is published in b58a9c823; receipt and public-byte
 evidence: docs/relief-wrap-release-2026-11-06.md. Shared global-relief.js retains
 the old nonnegative-remainder seam fallback, bypassing division for in-range/
