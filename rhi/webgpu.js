@@ -278,7 +278,8 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0, primarySkyBudgetQA = false,
     regionalAtmosphereDirectionalQA = false, rocketReliefCompileFairnessQA = false,
-    rocketTraceActorCoordinateQA = false, rocketTraceActorCoordinateQARoute = false, rocketAerialAutoQA = false,
+    rocketTraceActorCoordinateQA = false, rocketTraceActorCoordinateQARoute = false, rocketTracePairOracleRoute = false,
+    rocketAerialAutoQA = false,
     primaryHitDiagnostics = false, rocketPrimaryHitProbe = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
@@ -328,6 +329,10 @@ async function createWebGPURHI(canvas, {
         || (rocketTraceActorCoordinateQA || rocketTraceActorCoordinateQARoute)
         && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
       throw new TypeError('Rocket trace actor coordinate QA requires dry global relief route');
+    }
+    if (typeof rocketTracePairOracleRoute !== 'boolean'
+        || rocketTracePairOracleRoute && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
+      throw new TypeError('Rocket trace pair oracle requires dry global relief route');
     }
     if (typeof rocketAerialAutoQA !== 'boolean'
         || rocketAerialAutoQA && (!adaptiveAerialField || primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
@@ -529,6 +534,7 @@ async function createWebGPURHI(canvas, {
       rocketReliefCompileFairnessQA,
       rocketTraceActorCoordinateQA,
       rocketTraceActorCoordinateQARoute,
+      rocketTracePairOracleRoute,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.
@@ -699,6 +705,9 @@ async function createWebGPURHI(canvas, {
 
     targets = createWebGPUFrameTargets({
       primaryReadback: primaryHitDiagnostics,
+      rocketTracePairOracle: rocketTracePairOracleRoute,
+      createPrimaryBufferBindGroup: rocketTracePairOracleRoute
+        ? proViews => proPipelines.createPrimaryBufferBindGroup(proViews) : null,
       device,
       context,
       canvas,
@@ -710,6 +719,14 @@ async function createWebGPURHI(canvas, {
       postUniformBuffers,
       blitUniformBuffer,
     });
+    let tracePairOraclePreparation = null;
+    let tracePairOracleRequested = false;
+    if (rocketTracePairOracleRoute) {
+      tracePairOraclePreparation = proPipelines.prepareRocketTracePairOracle().catch(error => {
+        if (!disposed) console.warn('Rocket trace pair oracle preparation failed:', error);
+        throw error;
+      });
+    }
 
     const characterPass = window.EngineCharacterPass
       ? await window.EngineCharacterPass.createWebGPUPass(device, sceneFormat, {mappedUploads: characterMappedUploads, proOnly: true})
@@ -887,6 +904,16 @@ async function createWebGPURHI(canvas, {
       getRocketTraceActorCoordinateQAReceipt() {
         return proPipelines.getRocketTraceActorCoordinateQAReceipt?.() ?? null;
       },
+      getRocketTracePairOracleReceipt() {
+        return proPipelines.getRocketTracePairOracleReceipt?.() ?? null;
+      },
+      getRocketTracePairOracleStatus() {
+        return targets.getRocketTracePairOracleStatus();
+      },
+      getRocketTracePairOracleCapture() {
+        return targets.getRocketTracePairOraclePublished()
+          ?? targets.requestRocketTracePairOracle().catch(() => null);
+      },
       getActivePipelinePreparationStatus() {
         return proPipelines.getActivePipelinePreparationStatus?.() ?? null;
       },
@@ -959,12 +986,13 @@ async function createWebGPURHI(canvas, {
         const upscaleStopped = postPipelines.stopUpscaleCompilation();
         const primaryStopped = primaryReadback?.close();
         const aerialComparisonStopped = targets.closeAerialComparison?.();
+        const tracePairOracleStopped = targets.closeRocketTracePairOracle?.();
         const adaptiveAerialStopped = adaptiveAerialOwner?.close();
         disposePromise = (async () => {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,grassPreparation,...rigidUploads]);
+          await Promise.allSettled([reflectionCompilePromise, tracePairOraclePreparation, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, tracePairOracleStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,grassPreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await exposureMeter?.dispose();
           await staticSunPass?.dispose();
@@ -1264,6 +1292,28 @@ async function createWebGPURHI(canvas, {
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
             } : undefined,
           };
+          if (rocketTracePairOracleRoute) {
+            const relief = proPipelines.getReliefSourceStatus?.();
+            const runtime = proPipelines.getRocketTracePairOracleRuntime();
+            const oracleStatus = targets.getRocketTracePairOracleStatus();
+            const monoFullView = viewWidth === tw && viewHeight === th && proDispatch.viewOffsetX === 0;
+            if (!tracePairOracleRequested && runtime && monoFullView
+                && relief?.current === 'point-pair-v3-v4' && relief?.state === 'ready' && oracleStatus.state === 'idle') {
+              targets.requestRocketTracePairOracle();
+              tracePairOracleRequested = true;
+            }
+            proDispatch.encodeTracePairOracle = payload => {
+              const pairRuntime = proPipelines.getRocketTracePairOracleRuntime();
+              if (!pairRuntime) return;
+              targets.encodeRocketTracePairOracle({
+                ...payload,
+                baselinePipeline: pairRuntime.baseline,
+                qaPipeline: pairRuntime.qa,
+                createPrimaryBufferBindGroup: proViews => proPipelines.createPrimaryBufferBindGroup(proViews),
+                reliefProfile: proPipelines.getReliefSourceStatus?.(),
+              });
+            };
+          }
           if (wantsAerial || lastAerialSelection?.requested) {
             const active = Boolean(proPipelines.getAerialFieldRuntime(proDispatch.aerialFieldView));
             const previous = aerialSelectionByView[viewSlot];
@@ -1642,7 +1692,7 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); }
-        catch (error) { staticSunPass?.discard(encoder);staticSunSnapshot=null;localFogPass?.discard(encoder);grassPass?.discard(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
+        catch (error) { staticSunPass?.discard(encoder);staticSunSnapshot=null;localFogPass?.discard(encoder);grassPass?.discard(encoder); targets.abortAerialComparison?.(error); targets.abortRocketTracePairOracle?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); throw error; }
         if(staticSunSnapshot){
           staticSunPass.afterSubmit(encoder).catch(error=>{if(!disposed)console.error('Static Sun shadow retirement failed:',error);});
           staticSunSnapshot=null;
@@ -1650,6 +1700,7 @@ async function createWebGPURHI(canvas, {
         localFogPass?.afterSubmit(encoder).catch(error=>{if(!disposed)console.error('Local fog retirement failed:',error);});
         grassPass?.afterSubmit(encoder).catch(error=>{if(!disposed)console.error('Forest grass retirement failed:',error);});
         targets.afterAerialComparisonSubmit?.();
+        targets.afterRocketTracePairOracleSubmit?.();
         if (transmissionSampleEncoder === encoder) {
           transmissionSampleEncoder = null;
           transmissionObserver.afterSubmit(encoder).catch(error => {

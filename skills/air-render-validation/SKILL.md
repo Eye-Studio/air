@@ -3,6 +3,18 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Rocket trace pair browser oracle seam (2026-12-04, source/Node only):
+../../docs/rocket-trace-browser-oracle.md.
+Loopback `framePerf=1&scene=rocket&rocketTracePairOracle=1` wires
+`prepareRocketTracePairOracle`, dual `trace__pair-oracle-*` compiles on clear
+`point-pair-v3-v4`, same-encoder scratch trace + stratified hit0/flags readback,
+publish after `onSubmittedWorkDone` + map (no pre-submit map). Verification:
+`node --test tests/rocket-pair-trace-ab.test.mjs`. Limits: not GPU/browser run
+here; not HDR; not 1097×570 byte oracle; Dawn harness
+`tools/rocket-pair-trace-ab.mjs` remains separate acceptance;
+`liveTraceAccepted: false` on capture receipt. A/B/A2 Trace medians
+16.68/15.40/16.65 ms are timing records only, not promotion.
+
 Native atmosphere/detail isolation at `216489640`, RTX 3060 Ti Vulkan,
 `22.499,179.999`, stationary Ray 640x400, reflections ready. Build release
 with native-jolt, `AIR_QA_PRIMARY_SKY_BUDGET=1` and

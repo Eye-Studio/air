@@ -1,4 +1,227 @@
 (function () {
+  const TRACE_PAIR_ORACLE_STRAT_COLS = 16;
+  const TRACE_PAIR_ORACLE_STRAT_ROWS = 8;
+  const TRACE_PAIR_ORACLE_ROW_BYTES = 256;
+  const TRACE_PAIR_ORACLE_BYTE_BUDGET = 64 * 1024;
+
+  function createRocketTracePairOracle({ device, createPrimaryBufferBindGroup }) {
+    if (!device || typeof createPrimaryBufferBindGroup !== 'function') throw TypeError('Trace pair oracle dependencies required');
+    let closed = false, active = null, state = 'idle', error = null, published = null;
+    const jobs = new Set();
+    const track = promise => { jobs.add(promise); promise.finally(() => jobs.delete(promise)); return promise; };
+    function stratifiedCoords(width, height) {
+      const cols = TRACE_PAIR_ORACLE_STRAT_COLS, rows = TRACE_PAIR_ORACLE_STRAT_ROWS;
+      const coords = [];
+      for (let row = 0; row < rows; row++) {
+        const y = Math.min(height - 1, Math.max(0, Math.floor(((row + 0.5) * height) / rows)));
+        for (let col = 0; col < cols; col++) {
+          const x = Math.min(width - 1, Math.max(0, Math.floor(((col + 0.5) * width) / cols)));
+          coords.push({ x, y, col, row });
+        }
+      }
+      return Object.freeze(coords);
+    }
+    function summarizeStratified({ coords, baselineHit0, baselineHit2, qaHit0, qaHit2 }) {
+      let terrainHits = 0, depthFlagDrift = 0, poisoned = 0;
+      const poisonBits = 0x7fc00000;
+      for (const [index, { x, y }] of coords.entries()) {
+        const off = index * TRACE_PAIR_ORACLE_ROW_BYTES;
+        const view0 = new DataView(baselineHit0.buffer, baselineHit0.byteOffset + off, 16);
+        const view2 = new DataView(baselineHit2.buffer, baselineHit2.byteOffset + off, 16);
+        const qaView0 = new DataView(qaHit0.buffer, qaHit0.byteOffset + off, 16);
+        const qaView2 = new DataView(qaHit2.buffer, qaHit2.byteOffset + off, 16);
+        const depthF = view0.getFloat32(12, true);
+        const flagsF = view2.getFloat32(8, true);
+        const qaDepthF = qaView0.getFloat32(12, true);
+        const qaFlagsF = qaView2.getFloat32(8, true);
+        const depthBits = view0.getUint32(12, true);
+        const qaDepthBits = qaView0.getUint32(12, true);
+        if ((depthBits & 0x7fffffff) === poisonBits || (qaDepthBits & 0x7fffffff) === poisonBits) poisoned++;
+        if (depthF > 0 && flagsF > 0) terrainHits++;
+        if (depthF !== qaDepthF || flagsF !== qaFlagsF) depthFlagDrift++;
+      }
+      return { samples: coords.length, terrainHits, depthFlagDrift, poisoned };
+    }
+    function request() {
+      if (closed) return Promise.reject(Error('Trace pair oracle closed'));
+      if (published) return Promise.resolve(published);
+      if (active) return active.promise;
+      const record = { encoded: false, submitted: false, settled: false, textures: [], buffers: [], bindGroups: [] };
+      record.promise = new Promise((resolve, reject) => { record.resolve = resolve; record.reject = reject; });
+      record.promise.catch(() => {});
+      active = record; state = 'requested'; error = null;
+      return record.promise;
+    }
+    function encode(args) {
+      const record = active;
+      if (closed || !record || record.encoded || record.submitted) return false;
+      try {
+        const { encoder, sceneBindGroup, baselinePipeline, qaPipeline, createPrimaryBufferBindGroup: createGroup,
+          viewWidth, viewHeight, viewOffsetX = 0, targetWidth, targetHeight, generation, reliefProfile } = args;
+        if (!encoder?.beginComputePass || !encoder.copyTextureToBuffer || !baselinePipeline || !qaPipeline
+            || typeof createGroup !== 'function' || !sceneBindGroup) throw TypeError('Trace pair oracle encode inputs incomplete');
+        for (const n of [targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX, generation]) {
+          if (!Number.isSafeInteger(n) || n < 0) throw RangeError('Trace pair oracle dimensions');
+        }
+        if (viewWidth < 1 || viewHeight < 1 || viewOffsetX + viewWidth > targetWidth || viewHeight > targetHeight) {
+          throw RangeError('Trace pair oracle view outside target');
+        }
+        record.coords = stratifiedCoords(viewWidth, viewHeight);
+        const sampleCount = record.coords.length;
+        const hit0Bytes = TRACE_PAIR_ORACLE_ROW_BYTES * sampleCount;
+        const hit2Bytes = TRACE_PAIR_ORACLE_ROW_BYTES * sampleCount;
+        if (hit0Bytes * 2 + hit2Bytes * 2 > TRACE_PAIR_ORACLE_BYTE_BUDGET) throw RangeError('Trace pair oracle readback budget');
+        const makeScratch = label => {
+          const hit0 = device.createTexture({ label: `${label}-hit0`, size: [targetWidth, targetHeight], format: 'rgba32float',
+            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST });
+          const hit1 = device.createTexture({ label: `${label}-hit1`, size: [targetWidth, targetHeight], format: 'rgba16float',
+            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_DST });
+          const hit2 = device.createTexture({ label: `${label}-hit2`, size: [targetWidth, targetHeight], format: 'rgba16float',
+            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST });
+          const hit3 = device.createTexture({ label: `${label}-hit3`, size: [targetWidth, targetHeight], format: 'rgba16float',
+            usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_DST });
+          record.textures.push(hit0, hit1, hit2, hit3);
+          return {
+            gbufHit0View: hit0.createView(),
+            gbufHit1View: hit1.createView(),
+            gbufHit2View: hit2.createView(),
+            gbufHit3View: hit3.createView(),
+            hit0,
+            hit2,
+          };
+        };
+        const baselineScratch = makeScratch('trace-pair-oracle-baseline');
+        const qaScratch = makeScratch('trace-pair-oracle-qa');
+        record.bindGroups.push(createGroup({
+          gbufHit0View: baselineScratch.gbufHit0View,
+          gbufHit1View: baselineScratch.gbufHit1View,
+          gbufHit2View: baselineScratch.gbufHit2View,
+          gbufHit3View: baselineScratch.gbufHit3View,
+        }), createGroup({
+          gbufHit0View: qaScratch.gbufHit0View,
+          gbufHit1View: qaScratch.gbufHit1View,
+          gbufHit2View: qaScratch.gbufHit2View,
+          gbufHit3View: qaScratch.gbufHit3View,
+        }));
+        const baselineHit0Buf = device.createBuffer({ label: 'trace-pair-oracle-baseline-hit0', size: hit0Bytes,
+          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        const baselineHit2Buf = device.createBuffer({ label: 'trace-pair-oracle-baseline-hit2', size: hit2Bytes,
+          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        const qaHit0Buf = device.createBuffer({ label: 'trace-pair-oracle-qa-hit0', size: hit0Bytes,
+          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        const qaHit2Buf = device.createBuffer({ label: 'trace-pair-oracle-qa-hit2', size: hit2Bytes,
+          usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+        record.buffers.push(baselineHit0Buf, baselineHit2Buf, qaHit0Buf, qaHit2Buf);
+        const wgX = Math.ceil(viewWidth / 8), wgY = Math.ceil(viewHeight / 8);
+        const runTrace = (pipeline, bindGroup, label) => {
+          const pass = encoder.beginComputePass({ label });
+          pass.setPipeline(pipeline);
+          pass.setBindGroup(0, sceneBindGroup);
+          pass.setBindGroup(1, bindGroup);
+          pass.dispatchWorkgroups(wgX, wgY);
+          pass.end();
+        };
+        record.encoded = true;
+        record.frame = Object.freeze({ generation, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX, reliefProfile });
+        runTrace(baselinePipeline, record.bindGroups[0], 'trace-pair-oracle-baseline');
+        runTrace(qaPipeline, record.bindGroups[1], 'trace-pair-oracle-qa');
+        const copyStratified = (texture, buffer, armLabel, channel) => {
+          record.coords.forEach(({ x, y }, index) => {
+            encoder.copyTextureToBuffer(
+              { texture, origin: { x: x + viewOffsetX, y, z: 0 } },
+              { buffer, offset: index * TRACE_PAIR_ORACLE_ROW_BYTES, bytesPerRow: TRACE_PAIR_ORACLE_ROW_BYTES, rowsPerImage: 1 },
+              { width: 1, height: 1 },
+            );
+          });
+        };
+        copyStratified(baselineScratch.hit0, baselineHit0Buf, 'baseline', 'hit0');
+        copyStratified(baselineScratch.hit2, baselineHit2Buf, 'baseline', 'hit2');
+        copyStratified(qaScratch.hit0, qaHit0Buf, 'qa', 'hit0');
+        copyStratified(qaScratch.hit2, qaHit2Buf, 'qa', 'hit2');
+        state = 'encoded';
+        return true;
+      } catch (failure) {
+        error = String(failure?.message ?? failure);
+        record.settled = true;
+        record.reject(failure);
+        state = 'error';
+        cleanup(record);
+        return false;
+      }
+    }
+    function cleanup(record) {
+      for (const buffer of record.buffers) {
+        if (buffer.mapState === 'mapped' || buffer.mapState === 'pending') buffer.unmap();
+        buffer.destroy();
+      }
+      for (const texture of record.textures) texture.destroy();
+      record.bindGroups.length = 0;
+      if (active === record) active = null;
+    }
+    function submitted() {
+      const record = active;
+      if (!record || !record.encoded || record.submitted) return;
+      record.submitted = true;
+      state = closed ? 'closed' : 'mapping';
+      track((async () => {
+        try {
+          await device.queue.onSubmittedWorkDone();
+          if (closed) throw Error('Trace pair oracle closed');
+          await Promise.all(record.buffers.map(buffer => buffer.mapAsync(GPUMapMode.READ)));
+          const baselineHit0 = new Uint8Array(record.buffers[0].getMappedRange().slice(0));
+          const baselineHit2 = new Uint8Array(record.buffers[1].getMappedRange().slice(0));
+          const qaHit0 = new Uint8Array(record.buffers[2].getMappedRange().slice(0));
+          const qaHit2 = new Uint8Array(record.buffers[3].getMappedRange().slice(0));
+          const stats = summarizeStratified({ coords: record.coords, baselineHit0, baselineHit2, qaHit0, qaHit2 });
+          if (stats.poisoned) throw Error('Trace pair oracle poisoned stratified samples');
+          if (stats.terrainHits <= 0) throw Error('Trace pair oracle requires nonzero terrain hits');
+          published = Object.freeze({
+            format: 'air-rocket-trace-pair-oracle-capture/v1',
+            scope: 'one admitted mono frame stratified hit0 depth and hit2 flags; production gbuffer untouched; not HDR',
+            ...record.frame,
+            stats,
+            pairwiseParity: stats.depthFlagDrift === 0,
+            liveTraceAccepted: false,
+          });
+          if (JSON.stringify(published).length > TRACE_PAIR_ORACLE_BYTE_BUDGET) throw RangeError('Trace pair oracle report budget');
+          record.settled = true;
+          record.resolve(published);
+          state = 'complete';
+        } catch (failure) {
+          error = String(failure?.message ?? failure);
+          record.settled = true;
+          record.reject(failure);
+          state = 'error';
+        } finally {
+          cleanup(record);
+        }
+      })());
+    }
+    function abortUnsubmitted(reason) {
+      if (!active || active.submitted || active.settled) return;
+      const failure = reason ?? Error('Trace pair oracle aborted');
+      active.settled = true;
+      active.reject(failure);
+      cleanup(active);
+      state = 'error'; error = String(failure?.message ?? failure);
+    }
+    async function close() {
+      closed = true;
+      abortUnsubmitted(Error('Trace pair oracle closed'));
+      await Promise.allSettled([...jobs]);
+      state = 'closed';
+    }
+    return Object.freeze({
+      request,
+      encode,
+      submitted,
+      abortUnsubmitted,
+      close,
+      getStatus() { return Object.freeze({ state, error, published: published ? true : false }); },
+      getPublished() { return published; },
+    });
+  }
+
   function createWebGPUFrameTargets(options) {
     const {
       device,
@@ -13,6 +236,8 @@
       blitUniformBuffer,
       primaryReadback = false,
       fxTempReadback = false,
+      rocketTracePairOracle = false,
+      createPrimaryBufferBindGroup = null,
     } = options;
     if (typeof fxTempReadback !== 'boolean') throw TypeError('fxTempReadback must be boolean');
     // Snapshot buffers: one per stereo/compare view (avoids same-buffer write-before-submit).
@@ -59,6 +284,8 @@
     let glossyTransport = null;
     let aerialField = null;
     let aerialComparison = null, comparisonFrameSerial = 0;
+    let tracePairOracle = rocketTracePairOracle && createPrimaryBufferBindGroup
+      ? createRocketTracePairOracle({ device, createPrimaryBufferBindGroup }) : null;
 
     const state = {
       canvasTextureView: null,
@@ -95,6 +322,7 @@
     };
 
     function destroyFrameTextures() {
+      tracePairOracle?.abortUnsubmitted(Error('Frame targets reset'));
       fxTempReadbackReady = false;
       glassTransport?.dispose(); glassTransport = null;
       primaryGlassDemandOwner?.dispose(); primaryGlassDemandOwner = null;
@@ -306,6 +534,16 @@
       afterAerialComparisonSubmit() { aerialComparison?.submitted(); },
       abortAerialComparison(error) { aerialComparison?.abortUnsubmitted(error); },
       closeAerialComparison() { return aerialComparison?.close(); },
+      requestRocketTracePairOracle() {
+        if (!tracePairOracle) return Promise.reject(Error('Trace pair oracle is disabled'));
+        return tracePairOracle.request();
+      },
+      getRocketTracePairOracleStatus() { return tracePairOracle?.getStatus() ?? { state: 'disabled', error: null, published: false }; },
+      encodeRocketTracePairOracle(args) { return tracePairOracle?.encode(args) ?? false; },
+      afterRocketTracePairOracleSubmit() { tracePairOracle?.submitted(); },
+      abortRocketTracePairOracle(error) { tracePairOracle?.abortUnsubmitted(error); },
+      closeRocketTracePairOracle() { return tracePairOracle?.close(); },
+      getRocketTracePairOraclePublished() { return tracePairOracle?.getPublished() ?? null; },
       getFxTempReadbackTexture() {
         if (!fxTempReadback || !fxTempReadbackReady) throw Error('FX temp readback is not enabled/ready');
         return { texture: fxTempTexture, width: targetWidth, height: targetHeight, generation, format: 'rgba16float' };
@@ -519,10 +757,25 @@
             pass.dispatchWorkgroups(wgX, wgY);
           }
           pass.end();
-          if (passId === 'trace') proPassOptions.afterPrimaryTrace?.({
-            hit0: state.gbufHit0View, hit2: state.gbufHit2View,
-            targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
-          });
+          if (passId === 'trace') {
+            const traceContext = {
+              hit0: state.gbufHit0View, hit2: state.gbufHit2View,
+              targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,
+            };
+            proPassOptions.afterPrimaryTrace?.(traceContext);
+            if (tracePairOracle?.getStatus().state === 'requested') {
+              proPassOptions.encodeTracePairOracle?.({
+                encoder,
+                sceneBindGroup,
+                viewWidth,
+                viewHeight,
+                viewOffsetX,
+                targetWidth,
+                targetHeight,
+                generation,
+              });
+            }
+          }
         }
       },
       dispose: destroyFrameTextures,

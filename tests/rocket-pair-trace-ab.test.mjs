@@ -91,17 +91,33 @@ test('loopback Rocket boot query gates and pro trace compile admission', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   const pro = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
   const webgpu = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  const targets = readFileSync(new URL('../rhi/webgpu-frame-targets.js', import.meta.url), 'utf8');
+  const oracleDoc = readFileSync(new URL('../docs/rocket-trace-browser-oracle.md', import.meta.url), 'utf8');
   assert.match(app, /rocketTraceActorCoordinateQABootQuery/);
   assert.match(app, /rocketTraceActorCoordinateQARoute:\s*rocketMission/);
   assert.match(app, /rocketTraceActorCoordinateQABootQuery\s*===\s*'1'/);
   assert.match(app, /rocketTraceActorCoordinateQABootQuery\s*!==\s*null/);
   assert.match(app, /!enableStereo\s*&&\s*!graphicsCompare\.state\.enabled/);
   assert.match(app, /getRocketTraceActorCoordinateQAReceipt/);
-  assert.match(pro, /rocketTraceActorCoordinateQACompile\s*=\s*rocketTraceActorCoordinateQARoute\s*&&\s*passId\s*===\s*'trace'/);
+  assert.match(pro, /rocketTraceActorCoordinateQACompile\s*=\s*!pairOracleVariant && rocketTraceActorCoordinateQARoute\s*&&\s*passId\s*===\s*'trace'/);
   assert.match(pro, /bank\.reliefSourceCapability\s*===\s*'point-pair-v3-v4'/);
-  assert.match(pro, /rocketTraceActorCoordinateQA:\s*rocketTraceActorCoordinateQACompile/);
+  assert.match(pro, /rocketTraceActorCoordinateQA:\s*tracePairOracleCompile/);
   assert.match(pro, /getRocketTraceActorCoordinateQAReceipt/);
   assert.match(webgpu, /rocketTraceActorCoordinateQARoute/);
+  assert.match(app, /get\('rocketTracePairOracle'\)\s*===\s*'1'/);
+  assert.match(app, /rocketTracePairOracleRoute/);
+  assert.match(app, /getRocketTracePairOracleCapture/);
+  assert.match(pro, /pairOracleVariant/);
+  assert.match(pro, /tracePairOraclePipelineId/);
+  assert.match(pro, /prepareRocketTracePairOracle/);
+  assert.match(webgpu, /rocketTracePairOracleRoute/);
+  assert.match(webgpu, /afterRocketTracePairOracleSubmit/);
+  assert.match(targets, /createRocketTracePairOracle/);
+  assert.match(targets, /onSubmittedWorkDone/);
+  assert.match(targets, /copyTextureToBuffer/);
+  assert.doesNotMatch(targets, /mapAsync[\s\S]{0,120}copyTextureToBuffer/);
+  assert.match(oracleDoc, /liveTraceAccepted: false/);
+  assert.match(oracleDoc, /trace__pair-oracle-qa/);
 });
 
 test('manifest builds isolated trace WGSL pair for rocketTraceActorCoordinateQA', async () => {

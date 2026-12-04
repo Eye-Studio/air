@@ -328,7 +328,7 @@
     const pipelineCache = options.pipelineCache ?? null;
     const { atmosphereQueryBudget = 0, primarySkyBudgetQA = false, regionalAtmosphereDirectionalQA = false,
       rocketReliefCompileFairnessQA = false, rocketTraceActorCoordinateQA = false,
-      rocketTraceActorCoordinateQARoute = false } = options;
+      rocketTraceActorCoordinateQARoute = false, rocketTracePairOracleRoute = false } = options;
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
     const pointSampleFusion = options.pointSampleFusion !== false;
@@ -381,7 +381,13 @@
         && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
       throw TypeError('Rocket trace actor coordinate QA requires dry global relief route');
     }
+    if (typeof rocketTracePairOracleRoute !== 'boolean'
+        || rocketTracePairOracleRoute && (primaryWater || cloudTransport || cooperativeAtmosphere || !globalRelief || !worldGeometry)) {
+      throw TypeError('Rocket trace pair oracle requires dry global relief route');
+    }
     let rocketTraceActorCoordinateQAReceipt = null;
+    let rocketTracePairOracleReceipt = null;
+    const tracePairOraclePipelineId = variant => `trace__pair-oracle-${variant}`;
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
     if (typeof worldGeometry !== 'boolean') throw new TypeError('worldGeometry must be boolean');
@@ -591,6 +597,12 @@
     async function compilePass(passId, options = {}, bank = activeBank) {
       options.assertWanted?.();
       requireBankOpen(bank);
+      const pairOracleVariant = options.pairOracleVariant ?? null;
+      if (pairOracleVariant !== null && (passId !== 'trace' || !['baseline', 'qa'].includes(pairOracleVariant))) {
+        throw TypeError('pairOracleVariant applies only to trace baseline/qa oracle compiles');
+      }
+      const pipelineStoreId = pairOracleVariant ? tracePairOraclePipelineId(pairOracleVariant) : passId;
+      const preparationId = pairOracleVariant ? `trace-pair-oracle-${pairOracleVariant}` : passId;
       const { pipelines, compilePromises } = bank;
       // A retained family must not turn its own child into background work when
       // a cached source bank publishes while it is queued or between stages.
@@ -599,37 +611,37 @@
         throw new Error('Primary transmission is absent from this scene');
       }
       const { quiet = false } = options;
-      if (pipelines[passId]) return pipelines[passId];
-      let priority = bank.compilePriorities.get(passId);
+      if (pipelines[pipelineStoreId]) return pipelines[pipelineStoreId];
+      let priority = bank.compilePriorities.get(pipelineStoreId);
       if (!priority) {
         priority = { foreground: false, parents: new Set() };
-        bank.compilePriorities.set(passId, priority);
+        bank.compilePriorities.set(pipelineStoreId, priority);
       }
       if (foregroundOwned) priority.foreground = true;
       if (!AERIAL_FIELD_ENTRIES[passId] && options.foregroundFamily) priority.parents.add(options.foregroundFamily);
       compilerAdmission.notify();
       const tracked = () => {
-        const attempt = compilePromises[passId];
+        const attempt = compilePromises[pipelineStoreId];
         if (compilerPriorityIsForeground(priority)) retainForeground(attempt);
         const releasePriority = () => {
-          if (compilePromises[passId] === attempt && bank.compilePriorities.get(passId) === priority)
-            bank.compilePriorities.delete(passId);
+          if (compilePromises[pipelineStoreId] === attempt && bank.compilePriorities.get(pipelineStoreId) === priority)
+            bank.compilePriorities.delete(pipelineStoreId);
         };
         attempt.then(releasePriority, releasePriority);
         attempt.catch(error => {
-          if (compilePromises[passId] === attempt) {
-            delete compilePromises[passId];
-            if (bank.preparationRecords.has(passId)) {
+          if (compilePromises[pipelineStoreId] === attempt) {
+            delete compilePromises[pipelineStoreId];
+            if (bank.preparationRecords.has(preparationId)) {
               let cancelled = compilationStopped || signal?.aborted || bank.paused;
               // Telemetry must not replace a rejection with an error-code getter failure.
               try { cancelled ||= error?.code === 'AIR_RELIEF_PREPARATION_CANCELLED'; } catch {}
-              notePreparation(bank, passId, cancelled ? 'cancelled' : 'error');
+              notePreparation(bank, preparationId, cancelled ? 'cancelled' : 'error');
             }
           }
         });
         return attempt;
       };
-      if (compilePromises[passId]) return tracked();
+      if (compilePromises[pipelineStoreId]) return tracked();
       if (transports[passId]) {
         compilePromises[passId] = (async () => {
           transportGraph(passId, bank);
@@ -651,13 +663,13 @@
 
       // Only leaf shaders enter the queue: transport families await their
       // children and must not hold the compiler slot while doing so.
-      notePreparation(bank, passId, 'queued');
-      compilePromises[passId] = compilerAdmission.enqueue(async () => {
+      notePreparation(bank, preparationId, 'queued');
+      compilePromises[pipelineStoreId] = compilerAdmission.enqueue(async () => {
         options.assertWanted?.();
         requireBankOpen(bank);
         const started = performance.now();
-        notePreparation(bank, passId, 'preparing');
-        console.info(`[WebGPU] compiling ${passId}`);
+        notePreparation(bank, preparationId, 'preparing');
+        console.info(`[WebGPU] compiling ${preparationId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;
@@ -675,7 +687,10 @@
         const regionalDirectionalRateQA = regionalAtmosphereDirectionalQA && passId === 'atmosphere'
           && bank.reliefSourceCapability === 'regional-v1' && bank.cloudTransport === false
           && primaryWater === false && cooperativeAtmosphere === false;
-        const rocketTraceActorCoordinateQACompile = rocketTraceActorCoordinateQARoute && passId === 'trace'
+        const tracePairOracleCompile = pairOracleVariant && rocketTracePairOracleRoute && passId === 'trace'
+          && bank.reliefSourceCapability === 'point-pair-v3-v4' && bank.cloudTransport === false
+          && primaryWater === false && cooperativeAtmosphere === false;
+        const rocketTraceActorCoordinateQACompile = !pairOracleVariant && rocketTraceActorCoordinateQARoute && passId === 'trace'
           && bank.reliefSourceCapability === 'point-pair-v3-v4' && bank.cloudTransport === false
           && primaryWater === false && cooperativeAtmosphere === false;
         let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
@@ -688,7 +703,8 @@
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
           regionalDirectionalRateQA,
-          rocketTraceActorCoordinateQA: rocketTraceActorCoordinateQACompile && rocketTraceActorCoordinateQA,
+          rocketTraceActorCoordinateQA: tracePairOracleCompile ? pairOracleVariant === 'qa'
+            : rocketTraceActorCoordinateQACompile && rocketTraceActorCoordinateQA,
         });
         if (rocketTraceActorCoordinateQACompile) {
           rocketTraceActorCoordinateQAReceipt = Object.freeze({
@@ -740,9 +756,9 @@
         }
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
-        pipelines[passId] = pipeline;
-        notePreparation(bank, passId, 'ready');
-        console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
+        pipelines[pipelineStoreId] = pipeline;
+        notePreparation(bank, preparationId, 'ready');
+        console.info(`[WebGPU] ready ${preparationId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
       }, {
         isBackground: () => !compilerPriorityIsForeground(priority) && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability),
@@ -1177,6 +1193,45 @@
       },
       getRocketTraceActorCoordinateQAReceipt() {
         return rocketTraceActorCoordinateQARoute ? rocketTraceActorCoordinateQAReceipt : null;
+      },
+      async prepareRocketTracePairOracle() {
+        if (!rocketTracePairOracleRoute) throw TypeError('Rocket trace pair oracle route disabled');
+        const capability = 'point-pair-v3-v4';
+        const target = bankFor(capability, cloudDemand || activeBank.cloudTransport);
+        if (!reliefBankReady(target)) await ensureReliefBank(capability);
+        const bank = bankFor(capability, cloudDemand || activeBank.cloudTransport);
+        requireBankOpen(bank);
+        if (bank.cloudTransport || bank.reliefSourceCapability !== capability) throw Error('Trace pair oracle requires clear point-pair bank');
+        await compilePass('trace', { quiet: true, pairOracleVariant: 'baseline' }, bank);
+        await compilePass('trace', { quiet: true, pairOracleVariant: 'qa' }, bank);
+        rocketTracePairOracleReceipt = Object.freeze({
+          format: 'air-rocket-trace-pair-oracle/v1',
+          scope: 'same-frame production-input stratified hit0/flags diagnostic; not HDR or admission',
+          reliefBank: `${capability}/clear`,
+          pairSchema: 4,
+          pipelines: [tracePairOraclePipelineId('baseline'), tracePairOraclePipelineId('qa')],
+        });
+        return rocketTracePairOracleReceipt;
+      },
+      getRocketTracePairOracleReceipt() {
+        return rocketTracePairOracleRoute ? rocketTracePairOracleReceipt : null;
+      },
+      getRocketTracePairOracleRuntime() {
+        if (!rocketTracePairOracleRoute) return null;
+        const bank = bankFor('point-pair-v3-v4', cloudDemand || activeBank.cloudTransport);
+        const baseline = bank.pipelines[tracePairOraclePipelineId('baseline')];
+        const qa = bank.pipelines[tracePairOraclePipelineId('qa')];
+        if (!baseline || !qa || bank.cloudTransport) return null;
+        return Object.freeze({ baseline, qa, bankKey: bankKey(bank.reliefSourceCapability, bank.cloudTransport) });
+      },
+      createPrimaryBufferBindGroup(proViews) {
+        return device.createBindGroup({
+          layout: proBufferLayouts.primary,
+          entries: PRO_BUFFER_BINDINGS.primary.map(binding => ({
+            binding,
+            resource: proViews[PRO_BUFFER_VIEW_KEYS[binding]],
+          })),
+        });
       },
       getActivePipelinePreparationStatus() {
         return snapshotActivePipelinePreparation(activeBank.preparationSnapshot, {

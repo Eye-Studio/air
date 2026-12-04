@@ -182,6 +182,9 @@ function captureSceneDiagnostics() {
       reflections: rhi?.getReflectionCompilationStatus?.() ?? null,
       reliefSource: rhi?.getReliefSourceStatus?.() ?? null,
       rocketTraceActorCoordinateQA: rhi?.getRocketTraceActorCoordinateQAReceipt?.() ?? null,
+      rocketTracePairOracle: rhi?.getRocketTracePairOracleReceipt?.() ?? null,
+      rocketTracePairOracleCapture: rhi?.getRocketTracePairOracleCapture?.() ?? null,
+      rocketTracePairOracleStatus: rhi?.getRocketTracePairOracleStatus?.() ?? null,
       gpuTiming: rhi?.getFrameGpuTimingStatus?.() ?? null,
     },
     // Explicit null before RHI exists; one-shot CPU capture only (not relief target prep).
@@ -1865,6 +1868,14 @@ async function initRHI() {
       && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
       && new URLSearchParams(location.search).get('scene') === 'rocket'
       && rocketTraceActorCoordinateQABootQuery === '1'
+      && waterBodies.length === 0 && !forcePrimaryTransmission && cloudLayer.enabled !== true
+      && !(new URLSearchParams(location.search).get('framePerf') === '1'
+        && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1')
+      && !enableStereo && !graphicsCompare.state.enabled,
+    rocketTracePairOracleRoute: rocketMission && framePerfEnabled
+      && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && new URLSearchParams(location.search).get('scene') === 'rocket'
+      && new URLSearchParams(location.search).get('rocketTracePairOracle') === '1'
       && waterBodies.length === 0 && !forcePrimaryTransmission && cloudLayer.enabled !== true
       && !(new URLSearchParams(location.search).get('framePerf') === '1'
         && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1')
