@@ -324,3 +324,11 @@ SDK pair and logged the 235440-byte hit; `glassSolarLighting` was ready in
 ready in 9258 ms. Both reached glass and specular composition readiness.
 Sequential stage timings are not cold-cache, first-frame, or FPS benchmarks.
 No change to unbaked builds, no clean-machine DXC/VC closure, and no publication.
+
+A separate release-package run enabled `AIR_NATIVE_ORBIT_EARLY_PREVIEW=1`
+and `AIR_NATIVE_LAUNCH_TIMING=1`, keeping DXIL and the compiler discovery
+at their packaged defaults. Preview present was 1896 ms; canonical present
+was 18091 ms; embedded glass and both compositions later reached readiness.
+This verifies earlier presentation on this RTX 3060 Ti/DX12 package, not a
+first-canonical-frame speedup, visual parity, or a cold-cache timing. The
+early preview remains opt-in.
