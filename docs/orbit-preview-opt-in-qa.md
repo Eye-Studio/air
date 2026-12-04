@@ -194,3 +194,19 @@ composition readiness.
 This verifies the opt-in stage path, not a cold-cache benchmark, image parity,
 steady-state FPS, Vulkan improvement, or first-frame speedup. The glass stage
 started after the initial canonical frame. No production default was changed.
+
+## Fixed-frame HDR comparison (2026-12-04)
+
+On the same RTX 3060 Ti/DX12, run the debug Jolt lib test
+`gfx::pro_frame::orbit_fixed_frame_gpu_tests::native_orbit_fixed_frame_gpu`
+with `--ignored --exact --nocapture`, first with `AIR_DXIL_EMBED_QA=0`, then
+with `=1`. Keep the same embedded test binary, compiler DLLs and resource root.
+Both runs passed (640x400, time 12.5, 249639 ring pixels); the enabled run
+logged a 640732-byte `glassMain` / `cs_6_7` hit. Uniforms, character uniforms,
+shadow, all four primary buffers and final HDR digests matched across arms.
+HDR SHA-256: `9e9a805ebf4420d7b0a3cb72daeb770933be2ea72a4cb3c478be90f3cc890cfb`.
+Whole-graph medians of 14.60 and 14.51 ms do not establish an FPS improvement.
+
+The current pin includes `-Zi` and `-Od`: an instance without the DEBUG flag
+does not match and falls back to live DXC. A separately verified release pin
+and release-frame comparison are required before considering production use.
