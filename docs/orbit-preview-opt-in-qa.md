@@ -264,3 +264,17 @@ HDR SHA-256: `163e1263769f76b0fe2fdaf340364763b90dab774f3c5fe7ccf5b4cce5a5c203`.
 Whole-graph medians were 14.10 and 14.18 ms, not an FPS improvement.
 Packaged release behavior, alternate driver coverage and default activation
 are still open.
+
+## Optimized Windows executable A/B (2026-12-04)
+
+Cargo reported `opt_level=3`, `debug_assertions=false`, `native-jolt` and
+successful completion for the same `gl-native.exe` in both windowed runs.
+Executable SHA-256: `9ffc0c38370ae7aabc2a7618341cbd6d228db97940306a5ddf40fa7faa34fdb0`.
+Run from outside the source tree with the same existing packaged assets,
+RTX 3060 Ti/DX12, `WGPU_DEBUG=0` and SDK 10.0.26100.0 compiler pair. Only
+`AIR_DXIL_EMBED_QA` differed: on first, off second. The 235440-byte hit
+occurred only when enabled. `glassSolarLighting` was ready in 54 ms enabled
+and 9579 ms disabled; both runs reached `glassCompose` and `specularCompose`.
+These are stage readiness times, not a cold-cache or first-frame benchmark.
+An optimized executable using pre-existing packaged assets is not a new
+standalone installer test. The opt-in remains off by default.
