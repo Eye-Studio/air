@@ -17,15 +17,84 @@ mod orbit_fixed_frame_gpu_tests;
 #[cfg(all(test, feature = "native-jolt"))]
 #[path = "forest_capture_gpu_tests.rs"]
 mod forest_capture_gpu_tests;
+use std::sync::Arc;
+
 use super::{
     pro_image_pass::{ImagePassKind, ProImageBindings, ProImagePass},
     pro_resources,
     pro_trace::{ProTracePass, ProTraceTargets, ProTraceView},
     pro_transport::{ProTransportPass, ProTransportTargets, TransportKind},
     shader_profile::ShaderProfile,
-    shader_progress::ShaderProgress,
+    shader_progress::{ProgressiveLaunchEnv, ProgressiveLaunchPolicy, ShaderProgress},
     uniforms::FrameState,
 };
+
+/// Request-scoped preview pipelines compiled before Direct/Atmosphere on the warmup worker.
+pub struct ProPreviewLaunch {
+    pub profile: ShaderProfile,
+    pub owner: Arc<()>,
+    pub trace: ProTracePass,
+    pub preview: ProImagePass,
+    pub output: ProImagePass,
+}
+
+/// Separate Pro targets for trace → preview → output (no Direct/Atmosphere contamination).
+pub struct ProPreviewTargets {
+    owner: Arc<()>,
+    primary: ProTraceTargets,
+    fx: wgpu::Texture,
+    preview: ProImageBindings,
+    output: ProImageBindings,
+}
+
+impl ProPreviewLaunch {
+    pub fn create_preview_targets(
+        &self,
+        device: &wgpu::Device,
+        scene: &wgpu::Texture,
+        focus: &wgpu::Texture,
+    ) -> Result<ProPreviewTargets, String> {
+        let (width, height) = (scene.width(), scene.height());
+        let primary = self.trace.create_targets(device, width, height)?;
+        let fx = pro_resources::image_with_usage(
+            device,
+            "pro-preview-effects",
+            width,
+            height,
+            wgpu::TextureFormat::Rgba16Float,
+            wgpu::TextureUsages::STORAGE_BINDING | wgpu::TextureUsages::TEXTURE_BINDING,
+        )?;
+        let lit_placeholder = &primary.textures()[3];
+        let preview = self
+            .preview
+            .bind(device, &primary, &[(4, lit_placeholder), (5, &fx)])?;
+        let output = self
+            .output
+            .bind(device, &primary, &[(5, &fx), (6, scene), (7, focus)])?;
+        Ok(ProPreviewTargets {
+            owner: self.owner.clone(),
+            primary,
+            fx,
+            preview,
+            output,
+        })
+    }
+
+    pub fn encode_preview_launch(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &ProPreviewTargets,
+    ) -> Result<(), String> {
+        if !Arc::ptr_eq(&self.owner, &targets.owner) {
+            return Err("Preview targets must match launch owner".into());
+        }
+        self.trace.encode(encoder, view, &targets.primary)?;
+        self.preview.encode(encoder, view, &targets.preview)?;
+        self.output.encode(encoder, view, &targets.output)?;
+        Ok(())
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OptionalKind {
@@ -158,6 +227,7 @@ mod reflection_demand_tests {
         assert!(!off.needs_reflection_pipelines(ShaderProfile::Lab));
         assert!(!off.needs_reflection_pipelines(ShaderProfile::Forest));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDry));
+        assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDryRelief));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldWater));
         frame.render_solver_mode = 1.;
         frame.line_light_count = 0.;
@@ -169,10 +239,80 @@ mod reflection_demand_tests {
     }
 
     #[test]
+    fn preview_contract_uses_effects_layout_slot_five() {
+        let bindings = pro_resources::image_bindings("preview").unwrap();
+        assert_eq!(
+            bindings.iter().map(|b| b.binding).collect::<Vec<_>>(),
+            [0, 1, 2, 3, 4, 5]
+        );
+        assert_eq!(bindings.iter().filter(|b| b.binding == 5).count(), 1);
+        let slot = |binding: u32| {
+            bindings
+                .iter()
+                .find(|b| b.binding == binding)
+                .unwrap_or_else(|| panic!("missing binding {binding}"))
+        };
+        assert_eq!(slot(0).format, wgpu::TextureFormat::Rgba32Float);
+        assert_eq!(slot(0).access, wgpu::StorageTextureAccess::ReadOnly);
+        for binding in 1..=4 {
+            let spec = slot(binding);
+            assert_eq!(spec.format, wgpu::TextureFormat::Rgba16Float, "{binding}");
+            assert_eq!(
+                spec.access,
+                wgpu::StorageTextureAccess::ReadOnly,
+                "{binding}"
+            );
+        }
+        assert_eq!(slot(5).format, wgpu::TextureFormat::Rgba16Float);
+        assert_eq!(slot(5).access, wgpu::StorageTextureAccess::WriteOnly);
+    }
+
+    #[test]
+    fn progressive_queue_orders_preview_before_direct_stages() {
+        let canonical = ShaderProgress::default();
+        ProFrameGraph::queue_progress(
+            ShaderProfile::WorldDry,
+            None,
+            &canonical,
+            ProgressiveLaunchPolicy::DISABLED,
+        )
+        .unwrap();
+        let ids = canonical.rows().into_iter().map(|r| r.id).collect::<Vec<_>>();
+        assert!(!ids.iter().any(|id| id == "preview"));
+        let output = ids.iter().position(|id| id == "output").unwrap();
+        let direct = ids.iter().position(|id| id == "directPrepare").unwrap();
+        assert!(direct < output);
+        let progressive = ShaderProgress::default();
+        let policy = ProgressiveLaunchPolicy::resolve(
+            wgpu::Backend::Dx12,
+            ShaderProfile::WorldDry,
+            true,
+            ProgressiveLaunchEnv::ForceOn,
+        );
+        ProFrameGraph::queue_progress(ShaderProfile::WorldDry, None, &progressive, policy)
+            .unwrap();
+        let ids = progressive
+            .rows()
+            .into_iter()
+            .map(|r| r.id)
+            .collect::<Vec<_>>();
+        let preview = ids.iter().position(|id| id == "preview").unwrap();
+        let output = ids.iter().position(|id| id == "output").unwrap();
+        let direct = ids.iter().position(|id| id == "directPrepare").unwrap();
+        assert!(preview < direct && output < direct);
+        assert_eq!(ids.iter().filter(|id| *id == "output").count(), 1);
+    }
+
+    #[test]
     fn forest_reflection_progress_does_not_queue_unowned_glass() {
         let progress = ShaderProgress::default();
-        ProFrameGraph::queue_progress(ShaderProfile::Forest,
-            Some(OptionalKind::Reflections), &progress).unwrap();
+        ProFrameGraph::queue_progress(
+            ShaderProfile::Forest,
+            Some(OptionalKind::Reflections),
+            &progress,
+            ProgressiveLaunchPolicy::DISABLED,
+        )
+        .unwrap();
         let rows = progress.rows();
         assert!(!rows.iter().any(|r| r.id.starts_with("glass")));
         assert!(rows.iter().any(|r| r.id.starts_with("specular")));
@@ -201,9 +341,11 @@ mod reflection_demand_tests {
     }
 }
 pub struct ProFrameGraph {
-    owner: std::sync::Arc<()>,
+    owner: Arc<()>,
     pub profile: ShaderProfile,
-    pub trace: ProTracePass,
+    progressive_launch: Option<Arc<ProPreviewLaunch>>,
+    trace: Option<ProTracePass>,
+    preview: Option<ProImagePass>,
     direct: ProTransportPass,
     atmosphere: ProImagePass,
     output: ProImagePass,
@@ -214,7 +356,7 @@ pub struct ProFrameGraph {
     revision: u64,
 }
 pub struct ProFrameTargets {
-    owner: std::sync::Arc<()>,
+    owner: Arc<()>,
     pub primary: ProTraceTargets,
     direct: ProTransportTargets,
     _fx: wgpu::Texture,
@@ -270,6 +412,115 @@ struct ReflectionTargets {
     atmosphere_indirect: Option<ProImageBindings>,
 }
 impl ProFrameGraph {
+    pub fn trace(&self) -> &ProTracePass {
+        self.progressive_launch
+            .as_ref()
+            .map(|launch| &launch.trace)
+            .or_else(|| self.trace.as_ref())
+            .expect("Pro graph missing trace pass")
+    }
+
+    async fn compile_trace(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+    ) -> Result<ProTracePass, String> {
+        progress.check_cancelled()?;
+        progress.start("trace");
+        match ProTracePass::new_for_profile(device, profile).await {
+            Ok(pass) => {
+                progress.ready("trace");
+                Ok(pass)
+            }
+            Err(error) => {
+                progress.failed("trace");
+                Err(error)
+            }
+        }
+    }
+
+    pub async fn compile_preview_launch(
+        device: &wgpu::Device,
+        profile: ShaderProfile,
+        progress: &ShaderProgress,
+    ) -> Result<ProPreviewLaunch, String> {
+        let owner = Arc::new(());
+        let trace = Self::compile_trace(device, profile, progress).await?;
+        let preview = ProImagePass::new_reporting_owned(
+            device,
+            profile,
+            ImagePassKind::Preview,
+            progress,
+            owner.clone(),
+        )
+        .await
+        .map_err(|error| {
+            progress.failed("preview");
+            error
+        })?;
+        let output = ProImagePass::new_reporting_owned(
+            device,
+            profile,
+            ImagePassKind::Output,
+            progress,
+            owner.clone(),
+        )
+        .await
+        .map_err(|error| {
+            progress.failed("output");
+            error
+        })?;
+        Ok(ProPreviewLaunch {
+            profile,
+            owner,
+            trace,
+            preview,
+            output,
+        })
+    }
+
+    pub async fn finish_progressive_launch(
+        device: &wgpu::Device,
+        preview: Arc<ProPreviewLaunch>,
+        progress: &ShaderProgress,
+    ) -> Result<Self, String> {
+        progress.check_cancelled()?;
+        let direct = ProTransportPass::new_reporting(
+            device,
+            preview.profile,
+            TransportKind::Direct,
+            progress,
+        )
+        .await?;
+        let atmosphere = ProImagePass::new_reporting_owned(
+            device,
+            preview.profile,
+            ImagePassKind::Atmosphere,
+            progress,
+            preview.owner.clone(),
+        )
+        .await?;
+        Ok(Self {
+            owner: preview.owner.clone(),
+            profile: preview.profile,
+            progressive_launch: Some(preview.clone()),
+            trace: None,
+            preview: Some(preview.preview.clone()),
+            direct,
+            atmosphere,
+            output: preview.output.clone(),
+            reflection: None,
+            glossy: None,
+            indirect: None,
+            dof: None,
+            revision: 0,
+        })
+    }
+
+    pub fn preview_launch(&self) -> Option<Arc<ProPreviewLaunch>> {
+        self.progressive_launch.clone()
+    }
+
     #[cfg(test)]
     pub(crate) fn diagnostic_output_only(
         &self,
@@ -285,6 +536,7 @@ impl ProFrameGraph {
         profile: ShaderProfile,
         progress: &ShaderProgress,
     ) -> Result<Self, String> {
+        progress.check_cancelled()?;
         progress.start("trace");
         let trace = match ProTracePass::new_for_profile(device, profile).await {
             Ok(p) => {
@@ -305,9 +557,11 @@ impl ProFrameGraph {
         let output =
             ProImagePass::new_reporting(device, profile, ImagePassKind::Output, progress).await?;
         Ok(Self {
-            owner: std::sync::Arc::new(()),
+            owner: Arc::new(()),
             profile,
-            trace,
+            progressive_launch: None,
+            trace: Some(trace),
+            preview: None,
             direct,
             atmosphere,
             output,
@@ -322,6 +576,7 @@ impl ProFrameGraph {
         profile: ShaderProfile,
         kind: Option<OptionalKind>,
         progress: &ShaderProgress,
+        policy: ProgressiveLaunchPolicy,
     ) -> Result<(), String> {
         let graphs = match kind {
             None => vec!["direct"],
@@ -335,9 +590,15 @@ impl ProFrameGraph {
             Some(OptionalKind::Glossy) => vec!["glossy"],
             _ => vec![],
         };
+        let progressive = kind.is_none() && policy.compile_progressive_core;
         if kind.is_none() {
             for id in ["textures", "trace"] {
                 progress.queue(id);
+            }
+            if progressive {
+                for id in ["preview", "output"] {
+                    progress.queue(id);
+                }
             }
         }
         for graph in graphs {
@@ -351,7 +612,9 @@ impl ProFrameGraph {
         match kind {
             None => {
                 progress.queue("atmosphere");
-                progress.queue("output");
+                if !progressive {
+                    progress.queue("output");
+                }
             }
             Some(OptionalKind::Indirect) => progress.queue("indirect"),
             Some(OptionalKind::Dof) => progress.queue("outputDof"),
@@ -388,7 +651,7 @@ impl ProFrameGraph {
         focus: &wgpu::Texture,
     ) -> Result<ProFrameTargets, String> {
         let (width, height) = (scene.width(), scene.height());
-        let primary = self.trace.create_targets(device, width, height)?;
+        let primary = self.trace().create_targets(device, width, height)?;
         let direct = self.direct.create_targets(device, &primary, 128)?;
         let fx = pro_resources::image_with_usage(
             device,
@@ -606,7 +869,7 @@ impl ProFrameGraph {
         } else {
             None
         };
-        self.trace.encode(encoder, view, &targets.primary)?;
+        self.trace().encode(encoder, view, &targets.primary)?;
         if let Some(p) = profile {
             p.stamp(encoder, 1);
         }

@@ -498,7 +498,7 @@ impl GpuCtx {
         self.device.push_error_scope(wgpu::ErrorFilter::Validation);
         let captured = self
             .graph
-            .trace
+            .trace()
             .capture_view(&self.device, frame, view, &self.buffers, &self.textures)
             .unwrap();
         let mut targets = self.retained_targets.take().unwrap_or_else(|| {

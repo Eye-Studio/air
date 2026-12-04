@@ -166,7 +166,7 @@ fn native_world_dry_reflection_demand_gpu() {
             }
         }
         let view = graph
-            .trace
+            .trace()
             .capture_view(&device, &frame, &camera, &buffers, &textures)
             .unwrap();
         let mut encoder = device.create_command_encoder(&Default::default());

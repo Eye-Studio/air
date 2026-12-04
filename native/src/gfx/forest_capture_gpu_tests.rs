@@ -151,7 +151,7 @@ fn native_forest_capture_gpu(){
     let scene=pro_resources::image(&device,"forest-capture-scene",WIDTH,HEIGHT,wgpu::TextureFormat::Rgba16Float).unwrap();
     let focus=pro_resources::image(&device,"forest-capture-focus",WIDTH,HEIGHT,wgpu::TextureFormat::Rgba16Float).unwrap();
     let mut targets=graph.create_targets(&device,&scene,&focus).unwrap();
-    let captured=graph.trace.capture_view(&device,&frame,&view,&buffers,&textures).unwrap();
+    let captured=graph.trace().capture_view(&device,&frame,&view,&buffers,&textures).unwrap();
     let mut pins=serde_json::Map::new();
     save(&output,&mut pins,"capture-source.rs.txt",include_str!("forest_capture_gpu_tests.rs").as_bytes());
     save(&output,&mut pins,"forest-scene.json",include_str!(concat!(env!("OUT_DIR"),"/forest-scene.json")).as_bytes());

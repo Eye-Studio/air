@@ -231,7 +231,7 @@ fn native_pro_frame_gpu() {
         cam_up: Some([0.0, 1.0, 0.0]),
     };
     let view = graph
-        .trace
+        .trace()
         .capture_view(&device, &frame, &camera, &buffers, &textures)
         .unwrap();
     let mut encoder = device.create_command_encoder(&Default::default());
@@ -378,7 +378,7 @@ fn native_pro_frame_gpu() {
     let reflected_bytes = read_bytes(&device, &queue, &scene, 8);
     let mut off_frame = FrameState { enable_reflections: 0., previous_camera: None, ..frame };
     off_frame.render_solver_mode = 0.;
-    let off_view = graph.trace.capture_view(&device, &off_frame, &camera, &buffers, &textures).unwrap();
+    let off_view = graph.trace().capture_view(&device, &off_frame, &camera, &buffers, &textures).unwrap();
     let mut encoder = device.create_command_encoder(&Default::default());
     graph.encode(&device, &mut encoder, &off_view, &mut reflected_targets, FrameOptions::default()).unwrap();
     queue.submit([encoder.finish()]);
@@ -399,7 +399,7 @@ fn native_pro_frame_gpu() {
         assert_eq!(read_bytes(&device, &queue, reflected_targets.reflection.as_ref().unwrap().specular.output(), 8), poison_specular,
             "OFF Specular output must remain untouched");
     }
-    let on_view = graph.trace.capture_view(&device, &frame, &camera, &buffers, &textures).unwrap();
+    let on_view = graph.trace().capture_view(&device, &frame, &camera, &buffers, &textures).unwrap();
     let mut encoder = device.create_command_encoder(&Default::default());
     graph.encode(&device, &mut encoder, &on_view, &mut reflected_targets, FrameOptions::from_frame(&frame)).unwrap();
     queue.submit([encoder.finish()]);
@@ -490,7 +490,7 @@ fn native_pro_frame_gpu() {
             0
         };
         let view = graph
-            .trace
+            .trace()
             .capture_view(&device, &f, &v, &actor_buffers, &authored_textures)
             .unwrap();
         let mut encoder = device.create_command_encoder(&Default::default());
@@ -606,7 +606,7 @@ fn native_pro_frame_gpu() {
         ..v
     };
     let captured = graph
-        .trace
+        .trace()
         .capture_view(&device, &f, &moved_view, &actor_buffers, &authored_textures)
         .unwrap();
     let mut encoder = device.create_command_encoder(&Default::default());

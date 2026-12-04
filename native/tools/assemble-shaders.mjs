@@ -337,6 +337,8 @@ const STAGE_CONTRACTS = [
 const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
   'resolve', 'indirect', 'atmosphere', 'output', 'outputDof',
 ]);
+/** Browser progressive preview leaf: profile-only, never in Full atomic lookup or default pass order. */
+const PROFILE_PREVIEW_PASS_ID = 'preview';
 
 const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
 
@@ -470,12 +472,18 @@ for (const profile of NATIVE_PROFILES) {
     return { id: passId, file, entryPoint };
   });
 
+  const previewEntryPoint = atomicPassEntryPoint(PROFILE_PREVIEW_PASS_ID);
+  const previewFile = `${filePrefix}/ray-${PROFILE_PREVIEW_PASS_ID}.wgsl`;
+  writeWgsl(join(outDir, previewFile), manifest.buildRayPassWGSL(ray, PROFILE_PREVIEW_PASS_ID, params));
+  profileSourceFiles.push(previewFile);
+
   profileRecords.push({
     id: profile.id,
     params,
     traceFile: traceRel,
     graphs,
     passes,
+    previewPass: { id: PROFILE_PREVIEW_PASS_ID, file: previewFile, entryPoint: previewEntryPoint },
   });
 }
 

@@ -46,5 +46,6 @@ mod orbital_rib_gpu_tests;
 mod character_line_gpu_tests;
 
 pub use renderer::GpuRenderer;
-pub use ray_init::SceneActors;
+pub use pro_frame::ProPreviewLaunch;
+pub use ray_init::{RayWarmupPoll, RayWarmupPreviewReady, SceneActors};
 pub use shader_progress::ShaderLine;

@@ -15,6 +15,104 @@ mod touch;
 mod ui;
 pub mod world;
 
+/// One-shot native first-scene submit/present markers for opt-in QA (`AIR_NATIVE_LAUNCH_TIMING=1`).
+pub(crate) mod native_launch_timing {
+    use std::time::{Duration, Instant};
+
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum EncodedPresentKind {
+        Preview,
+        Canonical,
+    }
+
+    #[derive(Clone, Debug, PartialEq)]
+    pub enum PresentMarker {
+        PreviewPresent { elapsed_ms: f64 },
+        CanonicalPresent { elapsed_ms: f64 },
+        CanonicalPresentBaseline { elapsed_ms: f64 },
+    }
+
+    #[derive(Default, Debug)]
+    pub struct State {
+        anchor: Option<Instant>,
+        profile_id: Option<String>,
+        preview_logged: bool,
+        canonical_logged: bool,
+        baseline_logged: bool,
+    }
+
+    pub fn diagnostic_enabled() -> bool {
+        matches!(std::env::var("AIR_NATIVE_LAUNCH_TIMING").as_deref(), Ok("1"))
+    }
+
+    impl State {
+        pub fn reset_scene_request(&mut self, profile_id: impl Into<String>) {
+            self.anchor = Some(Instant::now());
+            self.profile_id = Some(profile_id.into());
+            self.preview_logged = false;
+            self.canonical_logged = false;
+            self.baseline_logged = false;
+        }
+
+        pub fn clear(&mut self) {
+            *self = Self::default();
+        }
+
+        pub fn should_record_present(&self, kind: EncodedPresentKind) -> bool {
+            if self.anchor.is_none() || self.profile_id.is_none() {
+                return false;
+            }
+            match kind {
+                EncodedPresentKind::Preview => diagnostic_enabled() && !self.preview_logged,
+                EncodedPresentKind::Canonical => {
+                    if diagnostic_enabled() {
+                        !self.canonical_logged
+                    } else {
+                        !self.baseline_logged
+                    }
+                }
+            }
+        }
+
+        pub fn on_encoded_presented(
+            &mut self,
+            kind: EncodedPresentKind,
+            diagnostic_enabled: bool,
+        ) -> Option<PresentMarker> {
+            let anchor = self.anchor?;
+            let _profile = self.profile_id.as_deref()?;
+            let elapsed_ms = elapsed_ms(anchor.elapsed());
+            match kind {
+                EncodedPresentKind::Preview => {
+                    if !diagnostic_enabled || self.preview_logged {
+                        return None;
+                    }
+                    self.preview_logged = true;
+                    Some(PresentMarker::PreviewPresent { elapsed_ms })
+                }
+                EncodedPresentKind::Canonical => {
+                    if diagnostic_enabled {
+                        if self.canonical_logged {
+                            return None;
+                        }
+                        self.canonical_logged = true;
+                        Some(PresentMarker::CanonicalPresent { elapsed_ms })
+                    } else if self.baseline_logged {
+                        None
+                    } else {
+                        self.baseline_logged = true;
+                        Some(PresentMarker::CanonicalPresentBaseline { elapsed_ms })
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn elapsed_ms(duration: Duration) -> f64 {
+        duration.as_secs_f64() * 1000.0
+    }
+}
+
 #[cfg(all(test, feature = "native-jolt"))]
 #[path = "scene/rocket_contact_tests.rs"]
 mod rocket_contact_tests;
@@ -60,6 +158,10 @@ struct App {
     fps_samples: f32,
     last_speed: f64,
     pending_scene: Option<GameSceneKind>,
+    /// Scene admitted during warmup; retained for loading preview frames (not rebuilt each redraw).
+    loading_scene: Option<ActiveScene>,
+    /// Static planet backdrop for the scene menu when no gameplay scene is mounted.
+    menu_backdrop: Option<ActiveScene>,
     /// Desktop `--scene` request; applied once after the first GPU surface is ready.
     startup_scene: Option<GameSceneKind>,
     loading_started: Option<Instant>,
@@ -95,6 +197,8 @@ impl App {
             fps_samples: 0.0,
             last_speed: 0.0,
             pending_scene: None,
+            loading_scene: None,
+            menu_backdrop: None,
             startup_scene,
             loading_started: None,
             player: None,
@@ -123,12 +227,14 @@ impl App {
                 self.return_to_menu();
                 return;
             }
+            gpu.begin_scene_launch_timing();
             if gpu.is_ray_ready() {
                 self.finish_enter_scene(kind);
                 return;
             }
             gpu.start_ray_warmup();
         }
+        self.loading_scene = Some(scene);
         self.pending_scene = Some(kind);
         self.loading_started = Some(Instant::now());
         self.mode = AppMode::Loading;
@@ -181,6 +287,7 @@ impl App {
         self.scene = Some(scene);
         self.mode = AppMode::Playing;
         self.pending_scene = None;
+        self.loading_scene = None;
         self.loading_started = None;
     }
 
@@ -210,6 +317,7 @@ impl App {
         self.mode = AppMode::SceneMenu;
         self.settings_open = false;
         self.pending_scene = None;
+        self.loading_scene = None;
         self.loading_started = None;
         self.input.release_pointer_lock();
     }
@@ -602,14 +710,30 @@ impl App {
                 log::error!("render error: {err}");
             }
         } else if let (Some(gpu), Some(ui)) = (self.gpu.as_mut(), self.ui.as_mut()) {
-            let dummy = ActiveScene::new(GameSceneKind::Planet);
-            let camera = Camera::at_planet_spawn(dummy.render_origin());
+            if self.mode == AppMode::Loading && self.loading_scene.is_none() {
+                if let Some(kind) = self.pending_scene {
+                    self.loading_scene = Some(ActiveScene::new(kind));
+                }
+            }
+            if self.menu_backdrop.is_none() {
+                self.menu_backdrop = Some(ActiveScene::new(GameSceneKind::Planet));
+            }
             let mode = self.mode;
+            let menu_backdrop = self.menu_backdrop.as_ref().expect("menu backdrop");
+            let scene_for_frame = if mode == AppMode::Loading {
+                self.loading_scene.as_ref().unwrap_or(menu_backdrop)
+            } else {
+                menu_backdrop
+            };
+            let camera = match mode {
+                AppMode::Loading => scene_for_frame.default_camera(),
+                _ => Camera::at_planet_spawn(scene_for_frame.render_origin()),
+            };
             if let Err(err) = gpu.render(
                 ui,
                 elapsed,
                 &camera,
-                &dummy,
+                scene_for_frame,
                 &settings,
                 false,
                 None,
@@ -912,6 +1036,71 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
 }
 
 #[cfg(test)]
+mod native_launch_timing_tests {
+    use super::native_launch_timing::{
+        diagnostic_enabled, elapsed_ms, EncodedPresentKind, PresentMarker, State,
+    };
+    use std::time::Duration;
+
+    #[test]
+    fn preview_and_canonical_are_one_shot_per_scene_request() {
+        let mut state = State::default();
+        state.reset_scene_request("world-dry");
+        let on = true;
+        assert!(matches!(
+            state.on_encoded_presented(EncodedPresentKind::Preview, on),
+            Some(PresentMarker::PreviewPresent { .. })
+        ));
+        assert!(state.on_encoded_presented(EncodedPresentKind::Preview, on).is_none());
+        assert!(matches!(
+            state.on_encoded_presented(EncodedPresentKind::Canonical, on),
+            Some(PresentMarker::CanonicalPresent { .. })
+        ));
+        assert!(state.on_encoded_presented(EncodedPresentKind::Canonical, on).is_none());
+    }
+
+    #[test]
+    fn flag_off_emits_baseline_canonical_only() {
+        let mut state = State::default();
+        state.reset_scene_request("world-dry");
+        assert!(state
+            .on_encoded_presented(EncodedPresentKind::Preview, false)
+            .is_none());
+        assert!(matches!(
+            state.on_encoded_presented(EncodedPresentKind::Canonical, false),
+            Some(PresentMarker::CanonicalPresentBaseline { .. })
+        ));
+        assert!(state
+            .on_encoded_presented(EncodedPresentKind::Canonical, false)
+            .is_none());
+    }
+
+    #[test]
+    fn cancel_clears_pending_markers() {
+        let mut state = State::default();
+        state.reset_scene_request("lab");
+        state.clear();
+        assert!(state
+            .on_encoded_presented(EncodedPresentKind::Canonical, true)
+            .is_none());
+    }
+
+    #[test]
+    fn elapsed_ms_matches_seconds_scale() {
+        assert!((elapsed_ms(Duration::from_millis(250)) - 250.0).abs() < 0.001);
+    }
+
+    #[test]
+    fn diagnostic_env_is_opt_in() {
+        std::env::remove_var("AIR_NATIVE_LAUNCH_TIMING");
+        assert!(!diagnostic_enabled());
+        std::env::set_var("AIR_NATIVE_LAUNCH_TIMING", "1");
+        assert!(diagnostic_enabled());
+        std::env::remove_var("AIR_NATIVE_LAUNCH_TIMING");
+    }
+}
+
+#[cfg(test)]
 mod host_lifecycle_tests {
     use super::*;
 
@@ -969,5 +1158,17 @@ mod host_lifecycle_tests {
         assert!(app.window.is_none() && app.gpu.is_none() && app.ui.is_none());
         assert!(app.mode == AppMode::SceneMenu);
         assert!(app.scene.is_none() && app.player.is_none() && app.rocket.is_none());
+    }
+
+    #[test]
+    fn return_to_menu_clears_retained_loading_preview_scene() {
+        let mut app = App::new(None);
+        app.mode = AppMode::Loading;
+        app.pending_scene = Some(GameSceneKind::Orbit);
+        app.loading_scene = Some(ActiveScene::new(GameSceneKind::Orbit));
+        app.return_to_menu();
+        assert!(app.loading_scene.is_none());
+        assert!(app.pending_scene.is_none());
+        assert!(app.mode == AppMode::SceneMenu);
     }
 }
