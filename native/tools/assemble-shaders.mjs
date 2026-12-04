@@ -296,7 +296,7 @@ if (typeof characterSurface !== 'string' || !characterSurface) {
 writeFileSync(join(outDir, 'character.wgsl'), characterSurface);
 writeFileSync(join(outDir, 'rigid-pro.wgsl'), RIGID_PRO_SURFACE_WGSL);
 writeFileSync(join(outDir, 'local-fog-compose.wgsl'), createLocalFogComposeWGSL({preparedView:true}));
-writeFileSync(join(outDir, 'rocket-plume.wgsl'), createRocketPlumeWGSL({metricDepth:true}));
+writeFileSync(join(outDir, 'rocket-plume.wgsl'), createRocketPlumeWGSL({metricDepth:true,litSmoke:true}));
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'post-tiles.wgsl'), ctx.window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL());
 writeFileSync(join(outDir, 'blit.wgsl'), blitWgsl);

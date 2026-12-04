@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {readFileSync} from 'node:fs';
 import init,{RocketPlumeState} from '../assets/physics/rocket-flight/rocket-flight.js';
 import {createRocketPlumeKernel} from '../engine/effects/rocket-plume-kernel.mjs';
 import {createRocketPlumeWGSL} from '../shaders/webgpu/rocket-plume.mjs';
@@ -68,8 +69,15 @@ test('persistent shared smoke coarsens at192 kernels, keeps growing and survives
 });
 test('lit smoke shader uses Beer extinction through a sphere chord without new bindings or loops',()=>{
  const source=createRocketPlumeWGSL({metricDepth:true,litSmoke:true});
- assert.match(source,/-log\(max\(1.0 - in.colorOpacity.a/);assert.match(source,/1.0 - exp\(-tau \* chord \* lobes\)/);
+assert.match(source,/-log\(max\(1.0 - in.colorOpacity.a/);assert.match(source,/1.0 - exp\(-tau \* chord \* lobes\)/);
  assert.match(source,/sqrt\(max\(1.0 - r2, 0.0\)\)/);assert.doesNotMatch(source,/\b(for|loop|while)\b/);
  assert.equal((source.match(/@group\(0\)/g)||[]).length,2);
  assert.throws(()=>createRocketPlumeWGSL({litSmoke:1}),/litSmoke/);
+});
+test('native shader assembly exports metric depth plume with litSmoke for shared HDR smoke',()=>{
+ const assembler=readFileSync(new URL('../native/tools/assemble-shaders.mjs',import.meta.url),'utf8').replaceAll('\r\n','\n');
+ assert.match(assembler,/createRocketPlumeWGSL\(\{metricDepth:true,litSmoke:true\}\)/);
+ const plumePass=readFileSync(new URL('../native/src/gfx/rocket_plume.rs',import.meta.url),'utf8').replaceAll('\r\n','\n');
+ assert.match(plumePass,/include_str!\("\.\.\/\.\.\/shaders\/generated\/rocket-plume\.wgsl"\)/);
+ assert.match(createRocketPlumeWGSL({metricDepth:true,litSmoke:true}),/-log\(max\(1.0 - in.colorOpacity.a/);
 });

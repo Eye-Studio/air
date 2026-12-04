@@ -1,5 +1,47 @@
 use super::*;
 
+fn valid_plume_camera() -> [f32; 24] {
+    let mut camera = [0f32; 24];
+    camera[0] = 1.;
+    camera[5] = 1.;
+    camera[10] = 0.1;
+    camera[15] = 1.;
+    camera[16] = 1.;
+    camera[21] = 1.;
+    camera
+}
+
+fn smoke_particle(rgb: [f32; 3]) -> [f32; 12] {
+    [0., 0., 5., 0.5, rgb[0], rgb[1], rgb[2], 0.8, 1., 0., 0., 0.]
+}
+
+#[test]
+fn validate_frame_smoke_hdr_rgb_bounds() {
+    let camera = valid_plume_camera();
+    for rgb in [[2., 2., 2.], [65504., 0.5, 1.], [1., 65504., 65504.]] {
+        let frame = PlumeFrame {
+            camera,
+            particles: vec![smoke_particle(rgb)],
+        };
+        validate_frame(&frame).unwrap_or_else(|e| panic!("valid smoke HDR {rgb:?}: {e}"));
+    }
+    for (rgb, label) in [
+        ([-0.01, 0.5, 0.5], "negative"),
+        ([f32::NAN, 1., 1.], "nonfinite"),
+        ([65505., 1., 1.], "above max"),
+    ] {
+        let frame = PlumeFrame {
+            camera,
+            particles: vec![smoke_particle(rgb)],
+        };
+        assert_eq!(
+            validate_frame(&frame),
+            Err("Invalid plume particle".into()),
+            "{label}"
+        );
+    }
+}
+
 #[test]
 fn plume_state_matches_actual_js_reference() {
     let script = r#"import {createRocketPlumeState} from './engine/effects/rocket-plume-state.mjs';

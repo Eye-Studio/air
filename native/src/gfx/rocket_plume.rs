@@ -205,7 +205,7 @@ fn validate_frame(frame: &PlumeFrame) -> Result<(), String> {
         return Err("Invalid plume camera basis".into());
     }
     for p in &frame.particles {
-        let max_color = if p[8] == 0. { 65504. } else { 1. };
+        let max_color = 65504.;
         if p.iter().any(|v| !v.is_finite())
             || p[..3].iter().any(|v| v.abs() > 1e7)
             || p[3] <= 0.
