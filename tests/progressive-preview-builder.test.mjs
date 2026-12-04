@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const assembleScript = join(root, 'native/tools/assemble-shaders.mjs');
 
 const { ray, manifest } = await loadRayTransport('direct');
 const context = { window: {} }; vm.createContext(context);
@@ -102,4 +107,49 @@ test('actual preview leaf validates with Naga (not GPU/image acceptance)', { ski
 });
 test('preview shader provenance', t => {
   t.diagnostic(`preview SHA256 ${createHash('sha256').update(source).digest('hex')}; ${Buffer.byteLength(source)} bytes`);
+});
+
+function assembleProfiles() {
+  const outDir = mkdtempSync(join(tmpdir(), 'air-native-preview-export-'));
+  const result = spawnSync(process.execPath, [assembleScript, '--out-dir', outDir], {
+    cwd: root, encoding: 'utf8', windowsHide: true, timeout: 180000,
+  });
+  assert.equal(result.status, 0, `${result.stderr || ''}${result.stdout || ''}`);
+  return outDir;
+}
+
+test('native profile assembler exports canonical preview per scene profile without changing graph or startup orders', () => {
+  const outDir = assembleProfiles();
+  try {
+    const catalog = JSON.parse(readFileSync(join(outDir, 'ray-native-profiles.json'), 'utf8'));
+    const atomic = JSON.parse(readFileSync(join(outDir, 'ray-atomic-manifest.json'), 'utf8'));
+    const staged = JSON.parse(readFileSync(join(outDir, 'ray-staged-manifest.json'), 'utf8'));
+    const contracts = JSON.parse(readFileSync(join(outDir, 'ray-resource-contract.json'), 'utf8'));
+    assert.deepEqual(atomic.passes.map((p) => p.id),
+      ['resolve', 'indirect', 'atmosphere', 'output', 'outputDof']);
+    assert.deepEqual(staged.graphs.map((g) => g.id), ['direct', 'glass', 'specular', 'glossy']);
+    assert.deepEqual(Array.from(manifest.PRO_RENDER_CORE_ORDER), ['trace', 'direct', 'resolve', 'output']);
+    assert.ok(!manifest.PRO_RENDER_PASS_ORDER.includes('preview'));
+    assert.equal(contracts.passLayouts.preview, 'effects');
+    for (const profile of catalog.profiles) {
+      assert.equal(profile.passes.length, 5);
+      const preview = profile.previewPass;
+      assert.equal(preview.id, 'preview');
+      assert.equal(preview.entryPoint, 'previewMain');
+      assert.equal(preview.file, `ray-profiles/${profile.id}/ray-preview.wgsl`);
+      const exported = readFileSync(join(outDir, preview.file), 'utf8');
+      const canonical = manifest.buildRayPassWGSL(ray, 'preview', profile.params);
+      assert.equal(exported, canonical);
+      assert.equal(selector.selectStageModuleSource(exported, 'previewMain'), canonical);
+    }
+    const sourcesRs = readFileSync(join(outDir, 'ray-native-profiles.rs'), 'utf8');
+    assert.match(sourcesRs, /ray-profiles\/world-dry\/ray-preview\.wgsl/);
+    const proImage = readFileSync(join(root, 'native/src/gfx/pro_image_pass.rs'), 'utf8');
+    assert.match(proImage, /Preview,\s*\n\s*Indirect/);
+    assert.match(proImage, /Self::Preview => "preview"/);
+    const proFrame = readFileSync(join(root, 'native/src/gfx/pro_frame.rs'), 'utf8');
+    assert.doesNotMatch(proFrame, /ImagePassKind::Preview/);
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
+  }
 });
