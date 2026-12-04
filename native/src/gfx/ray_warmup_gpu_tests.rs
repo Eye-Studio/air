@@ -314,25 +314,9 @@ fn dispatch_progressive_preview_launch(
     bytes
 }
 
-struct ProgressiveLaunchEnv;
-
-impl ProgressiveLaunchEnv {
-    fn new() -> Self {
-        std::env::set_var("AIR_NATIVE_PROGRESSIVE_LAUNCH", "1");
-        Self
-    }
-}
-
-impl Drop for ProgressiveLaunchEnv {
-    fn drop(&mut self) {
-        std::env::remove_var("AIR_NATIVE_PROGRESSIVE_LAUNCH");
-    }
-}
-
 #[test]
 #[ignore = "Real GPU progressive preview Trace->Preview->Output; AIR_GPU_BACKEND=vulkan or dx12"]
 fn progressive_preview_launch_gpu() {
-    let _env = ProgressiveLaunchEnv::new();
     let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
         Ok("vulkan") => wgpu::Backends::VULKAN,
         Ok("dx12") => wgpu::Backends::DX12,
@@ -361,10 +345,23 @@ fn progressive_preview_launch_gpu() {
         profile: ShaderProfile::WorldDry,
         actors: SceneActors::None,
     };
+    let progressive = crate::gfx::shader_progress::ProgressiveLaunchPolicy::resolve(
+        adapter.get_info().backend,
+        request.profile,
+        super::ordinary_world_dry_earth_or_rocket(request),
+        crate::gfx::shader_progress::ProgressiveLaunchEnv::ForceOn,
+    );
     let progress = ShaderProgress::default();
-    request.queue_progress(&progress).unwrap();
+    request.queue_progress(&progress, progressive).unwrap();
     let started = Instant::now();
-    let mut state = spawn_ray_warmup(device.clone(), queue.clone(), request, 32, progress.clone());
+    let mut state = spawn_ray_warmup(
+        device.clone(),
+        queue.clone(),
+        request,
+        32,
+        progress.clone(),
+        progressive,
+    );
     let mut dispatched = false;
     loop {
         match poll_ray_warmup(&mut state) {
@@ -453,10 +450,21 @@ fn actorless_native_warmup_gpu() {
             actors,
         };
         let progress = ShaderProgress::default();
-        request.queue_progress(&progress).unwrap();
+        request
+            .queue_progress(
+                &progress,
+                crate::gfx::shader_progress::ProgressiveLaunchPolicy::DISABLED,
+            )
+            .unwrap();
         let started = Instant::now();
-        let mut state =
-            spawn_ray_warmup(device.clone(), queue.clone(), request, 32, progress.clone());
+        let mut state = spawn_ray_warmup(
+            device.clone(),
+            queue.clone(),
+            request,
+            32,
+            progress.clone(),
+            crate::gfx::shader_progress::ProgressiveLaunchPolicy::DISABLED,
+        );
         let ready = loop {
             match poll_ray_warmup(&mut state) {
                 Some(RayWarmupPoll::Preview(_)) => {}

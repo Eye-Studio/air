@@ -13,9 +13,10 @@ use super::pro_frame::{
 };
 use super::pro_transport::ProTransportPass;
 use super::shader_profile::ShaderProfile;
-use super::shader_progress::{ShaderLine, ShaderProgress};
+use super::shader_progress::{ProgressiveLaunchPolicy, ShaderLine, ShaderProgress};
 use crate::gfx::ray_init::{
-    poll_ray_warmup, spawn_ray_warmup, RayWarmupPoll, RayWarmupState, SceneActors, WarmupRequest,
+    poll_ray_warmup, resolve_progressive_launch_policy, spawn_ray_warmup, RayWarmupPoll,
+    RayWarmupState, SceneActors, WarmupRequest,
 };
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
@@ -31,6 +32,7 @@ pub struct GpuRenderer {
     queue: wgpu::Queue,
     config: wgpu::SurfaceConfiguration,
     backend_name: String,
+    resolved_backend: wgpu::Backend,
     adapter_name: String,
 
     scene_buffers: SceneBuffers,
@@ -38,6 +40,7 @@ pub struct GpuRenderer {
     graph: Option<ProFrameGraph>,
     graph_targets: Option<ProFrameTargets>,
     requested_warmup: WarmupRequest,
+    progressive_launch_policy: ProgressiveLaunchPolicy,
     ready_warmup: Option<WarmupRequest>,
     queued_warmup: bool,
     progress: ShaderProgress,
@@ -98,9 +101,10 @@ impl GpuRenderer {
             .await
             .ok_or_else(|| "no compatible GPU adapter".to_string())?;
 
-        let backend_name = format!("{:?}", adapter.get_info().backend);
+        let resolved_backend = adapter.get_info().backend;
+        let backend_name = format!("{:?}", resolved_backend);
         let adapter_name = adapter.get_info().name.clone();
-        if adapter.get_info().backend == wgpu::Backend::Dx12 {
+        if resolved_backend == wgpu::Backend::Dx12 {
             if let Some(note) = setup.compiler_note {
                 if setup.legacy_fallback {
                     log::warn!("DX12 compiler: {note}");
@@ -186,6 +190,12 @@ impl GpuRenderer {
         if super::frame_profile::requested() {
             log::info!("frame-profile enabled={}", frame_profile.is_some());
         }
+        let requested_warmup = WarmupRequest {
+            profile: ShaderProfile::WorldDry,
+            actors: SceneActors::Astronaut,
+        };
+        let progressive_launch_policy =
+            resolve_progressive_launch_policy(resolved_backend, requested_warmup);
         let renderer = Self {
             window,
             surface,
@@ -193,15 +203,14 @@ impl GpuRenderer {
             queue,
             config,
             backend_name,
+            resolved_backend,
             adapter_name,
             scene_buffers,
             scene_textures,
             graph: None,
             graph_targets: None,
-            requested_warmup: WarmupRequest {
-                profile: ShaderProfile::WorldDry,
-                actors: SceneActors::Astronaut,
-            },
+            requested_warmup,
+            progressive_launch_policy,
             ready_warmup: None,
             queued_warmup: false,
             progress: ShaderProgress::default(),
@@ -264,7 +273,10 @@ impl GpuRenderer {
         self.queued_warmup = false;
         self.preview_session = None;
         self.progress = ShaderProgress::default();
-        if let Err(error) = self.requested_warmup.queue_progress(&self.progress) {
+        if let Err(error) = self
+            .requested_warmup
+            .queue_progress(&self.progress, self.progressive_launch_policy)
+        {
             self.ray_warmup = RayWarmupState::Failed(error);
             return;
         }
@@ -278,6 +290,7 @@ impl GpuRenderer {
             self.requested_warmup,
             self.max_texture_dim,
             self.progress.clone(),
+            self.progressive_launch_policy,
         );
     }
 
@@ -419,7 +432,7 @@ impl GpuRenderer {
     pub fn progressive_preview_active(&self) -> bool {
         self.preview_session.as_ref().is_some_and(|session| {
             session.request == self.requested_warmup
-                && ProFrameGraph::progressive_preview_display_eligible(self.requested_warmup.profile)
+                && self.progressive_launch_policy.display_progressive_preview
                 && !self.is_ray_ready()
         })
     }
@@ -472,7 +485,12 @@ impl GpuRenderer {
         let profile = graph.profile;
         let request = self.requested_warmup;
         self.progress.resume();
-        if let Err(error) = ProFrameGraph::queue_progress(profile, Some(kind), &self.progress) {
+        if let Err(error) = ProFrameGraph::queue_progress(
+            profile,
+            Some(kind),
+            &self.progress,
+            ProgressiveLaunchPolicy::DISABLED,
+        ) {
             self.optional_failures.push((kind, error));
             return;
         }
@@ -582,6 +600,8 @@ impl GpuRenderer {
         };
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
+        self.progressive_launch_policy =
+            resolve_progressive_launch_policy(self.resolved_backend, request);
         if request != self.requested_warmup {
             self.progress.cancel_pending();
             self.requested_warmup = request;

@@ -25,7 +25,7 @@ use super::{
     pro_trace::{ProTracePass, ProTraceTargets, ProTraceView},
     pro_transport::{ProTransportPass, ProTransportTargets, TransportKind},
     shader_profile::ShaderProfile,
-    shader_progress::ShaderProgress,
+    shader_progress::{ProgressiveLaunchEnv, ProgressiveLaunchPolicy, ShaderProgress},
     uniforms::FrameState,
 };
 
@@ -268,56 +268,29 @@ mod reflection_demand_tests {
     }
 
     #[test]
-    fn progressive_preview_display_requires_windows_mono_opt_in() {
-        assert!(!ProFrameGraph::progressive_preview_display_eligible_with(
-            ShaderProfile::WorldDry,
-            true,
-            false,
-        ));
-        assert!(ProFrameGraph::progressive_preview_display_eligible_with(
-            ShaderProfile::WorldDry,
-            true,
-            true,
-        ));
-        assert!(!ProFrameGraph::progressive_preview_display_eligible_with(
-            ShaderProfile::WorldDryRelief,
-            true,
-            true,
-        ));
-    }
-
-    #[test]
-    fn progressive_launch_eligibility_requires_opt_in_and_dry_mono_profile() {
-        assert!(!ProFrameGraph::progressive_launch_eligible_with(
-            ShaderProfile::WorldDry,
-            false,
-        ));
-        assert!(!ProFrameGraph::progressive_launch_eligible_with(
-            ShaderProfile::Full,
-            true,
-        ));
-        assert!(!ProFrameGraph::progressive_launch_eligible_with(
-            ShaderProfile::WorldDryRelief,
-            true,
-        ));
-        assert!(ProFrameGraph::progressive_launch_eligible_with(
-            ShaderProfile::WorldDry,
-            true,
-        ));
-    }
-
-    #[test]
     fn progressive_queue_orders_preview_before_direct_stages() {
         let canonical = ShaderProgress::default();
-        ProFrameGraph::queue_progress(ShaderProfile::WorldDry, None, &canonical).unwrap();
+        ProFrameGraph::queue_progress(
+            ShaderProfile::WorldDry,
+            None,
+            &canonical,
+            ProgressiveLaunchPolicy::DISABLED,
+        )
+        .unwrap();
         let ids = canonical.rows().into_iter().map(|r| r.id).collect::<Vec<_>>();
         assert!(!ids.iter().any(|id| id == "preview"));
         let output = ids.iter().position(|id| id == "output").unwrap();
         let direct = ids.iter().position(|id| id == "directPrepare").unwrap();
         assert!(direct < output);
-        std::env::set_var("AIR_NATIVE_PROGRESSIVE_LAUNCH", "1");
         let progressive = ShaderProgress::default();
-        ProFrameGraph::queue_progress(ShaderProfile::WorldDry, None, &progressive).unwrap();
+        let policy = ProgressiveLaunchPolicy::resolve(
+            wgpu::Backend::Dx12,
+            ShaderProfile::WorldDry,
+            true,
+            ProgressiveLaunchEnv::ForceOn,
+        );
+        ProFrameGraph::queue_progress(ShaderProfile::WorldDry, None, &progressive, policy)
+            .unwrap();
         let ids = progressive
             .rows()
             .into_iter()
@@ -328,14 +301,18 @@ mod reflection_demand_tests {
         let direct = ids.iter().position(|id| id == "directPrepare").unwrap();
         assert!(preview < direct && output < direct);
         assert_eq!(ids.iter().filter(|id| *id == "output").count(), 1);
-        std::env::remove_var("AIR_NATIVE_PROGRESSIVE_LAUNCH");
     }
 
     #[test]
     fn forest_reflection_progress_does_not_queue_unowned_glass() {
         let progress = ShaderProgress::default();
-        ProFrameGraph::queue_progress(ShaderProfile::Forest,
-            Some(OptionalKind::Reflections), &progress).unwrap();
+        ProFrameGraph::queue_progress(
+            ShaderProfile::Forest,
+            Some(OptionalKind::Reflections),
+            &progress,
+            ProgressiveLaunchPolicy::DISABLED,
+        )
+        .unwrap();
         let rows = progress.rows();
         assert!(!rows.iter().any(|r| r.id.starts_with("glass")));
         assert!(rows.iter().any(|r| r.id.starts_with("specular")));
@@ -435,50 +412,12 @@ struct ReflectionTargets {
     atmosphere_indirect: Option<ProImageBindings>,
 }
 impl ProFrameGraph {
-    pub fn progressive_launch_opt_in() -> bool {
-        std::env::var("AIR_NATIVE_PROGRESSIVE_LAUNCH")
-            .ok()
-            .as_deref()
-            == Some("1")
-    }
-
-    pub fn progressive_preview_display_eligible(profile: ShaderProfile) -> bool {
-        cfg!(target_os = "windows") && Self::progressive_launch_eligible(profile)
-    }
-
-    #[cfg(test)]
-    pub(crate) fn progressive_preview_display_eligible_with(
-        profile: ShaderProfile,
-        opt_in: bool,
-        windows: bool,
-    ) -> bool {
-        windows && Self::progressive_launch_eligible_with(profile, opt_in)
-    }
-
     pub fn trace(&self) -> &ProTracePass {
         self.progressive_launch
             .as_ref()
             .map(|launch| &launch.trace)
             .or_else(|| self.trace.as_ref())
             .expect("Pro graph missing trace pass")
-    }
-
-    pub fn progressive_launch_eligible(profile: ShaderProfile) -> bool {
-        if !Self::progressive_launch_opt_in() {
-            return false;
-        }
-        matches!(profile, ShaderProfile::WorldDry)
-    }
-
-    #[cfg(test)]
-    pub(crate) fn progressive_launch_eligible_with(
-        profile: ShaderProfile,
-        opt_in: bool,
-    ) -> bool {
-        if !opt_in {
-            return false;
-        }
-        matches!(profile, ShaderProfile::WorldDry)
     }
 
     async fn compile_trace(
@@ -637,6 +576,7 @@ impl ProFrameGraph {
         profile: ShaderProfile,
         kind: Option<OptionalKind>,
         progress: &ShaderProgress,
+        policy: ProgressiveLaunchPolicy,
     ) -> Result<(), String> {
         let graphs = match kind {
             None => vec!["direct"],
@@ -650,7 +590,7 @@ impl ProFrameGraph {
             Some(OptionalKind::Glossy) => vec!["glossy"],
             _ => vec![],
         };
-        let progressive = kind.is_none() && Self::progressive_launch_eligible(profile);
+        let progressive = kind.is_none() && policy.compile_progressive_core;
         if kind.is_none() {
             for id in ["textures", "trace"] {
                 progress.queue(id);
