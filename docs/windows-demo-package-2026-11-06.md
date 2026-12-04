@@ -61,6 +61,35 @@ JPEG-only closure, or `--orbit-derivatives-dir <absolute-export-dir>` to stage
 from a verified QA export instead of the pinned tree. See
 `docs/orbit-windows-demo-png-package-2026-11-29.md`.
 
+## Packaged Rocket Startup QA (revision bd57943)
+
+Bounded verification batch for an optimized release `native-jolt` build at source
+revision `bd57943`. Staging produced **24** packaged files totaling **109 485 696**
+bytes; every `package-manifest.json` entry size and SHA-256 matched copied bytes.
+**29** Node packaging and PE/import-policy tests passed (demo package, staging,
+runtime-asset inventory, Windows PE dependencies, runtime policy, Orbit derivative
+package helpers).
+
+Runtime gate (single local session, not publication): launch packaged `GROUND.exe`
+with `--scene rocket` from an unrelated working directory, without
+`AIR_RESOURCE_ROOT` or other asset overrides, on an RTX 3060 Ti with opt-in
+`AIR_NATIVE_LAUNCH_TIMING=1`. Markers are first successful encode +
+`queue.submit` + window `present` from `begin_scene_load`, not shader-ready HUD,
+loading overlay clear, or monitor scanout.
+
+| Backend | Preview present | Canonical present | Notes |
+| --- | --- | --- | --- |
+| DX12 | 1.548 s | 11.000 s | Progressive preview observed before canonical |
+| Vulkan | — | 9.843 s | No preview present on this run |
+
+Both backends loaded packaged Orbit PNG derivative manifest pins (ground/night hits);
+this is pin/manifest acceptance from the staged tree, not ABBA/FPS or a visual
+image gate. PE import audit on the staged executable still lists dynamic CRT
+`msvcp140.dll`, `vcruntime140.dll`, and `vcruntime140_1.dll`. Dynamically loaded
+DXC/validator pairs are not bundled; clean-machine install, redistribution rights,
+store readiness, signing, and publish were **not** verified. `publicationReady`
+remains **false** in the manifest policy.
+
 ## Acceptance Limits
 
 Initial pure policy/parser tests21PASS; independent worker's five real-filesystem
@@ -70,6 +99,11 @@ execute fake binaries. Runtime/game GPU/FPS/input/lifecycle and clean-machine
 launch remain separate gates. publicationReady remains false, including in the
 actual manifest. Rights for the astronaut/rocket and runtime DLL distribution
 need explicit closure. Steam/VK Play/PlayStation readiness is not inferred.
+
+Revision **bd57943** adds the table above: one Rocket startup timing session per
+backend plus full manifest hash closure at the larger default Orbit-PNG-inclusive
+package size. It does not replace broader GPU gameplay, input, lifecycle, or
+installed-package acceptance.
 
 Full bounded Node suite:3028total/2970PASS/58opt-inSKIP/0FAIL,71994.9392ms.
 Serialized with Cargo; no GPU test/device or extra browser window used.

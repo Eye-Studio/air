@@ -159,6 +159,17 @@ still not GPU execution.
 
 # Air Render Validation
 
+Packaged Windows Rocket startup (revision bd57943):
+docs/windows-demo-package-2026-11-06.md § Packaged Rocket Startup QA.
+Optimized release native-jolt staging: 24 files / 109 485 696 B, manifest hashes
+matched, 29 packaging+import tests PASS. Unrelated cwd launch without
+`AIR_RESOURCE_ROOT`; RTX 3060 Ti, `AIR_NATIVE_LAUNCH_TIMING=1`, `--scene rocket`:
+DX12 preview-present 1.548 s / canonical-present 11.000 s; Vulkan
+canonical-present 9.843 s only (no preview). Packaged Orbit PNG manifest hits on
+both backends. Submit/present is to the window surface, not display scanout.
+Dynamic CRT imports msvcp140/vcruntime140/vcruntime140_1 remain; DXC pair not
+bundled. Clean-machine/store rights unverified; publicationReady false; no publish.
+
 Normal Windows Orbit PNG demo packaging (2026-11-30):
 ../../docs/orbit-windows-demo-png-package-2026-11-29.md.
 Default `tools/native-demo-package.mjs` stages verified pins from
