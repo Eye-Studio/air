@@ -371,7 +371,30 @@ test('default scheduling keeps leased point-pair trace behind the active optiona
   await api.stopCompilation();
 });
 
-test('rocket relief compile fairness QA interleaves leased point-pair trace between reflection compiler leaves', async () => {
+test('rocket relief compile fairness skips cancelled queued point-pair lease at fairness selection', async () => {
+  const f = fixture(), api = await f.create({
+    reliefSourceCapability: 'single-point-v3',
+    rocketReliefCompileFairnessQA: true,
+  });
+  const glassHold = deferred(), abort = new AbortController();
+  f.holds.set('single-point-v3/clear:glassPrepare', glassHold);
+  const pair = api.prepareReliefSourceCapability('point-pair-v3-v4', { signal: abort.signal });
+  const rejected = assert.rejects(pair, e => e === 'obsolete');
+  const reflection = api.compileReflectionPasses({ skipGlossy: true, skipIndirect: true });
+  await eventually(() => f.calls.includes('single-point-v3/clear:glassPrepare'));
+  assert.equal(f.calls.includes('point-pair-v3-v4/clear:trace'), false);
+  abort.abort('obsolete');
+  glassHold.resolve();
+  await eventually(() => f.calls.includes('single-point-v3/clear:glassExpand'));
+  const expandIdx = f.calls.indexOf('single-point-v3/clear:glassExpand');
+  const traceBeforeReflectionDone = f.calls.indexOf('point-pair-v3-v4/clear:trace');
+  assert.ok(traceBeforeReflectionDone < 0 || traceBeforeReflectionDone > expandIdx);
+  await reflection;
+  await rejected;
+  await api.stopCompilation();
+});
+
+test('rocket relief compile fairness QA interleaves still-live leased point-pair trace between reflection compiler leaves', async () => {
   const f = fixture(), api = await f.create({
     reliefSourceCapability: 'single-point-v3',
     rocketReliefCompileFairnessQA: true,

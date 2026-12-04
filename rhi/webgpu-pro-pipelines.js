@@ -224,11 +224,11 @@
       });
     }
     return Object.freeze({
-      enqueue(work, { isBackground = () => false, optionalReflectionLeaf = false, reliefCompileFairness = false } = {}) {
+      enqueue(work, { isBackground = () => false, optionalReflectionLeaf = false, reliefCompileFairnessBank = null } = {}) {
         if (typeof work !== 'function' || typeof isBackground !== 'function') throw TypeError('Compiler admission job');
         if (stopped) return Promise.reject(Error('Pro renderer disposed'));
         const promise = new Promise((resolve, reject) => {
-          queued.push({ work, isBackground, optionalReflectionLeaf, reliefCompileFairness, resolve, reject });
+          queued.push({ work, isBackground, optionalReflectionLeaf, reliefCompileFairnessBank, resolve, reject });
         });
         live.add(promise);
         promise.then(() => live.delete(promise), () => live.delete(promise));
@@ -423,26 +423,29 @@
     const foregroundBlocked = () => !transmissionObserved || foregroundPreparations.size > 0;
     const reflectionTransportOwners = new Set(reflectionPassOrder);
     let reflectionFairnessSlotPending = false;
-  const canStartBackgroundCompile = () => !foregroundBlocked();
-  const reliefCompileFairnessEligible = () => transmissionObserved
-    && (!corePreparation || corePreparation.isReady())
-    && (reliefConsumers.get('point-pair-v3-v4') ?? 0) > 0;
-  const pickQueuedIndex = rocketReliefCompileFairnessQA ? queued => {
-    if (reflectionFairnessSlotPending) {
-      const fairness = queued.findIndex(job => job.reliefCompileFairness);
-      if (fairness >= 0) {
+    const canStartBackgroundCompile = () => !foregroundBlocked();
+    const reliefCompileFairnessEligible = () => transmissionObserved
+      && (!corePreparation || corePreparation.isReady())
+      && (reliefConsumers.get('point-pair-v3-v4') ?? 0) > 0;
+    const reliefCompileFairnessJobLive = job => {
+      const bank = job.reliefCompileFairnessBank;
+      if (!bank) return false;
+      if (!reliefCompileFairnessEligible()) return false;
+      return bankFor('point-pair-v3-v4', cloudDemand || activeBank.cloudTransport) === bank;
+    };
+    const pickQueuedIndex = rocketReliefCompileFairnessQA ? queued => {
+      if (reflectionFairnessSlotPending) {
+        const fairness = queued.findIndex(job => reliefCompileFairnessJobLive(job));
         reflectionFairnessSlotPending = false;
-        return fairness;
+        if (fairness >= 0) return fairness;
       }
-      reflectionFairnessSlotPending = false;
-    }
-    let index = queued.findIndex(job => !job.isBackground());
-    if (index < 0) {
-      if (!canStartBackgroundCompile()) return -1;
-      index = 0;
-    }
-    return index;
-  } : undefined;
+      let index = queued.findIndex(job => !job.isBackground());
+      if (index < 0) {
+        if (!canStartBackgroundCompile()) return -1;
+        index = 0;
+      }
+      return index;
+    } : undefined;
     let corePreparation = null;
     const compilerAdmission = createCompilerAdmission({
       canStartBackground: canStartBackgroundCompile,
@@ -723,8 +726,8 @@
         isBackground: () => !compilerPriorityIsForeground(priority) && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability),
         optionalReflectionLeaf: rocketReliefCompileFairnessQA && bank === activeBank
           && (reflectionTransportOwners.has(passId) || reflectionTransportOwners.has(stageOwner(passId)?.[0])),
-        reliefCompileFairness: rocketReliefCompileFairnessQA && bank.reliefSourceCapability === 'point-pair-v3-v4'
-          && bank !== activeBank && reliefCompileFairnessEligible(),
+        reliefCompileFairnessBank: rocketReliefCompileFairnessQA && bank.reliefSourceCapability === 'point-pair-v3-v4'
+          && bank !== activeBank ? bank : null,
       });
       // Failed optional stages remain explicitly retryable without poisoning
       // admission for other requested features.
