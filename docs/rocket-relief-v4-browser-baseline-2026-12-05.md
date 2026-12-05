@@ -117,12 +117,31 @@ Stage paired Rocket harness samples **without** editing dirty research
    **120** serial measured frames: host/readiness checks immediately before each draw,
    `draw(true)` + `awaitSamples`, one owned sample, no host-flag mutation. Each sample
    must have **nonzero finite** `gpuFrameMs`, **`gpuPassTruncated === false`**, finite
-   nonnegative `gpuPassMs` entries, and timed labels
-   `pro-trace`, `direct-tiled-light-transport`, `pro-atmosphere`,
-   `glass-tiled-light-transport`, `specular-stage-specularExpand`,
-   `specular-stage-specularSolarLighting` (reflection labels must be **> 0** so
-   trace/direct-only rows cannot pass). Writes `pair-post-ready-witness.json`
-   (`summarizeMs` + raw rows). **Headless** RHI timing, not browser HUD FPS.
+   nonnegative `gpuPassMs` on the profile’s `requiredPassLabels`, and **> 0**
+   timings on that profile’s `timedReflectionLabels`. Staging binds
+   `AIR_ROCKET_POST_READY_TRANSMISSION_PROFILE` and writes `transmissionProfile`
+   into `pair-post-ready-witness.json`; report validation fails closed when the
+   profile is missing or disagrees with the receipt/env.
+
+**Transmission profiles (source-verified, not timestamp inference):**
+
+| Profile | Harness/RHI admission | Post-ready pass contract | Product flight |
+| --- | --- | --- | --- |
+| `no-primary-transmission` | Pinned harness `primaryTransmission:false,primaryWater:false` (e.g. line **1106**) **and** `AirGlassRelease` `reflectionPassOrder` glass filter (line **366**) | Core trace/direct/atmosphere plus **specular** expand/solar **> 0**; **no** positive `glass-tiled-light-transport` | **Diagnostic archive** for run5 control and matched A/B only; **not** Glass/HDR/pacing flight acceptance |
+| `primary-transmission` | Explicit transmission-enabled harness/RHI (separate staged receipt) | Above **plus** `glass-tiled-light-transport` **> 0** | Retains strict positive Glass gate for product-oriented witness |
+
+`verifyNoPrimaryTransmissionProfileSources` in
+[`tools/candidates/rocket-post-ready-witness.mjs`](../tools/candidates/rocket-post-ready-witness.mjs)
+checks both anchors before staging; [`tools/stage-rocket-post-ready-control.mjs`](../tools/stage-rocket-post-ready-control.mjs)
+embeds the profile in the patched witness block and `staging-receipt.json`.
+
+**12000-frame bootstrap cap:** pinned pair-bootstrap loop still asserts
+`frames.length<12000` (line **2117**). Fast draw cadence could hit that assert
+before witness sampling even while prep time stays under the witness bootstrap
+budget; distinct from outer `ETIMEDOUT` / owner SIGKILL ordering above.
+
+Writes `pair-post-ready-witness.json` (`summarizeMs` + raw rows).
+**Headless** RHI timing, not browser HUD FPS.
 
 Offline contract tests (source + archived JSON fixtures, no GPU):
 [`tests/rocket-post-ready-witness.test.mjs`](../tests/rocket-post-ready-witness.test.mjs).
@@ -164,27 +183,30 @@ node tools/stage-rocket-post-ready-control.mjs
 node tools/stage-rocket-post-ready-control.mjs --run
 ```
 
-**Validator trusted-control 2026-12-05:** offline witness contract tests **PASS**
-(source pin; staged transforms; timeout ordering; failure receipt guards).
-Stage receipt **94e8d9fee9** source gates **PASS** (170/170 provenance,
-`af4ac1fa` relief, harness pin `fc38b2e0`, staging **7.2 MiB** under cap).
-GPU compile evidence **PASS** (live `compilation-timeline.json` direct
-**2ed0bde53b501c17…** / specular **8a37de050cf6020e…** prefixes). **Runtime
-FAIL:** headless child exited **1** after **511.4 s** —
-`AssertionError: Bootstrap preparation deadline` at
-`rocket-rhi-frame-gpu-post-ready.mjs:2117` before
-`pair-post-ready-witness.json`; no **120** post-ready samples. **Not** browser
-HUD FPS; staging retained under `.air-agents/rocket-post-ready-control-94e8d9fee9`.
+**Validator trusted-control 2026-12-05 (94e8d9fee9):** offline contract **PASS**;
+GPU compile **PASS**; runtime **FAIL** `Bootstrap preparation deadline` at
+**511.4 s** before witness (prior contract revision).
+
+**Validator transmission-profile 2026-12-05 (d2aac49144):** authoritative
+completed GPU attempt — owner exit **1** at **393 s** (`deadlineExpired: false`);
+WGSL pipeline walls direct **117.5672 s**, specular hashes **124.3437 s** /
+**86.6905 s**; `final-progress` last GPU row has direct/atmosphere/specular
+stage labels, **no** glass. **Contract miss (corrected offline):** witness
+required `glass-tiled-light-transport` despite `no-primary-transmission`
+admission — first post-ready row failed `missing pass label glass-tiled-light-transport`;
+no **120** samples. Re-run required after profile binding; **not** post-ready
+acceptance. Staging: `.air-agents/rocket-post-ready-control-d2aac49144`.
 
 ## Next Acceptance Gate (Runtime)
 
 One meaningful stage on the **same** real v4 payload and camera as this session:
 
 - Matched settings (focus, resolution, upscaler, reflection demands).
-- **120+** post-ready witness samples after v4 commit with stable core/reflection
-  readiness and pair bank `current: point-pair-v3-v4` (forbidden relief states:
-  `queued`/`prepared`/`compiling`/`error`; **`unrequested` allowed**), schema **4**,
-  full untruncated `gpuPassMs` including glass/specular stages (not `.passes`).
+- **120** post-ready witness samples under the staged **`transmissionProfile`**
+  (control: `no-primary-transmission`; product Glass: `primary-transmission`),
+  stable core/reflection readiness, pair bank `current: point-pair-v3-v4`
+  (forbidden relief states except **`unrequested`**), schema **4**, untruncated
+  `gpuPassMs` (not `.passes`).
 - Declared bounds **before** results (carry forward frame-cost policy from
   [point-pair-frame-cost](point-pair-frame-cost-2026-10-31.md) where applicable).
 - **Exact** geometry **and** HDR ROI — not JPEG display parity alone.

@@ -9,7 +9,8 @@ import {
   ROCKET_PAIR_BOOTSTRAP_OWNER_DEADLINE_MS,
   ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS,
   ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS,
-  ROCKET_POST_READY_REQUIRED_PASS_LABELS,
+  ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY,
+  ROCKET_POST_READY_WITNESS_TRANSMISSION_PROFILE_ENV,
   ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS,
   ROCKET_POST_READY_WITNESS_OWNER_RESERVED_MS,
   ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS,
@@ -19,7 +20,10 @@ import {
   ROCKET_POST_READY_WORKER_SLOT_MS,
   applyRocketPostReadyWitness,
   assertPinnedRocketRhiFrameHarness,
+  assertPostReadyGpuSample,
+  assertPostReadyWitnessTransmissionProfile,
   assertRocketPostReadyWitnessTimeoutOrdering,
+  verifyNoPrimaryTransmissionProfileSources,
   sha256Hex,
 } from './candidates/rocket-post-ready-witness.mjs';
 
@@ -125,13 +129,14 @@ async function linkWebDepsNodeModules(webDepsRoot, stagingRoot) {
   }
 }
 
-function buildHarnessEnv({ archiveDir, pipelineTimingFromArchive }) {
+function buildHarnessEnv({ archiveDir, pipelineTimingFromArchive, transmissionProfileId }) {
   const input = JSON.parse(readFileSync(join(archiveDir, 'input-settings.json'), 'utf8'));
   const env = {
     AIR_ROCKET_PAIR_BOOTSTRAP: input.pairBootstrap ? '1' : '0',
     AIR_ROCKET_UI_LIGHTING: input.authoredUiLightingSubset ? '1' : '0',
     AIR_ROCKET_CAMERA_RESIDENCY: input.cameraResidency ? '1' : '0',
     AIR_ROCKET_POST_READY_WITNESS: '1',
+    [ROCKET_POST_READY_WITNESS_TRANSMISSION_PROFILE_ENV]: transmissionProfileId,
   };
   if (pipelineTimingFromArchive) env.AIR_PIPELINE_TIMING = '1';
   if (input.authoredUiLightingSubset && input.cameraResidency && (input.pairBootstrap || input.viewSweep)) {
@@ -173,8 +178,15 @@ export async function stageRocketPostReadyControl(options = {}) {
   await linkWebDepsNodeModules(cfg.webDepsRoot, cfg.stagingRoot);
 
   const pinnedHarness = await readFile(join(cfg.toolsSource, HARNESS_REL), 'utf8');
-  assertPinnedRocketRhiFrameHarness(pinnedHarness);
-  let harness = applyRocketPostReadyWitness(pinnedHarness);
+  const rhiPipelinesSource = await readFile(join(cfg.rhiRoot, 'rhi/webgpu-pro-pipelines.js'), 'utf8');
+  const transmissionProfile = verifyNoPrimaryTransmissionProfileSources({
+    harnessSource: pinnedHarness,
+    rhiPipelinesSource,
+  });
+  let harness = applyRocketPostReadyWitness(
+    pinnedHarness,
+    transmissionProfile.id,
+  );
   if (!harness.includes(PROFILING_QUERY_FROM)) {
     throw Error('Pinned harness profiling query anchor missing');
   }
@@ -207,7 +219,12 @@ export async function stageRocketPostReadyControl(options = {}) {
     webDepsRoot: cfg.webDepsRoot,
     httpsOrigin: cfg.httpsOrigin,
     outputDir: runDir,
-    env: buildHarnessEnv({ archiveDir: cfg.archiveDir, pipelineTimingFromArchive }),
+    transmissionProfile,
+    env: buildHarnessEnv({
+      archiveDir: cfg.archiveDir,
+      pipelineTimingFromArchive,
+      transmissionProfileId: transmissionProfile.id,
+    }),
     launch: [
       '--use-system-ca',
       harnessPath,
@@ -247,27 +264,45 @@ function verifyWgslHashes(timelinePath, cfg) {
   return { ok: true, direct, specular };
 }
 
-function verifyWitnessOutput(path) {
+function verifyWitnessOutput(path, expectedProfileId = ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY) {
   if (!existsSync(path)) return { ok: false, reason: 'pair-post-ready-witness.json missing' };
-  const witness = JSON.parse(readFileSync(path, 'utf8'));
+  let witness;
+  try {
+    witness = JSON.parse(readFileSync(path, 'utf8'));
+    assertPostReadyWitnessTransmissionProfile(witness, expectedProfileId);
+  } catch (error) {
+    return { ok: false, reason: `transmission profile: ${error.message}` };
+  }
   const rows = witness.raw;
   if (!Array.isArray(rows) || rows.length !== ROCKET_POST_READY_WITNESS_SAMPLE_COUNT) {
     return { ok: false, reason: `sample count ${rows?.length}`, expected: ROCKET_POST_READY_WITNESS_SAMPLE_COUNT };
   }
   for (let i = 0; i < rows.length; i++) {
-    const gpu = rows[i]?.gpu;
-    if (!gpu || gpu.gpuPassTruncated !== false || !(gpu.gpuFrameMs > 0)) {
-      return { ok: false, reason: `row ${i} invalid gpu frame`, gpu };
-    }
-    for (const label of ROCKET_POST_READY_REQUIRED_PASS_LABELS) {
-      const ms = gpu.gpuPassMs?.[label];
-      if (!Number.isFinite(ms) || ms < 0) return { ok: false, reason: `row ${i} missing ${label}` };
-    }
-    for (const label of ['glass-tiled-light-transport', 'specular-stage-specularExpand', 'specular-stage-specularSolarLighting']) {
-      if (!(gpu.gpuPassMs[label] > 0)) return { ok: false, reason: `row ${i} untimed ${label}` };
+    try {
+      assertPostReadyGpuSample(rows[i]?.gpu, expectedProfileId);
+    } catch (error) {
+      return { ok: false, reason: `row ${i}: ${error.message}`, gpu: rows[i]?.gpu };
     }
   }
-  return { ok: true, sampleCount: rows.length, summary: witness.summary };
+  return {
+    ok: true,
+    sampleCount: rows.length,
+    summary: witness.summary,
+    transmissionProfileId: witness.transmissionProfile.id,
+  };
+}
+
+function verifyReportTransmissionProfile(report) {
+  const expectedId = report.transmissionProfile?.id;
+  if (!expectedId) return { ok: false, reason: 'staging receipt missing transmissionProfile' };
+  if (report.witness?.ok && report.witness.transmissionProfileId !== expectedId) {
+    return { ok: false, reason: 'witness transmission profile id does not match receipt' };
+  }
+  const childProfile = report.env?.[ROCKET_POST_READY_WITNESS_TRANSMISSION_PROFILE_ENV];
+  if (childProfile !== expectedId) {
+    return { ok: false, reason: 'child env transmission profile does not match receipt' };
+  }
+  return { ok: true, id: expectedId };
 }
 
 export async function runRocketPostReadyControlBaseline(options = {}) {
@@ -291,11 +326,16 @@ export async function runRocketPostReadyControlBaseline(options = {}) {
     timeout: ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS,
     windowsHide: true,
   });
-  const witness = verifyWitnessOutput(join(receipt.outputDir, 'probe', 'pair-post-ready-witness.json'));
+  const profileCheck = verifyReportTransmissionProfile(receipt);
+  const witness = verifyWitnessOutput(
+    join(receipt.outputDir, 'probe', 'pair-post-ready-witness.json'),
+    receipt.transmissionProfile?.id,
+  );
   const wgsl = verifyWgslHashes(join(receipt.outputDir, 'probe', 'compilation-timeline.json'), cfg);
   const complete =
     result.status === 0
     && result.error == null
+    && profileCheck.ok
     && witness.ok
     && wgsl.ok;
   const report = {
@@ -310,6 +350,8 @@ export async function runRocketPostReadyControlBaseline(options = {}) {
       stageSpawnTimedOut: result.error?.code === 'ETIMEDOUT',
     },
     acceptance: { complete, witnessSamples: witness.ok ? witness.sampleCount : 0 },
+    transmissionProfile: receipt.transmissionProfile,
+    profileCheck,
     witness,
     wgsl,
     owner: existsSync(join(receipt.outputDir, 'owner.json'))
@@ -323,6 +365,7 @@ export async function runRocketPostReadyControlBaseline(options = {}) {
     const blockers = [];
     if (result.status !== 0) blockers.push(`harness exit ${result.status}`);
     if (result.error) blockers.push(`spawn: ${result.error.message}`);
+    if (!profileCheck.ok) blockers.push(`profile: ${profileCheck.reason}`);
     if (!witness.ok) blockers.push(`witness: ${witness.reason}`);
     if (!wgsl.ok) blockers.push(`wgsl: ${wgsl.reason}`);
     throw Error(blockers.join('; '));

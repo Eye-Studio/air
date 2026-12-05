@@ -23,6 +23,13 @@ import {
   ROCKET_POST_READY_WORKER_SLOT_MS,
   ROCKET_POST_READY_REQUIRED_PASS_LABELS,
   ROCKET_POST_READY_REFLECTION_PASS_LABELS,
+  ROCKET_POST_READY_GLASS_PASS_LABEL,
+  ROCKET_POST_READY_SPECULAR_REFLECTION_LABELS,
+  ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY,
+  ROCKET_POST_READY_TRANSMISSION_PROFILE_PRIMARY,
+  ROCKET_POST_READY_WITNESS_TRANSMISSION_PROFILE_ENV,
+  ROCKET_POST_READY_PINNED_HARNESS_PRIMARY_TRANSMISSION_OFF,
+  ROCKET_POST_READY_RHI_REFLECTION_GLASS_FILTER_SOURCE,
   applyRocketPostReadyWitnessBootstrapBudget,
   applyRocketPostReadyWitnessOwnerDeadline,
   assertRocketPostReadyWitnessTimeoutOrdering,
@@ -31,7 +38,10 @@ import {
   assertPostReadyGpuSample,
   assertPostReadyHostReadiness,
   assertPostReadyReliefSource,
+  assertPostReadyWitnessTransmissionProfile,
+  assertRhiReflectionGlassFilterSource,
   applyRocketPostReadyWitness,
+  verifyNoPrimaryTransmissionProfileSources,
   sha256Hex,
 } from '../tools/candidates/rocket-post-ready-witness.mjs';
 import { ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS as STAGE_REEXPORT } from '../tools/stage-rocket-post-ready-control.mjs';
@@ -39,6 +49,8 @@ import { ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS as STAGE_REEXPORT } fr
 const ARCHIVE_DIR = 'D:/Air-QA-Temp-20261120/rocket-specular-loop-hdr-run6-combined';
 const ARCHIVE_HARNESS = `${ARCHIVE_DIR}/source-tools__rocket-rhi-frame-gpu.mjs`;
 const ARCHIVE_BOOTSTRAP = `${ARCHIVE_DIR}/pair-bootstrap.json`;
+const RHI_PIPELINES = 'D:/AirGlassRelease/rhi/webgpu-pro-pipelines.js';
+const CONTROL_GPU_PROGRESS = 'D:/AirV4NumericQA/.air-agents/rocket-post-ready-control-d2aac49144/run-baseline/probe/final-progress.json';
 
 function loadPinnedHarness() {
   assert.ok(existsSync(ARCHIVE_HARNESS), `Archived harness required for pin tests: ${ARCHIVE_HARNESS}`);
@@ -88,6 +100,20 @@ test('pinned archived harness SHA256 and unique pair-bootstrap anchor', () => {
   assert.ok(!source.includes('bootstrapPrepDeadlineMs'));
   assert.ok(!source.includes(String(ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS)));
   assertPinnedRocketRhiFrameHarness(source);
+  assert.ok(source.includes(ROCKET_POST_READY_PINNED_HARNESS_PRIMARY_TRANSMISSION_OFF));
+});
+
+test('no-primary transmission profile is source-verified from pinned harness and AirGlassRelease RHI', () => {
+  const harness = loadPinnedHarness();
+  assert.ok(existsSync(RHI_PIPELINES), RHI_PIPELINES);
+  const rhi = readFileSync(RHI_PIPELINES, 'utf8');
+  assertRhiReflectionGlassFilterSource(rhi);
+  const profile = verifyNoPrimaryTransmissionProfileSources({ harnessSource: harness, rhiPipelinesSource: rhi });
+  assert.equal(profile.id, ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY);
+  assert.equal(profile.primaryTransmission, false);
+  assert.ok(profile.diagnosticArchive);
+  assert.ok(!profile.requiredPassLabels.includes(ROCKET_POST_READY_GLASS_PASS_LABEL));
+  assert.deepEqual(profile.timedReflectionLabels, [...ROCKET_POST_READY_SPECULAR_REFLECTION_LABELS]);
 });
 
 test('witness timeout ordering: prep < owner < outer spawn < 900s worker slot', () => {
@@ -146,6 +172,10 @@ test('applyRocketPostReadyWitness inserts opt-in witness once with gpuPassMs con
   assert.match(patched, new RegExp(`postReadyCount=${ROCKET_POST_READY_WITNESS_SAMPLE_COUNT}`));
   assert.match(patched, new RegExp(`postReadyWarm=${ROCKET_POST_READY_WITNESS_WARM_EXCLUDE}`));
   assert.match(patched, new RegExp(`process\\.env\\.${ROCKET_POST_READY_WITNESS_ENV}==='1'`));
+  assert.match(patched, new RegExp(`process\\.env\\.${ROCKET_POST_READY_WITNESS_TRANSMISSION_PROFILE_ENV},'${ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY}'`));
+  assert.match(patched, /transmissionProfile:postReadyTransmissionProfile/);
+  assert.match(patched, /forbiddenPositiveTimedLabels/);
+  assert.match(patched, /rejects unexpected timed pass/);
   assert.match(patched, /pair-post-ready-witness\.json/);
   assert.match(patched, /bootstrapPrepDeadlineMs/);
   assert.match(patched, new RegExp(String(ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS)));
@@ -169,6 +199,8 @@ test('stage baseline receipt treats incomplete witness as failure (no silent suc
   );
   assert.match(stageSource, /acceptance:\s*\{\s*complete/);
   assert.match(stageSource, /stageSpawnTimedOut/);
+  assert.match(stageSource, /verifyReportTransmissionProfile/);
+  assert.match(stageSource, /verifyNoPrimaryTransmissionProfileSources/);
   assert.match(stageSource, /if\s*\(\s*!complete\s*\)/);
   assert.match(stageSource, /ok:\s*run\s*\?\s*receipt\.acceptance\?\.complete\s*===\s*true/);
 });
@@ -213,16 +245,58 @@ test('gpu sample contract rejects legacy .passes and archive trace-only timings'
   assert.throws(() => assertPostReadyGpuSample(scaffoldGpuSample({ gpuPassTruncated: true })), /truncated/);
   assert.throws(
     () => assertPostReadyGpuSample(scaffoldGpuSample({
-      gpuPassMs: { ...scaffoldGpuSample().gpuPassMs, 'glass-tiled-light-transport': 0 },
+      gpuPassMs: { ...scaffoldGpuSample().gpuPassMs, [ROCKET_POST_READY_GLASS_PASS_LABEL]: 1 },
     })),
-    /timed reflection pass/,
+    /unexpected timed pass glass/,
   );
   assert.doesNotThrow(() => assertPostReadyGpuSample(scaffoldGpuSample()));
+  const primarySample = scaffoldGpuSample({
+    gpuPassMs: {
+      ...scaffoldGpuSample().gpuPassMs,
+      [ROCKET_POST_READY_GLASS_PASS_LABEL]: 2,
+    },
+  });
+  assert.throws(
+    () => assertPostReadyGpuSample(primarySample, ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY),
+    /unexpected timed pass glass/,
+  );
+  assert.doesNotThrow(
+    () => assertPostReadyGpuSample(primarySample, ROCKET_POST_READY_TRANSMISSION_PROFILE_PRIMARY),
+  );
   for (const label of ROCKET_POST_READY_REFLECTION_PASS_LABELS) {
     const sample = scaffoldGpuSample();
     delete sample.gpuPassMs[label];
     assert.throws(() => assertPostReadyGpuSample(sample), new RegExp(label));
   }
+});
+
+test('authoritative control progress row matches no-primary profile (no glass label)', () => {
+  if (!existsSync(CONTROL_GPU_PROGRESS)) return;
+  const progress = JSON.parse(readFileSync(CONTROL_GPU_PROGRESS, 'utf8'));
+  const gpuRows = progress.samples?.filter(row => row?.gpuPassMs) || [];
+  assert.ok(gpuRows.length > 0, 'control final-progress gpu rows required');
+  const lastSpecular = gpuRows.findLast(row =>
+    ROCKET_POST_READY_SPECULAR_REFLECTION_LABELS.every(label => Object.hasOwn(row.gpuPassMs, label)));
+  assert.ok(lastSpecular, 'control progress row with specular stage labels required');
+  assert.ok(!Object.hasOwn(lastSpecular.gpuPassMs, ROCKET_POST_READY_GLASS_PASS_LABEL));
+  assert.ok(lastSpecular.gpuPassMs['direct-tiled-light-transport'] > 0);
+  assert.ok(lastSpecular.gpuPassMs['pro-atmosphere'] > 0);
+});
+
+test('witness artifact rejects absent or mismatched transmission profile metadata', () => {
+  const profile = { id: ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY, primaryTransmission: false,
+    primaryWater: false, diagnosticArchive: true };
+  assert.throws(
+    () => assertPostReadyWitnessTransmissionProfile({ transmissionProfile: null }, profile.id),
+    /mismatch/,
+  );
+  assert.throws(
+    () => assertPostReadyWitnessTransmissionProfile({
+      transmissionProfile: { ...profile, id: ROCKET_POST_READY_TRANSMISSION_PROFILE_PRIMARY },
+    }, profile.id),
+    /mismatch/,
+  );
+  assert.doesNotThrow(() => assertPostReadyWitnessTransmissionProfile({ transmissionProfile: profile }, profile.id));
 });
 
 test('host readiness and skip-shaped samples fail closed', () => {

@@ -50,21 +50,69 @@ export const ROCKET_PAIR_BOOTSTRAP_RUN_OWNED_PAIR_DEADLINE_PIN =
 
 export const ROCKET_POST_READY_PAIR_CAPABILITY = 'point-pair-v3-v4';
 
+export const ROCKET_POST_READY_GLASS_PASS_LABEL = 'glass-tiled-light-transport';
+
 /** Align with relief runtime gate pass ids (headless gpuPassMs labels). */
-export const ROCKET_POST_READY_REQUIRED_PASS_LABELS = Object.freeze([
+export const ROCKET_POST_READY_CORE_PASS_LABELS = Object.freeze([
   'pro-trace',
   'direct-tiled-light-transport',
-  'glass-tiled-light-transport',
   'pro-atmosphere',
+]);
+
+export const ROCKET_POST_READY_SPECULAR_REFLECTION_LABELS = Object.freeze([
   'specular-stage-specularExpand',
   'specular-stage-specularSolarLighting',
 ]);
 
-export const ROCKET_POST_READY_REFLECTION_PASS_LABELS = Object.freeze([
-  'glass-tiled-light-transport',
-  'specular-stage-specularExpand',
-  'specular-stage-specularSolarLighting',
-]);
+export const ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY = 'no-primary-transmission';
+export const ROCKET_POST_READY_TRANSMISSION_PROFILE_PRIMARY = 'primary-transmission';
+export const ROCKET_POST_READY_WITNESS_TRANSMISSION_PROFILE_ENV = 'AIR_ROCKET_POST_READY_TRANSMISSION_PROFILE';
+
+/** Pinned pair-bootstrap harness `host.create` options (run5 control + matching A/B). */
+export const ROCKET_POST_READY_PINNED_HARNESS_PRIMARY_TRANSMISSION_OFF =
+  'primaryTransmission:false,primaryWater:false,';
+
+/** Pinned `D:/AirGlassRelease/rhi/webgpu-pro-pipelines.js` glass admission gate. */
+export const ROCKET_POST_READY_RHI_REFLECTION_GLASS_FILTER_SOURCE =
+  "const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');";
+
+export const ROCKET_POST_READY_TRANSMISSION_PROFILES = Object.freeze({
+  [ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY]: Object.freeze({
+    id: ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY,
+    diagnosticArchive: true,
+    primaryTransmission: false,
+    primaryWater: false,
+    requiredPassLabels: Object.freeze([
+      ...ROCKET_POST_READY_CORE_PASS_LABELS,
+      ...ROCKET_POST_READY_SPECULAR_REFLECTION_LABELS,
+    ]),
+    timedReflectionLabels: ROCKET_POST_READY_SPECULAR_REFLECTION_LABELS,
+    forbiddenPositiveTimedLabels: Object.freeze([ROCKET_POST_READY_GLASS_PASS_LABEL]),
+  }),
+  [ROCKET_POST_READY_TRANSMISSION_PROFILE_PRIMARY]: Object.freeze({
+    id: ROCKET_POST_READY_TRANSMISSION_PROFILE_PRIMARY,
+    diagnosticArchive: false,
+    primaryTransmission: true,
+    primaryWater: null,
+    requiredPassLabels: Object.freeze([
+      ...ROCKET_POST_READY_CORE_PASS_LABELS,
+      ROCKET_POST_READY_GLASS_PASS_LABEL,
+      ...ROCKET_POST_READY_SPECULAR_REFLECTION_LABELS,
+    ]),
+    timedReflectionLabels: Object.freeze([
+      ROCKET_POST_READY_GLASS_PASS_LABEL,
+      ...ROCKET_POST_READY_SPECULAR_REFLECTION_LABELS,
+    ]),
+    forbiddenPositiveTimedLabels: Object.freeze([]),
+  }),
+});
+
+/** Default staged control arm uses the no-glass diagnostic profile. */
+export const ROCKET_POST_READY_REQUIRED_PASS_LABELS =
+  ROCKET_POST_READY_TRANSMISSION_PROFILES[ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY].requiredPassLabels;
+
+export const ROCKET_POST_READY_REFLECTION_PASS_LABELS =
+  ROCKET_POST_READY_TRANSMISSION_PROFILES[ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY].timedReflectionLabels;
 
 export const ROCKET_POST_READY_FORBIDDEN_RELIEF_STATES = Object.freeze([
   'queued',
@@ -73,14 +121,31 @@ export const ROCKET_POST_READY_FORBIDDEN_RELIEF_STATES = Object.freeze([
   'error',
 ]);
 
-const witnessBlock = `        if(process.env.${ROCKET_POST_READY_WITNESS_ENV}==='1'){
+function transmissionProfileContractJson(profileId) {
+  const profile = ROCKET_POST_READY_TRANSMISSION_PROFILES[profileId];
+  if (!profile) throw Error(`Unknown post-ready transmission profile ${profileId}`);
+  return JSON.stringify({
+    id: profile.id,
+    diagnosticArchive: profile.diagnosticArchive,
+    primaryTransmission: profile.primaryTransmission,
+    primaryWater: profile.primaryWater,
+    requiredPassLabels: profile.requiredPassLabels,
+    timedReflectionLabels: profile.timedReflectionLabels,
+    forbiddenPositiveTimedLabels: profile.forbiddenPositiveTimedLabels,
+  });
+}
+
+const witnessBlockForProfile = profileId => `        if(process.env.${ROCKET_POST_READY_WITNESS_ENV}==='1'){
           assert.ok(process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1','Post-ready witness requires pair bootstrap');
+          assert.equal(process.env.${ROCKET_POST_READY_WITNESS_TRANSMISSION_PROFILE_ENV},'${profileId}','Post-ready witness transmission profile env mismatch');
           assert.ok(afterCommit,'Post-ready witness requires committed v4 packet');
           assert.equal(fixture.scene.relief[0],4,'Post-ready witness requires v4 relief header');
           assert.equal(input.packet.globalReliefPointFrame.length,64,'Post-ready witness requires v4 point frame');
+          const postReadyTransmissionProfile=${transmissionProfileContractJson(profileId)};
           const postReadyForbiddenReliefStates=${JSON.stringify(ROCKET_POST_READY_FORBIDDEN_RELIEF_STATES)};
-          const postReadyRequiredPassLabels=${JSON.stringify(ROCKET_POST_READY_REQUIRED_PASS_LABELS)};
-          const postReadyReflectionPassLabels=${JSON.stringify(ROCKET_POST_READY_REFLECTION_PASS_LABELS)};
+          const postReadyRequiredPassLabels=postReadyTransmissionProfile.requiredPassLabels;
+          const postReadyTimedReflectionLabels=postReadyTransmissionProfile.timedReflectionLabels;
+          const postReadyForbiddenPositiveTimedLabels=postReadyTransmissionProfile.forbiddenPositiveTimedLabels;
           const assertPostReadyRelief=(relief)=>{
             assert.equal(relief.current,'${ROCKET_POST_READY_PAIR_CAPABILITY}','Post-ready witness requires pair v4 bank');
             assert.equal(relief.requested,null,'Post-ready witness rejects in-flight relief lease');
@@ -103,8 +168,13 @@ const witnessBlock = `        if(process.env.${ROCKET_POST_READY_WITNESS_ENV}===
               const ms=passes[label];
               assert.ok(Number.isFinite(ms)&&ms>=0,\`Post-ready witness invalid pass timing \${label}\`);
             }
-            for(const label of postReadyReflectionPassLabels){
+            for(const label of postReadyTimedReflectionLabels){
               assert.ok(passes[label]>0,\`Post-ready witness requires timed reflection pass \${label}\`);
+            }
+            for(const label of postReadyForbiddenPositiveTimedLabels){
+              if(Object.hasOwn(passes,label)){
+                assert.ok(!(passes[label]>0),\`Post-ready witness rejects unexpected timed pass \${label}\`);
+              }
             }
           };
           assertPostReadyHost(rhi.getCoreCompilationStatus(),rhi.getReflectionCompilationStatus());
@@ -129,13 +199,14 @@ const witnessBlock = `        if(process.env.${ROCKET_POST_READY_WITNESS_ENV}===
           assert.equal(postReadyRows.length,postReadyCount,'Post-ready witness sample count');
           const postReadyGpuMs=postReadyRows.map(row=>row.gpu.gpuFrameMs);
           await save('pair-post-ready-witness.json',{marker:'rocketPostReadyWitness:pair-bootstrap-v4-post-ready-120',
+            transmissionProfile:postReadyTransmissionProfile,
             warmExclude:postReadyWarm,sampleCount:postReadyCount,
             v4:{headerWord:fixture.scene.relief[0],pointFrameWords:input.packet.globalReliefPointFrame.length},
             target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight},
             status:{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),source:rhi.getReliefSourceStatus()},
             summary:{gpu:summarizeMs(postReadyGpuMs)},
             raw:postReadyRows,
-            scope:'Headless paired Rocket RHI post-ready GPU frame/pass samples; not ordinary browser RAF/FPS qualification'});
+            scope:'Headless paired Rocket RHI post-ready GPU frame/pass samples; diagnostic archive timing only when transmissionProfile.diagnosticArchive; not browser Glass/HDR/pacing flight acceptance'});
         }
 `;
 
@@ -237,7 +308,39 @@ export function assertPostReadyHostReadiness({ core, reflection }) {
   }
 }
 
-export function assertPostReadyGpuSample(sample) {
+export function resolveRocketPostReadyTransmissionProfile(profileId) {
+  const profile = ROCKET_POST_READY_TRANSMISSION_PROFILES[profileId];
+  if (!profile) throw Error(`Unknown post-ready transmission profile ${profileId}`);
+  return profile;
+}
+
+export function assertPinnedHarnessNoPrimaryTransmission(harnessSource) {
+  if (typeof harnessSource !== 'string') throw TypeError('Harness source string required');
+  assertPinnedRocketRhiFrameHarness(harnessSource);
+  if (!harnessSource.includes(ROCKET_POST_READY_PINNED_HARNESS_PRIMARY_TRANSMISSION_OFF)) {
+    throw Error('Pinned harness missing primaryTransmission:false,primaryWater:false admission');
+  }
+}
+
+export function assertRhiReflectionGlassFilterSource(rhiPipelinesSource) {
+  if (typeof rhiPipelinesSource !== 'string') throw TypeError('RHI pipelines source string required');
+  if (!rhiPipelinesSource.includes(ROCKET_POST_READY_RHI_REFLECTION_GLASS_FILTER_SOURCE)) {
+    throw Error('RHI pipelines missing primaryTransmission glass filter anchor');
+  }
+}
+
+/** Source-verify run5 control + matching A/B staging receipt profile (not timestamp heuristics). */
+export function verifyNoPrimaryTransmissionProfileSources({ harnessSource, rhiPipelinesSource }) {
+  assertPinnedHarnessNoPrimaryTransmission(harnessSource);
+  assertRhiReflectionGlassFilterSource(rhiPipelinesSource);
+  return resolveRocketPostReadyTransmissionProfile(ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY);
+}
+
+export function assertPostReadyGpuSample(
+  sample,
+  profileId = ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY,
+) {
+  const profile = resolveRocketPostReadyTransmissionProfile(profileId);
   if (!sample || typeof sample !== 'object') throw Error('Post-ready witness requires GPU sample object');
   if (sample.passes !== undefined) throw Error('Post-ready witness rejects legacy .passes samples');
   if (!Number.isFinite(sample.gpuFrameMs) || sample.gpuFrameMs <= 0) {
@@ -246,13 +349,38 @@ export function assertPostReadyGpuSample(sample) {
   if (sample.gpuPassTruncated !== false) throw Error('Post-ready witness rejects truncated pass timing');
   const passes = sample.gpuPassMs;
   if (!passes || typeof passes !== 'object') throw Error('Post-ready witness requires gpuPassMs map');
-  for (const label of ROCKET_POST_READY_REQUIRED_PASS_LABELS) {
+  for (const label of profile.requiredPassLabels) {
     if (!Object.hasOwn(passes, label)) throw Error(`Post-ready witness missing pass label ${label}`);
     const ms = passes[label];
     if (!Number.isFinite(ms) || ms < 0) throw Error(`Post-ready witness invalid pass timing ${label}`);
   }
-  for (const label of ROCKET_POST_READY_REFLECTION_PASS_LABELS) {
+  for (const label of profile.timedReflectionLabels) {
     if (!(passes[label] > 0)) throw Error(`Post-ready witness requires timed reflection pass ${label}`);
+  }
+  for (const label of profile.forbiddenPositiveTimedLabels) {
+    if (Object.hasOwn(passes, label) && passes[label] > 0) {
+      throw Error(`Post-ready witness rejects unexpected timed pass ${label}`);
+    }
+  }
+}
+
+export function assertPostReadyWitnessTransmissionProfile(witnessArtifact, profileId) {
+  if (!witnessArtifact || typeof witnessArtifact !== 'object') {
+    throw TypeError('Post-ready witness artifact required');
+  }
+  const expected = resolveRocketPostReadyTransmissionProfile(profileId);
+  const observed = witnessArtifact.transmissionProfile;
+  if (!observed || observed.id !== expected.id) {
+    throw Error(`Post-ready witness transmission profile mismatch (expected ${expected.id})`);
+  }
+  if (observed.primaryTransmission !== expected.primaryTransmission) {
+    throw Error('Post-ready witness transmission profile primaryTransmission mismatch');
+  }
+  if (expected.primaryWater !== null && observed.primaryWater !== expected.primaryWater) {
+    throw Error('Post-ready witness transmission profile primaryWater mismatch');
+  }
+  if (Boolean(observed.diagnosticArchive) !== Boolean(expected.diagnosticArchive)) {
+    throw Error('Post-ready witness diagnosticArchive flag mismatch');
   }
 }
 
@@ -266,14 +394,18 @@ function assertUniqueAnchor(source) {
  * Opt-in exact-source extension for the archived pairBootstrap block only.
  * Default harness source is unchanged until callers apply this transform.
  */
-export function applyRocketPostReadyWitness(source) {
+export function applyRocketPostReadyWitness(
+  source,
+  profileId = ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY,
+) {
   if (typeof source !== 'string') throw TypeError('Rocket post-ready witness source string required');
   if (source.includes(ROCKET_POST_READY_WITNESS_MARKER.trim())) {
     throw TypeError('Rocket post-ready witness already applied');
   }
+  resolveRocketPostReadyTransmissionProfile(profileId);
   assertPinnedRocketRhiFrameHarness(source);
   const [head, tail] = assertUniqueAnchor(source);
-  let patched = head + witnessBlock + ROCKET_POST_READY_WITNESS_ANCHOR + tail;
+  let patched = head + witnessBlockForProfile(profileId) + ROCKET_POST_READY_WITNESS_ANCHOR + tail;
   assertUniqueAnchor(patched);
   if (patched.split(String(ROCKET_POST_READY_WITNESS_SAMPLE_COUNT)).length < 3) {
     throw Error('Rocket post-ready witness sample count anchor missing');
