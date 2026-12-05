@@ -115,6 +115,18 @@ descriptor, actual ROLE_GROUND triangle mesh from rendered packet lattice,
 f64 rebase, coverage-based tangent-ground suppression, classification-only
 support. Accept packed f32 axes at1e-6; do not independently renormalize geometry.
 
+Native ETOPO contact mesh (CPU checkpoint, no gameplay wiring): `physics/etopo_contact.rs`
+builds the same east/up/south lattice as GPU/Jolt from embedded overview or fine
+`FineReliefWindow` samples; `pack_contact_patch` + `surface_packets::jolt_heightfield`
+reuse terrain admission and f64 render-origin conversion. Tests:
+`etopo_contact_vertices_match_radial_height_at_poles_and_dateline`,
+`packed_etopo_contact_round_trip_matches_jolt_lattice`,
+`embedded_etopo_contact_rest_matches_radial_relief_near_equator` (Jolt gap <0.01 m,
+radial residual <0.05 m). Authored Planet/Forest/Lake regression stays in
+`jolt_heightfield_matches_gpu_ground_clearance_on_authored_packets`. Open until
+wired: `JoltWorld::replace_terrain_in_place`, `AIR_QA_ETOPO_SITE` spawn, GPU
+`pack_contact_patch` probe, render publication transaction.
+
 Native ordinary Orbit: docs/native-orbit-gameplay-2026-10-25.md. Shared Rust f64
 hollow-shell mesh, stable swept patches, typed Jolt5 MeshShape/LinearCast CCD;
 no Earth-surface snap or post-step contact correction. Real rest/jump/high-speed/

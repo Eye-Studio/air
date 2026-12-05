@@ -456,6 +456,75 @@ mod tests {
     use super::*;
     #[cfg(feature = "native-jolt")]
     #[test]
+    fn embedded_etopo_contact_rest_matches_radial_relief_near_equator() {
+        use crate::physics::{
+            etopo_contact::{build_etopo_contact_patch, pack_contact_patch},
+            jolt::{JoltWorld, PlanetBodyDesc, SceneDesc, SphereDesc, Vec3f64},
+        };
+        use crate::scene::surface_packets::jolt_heightfield;
+        use crate::world::default_relief::load_default_relief;
+        let radius = 6_371_000.0;
+        let field = load_default_relief(radius).unwrap();
+        let height = |p: Vec3f64| {
+            let lat = p.y.atan2(p.x.hypot(p.z)).to_degrees();
+            let lon = p.x.atan2(p.z).to_degrees();
+            f64::from(field.coarse_height_at(lat, lon).unwrap())
+        };
+        let up = Vec3f64::new(0.0, 0.0, 1.0);
+        let anchor = Vec3::new(0.0, 0.0, radius + f64::from(field.coarse_height_at(0.0, 0.0).unwrap()));
+        let origin = Vec3f64::new(anchor.x, anchor.y, anchor.z);
+        let patch = build_etopo_contact_patch(
+            &field,
+            Vec3f64::new(0.0, 0.0, 0.0),
+            origin,
+            8,
+            32.0,
+        )
+        .unwrap();
+        let packed = pack_contact_patch(&patch, origin).unwrap();
+        let terrain = jolt_heightfield(&packed, anchor).unwrap();
+        let start = origin.add(Vec3f64::new(14.0, -11.0, 5.0));
+        let scene = SceneDesc {
+            boxes: vec![],
+            spheres: vec![SphereDesc {
+                center: start,
+                velocity: [0.0; 3],
+                radius: RADIUS as f32,
+                mass: 80.0,
+                friction: 0.8,
+                restitution: 0.0,
+            }],
+            gravity: 9.81,
+            scene_revision: 1,
+        };
+        let mut world = JoltWorld::create().unwrap();
+        world
+            .configure_radial_gravity(
+                PlanetBodyDesc {
+                    center: Vec3f64::new(0.0, 0.0, 0.0),
+                    radius,
+                },
+                scene.gravity,
+            )
+            .unwrap();
+        world.configure_terrain(Some(terrain)).unwrap();
+        world.rebuild_scene(&scene, start).unwrap();
+        world.set_player_index(0).unwrap();
+        for _ in 0..600 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        assert!(!world.planet_ground_included());
+        let resting = world.sphere_state(0).position;
+        let (gap, normal) = world
+            .terrain_support(resting, f64::from(RADIUS as f32))
+            .unwrap();
+        assert!(gap.abs() < 0.01, "Jolt ETOPO mesh gap={gap}");
+        let contact = resting.sub(normal.scale(f64::from(RADIUS as f32)));
+        assert!((contact.length() - radius - height(contact)).abs() < 0.05);
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
     fn real_shared_forest_player_keeps_trunks_and_walks_on_planet() {
         use crate::physics::jolt::{
             JoltCapacityBudget, DEFAULT_MAX_BODIES, DESIGN_BODY_HEADROOM,

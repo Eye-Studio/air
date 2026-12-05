@@ -6,9 +6,19 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 The mobile/XR integration checkpoint carries the shared native CPU ETOPO
 coarse sampler and verified fine-window decoder from the desktop geography
-QA branch. This does not select geographic scenes, bind a fine packet on the
-GPU, or install Jolt contacts. Use the existing offline fine relief tests;
-scene lifecycle and render/collision handoff require separate acceptance.
+QA branch. It now also admits the bounded CPU ETOPO contact-mesh builder and
+shared v1 terrain packet round trip (`native/src/physics/etopo_contact.rs`,
+`surface_packets::jolt_heightfield`) used on desktop QA. No runtime ETOPO
+gameplay activation, GPU relief publication, or shader edits ship in this slice.
+Use the existing offline fine relief tests; scene lifecycle and render/collision
+handoff require separate acceptance.
+Native CPU coarse height (v1 base packet): `GlobalReliefPacket::coarse_height_at`
+matches admitted overview words; `build_etopo_contact_patch` brackets min/max
+radial shells then bisects local-up columns (≤32 cells, ≤1024 m). `pack_contact_patch`
+emits the same terrain ABI as authored DEM exports; pole/dateline vertex fixtures
+at translated f64 origins pass <0.005 m radial error. `jolt_heightfield` must
+agree with `ground_clearance` within 0.004 m on packed ETOPO and authored Planet/
+Forest/Lake packets. CPU-only: does not publish GPU storage or activate contacts.
 
 Browser Orbit uses deferred overview admission under `regional-v1`; its
 camera-driven detail owner is separate from the actor collider. The host

@@ -83,6 +83,30 @@ pub(crate) struct SurfaceOrigin {
     pub float_offset: usize,
     pub position: [f64; 3],
 }
+
+#[cfg(feature = "native-jolt")]
+pub(crate) fn jolt_heightfield(
+    data: &[f32],
+    render_origin: Vec3,
+) -> Result<crate::physics::jolt::TerrainHeightfieldDesc, String> {
+    use crate::physics::jolt::{TerrainHeightfieldDesc, Vec3f64};
+    finite(data)?;
+    let local_origin = terrain_patch(data)?.position;
+    let origin = render_origin.add(Vec3::new(local_origin[0], local_origin[1], local_origin[2]));
+    let vector = |offset| [data[offset], data[offset + 1], data[offset + 2]].map(f64::from);
+    Ok(TerrainHeightfieldDesc {
+        origin: Vec3f64::new(origin.x, origin.y, origin.z),
+        east: vector(t::HDR_EAST_X),
+        up: vector(t::HDR_UP_X),
+        south: vector(t::HDR_SOUTH_X),
+        cells: data[t::HDR_CELLS] as usize,
+        spacing: f64::from(data[t::HDR_SPACING]),
+        min_x: f64::from(data[t::HDR_MIN_X]),
+        min_z: f64::from(data[t::HDR_MIN_Z]),
+        heights: data[t::HEADER_FLOATS..].to_vec(),
+    })
+}
+
 fn index(value: f32, max: usize) -> Result<usize, String> {
     if !value.is_finite() || value < 0. || value.fract() != 0. || f64::from(value) > max as f64 {
         return Err("Surface packet integer outside its ABI range".into());
@@ -379,5 +403,175 @@ process.stdout.write(JSON.stringify({
         assert_eq!(terrain_origins(&floats("terrain")).unwrap().len(), 1);
         assert_eq!(terrain_origins(&floats("collection")).unwrap().len(), 2);
         assert!(water_origin(&floats("water")).unwrap().is_some());
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn jolt_heightfield_matches_gpu_ground_clearance_on_authored_packets() {
+        use crate::physics::jolt::{JoltWorld, Vec3f64};
+        use crate::scene::{ActiveScene, GameSceneKind};
+        for kind in [GameSceneKind::Planet, GameSceneKind::Forest, GameSceneKind::Lake] {
+            let ActiveScene::Planet(planet) = ActiveScene::new(kind) else {
+                panic!("expected planet scene");
+            };
+            let packet = planet.terrain_packet().expect("authored terrain");
+            let render_origin = planet.render_origin;
+            let jolt = jolt_heightfield(packet, render_origin).unwrap();
+            let mut jolt_world = JoltWorld::create().unwrap();
+            jolt_world.configure_terrain(Some(jolt)).unwrap();
+            let cells = packet[t::HDR_CELLS] as usize;
+            let spacing = f64::from(packet[t::HDR_SPACING]);
+            let east = Vec3::new(
+                f64::from(packet[t::HDR_EAST_X]),
+                f64::from(packet[t::HDR_EAST_Y]),
+                f64::from(packet[t::HDR_EAST_Z]),
+            );
+            let south = Vec3::new(
+                f64::from(packet[t::HDR_SOUTH_X]),
+                f64::from(packet[t::HDR_SOUTH_Y]),
+                f64::from(packet[t::HDR_SOUTH_Z]),
+            );
+            let up = Vec3::new(
+                f64::from(packet[t::HDR_UP_X]),
+                f64::from(packet[t::HDR_UP_Y]),
+                f64::from(packet[t::HDR_UP_Z]),
+            );
+            let origin = Vec3::new(
+                f64::from(packet[t::HDR_ORIGIN_X]),
+                f64::from(packet[t::HDR_ORIGIN_Y]),
+                f64::from(packet[t::HDR_ORIGIN_Z]),
+            );
+            for j in (1..cells).step_by(cells.saturating_sub(1).max(1)) {
+                for i in (1..cells).step_by(cells.saturating_sub(1).max(1)) {
+                    let x = f64::from(packet[t::HDR_MIN_X]) + i as f64 * spacing;
+                    let z = f64::from(packet[t::HDR_MIN_Z]) + j as f64 * spacing;
+                    let local = origin
+                        .add(east.scale(x))
+                        .add(south.scale(z))
+                        .add(up.scale(0.25));
+                    let world_pos = render_origin.add(local);
+                    let (gpu_gap, _) = planet.ground_clearance(local).unwrap();
+                    let (jolt_gap, normal) = jolt_world
+                        .terrain_support(
+                            Vec3f64::new(world_pos.x, world_pos.y, world_pos.z),
+                            0.0,
+                        )
+                        .unwrap();
+                    // Jolt reports the normal distance, not the local-up clearance.
+                    let normal_gap = gpu_gap * normal.dot(Vec3f64::new(up.x, up.y, up.z));
+                    assert!(
+                        (normal_gap - jolt_gap).abs() < 1e-3,
+                        "scene mismatch packet={normal_gap} jolt={jolt_gap}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn packed_etopo_contact_round_trip_matches_jolt_lattice() {
+        use crate::physics::{
+            etopo_contact::{build_etopo_contact_patch, pack_contact_patch},
+            jolt::{JoltWorld, Vec3f64},
+        };
+        use crate::world::default_relief::load_default_relief;
+        let field = load_default_relief(6_371_000.0).unwrap();
+        let render_origin = Vec3::new(1e12, -1e12, 1e12);
+        let center = Vec3f64::new(render_origin.x, render_origin.y, render_origin.z);
+        let focus = center.add(Vec3f64::new(0.0, 0.0, field.body_radius()));
+        let patch = build_etopo_contact_patch(&field, center, focus, 8, 32.0).unwrap();
+        let packed = pack_contact_patch(&patch, center).unwrap();
+        terrain_origins(&packed).unwrap();
+        let jolt = jolt_heightfield(
+            &packed,
+            render_origin,
+        )
+        .unwrap();
+        assert_eq!(jolt.heights, patch.heights);
+        assert_eq!(jolt.cells, patch.cells);
+        let mut world = JoltWorld::create().unwrap();
+        world.configure_terrain(Some(jolt)).unwrap();
+        let local_origin = Vec3::new(
+            packed[t::HDR_ORIGIN_X] as f64,
+            packed[t::HDR_ORIGIN_Y] as f64,
+            packed[t::HDR_ORIGIN_Z] as f64,
+        );
+        let east = Vec3::new(
+            packed[t::HDR_EAST_X] as f64,
+            packed[t::HDR_EAST_Y] as f64,
+            packed[t::HDR_EAST_Z] as f64,
+        );
+        let south = Vec3::new(
+            packed[t::HDR_SOUTH_X] as f64,
+            packed[t::HDR_SOUTH_Y] as f64,
+            packed[t::HDR_SOUTH_Z] as f64,
+        );
+        let up = Vec3::new(
+            packed[t::HDR_UP_X] as f64,
+            packed[t::HDR_UP_Y] as f64,
+            packed[t::HDR_UP_Z] as f64,
+        );
+        for (i, &y) in patch.heights.iter().enumerate() {
+            let x = patch.min_x + (i % 9) as f64 * patch.spacing;
+            let z = patch.min_z + (i / 9) as f64 * patch.spacing;
+            let local = local_origin
+                .add(east.scale(x))
+                .add(south.scale(z))
+                .add(up.scale(f64::from(y) + 0.12));
+            let world_probe = render_origin.add(local);
+            let (gpu_gap, _) = ground_clearance(&packed, local).unwrap();
+            let (jolt_gap, _) = world
+                .terrain_support(
+                    Vec3f64::new(world_probe.x, world_probe.y, world_probe.z),
+                    0.0,
+                )
+                .unwrap();
+            assert!(
+                (gpu_gap - jolt_gap).abs() < 0.004,
+                "vertex {i}: gpu={gpu_gap} jolt={jolt_gap}"
+            );
+        }
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn rebased_etopo_packet_preserves_jolt_support_offsets() {
+        use crate::physics::{
+            etopo_contact::{build_etopo_contact_patch, pack_contact_patch},
+            jolt::{JoltWorld, Vec3f64},
+        };
+        use crate::world::default_relief::load_default_relief;
+        let field = load_default_relief(6_371_000.0).unwrap();
+        let center = Vec3f64::new(4e11, -3e11, 2e11);
+        let focus = center.add(Vec3f64::new(0.0, field.body_radius(), 0.0));
+        let patch = build_etopo_contact_patch(&field, center, focus, 4, 64.0).unwrap();
+        let anchor = Vec3::new(patch.origin.x, patch.origin.y, patch.origin.z);
+        let packed = pack_contact_patch(&patch, patch.origin).unwrap();
+        let origin = terrain_origins(&packed).unwrap().into_iter().next().unwrap();
+        let shift = [1200.0, -800.0, 400.0];
+        let rebased = rebase(origin, shift).unwrap();
+        let mut shifted = packed.clone();
+        shifted[t::HDR_ORIGIN_X..t::HDR_ORIGIN_Z + 1].copy_from_slice(&rebased);
+        // The packet moves by old_anchor - new_anchor in local coordinates.
+        let rebased_anchor = anchor.sub(Vec3::new(shift[0], shift[1], shift[2]));
+        let before = jolt_heightfield(&packed, anchor).unwrap();
+        let after = jolt_heightfield(&shifted, rebased_anchor).unwrap();
+        assert_eq!(before.heights, after.heights);
+        assert!(before.origin.sub(after.origin).length() < 1e-3);
+        let probe = before.origin.add(Vec3f64::from_array(before.up).scale(0.2));
+        let mut first = JoltWorld::create().unwrap();
+        first.configure_terrain(Some(before)).unwrap();
+        let mut second = JoltWorld::create().unwrap();
+        second.configure_terrain(Some(after)).unwrap();
+        let jolt_gap = first.terrain_support(probe, 0.0).unwrap().0;
+        assert!((second.terrain_support(probe, 0.0).unwrap().0 - jolt_gap).abs() < 1e-6);
+        let local = Vec3::new(
+            probe.x - rebased_anchor.x,
+            probe.y - rebased_anchor.y,
+            probe.z - rebased_anchor.z,
+        );
+        let (gpu_gap, _) = ground_clearance(&shifted, local).unwrap();
+        assert!((jolt_gap - 0.2).abs() < 0.01 && (gpu_gap - jolt_gap).abs() < 0.01);
     }
 }
