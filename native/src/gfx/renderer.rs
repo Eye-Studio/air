@@ -24,6 +24,7 @@ use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, Vie
 use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
+use crate::world::regional_relief::{RegionalReliefQaPaths, RegionalReliefQaState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FrameAdmissionKind {
@@ -96,6 +97,25 @@ fn admission_error(kind: FrameAdmissionKind, detail: impl Into<String>) -> Rende
         kind,
         detail: detail.into(),
     })
+}
+
+fn prepare_relief_scene_buffers(
+    device: &wgpu::Device,
+    scene: &ActiveScene,
+    profile: ShaderProfile,
+    regional_relief_state: &RegionalReliefQaState,
+) -> Result<SceneBuffers, String> {
+    if profile == ShaderProfile::WorldDryRegionalRelief {
+        let packet = regional_relief_state
+            .ready_packet()
+            .ok_or("Regional relief profile requires an admitted regional-v1 packet")?;
+        return SceneBuffers::new_with_regional_fine_relief(device, packet);
+    }
+    if profile.capabilities().global_relief {
+        let packet = crate::world::default_relief::load_default_relief(scene.gravity_body_radius_f64())?;
+        return SceneBuffers::new_with_global_relief(device, packet);
+    }
+    Ok(SceneBuffers::new_with_water_capability(device, profile.capabilities().primary_water))
 }
 
 pub struct GpuRenderer {
@@ -513,7 +533,13 @@ impl GpuRenderer {
         self.post_camera_valid = false;
     }
 
-    pub fn load_scene(&mut self, scene: &ActiveScene, settings: &Settings) -> Result<(), String> {
+    pub fn load_scene(
+        &mut self,
+        scene: &ActiveScene,
+        settings: &Settings,
+        regional_relief_qa: Option<&RegionalReliefQaPaths>,
+        regional_relief_state: &RegionalReliefQaState,
+    ) -> Result<(), String> {
         self.load_scene_with_actors(
             scene,
             settings,
@@ -524,6 +550,8 @@ impl GpuRenderer {
             } else {
                 SceneActors::Astronaut
             },
+            regional_relief_qa,
+            regional_relief_state,
         )
     }
 
@@ -532,26 +560,29 @@ impl GpuRenderer {
         scene: &ActiveScene,
         settings: &Settings,
         actors: SceneActors,
+        regional_relief_qa: Option<&RegionalReliefQaPaths>,
+        regional_relief_state: &RegionalReliefQaState,
     ) -> Result<(), String> {
         let scene_gpu_base = scene.to_gpu();
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
         };
-        let profile = ShaderProfile::for_scene(scene, scene_gpu_base.line_light_count);
+        let profile = ShaderProfile::for_scene_relief(
+            scene,
+            scene_gpu_base.line_light_count,
+            regional_relief_qa,
+            regional_relief_state,
+        );
         let request = WarmupRequest::for_scene_load(scene, profile, actors);
         // Admit the body-scoped packet before changing the active renderer cohort.
-        let relief = if profile.capabilities().global_relief {
-            Some(crate::world::default_relief::load_default_relief(scene.gravity_body_radius_f64())?)
-        } else {
-            None
-        };
         let replacement_buffers = if request != self.requested_warmup {
-            Some(if let Some(packet) = relief {
-                SceneBuffers::new_with_global_relief(&self.device, packet)?
-            } else {
-                SceneBuffers::new_with_water_capability(&self.device, profile.capabilities().primary_water)
-            })
+            Some(prepare_relief_scene_buffers(
+                &self.device,
+                scene,
+                profile,
+                regional_relief_state,
+            )?)
         } else {
             None
         };

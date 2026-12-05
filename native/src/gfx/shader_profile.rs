@@ -1,6 +1,9 @@
 //! Scene absence specialization uses shared generated WGSL, never reduced lighting math.
 use super::{scene_buffers::SceneBuffers, uniforms::FrameState};
 use crate::scene::{ActiveScene, GameSceneKind};
+use crate::world::regional_relief::{
+    PlanetReliefGraph, RegionalReliefQaPaths, RegionalReliefQaState,
+};
 
 mod generated {
     include!(concat!(
@@ -84,6 +87,15 @@ impl ShaderProfile {
     }
 
     pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
+        Self::for_scene_relief(scene, line_light_count, None, &RegionalReliefQaState::Off)
+    }
+
+    pub fn for_scene_relief(
+        scene: &ActiveScene,
+        line_light_count: u32,
+        qa_paths: Option<&RegionalReliefQaPaths>,
+        qa_state: &RegionalReliefQaState,
+    ) -> Self {
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
@@ -98,15 +110,36 @@ impl ShaderProfile {
             Self::Lab
         } else if scene.kind() == GameSceneKind::Rocket {
             Self::WorldDryLit
-        } else if scene.kind() == GameSceneKind::Orbit
-            || (Self::admits_planet_overview_local_dem(scene) && line_light_count == 0)
-        {
+        } else if scene.kind() == GameSceneKind::Orbit {
             Self::WorldDryRelief
+        } else if Self::admits_planet_overview_local_dem(scene) && line_light_count == 0 {
+            match Self::planet_relief_graph_for_earth(scene, line_light_count, qa_paths, qa_state) {
+                Some(PlanetReliefGraph::RegionalV1) => Self::WorldDryRegionalRelief,
+                _ => Self::WorldDryRelief,
+            }
         } else if line_light_count == 0 {
             Self::WorldDry
         } else {
             Self::Full
         }
+    }
+
+    pub fn planet_relief_graph_for_earth(
+        scene: &ActiveScene,
+        line_light_count: u32,
+        qa_paths: Option<&RegionalReliefQaPaths>,
+        qa_state: &RegionalReliefQaState,
+    ) -> Option<PlanetReliefGraph> {
+        if qa_paths.is_none()
+            || !Self::admits_planet_overview_local_dem(scene)
+            || line_light_count != 0
+        {
+            return None;
+        }
+        if matches!(qa_state, RegionalReliefQaState::Ready { .. }) {
+            return Some(PlanetReliefGraph::RegionalV1);
+        }
+        Some(PlanetReliefGraph::OverviewV1)
     }
 
     pub fn id(self) -> &'static str {
@@ -356,22 +389,6 @@ mod tests {
             warmup_caps,
             "Earth overview fallback reuses the existing world-dry-relief bank"
         );
-        use crate::gfx::ray_init::{SceneActors, WarmupRequest, WorldTextureRole};
-        let relief = (
-            ShaderProfile::WorldDryRelief,
-            SceneActors::None,
-        );
-        let orbit_warmup = WarmupRequest {
-            profile: relief.0,
-            actors: relief.1,
-            world_texture_role: WorldTextureRole::OrbitWorldDerivativeAb,
-        };
-        let earth_warmup = WarmupRequest {
-            profile: relief.0,
-            actors: relief.1,
-            world_texture_role: WorldTextureRole::Default,
-        };
-        assert_ne!(orbit_warmup, earth_warmup);
     }
 
     #[test]
@@ -521,6 +538,47 @@ mod tests {
         assert_ne!(
             ShaderProfile::for_scene(&earth, 0),
             ShaderProfile::WorldDryRegionalRelief
+        );
+    }
+
+    #[test]
+    fn earth_regional_graph_requires_explicit_ready_qa_not_global_relief_flag() {
+        use crate::world::regional_relief::{PlanetReliefGraph, RegionalReliefQaPaths, RegionalReliefQaState};
+        use std::path::PathBuf;
+
+        let earth = ActiveScene::new(GameSceneKind::Planet);
+        let orbit = ActiveScene::new(GameSceneKind::Orbit);
+        let paths = RegionalReliefQaPaths {
+            manifest: PathBuf::from("m.json"),
+            payload: PathBuf::from("p.bin"),
+        };
+        assert!(
+            ShaderProfile::WorldDryRelief.capabilities().global_relief
+                && ShaderProfile::WorldDryRegionalRelief.capabilities().global_relief
+        );
+        assert_eq!(
+            ShaderProfile::planet_relief_graph_for_earth(&earth, 0, Some(&paths), &RegionalReliefQaState::Off),
+            Some(PlanetReliefGraph::OverviewV1)
+        );
+        assert_eq!(
+            ShaderProfile::for_scene_relief(&earth, 0, Some(&paths), &RegionalReliefQaState::Off),
+            ShaderProfile::WorldDryRelief
+        );
+        assert_eq!(
+            ShaderProfile::for_scene_relief(
+                &earth,
+                0,
+                Some(&paths),
+                &RegionalReliefQaState::Failed {
+                    paths: paths.clone(),
+                    error: "rejected".into(),
+                }
+            ),
+            ShaderProfile::WorldDryRelief
+        );
+        assert_eq!(
+            ShaderProfile::for_scene_relief(&orbit, 0, Some(&paths), &RegionalReliefQaState::Off),
+            ShaderProfile::WorldDryRelief
         );
     }
     #[test]

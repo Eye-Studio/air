@@ -11,7 +11,8 @@ mod contract {
 pub use contract::HEADER_FLOATS as BASE_HEADER_FLOATS;
 pub use contract::MIN_BODY_RADIUS_M;
 
-const MAX_MANIFEST_BYTES: usize = 16 * 1024;
+pub(crate) const MAX_MANIFEST_BYTES: usize = 16 * 1024;
+const FINE_GRID_SAMPLES: usize = FINE_GRID_SIZE * FINE_GRID_SIZE;
 const REGIONAL_FINE_RELIEF_KIND: &str = "air-regional-relief-fine-transfer";
 const FINE_GRID_SIZE: usize = 602;
 const FINE_BLEND_DEGREES: f32 = 0.5;
@@ -232,6 +233,21 @@ pub struct RegionalFineReliefPacket {
     region_tiles: (usize, usize),
     source_sha256: String,
     payload_sha256: String,
+}
+
+/// Upper bound for bounded local QA reads; matches strict `RegionalFineReliefPacket` admission.
+pub fn max_regional_transfer_payload_bytes() -> usize {
+    use contract::*;
+    let coarse_samples = MAX_WIDTH
+        .checked_mul(MAX_HEIGHT)
+        .expect("contract dimensions");
+    let word_count = HEADER_FLOATS
+        .checked_add(coarse_samples)
+        .and_then(|count| count.checked_add(FINE_GRID_SAMPLES))
+        .expect("contract word count");
+    word_count
+        .checked_mul(4)
+        .expect("contract payload bytes")
 }
 
 impl RegionalFineReliefPacket {
@@ -851,6 +867,14 @@ mod tests {
             RADIUS
         )
         .is_err());
+    }
+
+    #[test]
+    fn regional_transfer_payload_bound_matches_admission() {
+        let (manifest, words) = regional_fixture();
+        let payload = encode(&words);
+        assert!(payload.len() <= max_regional_transfer_payload_bytes());
+        assert!(decode_regional(&manifest, &payload, RADIUS).is_ok());
     }
 
     #[test]

@@ -33,6 +33,9 @@ use winit::window::{Window, WindowAttributes, WindowId};
 
 use camera::Camera;
 use cli::parse_native_launch_args;
+use world::regional_relief::{
+    RegionalReliefQaEvent, RegionalReliefQaPaths, RegionalReliefQaState,
+};
 use input::InputState;
 use scene::{ActiveScene, GameSceneKind};
 use settings::Settings;
@@ -65,6 +68,9 @@ struct App {
     pending_scene: Option<GameSceneKind>,
     /// Desktop `--scene` request; applied once after the first GPU surface is ready.
     startup_scene: Option<GameSceneKind>,
+    regional_relief_qa: Option<RegionalReliefQaPaths>,
+    regional_relief_qa_state: RegionalReliefQaState,
+    regional_relief_qa_error: Option<String>,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -83,7 +89,10 @@ impl App {
         self.last_frame = Instant::now();
     }
 
-    fn new(startup_scene: Option<GameSceneKind>) -> Self {
+    fn new(
+        startup_scene: Option<GameSceneKind>,
+        regional_relief_qa: Option<RegionalReliefQaPaths>,
+    ) -> Self {
         let now = Instant::now();
         Self {
             window: None,
@@ -102,6 +111,9 @@ impl App {
             last_speed: 0.0,
             pending_scene: None,
             startup_scene,
+            regional_relief_qa,
+            regional_relief_qa_state: RegionalReliefQaState::default(),
+            regional_relief_qa_error: None,
             loading_started: None,
             player: None,
             rocket: None,
@@ -170,8 +182,23 @@ impl App {
         self.input.reset_touch();
         let scene = ActiveScene::new(kind);
         let settings = scene.default_settings();
+        if kind == GameSceneKind::Planet {
+            if let Some(paths) = self.regional_relief_qa.as_ref() {
+                self.regional_relief_qa_state
+                    .start_if_needed(paths, scene.gravity_body_radius_f64());
+                self.regional_relief_qa_error = self
+                    .regional_relief_qa_state
+                    .recorded_error()
+                    .map(str::to_owned);
+            }
+        }
         if let Some(gpu) = self.gpu.as_mut() {
-            if let Err(error) = gpu.load_scene(&scene, &settings) {
+            if let Err(error) = gpu.load_scene(
+                &scene,
+                &settings,
+                self.regional_relief_qa.as_ref(),
+                &self.regional_relief_qa_state,
+            ) {
                 log::error!("Scene data admission: {error}");
                 self.gameplay_error = Some(error);
                 self.return_to_menu();
@@ -225,11 +252,25 @@ impl App {
             self.input.apply_pointer(window);
         }
         if let Some(gpu) = self.gpu.as_mut() {
-            if let Err(error) = gpu.load_scene(&scene, &self.settings) {
+            if let Err(error) = gpu.load_scene(
+                &scene,
+                &self.settings,
+                self.regional_relief_qa.as_ref(),
+                &self.regional_relief_qa_state,
+            ) {
                 log::error!("Scene data admission: {error}");
                 self.gameplay_error = Some(error);
                 self.return_to_menu();
                 return;
+            }
+        }
+        if self.regional_relief_qa_error.is_none() {
+            if let Some(error) = self
+                .regional_relief_qa_state
+                .recorded_error()
+                .map(str::to_owned)
+            {
+                self.regional_relief_qa_error = Some(error);
             }
         }
         self.scene = Some(scene);
@@ -242,11 +283,79 @@ impl App {
         let now = Instant::now();
         self.last_frame = now;
         self.poll_ray_warmup();
+        self.poll_regional_relief_qa();
         if let Some(window) = &self.window {
             self.input.apply_pointer(window);
             self.input.end_frame();
         }
         event_loop.set_control_flow(ControlFlow::WaitUntil(now + HIDDEN_SURFACE_WAKE));
+    }
+
+    fn poll_regional_relief_qa(&mut self) {
+        if self.regional_relief_qa.is_none() {
+            return;
+        }
+        let Some(event) = self.regional_relief_qa_state.poll() else {
+            return;
+        };
+        match event {
+            RegionalReliefQaEvent::Failed(error) => {
+                log::warn!("Regional relief QA rejected: {error}");
+                self.regional_relief_qa_error = Some(error);
+            }
+            RegionalReliefQaEvent::Ready => {
+                self.regional_relief_qa_error = None;
+                let earth = matches!(
+                    self.scene.as_ref().map(ActiveScene::kind),
+                    Some(GameSceneKind::Planet)
+                ) || self.pending_scene == Some(GameSceneKind::Planet);
+                if !earth {
+                    return;
+                }
+                let Some(gpu) = self.gpu.as_mut() else {
+                    return;
+                };
+                let (scene, settings) = if let Some(scene) = self.scene.as_ref() {
+                    (scene, &self.settings)
+                } else {
+                    let scene = ActiveScene::new(GameSceneKind::Planet);
+                    let settings = scene.default_settings();
+                    if let Err(error) = gpu.load_scene(
+                        &scene,
+                        &settings,
+                        self.regional_relief_qa.as_ref(),
+                        &self.regional_relief_qa_state,
+                    ) {
+                        log::error!("Regional relief QA scene admission: {error}");
+                        self.regional_relief_qa_error = Some(error);
+                    } else if self.mode == AppMode::Loading
+                        && self.pending_scene.is_some()
+                        && !gpu.is_ray_ready()
+                    {
+                        gpu.start_ray_warmup();
+                    }
+                    return;
+                };
+                if let Err(error) = gpu.load_scene(
+                    scene,
+                    settings,
+                    self.regional_relief_qa.as_ref(),
+                    &self.regional_relief_qa_state,
+                ) {
+                    log::error!("Regional relief QA scene admission: {error}");
+                    self.regional_relief_qa_error = Some(error);
+                    return;
+                }
+                if !gpu.is_ray_ready() {
+                    if self.mode == AppMode::Playing {
+                        self.pending_scene = Some(GameSceneKind::Planet);
+                        self.loading_started = Some(Instant::now());
+                        self.mode = AppMode::Loading;
+                    }
+                    gpu.start_ray_warmup();
+                }
+            }
+        }
     }
 
     fn poll_ray_warmup(&mut self) {
@@ -342,6 +451,7 @@ impl App {
         self.last_frame = now;
 
         self.poll_ray_warmup();
+        self.poll_regional_relief_qa();
 
         if self.mode == AppMode::Playing {
             if self.input.take_camera_toggle() && !self.settings_open {
@@ -812,7 +922,12 @@ impl ApplicationHandler for App {
         // A replacement native surface must not respawn the actor or reset the camera.
         if self.mode == AppMode::Playing {
             if let (Some(gpu), Some(scene)) = (self.gpu.as_mut(), self.scene.as_ref()) {
-                if let Err(error) = gpu.load_scene(scene, &self.settings) {
+                if let Err(error) = gpu.load_scene(
+                    scene,
+                    &self.settings,
+                    self.regional_relief_qa.as_ref(),
+                    &self.regional_relief_qa_state,
+                ) {
                     self.gameplay_error = Some(error);
                     self.return_to_menu();
                     return;
@@ -958,10 +1073,14 @@ impl ApplicationHandler for App {
     }
 }
 
-fn run_event_loop(event_loop: EventLoop<()>, startup_scene: Option<GameSceneKind>) {
+fn run_event_loop(
+    event_loop: EventLoop<()>,
+    startup_scene: Option<GameSceneKind>,
+    regional_relief_qa: Option<RegionalReliefQaPaths>,
+) {
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
     event_loop.listen_device_events(DeviceEvents::Always);
-    let mut app = App::new(startup_scene);
+    let mut app = App::new(startup_scene, regional_relief_qa);
     event_loop.run_app(&mut app).expect("event loop failed");
 }
 
@@ -975,6 +1094,7 @@ pub fn run() {
     run_event_loop(
         EventLoop::new().expect("failed to create event loop"),
         launch.scene,
+        launch.regional_relief_qa,
     );
 }
 
@@ -987,7 +1107,7 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
         .with_android_app(app)
         .build()
         .expect("failed to create Android event loop");
-    run_event_loop(event_loop, None);
+    run_event_loop(event_loop, None, None);
 }
 
 /// True when the host must not acquire or present (minimized and/or zero-sized).
@@ -1104,7 +1224,7 @@ mod host_lifecycle_tests {
 
     #[test]
     fn default_launch_keeps_scene_menu_without_startup_scene() {
-        let app = App::new(None);
+        let app = App::new(None, None);
         assert!(app.mode == AppMode::SceneMenu);
         assert!(app.startup_scene.is_none());
         assert!(app.scene.is_none());
@@ -1113,7 +1233,7 @@ mod host_lifecycle_tests {
 
     #[test]
     fn desktop_startup_scene_is_queued_until_surface_init() {
-        let app = App::new(Some(GameSceneKind::Orbit));
+        let app = App::new(Some(GameSceneKind::Orbit), None);
         assert!(app.mode == AppMode::SceneMenu);
         assert!(matches!(app.startup_scene, Some(GameSceneKind::Orbit)));
         assert!(app.scene.is_none());
@@ -1122,7 +1242,7 @@ mod host_lifecycle_tests {
 
     #[test]
     fn suspension_preserves_scene_camera_settings_and_pending_load() {
-        let mut app = App::new(None);
+        let mut app = App::new(None, None);
         app.mode = AppMode::Playing;
         app.scene = Some(ActiveScene::new(GameSceneKind::LabRoom));
         app.camera.pos = math::Vec3::new(12.0, 34.0, 56.0);
@@ -1152,7 +1272,7 @@ mod host_lifecycle_tests {
 
     #[test]
     fn repeated_suspension_is_safe_without_a_surface_or_gpu() {
-        let mut app = App::new(None);
+        let mut app = App::new(None, None);
         app.suspend_surface();
         app.suspend_surface();
         assert!(app.window.is_none() && app.gpu.is_none() && app.ui.is_none());

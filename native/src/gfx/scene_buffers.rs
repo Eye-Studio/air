@@ -3,7 +3,6 @@ use self::surface_packets::{
     SurfaceOrigin,
 };
 use super::global_relief::{relief_source_matches_profile, GlobalReliefStorage, ReliefSnapshot};
-use super::shader_profile::ShaderProfile;
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 pub(crate) use crate::scene::surface_packets;
 use crate::scene::SceneGpuData;
@@ -79,9 +78,10 @@ impl SceneBuffers {
 
     pub(crate) fn validated_relief_buffer(
         &self,
-        profile: ShaderProfile,
+        requires_relief: bool,
+        relief_source_capability: Option<&str>,
     ) -> Result<Option<&wgpu::Buffer>, String> {
-        if !profile.capabilities().global_relief {
+        if !requires_relief {
             if self.global_relief_enabled() {
                 return Err("Relief buffer present but profile lacks global relief capability".into());
             }
@@ -93,15 +93,11 @@ impl SceneBuffers {
             .filter(|snapshot| snapshot.relief_admitted())
             .ok_or("Global relief profile requires an owned packet")?;
         relief_source_matches_profile(
-            profile.relief_source_capability(),
+            relief_source_capability,
             snapshot.relief_source_capability(),
             true,
         )?;
         Ok(Some(&snapshot.buffer))
-    }
-
-    pub(crate) fn global_relief_buffer(&self) -> Option<&wgpu::Buffer> {
-        self.global_relief.as_ref().map(|snapshot| &snapshot.buffer)
     }
 
     pub fn global_relief_enabled(&self) -> bool {

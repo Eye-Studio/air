@@ -3,11 +3,14 @@
 //! Operator-facing only: no environment overrides and no browser/mobile path.
 
 use crate::scene::GameSceneKind;
+use crate::world::regional_relief::RegionalReliefQaPaths;
+use std::path::PathBuf;
 
 /// Parsed desktop launch options. Absent `--scene` keeps the normal scene menu.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NativeLaunchArgs {
     pub scene: Option<GameSceneKind>,
+    pub regional_relief_qa: Option<RegionalReliefQaPaths>,
 }
 
 /// Parse argv tokens after the program name.
@@ -20,6 +23,8 @@ where
     S: AsRef<str>,
 {
     let mut scene = None;
+    let mut manifest = None;
+    let mut payload = None;
     let mut iter = args.into_iter();
     while let Some(raw) = iter.next() {
         let arg = raw.as_ref();
@@ -30,14 +35,44 @@ where
             scene = Some(parse_scene_value(value.as_ref())?);
         } else if let Some(value) = arg.strip_prefix("--scene=") {
             scene = Some(parse_scene_value(value)?);
+        } else if arg == "--regional-relief-manifest" {
+            let value = iter.next().ok_or_else(|| {
+                "Missing value for --regional-relief-manifest; expected a manifest.json path"
+                    .to_string()
+            })?;
+            manifest = Some(PathBuf::from(value.as_ref()));
+        } else if let Some(value) = arg.strip_prefix("--regional-relief-manifest=") {
+            manifest = Some(PathBuf::from(value));
+        } else if arg == "--regional-relief-payload" {
+            let value = iter.next().ok_or_else(|| {
+                "Missing value for --regional-relief-payload; expected a payload.bin path"
+                    .to_string()
+            })?;
+            payload = Some(PathBuf::from(value.as_ref()));
+        } else if let Some(value) = arg.strip_prefix("--regional-relief-payload=") {
+            payload = Some(PathBuf::from(value));
         } else {
             return Err(format!(
-                "Unknown argument {arg:?}; expected optional --scene <id> where <id> is one of: {}",
-                GameSceneKind::STABLE_IDS.join(", ")
+                "Unknown argument {arg:?}; expected optional --scene <id>, \
+                 --regional-relief-manifest <path>, --regional-relief-payload <path>"
             ));
         }
     }
-    Ok(NativeLaunchArgs { scene })
+    let regional_relief_qa = match (manifest, payload) {
+        (None, None) => None,
+        (Some(manifest), Some(payload)) => Some(RegionalReliefQaPaths { manifest, payload }),
+        _ => {
+            return Err(
+                "Regional relief QA requires both --regional-relief-manifest and \
+                 --regional-relief-payload, or neither"
+                    .into(),
+            )
+        }
+    };
+    Ok(NativeLaunchArgs {
+        scene,
+        regional_relief_qa,
+    })
 }
 
 fn parse_scene_value(value: &str) -> Result<GameSceneKind, String> {
@@ -62,6 +97,7 @@ fn missing_scene_value_message() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     fn parse(args: &[&str]) -> Result<NativeLaunchArgs, String> {
         parse_native_launch_args(args.iter().copied())
@@ -69,7 +105,13 @@ mod tests {
 
     #[test]
     fn absent_scene_keeps_menu_default() {
-        assert_eq!(parse(&[]).unwrap(), NativeLaunchArgs { scene: None });
+        assert_eq!(
+            parse(&[]).unwrap(),
+            NativeLaunchArgs {
+                scene: None,
+                regional_relief_qa: None,
+            }
+        );
     }
 
     #[test]
@@ -77,7 +119,8 @@ mod tests {
         assert_eq!(
             parse(&["--scene", "orbit"]).unwrap(),
             NativeLaunchArgs {
-                scene: Some(GameSceneKind::Orbit)
+                scene: Some(GameSceneKind::Orbit),
+                regional_relief_qa: None,
             }
         );
     }
@@ -95,7 +138,10 @@ mod tests {
             let equals = format!("--scene={id}");
             assert_eq!(
                 parse(&[equals.as_str()]).unwrap(),
-                NativeLaunchArgs { scene: Some(kind) }
+                NativeLaunchArgs {
+                    scene: Some(kind),
+                    regional_relief_qa: None,
+                }
             );
             assert_eq!(GameSceneKind::from_stable_id(id), Some(kind));
             assert_eq!(kind.stable_id(), id);
@@ -104,6 +150,29 @@ mod tests {
             GameSceneKind::STABLE_IDS,
             ["earth", "lab-room", "orbit", "lake", "rocket", "forest"]
         );
+    }
+
+    #[test]
+    fn regional_relief_qa_paths_require_both_flags() {
+        let qa = parse(&[
+            "--scene",
+            "earth",
+            "--regional-relief-manifest",
+            "manifest.json",
+            "--regional-relief-payload",
+            "payload.bin",
+        ])
+        .unwrap()
+        .regional_relief_qa
+        .unwrap();
+        assert_eq!(qa.manifest, PathBuf::from("manifest.json"));
+        assert_eq!(qa.payload, PathBuf::from("payload.bin"));
+        for args in [
+            &["--regional-relief-manifest", "m.json"][..],
+            &["--regional-relief-payload", "p.bin"][..],
+        ] {
+            assert!(parse(args).is_err(), "{args:?}");
+        }
     }
 
     #[test]
@@ -118,12 +187,12 @@ mod tests {
     fn rejects_missing_unknown_and_browser_only_ids() {
         for args in [
             &["--scene"][..],
-            &["--scene="],
-            &["--scene", ""],
-            &["--scene", "glass-liquid"],
-            &["--scene", "planet"],
-            &["--scnee", "orbit"],
-            &["orbit"],
+            &["--scene="][..],
+            &["--scene", ""][..],
+            &["--scene", "glass-liquid"][..],
+            &["--scene", "planet"][..],
+            &["--scnee", "orbit"][..],
+            &["orbit"][..],
         ] {
             assert!(parse(args).is_err(), "{args:?}");
         }

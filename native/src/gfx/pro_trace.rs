@@ -174,7 +174,10 @@ impl ProTracePass {
             contents: bytemuck::cast_slice(&words),
             usage: wgpu::BufferUsages::UNIFORM,
         });
-        let relief_buffer = buffers.validated_relief_buffer(self.profile)?;
+        let relief_buffer = buffers.validated_relief_buffer(
+            self.profile.capabilities().global_relief,
+            self.profile.relief_source_capability(),
+        )?;
         let bind_group = create_scene_bind_group_with_relief(
             device,
             &self.scene_layout,
@@ -395,7 +398,7 @@ mod tests {
     }
     #[test]
     fn trace_relief_bind_rejects_mismatched_source_capability() {
-        use crate::gfx::global_relief::relief_source_matches_profile;
+        use super::super::global_relief::relief_source_matches_profile;
         assert!(
             relief_source_matches_profile(Some("overview-v1"), Some("regional-v1"), true).is_err()
         );
