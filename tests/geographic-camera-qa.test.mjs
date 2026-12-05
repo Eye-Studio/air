@@ -106,7 +106,7 @@ test('transmission camera route does not require or implicitly enable relief sou
     assert.equal(harness({location}).mount(),null);
 });
 
-const rocketRoute = '?scene=rocket&transmissionCameraQA=1&framePerf=1&lazyPrimaryTransmission=1&geoLat=23&geoHeight=1000';
+const rocketRoute = '?scene=rocket&transmissionCameraQA=1&framePerf=1&lazyPrimaryTransmission=1&geoLat=23&geoLon=0.05&geoHeight=1000';
 
 test('rocket transmission loopback route requires exact perf/lazy flags and rejects negatives before mount', () => {
   const h = harness({ location: { hostname: 'localhost', search: rocketRoute } }), controller = h.mount();
@@ -116,6 +116,9 @@ test('rocket transmission loopback route requires exact perf/lazy flags and reje
   assert.deepEqual(h.applies, [{ name: 'launchpad', lat: 23, lon: 0.05, height: 1000 },
     { name: 'orbital', lat: 0, lon: 0, height: 200000 }]);
   controller.dispose();
+  assert.throws(() => harness({ location: {
+    hostname: 'localhost', search: rocketRoute.replace('&geoLon=0.05', ''),
+  } }).mount(), /requires geoLon/);
   const negatives = [
     { hostname: 'airengine.tech', search: rocketRoute },
     { hostname: 'localhost', search: rocketRoute + '&qa=planet-shadows' },

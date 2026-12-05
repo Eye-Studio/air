@@ -36,7 +36,8 @@ export function installGeographicCameraQA({ location, document, signal, apply, g
   }
   if (signal?.aborted) return null;
   const lat = parameter(params, 'geoLat', -90, 90), height = parameter(params, 'geoHeight', 1, 1e7);
-  const longitude = params.has('geoLon') ? parameter(params, 'geoLon', -180, 180) : 0.05;
+  const longitude = rocketTransmission || params.has('geoLon')
+    ? parameter(params, 'geoLon', -180, 180) : 0.05;
   if (typeof apply !== 'function' || typeof getStats !== 'function' || typeof setIntervalFn !== 'function'
       || typeof clearIntervalFn !== 'function' || typeof document?.createElement !== 'function'
       || typeof document?.body?.append !== 'function') throw TypeError('Geographic camera QA dependencies required');
