@@ -18,7 +18,10 @@ use crate::gfx::ray_init::{
     poll_ray_warmup, spawn_ray_warmup, RayWarmupState, SceneActors, WarmupRequest,
     WorldTextureRole,
 };
+use crate::gfx::global_relief::PreparedRelief;
 use crate::gfx::scene_buffers::SceneBuffers;
+use crate::scene::GameSceneKind;
+use crate::world::relief_packet::RegionalFineReliefPacket;
 use crate::gfx::textures::SceneTextures;
 use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, ViewState};
 use crate::scene::{ActiveScene, SceneGpuData};
@@ -160,6 +163,7 @@ pub struct GpuRenderer {
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
+    pending_regional_v1_relief: Option<PreparedRelief>,
 }
 
 impl GpuRenderer {
@@ -324,9 +328,65 @@ impl GpuRenderer {
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
+            pending_regional_v1_relief: None,
         };
 
         Ok((renderer, ui))
+    }
+
+    fn live_regional_v1_replacement_scope(scene: &ActiveScene) -> Result<(), String> {
+        if scene.kind() != GameSceneKind::Planet {
+            return Err("Live regional relief replacement requires the Planet scene".into());
+        }
+        Ok(())
+    }
+
+    /// Stages a validated regional-v1 packet for publication after the current frame submit.
+    ///
+    /// Preconditions: Earth/Planet scene, active `WorldDryRegionalRelief` warmup cohort, ray owner
+    /// idle between submits (no active encoder), retained `GlobalReliefStorage` with regional-v1
+    /// admission, and packet body radius matching the scene. Does not queue shader warmup, reload
+    /// the scene, terrain, Jolt, actors, or camera state. A future camera-owned ETOPO reader should
+    /// call this when a decoded `RegionalFineReliefPacket` is ready; publication is automatic at the
+    /// next frame boundary via `render`.
+    pub fn stage_live_regional_v1_relief_packet(
+        &mut self,
+        scene: &ActiveScene,
+        packet: Arc<RegionalFineReliefPacket>,
+    ) -> Result<(), String> {
+        Self::live_regional_v1_replacement_scope(scene)?;
+        if self.requested_warmup.profile != ShaderProfile::WorldDryRegionalRelief {
+            return Err(
+                "Live regional relief replacement requires WorldDryRegionalRelief shader profile"
+                    .into(),
+            );
+        }
+        if !self.scene_buffers.regional_v1_live_replacement_active() {
+            return Err("Live regional relief replacement requires an admitted regional-v1 bank".into());
+        }
+        if packet.body_radius() != scene.gravity_body_radius_f64() {
+            return Err("Regional relief packet body scope mismatch".into());
+        }
+        if self.pending_regional_v1_relief.is_some() {
+            return Err("Regional relief replacement already staged for this frame boundary".into());
+        }
+        let prepared =
+            self.scene_buffers
+                .prepare_regional_v1_live_replacement(&self.device, packet)?;
+        self.pending_regional_v1_relief = Some(prepared);
+        Ok(())
+    }
+
+    fn publish_pending_regional_v1_relief_at_frame_boundary(&mut self) {
+        let Some(prepared) = self.pending_regional_v1_relief.take() else {
+            return;
+        };
+        if let Err(error) = self
+            .scene_buffers
+            .publish_prepared_global_relief(prepared)
+        {
+            log::warn!("Regional relief frame-boundary publication: {error}");
+        }
     }
 
     pub fn start_ray_warmup(&mut self) {
@@ -598,6 +658,7 @@ impl GpuRenderer {
         } else {
             None
         };
+        self.pending_regional_v1_relief = None;
         self.reset_character = true;
         self.scene_gpu_base = scene_gpu_base;
         if request != self.requested_warmup {
@@ -1095,6 +1156,7 @@ impl GpuRenderer {
         }
         let encoded_at = std::time::Instant::now();
         self.queue.submit(Some(encoder.finish()));
+        self.publish_pending_regional_v1_relief_at_frame_boundary();
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
             format!(

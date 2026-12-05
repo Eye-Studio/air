@@ -2,7 +2,9 @@ use self::surface_packets::{
     contract::{terrain, water},
     SurfaceOrigin,
 };
-use super::global_relief::{relief_source_matches_profile, GlobalReliefStorage, ReliefSnapshot};
+use super::global_relief::{
+    relief_source_matches_profile, GlobalReliefStorage, PreparedRelief, ReliefSnapshot,
+};
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 pub(crate) use crate::scene::surface_packets;
 use crate::scene::SceneGpuData;
@@ -33,6 +35,7 @@ pub struct SceneBuffers {
     terrain_origins: Vec<SurfaceOrigin>,
     water_origin: Option<SurfaceOrigin>,
     global_relief: Option<ReliefSnapshot>,
+    global_relief_owner: Option<GlobalReliefStorage>,
 }
 
 fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
@@ -61,6 +64,7 @@ impl SceneBuffers {
         owner.commit(prepared)?;
         let mut buffers = Self::new_with_water_capability(device, false);
         buffers.global_relief = Some(owner.snapshot());
+        buffers.global_relief_owner = Some(owner);
         Ok(buffers)
     }
 
@@ -73,7 +77,59 @@ impl SceneBuffers {
         owner.commit(prepared)?;
         let mut buffers = Self::new_with_water_capability(device, false);
         buffers.global_relief = Some(owner.snapshot());
+        buffers.global_relief_owner = Some(owner);
         Ok(buffers)
+    }
+
+    pub(crate) fn global_relief_snapshot(&self) -> Option<ReliefSnapshot> {
+        self.global_relief.clone()
+    }
+
+    pub(crate) fn regional_v1_live_replacement_active(&self) -> bool {
+        self.global_relief_owner
+            .as_ref()
+            .is_some_and(|owner| owner.active_relief_source_capability() == Some("regional-v1"))
+    }
+
+    pub(crate) fn prepare_regional_v1_live_replacement(
+        &self,
+        device: &wgpu::Device,
+        packet: Arc<RegionalFineReliefPacket>,
+    ) -> Result<PreparedRelief, String> {
+        let owner = self
+            .global_relief_owner
+            .as_ref()
+            .ok_or("Live regional relief replacement requires an owned relief bank")?;
+        if owner.active_relief_source_capability() != Some("regional-v1") {
+            return Err(
+                "Live regional relief replacement requires an active regional-v1 bank".into(),
+            );
+        }
+        owner.prepare_regional(device, Some(packet))
+    }
+
+    pub(crate) fn publish_prepared_global_relief(
+        &mut self,
+        prepared: PreparedRelief,
+    ) -> Result<ReliefSnapshot, String> {
+        let owner = self
+            .global_relief_owner
+            .as_mut()
+            .ok_or("Global relief owner missing")?;
+        owner.commit(prepared)?;
+        let snapshot = owner.snapshot();
+        self.global_relief = Some(snapshot.clone());
+        Ok(snapshot)
+    }
+
+    /// Validate and publish a same-profile regional-v1 packet without reallocating on equal SHA.
+    pub(crate) fn replace_regional_v1_packet(
+        &mut self,
+        device: &wgpu::Device,
+        packet: Arc<RegionalFineReliefPacket>,
+    ) -> Result<ReliefSnapshot, String> {
+        let prepared = self.prepare_regional_v1_live_replacement(device, packet)?;
+        self.publish_prepared_global_relief(prepared)
     }
 
     pub(crate) fn validated_relief_buffer(
@@ -177,6 +233,7 @@ impl SceneBuffers {
             terrain_origins: Vec::new(),
             water_origin: None,
             global_relief: None,
+            global_relief_owner: None,
         }
     }
 

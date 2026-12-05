@@ -130,6 +130,14 @@ impl GlobalReliefStorage {
         )
     }
 
+    pub(crate) fn active_relief_source_capability(&self) -> Option<&'static str> {
+        self.active.relief_source_capability()
+    }
+
+    pub(crate) fn body_radius(&self) -> f64 {
+        self.body_radius
+    }
+
     fn prepare_words(
         &self,
         device: &wgpu::Device,
@@ -238,6 +246,13 @@ mod tests {
         limits.max_buffer_size = 256;
         assert!(check_size(257, &limits).is_err());
         assert_eq!(check_size(256, &limits).unwrap(), 256);
+    }
+
+    #[test]
+    fn regional_v1_live_replacement_scope_messages() {
+        assert!(relief_source_matches_profile(Some("regional-v1"), Some("overview-v1"), true)
+            .unwrap_err()
+            .contains("Incompatible relief source"));
     }
 
     #[test]

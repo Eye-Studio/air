@@ -726,3 +726,192 @@ fn native_regional_relief_source_gpu_witness() {
         "Regional witness ({sample_lat},{sample_lon}) alt={sample_alt}m: overview depth {overview_dist}m, regional depth {regional_dist}m"
     );
 }
+
+fn load_regional_fixture(
+    manifest_var: &str,
+    payload_var: &str,
+    body_radius: f64,
+) -> Arc<RegionalFineReliefPacket> {
+    let manifest_path = std::env::var_os(manifest_var)
+        .unwrap_or_else(|| panic!("Set {manifest_var} to coordinator regional manifest.json"));
+    let payload_path = std::env::var_os(payload_var)
+        .unwrap_or_else(|| panic!("Set {payload_var} to coordinator regional payload.bin"));
+    let manifest = std::fs::read(manifest_path).expect("read regional manifest");
+    let payload = std::fs::read(payload_path).expect("read regional payload");
+    Arc::new(
+        RegionalFineReliefPacket::decode(&manifest, &payload, body_radius)
+            .expect("regional fine relief admission"),
+    )
+}
+
+#[test]
+#[ignore = "Live regional-v1 ProTrace A/B swap, retained snapshots, duplicate SHA; AIR_GPU_BACKEND=vulkan or dx12 plus coordinator ETOPO fixture pair A and B"]
+fn native_regional_live_protrace_ab_swap_witness() {
+    use super::global_relief_gpu_tests::read_buffer;
+
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let body_radius = env_f64("AIR_REGIONAL_RELIEF_BODY_RADIUS").unwrap_or(f64::from(RADIUS));
+    let packet_a = load_regional_fixture(
+        "AIR_REGIONAL_RELIEF_MANIFEST_A",
+        "AIR_REGIONAL_RELIEF_PAYLOAD_A",
+        body_radius,
+    );
+    let packet_b = load_regional_fixture(
+        "AIR_REGIONAL_RELIEF_MANIFEST_B",
+        "AIR_REGIONAL_RELIEF_PAYLOAD_B",
+        body_radius,
+    );
+    assert_ne!(
+        packet_a.payload_sha256(),
+        packet_b.payload_sha256(),
+        "Coordinator fixture pair A/B must differ"
+    );
+    let sample_lat = env_f64("AIR_REGIONAL_GPU_SAMPLE_LAT").unwrap_or(25.0);
+    let sample_lon = env_f64("AIR_REGIONAL_GPU_SAMPLE_LON").unwrap_or(0.0);
+    let sample_alt = std::env::var("AIR_REGIONAL_GPU_SAMPLE_ALT_M")
+        .ok()
+        .and_then(|value| value.parse::<f32>().ok())
+        .unwrap_or(100_000.0);
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .expect("compiler policy");
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("adapter");
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: wgpu::Limits::default(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .expect("device");
+    let trace = pollster::block_on(ProTracePass::new_for_profile(
+        &device,
+        ShaderProfile::WorldDryRegionalRelief,
+    ))
+    .expect("regional relief trace");
+    let mut buffers =
+        SceneBuffers::new_with_regional_fine_relief(&device, Arc::clone(&packet_a))
+            .expect("regional buffer A");
+    let in_flight = buffers
+        .global_relief_snapshot()
+        .expect("published regional snapshot");
+    let textures = SceneTextures::minimal(&device, &queue);
+    let frame = FrameState {
+        gravity_body_radius: RADIUS,
+        render_width: 1.0,
+        render_height: 1.0,
+        aperture: 0.0,
+        enable_aa: 0.0,
+        enable_atmosphere: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+    let view = lat_lon_radial_view(sample_lat, sample_lon, sample_alt);
+    let dist_a = primary_hit_distance(
+        &trace,
+        &device,
+        &queue,
+        &frame,
+        &view,
+        &buffers,
+        &textures,
+        None,
+    );
+    let bytes_a = read_buffer(&device, &queue, &in_flight.buffer);
+    let captured_a = trace.capture_view(&device, &frame, &view, &buffers, &textures)
+        .expect("capture packet A before publication");
+    let overview_packet = load_default_relief(body_radius).expect("shared overview packet");
+    let overview_buffers =
+        SceneBuffers::new_with_global_relief(&device, overview_packet).expect("overview buffer");
+    let wrong_scope = overview_buffers.prepare_regional_v1_live_replacement(
+        &device,
+        Arc::clone(&packet_b),
+    );
+    assert!(
+        wrong_scope.is_err(),
+        "overview bank must reject regional live replacement"
+    );
+    let pre_publish = buffers.global_relief_snapshot().unwrap();
+    let prepared_dup = buffers
+        .prepare_regional_v1_live_replacement(&device, Arc::clone(&packet_a))
+        .expect("duplicate SHA prepare");
+    let published_dup = buffers
+        .publish_prepared_global_relief(prepared_dup)
+        .expect("duplicate SHA publish");
+    assert_eq!(
+        published_dup.buffer, pre_publish.buffer,
+        "equal SHA must reuse immutable GPU buffer"
+    );
+    assert_eq!(
+        published_dup.generation,
+        pre_publish.generation + 1,
+        "duplicate SHA still advances generation"
+    );
+    assert_eq!(
+        primary_hit_distance(
+            &trace,
+            &device,
+            &queue,
+            &frame,
+            &view,
+            &buffers,
+            &textures,
+            None,
+        ),
+        dist_a,
+        "duplicate SHA must not change primary depth"
+    );
+    buffers
+        .replace_regional_v1_packet(&device, Arc::clone(&packet_b))
+        .expect("publish regional packet B");
+    let dist_b = primary_hit_distance(
+        &trace,
+        &device,
+        &queue,
+        &frame,
+        &view,
+        &buffers,
+        &textures,
+        None,
+    );
+    assert!(
+        (dist_a - dist_b).abs() > DISTANCE_TOLERANCE_M,
+        "Fixture A vs B must change primary depth at ({sample_lat},{sample_lon}): {dist_a}m vs {dist_b}m"
+    );
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let targets_a = trace.create_targets(&device, 1, 1).unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    trace.encode(&mut encoder, &captured_a, &targets_a).unwrap();
+    queue.submit([encoder.finish()]);
+    let dist_in_flight = read_pixel(&device, &queue, &targets_a.textures()[0])[3];
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    assert!(
+        (dist_in_flight - dist_a).abs() <= DISTANCE_TOLERANCE_M,
+        "Retained in-flight snapshot must stay on packet A: {dist_in_flight}m vs {dist_a}m"
+    );
+    assert_eq!(
+        read_buffer(&device, &queue, &in_flight.buffer),
+        bytes_a,
+        "Retained GPU buffer bytes must remain immutable after publication"
+    );
+    println!(
+        "Regional live swap ({sample_lat},{sample_lon}) alt={sample_alt}m: A={dist_a}m B={dist_b}m in-flight={dist_in_flight}m"
+    );
+}
