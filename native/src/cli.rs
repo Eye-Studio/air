@@ -8,6 +8,7 @@ use crate::scene::GameSceneKind;
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NativeLaunchArgs {
     pub scene: Option<GameSceneKind>,
+    pub earth_site: Option<String>,
     /// Opt-in Windows OpenXR gameplay loop (`openxr-vulkan` build only).
     pub vr: bool,
 }
@@ -22,6 +23,7 @@ where
     S: AsRef<str>,
 {
     let mut scene = None;
+    let mut earth_site = None;
     let mut vr = false;
     let mut iter = args.into_iter();
     while let Some(raw) = iter.next() {
@@ -37,14 +39,54 @@ where
             scene = Some(parse_scene_value(value.as_ref())?);
         } else if let Some(value) = arg.strip_prefix("--scene=") {
             scene = Some(parse_scene_value(value)?);
+        } else if arg == "--earth-site" || arg.starts_with("--earth-site=") {
+            let next;
+            let value = if let Some(value) = arg.strip_prefix("--earth-site=") {
+                value
+            } else {
+                next = iter
+                    .next()
+                    .ok_or_else(|| "Expected --earth-site latitude,longitude".to_string())?;
+                next.as_ref()
+            };
+            let (lat, lon) = value
+                .split_once(',')
+                .ok_or_else(|| "Expected --earth-site latitude,longitude".to_string())?;
+            let latitude = lat
+                .trim()
+                .parse::<f64>()
+                .map_err(|_| "Invalid latitude".to_string())?;
+            let longitude = lon
+                .trim()
+                .parse::<f64>()
+                .map_err(|_| "Invalid longitude".to_string())?;
+            if !latitude.is_finite() || !longitude.is_finite() {
+                return Err("Earth site coordinates must be finite".into());
+            }
+            if !(-90.0..=90.0).contains(&latitude) || !(-180.0..=180.0).contains(&longitude) {
+                return Err(
+                    "Earth site latitude must be in [-90,90] and longitude in [-180,180]".into(),
+                );
+            }
+            earth_site = Some(value.to_owned());
         } else {
             return Err(format!(
-                "Unknown argument {arg:?}; expected optional --vr and/or --scene <id> where <id> is one of: {}",
+                "Unknown argument {arg:?}; expected optional --vr, --earth-site latitude,longitude and/or --scene <id> where <id> is one of: {}",
                 GameSceneKind::STABLE_IDS.join(", ")
             ));
         }
     }
-    Ok(NativeLaunchArgs { scene, vr })
+    if earth_site.is_some() {
+        if scene.is_some_and(|kind| !matches!(kind, GameSceneKind::Planet)) {
+            return Err("--earth-site requires the Earth scene".into());
+        }
+        scene = Some(GameSceneKind::Planet);
+    }
+    Ok(NativeLaunchArgs {
+        scene,
+        earth_site,
+        vr,
+    })
 }
 
 fn parse_scene_value(value: &str) -> Result<GameSceneKind, String> {
@@ -80,6 +122,7 @@ mod tests {
             parse(&[]).unwrap(),
             NativeLaunchArgs {
                 scene: None,
+                earth_site: None,
                 vr: false
             }
         );
@@ -91,6 +134,7 @@ mod tests {
             parse(&["--vr"]).unwrap(),
             NativeLaunchArgs {
                 scene: None,
+                earth_site: None,
                 vr: true
             }
         );
@@ -102,6 +146,7 @@ mod tests {
             parse(&["--scene", "orbit"]).unwrap(),
             NativeLaunchArgs {
                 scene: Some(GameSceneKind::Orbit),
+                earth_site: None,
                 vr: false
             }
         );
@@ -122,6 +167,7 @@ mod tests {
                 parse(&[equals.as_str()]).unwrap(),
                 NativeLaunchArgs {
                     scene: Some(kind),
+                    earth_site: None,
                     vr: false
                 }
             );
@@ -140,6 +186,28 @@ mod tests {
             parse(&["--scene", "earth", "--scene=orbit"]).unwrap().scene,
             Some(GameSceneKind::Orbit)
         );
+    }
+
+    #[test]
+    fn earth_site_selects_earth_and_validates_coordinates() {
+        for args in [
+            ["--earth-site", "27.98,86.925"],
+            ["--scene=earth", "--earth-site=27.98,86.925"],
+        ] {
+            let launch = parse(&args).unwrap();
+            assert!(matches!(launch.scene, Some(GameSceneKind::Planet)));
+            assert_eq!(launch.earth_site.as_deref(), Some("27.98,86.925"));
+        }
+        for arg in [
+            "--earth-site",
+            "--earth-site=91,0",
+            "--earth-site=0,181",
+            "--earth-site=NaN,0",
+            "--earth-site=0,inf",
+        ] {
+            assert!(parse(&[arg]).is_err(), "{arg}");
+        }
+        assert!(parse(&["--earth-site=1,2", "--scene=orbit"]).is_err());
     }
 
     #[test]

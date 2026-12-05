@@ -17,6 +17,12 @@ struct Packet {
 pub struct EarthTerrain {
     pub player_center: Vec3,
     pub terrain: Vec<f32>,
+    pub global_relief: Option<std::sync::Arc<crate::world::relief_packet::GlobalReliefPacket>>,
+    pub fine_relief: Option<std::sync::Arc<crate::world::fine_relief::FineReliefWindow>>,
+    pub fine_tiles: Option<std::sync::Arc<crate::world::fine_relief_tiles::FineReliefTiles>>,
+    pub fine_key: Option<crate::world::fine_relief_tiles::FineWindowKey>,
+    #[cfg(feature = "native-jolt")]
+    pub contact_center: Option<Vec3>,
 }
 fn vector(p: [f64; 3]) -> Vec3 {
     Vec3::new(p[0], p[1], p[2])
@@ -48,6 +54,12 @@ pub(super) fn shared() -> (authoring::PlanetGeometry, Vec3, EarthTerrain) {
         EarthTerrain {
             player_center: vector(p.player_center),
             terrain: p.terrain,
+            global_relief: None,
+            fine_relief: None,
+            fine_tiles: None,
+            fine_key: None,
+            #[cfg(feature = "native-jolt")]
+            contact_center: None,
         },
     )
 }

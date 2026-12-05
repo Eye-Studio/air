@@ -1542,7 +1542,8 @@ impl GpuRenderer {
             ActiveScene::Planet(p) => p.lake.as_ref(),
             _ => None,
         };
-        let planet_relief_qa = ShaderProfile::planet_global_relief_qa_enabled();
+        let planet_relief_qa = ShaderProfile::planet_global_relief_qa_enabled()
+            || matches!(scene, ActiveScene::Planet(p) if p.prepared_global_relief().is_some());
         let (profile, relief) = resolve_warmup_profile_and_relief(
             scene,
             scene_gpu_base.line_light_count,
@@ -3252,19 +3253,28 @@ fn resolve_warmup_profile_and_relief_with_loader(
         String,
     >,
 ) -> Result<(ShaderProfile, Option<Arc<crate::world::relief_packet::GlobalReliefPacket>>), String> {
+    let prepared = match scene {
+        ActiveScene::Planet(p) => p.prepared_global_relief().cloned(),
+        _ => None,
+    };
+    let admit_relief = planet_relief_qa || prepared.is_some();
     let mut profile =
-        ShaderProfile::for_scene_with_planet_relief_qa(scene, line_light_count, planet_relief_qa);
+        ShaderProfile::for_scene_with_planet_relief_qa(scene, line_light_count, admit_relief);
     let relief = if profile.capabilities().global_relief {
         let expected_radius = scene.gravity_body_radius_f64();
-        match load_default_relief(expected_radius) {
-            Ok(packet) => Some(packet),
-            Err(error)
-                if scene.kind() == crate::scene::GameSceneKind::Planet && planet_relief_qa =>
-            {
-                profile = ShaderProfile::WorldDry;
-                None
+        if let Some(packet) = prepared {
+            Some(packet)
+        } else {
+            match load_default_relief(expected_radius) {
+                Ok(packet) => Some(packet),
+                Err(error)
+                    if scene.kind() == crate::scene::GameSceneKind::Planet && admit_relief =>
+                {
+                    profile = ShaderProfile::WorldDry;
+                    None
+                }
+                Err(error) => return Err(error),
             }
-            Err(error) => return Err(error),
         }
     } else {
         None
@@ -3727,6 +3737,17 @@ mod relief_admission_tests {
     fn qa_planet_admits_embedded_relief_with_matching_body_radius() {
         let scene = ActiveScene::Planet(crate::scene::PlanetScene::default_spawn());
         let (profile, relief) = resolve_warmup_profile_and_relief(&scene, 0, true).expect("QA relief admit");
+        assert_eq!(profile, ShaderProfile::WorldDryRelief);
+        assert!(relief.is_some());
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn earth_site_scene_admits_overview_relief_without_qa_env() {
+        let planet = crate::scene::PlanetScene::etopo_qa_spawn("23,0").expect("site scene");
+        let scene = ActiveScene::Planet(planet);
+        let (profile, relief) =
+            resolve_warmup_profile_and_relief(&scene, 0, false).expect("prepared overview");
         assert_eq!(profile, ShaderProfile::WorldDryRelief);
         assert!(relief.is_some());
     }

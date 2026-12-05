@@ -210,9 +210,13 @@ struct App {
     fps: f32,
     fps_samples: f32,
     last_speed: f64,
-    pending_scene: Option<GameSceneKind>,
+    pending_scene: Option<ActiveScene>,
     /// Desktop `--scene` request; applied once after the first GPU surface is ready.
     startup_scene: Option<GameSceneKind>,
+    #[cfg(feature = "native-jolt")]
+    startup_earth_site: Option<String>,
+    #[cfg(feature = "native-jolt")]
+    earth_site_request: Option<std::sync::mpsc::Receiver<Result<scene::PlanetScene, String>>>,
     bmng_descent_enabled: bool,
     bmng_descent_started: Option<Instant>,
     orbit_reentry_qa_frames: Option<u32>,
@@ -264,8 +268,8 @@ impl App {
                 }
             }
         } else if self.mode == AppMode::Loading {
-            if let Some(kind) = self.pending_scene {
-                self.begin_scene_load(kind);
+            if let Some(scene) = self.pending_scene.take() {
+                self.prepare_scene_load(scene);
             }
         }
     }
@@ -289,6 +293,10 @@ impl App {
             last_speed: 0.0,
             pending_scene: None,
             startup_scene,
+            #[cfg(feature = "native-jolt")]
+            startup_earth_site: None,
+            #[cfg(feature = "native-jolt")]
+            earth_site_request: None,
             bmng_descent_enabled: cfg!(target_os = "windows")
                 && startup_scene == Some(GameSceneKind::Planet)
                 && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1"),
@@ -316,8 +324,82 @@ impl App {
     }
 
     fn begin_scene_load(&mut self, kind: GameSceneKind) {
+        #[cfg(feature = "native-jolt")]
+        if kind == GameSceneKind::Planet {
+            if let Some(site) = self.startup_earth_site.take() {
+                self.prepare_earth_site_async(move || {
+                    use world::fine_relief_tiles::{select_site_tiles_root, FINE_RELIEF_PACK_REL};
+                    let packaged = platform::assets::discover()?.resolve(FINE_RELIEF_PACK_REL)?;
+                    let external =
+                        std::env::var_os("AIR_NATIVE_ETOPO_DATA_ROOT").map(std::path::PathBuf::from);
+                    let root = select_site_tiles_root(&packaged, external.as_deref())?;
+                    log::info!(
+                        "Earth site {site}: {}",
+                        if root.is_some() {
+                            "local ETOPO60 detail"
+                        } else {
+                            "global coarse relief"
+                        }
+                    );
+                    scene::PlanetScene::etopo_qa_spawn_with_tiles(&site, None, root.as_deref())
+                });
+                return;
+            }
+        }
+        self.prepare_scene_load(ActiveScene::new(kind));
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn prepare_earth_site_async(
+        &mut self,
+        prepare: impl FnOnce() -> Result<scene::PlanetScene, String> + Send + 'static,
+    ) {
+        let (send, receive) = std::sync::mpsc::sync_channel(1);
+        match std::thread::Builder::new()
+            .name("air-earth-site".into())
+            .spawn(move || {
+                let _ = send.send(prepare());
+            }) {
+            Ok(_) => {
+                self.earth_site_request = Some(receive);
+                self.loading_started = Some(Instant::now());
+                self.mode = AppMode::Loading;
+            }
+            Err(error) => self.fail_earth_site(error.to_string()),
+        }
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn poll_earth_site(&mut self) {
+        use std::sync::mpsc::TryRecvError;
+        let Some(request) = &self.earth_site_request else {
+            return;
+        };
+        let result = match request.try_recv() {
+            Ok(result) => result,
+            Err(TryRecvError::Empty) => return,
+            Err(TryRecvError::Disconnected) => Err("Earth site worker disconnected".into()),
+        };
+        self.earth_site_request = None;
+        match result {
+            Ok(planet) => self.prepare_scene_load(ActiveScene::Planet(planet)),
+            Err(error) => self.fail_earth_site(error),
+        }
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn fail_earth_site(&mut self, error: String) {
+        log::error!("Earth site admission: {error}");
+        self.gameplay_error = Some(error);
+        self.return_to_menu();
+    }
+
+    fn prepare_scene_load(&mut self, scene: ActiveScene) {
+        #[cfg(feature = "native-jolt")]
+        {
+            self.earth_site_request = None;
+        }
         self.input.reset_touch();
-        let scene = ActiveScene::new(kind);
         let settings = scene.default_settings();
         if let Some(gpu) = self.gpu.as_mut() {
             if let Err(error) = gpu.load_scene(&scene, &settings) {
@@ -327,19 +409,19 @@ impl App {
                 return;
             }
             if gpu.is_ray_ready() {
-                self.finish_enter_scene(kind);
+                self.finish_enter_scene(scene);
                 return;
             }
             gpu.start_ray_warmup();
         }
-        self.pending_scene = Some(kind);
+        self.pending_scene = Some(scene);
         self.loading_started = Some(Instant::now());
         self.mode = AppMode::Loading;
     }
 
-    fn finish_enter_scene(&mut self, kind: GameSceneKind) {
+    fn finish_enter_scene(&mut self, scene: ActiveScene) {
+        let kind = scene.kind();
         self.input.reset_touch();
-        let scene = ActiveScene::new(kind);
         self.settings = scene.default_settings();
         self.camera = scene.default_camera();
         self.gameplay_error = None;
@@ -395,8 +477,8 @@ impl App {
             .unwrap_or(false);
 
         if became_ready {
-            if let Some(kind) = self.pending_scene.take() {
-                self.finish_enter_scene(kind);
+            if let Some(scene) = self.pending_scene.take() {
+                self.finish_enter_scene(scene);
             } else if let Some(window) = &self.window {
                 window.set_title("gl — native (wgpu)");
             }
@@ -414,6 +496,10 @@ impl App {
         self.settings_open = false;
         self.pending_scene = None;
         self.loading_started = None;
+        #[cfg(feature = "native-jolt")]
+        {
+            self.earth_site_request = None;
+        }
         self.input.release_pointer_lock();
     }
 
@@ -480,6 +566,8 @@ impl App {
         self.last_frame = now;
 
         self.poll_ray_warmup();
+        #[cfg(feature = "native-jolt")]
+        self.poll_earth_site();
 
         if self.mode == AppMode::Playing {
             if self.input.take_camera_toggle() && !self.settings_open {
@@ -629,10 +717,20 @@ impl App {
         self.apply_mouse_from_input();
         let elapsed = self.start.elapsed().as_secs_f32();
         let draw_scene = self.mode == AppMode::Playing;
-        let warmup_elapsed = self.warmup_elapsed_secs();
+        #[cfg(feature = "native-jolt")]
+        let preparing_earth = self.earth_site_request.is_some();
+        #[cfg(not(feature = "native-jolt"))]
+        let preparing_earth = false;
+        let warmup_elapsed = if preparing_earth {
+            self.loading_started
+                .map_or(0.0, |time| time.elapsed().as_secs_f32())
+        } else {
+            self.warmup_elapsed_secs()
+        };
         let loading_failed = self
             .gpu
             .as_ref()
+            .filter(|_| !preparing_earth)
             .and_then(|gpu| gpu.ray_warmup_failed())
             .map(str::to_owned);
         let ray_ready = self.gpu.as_ref().is_some_and(|g| g.is_ray_ready());
@@ -1225,10 +1323,14 @@ impl ApplicationHandler for App {
     }
 }
 
-fn run_event_loop(event_loop: EventLoop<()>, startup_scene: Option<GameSceneKind>) {
+fn run_event_loop(event_loop: EventLoop<()>, launch: cli::NativeLaunchArgs) {
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
     event_loop.listen_device_events(DeviceEvents::Always);
-    let mut app = App::new(startup_scene);
+    let mut app = App::new(launch.scene);
+    #[cfg(feature = "native-jolt")]
+    {
+        app.startup_earth_site = launch.earth_site;
+    }
     event_loop.run_app(&mut app).expect("event loop failed");
 }
 
@@ -1240,12 +1342,21 @@ pub fn run() {
         eprintln!("gl-native: {error}");
         std::process::exit(2);
     });
+    if launch.earth_site.is_some() && launch.vr {
+        eprintln!("gl-native: --earth-site cannot be combined with --vr");
+        std::process::exit(2);
+    }
+    #[cfg(not(feature = "native-jolt"))]
+    if launch.earth_site.is_some() {
+        eprintln!("gl-native: --earth-site requires a native-jolt build");
+        std::process::exit(2);
+    }
     if launch.vr {
         #[cfg(all(feature = "openxr-vulkan", target_os = "windows"))]
         {
             let scene = launch.scene;
             if let Err(error) = gfx::run_vr_launch(scene) {
-                eprintln!("gl-native --vr: {error}");
+                eprintln!("gl-native: {error}");
                 std::process::exit(1);
             }
             return;
@@ -1258,7 +1369,7 @@ pub fn run() {
     }
     run_event_loop(
         EventLoop::new().expect("failed to create event loop"),
-        launch.scene,
+        launch,
     );
 }
 
@@ -1284,7 +1395,7 @@ pub unsafe extern "C" fn air_ios_main(
         return 3;
     }
     let event_loop = EventLoop::new().expect("failed to create iOS event loop");
-    run_event_loop(event_loop, None);
+    run_event_loop(event_loop, cli::NativeLaunchArgs::default());
     0
 }
 
@@ -1317,7 +1428,7 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
             .with_android_app(app)
             .build()
             .expect("failed to create Android event loop");
-        run_event_loop(event_loop, None);
+        run_event_loop(event_loop, cli::NativeLaunchArgs::default());
     }
 }
 
@@ -1351,7 +1462,7 @@ mod host_lifecycle_tests {
         app.camera.pos = math::Vec3::new(12.0, 34.0, 56.0);
         app.camera.yaw = 87.0;
         app.settings.fov = 73.0;
-        app.pending_scene = Some(GameSceneKind::Rocket);
+        app.pending_scene = Some(ActiveScene::new(GameSceneKind::Rocket));
         app.gameplay_error = Some("retained status".into());
         app.input.keys.insert(KeyCode::KeyW);
         app.input.pointer_locked = true;
@@ -1364,7 +1475,10 @@ mod host_lifecycle_tests {
         assert_eq!(app.camera.pos.z, 56.0);
         assert_eq!(app.camera.yaw, 87.0);
         assert_eq!(app.settings.fov, 73.0);
-        assert!(matches!(app.pending_scene, Some(GameSceneKind::Rocket)));
+        assert!(matches!(
+            app.pending_scene.as_ref().map(ActiveScene::kind),
+            Some(GameSceneKind::Rocket)
+        ));
         assert_eq!(app.gameplay_error.as_deref(), Some("retained status"));
         assert!(app.input.keys.is_empty());
         assert!(!app.input.pointer_locked);
@@ -1452,6 +1566,39 @@ mod host_lifecycle_tests {
     }
 
     #[test]
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn geographic_preparation_poll_is_nonblocking_and_cancel_discards_result() {
+        let mut app = App::new(None);
+        let (send, receive) = std::sync::mpsc::sync_channel(1);
+        app.earth_site_request = Some(receive);
+        app.mode = AppMode::Loading;
+        app.poll_earth_site();
+        assert!(app.mode == AppMode::Loading && app.pending_scene.is_none());
+        app.suspend_surface();
+        assert!(app.earth_site_request.is_some());
+        app.return_to_menu();
+        assert!(send.send(Err("stale result".into())).is_err());
+        app.poll_earth_site();
+        assert!(app.mode == AppMode::SceneMenu && app.gameplay_error.is_none());
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn geographic_preparation_hands_off_to_the_scene_load() {
+        let mut app = App::new(None);
+        let (send, receive) = std::sync::mpsc::sync_channel(1);
+        app.earth_site_request = Some(receive);
+        send.send(scene::PlanetScene::etopo_qa_spawn("23,179.999"))
+            .unwrap();
+        app.poll_earth_site();
+        assert!(app.earth_site_request.is_none());
+        assert!(matches!(
+            app.pending_scene.as_ref(),
+            Some(ActiveScene::Planet(_))
+        ));
+    }
+
     fn orbit_reentry_wait_cloud_qa_defaults_off_and_requires_reentry_guard() {
         let reentry = std::env::var("AIR_NATIVE_ORBIT_REENTRY_QA").ok();
         let wait = std::env::var("AIR_NATIVE_ORBIT_REENTRY_WAIT_CLOUD_QA").ok();

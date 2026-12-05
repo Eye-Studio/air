@@ -456,6 +456,35 @@ mod tests {
     use super::*;
     #[cfg(feature = "native-jolt")]
     #[test]
+    fn earth_site_player_uses_shared_terrain_packet_for_jolt() {
+        let planet = crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap();
+        let scene = ActiveScene::Planet(planet);
+        let mut player = GamePlayer::new(&scene).unwrap().unwrap();
+        assert_eq!(player.scene.boxes.len(), 0);
+        assert_eq!(player.jolt_authored_static_count(), 0);
+        for _ in 0..240 {
+            player
+                .advance(1. / 120., 0., [0., 0.], false, true, false)
+                .unwrap();
+        }
+        assert!(player.controller.grounded);
+        let gap = player
+            .world
+            .terrain_support(
+                crate::physics::jolt::Vec3f64::new(
+                    player.position.x,
+                    player.position.y,
+                    player.position.z,
+                ),
+                RADIUS,
+            )
+            .unwrap()
+            .0;
+        assert!(gap.abs() < 0.02, "earth-site Jolt gap {gap}");
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
     fn embedded_etopo_contact_rest_matches_radial_relief_near_equator() {
         use crate::physics::{
             etopo_contact::{build_etopo_contact_patch, pack_contact_patch},

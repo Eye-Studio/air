@@ -4,14 +4,21 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
-The mobile/XR integration checkpoint carries the shared native CPU ETOPO
-coarse sampler and verified fine-window decoder from the desktop geography
-QA branch. It now also admits the bounded CPU ETOPO contact-mesh builder and
-shared v1 terrain packet round trip (`native/src/physics/etopo_contact.rs`,
-`surface_packets::jolt_heightfield`) used on desktop QA. No runtime ETOPO
-gameplay activation, GPU relief publication, or shader edits ship in this slice.
-Use the existing offline fine relief tests; scene lifecycle and render/collision
-handoff require separate acceptance.
+Desktop native-Jolt coordinate launch on checkpoint b588da00b:
+`gl-native --earth-site=27.98,86.925` selects geographic Earth without
+changing the authored Earth menu scene (`native/src/cli.rs`,
+`native/src/lib.rs`, `native/src/scene/planet.rs`). Finite signed decimal
+degrees; `--earth-site` rejects `--vr` and requires `native-jolt`.
+One `air-earth-site` worker loads optional `assets/world/terrain/global/tiles-60s`
+via resource mount or absolute `AIR_NATIVE_ETOPO_DATA_ROOT`; missing packaged
+manifest falls back to coarse overview for the contact patch only. Invalid
+explicit roots fail admission. One packed v1 terrain packet feeds existing GPU
+surface upload and Jolt (`etopo_contact`, no duplicate geometry). GPU keeps
+overview `world-dry-relief`; this checkpoint does not select a global fine
+shader profile. Stale async results are discarded on menu/suspend.
+The mobile/XR integration checkpoint also carries the shared native CPU ETOPO
+coarse sampler, verified fine-window decoder, and bounded contact-mesh builder
+(`native/src/physics/etopo_contact.rs`, `surface_packets::jolt_heightfield`).
 Native CPU coarse height (v1 base packet): `GlobalReliefPacket::coarse_height_at`
 matches admitted overview words; `build_etopo_contact_patch` brackets min/max
 radial shells then bisects local-up columns (≤32 cells, ≤1024 m). `pack_contact_patch`
