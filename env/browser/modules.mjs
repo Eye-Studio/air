@@ -108,6 +108,7 @@ import {attachProgressiveCoreStatus} from './progressive-core-status.mjs';
 import {attachTransmissionStatus} from './transmission-status.mjs';
 import './rocket-world.mjs';
 import './forest-world.mjs';
+import './forest-lod-qa.mjs';
 import {createSceneSettingOverrides} from './scene-setting-overrides.mjs';
 import './planet-imagery.mjs';
 import './global-relief.mjs';

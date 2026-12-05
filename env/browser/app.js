@@ -79,6 +79,9 @@ const forestLodQa = (typeof window.EngineForest?.resolveLodQa === 'function'
 const forestTileLodQa = window.EngineForest?.resolveTileLodQa?.({
   hostname: location.hostname, search: location.search,
 });
+const forestFarPoseQa = window.EngineForestLodQa?.resolveFarPose?.({
+  hostname: location.hostname, search: location.search,
+}) ?? { enabled: false };
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
@@ -4233,6 +4236,57 @@ async function boot() {
         forestTileLod:forestTileLodQa?.forestTileLod});
       if(sceneClosed){created.dispose();return;}forestWorld=created;
     });
+    if (forestFarPoseQa.enabled && sceneMode === 'forest' && !precisionQA) {
+      if (!framePerf) throw new Error('forestFarPoseQa requires an existing framePerf=1 session');
+      if (!diagnosticClock) throw new Error('forestFarPoseQa requires fixed worldTime (diagnostic clock)');
+      autoISO = false;
+      const autoIsoEl = document.getElementById('autoISO');
+      if (autoIsoEl) autoIsoEl.checked = false;
+      window.EngineForestLodQa.installFarPose({
+        document, signal: sceneLifetime.signal, preset: forestFarPoseQa,
+        localSurfacePoint,
+        getBodyUp,
+        forestTileLodActive: forestTileLodQa?.enabled === true,
+        applyPose(pose) {
+          if (sceneClosed || !pose) return;
+          cameraMode = 'free';
+          if (Number.isFinite(pose.yawDeg)) {
+            setFreeCameraBasisFromAngles(pose.yawDeg, pose.pitchDeg ?? freeCamPitch, pose.rollDeg ?? 0);
+            if (pose.eye && Number.isFinite(pose.eye.x) && Number.isFinite(pose.eye.y) && Number.isFinite(pose.eye.z)) {
+              freeCamPos.x = pose.eye.x;
+              freeCamPos.y = pose.eye.y;
+              freeCamPos.z = pose.eye.z;
+            }
+          } else {
+            freeCamPos.x = pose.eye.x;
+            freeCamPos.y = pose.eye.y;
+            freeCamPos.z = pose.eye.z;
+            freeCamForward = { ...pose.forward };
+            freeCamRight = { ...pose.right };
+            freeCamUp = { ...pose.up };
+            syncFreeCameraAngles();
+          }
+          freeCamVel.x = freeCamVel.y = freeCamVel.z = 0;
+          if (Number.isFinite(pose.fovDeg)) {
+            fov = pose.fovDeg;
+            fovSlider.value = String(fov);
+          }
+          updateCameraModeToggle();
+          forceResetAccumulation = true;
+          motionHistory?.resetAll();
+        },
+        getRenderedCamera() {
+          return window.EngineForestLodQa.readRenderedCameraEvidence({
+            eye: freeCamPos,
+            forward: freeCamForward,
+            right: freeCamRight,
+            up: freeCamUp,
+            fovDeg: fov,
+            cameraMode,
+          });
+        },
+      });
+    }
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;
     if (geographicView) applyGeographicFreeCamera(geographicView);

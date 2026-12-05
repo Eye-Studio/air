@@ -42,6 +42,40 @@ single `forestTiles=1|4|16` query. It requests LOD representations and returns
 callers omit `forestTileLod`; canonical single-anchor `meshLod` path is
 unchanged.
 
+### Matched far-pose camera QA (LOD-agnostic, default OFF)
+
+`env/browser/forest-lod-qa.mjs` exposes `EngineForestLodQa.resolveFarPose`.
+Opt-in only on loopback when **all** are present: `scene=forest`,
+`forestFarPoseQa=1`, `framePerf=1`, and fixed
+`worldTime=2026-11-14T13:00:00.000Z` (diagnostic clock). Recommended
+`autoIso=0`. Does **not** enable `forestTiles` or `forestLod`; ordinary boot
+without the flag is unchanged.
+
+The preset `forest-matched-far-pose-v1` is fixed ENU (east / height above
+terrain / north) in `FOREST_MATCHED_FAR_POSE_ENU`, applied through the same
+free-camera path as gameplay (`localSurfacePoint` → eye; forward/right/up from
+aim). Control vs candidate pairs differ only by LOD query knobs, not pose:
+
+| Arm | Example loopback URL |
+| --- | --- |
+| Control (full mesh, no tile LOD) | `/ground/?scene=forest&forestFarPoseQa=1&framePerf=1&gpuPassPerf=1&worldTime=2026-11-14T13:00:00.000Z&autoIso=0` |
+| Candidate (16-tile QA) | same + `&forestTiles=16` |
+| Optional tier caps | add `&forestLod=tierCap` on either arm; camera unchanged |
+
+After GPU timestamps settle, call `captureForestFarPoseEvidence()` in-page (or
+`page.evaluate` with host `getRenderedCamera`). Evidence records **rendered**
+`eye` / `forward` / `right` / `up` / `fovDeg` plus `EngineFramePerf`
+`gpuFrame` / `gpuPasses` / `copyActiveGpuFrameSamples` and, when present,
+`forestTileCoverage` with accepted draw-range zip from `app.js` — never a tier
+inferred from pose name or query alone. CDP hosts may use
+`window.__airForestFarPoseQaInjectFreeEye`.
+
+CPU: `node --test tests/forest-lod-qa.test.mjs`.
+
+**Unresolved live WebGPU gates:** visual tree framing, warmed FPS, multi-tile
+lit/Sun parity, native parity, and deploy — this batch is source + CPU tests
+only (no browser/CI run here).
+
 `createForestWorld` keeps **one** upload set (high / simplified / voxel /
 aggregate). When `forestTileLod.enabled`, ownership stays in
 `createStaticWorldLayer({meshTileLod})`, which plans under the global 32-range
