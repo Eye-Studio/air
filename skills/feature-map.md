@@ -37,6 +37,24 @@ error, driver recovery, paired causality, perf, or prod acceptance. DX12 and
 ordinary full window GPU gates OPEN. Public:
 `website/docs/mechanisms.md` platforms swapchain paragraph.
 
+Native hidden/minimized host surface (integrated `3f6cdd4bd`): `lib.rs`
+`window_surface_non_drawable` blocks `update_frame`/acquire while minimized
+and/or zero `inner_size`; `about_to_wait` → `surface_hidden_idle` resets
+`last_frame`, `poll_ray_warmup`, `input.end_frame`; `HIDDEN_SURFACE_WAKE`
+500ms `WaitUntil` fallback; `RedrawRequested` no-ops when non-drawable; Jolt
+gameplay step skipped until visible. CPU `surface_hidden_tests` Rust **2/2**;
+Node admission and public-docs checks **10** PASS on `3f6cdd4bd`.
+Bounded coordinator witness
+`3f6cdd4bd` + isolated present/wake debug counters (**NOT shipped**, not in
+integrated source): Windows Jolt Rocket Vulkan RTX3060Ti; first real Rocket
+ray warmup before minimize; own window `Some(true)` + **0×0**; **~2 s** hidden
+with **0** successful presentations and **10** observed hidden-idle ticks
+(initial event bursts then **~500 ms** periodic); restore via native winit
+callback; subsequent Rocket present, shell **Responding**, stderr **0** timeout.
+Not thermal/power/FPS/DX12/cross-platform/driver-loss acceptance. Ordinary
+full minimize/restore GPU gates OPEN. Public: `website/docs/mechanisms.md`
+platforms hidden-surface paragraph.
+
 Explicit local scene report: env/browser/scene-diagnostics.js, app capture and
 rhi/webgpu.js::getEncodedViewUniforms. Last CPU staging bits, existing statuses
 and perf only; no automatic export/GPU readback/profiling. Three focused test
