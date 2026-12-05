@@ -21,6 +21,22 @@ Android untouched. Skill/public manual:
 skills/air-world-scenes/SKILL.md, website/docs/mechanisms.md. Parse/host unit
 tests only; not launch/visual/FPS acceptance.
 
+Native late surface swapchain order: `native/src/gfx/renderer.rs::render`
+fallible Pro admission (trace, `encode_scene_fog_profiled`, post) before
+`Surface::get_current_texture`; admission `Err` returns without acquire,
+`queue.submit`, `present`, `rigid.commit`/`character.commit`. Source contract:
+`tests/native-surface-frame-admission.test.mjs`; opt-in `AIR_FRAME_PROFILE=1`
+splits **acquire** vs post-character **encode**. Bounded coordinator witness
+`0aa42d859` (test-only debug inject, NOT shipped): Windows Jolt Rocket Vulkan
+RTX3060Ti; first four frames intentionally `Err` after real Pro encode inside
+admission and before acquire; next valid frame `output.present()` OK; later
+optional reflections ready/true; stderr 0 timeout. Inject and build artifacts
+cleaned; integrated source branch has no inject. Uninstrumented integrated:
+`cargo check native-jolt` + 8 Node PASS (includes admission contract). Not device
+error, driver recovery, paired causality, perf, or prod acceptance. DX12 and
+ordinary full window GPU gates OPEN. Public:
+`website/docs/mechanisms.md` platforms swapchain paragraph.
+
 Explicit local scene report: env/browser/scene-diagnostics.js, app capture and
 rhi/webgpu.js::getEncodedViewUniforms. Last CPU staging bits, existing statuses
 and perf only; no automatic export/GPU readback/profiling. Three focused test
