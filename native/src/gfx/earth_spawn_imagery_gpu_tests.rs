@@ -409,6 +409,7 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
     );
 
     let site = format!("{WITNESS_SITE_LAT},{WITNESS_SITE_LON}");
+    let phase_asset_admission = std::time::Instant::now();
     let planet =
         PlanetScene::etopo_qa_spawn_with_tiles(&site, None, Some(&tiles_root)).expect("ETOPO tile pack");
     let scene = ActiveScene::Planet(planet);
@@ -459,7 +460,9 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         bmng_spread >= 12,
         "BMNG control atlas must be non-uniform at {site}: spread={bmng_spread}"
     );
+    log_bmng_hdr_phase_host_wall("worldcover_asset_admission", phase_asset_admission);
 
+    let phase_adapter_device = std::time::Instant::now();
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
         backends: backend,
         ..Default::default()
@@ -484,12 +487,32 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         None,
     ))
     .unwrap();
+    log_bmng_hdr_phase_host_wall("worldcover_adapter_device", phase_adapter_device);
+
+    let phase_bootstrap = std::time::Instant::now();
     let textures = host.bootstrap_textures(&device, &queue);
+    log_bmng_hdr_phase_host_wall("worldcover_bootstrap", phase_bootstrap);
 
     let progress = ShaderProgress::default();
     let profile = ShaderProfile::for_scene(&scene, 0);
     assert_eq!(profile, ShaderProfile::WorldDryFineRelief);
+    let phase_pro_frame_graph_new = std::time::Instant::now();
     let graph = pollster::block_on(ProFrameGraph::new(&device, profile, &progress)).unwrap();
+    log_bmng_hdr_phase_host_wall("worldcover_pro_frame_graph_new", phase_pro_frame_graph_new);
+    for row in progress.rows() {
+        if row.state == "ready" {
+            if let Some(host_wall_ms) = row.milliseconds {
+                let ts_unix_ms = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs_f64() * 1000.0)
+                    .unwrap_or(f64::NAN);
+                println!(
+                    "WorldCover ETOPO shader_pipeline id={} state={} host_wall_ms={host_wall_ms:.3} ts_unix_ms={ts_unix_ms:.3}",
+                    row.id, row.state
+                );
+            }
+        }
+    }
 
     let mut buffers = SceneBuffers::new_with_fine_relief(&device, &fine).expect("fine GPU storage");
     let water_disabled = [0.0; water::HEADER_FLOATS];
@@ -561,12 +584,15 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
 
     let view = witness_view_state(&scene, &camera, &basis, sphere_altitude);
 
+    let phase_surface_rebase = std::time::Instant::now();
     let mut surface_rebase = device.create_command_encoder(&Default::default());
     buffers
         .encode_surface_rebase(&device, &mut surface_rebase, [shift.x, shift.y, shift.z])
         .unwrap();
     queue.submit([surface_rebase.finish()]);
+    log_bmng_hdr_phase_host_wall("worldcover_surface_rebase", phase_surface_rebase);
 
+    let phase_render_readback_terrain_preflight = std::time::Instant::now();
     let terrain_before_imagery = render_primary_center_capture(
         &device,
         &queue,
@@ -578,6 +604,10 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         &frame,
         &view,
     );
+    log_bmng_hdr_phase_host_wall(
+        "worldcover_render_readback_terrain_preflight",
+        phase_render_readback_terrain_preflight,
+    );
     println!(
         "WorldCover terrain preflight (before imagery): hit0={:?} gbufHit1_rgb={:?}",
         terrain_before_imagery.hit0,
@@ -585,6 +615,7 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
     );
     assert_primary_terrain_hit(&terrain_before_imagery, "terrain before imagery");
 
+    let phase_bmng_atlas_publish = std::time::Instant::now();
     host.publish_cpu_atlas(
         &queue,
         &textures,
@@ -593,6 +624,9 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         bmng_atlas.terrain_tile,
         &bmng_atlas.window_key,
     );
+    log_bmng_hdr_phase_host_wall("worldcover_bmng_atlas_publish", phase_bmng_atlas_publish);
+
+    let phase_render_readback_bmng_control = std::time::Instant::now();
     let bmng_control = render_primary_center_capture(
         &device,
         &queue,
@@ -604,10 +638,15 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         &frame,
         &view,
     );
+    log_bmng_hdr_phase_host_wall(
+        "worldcover_render_readback_bmng_control",
+        phase_render_readback_bmng_control,
+    );
     assert_primary_terrain_hit(&bmng_control, "BMNG control");
 
     let mut worldcover_gpu_pub = None;
     let body_relative_camera = camera.pos.sub(scene.body_center_world());
+    let phase_worldcover_publication_wait = std::time::Instant::now();
     for _ in 0..600 {
         host.note_camera_view(&scene, body_relative_camera, basis.forward);
         if let Some(pub_) = host.poll_frame(&queue, &textures, &mut frame) {
@@ -618,6 +657,10 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
+    log_bmng_hdr_phase_host_wall(
+        "worldcover_publication_wait",
+        phase_worldcover_publication_wait,
+    );
     let wc_pub = worldcover_gpu_pub.expect(
         "WorldCover must reach GPU layer0 via host poll (decode log alone is not visual proof)",
     );
@@ -656,6 +699,7 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         wc_pub.window_key
     );
 
+    let phase_render_readback_worldcover = std::time::Instant::now();
     let worldcover_arm = render_primary_center_capture(
         &device,
         &queue,
@@ -666,6 +710,10 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         &hdr_focus,
         &frame,
         &view,
+    );
+    log_bmng_hdr_phase_host_wall(
+        "worldcover_render_readback_worldcover",
+        phase_render_readback_worldcover,
     );
     assert_primary_terrain_hit(&worldcover_arm, "WorldCover arm");
 
@@ -692,6 +740,7 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         .upload_scene_surfaces(&device, &queue, &terrain_disabled, &water_disabled)
         .expect("disable local contact mesh");
     assert!(!buffers.terrain_enabled());
+    let phase_render_readback_without_dem = std::time::Instant::now();
     let without_dem = render_primary_center_capture(
         &device,
         &queue,
@@ -702,6 +751,10 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         &hdr_focus,
         &frame,
         &view,
+    );
+    log_bmng_hdr_phase_host_wall(
+        "worldcover_render_readback_without_dem",
+        phase_render_readback_without_dem,
     );
     let dem_depth_delta = (worldcover_arm.hit0[3] - without_dem.hit0[3]).abs();
     println!(
