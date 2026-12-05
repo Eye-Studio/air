@@ -4,8 +4,8 @@
 //!
 //! Cooked PNG ABI (see `tools/cook-worldcover-tile.mjs` and `shaders/webgpu/ray-scene.js`):
 //! RGB is IEC sRGB of unpremultiplied linear reflectance; A is linear coverage in 0..255.
-//! Nodata is all-zero RGB with A=0. This is **not** GPU-premultiplied mips: native terrain
-//! uses `Rgba8Unorm` with `mip_level_count: 1` (`native/src/gfx/textures.rs`).
+//! Nodata is all-zero RGB with A=0. Decode workers build a full linear-premultiplied
+//! `Rgba8Unorm` mip chain matching browser `sampleGroundTexture` (`earth_spawn_imagery.rs`).
 
 use std::fs::File;
 use std::io::Read;
@@ -15,7 +15,10 @@ use image::GenericImageView;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
-use super::earth_spawn_imagery::CpuRgbaAtlas;
+use super::earth_spawn_imagery::{
+    build_terrain_imagery_gpu_mips, CpuRgbaAtlas, TerrainImageryGpuChain,
+    TerrainImagerySourceLayout, TERRAIN_IMAGERY_MIP_LEVELS,
+};
 
 pub const ANNUAL_V3_RECIPE: &str =
     "worldcover2021-2020-erp-rgbnir-overview-linear-srgb-alpha-png-v3";
@@ -82,6 +85,7 @@ pub struct WorldcoverPreparedTile {
 #[derive(Clone, Debug, PartialEq)]
 pub struct WorldcoverOfflineAtlas {
     pub rgba: CpuRgbaAtlas,
+    pub gpu_mips: TerrainImageryGpuChain,
     pub terrain_tile: [f32; 4],
     pub bounds: PlanetImageryBounds,
     pub tile_keys: Vec<String>,
@@ -98,7 +102,7 @@ pub struct WorldcoverHostImageryAbi {
 
 pub const HOST_IMAGERY_ABI: WorldcoverHostImageryAbi = WorldcoverHostImageryAbi {
     gpu_format: "wgpu::TextureFormat::Rgba8Unorm",
-    mip_levels: 1,
+    mip_levels: TERRAIN_IMAGERY_MIP_LEVELS,
     premultiplied_mips_required: true,
     srgb_view_required: true,
 };
@@ -581,12 +585,15 @@ pub fn prepare_bounded_atlas(
     let mut tile_keys: Vec<String> = tiles.iter().map(|t| t.tile.key.clone()).collect();
     tile_keys.sort();
     tile_keys.dedup();
+    let rgba = CpuRgbaAtlas {
+        pixels: rgba,
+        width: WORLDCOVER_ATLAS_EDGE,
+        height: WORLDCOVER_ATLAS_EDGE,
+    };
+    let gpu_mips = build_terrain_imagery_gpu_mips(&rgba, TerrainImagerySourceLayout::WorldcoverStraightAlpha)?;
     Ok(WorldcoverOfflineAtlas {
-        rgba: CpuRgbaAtlas {
-            pixels: rgba,
-            width: WORLDCOVER_ATLAS_EDGE,
-            height: WORLDCOVER_ATLAS_EDGE,
-        },
+        rgba,
+        gpu_mips,
         terrain_tile: terrain_tile_from_bounds(bounds),
         bounds,
         tile_keys,
@@ -697,9 +704,9 @@ mod tests {
     }
 
     #[test]
-    fn host_abi_reports_missing_premultiplied_mips() {
+    fn host_abi_reports_full_premultiplied_mip_chain() {
         assert!(HOST_IMAGERY_ABI.premultiplied_mips_required);
-        assert_eq!(HOST_IMAGERY_ABI.mip_levels, 1);
+        assert_eq!(HOST_IMAGERY_ABI.mip_levels, TERRAIN_IMAGERY_MIP_LEVELS);
     }
 
     #[test]

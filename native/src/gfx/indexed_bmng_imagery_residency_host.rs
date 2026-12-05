@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use crate::scene::ActiveScene;
-use crate::world::earth_spawn_imagery::CpuRgbaAtlas;
+use crate::world::earth_spawn_imagery::{CpuRgbaAtlas, TerrainImageryGpuChain};
 use crate::world::indexed_bmng_imagery_residency::{
     IndexedBmngImageryPublication, IndexedBmngImageryResidency,
 };
@@ -86,6 +86,15 @@ impl IndexedBmngImageryResidencyHost {
         self.residency.current_layer0_upload()
     }
 
+    fn active_gpu_chain(&self) -> Option<&TerrainImageryGpuChain> {
+        if let Some(wc) = &self.worldcover {
+            if let Some(chain) = wc.current_gpu_upload() {
+                return Some(chain);
+            }
+        }
+        self.residency.current_gpu_upload()
+    }
+
     fn worldcover_resident_layer0(&self) -> bool {
         self.worldcover
             .as_ref()
@@ -93,8 +102,9 @@ impl IndexedBmngImageryResidencyHost {
     }
 
     pub fn bootstrap_textures(&self, device: &wgpu::Device, queue: &wgpu::Queue) -> SceneTextures {
-        if let Some((rgba, _)) = self.active_layer0_upload() {
-            SceneTextures::with_bmng_overview(device, queue, rgba)
+        if let Some(chain) = self.active_gpu_chain().or_else(|| self.residency.overview_gpu_mips())
+        {
+            SceneTextures::with_bmng_overview(device, queue, chain)
         } else {
             SceneTextures::minimal(device, queue)
         }
@@ -176,16 +186,16 @@ impl IndexedBmngImageryResidencyHost {
         None
     }
 
-    pub fn publish_cpu_atlas(
+    pub fn publish_terrain_imagery(
         &mut self,
         queue: &wgpu::Queue,
         textures: &SceneTextures,
         frame: &mut FrameState,
-        atlas: &CpuRgbaAtlas,
+        chain: &TerrainImageryGpuChain,
         terrain_tile: [f32; 4],
         window_key: &str,
     ) -> TerrainImageryPublication {
-        textures.publish_bmng_layer0(queue, atlas);
+        textures.publish_terrain_imagery_chain(queue, chain);
         frame.terrain_tile = terrain_tile;
         self.gpu_window_key = Some(window_key.to_string());
         self.last_terrain_tile = Some(terrain_tile);
@@ -206,8 +216,13 @@ impl IndexedBmngImageryResidencyHost {
             wc.exit_to_bmng_fallback();
         }
         self.residency.restore_overview();
-        if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
-            textures.publish_bmng_layer0(queue, rgba);
+        if let Some(chain) = self.residency.current_gpu_upload() {
+            let tile = self
+                .residency
+                .current_layer0_upload()
+                .map(|(_, tile)| tile)
+                .unwrap_or([0.0; 4]);
+            textures.publish_terrain_imagery_chain(queue, chain);
             frame.terrain_tile = tile;
         } else {
             frame.terrain_tile = [0.0; 4];
@@ -223,20 +238,31 @@ impl IndexedBmngImageryResidencyHost {
         frame: &mut FrameState,
     ) {
         if let Some(wc) = &self.worldcover {
-            if let Some((rgba, tile)) = wc.current_layer0_upload() {
-                textures.publish_bmng_layer0(queue, rgba);
+            if let (Some(chain), Some((_, tile))) = (
+                wc.current_gpu_upload(),
+                wc.current_layer0_upload(),
+            ) {
+                textures.publish_terrain_imagery_chain(queue, chain);
                 frame.terrain_tile = tile;
                 self.last_terrain_tile = Some(tile);
                 return;
             }
         }
-        if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
-            textures.publish_bmng_layer0(queue, rgba);
+        if let (Some(chain), Some((_, tile))) = (
+            self.residency.current_gpu_upload(),
+            self.residency.current_layer0_upload(),
+        ) {
+            textures.publish_terrain_imagery_chain(queue, chain);
             frame.terrain_tile = tile;
         } else if let Some(tile) = self.residency.published_terrain_tile() {
             self.residency.restore_overview();
-            if let Some((rgba, overview_tile)) = self.residency.current_layer0_upload() {
-                textures.publish_bmng_layer0(queue, rgba);
+            if let Some(chain) = self.residency.current_gpu_upload() {
+                let overview_tile = self
+                    .residency
+                    .current_layer0_upload()
+                    .map(|(_, t)| t)
+                    .unwrap_or(tile);
+                textures.publish_terrain_imagery_chain(queue, chain);
                 frame.terrain_tile = overview_tile;
             } else {
                 frame.terrain_tile = tile;
@@ -256,11 +282,17 @@ impl IndexedBmngImageryResidencyHost {
             .map(|(_, tile)| tile)
             .or_else(|| self.residency.published_terrain_tile());
         if self.last_terrain_tile != tile || (tile.is_none() && self.gpu_window_key.is_some()) {
-            if let Some((rgba, tile)) = self.active_layer0_upload() {
-                textures.publish_bmng_layer0(queue, rgba);
+            if let (Some(chain), Some((_, tile))) = (
+                self.active_gpu_chain(),
+                self.active_layer0_upload(),
+            ) {
+                textures.publish_terrain_imagery_chain(queue, chain);
                 frame.terrain_tile = tile;
-            } else if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
-                textures.publish_bmng_layer0(queue, rgba);
+            } else if let (Some(chain), Some((_, tile))) = (
+                self.residency.current_gpu_upload(),
+                self.residency.current_layer0_upload(),
+            ) {
+                textures.publish_terrain_imagery_chain(queue, chain);
                 frame.terrain_tile = tile;
             } else {
                 frame.terrain_tile = [0.0; 4];
@@ -277,11 +309,11 @@ impl IndexedBmngImageryResidencyHost {
         frame: &mut FrameState,
         publication: IndexedBmngImageryPublication,
     ) -> Option<TerrainImageryPublication> {
-        let pub_ = self.publish_cpu_atlas(
+        let pub_ = self.publish_terrain_imagery(
             queue,
             textures,
             frame,
-            &publication.atlas.rgba,
+            &publication.atlas.gpu_mips,
             publication.terrain_tile,
             &publication.window_key,
         );
@@ -300,16 +332,16 @@ impl IndexedBmngImageryResidencyHost {
         let tile_key = publication.primary_tile_key.clone();
         let source_zoom = publication.source_zoom;
         let requested_zoom = publication.requested_zoom;
-        let pub_ = self.publish_cpu_atlas(
+        let pub_ = self.publish_terrain_imagery(
             queue,
             textures,
             frame,
-            &publication.atlas.rgba,
+            &publication.atlas.gpu_mips,
             publication.terrain_tile,
             &window_key,
         );
         log::info!(
-            "WorldCover imagery published: tile_key={tile_key} demand={} requested_z{requested_zoom} source_z{source_zoom} (Rgba8Unorm mip=1 only)",
+            "WorldCover imagery published: tile_key={tile_key} demand={} requested_z{requested_zoom} source_z{source_zoom}",
             pub_.window_key
         );
         Some(pub_)

@@ -68,7 +68,8 @@ single pair, not a startup SLA.
 Loading or rejecting a replacement retains the last verified atlas and its
 bounds; the shader uses the global map outside those bounds. A scene reset
 still restores the packaged overview. Publication and residency share the
-CPU atlas via `Arc`, avoiding a full RGBA clone on the frame thread.
+verified straight CPU atlas plus ready `TerrainImageryGpuChain` via `Arc`
+(worker/overview bootstrap); the frame thread uploads the retained chain only.
 Windows release Vulkan published `7/255/47` at the geographic ground site
 and `6/95/31` at the authored orbit spawn; both rendered reflection-ready
 frames. A CPU regression covers discarding a result from a superseded zoom.
@@ -291,8 +292,9 @@ residency `native/src/gfx/worldcover_imagery_residency.rs` + host hook in
 deferred interest while decode in flight. Deepest installed parent when fine tiles
 absent (witness Alps: demand through z13/z14, installed
 `imagery/12/4312/989`, parent reuse across sibling child demands). Publishes
-layer 0 only: `HOST_IMAGERY_ABI` `Rgba8Unorm`, `mip_levels: 1`, shared binding 5
-— no new shaders. Receipt JSON must match `ANNUAL_V3_RECIPE`. The pack supplies
+layer 0 only: `HOST_IMAGERY_ABI` `Rgba8Unorm`, `mip_levels: 11` (1024² full
+premultiplied-linear chain in `earth_spawn_imagery.rs`), shared binding 5 — no
+new shaders. Receipt JSON must match `ANNUAL_V3_RECIPE`. The pack supplies
 license/attribution (CC-BY-4.0 / ESA WorldCover); native admission checks tile
 identity and both image hashes, not license text. This is not global 10 m coverage. Latitude
 −60…+83°, zoom z8–14, ≤8 tiles per 1024² atlas. Browser `WORLDCOVER_SOURCE`

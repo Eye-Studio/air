@@ -230,7 +230,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
             .unwrap();
         assert_eq!(
             uploaded._owned.len(),
-            10,
+            9,
             "production ownership order changed"
         );
         for (slot, image) in images.iter().enumerate() {
@@ -247,11 +247,12 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
             );
             assert_eq!(
                 texture.format(),
-                if slot == 5 {
+                if matches!(slot, 0 | 5) {
                     wgpu::TextureFormat::Rgba8UnormSrgb
                 } else {
                     wgpu::TextureFormat::Rgba8Unorm
-                }
+                },
+                "slot {slot}"
             );
             assert_eq!(
                 texture.mip_level_count(),
@@ -259,7 +260,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
                 "slot {slot}, enabled={enabled}"
             );
             let base = read_level(&device, &queue, &observer, texture, 0);
-            if slot == 5 {
+            if matches!(slot, 0 | 5) {
                 // textureLoad from sRGB performs the same linearization as sampling.
                 for (channel, (&actual, &encoded)) in base.iter().zip(&image.pixels).enumerate() {
                     let x = f32::from(encoded) / 255.;
@@ -303,15 +304,40 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
                 channels += actual.len();
             }
         }
-        let terrain = &uploaded._owned[9];
+        let terrain = &uploaded.terrain;
         assert_eq!(
             (terrain.width(), terrain.height(), terrain.mip_level_count()),
-            (256, 256, 1)
+            (
+                crate::world::earth_spawn_imagery::SPAWN_ATLAS_SIZE,
+                crate::world::earth_spawn_imagery::SPAWN_ATLAS_SIZE,
+                crate::world::earth_spawn_imagery::TERRAIN_IMAGERY_MIP_LEVELS
+            )
         );
         let terrain_pixels = read_level(&device, &queue, &observer, terrain, 0);
-        assert!(terrain_pixels
-            .chunks_exact(4)
-            .all(|pixel| pixel == [128, 128, 255, 255]));
+        let s = 128_f32 / 255.;
+        let linear = if s <= 0.04045 {
+            s / 12.92
+        } else {
+            ((s + 0.055) / 1.055).powf(2.4)
+        };
+        let linear_b = (linear * 255.).round() as u8;
+        assert!(
+            terrain_pixels[0].abs_diff(linear_b) <= 2
+                && terrain_pixels[1].abs_diff(linear_b) <= 2
+                && terrain_pixels[2].abs_diff(255) <= 2
+                && terrain_pixels[3] == 255,
+            "terrain mip0 is linear-premul bmng placeholder: {:?}",
+            &terrain_pixels[0..4]
+        );
+        let terrain_last = read_level(
+            &device,
+            &queue,
+            &observer,
+            terrain,
+            crate::world::earth_spawn_imagery::TERRAIN_IMAGERY_MIP_LEVELS - 1,
+        );
+        assert_eq!(terrain_last.len(), 4);
+        assert!(terrain_last[3] > 0);
         channels += terrain_pixels.len();
         assert_clean(
             &device,

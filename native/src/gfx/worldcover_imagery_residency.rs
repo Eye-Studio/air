@@ -2,8 +2,8 @@
 //! Root resolution: absolute `AIR_NATIVE_WORLDCOVER_DATA_ROOT` wins; when unset,
 //! one-shot discovery under the platform resource mount
 //! (`PACKAGED_ANNUAL_V3_REL` + `preparation.json` recipe gate). No GPU objects and
-//! no synchronous tile IO on the render thread. Cooked tiles use `Rgba8Unorm` with
-//! `mip_level_count: 1` — native does not build premultiplied mips here.
+//! no synchronous tile IO on the render thread. Worker atlas prep retains a full CPU
+//! premultiplied-linear mip chain; gfx uploads the ready chain without frame-time build.
 //!
 //! Windows coordinate smoke (portable unit tests, no pack required):
 //! ```powershell
@@ -400,6 +400,12 @@ impl WorldcoverImageryResidency {
     ) -> Option<(&crate::world::earth_spawn_imagery::CpuRgbaAtlas, [f32; 4])> {
         let atlas = self.resident.as_ref()?;
         Some((&atlas.rgba, atlas.terrain_tile))
+    }
+
+    pub fn current_gpu_upload(
+        &self,
+    ) -> Option<&crate::world::earth_spawn_imagery::TerrainImageryGpuChain> {
+        Some(&self.resident.as_ref()?.gpu_mips)
     }
 
     pub fn published_demand_key(&self) -> Option<&str> {
@@ -833,12 +839,19 @@ impl WorldcoverImageryResidency {
         bounds: PlanetImageryBounds,
         tile_keys: Vec<String>,
     ) {
+        let rgba = crate::world::earth_spawn_imagery::CpuRgbaAtlas {
+            pixels: vec![255u8; (WORLDCOVER_ATLAS_EDGE * WORLDCOVER_ATLAS_EDGE * 4) as usize],
+            width: WORLDCOVER_ATLAS_EDGE,
+            height: WORLDCOVER_ATLAS_EDGE,
+        };
+        let gpu_mips = crate::world::earth_spawn_imagery::build_terrain_imagery_gpu_mips(
+            &rgba,
+            crate::world::earth_spawn_imagery::TerrainImagerySourceLayout::WorldcoverStraightAlpha,
+        )
+        .expect("test mips");
         let atlas = Arc::new(WorldcoverOfflineAtlas {
-            rgba: crate::world::earth_spawn_imagery::CpuRgbaAtlas {
-                pixels: vec![0u8; (WORLDCOVER_ATLAS_EDGE * WORLDCOVER_ATLAS_EDGE * 4) as usize],
-                width: WORLDCOVER_ATLAS_EDGE,
-                height: WORLDCOVER_ATLAS_EDGE,
-            },
+            rgba,
+            gpu_mips,
             terrain_tile: terrain_tile_from_bounds(bounds),
             bounds,
             tile_keys,

@@ -1,4 +1,6 @@
 //! Exact shared browser mip generator; no per-backend filtering formulas.
+//! Planet terrain imagery (binding 5 layer 0) uses the CPU premultiplied-linear
+//! chain in `world::earth_spawn_imagery` — not this GPU pass.
 #[cfg(test)]
 #[path = "mipmap_gpu_tests.rs"]
 mod gpu_tests;

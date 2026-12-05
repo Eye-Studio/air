@@ -8,7 +8,10 @@ use std::thread::{self, JoinHandle};
 
 use crate::math::Vec3;
 
-use super::earth_spawn_imagery::{SpawnImageryAtlas, SPAWN_ATLAS_SIZE, SPAWN_TERRAIN_TILE};
+use super::earth_spawn_imagery::{
+    build_terrain_imagery_gpu_mips, SpawnImageryAtlas, TerrainImageryGpuChain,
+    TerrainImagerySourceLayout, SPAWN_ATLAS_SIZE, SPAWN_TERRAIN_TILE,
+};
 use super::indexed_bmng_imagery::{
     admit_indexed_bmng_window_atlas, indexed_bmng_window_at, indexed_bmng_pack_root_rel,
     probe_installed_indexed_bmng_pack, IndexedBmngZ7WindowAtlas,
@@ -38,11 +41,26 @@ pub enum ResidencyPhase {
     Resident { window_key: String },
 }
 
+/// Decode-worker payload: straight CPU atlas plus ready GPU mip chain (no frame-time build).
+#[derive(Clone, Debug, PartialEq)]
+pub struct IndexedBmngResidentAtlas {
+    pub window: IndexedBmngZ7WindowAtlas,
+    pub gpu_mips: TerrainImageryGpuChain,
+}
+
+fn build_bmng_resident_atlas(window: IndexedBmngZ7WindowAtlas) -> Result<IndexedBmngResidentAtlas, String> {
+    let gpu_mips = build_terrain_imagery_gpu_mips(
+        &window.rgba,
+        TerrainImagerySourceLayout::BmngOpaqueStraight,
+    )?;
+    Ok(IndexedBmngResidentAtlas { window, gpu_mips })
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct IndexedBmngImageryPublication {
     pub terrain_tile: [f32; 4],
     pub window_key: String,
-    pub atlas: Arc<IndexedBmngZ7WindowAtlas>,
+    pub atlas: Arc<IndexedBmngResidentAtlas>,
 }
 
 struct DecodeMessage {
@@ -58,7 +76,7 @@ struct DecodeMessage {
 struct DecodeOutcome {
     session: u64,
     window_key: String,
-    result: Result<IndexedBmngZ7WindowAtlas, String>,
+    result: Result<IndexedBmngResidentAtlas, String>,
 }
 
 const MAX_DUPLICATE_FAILURE_LOGS: u32 = 3;
@@ -69,7 +87,7 @@ pub struct IndexedBmngImageryResidency {
     phase: ResidencyPhase,
     pack_installed: bool,
     overview: Option<SpawnImageryAtlas>,
-    resident_atlas: Option<Arc<IndexedBmngZ7WindowAtlas>>,
+    resident_atlas: Option<Arc<IndexedBmngResidentAtlas>>,
     pending: Option<DecodeMessage>,
     decode_rx: Option<mpsc::Receiver<DecodeOutcome>>,
     decode_thread: Option<JoinHandle<()>>,
@@ -110,6 +128,10 @@ impl IndexedBmngImageryResidency {
         self.overview.as_ref().map(|o| o.terrain_tile)
     }
 
+    pub fn overview_gpu_mips(&self) -> Option<&TerrainImageryGpuChain> {
+        self.overview.as_ref().map(|o| &o.gpu_mips)
+    }
+
     pub fn published_terrain_tile(&self) -> Option<[f32; 4]> {
         self.current_layer0_upload().map(|(_, tile)| tile)
     }
@@ -123,9 +145,20 @@ impl IndexedBmngImageryResidency {
         &self,
     ) -> Option<(&super::earth_spawn_imagery::CpuRgbaAtlas, [f32; 4])> {
         if let Some(atlas) = &self.resident_atlas {
-            Some((&atlas.rgba, atlas.terrain_tile))
+            Some((&atlas.window.rgba, atlas.window.terrain_tile))
         } else {
-            self.overview.as_ref().map(|atlas| (&atlas.rgba, atlas.terrain_tile))
+            self.overview
+                .as_ref()
+                .map(|atlas| (&atlas.rgba, atlas.terrain_tile))
+        }
+    }
+
+    /// Ready premultiplied-linear chain for GPU upload (worker or overview bootstrap).
+    pub fn current_gpu_upload(&self) -> Option<&TerrainImageryGpuChain> {
+        if let Some(atlas) = &self.resident_atlas {
+            Some(&atlas.gpu_mips)
+        } else {
+            self.overview.as_ref().map(|o| &o.gpu_mips)
         }
     }
 
@@ -170,7 +203,9 @@ impl IndexedBmngImageryResidency {
 
     fn retain_published_atlas(&mut self) {
         self.phase = self.resident_atlas.as_ref().map_or(ResidencyPhase::Overview, |atlas| {
-            ResidencyPhase::Resident { window_key: atlas.window_key.clone() }
+            ResidencyPhase::Resident {
+                window_key: atlas.window.window_key.clone(),
+            }
         });
     }
 
@@ -200,7 +235,11 @@ impl IndexedBmngImageryResidency {
             Err(_) => return,
         };
         let key = anchor.window_key.clone();
-        if self.resident_atlas.as_ref().is_some_and(|atlas| atlas.window_key == key) {
+        if self
+            .resident_atlas
+            .as_ref()
+            .is_some_and(|atlas| atlas.window.window_key == key)
+        {
             self.invalidate_in_flight();
             self.wanted_window_key = Some(key);
             self.retain_published_atlas();
@@ -281,7 +320,8 @@ impl IndexedBmngImageryResidency {
                     msg.zoom,
                     msg.x0,
                     msg.y0,
-                );
+                )
+                .and_then(build_bmng_resident_atlas);
                 let _ = tx.send(DecodeOutcome {
                     session,
                     window_key,
@@ -365,22 +405,22 @@ impl IndexedBmngImageryResidency {
                 return None;
             }
         };
-        if atlas.window_key != outcome.window_key {
+        if atlas.window.window_key != outcome.window_key {
             log::info!("indexed BMNG window key drift rejected");
             self.retain_published_atlas();
             self.apply_deferred_interest();
             return None;
         }
         self.phase = ResidencyPhase::Resident {
-            window_key: atlas.window_key.clone(),
+            window_key: atlas.window.window_key.clone(),
         };
         let atlas = Arc::new(atlas);
         self.resident_atlas = Some(Arc::clone(&atlas));
-        self.wanted_window_key = Some(atlas.window_key.clone());
-        self.decode_failures.remove(&atlas.window_key);
+        self.wanted_window_key = Some(atlas.window.window_key.clone());
+        self.decode_failures.remove(&atlas.window.window_key);
         let publication = IndexedBmngImageryPublication {
-            terrain_tile: atlas.terrain_tile,
-            window_key: atlas.window_key.clone(),
+            terrain_tile: atlas.window.terrain_tile,
+            window_key: atlas.window.window_key.clone(),
             atlas,
         };
         self.apply_deferred_interest();
@@ -595,19 +635,31 @@ mod tests {
         let mut residency = IndexedBmngImageryResidency::new(&root, &root);
         residency.pack_installed = true;
         let anchor = indexed_bmng_window_at(23.0, 2.0, 7).unwrap();
-        let atlas = IndexedBmngZ7WindowAtlas {
+        let mut pixels = vec![0u8; (SPAWN_ATLAS_SIZE * SPAWN_ATLAS_SIZE * 4) as usize];
+        for chunk in pixels.chunks_exact_mut(4) {
+            chunk.copy_from_slice(&[1, 2, 3, 255]);
+        }
+        let window = IndexedBmngZ7WindowAtlas {
             rgba: super::super::earth_spawn_imagery::CpuRgbaAtlas {
-                pixels: vec![1, 2, 3, 255], width: 1, height: 1,
+                pixels,
+                width: SPAWN_ATLAS_SIZE,
+                height: SPAWN_ATLAS_SIZE,
             },
             terrain_tile: anchor.terrain_tile,
             window_key: anchor.window_key.clone(),
             bounds: anchor.bounds,
             pack_rel: indexed_bmng_pack_root_rel().into(),
         };
+        let atlas = build_bmng_resident_atlas(window).unwrap();
         residency.note_interest(23.0, 2.0, 7);
         let (send, receive) = mpsc::channel();
         residency.decode_rx = Some(receive);
-        send.send(DecodeOutcome { session: residency.session, window_key: anchor.window_key.clone(), result: Ok(atlas) }).unwrap();
+        send.send(DecodeOutcome {
+            session: residency.session,
+            window_key: anchor.window_key.clone(),
+            result: Ok(atlas),
+        })
+        .unwrap();
         let published = residency.poll_decode().unwrap();
         assert!(Arc::ptr_eq(&published.atlas, residency.resident_atlas.as_ref().unwrap()));
 
@@ -618,7 +670,8 @@ mod tests {
         residency.decode_rx = Some(receive);
         let (rgba, bounds) = residency.current_layer0_upload().unwrap();
         assert_eq!(bounds, anchor.terrain_tile);
-        assert_eq!(rgba.pixels, [1, 2, 3, 255]);
+        assert_eq!(rgba.pixels.len(), (SPAWN_ATLAS_SIZE * SPAWN_ATLAS_SIZE * 4) as usize);
+        assert!(rgba.pixels.chunks_exact(4).all(|pixel| pixel == [1, 2, 3, 255]));
         send.send(DecodeOutcome { session: pending.session, window_key: pending.window_key, result: Err("missing tile".into()) }).unwrap();
         assert!(residency.poll_decode().is_none());
         assert_eq!(residency.phase(), &ResidencyPhase::Resident { window_key: anchor.window_key });

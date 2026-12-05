@@ -2,7 +2,10 @@ use std::path::{Path, PathBuf};
 
 use image::GenericImageView;
 
-use crate::world::earth_spawn_imagery::{CpuRgbaAtlas, SPAWN_ATLAS_SIZE};
+use crate::world::earth_spawn_imagery::{
+    build_terrain_imagery_gpu_mips, CpuRgbaAtlas, TerrainImageryGpuChain,
+    TerrainImagerySourceLayout, SPAWN_ATLAS_SIZE, TERRAIN_IMAGERY_MIP_LEVELS,
+};
 
 pub const TERRAIN_IMAGERY_ARRAY_LAYERS: u32 = 1;
 #[cfg(test)]
@@ -395,7 +398,7 @@ impl DecodedSceneTextures {
         let char_normal = upload_decoded(device, queue, &self.char_normal);
         let char_metallic = upload_decoded(device, queue, &self.char_metallic);
         let char_roughness = upload_decoded(device, queue, &self.char_roughness);
-        let terrain = create_bmng_terrain_array_texture(device, queue, None);
+        let terrain = create_bmng_terrain_array_texture(device, queue);
 
         let ground_view = ground.create_view(&wgpu::TextureViewDescriptor::default());
         let night_view = night.create_view(&wgpu::TextureViewDescriptor::default());
@@ -704,42 +707,54 @@ impl SceneTextures {
     pub fn with_bmng_overview(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        overview: &CpuRgbaAtlas,
+        chain: &TerrainImageryGpuChain,
     ) -> Self {
         let mut minimal = Self::minimal(device, queue);
-        minimal.publish_bmng_layer0(queue, overview);
+        minimal.publish_terrain_imagery_chain(queue, chain);
         minimal
     }
 
-    pub fn publish_bmng_layer0(&self, queue: &wgpu::Queue, atlas: &CpuRgbaAtlas) {
+    pub fn publish_terrain_imagery_chain(&self, queue: &wgpu::Queue, chain: &TerrainImageryGpuChain) {
         assert_eq!(
-            (atlas.width, atlas.height),
+            (chain.width, chain.height),
             (SPAWN_ATLAS_SIZE, SPAWN_ATLAS_SIZE),
-            "bmng terrain layer0 size contract"
+            "terrain imagery size contract"
         );
-        queue.write_texture(
-            wgpu::TexelCopyTextureInfo {
-                texture: &self.terrain,
-                mip_level: 0,
-                origin: wgpu::Origin3d {
-                    x: 0,
-                    y: 0,
-                    z: 0,
+        assert_eq!(
+            chain.levels.len(),
+            TERRAIN_IMAGERY_MIP_LEVELS as usize,
+            "terrain imagery full mip chain"
+        );
+        assert_eq!(
+            self.terrain.mip_level_count(),
+            TERRAIN_IMAGERY_MIP_LEVELS,
+            "terrain GPU resource mip levels"
+        );
+        let mut width = chain.width;
+        let mut height = chain.height;
+        for (level, pixels) in chain.levels.iter().enumerate() {
+            queue.write_texture(
+                wgpu::TexelCopyTextureInfo {
+                    texture: &self.terrain,
+                    mip_level: level as u32,
+                    origin: wgpu::Origin3d::ZERO,
+                    aspect: wgpu::TextureAspect::All,
                 },
-                aspect: wgpu::TextureAspect::All,
-            },
-            &atlas.pixels,
-            wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(4 * atlas.width),
-                rows_per_image: Some(atlas.height),
-            },
-            wgpu::Extent3d {
-                width: atlas.width,
-                height: atlas.height,
-                depth_or_array_layers: 1,
-            },
-        );
+                pixels,
+                wgpu::TexelCopyBufferLayout {
+                    offset: 0,
+                    bytes_per_row: Some(4 * width),
+                    rows_per_image: Some(height),
+                },
+                wgpu::Extent3d {
+                    width,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+            );
+            width = (width / 2).max(1);
+            height = (height / 2).max(1);
+        }
     }
 
     pub fn minimal(device: &wgpu::Device, queue: &wgpu::Queue) -> Self {
@@ -758,7 +773,7 @@ impl SceneTextures {
         let normal = create_solid_texture(device, queue, [128, 128, 255, 255]);
         let black = create_solid_texture(device, queue, [0, 0, 0, 255]);
         let rough = create_solid_texture(device, queue, [200, 200, 200, 255]);
-        let terrain = create_bmng_terrain_array_texture(device, queue, None);
+        let terrain = create_bmng_terrain_array_texture(device, queue);
 
         let view = || gray.create_view(&wgpu::TextureViewDescriptor::default());
         Self {
@@ -796,46 +811,44 @@ fn terrain_imagery_view_descriptor() -> wgpu::TextureViewDescriptor<'static> {
     }
 }
 
-fn create_bmng_terrain_array_texture(
-    device: &wgpu::Device,
-    queue: &wgpu::Queue,
-    seed: Option<&CpuRgbaAtlas>,
-) -> wgpu::Texture {
-    let (width, height, pixels) = match seed {
-        Some(atlas) => (atlas.width, atlas.height, atlas.pixels.as_slice()),
-        None => {
-            let width = SPAWN_ATLAS_SIZE;
-            let height = SPAWN_ATLAS_SIZE;
-            let mut rgba = vec![0u8; (width * height * 4) as usize];
-            for i in 0..(width * height) as usize {
-                rgba[i * 4] = 128;
-                rgba[i * 4 + 1] = 128;
-                rgba[i * 4 + 2] = 255;
-                rgba[i * 4 + 3] = 255;
-            }
-            let texture =
-                create_empty_bmng_terrain_array(device, queue, &rgba, width, height);
-            return texture;
-        }
-    };
-    create_empty_bmng_terrain_array(device, queue, pixels, width, height)
+fn placeholder_terrain_gpu_chain() -> TerrainImageryGpuChain {
+    let width = SPAWN_ATLAS_SIZE;
+    let height = SPAWN_ATLAS_SIZE;
+    let mut rgba = vec![0u8; (width * height * 4) as usize];
+    for i in 0..(width * height) as usize {
+        rgba[i * 4] = 128;
+        rgba[i * 4 + 1] = 128;
+        rgba[i * 4 + 2] = 255;
+        rgba[i * 4 + 3] = 255;
+    }
+    build_terrain_imagery_gpu_mips(
+        &CpuRgbaAtlas {
+            pixels: rgba,
+            width,
+            height,
+        },
+        TerrainImagerySourceLayout::BmngOpaqueStraight,
+    )
+    .expect("placeholder terrain mips")
 }
 
-fn create_empty_bmng_terrain_array(
+fn create_bmng_terrain_array_texture(device: &wgpu::Device, queue: &wgpu::Queue) -> wgpu::Texture {
+    create_bmng_terrain_array_with_chain(device, queue, &placeholder_terrain_gpu_chain())
+}
+
+fn create_bmng_terrain_array_with_chain(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
-    rgba: &[u8],
-    width: u32,
-    height: u32,
+    chain: &TerrainImageryGpuChain,
 ) -> wgpu::Texture {
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some("terrain-imagery-array"),
         size: wgpu::Extent3d {
-            width,
-            height,
+            width: chain.width,
+            height: chain.height,
             depth_or_array_layers: TERRAIN_IMAGERY_ARRAY_LAYERS,
         },
-        mip_level_count: 1,
+        mip_level_count: TERRAIN_IMAGERY_MIP_LEVELS,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
         format: wgpu::TextureFormat::Rgba8Unorm,
@@ -844,25 +857,31 @@ fn create_empty_bmng_terrain_array(
             | wgpu::TextureUsages::RENDER_ATTACHMENT,
         view_formats: &[],
     });
-    queue.write_texture(
-        wgpu::TexelCopyTextureInfo {
-            texture: &texture,
-            mip_level: 0,
-            origin: wgpu::Origin3d::ZERO,
-            aspect: wgpu::TextureAspect::All,
-        },
-        rgba,
-        wgpu::TexelCopyBufferLayout {
-            offset: 0,
-            bytes_per_row: Some(4 * width),
-            rows_per_image: Some(height),
-        },
-        wgpu::Extent3d {
-            width,
-            height,
-            depth_or_array_layers: 1,
-        },
-    );
+    let mut width = chain.width;
+    let mut height = chain.height;
+    for (level, pixels) in chain.levels.iter().enumerate() {
+        queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &texture,
+                mip_level: level as u32,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            pixels,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(4 * width),
+                rows_per_image: Some(height),
+            },
+            wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+        );
+        width = (width / 2).max(1);
+        height = (height / 2).max(1);
+    }
     texture
 }
 

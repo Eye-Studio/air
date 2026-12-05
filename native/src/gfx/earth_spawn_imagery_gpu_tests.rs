@@ -37,7 +37,9 @@ use crate::gfx::{
 };
 use crate::math::{ball_camera_basis, surface_frame, CameraBasis, Vec3};
 use crate::scene::pack_scene_gpu;
-use crate::world::earth_spawn_imagery::SPAWN_TERRAIN_TILE;
+use crate::world::earth_spawn_imagery::{
+    build_terrain_imagery_gpu_mips, SPAWN_TERRAIN_TILE, TerrainImagerySourceLayout,
+};
 use crate::world::indexed_bmng_imagery::{
     admit_indexed_bmng_z7_window_atlas, imagery_window_at_z7, indexed_bmng_pack_root_rel,
     indexed_bmng_window_at,
@@ -144,11 +146,13 @@ fn native_publication_path_updates_terrain_tile_and_layer0_cpu() {
     frame.apply_planet_scene();
     frame.gravity_body_radius = BODY_RADIUS as f32;
 
-    let pub_ = host.publish_cpu_atlas(
+    let chain = build_terrain_imagery_gpu_mips(&atlas.rgba, TerrainImagerySourceLayout::BmngOpaqueStraight)
+        .expect("bmng gpu mips");
+    let pub_ = host.publish_terrain_imagery(
         &queue,
         &textures,
         &mut frame,
-        &atlas.rgba,
+        &chain,
         atlas.terrain_tile,
         &atlas.window_key,
     );
@@ -325,11 +329,13 @@ fn native_publication_changes_hdr_primary_center() {
     assert_eq!(frame.terrain_tile, overview_tile);
 
     let phase_atlas_publish = std::time::Instant::now();
-    host.publish_cpu_atlas(
+    let chain = build_terrain_imagery_gpu_mips(&atlas.rgba, TerrainImagerySourceLayout::BmngOpaqueStraight)
+        .expect("bmng gpu mips");
+    host.publish_terrain_imagery(
         &queue,
         &textures,
         &mut frame,
-        &atlas.rgba,
+        &chain,
         atlas.terrain_tile,
         &atlas.window_key,
     );
@@ -651,11 +657,16 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
     assert_primary_terrain_hit(&terrain_before_imagery, "terrain before imagery");
 
     let phase_bmng_atlas_publish = std::time::Instant::now();
-    host.publish_cpu_atlas(
+    let bmng_chain = build_terrain_imagery_gpu_mips(
+        &bmng_atlas.rgba,
+        TerrainImagerySourceLayout::BmngOpaqueStraight,
+    )
+    .expect("bmng gpu mips");
+    host.publish_terrain_imagery(
         &queue,
         &textures,
         &mut frame,
-        &bmng_atlas.rgba,
+        &bmng_chain,
         bmng_atlas.terrain_tile,
         &bmng_atlas.window_key,
     );
