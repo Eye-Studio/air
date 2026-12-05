@@ -50,6 +50,38 @@ fn test_imagery_hosts() -> (std::path::PathBuf, std::path::PathBuf, IndexedBmngI
     (bmng_root, packaged_root, host)
 }
 
+fn rebind_readback_requested_backend() -> wgpu::Backends {
+    match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("dx12") => wgpu::Backends::DX12,
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    }
+}
+
+fn require_rebind_readback_bmng_data_root() {
+    std::env::var("AIR_NATIVE_BMNG_DATA_ROOT")
+        .expect("explicit BMNG data root required for rebind readback witness");
+}
+
+fn assert_rebind_readback_adapter_backend(requested: wgpu::Backends, adapter: &wgpu::Adapter) {
+    let adapter_info = adapter.get_info();
+    println!(
+        "BMNG rebind readback adapter: {:?} backend={:?}",
+        adapter_info,
+        adapter_info.backend
+    );
+    let expected = match requested {
+        wgpu::Backends::VULKAN => wgpu::Backend::Vulkan,
+        wgpu::Backends::DX12 => wgpu::Backend::Dx12,
+        _ => panic!("AIR_GPU_BACKEND must be vulkan or dx12"),
+    };
+    assert_eq!(
+        adapter_info.backend,
+        expected,
+        "adapter backend must match AIR_GPU_BACKEND"
+    );
+}
+
 #[test]
 fn native_publication_path_updates_terrain_tile_and_layer0_cpu() {
     let (bmng_root, _packaged, mut host) = test_imagery_hosts();
@@ -179,32 +211,31 @@ fn native_bmng_default_texture_array_is_single_layer() {
 }
 
 #[test]
+#[ignore = "Explicit BMNG rebind readback; AIR_NATIVE_BMNG_DATA_ROOT with installed pyramid and AIR_GPU_BACKEND=vulkan or dx12"]
 fn native_rebind_after_texture_swap_single_layer_clears_cross_blend_tail() {
+    require_rebind_readback_bmng_data_root();
+    let backend = rebind_readback_requested_backend();
     let (bmng_root, _packaged, mut host) = test_imagery_hosts();
     let east_anchor = imagery_window_at_z7(23.0, 1.6).expect("east anchor");
-    let atlas = match admit_indexed_bmng_z7_window_atlas(
+    let atlas = admit_indexed_bmng_z7_window_atlas(
         &bmng_root,
         indexed_bmng_pack_root_rel(),
         east_anchor.x0,
         east_anchor.y0,
-    ) {
-        Ok(atlas) => atlas,
-        Err(error) => {
-            if std::env::var("AIR_NATIVE_BMNG_DATA_ROOT").is_ok() {
-                panic!("indexed BMNG required at explicit data root: {error}");
-            }
-            eprintln!("skip: indexed BMNG pyramid not installed at {bmng_root:?}: {error}");
-            return;
-        }
-    };
+    )
+    .expect("installed BMNG z7 atlas at explicit data root");
     let witness = atlas.rgba.pixels[0..4].to_vec();
-    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::default());
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    });
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: None,
         force_fallback_adapter: false,
     }))
     .expect("adapter for single-layer rebind");
+    assert_rebind_readback_adapter_backend(backend, &adapter);
     let (device, queue) = pollster::block_on(adapter.request_device(
         &wgpu::DeviceDescriptor {
             ..Default::default()
@@ -238,17 +269,25 @@ fn native_rebind_after_texture_swap_single_layer_clears_cross_blend_tail() {
         0,
     );
     assert_eq!(&texel, witness.as_slice());
+    println!(
+        "PASS native bmng-rebind-readback {:?}: single-layer cross-blend tail cleared and layer0 texel witness; numeric GPU readback only, not visual acceptance",
+        adapter.get_info().backend
+    );
 }
 
 #[test]
+#[ignore = "Explicit promoted-primary rebind readback; AIR_NATIVE_BMNG_DATA_ROOT, AIR_BMNG_TERRAIN_BLEND=1, AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND=1, installed pack, AIR_GPU_BACKEND=vulkan or dx12"]
 fn native_rebind_after_texture_swap_promoted_primary_targets_physical_layer_one() {
     if !native_bmng_cross_level_blend_active() {
-        return;
+        panic!("Set AIR_BMNG_TERRAIN_BLEND=1 and AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND=1");
     }
+    require_rebind_readback_bmng_data_root();
+    let backend = rebind_readback_requested_backend();
     let (bmng_root, _, mut host) = test_imagery_hosts();
-    if !host.residency().pack_installed() {
-        return;
-    }
+    assert!(
+        host.residency().pack_installed(),
+        "installed indexed BMNG pack required for promoted-primary rebind readback"
+    );
     let z7_anchor =
         imagery_window_at_z7(PROMOTE_WITNESS_LAT, PROMOTE_WITNESS_LON).expect("z7 cross anchor");
     let z7 = admit_indexed_bmng_z7_window_atlas(
@@ -257,7 +296,7 @@ fn native_rebind_after_texture_swap_promoted_primary_targets_physical_layer_one(
         z7_anchor.x0,
         z7_anchor.y0,
     )
-    .expect("promoted-primary z7 atlas");
+    .expect("promoted-primary z7 atlas at explicit data root");
     let z6_anchor =
         indexed_bmng_window_at(PROMOTE_WITNESS_LAT, PROMOTE_WITNESS_LON, 6).expect("z6 parent anchor");
     let z6 = admit_indexed_bmng_window_atlas(
@@ -267,14 +306,18 @@ fn native_rebind_after_texture_swap_promoted_primary_targets_physical_layer_one(
         z6_anchor.x0,
         z6_anchor.y0,
     )
-    .expect("promoted-primary z6 atlas");
-    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::default());
+    .expect("promoted-primary z6 atlas at explicit data root");
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    });
     let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
         power_preference: wgpu::PowerPreference::HighPerformance,
         compatible_surface: None,
         force_fallback_adapter: false,
     }))
     .expect("adapter for promoted-primary rebind");
+    assert_rebind_readback_adapter_backend(backend, &adapter);
     let (device, queue) = pollster::block_on(adapter.request_device(
         &wgpu::DeviceDescriptor {
             ..Default::default()
@@ -351,6 +394,10 @@ fn native_rebind_after_texture_swap_promoted_primary_targets_physical_layer_one(
         "fresh inactive layer keeps placeholder seed"
     );
     assert_ne!(primary_texel, inactive_texel);
+    println!(
+        "PASS native bmng-rebind-readback {:?}: promoted-primary physical layer 1 rebind and dual-layer texel witnesses; numeric GPU readback only, not visual acceptance",
+        adapter.get_info().backend
+    );
 }
 
 #[test]
