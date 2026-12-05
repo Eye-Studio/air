@@ -198,8 +198,21 @@ GPU compile **PASS**; runtime **FAIL** `Bootstrap preparation deadline` at
 **Validator quantized-pass offline repair (1816cb9c5, no GPU):** per-row solar
 **0** ms allowed when **series sum > 0**; `cf7a199c73` compiled (~357 s) then
 failed the superseded per-row solar **> 0** gate (neighbor **0.131072** ms).
-Runtime post-ready acceptance **still OPEN** until a full **120**-sample witness
-under the repaired contract.
+
+**Validator quantized-control-execute 2026-12-05 (7f28c97d2):** one
+`stage-rocket-post-ready-control.mjs --run` **PASS** — staging
+`.air-agents/rocket-post-ready-control-3adb3b6d1f` (`baseline-report.json`,
+**7.26** MiB, retained). Owner **pid 31704** exit **0**, **374970** ms,
+`deadlineExpired: false`. Trusted `https://localhost:4198/` (**200**, system CA).
+Profile **`no-primary-transmission`** (`profileCheck.ok`). Hashes: relief
+**af4ac1fa…3b67**; harness pin **fc38b2e0…c32a3**; patched harness
+**45bb5e03…5f19**; WGSL direct **2ed0bde5…9cbd** / specular **8a37de05…aca42**.
+Witness **120** owned samples (`acceptance.complete`); GPU median **10.224** ms,
+p95 **11.665** ms (`pair-post-ready-witness.json` + offline recompute).
+`passDiagnostics`: all **`requiredPassLabels`** on every row; obligated
+**specularExpand** sum **18.35** ms; **specularSolarLighting** sum **2.818** ms
+(**88** row zeros, aggregate **> 0**); **no** positive glass. Probe
+`report.json` **`passed: true`** (headless diagnostic archive only).
 
 **Validator transmission-profile 2026-12-05 (d2aac49144):** authoritative
 completed GPU attempt — owner exit **1** at **393 s** (`deadlineExpired: false`);
@@ -213,14 +226,12 @@ acceptance. Staging: `.air-agents/rocket-post-ready-control-d2aac49144`.
 
 ## Next Acceptance Gate (Runtime)
 
-One meaningful stage on the **same** real v4 payload and camera as this session:
+Run5 **control** headless post-ready witness under **`no-primary-transmission`**
+is **CLOSED** on **7f28c97d2** (staging above). Remaining runtime work:
 
-- Matched settings (focus, resolution, upscaler, reflection demands).
-- **120** post-ready witness samples under the staged **`transmissionProfile`**
-  (control: `no-primary-transmission`; product Glass: `primary-transmission`),
-  stable core/reflection readiness, pair bank `current: point-pair-v3-v4`
-  (forbidden relief states except **`unrequested`**), schema **4**, untruncated
-  `gpuPassMs` (not `.passes`).
+- Matched **browser** settings (focus, resolution, upscaler, reflection demands).
+- **`primary-transmission`** profile witness when product Glass evidence is required.
+- Candidate A/B under the same staged contract (not executed here).
 - Declared bounds **before** results (carry forward frame-cost policy from
   [point-pair-frame-cost](point-pair-frame-cost-2026-10-31.md) where applicable).
 - **Exact** geometry **and** HDR ROI — not JPEG display parity alone.
