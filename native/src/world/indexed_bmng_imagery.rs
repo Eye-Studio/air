@@ -12,12 +12,17 @@ use sha2::{Digest, Sha256};
 
 use super::earth_spawn_imagery::{stitch_tile_rgba8_into_atlas, CpuRgbaAtlas};
 
+mod bmng_atlas_layout {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/bmng_atlas_layout.rs"));
+}
+use bmng_atlas_layout::{terrain_atlas_rgba8_len, TERRAIN_ATLAS_SIZE, TILE_SIZE};
+
 mod contract {
     include!(concat!(env!("OUT_DIR"), "/indexed-bmng-contract.rs"));
 }
 use contract::{
     BASE_MANIFEST_SHA256, MANIFEST_BYTES, MANIFEST_SHA256, MAX_ZOOM, METADATA_BYTE_LIMIT,
-    MIN_ZOOM, PACK_ROOT_REL, RECIPE, SOURCE_SHA256, TILE_BYTE_LIMIT, TILE_SIZE,
+    MIN_ZOOM, PACK_ROOT_REL, RECIPE, SOURCE_SHA256, TILE_BYTE_LIMIT,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -611,8 +616,7 @@ fn admit_indexed_bmng_window_atlas_impl(
         }
     }
 
-    let atlas_size = TILE_SIZE * 2;
-    let mut rgba = vec![0u8; (atlas_size * atlas_size * 4) as usize];
+    let mut rgba = vec![0u8; terrain_atlas_rgba8_len()];
     for placement in &plan.placements {
         let entry = tile_entries
             .get(&placement.tile_key)
@@ -623,7 +627,7 @@ fn admit_indexed_bmng_window_atlas_impl(
         }
         stitch_tile_rgba8_into_atlas(
             &mut rgba,
-            atlas_size,
+            TERRAIN_ATLAS_SIZE,
             &jpeg,
             placement.offset_x,
             placement.offset_y,
@@ -635,8 +639,8 @@ fn admit_indexed_bmng_window_atlas_impl(
     Ok(IndexedBmngZ7WindowAtlas {
         rgba: CpuRgbaAtlas {
             pixels: rgba,
-            width: atlas_size,
-            height: atlas_size,
+            width: TERRAIN_ATLAS_SIZE,
+            height: TERRAIN_ATLAS_SIZE,
         },
         terrain_tile: plan.terrain_tile,
         window_key: plan.window_key,
@@ -1094,9 +1098,9 @@ mod tests {
             admit_indexed_bmng_z7_window_atlas_test_seam(&root, pack_rel, 0, 0, false)
                 .expect("window atlas from fixture");
         assert_eq!(atlas.window_key, "imagery-window/7/0/0");
-        assert_eq!(atlas.rgba.width, TILE_SIZE * 2);
-        assert_eq!(atlas.rgba.height, TILE_SIZE * 2);
-        assert_eq!(atlas.rgba.pixels.len(), (TILE_SIZE * 2 * TILE_SIZE * 2 * 4) as usize);
+        assert_eq!(atlas.rgba.width, TERRAIN_ATLAS_SIZE);
+        assert_eq!(atlas.rgba.height, TERRAIN_ATLAS_SIZE);
+        assert_eq!(atlas.rgba.pixels.len(), terrain_atlas_rgba8_len());
         remove_fixture_dir(&root);
     }
 
@@ -1188,7 +1192,7 @@ mod tests {
             admit_indexed_bmng_z7_window_atlas(&project_root, pack_rel, 127, 47).expect("west QA window");
         assert_eq!(west.window_key, "imagery-window/7/127/47");
         assert_eq!(west.terrain_tile, SPAWN_TERRAIN_TILE);
-        assert_eq!(west.rgba.width, TILE_SIZE * 2);
+        assert_eq!(west.rgba.width, TERRAIN_ATLAS_SIZE);
         let east = admit_indexed_bmng_z7_window_atlas(&project_root, pack_rel, 128, 47).expect("east QA window");
         assert_eq!(east.window_key, "imagery-window/7/128/47");
         let step = 180.0 / 128.0;

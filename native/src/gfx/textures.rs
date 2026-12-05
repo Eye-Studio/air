@@ -2,8 +2,11 @@ use std::path::{Path, PathBuf};
 
 use image::GenericImageView;
 
-/// BMNG terrain binding-5 texel contract (matches `world::earth_spawn_imagery::SPAWN_ATLAS_SIZE`).
-pub const BMNG_TERRAIN_ATLAS_SIZE: u32 = 1024;
+mod bmng_atlas_layout {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/bmng_atlas_layout.rs"));
+}
+/// BMNG terrain binding-5 texel extent (`TILE_SIZE` × 2×2 window; JS contract export).
+pub use bmng_atlas_layout::TERRAIN_ATLAS_SIZE as BMNG_TERRAIN_ATLAS_SIZE;
 
 /// RGBA8 upload view for BMNG terrain arrays (`world::earth_spawn_imagery::CpuRgbaAtlas` implements this in the gfx host).
 pub trait BmngTerrainAtlasPixels {

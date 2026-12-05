@@ -6,18 +6,22 @@ use image::GenericImageView;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
+mod bmng_atlas_layout {
+    include!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/bmng_atlas_layout.rs"));
+}
+use bmng_atlas_layout::{terrain_atlas_rgba8_len, TERRAIN_ATLAS_SIZE, TILE_SIZE};
+
 const PACK_ROOT: &str = "assets/world/imagery/nasa-blue-marble";
 const MANIFEST_REL: &str = "assets/world/imagery/nasa-blue-marble/manifest.json";
-const TILE_SIZE: u32 = 512;
-pub const SPAWN_ATLAS_SIZE: u32 = 1024;
-const ATLAS_SIZE: u32 = SPAWN_ATLAS_SIZE;
+/// Stable alias for residency/gpu tests (`TERRAIN_ATLAS_SIZE` from indexed BMNG contract).
+pub const SPAWN_ATLAS_SIZE: u32 = TERRAIN_ATLAS_SIZE;
 
 /// Matches `imageryWindowAt(23, 0, 7)` tile order and atlas offsets (browser host).
 const SPAWN_TILES: [(&str, u32, u32); 4] = [
     ("imagery/7/127/47", 0, 0),
-    ("imagery/7/128/47", 512, 0),
-    ("imagery/7/127/48", 0, 512),
-    ("imagery/7/128/48", 512, 512),
+    ("imagery/7/128/47", TILE_SIZE, 0),
+    ("imagery/7/127/48", 0, TILE_SIZE),
+    ("imagery/7/128/48", TILE_SIZE, TILE_SIZE),
 ];
 
 /// Shared `terrain_tile` contract: latMax, lonMin, lonMax, latMin.
@@ -171,7 +175,7 @@ fn try_load_inner(project_root: &Path) -> Result<SpawnImageryAtlas, String> {
         return Err("spawn manifest source contract".into());
     }
     let pack = project_root.join(PACK_ROOT);
-    let mut rgba = vec![0u8; (ATLAS_SIZE * ATLAS_SIZE * 4) as usize];
+    let mut rgba = vec![0u8; terrain_atlas_rgba8_len()];
     for (key, offset_x, offset_y) in SPAWN_TILES {
         let entry = manifest
             .tiles
@@ -180,7 +184,7 @@ fn try_load_inner(project_root: &Path) -> Result<SpawnImageryAtlas, String> {
         let jpeg = load_jpeg_tile(&pack, entry, key)?;
         stitch_tile_rgba8_into_atlas(
             &mut rgba,
-            ATLAS_SIZE,
+            TERRAIN_ATLAS_SIZE,
             &jpeg,
             offset_x,
             offset_y,
@@ -191,8 +195,8 @@ fn try_load_inner(project_root: &Path) -> Result<SpawnImageryAtlas, String> {
     Ok(SpawnImageryAtlas {
         rgba: CpuRgbaAtlas {
             pixels: rgba,
-            width: ATLAS_SIZE,
-            height: ATLAS_SIZE,
+            width: TERRAIN_ATLAS_SIZE,
+            height: TERRAIN_ATLAS_SIZE,
         },
         terrain_tile: SPAWN_TERRAIN_TILE,
     })
@@ -236,12 +240,9 @@ mod tests {
     fn spawn_imagery_loads_tracked_quartet_when_installed() {
         let root = project_root();
         let atlas = try_load_inner(&root).expect("installed spawn quartet must verify and stitch");
-        assert_eq!(atlas.rgba.width, ATLAS_SIZE);
-        assert_eq!(atlas.rgba.height, ATLAS_SIZE);
-        assert_eq!(
-            atlas.rgba.pixels.len(),
-            (ATLAS_SIZE * ATLAS_SIZE * 4) as usize
-        );
+        assert_eq!(atlas.rgba.width, TERRAIN_ATLAS_SIZE);
+        assert_eq!(atlas.rgba.height, TERRAIN_ATLAS_SIZE);
+        assert_eq!(atlas.rgba.pixels.len(), terrain_atlas_rgba8_len());
         assert_eq!(atlas.terrain_tile, SPAWN_TERRAIN_TILE);
     }
 

@@ -5,9 +5,17 @@ import {
   INDEXED_BMNG_PACK_ROOT_REL,
   INDEXED_BMNG_TILE_BYTE_LIMIT,
   INDEXED_BMNG_TILE_SIZE,
+  indexedBmngZ7WindowPlan,
 } from '../../tools/helpers/indexed-bmng-imagery-contract.mjs';
 
 if (!process.argv[2]) throw new Error('Expected output path');
+
+const WINDOW_TILES_PER_AXIS = 2;
+const windowPlan = indexedBmngZ7WindowPlan(127, 47);
+const TERRAIN_ATLAS_SIZE = INDEXED_BMNG_TILE_SIZE * WINDOW_TILES_PER_AXIS;
+if (windowPlan.width !== TERRAIN_ATLAS_SIZE || windowPlan.height !== TERRAIN_ATLAS_SIZE) {
+  throw new Error('indexed BMNG terrain atlas size contract mismatch');
+}
 
 const usize = value => {
   if (!Number.isSafeInteger(value) || value < 0) throw new Error('Invalid usize contract value');
@@ -27,6 +35,8 @@ const lines = [
   `pub const METADATA_BYTE_LIMIT: usize = ${usize(INDEXED_BMNG_METADATA_BYTE_LIMIT)};`,
   `pub const TILE_BYTE_LIMIT: usize = ${usize(INDEXED_BMNG_TILE_BYTE_LIMIT)};`,
   `pub const TILE_SIZE: u32 = ${INDEXED_BMNG_TILE_SIZE};`,
+  `pub const WINDOW_TILES_PER_AXIS: u32 = ${WINDOW_TILES_PER_AXIS};`,
+  `pub const TERRAIN_ATLAS_SIZE: u32 = ${TERRAIN_ATLAS_SIZE};`,
 ];
 
 writeFileSync(process.argv[2], `${lines.join('\n')}\n`);

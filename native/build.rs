@@ -221,6 +221,7 @@ fn main() {
         "../tools/helpers/indexed-bmng-imagery-contract.mjs",
         "../engine/world/bmng-pyramid-source.mjs",
         "../engine/world/bmng-source.mjs",
+        "src/bmng_atlas_layout.rs",
     ] {
         println!("cargo:rerun-if-changed={path}");
     }
