@@ -1,6 +1,6 @@
 //! Native indexed BMNG publication: CPU path always; GPU HDR witness opt-in.
 //!
-//! Ignored ETOPO WorldCover GPU A/B (`native_publication_worldcover_etopo_z12_primary_witness`):
+//! Ignored ETOPO WorldCover GPU A/B (`native_publication_worldcover_etopo_z12_primary_witness`, QA `d479af050`):
 //! ```text
 //! set AIR_GPU_BACKEND=vulkan
 //! set AIR_NATIVE_BMNG_DATA_ROOT=<absolute indexed BMNG pack>
@@ -9,6 +9,13 @@
 //! cargo test -p gl-native native_publication_worldcover_etopo_z12_primary_witness ^
 //!   --manifest-path native/Cargo.toml --features native-jolt -- --ignored --nocapture
 //! ```
+//! Opt-in deterministic motion / residency / timing extension (same shader scene and host):
+//! ```text
+//! set AIR_QA_WORLDCOVER_MOTION=1
+//! ```
+//! Records bounded CPU capture vs encode+submit separately from GPU encoder timestamps when the
+//! adapter exposes them; reports p50/p95 over warmed stationary and motion windows and publication
+//! counts. Timing loops avoid per-frame readback. Not interactive FPS.
 
 use crate::constants::BODY_RADIUS;
 use crate::gfx::{
@@ -42,6 +49,14 @@ const WITNESS_AGL_M: f64 = 500.0;
 const WITNESS_Z12_SOURCE_ZOOM: u32 = 12;
 const WITNESS_Z12_TILE_KEY: &str = "imagery/12/4312/989";
 const WITNESS_MISS_PATCH: i32 = 2;
+/// Tile-demand anchors along the Alps z12 parent (`imagery/12/4312/989`); ETOPO contact stays at spawn.
+const WITNESS_TILE_LON_MIN: f64 = 9.5;
+const WITNESS_TILE_LON_MAX: f64 = 9.515;
+/// East offsets (m) within the fixed ETOPO contact window for GPU motion/rebase (no Jolt streaming).
+const WITNESS_CONTACT_MOTION_EAST_M: [f64; 5] = [0.0, 96.0, 192.0, 288.0, 384.0];
+const MOTION_TIMING_WARMUP: u32 = 8;
+const MOTION_TIMING_SAMPLES: u32 = 32;
+const WORLD_COVER_FALLBACK_HEIGHT_M: f64 = 25_000.0;
 
 #[derive(Clone, Debug)]
 struct PrimaryCenterCapture {
@@ -388,6 +403,7 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
     use crate::settings::Settings;
     use crate::world::worldcover_imagery::{planet_imagery_tile_at, terrain_tile_from_bounds};
 
+    let motion_qa = std::env::var("AIR_QA_WORLDCOVER_MOTION").as_deref() == Ok("1");
     let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
         Ok("dx12") => wgpu::Backends::DX12,
         Ok("vulkan") => wgpu::Backends::VULKAN,
@@ -478,9 +494,18 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         "WorldCover ETOPO witness adapter: {:?} backend={:?}",
         adapter_info, adapter_info.backend
     );
+    let mut required_features = ProTransportPass::required_features();
+    if motion_qa {
+        required_features |= wgpu::Features::TIMESTAMP_QUERY
+            | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS;
+        assert!(
+            adapter.features().contains(required_features),
+            "AIR_QA_WORLDCOVER_MOTION requires GPU timestamp queries on the adapter"
+        );
+    }
     let (device, queue) = pollster::block_on(adapter.request_device(
         &wgpu::DeviceDescriptor {
-            required_features: ProTransportPass::required_features(),
+            required_features,
             required_limits: ProTransportPass::aggregate_limits(),
             ..Default::default()
         },
@@ -765,6 +790,464 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
         dem_depth_delta > 0.05,
         "primary must resolve local contact mesh, not only global parent"
     );
+
+    if motion_qa {
+        buffers
+            .upload_scene_surfaces(&device, &queue, terrain_live, &water_disabled)
+            .expect("restore local contact mesh before motion QA");
+        assert!(buffers.terrain_enabled());
+        worldcover_deterministic_motion_qa(
+            &scene,
+            planet_ref,
+            &fine,
+            &camera,
+            &basis,
+            sphere_altitude,
+            terrain_clearance,
+            &mut host,
+            &device,
+            &queue,
+            &graph,
+            &mut buffers,
+            &textures,
+            &hdr_scene,
+            &hdr_focus,
+            &mut frame,
+            &worldcover_arm,
+        );
+    }
+}
+
+#[cfg(feature = "native-jolt")]
+#[derive(Clone, Debug, Default)]
+struct MotionTimingReport {
+    label: &'static str,
+    sample_frames: u32,
+    publication_count: u32,
+    cpu_capture_ms: Vec<f64>,
+    cpu_encode_submit_ms: Vec<f64>,
+    gpu_ms: Vec<f64>,
+}
+
+#[cfg(feature = "native-jolt")]
+fn percentile_ms(mut sorted: Vec<f64>, p: f64) -> f64 {
+    if sorted.is_empty() {
+        return f64::NAN;
+    }
+    sorted.sort_by(f64::total_cmp);
+    let index = ((p * sorted.len() as f64).ceil() as usize).saturating_sub(1);
+    sorted[index.min(sorted.len() - 1)]
+}
+
+#[cfg(feature = "native-jolt")]
+fn geodetic_up(lat: f64, lon: f64) -> Vec3 {
+    let (sin_lat, cos_lat) = lat.to_radians().sin_cos();
+    let (sin_lon, cos_lon) = lon.rem_euclid(360.0).to_radians().sin_cos();
+    Vec3::new(cos_lat * sin_lon, sin_lat, cos_lat * cos_lon)
+}
+
+#[cfg(feature = "native-jolt")]
+fn witness_camera_east_of_spawn(
+    scene: &crate::scene::ActiveScene,
+    planet: &crate::scene::PlanetScene,
+    spawn_camera: &crate::camera::Camera,
+    east_m: f64,
+    agl_m: f64,
+) -> Option<(crate::camera::Camera, f32)> {
+    let (_origin, _up, east, _north) =
+        surface_frame(scene.render_origin(), BODY_RADIUS, WITNESS_SITE_LAT, WITNESS_SITE_LON);
+    let mut camera = spawn_camera.clone();
+    camera.pos = spawn_camera.pos.add(east.scale(east_m));
+    let up = Vec3::body_up(scene.render_origin(), scene.body_center_world());
+    let relative = camera.pos.sub(scene.render_origin());
+    let (terrain_clearance, mesh_up) = planet.ground_clearance(relative)?;
+    let lift = agl_m - terrain_clearance;
+    if lift.abs() > 1e-3 {
+        camera.pos = camera.pos.add(up.scale(lift));
+    }
+    let witness_relative = camera.pos.sub(scene.render_origin());
+    let (terrain_clearance, mesh_up) = planet.ground_clearance(witness_relative)?;
+    let contact_target = camera.pos.sub(mesh_up.scale(terrain_clearance));
+    camera.look_at(contact_target, scene.body_center_world());
+    let sphere_altitude = camera.render_altitude(scene);
+    if (terrain_clearance - agl_m).abs() > 2.5 {
+        return None;
+    }
+    Some((camera, sphere_altitude))
+}
+
+#[cfg(feature = "native-jolt")]
+fn shift_scene_upload(
+    scene: &crate::scene::ActiveScene,
+    camera: &crate::camera::Camera,
+    buffers: &SceneBuffers,
+    queue: &wgpu::Queue,
+) -> [f64; 3] {
+    let shift = scene.render_origin().sub(camera.pos);
+    buffers.upload(
+        &queue,
+        &scene.to_gpu().shifted_by([shift.x as f32, shift.y as f32, shift.z as f32]),
+    );
+    [shift.x, shift.y, shift.z]
+}
+
+#[cfg(feature = "native-jolt")]
+fn finish_motion_timing_report(report: &MotionTimingReport) {
+    println!(
+        "WorldCover motion timing {}: samples={} publications={} cpu_capture_p50_ms={:.3} cpu_capture_p95_ms={:.3} cpu_encode_submit_p50_ms={:.3} cpu_encode_submit_p95_ms={:.3} gpu_p50_ms={:.3} gpu_p95_ms={:.3}",
+        report.label,
+        report.sample_frames,
+        report.publication_count,
+        percentile_ms(report.cpu_capture_ms.clone(), 0.5),
+        percentile_ms(report.cpu_capture_ms.clone(), 0.95),
+        percentile_ms(report.cpu_encode_submit_ms.clone(), 0.5),
+        percentile_ms(report.cpu_encode_submit_ms.clone(), 0.95),
+        percentile_ms(report.gpu_ms.clone(), 0.5),
+        percentile_ms(report.gpu_ms.clone(), 0.95),
+    );
+}
+
+#[cfg(feature = "native-jolt")]
+fn worldcover_deterministic_motion_qa(
+    scene: &crate::scene::ActiveScene,
+    planet: &crate::scene::PlanetScene,
+    _fine: &crate::world::fine_relief::FineReliefWindow,
+    spawn_camera: &crate::camera::Camera,
+    spawn_basis: &CameraBasis,
+    spawn_sphere_altitude: f32,
+    spawn_clearance: f64,
+    host: &mut IndexedBmngImageryResidencyHost,
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    graph: &ProFrameGraph,
+    buffers: &SceneBuffers,
+    textures: &SceneTextures,
+    hdr_scene: &wgpu::Texture,
+    hdr_focus: &wgpu::Texture,
+    frame: &mut FrameState,
+    baseline_capture: &PrimaryCenterCapture,
+) {
+    use crate::gfx::worldcover_imagery_residency::{
+        plan_detail_imagery_demand, WorldcoverResidencyPhase,
+    };
+    use crate::world::worldcover_imagery::planet_imagery_tile_at;
+
+    println!(
+        "WorldCover motion QA start: witness_agl_m={WITNESS_AGL_M} tile_lon={WITNESS_TILE_LON_MIN}..{WITNESS_TILE_LON_MAX} contact_east_m={WITNESS_CONTACT_MOTION_EAST_M:?} (fixed ETOPO contact; no Jolt tile streaming)"
+    );
+    assert!(
+        (spawn_clearance - WITNESS_AGL_M).abs() <= 2.0,
+        "motion inherits stationary witness clearance"
+    );
+
+    let demand_cases = [
+        ("z14_anchor_min", WITNESS_TILE_LON_MIN, 500.0, 14_u32),
+        ("z14_anchor_max", WITNESS_TILE_LON_MAX, 500.0, 14_u32),
+        ("z13_anchor_min", WITNESS_TILE_LON_MIN, 2_000.0, 13_u32),
+        ("z13_anchor_max", WITNESS_TILE_LON_MAX, 2_000.0, 13_u32),
+    ];
+    let mut tile_publications = 0_u32;
+    for (label, lon, height_m, expected_zoom) in demand_cases {
+        let plan = plan_detail_imagery_demand(WITNESS_SITE_LAT, lon, height_m)
+            .unwrap_or_else(|| panic!("{label} demand plan"));
+        assert_eq!(
+            plan.zoom, expected_zoom,
+            "{label} height-driven zoom height_m={height_m}"
+        );
+        let z12 = planet_imagery_tile_at(WITNESS_SITE_LAT, lon, WITNESS_Z12_SOURCE_ZOOM)
+            .expect("z12 tile");
+        assert_eq!(
+            z12.key, WITNESS_Z12_TILE_KEY,
+            "{label} must share installed z12 parent"
+        );
+        let anchor_tile = planet_imagery_tile_at(WITNESS_SITE_LAT, lon, expected_zoom)
+            .expect("anchor tile");
+        println!(
+            "WorldCover motion demand {label}: requested_zoom=z{} demand_key={} anchor_tile={} parent_z12={}",
+            plan.zoom, plan.key, anchor_tile.key, z12.key
+        );
+        let up = geodetic_up(WITNESS_SITE_LAT, lon);
+        let radius = scene.gravity_body_radius_f64();
+        host.note_camera_view(scene, up.scale(radius + height_m), spawn_basis.forward);
+        let mut saw_resident_parent = false;
+        for _ in 0..300 {
+            if let Some(pub_) = host.poll_frame(queue, textures, frame) {
+                if pub_.window_key.starts_with("worldcover-demand") {
+                    tile_publications += 1;
+                    println!(
+                        "WorldCover motion demand {label} publication: window_key={}",
+                        pub_.window_key
+                    );
+                    assert!(
+                        pub_.window_key.contains("imagery/12/"),
+                        "installed parent must remain z12 for finer demand: {}",
+                        pub_.window_key
+                    );
+                    saw_resident_parent = true;
+                }
+            } else if host
+                .worldcover_residency()
+                .and_then(|wc| wc.published_source_zoom())
+                == Some(WITNESS_Z12_SOURCE_ZOOM)
+            {
+                saw_resident_parent = true;
+            }
+            if saw_resident_parent {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(
+            saw_resident_parent,
+            "{label} must reach resident z12 parent publication or residency"
+        );
+    }
+    println!("WorldCover motion tile-demand publications={tile_publications}");
+
+    let mut motion_steps = Vec::new();
+    for &east_m in &WITNESS_CONTACT_MOTION_EAST_M {
+        if let Some((camera, sphere_altitude)) =
+            witness_camera_east_of_spawn(scene, planet, spawn_camera, east_m, WITNESS_AGL_M)
+        {
+            motion_steps.push((east_m, camera, sphere_altitude));
+        }
+    }
+    assert!(
+        motion_steps.len() >= 3,
+        "need multiple in-contact motion samples; got {}",
+        motion_steps.len()
+    );
+    println!(
+        "WorldCover motion GPU steps (east_m): {:?}",
+        motion_steps.iter().map(|s| s.0).collect::<Vec<_>>()
+    );
+
+    let mut targets = graph.create_targets(device, hdr_scene, hdr_focus).unwrap();
+    let timestamp_period = f64::from(queue.get_timestamp_period());
+    assert!(timestamp_period.is_finite() && timestamp_period > 0.0);
+
+    let stationary_camera = spawn_camera.clone();
+    let stationary_shift =
+        shift_scene_upload(scene, &stationary_camera, buffers, queue);
+    let mut surface_primer = device.create_command_encoder(&Default::default());
+    buffers
+        .encode_surface_rebase(
+            &device,
+            &mut surface_primer,
+            [stationary_shift[0], stationary_shift[1], stationary_shift[2]],
+        )
+        .unwrap();
+    queue.submit([surface_primer.finish()]);
+    let stationary_view =
+        witness_view_state(scene, &stationary_camera, spawn_basis, spawn_sphere_altitude);
+    let stationary_captured = graph
+        .trace()
+        .capture_view(device, frame, &stationary_view, buffers, textures)
+        .unwrap();
+
+    for (label, use_motion) in [("stationary", false), ("motion", true)] {
+        let count = MOTION_TIMING_SAMPLES * 2;
+        let queries = device.create_query_set(&wgpu::QuerySetDescriptor {
+            label: Some("worldcover-motion-gpu"),
+            ty: wgpu::QueryType::Timestamp,
+            count,
+        });
+        let resolve = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("worldcover-motion-resolve"),
+            size: u64::from(count) * 8,
+            usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        let timing_read = device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("worldcover-motion-readback"),
+            size: u64::from(count) * 8,
+            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+            mapped_at_creation: false,
+        });
+
+        let mut report = MotionTimingReport {
+            label,
+            sample_frames: MOTION_TIMING_SAMPLES,
+            ..Default::default()
+        };
+
+        for index in 0..MOTION_TIMING_WARMUP + MOTION_TIMING_SAMPLES {
+            let query = index.saturating_sub(MOTION_TIMING_WARMUP) * 2;
+            let measure = index >= MOTION_TIMING_WARMUP;
+
+            let moving_captured;
+            let (shift, captured) = if use_motion {
+                let step = &motion_steps[index as usize % motion_steps.len()];
+                let capture_start = std::time::Instant::now();
+                let shift = shift_scene_upload(scene, &step.1, buffers, queue);
+                let basis = step.1.basis_for_scene(scene);
+                let view = witness_view_state(scene, &step.1, &basis, step.2);
+                let body_rel = step.1.pos.sub(scene.body_center_world());
+                host.note_camera_view(scene, body_rel, basis.forward);
+                if let Some(pub_) = host.poll_frame(queue, textures, frame) {
+                    if pub_.window_key.starts_with("worldcover-demand") {
+                        report.publication_count += 1;
+                    }
+                }
+                moving_captured = graph
+                    .trace()
+                    .capture_view(device, frame, &view, buffers, textures)
+                    .unwrap();
+                if measure {
+                    report
+                        .cpu_capture_ms
+                        .push(capture_start.elapsed().as_secs_f64() * 1000.0);
+                }
+                (shift, &moving_captured)
+            } else {
+                let body_rel = stationary_camera.pos.sub(scene.body_center_world());
+                host.note_camera_view(scene, body_rel, spawn_basis.forward);
+                if let Some(pub_) = host.poll_frame(queue, textures, frame) {
+                    if pub_.window_key.starts_with("worldcover-demand") {
+                        report.publication_count += 1;
+                    }
+                }
+                (stationary_shift, &stationary_captured)
+            };
+
+            let encode_start = std::time::Instant::now();
+            let mut encoder = device.create_command_encoder(&Default::default());
+            if measure {
+                encoder.write_timestamp(&queries, query);
+            }
+            buffers
+                .encode_surface_rebase(&device, &mut encoder, [shift[0], shift[1], shift[2]])
+                .unwrap();
+            graph
+                .encode(
+                    device,
+                    &mut encoder,
+                    captured,
+                    &mut targets,
+                    FrameOptions::default(),
+                )
+                .unwrap();
+            if measure {
+                encoder.write_timestamp(&queries, query + 1);
+            }
+            queue.submit([encoder.finish()]);
+            if measure {
+                report
+                    .cpu_encode_submit_ms
+                    .push(encode_start.elapsed().as_secs_f64() * 1000.0);
+            }
+        }
+        let mut encoder = device.create_command_encoder(&Default::default());
+        encoder.resolve_query_set(&queries, 0..count, &resolve, 0);
+        encoder.copy_buffer_to_buffer(&resolve, 0, &timing_read, 0, u64::from(count) * 8);
+        queue.submit([encoder.finish()]);
+
+        device.poll(wgpu::Maintain::Wait);
+        let (tx, rx) = std::sync::mpsc::channel();
+        timing_read
+            .slice(..)
+            .map_async(wgpu::MapMode::Read, move |result| {
+                let _ = tx.send(result);
+            });
+        device.poll(wgpu::Maintain::Wait);
+        rx.recv().unwrap().unwrap();
+        let bytes = timing_read.slice(..).get_mapped_range();
+        let raw: Vec<u8> = bytes.to_vec();
+        drop(bytes);
+        timing_read.unmap();
+        for (pair_idx, pair) in raw
+            .chunks_exact(16)
+            .take(MOTION_TIMING_SAMPLES as usize)
+            .enumerate()
+        {
+            let start = u64::from_le_bytes(pair[..8].try_into().unwrap());
+            let end = u64::from_le_bytes(pair[8..].try_into().unwrap());
+            assert!(
+                end > start,
+                "{label} gpu interval {pair_idx}: end must follow start"
+            );
+            report
+                .gpu_ms
+                .push((end - start) as f64 * timestamp_period / 1e6);
+        }
+        assert_eq!(
+            report.gpu_ms.len(),
+            MOTION_TIMING_SAMPLES as usize,
+            "{label} gpu samples"
+        );
+        finish_motion_timing_report(&report);
+    }
+
+    let restored_shift = shift_scene_upload(scene, spawn_camera, buffers, queue);
+    let mut restore = device.create_command_encoder(&Default::default());
+    buffers
+        .encode_surface_rebase(device, &mut restore, restored_shift)
+        .unwrap();
+    queue.submit([restore.finish()]);
+    let restored = render_primary_center_capture(
+        device, queue, graph, buffers, textures, hdr_scene, hdr_focus, frame,
+        &stationary_view,
+    );
+    let hit_l1 = hit0_distance_l1(&baseline_capture.hit0, &restored.hit0);
+    assert!(
+        hit_l1 < 1.0e-6,
+        "stationary hit after motion must match the initial hit: {}",
+        hit_l1
+    );
+
+    let outside_lon = WITNESS_TILE_LON_MAX + 0.12;
+    let outside_plan = plan_detail_imagery_demand(WITNESS_SITE_LAT, outside_lon, WITNESS_AGL_M)
+        .expect("outside parent demand");
+    let outside_z12 = planet_imagery_tile_at(WITNESS_SITE_LAT, outside_lon, WITNESS_Z12_SOURCE_ZOOM)
+        .expect("outside z12");
+    assert_ne!(
+        outside_z12.key, WITNESS_Z12_TILE_KEY,
+        "fallback probe must leave admitted Alps parent tile"
+    );
+    println!(
+        "WorldCover motion fallback preflight: outside_lon={outside_lon} demand_key={} outside_z12={}",
+        outside_plan.key, outside_z12.key
+    );
+    let up = geodetic_up(WITNESS_SITE_LAT, outside_lon);
+    let radius = scene.gravity_body_radius_f64();
+    host.note_camera_view(scene, up.scale(radius + WITNESS_AGL_M), spawn_basis.forward);
+    for _ in 0..120 {
+        let _ = host.poll_frame(queue, textures, frame);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let wc_phase = host
+        .worldcover_residency()
+        .map(|wc| wc.phase().clone())
+        .unwrap_or(WorldcoverResidencyPhase::Fallback);
+    assert!(
+        !matches!(&wc_phase, WorldcoverResidencyPhase::Resident { demand_key } if demand_key.contains(WITNESS_Z12_TILE_KEY)),
+        "outside parent must not retain Alps z12 resident: {wc_phase:?}"
+    );
+
+    let high_up = geodetic_up(WITNESS_SITE_LAT, WITNESS_TILE_LON_MIN);
+    host.note_camera_view(
+        scene,
+        high_up.scale(radius + WORLD_COVER_FALLBACK_HEIGHT_M),
+        spawn_basis.forward,
+    );
+    for _ in 0..60 {
+        let _ = host.poll_frame(queue, textures, frame);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!(
+        host.worldcover_residency()
+            .map(|wc| wc.phase())
+            .unwrap_or(&WorldcoverResidencyPhase::Fallback),
+        &WorldcoverResidencyPhase::Fallback,
+        "above WorldCover detail limit must restore fallback"
+    );
+    assert!(
+        host.worldcover_residency()
+            .and_then(|wc| wc.published_source_zoom())
+            .is_none(),
+        "high altitude must drop WorldCover source zoom"
+    );
+    println!("WorldCover motion QA complete: tile_publications={tile_publications}");
 }
 
 /// Mirrors `proCameraRay` / `proScreenUv` at the witness framebuffer center (`ray_y_sign=-1`).
