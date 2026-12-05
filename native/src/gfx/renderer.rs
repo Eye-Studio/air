@@ -539,6 +539,7 @@ impl GpuRenderer {
         settings: &Settings,
         regional_relief_qa: Option<&RegionalReliefQaPaths>,
         regional_relief_state: &RegionalReliefQaState,
+        regional_relief_overview_fallback: bool,
     ) -> Result<(), String> {
         self.load_scene_with_actors(
             scene,
@@ -552,6 +553,7 @@ impl GpuRenderer {
             },
             regional_relief_qa,
             regional_relief_state,
+            regional_relief_overview_fallback,
         )
     }
 
@@ -562,7 +564,17 @@ impl GpuRenderer {
         actors: SceneActors,
         regional_relief_qa: Option<&RegionalReliefQaPaths>,
         regional_relief_state: &RegionalReliefQaState,
+        regional_relief_overview_fallback: bool,
     ) -> Result<(), String> {
+        if scene.kind() == crate::scene::GameSceneKind::Planet
+            && regional_relief_qa.is_some()
+            && matches!(regional_relief_state, RegionalReliefQaState::Loading { .. })
+            && !regional_relief_overview_fallback
+        {
+            return Err(
+                "regional relief QA local file admission is still in progress".to_owned(),
+            );
+        }
         let scene_gpu_base = scene.to_gpu();
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
@@ -571,7 +583,7 @@ impl GpuRenderer {
         let profile = ShaderProfile::for_scene_relief(
             scene,
             scene_gpu_base.line_light_count,
-            regional_relief_qa,
+            if regional_relief_overview_fallback { None } else { regional_relief_qa },
             regional_relief_state,
         );
         let request = WarmupRequest::for_scene_load(scene, profile, actors);

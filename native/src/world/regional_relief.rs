@@ -4,10 +4,13 @@
 use super::relief_packet::{
     max_regional_transfer_payload_bytes, RegionalFineReliefPacket, MAX_MANIFEST_BYTES,
 };
+use std::fs::File;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::sync::Arc;
 use std::thread;
+use std::time::{Duration, Instant};
 
 /// Desktop CLI manifest/payload pair; absent unless both flags are set.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,6 +24,53 @@ pub struct RegionalReliefQaPaths {
 pub enum PlanetReliefGraph {
     OverviewV1,
     RegionalV1,
+}
+
+/// Nonblocking ceiling before explicit regional CLI launch falls back to overview once.
+pub const REGIONAL_RELIEF_QA_ADMISSION_DEADLINE: Duration = Duration::from_secs(30);
+
+/// Earth scene GPU admission while explicit regional QA paths are active.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RegionalReliefPlanetAdmission {
+    /// Await validated local files; do not select a warmup cohort yet.
+    Pending,
+    ProceedOverview,
+    ProceedRegional,
+}
+
+pub fn should_commit_planet_load_after_qa(
+    admission: RegionalReliefPlanetAdmission,
+    ignore_late_ready: bool,
+    warmup_committed: bool,
+) -> bool {
+    if warmup_committed || admission == RegionalReliefPlanetAdmission::Pending {
+        return false;
+    }
+    !(admission == RegionalReliefPlanetAdmission::ProceedRegional && ignore_late_ready)
+}
+
+pub fn planet_load_admission(
+    qa_paths: Option<&RegionalReliefQaPaths>,
+    qa_state: &RegionalReliefQaState,
+    wait_started: Option<Instant>,
+    now: Instant,
+) -> RegionalReliefPlanetAdmission {
+    if qa_paths.is_none() {
+        return RegionalReliefPlanetAdmission::ProceedOverview;
+    }
+    match qa_state {
+        RegionalReliefQaState::Ready { .. } => RegionalReliefPlanetAdmission::ProceedRegional,
+        RegionalReliefQaState::Failed { .. } => RegionalReliefPlanetAdmission::ProceedOverview,
+        RegionalReliefQaState::Loading { .. } | RegionalReliefQaState::Off => {
+            if wait_started.is_some_and(|started| {
+                now.duration_since(started) >= REGIONAL_RELIEF_QA_ADMISSION_DEADLINE
+            }) {
+                RegionalReliefPlanetAdmission::ProceedOverview
+            } else {
+                RegionalReliefPlanetAdmission::Pending
+            }
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -150,6 +200,9 @@ fn read_bounded_and_decode(
 fn read_bounded_file(path: &Path, max_bytes: usize, label: &str) -> Result<Vec<u8>, String> {
     let meta = std::fs::metadata(path)
         .map_err(|err| format!("regional relief QA {label} unreadable: {err}"))?;
+    if !meta.is_file() {
+        return Err(format!("regional relief QA {label} is not a regular file"));
+    }
     let len = meta.len();
     let bytes = usize::try_from(len)
         .map_err(|_| format!("regional relief QA {label} byte count overflow"))?;
@@ -158,7 +211,19 @@ fn read_bounded_file(path: &Path, max_bytes: usize, label: &str) -> Result<Vec<u
             "regional relief QA {label} exceeds {max_bytes} byte bound"
         ));
     }
-    std::fs::read(path).map_err(|err| format!("regional relief QA {label} read failed: {err}"))
+    let mut file = File::open(path)
+        .map_err(|err| format!("regional relief QA {label} open failed: {err}"))?;
+    let limit = (max_bytes as u64).saturating_add(1);
+    let mut payload = Vec::new();
+    file.take(limit)
+        .read_to_end(&mut payload)
+        .map_err(|err| format!("regional relief QA {label} read failed: {err}"))?;
+    if payload.len() > max_bytes {
+        return Err(format!(
+            "regional relief QA {label} exceeds {max_bytes} byte bound"
+        ));
+    }
+    Ok(payload)
 }
 
 #[cfg(test)]
@@ -206,6 +271,72 @@ mod tests {
         assert!(state.recorded_error().is_some());
         assert!(state.ready_packet().is_none());
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn bounded_read_enforces_limit_after_metadata() {
+        let dir = std::env::temp_dir().join("air-regional-relief-qa-toctou");
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("oversize.bin");
+        std::fs::write(&path, vec![0_u8; 5]).unwrap();
+        let err = read_bounded_file(&path, 4, "payload")
+            .err()
+            .expect("bound enforced");
+        assert!(err.contains("byte bound"), "{err}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn planet_load_admission_deadline_overview_once() {
+        use std::time::Duration;
+        let paths = RegionalReliefQaPaths {
+            manifest: PathBuf::from("m.json"),
+            payload: PathBuf::from("p.bin"),
+        };
+        let state = RegionalReliefQaState::Loading {
+            paths: paths.clone(),
+            receiver: mpsc::channel().1,
+        };
+        let started = Instant::now() - REGIONAL_RELIEF_QA_ADMISSION_DEADLINE - Duration::from_millis(1);
+        assert_eq!(
+            planet_load_admission(Some(&paths), &state, Some(started), Instant::now()),
+            RegionalReliefPlanetAdmission::ProceedOverview
+        );
+    }
+
+    #[test]
+    fn stale_regional_ready_after_overview_commit_is_ignored() {
+        assert!(!should_commit_planet_load_after_qa(
+            RegionalReliefPlanetAdmission::ProceedRegional,
+            true,
+            false,
+        ));
+        assert!(!should_commit_planet_load_after_qa(
+            RegionalReliefPlanetAdmission::ProceedRegional,
+            false,
+            true,
+        ));
+        assert!(should_commit_planet_load_after_qa(
+            RegionalReliefPlanetAdmission::ProceedRegional,
+            false,
+            false,
+        ));
+    }
+
+    #[test]
+    fn planet_load_admission_stays_pending_before_deadline() {
+        let paths = RegionalReliefQaPaths {
+            manifest: PathBuf::from("m.json"),
+            payload: PathBuf::from("p.bin"),
+        };
+        let state = RegionalReliefQaState::Loading {
+            paths: paths.clone(),
+            receiver: mpsc::channel().1,
+        };
+        assert_eq!(
+            planet_load_admission(Some(&paths), &state, Some(Instant::now()), Instant::now()),
+            RegionalReliefPlanetAdmission::Pending
+        );
     }
 
     #[test]

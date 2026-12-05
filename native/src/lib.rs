@@ -34,7 +34,9 @@ use winit::window::{Window, WindowAttributes, WindowId};
 use camera::Camera;
 use cli::parse_native_launch_args;
 use world::regional_relief::{
+    planet_load_admission, should_commit_planet_load_after_qa, RegionalReliefPlanetAdmission,
     RegionalReliefQaEvent, RegionalReliefQaPaths, RegionalReliefQaState,
+    REGIONAL_RELIEF_QA_ADMISSION_DEADLINE,
 };
 use input::InputState;
 use scene::{ActiveScene, GameSceneKind};
@@ -71,6 +73,9 @@ struct App {
     regional_relief_qa: Option<RegionalReliefQaPaths>,
     regional_relief_qa_state: RegionalReliefQaState,
     regional_relief_qa_error: Option<String>,
+    /// True after overview warmup was started for the active explicit regional launch.
+    regional_relief_qa_ignore_late_ready: bool,
+    regional_relief_warmup_committed: bool,
     loading_started: Option<Instant>,
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
@@ -85,6 +90,7 @@ impl App {
         self.ui = None;
         self.gpu = None;
         self.window = None;
+        self.regional_relief_warmup_committed = false;
         self.surface_recovery_pending = false;
         self.last_frame = Instant::now();
     }
@@ -114,6 +120,8 @@ impl App {
             regional_relief_qa,
             regional_relief_qa_state: RegionalReliefQaState::default(),
             regional_relief_qa_error: None,
+            regional_relief_qa_ignore_late_ready: false,
+            regional_relief_warmup_committed: false,
             loading_started: None,
             player: None,
             rocket: None,
@@ -178,41 +186,117 @@ impl App {
             .unwrap_or(0.0)
     }
 
-    fn begin_scene_load(&mut self, kind: GameSceneKind) {
-        self.input.reset_touch();
+    fn regional_relief_overview_fallback_for_admission(
+        &self,
+        admission: RegionalReliefPlanetAdmission,
+    ) -> bool {
+        admission == RegionalReliefPlanetAdmission::ProceedOverview
+            && matches!(
+                self.regional_relief_qa_state,
+                RegionalReliefQaState::Loading { .. }
+            )
+    }
+
+    fn planet_load_admission_now(&self) -> RegionalReliefPlanetAdmission {
+        planet_load_admission(
+            self.regional_relief_qa.as_ref(),
+            &self.regional_relief_qa_state,
+            self.loading_started,
+            Instant::now(),
+        )
+    }
+
+    fn begin_regional_relief_qa_if_needed(&mut self, kind: GameSceneKind, body_radius: f64) {
+        if kind != GameSceneKind::Planet {
+            return;
+        }
+        let Some(paths) = self.regional_relief_qa.as_ref() else {
+            return;
+        };
+        self.regional_relief_qa_state
+            .start_if_needed(paths, body_radius);
+        if self.regional_relief_qa_error.is_none() {
+            if let Some(error) = self
+                .regional_relief_qa_state
+                .recorded_error()
+                .map(str::to_owned)
+            {
+                self.regional_relief_qa_error = Some(error);
+            }
+        }
+    }
+
+    fn commit_scene_load_after_admission(
+        &mut self,
+        kind: GameSceneKind,
+        admission: RegionalReliefPlanetAdmission,
+    ) -> bool {
         let scene = ActiveScene::new(kind);
         let settings = scene.default_settings();
-        if kind == GameSceneKind::Planet {
-            if let Some(paths) = self.regional_relief_qa.as_ref() {
-                self.regional_relief_qa_state
-                    .start_if_needed(paths, scene.gravity_body_radius_f64());
-                self.regional_relief_qa_error = self
-                    .regional_relief_qa_state
-                    .recorded_error()
-                    .map(str::to_owned);
-            }
+        let overview_fallback = self.regional_relief_overview_fallback_for_admission(admission);
+        if overview_fallback {
+            self.regional_relief_qa_ignore_late_ready = true;
+            log::warn!(
+                "Regional relief QA deadline exceeded (>{:?}); falling back to overview warmup once",
+                REGIONAL_RELIEF_QA_ADMISSION_DEADLINE
+            );
         }
-        if let Some(gpu) = self.gpu.as_mut() {
-            if let Err(error) = gpu.load_scene(
-                &scene,
-                &settings,
-                self.regional_relief_qa.as_ref(),
-                &self.regional_relief_qa_state,
-            ) {
-                log::error!("Scene data admission: {error}");
-                self.gameplay_error = Some(error);
-                self.return_to_menu();
-                return;
-            }
-            if gpu.is_ray_ready() {
-                self.finish_enter_scene(kind);
-                return;
-            }
+        let Some(gpu) = self.gpu.as_mut() else {
+            self.pending_scene = Some(kind);
+            self.loading_started = Some(Instant::now());
+            self.mode = AppMode::Loading;
+            return false;
+        };
+        if let Err(error) = gpu.load_scene(
+            &scene,
+            &settings,
+            self.regional_relief_qa.as_ref(),
+            &self.regional_relief_qa_state,
+            overview_fallback,
+        ) {
+            log::error!("Scene data admission: {error}");
+            self.gameplay_error = Some(error);
+            self.return_to_menu();
+            return false;
+        }
+        if gpu.is_ray_ready() {
+            self.regional_relief_warmup_committed = true;
+            self.finish_enter_scene(kind);
+            return true;
+        }
+        if !self.regional_relief_warmup_committed {
             gpu.start_ray_warmup();
+            self.regional_relief_warmup_committed = true;
         }
         self.pending_scene = Some(kind);
-        self.loading_started = Some(Instant::now());
+        if self.loading_started.is_none() {
+            self.loading_started = Some(Instant::now());
+        }
         self.mode = AppMode::Loading;
+        false
+    }
+
+    fn begin_scene_load(&mut self, kind: GameSceneKind) {
+        self.input.reset_touch();
+        self.regional_relief_qa_ignore_late_ready = false;
+        self.regional_relief_warmup_committed = false;
+        let scene = ActiveScene::new(kind);
+        self.begin_regional_relief_qa_if_needed(kind, scene.gravity_body_radius_f64());
+        if kind == GameSceneKind::Planet && self.regional_relief_qa.is_some() {
+            self.loading_started = Some(Instant::now());
+            let admission = self.planet_load_admission_now();
+            if admission == RegionalReliefPlanetAdmission::Pending {
+                self.pending_scene = Some(kind);
+                self.mode = AppMode::Loading;
+                return;
+            }
+            let _ = self.commit_scene_load_after_admission(kind, admission);
+            return;
+        }
+        let _ = self.commit_scene_load_after_admission(
+            kind,
+            RegionalReliefPlanetAdmission::ProceedOverview,
+        );
     }
 
     fn finish_enter_scene(&mut self, kind: GameSceneKind) {
@@ -257,6 +341,7 @@ impl App {
                 &self.settings,
                 self.regional_relief_qa.as_ref(),
                 &self.regional_relief_qa_state,
+                self.regional_relief_qa_ignore_late_ready,
             ) {
                 log::error!("Scene data admission: {error}");
                 self.gameplay_error = Some(error);
@@ -295,67 +380,32 @@ impl App {
         if self.regional_relief_qa.is_none() {
             return;
         }
-        let Some(event) = self.regional_relief_qa_state.poll() else {
-            return;
-        };
-        match event {
-            RegionalReliefQaEvent::Failed(error) => {
-                log::warn!("Regional relief QA rejected: {error}");
-                self.regional_relief_qa_error = Some(error);
-            }
-            RegionalReliefQaEvent::Ready => {
-                self.regional_relief_qa_error = None;
-                let earth = matches!(
-                    self.scene.as_ref().map(ActiveScene::kind),
-                    Some(GameSceneKind::Planet)
-                ) || self.pending_scene == Some(GameSceneKind::Planet);
-                if !earth {
-                    return;
-                }
-                let Some(gpu) = self.gpu.as_mut() else {
-                    return;
-                };
-                let (scene, settings) = if let Some(scene) = self.scene.as_ref() {
-                    (scene, &self.settings)
-                } else {
-                    let scene = ActiveScene::new(GameSceneKind::Planet);
-                    let settings = scene.default_settings();
-                    if let Err(error) = gpu.load_scene(
-                        &scene,
-                        &settings,
-                        self.regional_relief_qa.as_ref(),
-                        &self.regional_relief_qa_state,
-                    ) {
-                        log::error!("Regional relief QA scene admission: {error}");
-                        self.regional_relief_qa_error = Some(error);
-                    } else if self.mode == AppMode::Loading
-                        && self.pending_scene.is_some()
-                        && !gpu.is_ray_ready()
-                    {
-                        gpu.start_ray_warmup();
-                    }
-                    return;
-                };
-                if let Err(error) = gpu.load_scene(
-                    scene,
-                    settings,
-                    self.regional_relief_qa.as_ref(),
-                    &self.regional_relief_qa_state,
-                ) {
-                    log::error!("Regional relief QA scene admission: {error}");
+        if let Some(event) = self.regional_relief_qa_state.poll() {
+            match event {
+                RegionalReliefQaEvent::Failed(error) => {
+                    log::warn!("Regional relief QA rejected: {error}");
                     self.regional_relief_qa_error = Some(error);
-                    return;
                 }
-                if !gpu.is_ray_ready() {
-                    if self.mode == AppMode::Playing {
-                        self.pending_scene = Some(GameSceneKind::Planet);
-                        self.loading_started = Some(Instant::now());
-                        self.mode = AppMode::Loading;
-                    }
-                    gpu.start_ray_warmup();
+                RegionalReliefQaEvent::Ready => {
+                    self.regional_relief_qa_error = None;
                 }
             }
         }
+        if self.mode != AppMode::Loading || self.pending_scene != Some(GameSceneKind::Planet) {
+            return;
+        }
+        let admission = self.planet_load_admission_now();
+        if !should_commit_planet_load_after_qa(
+            admission,
+            self.regional_relief_qa_ignore_late_ready,
+            self.regional_relief_warmup_committed,
+        ) {
+            return;
+        }
+        let Some(kind) = self.pending_scene else {
+            return;
+        };
+        let _ = self.commit_scene_load_after_admission(kind, admission);
     }
 
     fn poll_ray_warmup(&mut self) {
@@ -366,6 +416,9 @@ impl App {
             .unwrap_or(false);
 
         if became_ready {
+            if self.pending_scene.is_some() && !self.regional_relief_warmup_committed {
+                return;
+            }
             if let Some(kind) = self.pending_scene.take() {
                 self.finish_enter_scene(kind);
             } else if let Some(window) = &self.window {
@@ -381,6 +434,8 @@ impl App {
         if let Some(gpu) = self.gpu.as_mut() {
             gpu.cancel_queued_warmup();
         }
+        self.regional_relief_qa_ignore_late_ready = false;
+        self.regional_relief_warmup_committed = false;
         self.mode = AppMode::SceneMenu;
         self.settings_open = false;
         self.pending_scene = None;
@@ -927,13 +982,15 @@ impl ApplicationHandler for App {
                     &self.settings,
                     self.regional_relief_qa.as_ref(),
                     &self.regional_relief_qa_state,
+                    self.regional_relief_qa_ignore_late_ready,
                 ) {
                     self.gameplay_error = Some(error);
                     self.return_to_menu();
                     return;
                 }
-                if !gpu.is_ray_ready() {
+                if !gpu.is_ray_ready() && !self.regional_relief_warmup_committed {
                     gpu.start_ray_warmup();
+                    self.regional_relief_warmup_committed = true;
                 }
             }
         } else if self.mode == AppMode::Loading {
