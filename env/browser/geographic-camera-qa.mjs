@@ -24,10 +24,12 @@ export function installGeographicCameraQA({ location, document, signal, apply, g
   setIntervalFn = globalThis.setInterval, clearIntervalFn = globalThis.clearInterval } = {}) {
   const params = new URLSearchParams(location?.search ?? '');
   const exact = (name, value) => params.getAll(name).length === 1 && params.get(name) === value;
-  const cameraRequested = exact('reliefSourceCohorts', '1') && exact('cohortCameraQA', '1')
-    || exact('transmissionCameraQA', '1');
-  if (!LOOPBACK.includes(location?.hostname) || !cameraRequested
-      || !exact('scene', 'earth') || params.has('qa')) return null;
+  const earthCohort = exact('scene', 'earth') && exact('reliefSourceCohorts', '1') && exact('cohortCameraQA', '1');
+  const earthTransmission = exact('scene', 'earth') && exact('transmissionCameraQA', '1');
+  const rocketTransmission = exact('scene', 'rocket') && exact('transmissionCameraQA', '1')
+    && exact('framePerf', '1') && exact('lazyPrimaryTransmission', '1');
+  const cameraRequested = earthCohort || earthTransmission || rocketTransmission;
+  if (!LOOPBACK.includes(location?.hostname) || !cameraRequested || params.has('qa')) return null;
   if (signal !== undefined && (!signal || typeof signal.aborted !== 'boolean'
       || typeof signal.addEventListener !== 'function' || typeof signal.removeEventListener !== 'function')) {
     throw TypeError('Geographic camera QA AbortSignal required');
@@ -55,11 +57,18 @@ export function installGeographicCameraQA({ location, document, signal, apply, g
     }
   }
   const bindings = [];
-  for (const [name, lon, text] of [['east', 0.075, 'Camera east (.075)'], ['actor', 0.05, 'Camera actor (.05)']]) {
+  const waypoints = rocketTransmission
+    ? [['launchpad', longitude, 'Camera launchpad (route lon)'],
+      ['orbital', null, 'Camera orbital ring (0/0/200km)']]
+    : [['east', 0.075, 'Camera east (.075)'], ['actor', 0.05, 'Camera actor (.05)']];
+  for (const [name, lon, text] of waypoints) {
+    const waypointLon = name === 'orbital' ? 0 : lon;
+    const waypointLat = name === 'orbital' ? 0 : lat;
+    const waypointHeight = name === 'orbital' ? 200000 : height;
     const button = document.createElement('button'); button.type = 'button'; button.textContent = text;
     const click = () => {
       if (closed) return;
-      const waypoint = Object.freeze({ name, lat, lon, height });
+      const waypoint = Object.freeze({ name, lat: waypointLat, lon: waypointLon, height: waypointHeight });
       lastWaypoint = waypoint; applyError = null;
       try { synchronous(apply(waypoint), 'apply'); }
       catch (failure) { applyError = message(failure); }

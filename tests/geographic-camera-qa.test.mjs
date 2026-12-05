@@ -106,6 +106,33 @@ test('transmission camera route does not require or implicitly enable relief sou
     assert.equal(harness({location}).mount(),null);
 });
 
+const rocketRoute = '?scene=rocket&transmissionCameraQA=1&framePerf=1&lazyPrimaryTransmission=1&geoLat=23&geoHeight=1000';
+
+test('rocket transmission loopback route requires exact perf/lazy flags and rejects negatives before mount', () => {
+  const h = harness({ location: { hostname: 'localhost', search: rocketRoute } }), controller = h.mount();
+  assert.ok(controller); assert.equal(h.applies.length, 0);
+  h.button('Camera launchpad (route lon)').click();
+  h.button('Camera orbital ring (0/0/200km)').click();
+  assert.deepEqual(h.applies, [{ name: 'launchpad', lat: 23, lon: 0.05, height: 1000 },
+    { name: 'orbital', lat: 0, lon: 0, height: 200000 }]);
+  controller.dispose();
+  const negatives = [
+    { hostname: 'airengine.tech', search: rocketRoute },
+    { hostname: 'localhost', search: rocketRoute + '&qa=planet-shadows' },
+    { hostname: 'localhost', search: '?scene=rocket&transmissionCameraQA=1&geoLat=23&geoHeight=1000' },
+    { hostname: 'localhost', search: rocketRoute.replace('framePerf=1', 'framePerf=0') },
+    { hostname: 'localhost', search: rocketRoute + '&lazyPrimaryTransmission=0' },
+    { hostname: 'localhost', search: '?scene=rocket&framePerf=1&lazyPrimaryTransmission=1&geoLat=23&geoHeight=1000' },
+    { hostname: 'localhost', search: rocketRoute + '&transmissionCameraQA=1' },
+  ];
+  for (const location of negatives) {
+    const rejected = harness({ location });
+    assert.equal(rejected.mount(), null);
+    assert.equal(rejected.elements.length, 0);
+    assert.equal(rejected.applies.length, 0);
+  }
+});
+
 test('abort/dispose removes DOM, listeners and timer once; queued callbacks and late clicks are inert', () => {
   const abort = new AbortController(), h = harness({ signal: abort.signal });
   let added = 0, removed = 0;
