@@ -547,6 +547,7 @@ mod tests {
         assert!((gap - gap_before).abs() < 0.03, "gap changed from {gap_before} to {gap}");
     }
 
+    #[cfg(feature = "native-jolt")]
     #[test]
     fn etopo_contact_walk_qa_log_records_fine_crossing_and_recenter() {
         use crate::scene::earth::etopo_contact_stream::{
@@ -579,6 +580,7 @@ mod tests {
         );
     }
 
+    #[cfg(feature = "native-jolt")]
     #[test]
     fn earth_site_player_uses_shared_terrain_packet_for_jolt() {
         let planet = crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap();
