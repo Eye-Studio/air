@@ -104,13 +104,26 @@ point-pair, `candidate` = actor-coordinate reuse). Buffer inputs and
 can run the same fixtures through the local Dawn `webgpu` package when present.
 Focused tests:
 `tests/point-pair-actor-coordinate-reuse.test.mjs`,
-`tests/point-pair-numeric-fixture.test.mjs` (optional mode). Trace fusion keeps an
-outer `distance` initializer, `actorBroad > 1.0` broad rejection (NaN-preserving
-`else` fallback to canonical trace distance), unchanged rays/weights/bounds.
-Staging records `nagaOutput` per arm when `AIR_WGSL_VALIDATOR` is set. Actual
-Vulkan/Dawn dispatch equality vs unoptimized point-pair on synthetic v4 scenarios
-remains OPEN until a bounded executor run; static pins, Naga and CPU staging are
-not GPU numeric proof.
+`tests/point-pair-numeric-fixture.test.mjs` (optional mode). Trace fusion declares
+`var distance: f32` at trace scope (no upfront `globalReliefPointTraceDistance(d,
+pos)` before v4). Packet v4 assigns exactly one actor path per branch:
+`actorBroad > 1.0`, hoisted frame/coordinate + `pointPairActorTraceDistance`, or
+NaN-preserving `else` canonical trace distance; packet v3 assigns distance in the
+`if (globalRelief[0] == 4.0)` else branch. Structural tests pin two guarded
+`globalReliefPointTraceDistance(d, pos)` call sites only (v3 else + NaN fallback).
+Staging records `nagaOutput` per arm when `AIR_WGSL_VALIDATOR` is set.
+`tools/bench-point-pair-dawn.mjs` is an optional same-device warm A/B/A timestamp
+witness on one staged v4 fixture (max120 measured samples); not compile/wall or
+game FPS.
+
+Actual bounded acceptance2026-12-05 (artifacts under
+`D:/AirV4NumericQA/.air-agents/v4-coordinate-cost/`): Naga PASS both arms;
+Dawn hash-bound readback PASS all510 words across v3/v4 synthetic scenarios;
+GPU timestamps available on RTX-class D3D12 (80+40 measured dispatches,
+median/p95 reported in `bench-report.json`). Timestamp medians did not show B below
+A on the fixed fixture at available resolution — numeric equality is the proven
+gate; coarse timestamps are a witness only. Production registration and authentic
+flight/frame performance remain OPEN.
 
 Retained artifacts: docs/evidence/point-pair-relief-2026-10-31 contains raw
 8reports, hash-bound envelope, fixture receipt and Solar stage/compile records.

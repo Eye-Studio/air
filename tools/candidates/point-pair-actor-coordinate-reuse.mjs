@@ -58,7 +58,7 @@ export function fusePointPairActorCoordinateReuse(source, functionRange) {
         return vec4f(field, bound, cameraDistance, 0.0);
       }`;
   const fusedBlock = `    let d = u32(globalRelief[15]);
-    var distance = globalReliefPointTraceDistance(d, pos);
+    var distance: f32;
     var localDescriptor = d;
     if (globalRelief[0] == 4.0) {
       let actorBroad = globalReliefPointDistanceAt(d, pos);
@@ -86,6 +86,8 @@ export function fusePointPairActorCoordinateReuse(source, functionRange) {
     }
     if (distance > 1.0) {`,
     `      distance = min(distance, cameraDistance);
+    } else {
+      distance = globalReliefPointTraceDistance(d, pos);
     }
     if (distance > 1.0) {`);
   for (const text of ['globalReliefPointFrame()', 'globalRelief[d + 38u]',

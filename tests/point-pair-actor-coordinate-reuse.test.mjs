@@ -27,7 +27,10 @@ test('only trace gains guarded helpers; pair relief and solver functions stay by
 
 test('v4 narrow branch reuses one actor frame/coordinate for trace distance and local trace', () => {
   const trace = fn(reuse, 'globalReliefTraceSample');
-  assert.match(trace, /var distance = globalReliefPointTraceDistance\(d, pos\)/);
+  assert.match(trace, /var distance: f32;/);
+  assert.doesNotMatch(trace, /var distance = globalReliefPointTraceDistance\(d, pos\);\s*var localDescriptor/);
+  assert.equal(trace.split('globalReliefPointTraceDistance(d, pos)').length - 1, 2,
+    'v3 else and NaN-preserving fallback only');
   assert.match(trace, /let actorBroad = globalReliefPointDistanceAt\(d, pos\)/);
   assert.match(trace, /if \(actorBroad > 1\.0\) \{\s*distance = actorBroad;\s*\}/);
   assert.match(trace, /let pairReuseActorFrame = globalReliefPointFrameAt\(d\)/);
@@ -36,6 +39,7 @@ test('v4 narrow branch reuses one actor frame/coordinate for trace distance and 
   assert.doesNotMatch(trace, /if \(distance <= 1\.0 && cameraDistance > 1\.0\) \{[^]*globalReliefPointLocalTrace\(d, pos, rd, min\(cameraDistance/);
   assert.equal(trace.split('globalReliefPointLocalTrace(d, pos, rd, min(cameraDistance').length, 1);
   assert.match(trace, /\} else \{\s*distance = globalReliefPointTraceDistance\(d, pos\);\s*\}/);
+  assert.match(trace, /\} else \{\s*distance = globalReliefPointTraceDistance\(d, pos\);\s*\}\s*if \(distance > 1\.0\)/);
   assert.equal(fn(pair, 'globalReliefTraceSample').split('if (globalRelief[0] == 4.0)').length,
     trace.split('if (globalRelief[0] == 4.0)').length);
 });
