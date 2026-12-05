@@ -117,6 +117,54 @@ Stage paired Rocket harness samples **without** editing dirty research
 Offline contract tests (source + archived JSON fixtures, no GPU):
 [`tests/rocket-post-ready-witness.test.mjs`](../tests/rocket-post-ready-witness.test.mjs).
 
+## Run5 Control Baseline Staging (2026-12-05)
+
+Authored **control** archive (not candidate):
+`D:/Air-QA-Temp-20261120/rocket-specular-loop-hdr-run5-control` —
+`global-relief.bin` SHA **af4ac1fa…3b67**, provenance **170** pins on
+`D:/AirGlassRelease`, archived WGSL prefixes **2ed0bde5** (direct) /
+**8a37de05** (specular). Harness tools source (read-only):
+`C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl`; pin unchanged
+**fc38b2e0…c32a3**. Read-only `pngjs`/`esbuild`/`@esbuild/win32-x64` from
+`D:/AirOrbitB639Run-20261130/web-deps-20261201` (no install). Disposable
+staging under `D:/AirV4NumericQA/.air-agents/rocket-post-ready-control-<id>`
+cap **300 MiB**.
+
+Bounded stage + one baseline launch:
+[`tools/stage-rocket-post-ready-control.mjs`](../tools/stage-rocket-post-ready-control.mjs)
+copies pinned `tools/`, applies witness + isolated
+`gpuStagePerf=specular` on the staged harness only, then (with `--run`) spawns
+`node --use-system-ca` with Dawn
+`D:/AirBmngSeamQA/output-lens-dawn-20261202/node_modules/webgpu/index.js`
+(D3D12 inside harness), RHI root `D:/AirGlassRelease`, origin
+`https://localhost:4198/` using **Windows system CAs** (parent
+`node --use-system-ca` plus inherited `NODE_OPTIONS=--use-system-ca` for the
+harness-owned child; stock fetch **200**; **`NODE_TLS_REJECT_UNAUTHORIZED=0`
+aborts**).
+Env from archived `input-settings.json`: `AIR_ROCKET_PAIR_BOOTSTRAP=1`,
+`AIR_ROCKET_UI_LIGHTING=1`, `AIR_ROCKET_CAMERA_RESIDENCY=1`,
+`AIR_ROCKET_VIEW_SWEEP=1` (required harness admission for authored UI
+lighting), `AIR_ROCKET_POST_READY_WITNESS=1`, `AIR_PIPELINE_TIMING=1` when
+`compilation-timeline.json` is present. **Not** browser HUD FPS.
+
+```text
+cd D:/AirV4NumericQA/.air-agents/worktrees/rocket-post-ready-trusted-control-2b3388c18-bc11229f
+node --test tests/rocket-post-ready-witness.test.mjs
+node tools/stage-rocket-post-ready-control.mjs
+node tools/stage-rocket-post-ready-control.mjs --run
+```
+
+**Validator trusted-control 2026-12-05:** offline witness tests **7/7 PASS**.
+Stage receipt **94e8d9fee9** source gates **PASS** (170/170 provenance,
+`af4ac1fa` relief, harness pin `fc38b2e0`, staging **7.2 MiB** under cap).
+GPU compile evidence **PASS** (live `compilation-timeline.json` direct
+**2ed0bde53b501c17…** / specular **8a37de050cf6020e…** prefixes). **Runtime
+FAIL:** headless child exited **1** after **511.4 s** —
+`AssertionError: Bootstrap preparation deadline` at
+`rocket-rhi-frame-gpu-post-ready.mjs:2117` before
+`pair-post-ready-witness.json`; no **120** post-ready samples. **Not** browser
+HUD FPS; staging retained under `.air-agents/rocket-post-ready-control-94e8d9fee9`.
+
 ## Next Acceptance Gate (Runtime)
 
 One meaningful stage on the **same** real v4 payload and camera as this session:
@@ -135,13 +183,3 @@ One meaningful stage on the **same** real v4 payload and camera as this session:
 default, Rocket **3 FPS** root cause, numeric v4 GPU equivalence independent of
 publication timing, and representative whole-frame acceptance under adaptive
 policy.
-
-**Coordinator commands (bounded):**
-
-```text
-cd D:/AirV4NumericQA/.air-agents/worktrees/rocket-post-ready-contract-7139c0d08-5787fd56
-node --test tests/rocket-post-ready-witness.test.mjs
-# Then stage patched harness under D:/Air-QA-Temp-20261120/... or agent temp only:
-# node -e "import{readFileSync,writeFileSync}from'node:fs';import{applyRocketPostReadyWitness}from'./tools/candidates/rocket-post-ready-witness.mjs';const s=readFileSync('D:/Air-QA-Temp-20261120/rocket-specular-loop-hdr-run6-combined/source-tools__rocket-rhi-frame-gpu.mjs','utf8');writeFileSync('<STAGED>/rocket-rhi-frame-gpu-post-ready.mjs',applyRocketPostReadyWitness(s));"
-# GPU gate (not run in contract task): AIR_ROCKET_PAIR_BOOTSTRAP=1 AIR_ROCKET_POST_READY_WITNESS=1 node <STAGED>/rocket-rhi-frame-gpu-post-ready.mjs ...
-```
