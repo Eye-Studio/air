@@ -1,5 +1,6 @@
 mod initialization;
 mod indexed_bmng_imagery_residency_host;
+mod worldcover_imagery_residency;
 mod frame_targets;
 mod dxc_discovery;
 mod instance;

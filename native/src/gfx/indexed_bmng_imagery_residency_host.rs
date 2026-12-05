@@ -1,4 +1,6 @@
 //! Gfx host: seeds overview on GPU, schedules residency decode off the frame path, publishes layer 0.
+//! When `AIR_NATIVE_WORLDCOVER_DATA_ROOT` is set, near-camera WorldCover detail may replace layer 0
+//! after async admission; BMNG/overview stays bound while WorldCover loads or on miss/exit.
 
 use std::path::Path;
 
@@ -12,6 +14,9 @@ use super::initialization::{native_bmng_data_root, native_packaged_imagery_root}
 use super::shader_profile::ShaderProfile;
 use super::textures::SceneTextures;
 use super::uniforms::FrameState;
+use super::worldcover_imagery_residency::{
+    WorldcoverImageryPublication, WorldcoverImageryResidency,
+};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct TerrainImageryPublication {
@@ -22,6 +27,7 @@ pub struct TerrainImageryPublication {
 pub struct IndexedBmngImageryResidencyHost {
     bmng_data_root: std::path::PathBuf,
     residency: IndexedBmngImageryResidency,
+    worldcover: Option<WorldcoverImageryResidency>,
     gpu_window_key: Option<String>,
     last_terrain_tile: Option<[f32; 4]>,
     requested_zoom: Option<u32>,
@@ -37,9 +43,14 @@ impl IndexedBmngImageryResidencyHost {
     pub fn from_roots(bmng_data_root: &Path, overview_root: &Path) -> Self {
         let residency = IndexedBmngImageryResidency::new(bmng_data_root, overview_root);
         let last_terrain_tile = residency.published_terrain_tile();
+        let worldcover = WorldcoverImageryResidency::try_new();
+        if worldcover.is_some() {
+            log::info!("WorldCover near-camera residency opt-in enabled (AIR_NATIVE_WORLDCOVER_DATA_ROOT)");
+        }
         Self {
             bmng_data_root: bmng_data_root.to_path_buf(),
             residency,
+            worldcover,
             gpu_window_key: None,
             last_terrain_tile,
             requested_zoom: None,
@@ -50,8 +61,29 @@ impl IndexedBmngImageryResidencyHost {
         &self.residency
     }
 
+    pub fn worldcover_residency(&self) -> Option<&WorldcoverImageryResidency> {
+        self.worldcover.as_ref()
+    }
+
+    fn active_layer0_upload(
+        &self,
+    ) -> Option<(&CpuRgbaAtlas, [f32; 4])> {
+        if let Some(wc) = &self.worldcover {
+            if let Some(upload) = wc.current_layer0_upload() {
+                return Some(upload);
+            }
+        }
+        self.residency.current_layer0_upload()
+    }
+
+    fn worldcover_resident_layer0(&self) -> bool {
+        self.worldcover
+            .as_ref()
+            .is_some_and(|wc| wc.current_layer0_upload().is_some())
+    }
+
     pub fn bootstrap_textures(&self, device: &wgpu::Device, queue: &wgpu::Queue) -> SceneTextures {
-        if let Some((rgba, _)) = self.residency.current_layer0_upload() {
+        if let Some((rgba, _)) = self.active_layer0_upload() {
             SceneTextures::with_bmng_overview(device, queue, rgba)
         } else {
             SceneTextures::minimal(device, queue)
@@ -60,6 +92,9 @@ impl IndexedBmngImageryResidencyHost {
 
     pub fn on_scene_changed(&mut self, scene: &ActiveScene) {
         self.requested_zoom = None;
+        if let Some(wc) = &mut self.worldcover {
+            wc.reset_session();
+        }
         if !ShaderProfile::native_indexed_bmng_imagery(scene) {
             self.residency.restore_overview();
             self.gpu_window_key = None;
@@ -72,22 +107,42 @@ impl IndexedBmngImageryResidencyHost {
     }
 
     pub fn note_camera_view(&mut self, scene: &ActiveScene, camera: crate::math::Vec3, forward: crate::math::Vec3) {
-        if !ShaderProfile::native_indexed_bmng_imagery(scene) || !self.residency.pack_installed() {
+        if !ShaderProfile::native_indexed_bmng_imagery(scene) {
             return;
         }
         let radius = scene.gravity_body_radius_f64();
         let height = camera.length() - radius;
-        let Some(zoom) = crate::world::indexed_bmng_imagery::indexed_bmng_stable_zoom(height, self.requested_zoom) else {
+        let zoom_for_anchor = self
+            .requested_zoom
+            .or_else(|| crate::world::indexed_bmng_imagery::indexed_bmng_stable_zoom(height, None))
+            .unwrap_or(7);
+        let anchor = crate::world::indexed_bmng_imagery::indexed_bmng_view_anchor(
+            camera,
+            forward,
+            radius,
+            zoom_for_anchor,
+        );
+        let Ok((lat, lon)) =
+            crate::world::indexed_bmng_imagery_residency::body_fixed_geodetic_degrees(anchor)
+        else {
             return;
         };
-        let anchor = crate::world::indexed_bmng_imagery::indexed_bmng_view_anchor(camera, forward, radius, zoom);
-        let Ok((lat, lon)) = crate::world::indexed_bmng_imagery_residency::body_fixed_geodetic_degrees(anchor) else {
-            return;
-        };
-        self.requested_zoom = Some(zoom);
-        self.residency.note_interest(lat, lon, zoom);
-        self.residency
-            .pump_pending_decode_worker(&self.bmng_data_root);
+
+        if self.residency.pack_installed() {
+            if let Some(zoom) =
+                crate::world::indexed_bmng_imagery::indexed_bmng_stable_zoom(height, self.requested_zoom)
+            {
+                self.requested_zoom = Some(zoom);
+                self.residency.note_interest(lat, lon, zoom);
+                self.residency
+                    .pump_pending_decode_worker(&self.bmng_data_root);
+            }
+        }
+
+        if let Some(wc) = &mut self.worldcover {
+            wc.note_interest(lat, lon, height);
+            wc.pump_pending_decode_worker();
+        }
     }
 
     pub fn poll_frame(
@@ -96,20 +151,18 @@ impl IndexedBmngImageryResidencyHost {
         textures: &SceneTextures,
         frame: &mut FrameState,
     ) -> Option<TerrainImageryPublication> {
-        if let Some(pub_) = self.residency.poll_decode() {
-            return self.commit_publication(queue, textures, frame, pub_);
-        }
-        let tile = self.residency.published_terrain_tile();
-        if self.last_terrain_tile != tile || (tile.is_none() && self.gpu_window_key.is_some()) {
-            if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
-                textures.publish_bmng_layer0(queue, rgba);
-                frame.terrain_tile = tile;
-            } else {
-                frame.terrain_tile = [0.0; 4];
+        if let Some(wc) = &mut self.worldcover {
+            if let Some(pub_) = wc.poll_decode() {
+                return self.commit_worldcover_publication(queue, textures, frame, pub_);
             }
-            self.last_terrain_tile = tile;
-            self.gpu_window_key = None;
         }
+        if let Some(pub_) = self.residency.poll_decode() {
+            if self.worldcover_resident_layer0() {
+                return None;
+            }
+            return self.commit_bmng_publication(queue, textures, frame, pub_);
+        }
+        self.sync_layer0_if_tile_changed(queue, textures, frame);
         None
     }
 
@@ -139,6 +192,9 @@ impl IndexedBmngImageryResidencyHost {
         frame: &mut FrameState,
     ) {
         self.requested_zoom = None;
+        if let Some(wc) = &mut self.worldcover {
+            wc.exit_to_bmng_fallback();
+        }
         self.residency.restore_overview();
         if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
             textures.publish_bmng_layer0(queue, rgba);
@@ -156,6 +212,14 @@ impl IndexedBmngImageryResidencyHost {
         textures: &SceneTextures,
         frame: &mut FrameState,
     ) {
+        if let Some(wc) = &self.worldcover {
+            if let Some((rgba, tile)) = wc.current_layer0_upload() {
+                textures.publish_bmng_layer0(queue, rgba);
+                frame.terrain_tile = tile;
+                self.last_terrain_tile = Some(tile);
+                return;
+            }
+        }
         if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
             textures.publish_bmng_layer0(queue, rgba);
             frame.terrain_tile = tile;
@@ -171,7 +235,32 @@ impl IndexedBmngImageryResidencyHost {
         self.last_terrain_tile = self.residency.published_terrain_tile();
     }
 
-    fn commit_publication(
+    fn sync_layer0_if_tile_changed(
+        &mut self,
+        queue: &wgpu::Queue,
+        textures: &SceneTextures,
+        frame: &mut FrameState,
+    ) {
+        let tile = self
+            .active_layer0_upload()
+            .map(|(_, tile)| tile)
+            .or_else(|| self.residency.published_terrain_tile());
+        if self.last_terrain_tile != tile || (tile.is_none() && self.gpu_window_key.is_some()) {
+            if let Some((rgba, tile)) = self.active_layer0_upload() {
+                textures.publish_bmng_layer0(queue, rgba);
+                frame.terrain_tile = tile;
+            } else if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
+                textures.publish_bmng_layer0(queue, rgba);
+                frame.terrain_tile = tile;
+            } else {
+                frame.terrain_tile = [0.0; 4];
+            }
+            self.last_terrain_tile = tile;
+            self.gpu_window_key = None;
+        }
+    }
+
+    fn commit_bmng_publication(
         &mut self,
         queue: &wgpu::Queue,
         textures: &SceneTextures,
@@ -187,6 +276,32 @@ impl IndexedBmngImageryResidencyHost {
             &publication.window_key,
         );
         log::info!("BMNG imagery published: {}", pub_.window_key);
+        Some(pub_)
+    }
+
+    fn commit_worldcover_publication(
+        &mut self,
+        queue: &wgpu::Queue,
+        textures: &SceneTextures,
+        frame: &mut FrameState,
+        publication: WorldcoverImageryPublication,
+    ) -> Option<TerrainImageryPublication> {
+        let window_key = publication.demand_key.clone();
+        let tile_key = publication.primary_tile_key.clone();
+        let source_zoom = publication.source_zoom;
+        let requested_zoom = publication.requested_zoom;
+        let pub_ = self.publish_cpu_atlas(
+            queue,
+            textures,
+            frame,
+            &publication.atlas.rgba,
+            publication.terrain_tile,
+            &window_key,
+        );
+        log::info!(
+            "WorldCover imagery published: tile_key={tile_key} demand={} requested_z{requested_zoom} source_z{source_zoom} (Rgba8Unorm mip=1 only)",
+            pub_.window_key
+        );
         Some(pub_)
     }
 }
