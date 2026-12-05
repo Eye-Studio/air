@@ -299,6 +299,8 @@ impl IndexedBmngImageryResidencyHost {
         if textures.terrain_texture().depth_or_array_layers() >= 2
             && native_bmng_cross_level_blend_active()
         {
+            self.residency
+                .invalidate_cross_standby_after_texture_rebind();
             frame.bmng_terrain_blend =
                 pack_bmng_terrain_blend(0.0, self.residency.bmng_primary_physical_layer());
             frame.bmng_terrain_secondary_bounds = [0.0; 4];

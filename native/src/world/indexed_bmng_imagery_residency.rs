@@ -477,6 +477,11 @@ impl IndexedBmngImageryResidency {
         self.clear_cross_blend();
     }
 
+    /// After a fresh GPU texture array bind, discard cross-LOD standby so poll cannot sample or promote into empty layers.
+    pub fn invalidate_cross_standby_after_texture_rebind(&mut self) {
+        self.invalidate_cross_standby_cpu_only();
+    }
+
     fn cross_active_harmless_key_shift(&self, lat: f64, lon: f64, demand_key: &str) -> bool {
         let resident_key = match &self.phase {
             ResidencyPhase::Resident { window_key } => Some(window_key.as_str()),
@@ -994,6 +999,38 @@ impl IndexedBmngImageryResidency {
         self.cross_pending_atlas = Some(pending);
         self.cross_blend_weight = CROSS_WEIGHT_PROMOTE;
     }
+
+    fn inject_resident_primary_witness_for_test(
+        &mut self,
+        primary_key: &str,
+        terrain_tile: [f32; 4],
+        rgba_witness: [u8; 4],
+    ) {
+        let mut pixels = vec![0_u8; SPAWN_ATLAS_SIZE as usize * SPAWN_ATLAS_SIZE as usize * 4];
+        pixels[0..4].copy_from_slice(&rgba_witness);
+        self.phase = ResidencyPhase::Resident {
+            window_key: primary_key.to_string(),
+        };
+        self.resident_tile = Some(terrain_tile);
+        self.bmng_primary_physical_layer = 1;
+        self.gpu_digest_stable = Some(rgba_witness.to_vec());
+        self.resident_atlas = Some(IndexedBmngZ7WindowAtlas {
+            rgba: crate::world::earth_spawn_imagery::CpuRgbaAtlas {
+                width: SPAWN_ATLAS_SIZE,
+                height: SPAWN_ATLAS_SIZE,
+                pixels,
+            },
+            terrain_tile,
+            window_key: primary_key.to_string(),
+            bounds: IndexedBmngZ7WindowBounds {
+                lat_min: 20.0,
+                lat_max: 24.0,
+                lon_min: 0.0,
+                lon_max: 4.0,
+            },
+            pack_rel: indexed_bmng_pack_root_rel().to_string(),
+        });
+    }
 }
 
 #[cfg(test)]
@@ -1147,6 +1184,64 @@ mod tests {
         let w_at_coarser = reversible_cross_level_weight(foot_z6, radius, 7, 6);
         assert!((w_at_finer - 0.0).abs() < 1.0e-5);
         assert!((w_at_coarser - 1.0).abs() < 1.0e-5);
+    }
+
+    #[test]
+    fn texture_rebind_invalidation_clears_ready_standby_preserves_resident_primary() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let mut residency = IndexedBmngImageryResidency::new(&root, &root);
+        let primary_key = "imagery-window/7/127/47";
+        let resident_tile = [1.0, 2.0, 3.0, 4.0];
+        let witness = [9_u8, 8, 7, 6];
+        residency.inject_resident_primary_witness_for_test(primary_key, resident_tile, witness);
+        let cross_key = "imagery-window/7/128/47";
+        let pending = IndexedBmngZ7WindowAtlas {
+            rgba: crate::world::earth_spawn_imagery::CpuRgbaAtlas {
+                width: SPAWN_ATLAS_SIZE,
+                height: SPAWN_ATLAS_SIZE,
+                pixels: vec![255; SPAWN_ATLAS_SIZE as usize * SPAWN_ATLAS_SIZE as usize * 4],
+            },
+            terrain_tile: [5.0, 6.0, 7.0, 8.0],
+            window_key: cross_key.to_string(),
+            bounds: IndexedBmngZ7WindowBounds {
+                lat_min: 18.0,
+                lat_max: 26.0,
+                lon_min: -2.0,
+                lon_max: 6.0,
+            },
+            pack_rel: indexed_bmng_pack_root_rel().to_string(),
+        };
+        residency.inject_cross_promote_ready_for_test(primary_key, cross_key, pending);
+        assert!(residency.cross_level_blend_active());
+        assert_eq!(residency.bmng_primary_physical_layer(), 1);
+        assert_eq!(
+            residency.published_terrain_tile(),
+            Some(resident_tile),
+            "resident tile before rebind invalidation"
+        );
+        assert_eq!(residency.stable_primary_digest(), Some(witness.as_slice()));
+
+        residency.invalidate_cross_standby_after_texture_rebind();
+
+        assert!(!residency.cross_level_blend_active());
+        assert!(residency.take_cross_promote_publication().is_none());
+        let radius = 6_371_000.0_f32;
+        let posting = std::f32::consts::PI * radius / 512.0;
+        let foot_z6 = posting / 64.0;
+        assert!(residency
+            .observe_cross_level_blend_weight(foot_z6, radius)
+            .is_none());
+        assert_eq!(residency.bmng_primary_physical_layer(), 1);
+        assert_eq!(residency.published_terrain_tile(), Some(resident_tile));
+        assert_eq!(
+            residency.phase(),
+            &ResidencyPhase::Resident {
+                window_key: primary_key.to_string()
+            }
+        );
+        assert_eq!(residency.stable_primary_digest(), Some(witness.as_slice()));
+        let (_, upload_tile) = residency.current_layer0_upload().expect("resident atlas upload");
+        assert_eq!(upload_tile, resident_tile);
     }
 
     #[test]
