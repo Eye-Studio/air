@@ -103,6 +103,12 @@ fn indexed_bmng_projected_detail_uses_hysteresis() {
     assert!(!indexed_bmng_detail_visible(f32::NAN, radius, true));
 }
 
+fn reset_frame_state_bmng_coarse_parent(frame_state: &mut FrameState) {
+    frame_state.terrain_tile = [0.0; 4];
+    frame_state.bmng_terrain_blend = [0.0; 4];
+    frame_state.bmng_terrain_secondary_bounds = [0.0; 4];
+}
+
 fn configured_data_root(value: Option<OsString>) -> Result<Option<PathBuf>, &'static str> {
     let Some(value) = value else { return Ok(None) };
     let path = PathBuf::from(value);
@@ -493,6 +499,7 @@ impl NativeIndexedBmngImageryResidencyHost {
                         "Indexed BMNG atlas decoded but terrain mipmap pass is unavailable; coarse parent retained"
                     );
                     self.owner.block_satellite_gpu_publish();
+                    reset_frame_state_bmng_coarse_parent(frame_state);
                     return Ok(());
                 };
                 let spawn = SpawnImageryAtlas {
@@ -514,6 +521,7 @@ impl NativeIndexedBmngImageryResidencyHost {
                     } else {
                         self.owner.rollback_satellite_gpu_publish();
                     }
+                    reset_frame_state_bmng_coarse_parent(frame_state);
                     return Ok(());
                 }
                 frame_state.terrain_tile = publication.terrain_tile;

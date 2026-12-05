@@ -37,7 +37,7 @@ test('native indexed BMNG camera residency mirrors bounded spawn host contracts'
   assert.match(host, /TryRecvError::Empty/);
   assert.match(host, /fail_satellite_gpu_publish/);
   assert.match(host, /Indexed BMNG atlas GPU upload failed/);
-  assert.match(host, /frame_state\.terrain_tile = \[0\.0; 4\]/);
+  assert.match(host, /fn reset_frame_state_bmng_coarse_parent/);
   assert.doesNotMatch(
     host,
     /publish_spawn_imagery_atlas[\s\S]*?\.map_err\(\|error\|/,
@@ -77,4 +77,41 @@ test('native indexed BMNG camera residency mirrors bounded spawn host contracts'
   assert.match(exporter, /INDEXED_BMNG_PACK_ROOT_REL/);
   assert.match(exporter, /pub const PACK_ROOT_REL: &str = \$\{JSON\.stringify\(INDEXED_BMNG_PACK_ROOT_REL\)\}/);
   assert.equal(INDEXED_BMNG_PACK_ROOT_REL, 'assets/world/imagery/nasa-bmng-august/tiles-lod');
+});
+
+test('active BMNG GPU coarse fallback clears stale satellite terrain ABI same frame', () => {
+  const host = readFileSync(
+    new URL('native/src/gfx/indexed_bmng_imagery_residency_host.rs', root),
+    'utf8',
+  );
+  const reset = 'reset_frame_state_bmng_coarse_parent(frame_state)';
+  const uploadFailLog = 'Indexed BMNG atlas GPU upload failed';
+  const mipsBlockLog =
+    'Indexed BMNG atlas decoded but terrain mipmap pass is unavailable; coarse parent retained';
+  const inactiveFailLog = 'Indexed BMNG inactive-layer GPU upload failed';
+  const successPublishAnchor = 'frame_state.terrain_tile = publication.terrain_tile';
+
+  const uploadFailIdx = host.indexOf(uploadFailLog);
+  assert.ok(uploadFailIdx >= 0, uploadFailLog);
+  const uploadFailEnd = host.indexOf(successPublishAnchor, uploadFailIdx);
+  assert.ok(uploadFailEnd > uploadFailIdx);
+  const uploadFailBody = host.slice(uploadFailIdx, uploadFailEnd);
+  assert.match(uploadFailBody, /fail_satellite_gpu_publish/);
+  assert.match(uploadFailBody, /rollback_satellite_gpu_publish/);
+  assert.equal(uploadFailBody.indexOf(reset), uploadFailBody.lastIndexOf(reset));
+  assert.ok(uploadFailBody.includes(reset));
+
+  const mipsBlockIdx = host.indexOf(mipsBlockLog);
+  assert.ok(mipsBlockIdx >= 0, mipsBlockLog);
+  const mipsBlockEnd = host.indexOf('let spawn = SpawnImageryAtlas', mipsBlockIdx);
+  assert.ok(mipsBlockEnd > mipsBlockIdx);
+  const mipsBlockBody = host.slice(mipsBlockIdx, mipsBlockEnd);
+  assert.match(mipsBlockBody, /block_satellite_gpu_publish/);
+  assert.equal(mipsBlockBody.indexOf(reset), mipsBlockBody.lastIndexOf(reset));
+  assert.ok(mipsBlockBody.includes(reset));
+
+  const inactiveFailIdx = host.indexOf(inactiveFailLog);
+  assert.ok(inactiveFailIdx >= 0, inactiveFailLog);
+  const inactiveFailBody = host.slice(inactiveFailIdx, inactiveFailIdx + 320);
+  assert.doesNotMatch(inactiveFailBody, /reset_frame_state_bmng_coarse_parent/);
 });
