@@ -66,6 +66,8 @@ struct App {
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
     gameplay_error: Option<String>,
+    /// One bounded `reconfigure_for_current_window` until the next successful present or resize.
+    surface_recovery_pending: bool,
 }
 
 impl App {
@@ -74,6 +76,7 @@ impl App {
         self.ui = None;
         self.gpu = None;
         self.window = None;
+        self.surface_recovery_pending = false;
         self.last_frame = Instant::now();
     }
 
@@ -100,6 +103,54 @@ impl App {
             player: None,
             rocket: None,
             gameplay_error: None,
+            surface_recovery_pending: false,
+        }
+    }
+
+    fn finish_render_frame(&mut self, result: Result<(), gfx::RenderError>) {
+        match result {
+            Ok(()) => self.surface_recovery_pending = false,
+            Err(error) => self.apply_render_frame_error(error),
+        }
+    }
+
+    fn apply_render_frame_error(&mut self, error: gfx::RenderError) {
+        use gfx::RenderError;
+        match error {
+            RenderError::Admission(admission) => {
+                log::error!("Frame admission rejected: {admission}");
+            }
+            RenderError::Acquire(acquire) => match surface_acquire_policy(
+                self.surface_recovery_pending,
+                acquire.clone(),
+                self.window.as_ref().is_some_and(|window| {
+                    let size = window.inner_size();
+                    size.width > 0 && size.height > 0
+                }),
+            ) {
+                SurfaceAcquirePolicy::SkipFrame => {}
+                SurfaceAcquirePolicy::AlreadyRecovering => log::warn!(
+                    "Surface acquire needs recovery but reconfigure already pending; waiting for present or resize"
+                ),
+                SurfaceAcquirePolicy::DeferredZeroSize => log::warn!(
+                    "Surface acquire recovery deferred: window missing or zero-sized"
+                ),
+                SurfaceAcquirePolicy::LogOnly => log::error!(
+                    "Surface acquire failed ({acquire:?}); no automatic device restart"
+                ),
+                SurfaceAcquirePolicy::ReconfigureOnce => {
+                    let Some(gpu) = self.gpu.as_mut() else {
+                        log::warn!("Surface acquire recovery skipped: GPU not initialized");
+                        return;
+                    };
+                    if gpu.reconfigure_for_current_window(&self.settings) {
+                        self.surface_recovery_pending = true;
+                        log::info!(
+                            "Surface reconfigured from current window size after acquire failure"
+                        );
+                    }
+                }
+            },
         }
     }
 
@@ -506,7 +557,7 @@ impl App {
             (self.gpu.as_mut(), self.ui.as_mut(), self.scene.as_ref())
         {
             let camera = self.camera.clone();
-            if let Err(err) = gpu.render(
+            let result = gpu.render(
                 ui,
                 elapsed,
                 &camera,
@@ -598,14 +649,13 @@ impl App {
                     ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
                 },
                 scene_label,
-            ) {
-                log::error!("render error: {err}");
-            }
+            );
+            self.finish_render_frame(result);
         } else if let (Some(gpu), Some(ui)) = (self.gpu.as_mut(), self.ui.as_mut()) {
             let dummy = ActiveScene::new(GameSceneKind::Planet);
             let camera = Camera::at_planet_spawn(dummy.render_origin());
             let mode = self.mode;
-            if let Err(err) = gpu.render(
+            let result = gpu.render(
                 ui,
                 elapsed,
                 &camera,
@@ -628,9 +678,8 @@ impl App {
                 } else {
                     "Меню"
                 },
-            ) {
-                log::error!("render error: {err}");
-            }
+            );
+            self.finish_render_frame(result);
         }
         if let (Some(values), Some(rocket)) = (rocket_ui, self.rocket.as_mut()) {
             request_camera_toggle |= values.2 != rocket.following;
@@ -842,6 +891,7 @@ impl ApplicationHandler for App {
                     self.input.resize_touch([f64::from(size.width) / scale, f64::from(size.height) / scale]);
                 }
                 if let Some(gpu) = self.gpu.as_mut() {
+                    self.surface_recovery_pending = false;
                     gpu.resize(size.width, size.height, &self.settings);
                 }
             }
@@ -911,6 +961,80 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
     run_event_loop(event_loop, None);
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SurfaceAcquirePolicy {
+    SkipFrame,
+    ReconfigureOnce,
+    AlreadyRecovering,
+    DeferredZeroSize,
+    LogOnly,
+}
+
+pub(crate) fn surface_acquire_policy(
+    pending: bool,
+    error: wgpu::SurfaceError,
+    window_nonzero: bool,
+) -> SurfaceAcquirePolicy {
+    match error {
+        wgpu::SurfaceError::Timeout => SurfaceAcquirePolicy::SkipFrame,
+        wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated => {
+            if pending {
+                SurfaceAcquirePolicy::AlreadyRecovering
+            } else if window_nonzero {
+                SurfaceAcquirePolicy::ReconfigureOnce
+            } else {
+                SurfaceAcquirePolicy::DeferredZeroSize
+            }
+        }
+        wgpu::SurfaceError::OutOfMemory | wgpu::SurfaceError::Other => SurfaceAcquirePolicy::LogOnly,
+    }
+}
+
+#[cfg(test)]
+mod render_error_policy_tests {
+    use super::{surface_acquire_policy, SurfaceAcquirePolicy};
+
+    #[test]
+    fn timeout_skips_without_recovery() {
+        assert_eq!(
+            surface_acquire_policy(false, wgpu::SurfaceError::Timeout, true),
+            SurfaceAcquirePolicy::SkipFrame
+        );
+    }
+
+    #[test]
+    fn lost_reconfigures_once_when_window_ready() {
+        assert_eq!(
+            surface_acquire_policy(false, wgpu::SurfaceError::Lost, true),
+            SurfaceAcquirePolicy::ReconfigureOnce
+        );
+        assert_eq!(
+            surface_acquire_policy(true, wgpu::SurfaceError::Outdated, true),
+            SurfaceAcquirePolicy::AlreadyRecovering
+        );
+    }
+
+    #[test]
+    fn zero_sized_window_defers_lost_recovery() {
+        assert_eq!(
+            surface_acquire_policy(false, wgpu::SurfaceError::Lost, false),
+            SurfaceAcquirePolicy::DeferredZeroSize
+        );
+    }
+
+    #[test]
+    fn oom_and_other_log_without_device_restart_policy() {
+        assert_eq!(
+            surface_acquire_policy(false, wgpu::SurfaceError::OutOfMemory, true),
+            SurfaceAcquirePolicy::LogOnly
+        );
+        assert_eq!(
+            surface_acquire_policy(false, wgpu::SurfaceError::Other, true),
+            SurfaceAcquirePolicy::LogOnly
+        );
+    }
+}
+
 #[cfg(test)]
 mod host_lifecycle_tests {
     use super::*;
@@ -946,7 +1070,9 @@ mod host_lifecycle_tests {
         app.input.keys.insert(KeyCode::KeyW);
         app.input.pointer_locked = true;
         app.input.mouse_delta = (8.0, -3.0);
+        app.surface_recovery_pending = true;
         app.suspend_surface();
+        assert!(!app.surface_recovery_pending);
         assert!(app.mode == AppMode::Playing);
         assert!(matches!(app.scene.as_ref().map(ActiveScene::kind), Some(GameSceneKind::LabRoom)));
         assert_eq!(app.camera.pos.x, 12.0);

@@ -24,6 +24,79 @@ use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
 use crate::ui::UiLayer;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FrameAdmissionKind {
+    RocketExhaustLights,
+    GameplaySphereTopology,
+    CharacterPrepare,
+    CharacterBvhUpload,
+    RigidPrepare,
+    RocketPlumePrepare,
+    LocalFogFrame,
+    ProFrameEncode,
+}
+
+impl FrameAdmissionKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::RocketExhaustLights => "rocket exhaust lights",
+            Self::GameplaySphereTopology => "gameplay sphere topology",
+            Self::CharacterPrepare => "character prepare",
+            Self::CharacterBvhUpload => "character BVH upload",
+            Self::RigidPrepare => "rigid prepare",
+            Self::RocketPlumePrepare => "rocket plume prepare",
+            Self::LocalFogFrame => "local fog frame",
+            Self::ProFrameEncode => "pro frame encode",
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct FrameAdmissionError {
+    pub kind: FrameAdmissionKind,
+    pub detail: String,
+}
+
+impl std::fmt::Display for FrameAdmissionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.kind.label(), self.detail)
+    }
+}
+
+#[derive(Debug)]
+pub enum RenderError {
+    Admission(FrameAdmissionError),
+    Acquire(wgpu::SurfaceError),
+}
+
+impl std::fmt::Display for RenderError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Admission(error) => {
+                write!(
+                    f,
+                    "frame admission ({})",
+                    error.kind.label()
+                )?;
+                if !error.detail.is_empty() {
+                    write!(f, ": {}", error.detail)?;
+                }
+                Ok(())
+            }
+            Self::Acquire(error) => write!(f, "surface acquire ({error:?})"),
+        }
+    }
+}
+
+impl std::error::Error for RenderError {}
+
+fn admission_error(kind: FrameAdmissionKind, detail: impl Into<String>) -> RenderError {
+    RenderError::Admission(FrameAdmissionError {
+        kind,
+        detail: detail.into(),
+    })
+}
+
 pub struct GpuRenderer {
     window: Arc<Window>,
     surface: wgpu::Surface<'static>,
@@ -544,6 +617,16 @@ impl GpuRenderer {
         self.frame_state.render_height = rh as f32;
     }
 
+    /// Reconfigure swapchain from the window's current non-zero size without reloading scene data.
+    pub fn reconfigure_for_current_window(&mut self, settings: &Settings) -> bool {
+        let size = self.window.inner_size();
+        if size.width == 0 || size.height == 0 {
+            return false;
+        }
+        self.resize(size.width, size.height, settings);
+        true
+    }
+
     pub fn render(
         &mut self,
         ui: &mut UiLayer,
@@ -556,7 +639,7 @@ impl GpuRenderer {
         rocket: Option<&crate::scene::rocket_authoring::RocketFrame>,
         build_ui: impl FnMut(&egui::Context),
         hud_label: &str,
-    ) -> Result<(), wgpu::SurfaceError> {
+    ) -> Result<(), RenderError> {
         let profile_start = std::time::Instant::now();
         self.apply_settings(scene, settings);
 
@@ -583,16 +666,20 @@ impl GpuRenderer {
                 vehicle,
                 camera_pos,
             ) {
-                log::error!("Rocket exhaust light pack: {error}");
-                return Err(wgpu::SurfaceError::Other);
+                return Err(admission_error(
+                    FrameAdmissionKind::RocketExhaustLights,
+                    error,
+                ));
             }
         }
         if let Some(gameplay) = gameplay {
             if gameplay.spheres.len() != scene_gpu.sphere_count as usize
                 || gameplay.previous_spheres.len() != gameplay.spheres.len()
             {
-                log::error!("Gameplay/render sphere topology mismatch");
-                return Err(wgpu::SurfaceError::Other);
+                return Err(admission_error(
+                    FrameAdmissionKind::GameplaySphereTopology,
+                    "sphere count does not match render buffers",
+                ));
             }
             use crate::constants::scene_abi::sphere as abi;
             for (i, (position, previous)) in gameplay
@@ -698,14 +785,12 @@ impl GpuRenderer {
                         gameplay.map(|g| g.spheres.as_slice()),
                     )
                     .map_err(|error| {
-                        log::error!("Character preparation: {error}");
-                        wgpu::SurfaceError::Other
+                        admission_error(FrameAdmissionKind::CharacterPrepare, error)
                     })?;
                 self.scene_buffers
                     .upload_character(&self.device, &self.queue, &character.shadow.data)
                     .map_err(|error| {
-                        log::error!("Character BVH upload: {error}");
-                        wgpu::SurfaceError::Other
+                        admission_error(FrameAdmissionKind::CharacterBvhUpload, error)
                     })?;
                 self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
                 // Raster owns primary visibility. Full BVH owns shadow visibility;
@@ -740,23 +825,22 @@ impl GpuRenderer {
                     )).transpose()
                 })
                 .transpose()
-                .map_err(|error| {
-                    log::error!("Rigid preparation: {error}");
-                    wgpu::SurfaceError::Other
-                })?.flatten()
+                .map_err(|error| admission_error(FrameAdmissionKind::RigidPrepare, error))?
+                .flatten()
         } else {
             None
         };
         let plume_frame=self.plume.as_ref().zip(rocket).zip(rigid_frame.as_ref())
             .map(|((_,pose),frame)|super::native_rigid::NativeRigid::prepare_plume(pose,camera,scene,&self.frame_state,frame))
-            .transpose().map_err(|error| {
-                log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
-            })?;
+            .transpose()
+            .map_err(|error| admission_error(FrameAdmissionKind::RocketPlumePrepare, error))?;
         let fog_frame = if self.frame_state.enable_atmosphere > 0.5 && draw_scene && ray_ready {
             match scene {
                 ActiveScene::Planet(p)=>p.forest.as_ref().map(|forest|
                     super::local_fog::pack_forest_frame(forest,camera,scene,&self.frame_state,render_w,render_h)
-                ).transpose().map_err(|error|{log::error!("Local fog frame: {error}");wgpu::SurfaceError::Other})?,
+                )
+                .transpose()
+                .map_err(|error| admission_error(FrameAdmissionKind::LocalFogFrame, error))?,
                 _=>None,
             }
         } else {None};
@@ -845,8 +929,7 @@ impl GpuRenderer {
                 )
             })();
             if let Err(error) = encode_result {
-                log::error!("Pro frame admission: {error}");
-                return Err(wgpu::SurfaceError::Other);
+                return Err(admission_error(FrameAdmissionKind::ProFrameEncode, error));
             }
             self.frame_targets.mark_view_drawn();
 
@@ -884,7 +967,10 @@ impl GpuRenderer {
         }
 
         let admitted_at = std::time::Instant::now();
-        let output = self.surface.get_current_texture()?;
+        let output = self
+            .surface
+            .get_current_texture()
+            .map_err(RenderError::Acquire)?;
         let acquired_at = std::time::Instant::now();
         let canvas_view = output
             .texture

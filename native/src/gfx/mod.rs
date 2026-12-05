@@ -46,5 +46,6 @@ mod orbital_rib_gpu_tests;
 mod character_line_gpu_tests;
 
 pub use renderer::GpuRenderer;
+pub(crate) use renderer::RenderError;
 pub use ray_init::SceneActors;
 pub use shader_progress::ShaderLine;
