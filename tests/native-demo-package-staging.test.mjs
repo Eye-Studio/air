@@ -37,6 +37,16 @@ const assets = [
   'assets/models/rocket/mesh.json', 'assets/models/rocket/atlas.png',
 ];
 
+function markDllCharacteristic(bytes) {
+  const pe = bytes.readUInt32LE(0x3c);
+  bytes.writeUInt16LE(bytes.readUInt16LE(pe + 22) | 0x2000, pe + 22);
+  return bytes;
+}
+
+function windowsDll(tag = 'synthetic-dxc') {
+  return markDllCharacteristic(Buffer.concat([windowsExecutable(), Buffer.from(tag)]));
+}
+
 // Metadata-only PE32+ fixture: one raw-backed section and terminated import tables.
 function windowsExecutable(normalName = 'KERNEL32.dll', delayName = 'USER32.DLL') {
   const pe = 0x80;
@@ -334,6 +344,71 @@ test('orbit jpeg-only omits derivatives; missing pins fail closed without jpeg-o
     /ENOENT|not a directory|Absolute export directory required|no such file/i,
   );
   await assertAbsent(path.join(f.directory, 'package-missing-pins'));
+});
+
+test('optional offline DXC pair stages both DLLs beside GROUND.exe with exact manifest hashes', async t => {
+  const f = await fixture(t);
+  const dxcPairDir = path.join(f.directory, 'offline-dxc');
+  await mkdir(dxcPairDir, { recursive: true });
+  const compilerBytes = windowsDll('dxcompiler-fixture');
+  const validatorBytes = windowsDll('dxil-fixture');
+  await writeFile(path.join(dxcPairDir, 'dxcompiler.dll'), compilerBytes);
+  await writeFile(path.join(dxcPairDir, 'dxil.dll'), validatorBytes);
+  const manifest = await stageNativeDemo({
+    ...f,
+    orbitJpegOnly: true,
+    dxcPairDir: await realpath(dxcPairDir),
+  });
+  assert.equal(manifest.publicationReady, false);
+  assert.equal(manifest.offlineDxcPair.redistributionCleared, false);
+  assert.equal(manifest.offlineDxcPair.sourceDirectory, await realpath(dxcPairDir));
+  for (const name of ['dxcompiler.dll', 'dxil.dll']) {
+    const body = await readFile(path.join(dxcPairDir, name));
+    assert.deepEqual(await readFile(path.join(f.destination, name)), body);
+    assert.deepEqual(manifest.entries.find(entry => entry.path === name), {
+      path: name,
+      kind: 'offline-dxc-pair',
+      bytes: body.length,
+      sha256: sha256(body),
+    });
+  }
+});
+
+test('rejects incomplete, wrong-architecture and non-DLL offline DXC inputs without output', async t => {
+  const f = await fixture(t);
+  const pairRoot = path.join(f.directory, 'offline-dxc-invalid');
+  await mkdir(pairRoot, { recursive: true });
+  const pairDir = await realpath(pairRoot);
+  const compilerBytes = windowsDll('compiler');
+  await writeFile(path.join(pairDir, 'dxcompiler.dll'), compilerBytes);
+  const destination = path.join(f.directory, 'package-dxc-invalid');
+  for (const { setup, pattern } of [
+    { setup: async () => {}, pattern: /Incomplete offline DXC pair/ },
+    {
+      setup: async () => {
+        await writeFile(path.join(pairDir, 'dxil.dll'), windowsDll('validator'));
+        const bad = windowsDll('wrong-arch');
+        const pe = bad.readUInt32LE(0x3c);
+        bad.writeUInt16LE(0x14c, pe + 4);
+        await writeFile(path.join(pairDir, 'dxcompiler.dll'), bad);
+      },
+      pattern: /x64 PE32\+ DLL/,
+    },
+    {
+      setup: async () => {
+        await writeFile(path.join(pairDir, 'dxcompiler.dll'), windowsExecutable());
+        await writeFile(path.join(pairDir, 'dxil.dll'), windowsDll('validator'));
+      },
+      pattern: /DLL image characteristic/,
+    },
+  ]) {
+    await setup();
+    await assert.rejects(
+      stageNativeDemo({ ...f, destination, orbitJpegOnly: true, dxcPairDir: pairDir }),
+      pattern,
+    );
+    await assertAbsent(destination);
+  }
 });
 
 test('static CRT requirement rejects normal and delay VC imports before creating output', async t => {

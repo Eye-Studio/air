@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assetId, nativeRuntimeAssets, nativeReleaseArtifact, assertWindowsX64 } from '../tools/native-demo-package.mjs';
+import {
+  assetId,
+  nativeRuntimeAssets,
+  nativeReleaseArtifact,
+  assertWindowsX64,
+  assertWindowsX64Dll,
+  OFFLINE_DXC_PAIR_ALLOWLIST,
+} from '../tools/native-demo-package.mjs';
 
 function sources() {
   return [{ version: 5, mesh: { attributes: Object.fromEntries(
@@ -73,10 +80,15 @@ test('incomplete, foreign, debug, no-Jolt and ambiguous Cargo reports fail close
   }
 });
 
-test('Windows package rejects non-PE, truncated, non-x64 and non-PE32+ artifacts', () => {
+function pe32PlusX64Base() {
   const bytes = Buffer.alloc(160);
   bytes.writeUInt16LE(0x5a4d, 0); bytes.writeUInt32LE(80, 0x3c);
   bytes.writeUInt32LE(0x4550, 80); bytes.writeUInt16LE(0x8664, 84); bytes.writeUInt16LE(0x20b, 104);
+  return bytes;
+}
+
+test('Windows package rejects non-PE, truncated, non-x64 and non-PE32+ artifacts', () => {
+  const bytes = pe32PlusX64Base();
   assert.doesNotThrow(() => assertWindowsX64(bytes));
   assert.throws(() => assertWindowsX64(Buffer.alloc(0)));
   for (const mutate of [b => b.writeUInt32LE(999999, 0x3c), b => b.writeUInt32LE(0, 80),
@@ -84,4 +96,17 @@ test('Windows package rejects non-PE, truncated, non-x64 and non-PE32+ artifacts
     const invalid = Buffer.from(bytes); mutate(invalid);
     assert.throws(() => assertWindowsX64(invalid));
   }
+});
+
+test('offline DXC pair allowlist names both compiler DLLs and rejects non-DLL PE metadata', () => {
+  assert.deepEqual(OFFLINE_DXC_PAIR_ALLOWLIST, ['dxcompiler.dll', 'dxil.dll']);
+  const dll = pe32PlusX64Base();
+  dll.writeUInt16LE(dll.readUInt16LE(102) | 0x2000, 102);
+  assert.doesNotThrow(() => assertWindowsX64Dll(dll));
+  const exe = pe32PlusX64Base();
+  assert.throws(() => assertWindowsX64Dll(exe), /DLL image characteristic/);
+  const x86 = pe32PlusX64Base();
+  x86.writeUInt16LE(0x14c, 84);
+  x86.writeUInt16LE(x86.readUInt16LE(102) | 0x2000, 102);
+  assert.throws(() => assertWindowsX64Dll(x86), /x64 PE32\+ DLL/);
 });

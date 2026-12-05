@@ -35,6 +35,8 @@ export function nativeReleaseArtifact(messages, manifestPath) {
   return { artifact, generated };
 }
 
+export const OFFLINE_DXC_PAIR_ALLOWLIST = Object.freeze(['dxcompiler.dll', 'dxil.dll']);
+
 export function assertWindowsX64(bytes) {
   if (bytes.length < 64 || bytes.readUInt16LE(0) !== 0x5a4d) throw Error('Expected Windows PE executable');
   const pe = bytes.readUInt32LE(0x3c);
@@ -44,6 +46,56 @@ export function assertWindowsX64(bytes) {
   }
 }
 
+export function assertWindowsX64Dll(bytes) {
+  if (bytes.length < 64 || bytes.readUInt16LE(0) !== 0x5a4d) throw Error('Expected Windows PE DLL');
+  const pe = bytes.readUInt32LE(0x3c);
+  if (pe > bytes.length - 26 || bytes.readUInt32LE(pe) !== 0x4550
+    || bytes.readUInt16LE(pe + 4) !== 0x8664 || bytes.readUInt16LE(pe + 24) !== 0x20b) {
+    throw Error('Expected Windows x64 PE32+ DLL');
+  }
+  if ((bytes.readUInt16LE(pe + 22) & 0x2000) === 0) throw Error('Expected Windows x64 DLL image characteristic');
+}
+
+async function assertRegularFile(filePath, label) {
+  const stat = await lstat(filePath);
+  if (stat.isSymbolicLink()) throw Error(`${label} must be a regular file, not a symlink or reparse link`);
+  if (!stat.isFile()) throw Error(`${label} must be a regular file`);
+}
+
+export async function resolveOfflineDxcPairSources(dxcPairDir) {
+  if (typeof dxcPairDir !== 'string' || !path.isAbsolute(dxcPairDir)) {
+    throw Error('dxcPairDir must be an absolute path when provided');
+  }
+  const dirStat = await lstat(dxcPairDir);
+  if (dirStat.isSymbolicLink()) throw Error('Offline DXC pair directory must be a regular directory');
+  if (!dirStat.isDirectory()) throw Error('Offline DXC pair directory must be a regular directory');
+  const pairDir = await realpath(dxcPairDir);
+  const sources = [];
+  for (const target of OFFLINE_DXC_PAIR_ALLOWLIST) {
+    const sourcePath = path.join(pairDir, target);
+    let stat;
+    try {
+      stat = await lstat(sourcePath);
+    } catch (err) {
+      if (err?.code === 'ENOENT') throw Error(`Incomplete offline DXC pair: missing ${target}`);
+      throw err;
+    }
+    await assertRegularFile(sourcePath, `Offline DXC pair file ${target}`);
+    const source = await realpath(sourcePath);
+    const bytes = await readFile(sourcePath);
+    if (bytes.length !== stat.size) throw Error(`Offline DXC pair file changed during validation: ${target}`);
+    assertWindowsX64Dll(bytes);
+    sources.push({
+      source,
+      target,
+      kind: 'offline-dxc-pair',
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      bytes: bytes.length,
+    });
+  }
+  return { pairDir, sources };
+}
+
 export async function stageNativeDemo({
   cargoReport,
   destination,
@@ -51,6 +103,7 @@ export async function stageNativeDemo({
   requireStaticCrt = false,
   orbitDerivativesDir = undefined,
   orbitJpegOnly = false,
+  dxcPairDir = undefined,
 }) {
   if (typeof requireStaticCrt !== 'boolean') throw Error('Static CRT requirement must be boolean');
   if (typeof orbitJpegOnly !== 'boolean') throw Error('orbitJpegOnly must be boolean');
@@ -60,6 +113,10 @@ export async function stageNativeDemo({
   if (orbitDerivativesDir !== undefined
     && (typeof orbitDerivativesDir !== 'string' || !path.isAbsolute(orbitDerivativesDir))) {
     throw Error('orbitDerivativesDir must be an absolute path when provided');
+  }
+  if (dxcPairDir !== undefined
+    && (typeof dxcPairDir !== 'string' || !path.isAbsolute(dxcPairDir))) {
+    throw Error('dxcPairDir must be an absolute path when provided');
   }
   sourceRoot = await realpath(sourceRoot);
   const messages = (await readFile(cargoReport, 'utf8')).trim().split(/\r?\n/).map(line => JSON.parse(line));
@@ -91,6 +148,7 @@ export async function stageNativeDemo({
     const resolved = await realpath(entry.source);
     if (entry.kind !== 'executable' && !resolved.startsWith(sourceRoot + path.sep)) throw Error('Asset escapes source root');
   }
+  const offlineDxcPair = dxcPairDir === undefined ? undefined : await resolveOfflineDxcPairSources(dxcPairDir);
   const orbitExportDir = orbitJpegOnly
     ? undefined
     : await realpath(
@@ -120,6 +178,18 @@ export async function stageNativeDemo({
     entries.push({ path: entry.target, kind: entry.kind, bytes: bytes.length,
       sha256 });
   }
+  if (offlineDxcPair) {
+    for (const dxc of offlineDxcPair.sources) {
+      const target = path.join(destination, dxc.target);
+      await copyFile(dxc.source, target);
+      const bytes = await readFile(target);
+      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      if (sha256 !== dxc.sha256 || bytes.length !== dxc.bytes) {
+        throw Error('Offline DXC pair file changed after validation; package is incomplete');
+      }
+      entries.push({ path: dxc.target, kind: dxc.kind, bytes: bytes.length, sha256 });
+    }
+  }
   if (orbitWorldTextureDerivatives) {
     for (const file of orbitWorldTextureDerivatives.files) {
       entries.push({
@@ -141,6 +211,12 @@ export async function stageNativeDemo({
       'Relocated release game image, input and lifecycle', 'Clean-machine install and sustained performance',
       'Store owner approval and platform delivery'],
     orbitWorldTextureDerivatives: orbitWorldTextureDerivatives ?? null,
+    offlineDxcPair: offlineDxcPair === undefined ? null : {
+      sourceDirectory: offlineDxcPair.pairDir,
+      allowlist: [...OFFLINE_DXC_PAIR_ALLOWLIST],
+      redistributionCleared: false,
+      note: 'Explicit operator-provided pair only; no SDK discovery or redistribution clearance',
+    },
     entries };
   await writeFile(path.join(destination, 'package-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
@@ -150,6 +226,7 @@ function parseNativeDemoCli(argv) {
   let requireStaticCrt = false;
   let orbitJpegOnly = false;
   let orbitDerivativesDir;
+  let dxcPairDir;
   const positional = [];
   for (let i = 2; i < argv.length; i++) {
     const token = argv[i];
@@ -158,6 +235,9 @@ function parseNativeDemoCli(argv) {
     else if (token === '--orbit-derivatives-dir') {
       if (i + 1 >= argv.length) throw Error('Missing value for --orbit-derivatives-dir');
       orbitDerivativesDir = path.resolve(argv[++i]);
+    } else if (token === '--dxc-pair-dir') {
+      if (i + 1 >= argv.length) throw Error('Missing value for --dxc-pair-dir');
+      dxcPairDir = path.resolve(argv[++i]);
     } else if (token.startsWith('--')) throw Error(`Unknown CLI flag: ${token}`);
     else positional.push(token);
   }
@@ -165,7 +245,7 @@ function parseNativeDemoCli(argv) {
     throw Error('Cannot combine --orbit-jpeg-only with --orbit-derivatives-dir');
   }
   if (positional.length !== 2) {
-    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--orbit-derivatives-dir <absolute-export-dir>]');
+    throw Error('Usage: node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> [--require-static-crt] [--orbit-jpeg-only] [--orbit-derivatives-dir <absolute-export-dir>] [--dxc-pair-dir <absolute-offline-dxc-directory>]');
   }
   return {
     cargoReport: positional[0],
@@ -173,6 +253,7 @@ function parseNativeDemoCli(argv) {
     requireStaticCrt,
     orbitJpegOnly,
     orbitDerivativesDir,
+    dxcPairDir,
   };
 }
 

@@ -436,6 +436,11 @@ keeps backend/validation flags unchanged, strict AIR_DXC_DIRECTORY, warns FXC
 fallback. Metadata discovery is NOT load proof: actual HAL+Modules+Rocket image
 confirmed DXC, stages30..47s ->2..5s.123nativePASS22ignored; no bundled DLLs or
 universal subsecond compile guarantee. New GPU warmup test uses this same policy.
+Windows demo staging (`tools/native-demo-package.mjs`) may optionally copy an
+explicit offline `dxcompiler.dll` + `dxil.dll` pair beside `GROUND.exe` via
+`--dxc-pair-dir` after PE x64 DLL validation; default/native `dxc_discovery`
+still prefers the executable directory first. Staging records hashes only,
+never SDK discovery or redistribution clearance; `publicationReady` stays false.
 
 Ordinary Rocket composition: docs/native-rocket-gameplay-2026-10-26.md.
 SceneActors::Rocket loads exact mesh/SRGB mips/atlas instead of actor. Generic

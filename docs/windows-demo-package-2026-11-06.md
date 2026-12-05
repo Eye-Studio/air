@@ -18,8 +18,17 @@ copied. Every entry records size/SHA-256; an existing destination is refused.
 
 PE normal/delay import parsing is bounded and rejects malformed metadata.
 `windows-runtime-policy.mjs` distinguishes VC runtime, known system contracts
-and unknown names. This does not inspect dynamically loaded DXC or establish
-clean-machine dependency closure. Import inspection and optional static-CRT
+and unknown names. Import inspection does not prove a dynamically loaded DXC
+pair at runtime. Optional `--dxc-pair-dir <absolute-directory>` stages an
+operator-supplied offline `dxcompiler.dll` + `dxil.dll` pair next to `GROUND.exe`
+when both allowlisted names are present as regular non-symlink files, each
+validated as Windows x64 DLL PE metadata with SHA-256 recorded in
+`package-manifest.json`. The tool does not download, copy from an installed SDK,
+auto-discover SDK paths, or mark redistribution cleared; omitting the flag
+preserves the prior asset-only closure and `publicationReady:false`. Invalid,
+partial, or wrong-architecture pairs fail before creating the output directory.
+
+Import inspection and optional static-CRT
 rejection now happen BEFORE destination creation; copied EXE bytes must hash
 match the inspected executable. Any later copy failure leaves no completed
 manifest. Staging revision is explicitly not binary source attestation.
@@ -32,7 +41,15 @@ Built current gl-native with existing installed CMake/MSVC/libclang and scoped
 ```powershell
 cargo build --offline --release --manifest-path native/Cargo.toml --features native-jolt --bin gl-native --message-format=json-render-diagnostics
 node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory>
+node tools/native-demo-package.mjs <complete-cargo-jsonl> <new-output-directory> --dxc-pair-dir <absolute-offline-dxc-directory>
 node --test tests/native-demo-package.test.mjs tests/native-demo-package-staging.test.mjs tests/windows-pe-dependencies.test.mjs tests/windows-runtime-policy.test.mjs
+```
+
+SDK-free packaging smoke (synthetic PE fixtures only; no Windows SDK or real
+DXC binaries required):
+
+```powershell
+node --test tests/native-demo-package.test.mjs tests/native-demo-package-staging.test.mjs
 ```
 
 Release build passed2m04s. Actual output:
