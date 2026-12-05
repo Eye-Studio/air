@@ -82,6 +82,33 @@ resolution, **no** evidence of improvement vs control. Exact readback (**8160**
 `point-pair-actor-coordinate-reuse`; production registration and authentic
 Rocket flight cost remain **OPEN**.
 
+## Headless Post-Ready Witness (Tool-Only)
+
+Stage paired Rocket harness samples **without** editing dirty research
+`tools/rocket-rhi-frame-gpu.mjs` trees:
+
+1. Copy the archived receipt to an isolated path, e.g.
+   `D:/Air-QA-Temp-20261120/rocket-specular-loop-hdr-run6-combined/source-tools__rocket-rhi-frame-gpu.mjs`
+   (SHA256 **fc38b2e00e360dac991abbed4b5675ffbdc9f1aa6495172add78370c055c32a3**).
+2. In Node, `assertPinnedRocketRhiFrameHarness(source)` then
+   `applyRocketPostReadyWitness(source)` from
+   [`tools/candidates/rocket-post-ready-witness.mjs`](../tools/candidates/rocket-post-ready-witness.mjs);
+   write the returned string to a **staged** filename (not the live tree).
+3. Run the staged harness with `AIR_ROCKET_PAIR_BOOTSTRAP=1` and opt-in
+   `AIR_ROCKET_POST_READY_WITNESS=1`. Default staged source (step 2 skipped)
+   is byte-identical to the pin and performs no witness work.
+4. After v4 packet commit, stable `core` **`ready`**, reflection **`base: ready`**
+   and relief `state: ready`, the patch collects **8** warmup draws (excluded)
+   then **120** serial `draw`+`awaitSamples` frames with per-frame sample
+   ownership checks. It writes `pair-post-ready-witness.json` (compact
+   `summarizeMs` plus raw GPU timestamps). This is **headless** RHI timing,
+   not browser HUD FPS.
+
+Focused contract tests:
+[`tests/rocket-post-ready-witness.test.mjs`](../tests/rocket-post-ready-witness.test.mjs)
+(pin, unique anchor, sample counts, syntax). **No runtime execution** in that
+test file; GPU acceptance remains coordinator-owned.
+
 ## Next Acceptance Gate (Runtime)
 
 One meaningful stage on the **same** real v4 payload and camera as this session:
