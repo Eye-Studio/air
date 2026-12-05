@@ -85,37 +85,47 @@ Rocket flight cost remain **OPEN**.
 ## Headless Post-Ready Witness (Tool-Only)
 
 Stage paired Rocket harness samples **without** editing dirty research
-`tools/rocket-rhi-frame-gpu.mjs` trees:
+`tools/rocket-rhi-frame-gpu.mjs` trees. Archived reference run:
+`D:/Air-QA-Temp-20261120/rocket-specular-loop-hdr-run6-combined/pair-bootstrap.json`
+(final `source.state` **unrequested**, `current` **point-pair-v3-v4**, core/reflection
+**ready**; GPU rows use **`{gpuFrameMs,gpuPassMs,gpuPassTruncated}`**, not `.passes`).
 
-1. Copy the archived receipt to an isolated path, e.g.
+1. Read-only pin:
    `D:/Air-QA-Temp-20261120/rocket-specular-loop-hdr-run6-combined/source-tools__rocket-rhi-frame-gpu.mjs`
    (SHA256 **fc38b2e00e360dac991abbed4b5675ffbdc9f1aa6495172add78370c055c32a3**).
 2. In Node, `assertPinnedRocketRhiFrameHarness(source)` then
    `applyRocketPostReadyWitness(source)` from
    [`tools/candidates/rocket-post-ready-witness.mjs`](../tools/candidates/rocket-post-ready-witness.mjs);
-   write the returned string to a **staged** filename (not the live tree).
+   write the returned string to a **staged** path outside the live tree.
 3. Run the staged harness with `AIR_ROCKET_PAIR_BOOTSTRAP=1` and opt-in
    `AIR_ROCKET_POST_READY_WITNESS=1`. Default staged source (step 2 skipped)
    is byte-identical to the pin and performs no witness work.
-4. After v4 packet commit, stable `core` **`ready`**, reflection **`base: ready`**
-   and relief `state: ready`, the patch collects **8** warmup draws (excluded)
-   then **120** serial `draw`+`awaitSamples` frames with per-frame sample
-   ownership checks. It writes `pair-post-ready-witness.json` (compact
-   `summarizeMs` plus raw GPU timestamps). This is **headless** RHI timing,
-   not browser HUD FPS.
+4. After v4 packet commit, stable `core` **`ready`** and reflection **`base: ready`**,
+   relief **`current: point-pair-v3-v4`**, **`requested: null`**, and **`state` not**
+   `queued`/`prepared`/`compiling`/`error` ( **`unrequested` is valid** — do not
+   require `state: ready` only). **8** warmup `draw(true)` frames (excluded), then
+   **120** serial measured frames: host/readiness checks immediately before each draw,
+   `draw(true)` + `awaitSamples`, one owned sample, no host-flag mutation. Each sample
+   must have **nonzero finite** `gpuFrameMs`, **`gpuPassTruncated === false`**, finite
+   nonnegative `gpuPassMs` entries, and timed labels
+   `pro-trace`, `direct-tiled-light-transport`, `pro-atmosphere`,
+   `glass-tiled-light-transport`, `specular-stage-specularExpand`,
+   `specular-stage-specularSolarLighting` (reflection labels must be **> 0** so
+   trace/direct-only rows cannot pass). Writes `pair-post-ready-witness.json`
+   (`summarizeMs` + raw rows). **Headless** RHI timing, not browser HUD FPS.
 
-Focused contract tests:
-[`tests/rocket-post-ready-witness.test.mjs`](../tests/rocket-post-ready-witness.test.mjs)
-(pin, unique anchor, sample counts, syntax). **No runtime execution** in that
-test file; GPU acceptance remains coordinator-owned.
+Offline contract tests (source + archived JSON fixtures, no GPU):
+[`tests/rocket-post-ready-witness.test.mjs`](../tests/rocket-post-ready-witness.test.mjs).
 
 ## Next Acceptance Gate (Runtime)
 
 One meaningful stage on the **same** real v4 payload and camera as this session:
 
 - Matched settings (focus, resolution, upscaler, reflection demands).
-- **120+** full ready samples after target bank `state: ready` and stable packet
-  schema **4** (no pass truncation, upload-busy drops, or throttling).
+- **120+** post-ready witness samples after v4 commit with stable core/reflection
+  readiness and pair bank `current: point-pair-v3-v4` (forbidden relief states:
+  `queued`/`prepared`/`compiling`/`error`; **`unrequested` allowed**), schema **4**,
+  full untruncated `gpuPassMs` including glass/specular stages (not `.passes`).
 - Declared bounds **before** results (carry forward frame-cost policy from
   [point-pair-frame-cost](point-pair-frame-cost-2026-10-31.md) where applicable).
 - **Exact** geometry **and** HDR ROI — not JPEG display parity alone.
@@ -125,3 +135,13 @@ One meaningful stage on the **same** real v4 payload and camera as this session:
 default, Rocket **3 FPS** root cause, numeric v4 GPU equivalence independent of
 publication timing, and representative whole-frame acceptance under adaptive
 policy.
+
+**Coordinator commands (bounded):**
+
+```text
+cd D:/AirV4NumericQA/.air-agents/worktrees/rocket-post-ready-contract-7139c0d08-5787fd56
+node --test tests/rocket-post-ready-witness.test.mjs
+# Then stage patched harness under D:/Air-QA-Temp-20261120/... or agent temp only:
+# node -e "import{readFileSync,writeFileSync}from'node:fs';import{applyRocketPostReadyWitness}from'./tools/candidates/rocket-post-ready-witness.mjs';const s=readFileSync('D:/Air-QA-Temp-20261120/rocket-specular-loop-hdr-run6-combined/source-tools__rocket-rhi-frame-gpu.mjs','utf8');writeFileSync('<STAGED>/rocket-rhi-frame-gpu-post-ready.mjs',applyRocketPostReadyWitness(s));"
+# GPU gate (not run in contract task): AIR_ROCKET_PAIR_BOOTSTRAP=1 AIR_ROCKET_POST_READY_WITNESS=1 node <STAGED>/rocket-rhi-frame-gpu-post-ready.mjs ...
+```
