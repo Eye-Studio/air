@@ -22,10 +22,13 @@ import {
   readRenderedCameraEvidence,
   resolveForestFarPoseQa,
 } from '../env/browser/forest-lod-qa.mjs';
+import { resolveForestTileLodQa } from '../env/browser/forest-world.mjs';
 import {
   createForestTileGridPlacements,
   createForestTileSharedGeometry,
   FOREST_TILE_LOD_HOST_MAX_RANGES,
+  FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL,
+  FOREST_TILE_COMMAND_PLAN_ADAPTIVE,
   planForestTileLodCommands,
 } from '../engine/render/forest-tile-lod.mjs';
 import {
@@ -341,4 +344,20 @@ test('installForestFarPoseQa fails closed without throwing', () => {
   });
   assert.equal(bad.ok, false);
   assert.match(bad.reason, /host hooks/);
+});
+
+test('forestTilePlan=full is loopback-only, 16-tile-only, default-off', () => {
+  const mid = `${BASE_SEARCH}&forestFarPosePreset=${FOREST_MATCHED_MID_POSE_VERSION}&forestTiles=16`;
+  assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: mid }).enabled, true);
+  assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: mid }).forestTileLod.commandPlan,
+    FOREST_TILE_COMMAND_PLAN_ADAPTIVE);
+  const full = resolveForestTileLodQa({ hostname: LOOPBACK, search: `${mid}&forestTilePlan=full` });
+  assert.equal(full.enabled, true);
+  assert.equal(full.forestTileLod.commandPlan, FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL);
+  const farPose = resolveForestFarPoseQa({ hostname: LOOPBACK, search: `${mid}&forestTilePlan=full` });
+  assert.equal(farPose.lodPolicy.tilePlan, 'full');
+  assert.equal(resolveForestTileLodQa({ hostname: 'example.com', search: `${mid}&forestTilePlan=full` }).enabled, false);
+  assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: `${mid}&forestTilePlan=full&forestTilePlan=adaptive` }).enabled, false);
+  assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: `${mid.replace('forestTiles=16', 'forestTiles=4')}&forestTilePlan=full` }).enabled, false);
+  assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: `${mid}&forestTilePlan=unknown` }).enabled, false);
 });

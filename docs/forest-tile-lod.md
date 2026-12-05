@@ -14,6 +14,7 @@ FPS acceptance in this batch.
 | Plan version | `forest-tile-global-range-plan-v1` |
 | Default | OFF (`FOREST_TILE_LOD_ENABLED_DEFAULT=false`) |
 | Loopback QA | `?forestTiles=1\|4\|16` via `EngineForest.resolveTileLodQa` |
+| Full-detail plan (default OFF) | loopback `?forestTiles=16&forestTilePlan=full` only (`authored-full`; no root coarse fallback) |
 | Global indexed-range budget | `FOREST_TILE_LOD_HOST_MAX_RANGES=32` (host cap; not raised) |
 | Max tile placements | `FOREST_TILE_LOD_MAX_TILES=16` (4×4) |
 | Selector | Current fixed-cell `selectForestLodRanges` (SAT voxels, one-shot root fallback) |
@@ -76,7 +77,8 @@ WebGPU submission is a separate gate.
 | Control (full mesh, no tile LOD) | `/ground/?scene=forest&forestFarPoseQa=1&framePerf=1&gpuPassPerf=1&worldTime=2026-11-14T13:00:00.000Z&autoIso=0` |
 | Far witness (default preset) | same |
 | Mid oblique ~500 m | same + `&forestFarPosePreset=forest-matched-mid-pose-v1` |
-| Candidate (16-tile QA) | add `&forestTiles=16` on any preset row |
+| Candidate (16-tile adaptive QA) | add `&forestTiles=16` on any preset row |
+| Full-detail control (16-tile only) | same mid ~500 m row + `&forestTilePlan=full` (authored leaf high indices; fails closed under 32 runs) |
 | Optional tier caps | add `&forestLod=tierCap`; camera unchanged |
 
 Forest scene uses the authored microterrain patch only (no planetary global
@@ -204,6 +206,12 @@ median/p95 2.23/16.49 ms (77 samples); 16-tile QA 2.42/20.64 ms (61).
 Committed runtime telemetry reported 16 distinct models and 17,408 covered
 trees in 20 of 32 ranges. Both runs had zero console errors and exceptions.
 This is one startup-inclusive smoke comparison, not an FPS or lit acceptance.
+The earlier **1-tile vs 16-tile GPU median deltas** from startup smokes are
+diagnostic receipts only (coverage/submission shape); they are **not** warmed
+FPS, equal-workload performance evidence, or proof that authored-full fits the
+host 32-range cap (CPU `forestTilePlan=full` fails closed when
+`authoredForestTileFullRunCount × 16` exceeds 32; seed-42 mid-500 m may pack
+at the cap with distinct `geometryPlan` / range labels vs adaptive).
 Artifacts: `TEMP/air-forest-submitted-live-{baseline,16}/results/`.
 
 Loopback `forestTileCull=1` enables conservative admission for a matched

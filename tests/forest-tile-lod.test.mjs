@@ -18,8 +18,13 @@ import {
   FOREST_TILE_LOD_MAX_TILES,
   FOREST_TILE_SHARED_VERSION,
   FOREST_TILE_VIEW_ADMISSION_DEFAULT,
+  FOREST_TILE_COMMAND_PLAN_ADAPTIVE,
+  FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL,
+  authoredForestTileFullRunCount,
   admitForestTileByConservativeFrustum,
   createForestTileSharedGeometry,
+  resolveForestTileCommandPlan,
+  selectForestTileAuthoredFullRanges,
   createForestTileGridPlacements,
   forestTileCameraRelativeModel,
   forestTileSharedGeometryBounds,
@@ -670,4 +675,171 @@ test('alternating prepared and reference frames remain equal on seed42 16-tile',
     else previousPrep = plan;
   }
   assert.equal(planFingerprint(previousPrep), planFingerprint(previousRef));
+});
+
+test('resolveForestTileCommandPlan admits adaptive default and full; rejects malformed', () => {
+  assert.equal(resolveForestTileCommandPlan(null), FOREST_TILE_COMMAND_PLAN_ADAPTIVE);
+  assert.equal(resolveForestTileCommandPlan('adaptive'), FOREST_TILE_COMMAND_PLAN_ADAPTIVE);
+  assert.equal(resolveForestTileCommandPlan('full'), FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL);
+  assert.equal(resolveForestTileCommandPlan('coarse'), null);
+});
+
+test('authored-full vs adaptive: equal tree coverage with relaxed budget, distinct geometry labels', () => {
+  const shared = sharedFromSynthetic();
+  const grid = createForestTileGridPlacements({ scale: 4, pitchMeters: 20 });
+  const viewProjection = nadirViewProjection(640, 360, 70, 40);
+  const adaptive = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: { east: 10, north: 10, up: 40 },
+    viewProjection,
+    width: 640,
+    height: 360,
+    maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+    conservativeViewAdmission: false,
+    commandPlan: FOREST_TILE_COMMAND_PLAN_ADAPTIVE,
+  });
+  const authored = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: { east: 10, north: 10, up: 40 },
+    viewProjection,
+    width: 640,
+    height: 360,
+    maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+    conservativeViewAdmission: false,
+    commandPlan: FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL,
+  });
+  assert.equal(adaptive.ok, true);
+  assert.equal(authored.ok, true);
+  assert.equal(adaptive.stats.coveredTrees, authored.stats.coveredTrees);
+  assert.equal(adaptive.stats.tileCount, authored.stats.tileCount);
+  assert.equal(adaptive.commandPlan, FOREST_TILE_COMMAND_PLAN_ADAPTIVE);
+  assert.equal(authored.commandPlan, FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL);
+  const adaptiveRuns = adaptive.commands.reduce((n, c) => n + c.selection.stats.simplifiedRuns
+    + c.selection.stats.voxelRuns + c.selection.stats.aggregateRuns, 0);
+  const authoredRuns = authored.commands.reduce((n, c) => n + c.selection.stats.simplifiedRuns
+    + c.selection.stats.voxelRuns + c.selection.stats.aggregateRuns, 0);
+  assert.equal(authoredRuns, 0);
+  assert.ok(adaptiveRuns >= 0);
+  assert.notEqual(
+    JSON.stringify(adaptive.commands.map(c => ({
+      tileId: c.tileId,
+      geometryPlan: c.geometryPlan,
+      high: c.selection.highRanges,
+      simplified: c.selection.simplifiedRanges,
+    }))),
+    JSON.stringify(authored.commands.map(c => ({
+      tileId: c.tileId,
+      geometryPlan: c.geometryPlan,
+      high: c.selection.highRanges,
+      simplified: c.selection.simplifiedRanges,
+    }))),
+  );
+  const need = authoredForestTileFullRunCount(shared.hierarchy, { includeGrass: true });
+  if (need > 1) {
+    assert.throws(
+      () => selectForestTileAuthoredFullRanges(shared.hierarchy, { maxRanges: need - 1 }),
+      /Authored full forest tile requires/i,
+    );
+  }
+});
+
+test('seed-42 16-tile mid 500m: adaptive fits host cap; authored-full fails closed', () => {
+  const apis = loadApis();
+  const scene = createForestScene({
+    apis, maxSpheres: 32, playerIndex: 0,
+    bodyCenter: { x: 0, y: 0, z: 0 }, bodyRadius: 6371000,
+    normalize3: apis.EngineWorld.normalize3,
+    playerCollisionRadius: 0.36, playerGroundOffset: 0.89, sceneSeed: 42,
+    includeLodRepresentations: true,
+  });
+  const forest = scene.forest;
+  const hierarchy = buildForestLodHierarchy({
+    trees: forest.trees, mesh: forest.mesh, grassRange: forest.grassRange,
+  });
+  const voxel = buildForestVoxelBrickAtlas(hierarchy, {
+    trees: forest.trees, mesh: forest.mesh, cellSizeMeters: FOREST_LOD_VOXEL_CELL_METERS,
+  });
+  const aggregate = buildForestAggregateProxyAtlas(hierarchy, { trees: forest.trees, mesh: forest.mesh });
+  const perTileFull = authoredForestTileFullRunCount(hierarchy, { includeGrass: true });
+  assert.ok(perTileFull >= 1);
+  const shared = createForestTileSharedGeometry({
+    trees: forest.trees, mesh: forest.mesh, grassRange: forest.grassRange,
+    simplified: forest.simplified, voxelBricks: voxel.byNodeId,
+    aggregateProxies: aggregate.byNodeId,
+    commandPlan: FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL,
+  });
+  assert.equal(shared.commandPlan, FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL);
+  const pitch = 197;
+  const grid = createForestTileGridPlacements({ scale: 16, pitchMeters: pitch });
+  const aspect = 632 / 352;
+  const f = 1 / Math.tan((70 * Math.PI / 180) * 0.5);
+  const eyeHeight = 500;
+  const midEast = ((grid.side - 1) * pitch) / 2;
+  const view = new Float32Array([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, -eyeHeight, 1]);
+  const proj = new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, 20000 / (1 - 20000), -1,
+    0, 0, (20000 * 1) / (1 - 20000), 0,
+  ]);
+  const viewProjection = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0;
+    for (let k = 0; k < 4; k++) s += proj[k * 4 + r] * view[c * 4 + k];
+    viewProjection[c * 4 + r] = s;
+  }
+  const adaptive = planForestTileLodCommands({
+    shared: createForestTileSharedGeometry({
+      trees: forest.trees, mesh: forest.mesh, grassRange: forest.grassRange,
+      simplified: forest.simplified, voxelBricks: voxel.byNodeId,
+      aggregateProxies: aggregate.byNodeId,
+    }),
+    tiles: grid.tiles,
+    cameraOrigin: { east: midEast, north: midEast, up: eyeHeight },
+    viewProjection,
+    width: 632,
+    height: 352,
+    maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+    conservativeViewAdmission: false,
+    selectorPath: 'prepared',
+    commandPlan: FOREST_TILE_COMMAND_PLAN_ADAPTIVE,
+  });
+  const full = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: { east: midEast, north: midEast, up: eyeHeight },
+    viewProjection,
+    width: 632,
+    height: 352,
+    maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+    conservativeViewAdmission: false,
+    commandPlan: FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL,
+  });
+  assert.equal(adaptive.ok, true);
+  assert.equal(adaptive.stats.coveredTrees, 17408);
+  const floorTotal = perTileFull * 16;
+  if (floorTotal > FOREST_TILE_LOD_HOST_MAX_RANGES) {
+    assert.equal(full.ok, false);
+    assert.equal(full.reason, 'range-budget');
+    assert.match(full.message, /authored-full needs \d+ runs\/tile/i);
+    assert.equal(full.stats.minimumRunsPerTile, perTileFull);
+    assert.equal(full.stats.minimumTotalRuns, floorTotal);
+  } else {
+    assert.equal(full.ok, true);
+    assert.equal(full.stats.coveredTrees, 17408);
+    assert.equal(full.stats.totalRuns, floorTotal);
+    assert.equal(full.commandPlan, FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL);
+    assert.notEqual(full.stats.totalRuns, adaptive.stats.totalRuns);
+    assert.equal(
+      full.commands.every(c => c.geometryPlan === FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL
+        && c.selection.stats.simplifiedRuns === 0 && c.selection.stats.voxelRuns === 0),
+      true,
+    );
+    assert.equal(
+      adaptive.commands.some(c => c.geometryPlan === FOREST_TILE_COMMAND_PLAN_ADAPTIVE),
+      true,
+    );
+  }
 });

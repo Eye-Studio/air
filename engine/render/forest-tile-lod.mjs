@@ -24,6 +24,17 @@ export const FOREST_TILE_LOD_MAX_TILES = 16;
 export const FOREST_TILE_VIEW_ADMISSION_DEFAULT = false;
 export const FOREST_TILE_SHARED_VERSION = 'forest-tile-shared-geometry-v1';
 export const FOREST_TILE_PLAN_VERSION = 'forest-tile-global-range-plan-v1';
+/** Default adaptive projected-error selection (existing loopback 16-tile QA). */
+export const FOREST_TILE_COMMAND_PLAN_ADAPTIVE = 'adaptive';
+/** Authored per-leaf high indices + grass only; no root overflow / coarse tiers. */
+export const FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL = 'authored-full';
+
+export function resolveForestTileCommandPlan(planParam) {
+  if (planParam == null || planParam === '' || planParam === 'adaptive')
+    return FOREST_TILE_COMMAND_PLAN_ADAPTIVE;
+  if (planParam === 'full') return FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL;
+  return null;
+}
 
 const sharedBuffer = a => Object.prototype.toString.call(a?.buffer) === '[object SharedArrayBuffer]';
 const vector3 = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
@@ -172,6 +183,99 @@ function mergeRuns(ranges) {
   return out;
 }
 
+function collectAuthoredLeafHighRuns(hierarchy) {
+  if (!hierarchy?.root || hierarchy.version !== 'forest-hierarchical-lod-v1')
+    throw TypeError('forest-hierarchical-lod-v1 hierarchy required');
+  const bucket = [];
+  function visit(node) {
+    if (node.kind === 'leaf' || !node.children?.length) {
+      for (const range of node.highRanges)
+        bucket.push({ firstIndex: range.firstIndex, indexCount: range.indexCount });
+      return;
+    }
+    for (const child of node.children) visit(child);
+  }
+  visit(hierarchy.root);
+  return mergeRuns(bucket);
+}
+
+/** Indexed runs for one tile under authored full detail (all leaf high + optional grass). */
+export function authoredForestTileFullRunCount(hierarchy, { includeGrass = true } = {}) {
+  let runs = collectAuthoredLeafHighRuns(hierarchy);
+  if (includeGrass && hierarchy.grassRange && hierarchy.grassRange.count > 0) {
+    runs = mergeRuns(runs.concat([{
+      firstIndex: hierarchy.grassRange.start,
+      indexCount: hierarchy.grassRange.count,
+    }]));
+  }
+  return runs.length;
+}
+
+/**
+ * Per-tile authored full indices only. Fails closed when merged leaf runs exceed maxRanges;
+ * never substitutes root coarse tiers or simplified/voxel/aggregate paths.
+ */
+export function selectForestTileAuthoredFullRanges(hierarchy, {
+  includeGrass = true,
+  maxRanges = FOREST_TILE_LOD_HOST_MAX_RANGES,
+} = {}) {
+  if (!Number.isSafeInteger(maxRanges) || maxRanges < 1 || maxRanges > FOREST_TILE_LOD_HOST_MAX_RANGES)
+    throw RangeError('Forest tile authored-full uses the host 32 indexed-range budget only');
+  let high = collectAuthoredLeafHighRuns(hierarchy);
+  if (includeGrass && hierarchy.grassRange && hierarchy.grassRange.count > 0) {
+    high = mergeRuns(high.concat([{
+      firstIndex: hierarchy.grassRange.start,
+      indexCount: hierarchy.grassRange.count,
+    }]));
+  }
+  if (high.length > maxRanges) {
+    throw RangeError(
+      `Authored full forest tile requires ${high.length} indexed runs; maxRanges=${maxRanges}`,
+    );
+  }
+  const levels = new Map();
+  function markLevels(node) {
+    if (node.kind === 'leaf' || !node.children?.length) {
+      levels.set(node.id, 'high');
+      return;
+    }
+    for (const child of node.children) markLevels(child);
+  }
+  markLevels(hierarchy.root);
+  return Object.freeze({
+    highRanges: Object.freeze(high.map(r => Object.freeze({ ...r }))),
+    simplifiedRanges: Object.freeze([]),
+    voxelRanges: Object.freeze([]),
+    aggregateRanges: Object.freeze([]),
+    levels,
+    stats: Object.freeze({
+      geometryPlan: FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL,
+      trees: hierarchy.treeCount,
+      covered: hierarchy.treeCount,
+      highRuns: high.length,
+      simplifiedRuns: 0,
+      voxelRuns: 0,
+      aggregateRuns: 0,
+      totalRuns: high.length,
+      maxRanges,
+      rangeBudgetFallback: false,
+      simplifiedNodes: 0,
+      voxelNodes: 0,
+      aggregateNodes: 0,
+    }),
+  });
+}
+
+function tagAdaptiveGeometryPlan(selection) {
+  return Object.freeze({
+    ...selection,
+    stats: Object.freeze({
+      ...selection.stats,
+      geometryPlan: FOREST_TILE_COMMAND_PLAN_ADAPTIVE,
+    }),
+  });
+}
+
 /** Minimum indexed runs for one tile under fail-closed root-high (+grass) coverage. */
 export function minimumForestTileRuns(hierarchy, { includeGrass = true } = {}) {
   if (!hierarchy?.root || hierarchy.version !== 'forest-hierarchical-lod-v1')
@@ -215,7 +319,11 @@ export function createForestTileSharedGeometry({
   maxLeafTrees,
   voxelAtlasBytes = null,
   aggregateAtlasBytes = null,
+  commandPlan = FOREST_TILE_COMMAND_PLAN_ADAPTIVE,
 } = {}) {
+  if (commandPlan !== FOREST_TILE_COMMAND_PLAN_ADAPTIVE
+    && commandPlan !== FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL)
+    throw RangeError('Forest tile commandPlan must be adaptive|authored-full');
   const hierarchy = buildForestLodHierarchy({ trees, mesh, grassRange, maxLeafTrees });
   const bricks = voxelBricks instanceof Map ? voxelBricks : null;
   const aggregates = aggregateProxies instanceof Map ? aggregateProxies : null;
@@ -258,7 +366,7 @@ export function createForestTileSharedGeometry({
     }),
   });
   const localBounds = forestTileSharedGeometryBounds(provisional);
-  return Object.freeze({ ...provisional, localBounds });
+  return Object.freeze({ ...provisional, localBounds, commandPlan });
 }
 
 /** Square-grid translated placements of the same authored tile (1 / 4 / 16 / …). */
@@ -388,6 +496,7 @@ function publishPlan({
   cameraOrigin,
   admission,
   historyByTileId,
+  commandPlan,
 }) {
   const byTileId = new Map();
   let totalRuns = 0;
@@ -406,6 +515,7 @@ function publishPlan({
     ok: true,
     version: FOREST_TILE_PLAN_VERSION,
     sharedVersion: shared.version,
+    commandPlan: commandPlan ?? shared.commandPlan ?? FOREST_TILE_COMMAND_PLAN_ADAPTIVE,
     maxRanges,
     includeGrass,
     conservativeViewAdmission: admission.enabled,
@@ -417,6 +527,7 @@ function publishPlan({
       distance: c.distance,
       model: c.model,
       runs: c.runs,
+      geometryPlan: c.selection.stats.geometryPlan,
       selection: c.selection,
     }))),
     byTileId,
@@ -471,6 +582,7 @@ export function planForestTileLodCommands({
   modelOverride = null,
   conservativeViewAdmission = FOREST_TILE_VIEW_ADMISSION_DEFAULT,
   selectorPath = 'auto',
+  commandPlan = null,
 } = {}) {
   if (!shared || shared.version !== FOREST_TILE_SHARED_VERSION)
     throw TypeError('forest-tile-shared-geometry-v1 shared geometry required');
@@ -489,9 +601,15 @@ export function planForestTileLodCommands({
   if (selectorPath !== 'auto' && selectorPath !== 'prepared' && selectorPath !== 'reference')
     throw RangeError('Forest tile selectorPath must be auto|prepared|reference');
   const prepared = shared.prepared ?? null;
+  const effectiveCommandPlan = commandPlan ?? shared.commandPlan ?? FOREST_TILE_COMMAND_PLAN_ADAPTIVE;
+  if (effectiveCommandPlan !== FOREST_TILE_COMMAND_PLAN_ADAPTIVE
+    && effectiveCommandPlan !== FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL)
+    throw RangeError('Forest tile commandPlan must be adaptive|authored-full');
 
   const seen = new Set();
-  const minRuns = minimumForestTileRuns(shared.hierarchy, { includeGrass });
+  const minRuns = effectiveCommandPlan === FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL
+    ? authoredForestTileFullRunCount(shared.hierarchy, { includeGrass })
+    : minimumForestTileRuns(shared.hierarchy, { includeGrass });
   const placements = [];
   for (let i = 0; i < tiles.length; i++) {
     const tile = tiles[i];
@@ -574,14 +692,18 @@ export function planForestTileLodCommands({
       cameraOrigin,
       admission,
       historyByTileId,
+      commandPlan: effectiveCommandPlan,
     });
   }
 
   const floorTotal = minRuns * working.length;
   if (floorTotal > maxRanges) {
+    const authoredNote = effectiveCommandPlan === FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL
+      ? ` authored-full needs ${minRuns} runs/tile (no root coarse fallback)`
+      : '';
     return failClosed(
       'range-budget',
-      `Admitted forest tiles need at least ${floorTotal} indexed runs under maxRanges=${maxRanges}`,
+      `Admitted forest tiles need at least ${floorTotal} indexed runs under maxRanges=${maxRanges}${authoredNote}`,
       {
         maxRanges,
         includeGrass,
@@ -599,6 +721,7 @@ export function planForestTileLodCommands({
           maxRanges,
           minimumRunsPerTile: minRuns,
           minimumTotalRuns: floorTotal,
+          commandPlan: effectiveCommandPlan,
           residentBytes: shared.residentBytes.total,
           admission: admissionStats(),
         }),
@@ -645,26 +768,33 @@ export function planForestTileLodCommands({
 
     let selection;
     try {
-      selection = selectForestLodRanges(shared.hierarchy, {
-        model: tile.model,
-        viewProjection,
-        width,
-        height,
-        maxPixelError,
-        enterPixels,
-        exitPixels,
-        previous: tile.previous,
-        nearMeters,
-        includeGrass,
-        voxelBricks: shared.voxelBricks,
-        aggregateProxies: shared.aggregateProxies,
-        maxRanges: allowance,
-        prepared,
-        selectorPath,
-      });
+      if (effectiveCommandPlan === FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL) {
+        selection = selectForestTileAuthoredFullRanges(shared.hierarchy, {
+          includeGrass,
+          maxRanges: allowance,
+        });
+      } else {
+        selection = tagAdaptiveGeometryPlan(selectForestLodRanges(shared.hierarchy, {
+          model: tile.model,
+          viewProjection,
+          width,
+          height,
+          maxPixelError,
+          enterPixels,
+          exitPixels,
+          previous: tile.previous,
+          nearMeters,
+          includeGrass,
+          voxelBricks: shared.voxelBricks,
+          aggregateProxies: shared.aggregateProxies,
+          maxRanges: allowance,
+          prepared,
+          selectorPath,
+        }));
+      }
     } catch (error) {
       const message = String(error?.message ?? error);
-      if (/range budget|Bounded forest LOD range/i.test(message)) {
+      if (/range budget|Bounded forest LOD range|Authored full forest tile requires/i.test(message)) {
         return failClosed(
           'range-budget',
           `Tile ${tile.tileId} could not fit under allowance ${allowance}: ${message}`,
@@ -686,12 +816,13 @@ export function planForestTileLodCommands({
               maxRanges,
               remaining,
               allowance,
-              minimumRunsPerTile: minRuns,
-              residentBytes: shared.residentBytes.total,
-              admission: admissionStats(),
-            }),
-          },
-        );
+            minimumRunsPerTile: minRuns,
+            commandPlan: effectiveCommandPlan,
+            residentBytes: shared.residentBytes.total,
+            admission: admissionStats(),
+          }),
+        },
+      );
       }
       throw error;
     }
@@ -721,6 +852,7 @@ export function planForestTileLodCommands({
     cameraOrigin,
     admission,
     historyByTileId,
+    commandPlan: effectiveCommandPlan,
   });
 }
 

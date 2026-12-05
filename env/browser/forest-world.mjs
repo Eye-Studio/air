@@ -8,9 +8,11 @@ import {
   FOREST_TILE_LOD_ENABLED_DEFAULT,
   FOREST_TILE_LOD_HOST_MAX_RANGES,
   FOREST_TILE_LOD_MAX_TILES,
+  FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL,
   createForestTileGridPlacements,
   createForestTileSharedGeometry,
   isForestTileLodEnabled,
+  resolveForestTileCommandPlan,
 } from '../../engine/render/forest-tile-lod.mjs';
 
 const FOREST_TILE_QA_SCALES=Object.freeze([1,4,16]);
@@ -87,6 +89,11 @@ export function resolveForestTileLodQa({hostname,search}={}){
   if(!loopback||params.getAll('forestTiles').length!==1)return off;
   const tileCount=Number(params.get('forestTiles'));
   if(!FOREST_TILE_QA_SCALES.includes(tileCount))return off;
+  const tilePlanKeys=params.getAll('forestTilePlan');
+  if(tilePlanKeys.length>1)return off;
+  const commandPlan=resolveForestTileCommandPlan(tilePlanKeys.length===1?tilePlanKeys[0]:'adaptive');
+  if(commandPlan==null)return off;
+  if(commandPlan===FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL&&tileCount!==16)return off;
   const lodQa=resolveForestLodQa({hostname,search});
   const forestLod=lodQa.enabled
     ?lodQa.forestLod
@@ -99,6 +106,7 @@ export function resolveForestTileLodQa({hostname,search}={}){
     maxRanges:FOREST_TILE_LOD_HOST_MAX_RANGES,
     conservativeViewAdmission:params.getAll('forestTileCull').length===1&&params.get('forestTileCull')==='1',
     nearCasterAdmission:params.getAll('forestNearCasterAdmit').length===1&&params.get('forestNearCasterAdmit')==='1',
+    commandPlan,
     litAcceptance,
     sunCasterContract:Object.freeze({
       litAcceptance,
@@ -217,6 +225,7 @@ export async function createForestWorld({rhi,forest,math,signal,forestLod=null,f
   let meshTile=null;
   if(tileEnabled){
     const tileCount=tilePlacements.tileCount;
+    const tileCommandPlan=forestTileLod.commandPlan??null;
     const shared=createForestTileSharedGeometry({
       trees:structuredClone(forest.trees),
       mesh:geometry,
@@ -226,6 +235,7 @@ export async function createForestWorld({rhi,forest,math,signal,forestLod=null,f
       aggregateProxies:aggregateAtlas?.byNodeId??null,
       voxelAtlasBytes:voxelAtlas?.atlas?meshUploadBytes(voxelAtlas.atlas):0,
       aggregateAtlasBytes:aggregateAtlas?.atlas?meshUploadBytes(aggregateAtlas.atlas):0,
+      commandPlan:tileCommandPlan??undefined,
     });
     const litAcceptance=forestTileLod.litAcceptance===true&&tileCount===1;
     meshTile={

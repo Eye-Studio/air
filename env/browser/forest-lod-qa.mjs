@@ -144,8 +144,9 @@ export function resolveForestFarPoseQa({ hostname, search } = {}) {
     autoIsoOff,
     lodPolicy: Object.freeze({
       tileLod: params.getAll('forestTiles').length === 1 ? params.get('forestTiles') : null,
+      tilePlan: params.getAll('forestTilePlan').length === 1 ? params.get('forestTilePlan') : 'adaptive',
       forestLodVariant: params.getAll('forestLod').length === 1 ? params.get('forestLod') : null,
-      note: 'Pose is identical for control (no forestTiles) and candidate (forestTiles=1|4|16); never infer tier from pose id.',
+      note: 'Pose is identical for control (no forestTiles) and candidate (forestTiles=1|4|16); never infer tier from pose id or tilePlan.',
     }),
   });
 }
