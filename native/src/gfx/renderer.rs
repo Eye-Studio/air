@@ -760,11 +760,6 @@ impl GpuRenderer {
                 _=>None,
             }
         } else {None};
-        let output = self.surface.get_current_texture()?;
-        let acquired_at = std::time::Instant::now();
-        let canvas_view = output
-            .texture
-            .create_view(&wgpu::TextureViewDescriptor::default());
 
         let mut encoder = self
             .device
@@ -886,7 +881,16 @@ impl GpuRenderer {
                 let wg_y = (render_h + 7) / 8;
                 pass.dispatch_workgroups(wg_x, wg_y, 1);
             }
+        }
 
+        let admitted_at = std::time::Instant::now();
+        let output = self.surface.get_current_texture()?;
+        let acquired_at = std::time::Instant::now();
+        let canvas_view = output
+            .texture
+            .create_view(&wgpu::TextureViewDescriptor::default());
+
+        if draw_scene && ray_ready {
             {
                 let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
                     label: Some("blit-pass"),
@@ -1001,8 +1005,8 @@ impl GpuRenderer {
                     [
                         ms(prepared_at - profile_start),
                         ms(character_at - prepared_at),
-                        ms(acquired_at - character_at),
-                        ms(encoded_at - acquired_at),
+                        ms(acquired_at - admitted_at),
+                        ms((admitted_at - character_at) + (encoded_at - acquired_at)),
                         ms(submitted_at - encoded_at),
                         ms(submitted_at.elapsed()),
                     ],
