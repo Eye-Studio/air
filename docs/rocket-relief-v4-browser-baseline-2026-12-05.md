@@ -116,9 +116,14 @@ Stage paired Rocket harness samples **without** editing dirty research
    require `state: ready` only). **8** warmup `draw(true)` frames (excluded), then
    **120** serial measured frames: host/readiness checks immediately before each draw,
    `draw(true)` + `awaitSamples`, one owned sample, no host-flag mutation. Each sample
-   must have **nonzero finite** `gpuFrameMs`, **`gpuPassTruncated === false`**, finite
-   nonnegative `gpuPassMs` on the profile’s `requiredPassLabels`, and **> 0**
-   timings on that profile’s `timedReflectionLabels`. Staging binds
+   must have **nonzero finite** `gpuFrameMs`, **`gpuPassTruncated === false`**, and
+   every `requiredPassLabels` entry **present** with finite **nonnegative** ms on
+   **each** of the **120** rows (quantized **0** is a timed encoded pass, not a
+   missing label). **Per-row > 0** is **not** required on short reflection/Glass
+   stages; obligated `timedReflectionLabels` must show **positive summed** ms over
+   the full series (`passDiagnostics` zeroCount/sum/mean recomputed from raw
+   rows). Reject all-zero obligated series, absent labels, truncation, nonfinite
+   values, or incomplete row count. Staging binds
    `AIR_ROCKET_POST_READY_TRANSMISSION_PROFILE` and writes `transmissionProfile`
    into `pair-post-ready-witness.json`; report validation fails closed when the
    profile is missing or disagrees with the receipt/env.
@@ -127,8 +132,8 @@ Stage paired Rocket harness samples **without** editing dirty research
 
 | Profile | Harness/RHI admission | Post-ready pass contract | Product flight |
 | --- | --- | --- | --- |
-| `no-primary-transmission` | Pinned harness `primaryTransmission:false,primaryWater:false` (e.g. line **1106**) **and** `AirGlassRelease` `reflectionPassOrder` glass filter (line **366**) | Core trace/direct/atmosphere plus **specular** expand/solar **> 0**; **no** positive `glass-tiled-light-transport` | **Diagnostic archive** for run5 control and matched A/B only; **not** Glass/HDR/pacing flight acceptance |
-| `primary-transmission` | Explicit transmission-enabled harness/RHI (separate staged receipt) | Above **plus** `glass-tiled-light-transport` **> 0** | Retains strict positive Glass gate for product-oriented witness |
+| `no-primary-transmission` | Pinned harness `primaryTransmission:false,primaryWater:false` (e.g. line **1106**) **and** `AirGlassRelease` `reflectionPassOrder` glass filter (line **366**) | Core trace/direct/atmosphere per-row; **specular** expand/solar **series sum > 0** (row zeros allowed); **no** positive `glass-tiled-light-transport` on any row | **Diagnostic archive** for run5 control and matched A/B only; **not** Glass/HDR/pacing flight acceptance |
+| `primary-transmission` | Explicit transmission-enabled harness/RHI (separate staged receipt) | Above **plus** `glass-tiled-light-transport` **series sum > 0** | Retains strict obligated Glass evidence for product-oriented witness |
 
 `verifyNoPrimaryTransmissionProfileSources` in
 [`tools/candidates/rocket-post-ready-witness.mjs`](../tools/candidates/rocket-post-ready-witness.mjs)
@@ -140,8 +145,11 @@ embeds the profile in the patched witness block and `staging-receipt.json`.
 before witness sampling even while prep time stays under the witness bootstrap
 budget; distinct from outer `ETIMEDOUT` / owner SIGKILL ordering above.
 
-Writes `pair-post-ready-witness.json` (`summarizeMs` + raw rows).
-**Headless** RHI timing, not browser HUD FPS.
+Writes `pair-post-ready-witness.json` (`summarizeMs`, `passDiagnostics`, raw rows;
+artifact saved **before** series assertions so aggregate failures retain the
+series). Offline verifier
+[`assertPostReadyWitnessGpuSeries`](../tools/candidates/rocket-post-ready-witness.mjs)
+mirrors the staged harness rules. **Headless** RHI timing, not browser HUD FPS.
 
 Offline contract tests (source + archived JSON fixtures, no GPU):
 [`tests/rocket-post-ready-witness.test.mjs`](../tests/rocket-post-ready-witness.test.mjs).
@@ -186,6 +194,12 @@ node tools/stage-rocket-post-ready-control.mjs --run
 **Validator trusted-control 2026-12-05 (94e8d9fee9):** offline contract **PASS**;
 GPU compile **PASS**; runtime **FAIL** `Bootstrap preparation deadline` at
 **511.4 s** before witness (prior contract revision).
+
+**Validator quantized-pass offline repair (1816cb9c5, no GPU):** per-row solar
+**0** ms allowed when **series sum > 0**; `cf7a199c73` compiled (~357 s) then
+failed the superseded per-row solar **> 0** gate (neighbor **0.131072** ms).
+Runtime post-ready acceptance **still OPEN** until a full **120**-sample witness
+under the repaired contract.
 
 **Validator transmission-profile 2026-12-05 (d2aac49144):** authoritative
 completed GPU attempt — owner exit **1** at **393 s** (`deadlineExpired: false`);

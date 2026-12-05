@@ -20,7 +20,8 @@ import {
   ROCKET_POST_READY_WORKER_SLOT_MS,
   applyRocketPostReadyWitness,
   assertPinnedRocketRhiFrameHarness,
-  assertPostReadyGpuSample,
+  assertPostReadyWitnessGpuSeries,
+  computePostReadyGpuPassDiagnostics,
   assertPostReadyWitnessTransmissionProfile,
   assertRocketPostReadyWitnessTimeoutOrdering,
   verifyNoPrimaryTransmissionProfileSources,
@@ -274,20 +275,26 @@ function verifyWitnessOutput(path, expectedProfileId = ROCKET_POST_READY_TRANSMI
     return { ok: false, reason: `transmission profile: ${error.message}` };
   }
   const rows = witness.raw;
-  if (!Array.isArray(rows) || rows.length !== ROCKET_POST_READY_WITNESS_SAMPLE_COUNT) {
-    return { ok: false, reason: `sample count ${rows?.length}`, expected: ROCKET_POST_READY_WITNESS_SAMPLE_COUNT };
-  }
-  for (let i = 0; i < rows.length; i++) {
-    try {
-      assertPostReadyGpuSample(rows[i]?.gpu, expectedProfileId);
-    } catch (error) {
-      return { ok: false, reason: `row ${i}: ${error.message}`, gpu: rows[i]?.gpu };
-    }
+  let passDiagnostics;
+  try {
+    passDiagnostics = assertPostReadyWitnessGpuSeries(rows, expectedProfileId);
+  } catch (error) {
+    passDiagnostics = Array.isArray(rows)
+      ? computePostReadyGpuPassDiagnostics(rows, expectedProfileId)
+      : undefined;
+    return {
+      ok: false,
+      reason: error.message,
+      passDiagnostics,
+      sampleCount: rows?.length ?? 0,
+      rawSeriesBytes: rows ? JSON.stringify(rows).length : 0,
+    };
   }
   return {
     ok: true,
     sampleCount: rows.length,
     summary: witness.summary,
+    passDiagnostics,
     transmissionProfileId: witness.transmissionProfile.id,
   };
 }

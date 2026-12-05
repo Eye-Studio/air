@@ -36,6 +36,8 @@ import {
   buildRocketPostReadyWitnessPairOwnerDeadlineExpr,
   assertPinnedRocketRhiFrameHarness,
   assertPostReadyGpuSample,
+  assertPostReadyWitnessGpuSeries,
+  computePostReadyGpuPassDiagnostics,
   assertPostReadyHostReadiness,
   assertPostReadyReliefSource,
   assertPostReadyWitnessTransmissionProfile,
@@ -84,6 +86,15 @@ function scaffoldGpuSample(overrides = {}) {
     gpuPassTruncated: false,
     ...overrides,
   };
+}
+
+function scaffoldWitnessRows(rowGpuFactory) {
+  const factory = typeof rowGpuFactory === 'function' ? rowGpuFactory : () => rowGpuFactory;
+  return Array.from({ length: ROCKET_POST_READY_WITNESS_SAMPLE_COUNT }, (_, index) => ({
+    index,
+    wallMs: 1,
+    gpu: factory(index),
+  }));
 }
 
 function archiveFinalRelief() {
@@ -176,6 +187,8 @@ test('applyRocketPostReadyWitness inserts opt-in witness once with gpuPassMs con
   assert.match(patched, /transmissionProfile:postReadyTransmissionProfile/);
   assert.match(patched, /forbiddenPositiveTimedLabels/);
   assert.match(patched, /rejects unexpected timed pass/);
+  assert.match(patched, /positive summed GPU evidence/);
+  assert.match(patched, /passDiagnostics/);
   assert.match(patched, /pair-post-ready-witness\.json/);
   assert.match(patched, /bootstrapPrepDeadlineMs/);
   assert.match(patched, new RegExp(String(ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS)));
@@ -203,6 +216,8 @@ test('stage baseline receipt treats incomplete witness as failure (no silent suc
   assert.match(stageSource, /verifyNoPrimaryTransmissionProfileSources/);
   assert.match(stageSource, /if\s*\(\s*!complete\s*\)/);
   assert.match(stageSource, /ok:\s*run\s*\?\s*receipt\.acceptance\?\.complete\s*===\s*true/);
+  assert.match(stageSource, /assertPostReadyWitnessGpuSeries/);
+  assert.match(stageSource, /computePostReadyGpuPassDiagnostics/);
 });
 
 test('witness transform rejects pin and anchor drift', () => {
@@ -240,7 +255,7 @@ test('gpu sample contract rejects legacy .passes and archive trace-only timings'
   const archive = loadArchiveBootstrap();
   const coreReadyFrame = archive.frames.find(frame => frame.core?.state === 'ready' && frame.gpu?.[0]);
   assert.ok(coreReadyFrame?.gpu?.[0], 'archived core-ready GPU sample required');
-  assert.throws(() => assertPostReadyGpuSample(coreReadyFrame.gpu[0]), /missing pass label|timed reflection pass/);
+  assert.throws(() => assertPostReadyGpuSample(coreReadyFrame.gpu[0]), /missing pass label/);
   assert.throws(() => assertPostReadyGpuSample(scaffoldGpuSample({ gpuFrameMs: 0 })), /nonzero finite/);
   assert.throws(() => assertPostReadyGpuSample(scaffoldGpuSample({ gpuPassTruncated: true })), /truncated/);
   assert.throws(
@@ -268,6 +283,70 @@ test('gpu sample contract rejects legacy .passes and archive trace-only timings'
     delete sample.gpuPassMs[label];
     assert.throws(() => assertPostReadyGpuSample(sample), new RegExp(label));
   }
+  const zeroSolarRow = scaffoldGpuSample({
+    gpuPassMs: { ...scaffoldGpuSample().gpuPassMs, 'specular-stage-specularSolarLighting': 0 },
+  });
+  assert.doesNotThrow(() => assertPostReadyGpuSample(zeroSolarRow));
+});
+
+test('witness GPU series: quantized zero rows allowed when obligated pass sum is positive', () => {
+  const rows = scaffoldWitnessRows(i => scaffoldGpuSample({
+    gpuPassMs: {
+      ...scaffoldGpuSample().gpuPassMs,
+      'specular-stage-specularSolarLighting': i === 0 ? 0.131072 : 0,
+      'specular-stage-specularExpand': i < 3 ? 0.25 : 0,
+    },
+  }));
+  const diag = assertPostReadyWitnessGpuSeries(rows);
+  assert.ok(diag['specular-stage-specularSolarLighting'].zeroCount > 0);
+  assert.ok(diag['specular-stage-specularSolarLighting'].sum > 0);
+  assert.ok(diag['specular-stage-specularExpand'].sum > 0);
+});
+
+test('witness GPU series rejects all-zero obligated pass and accepts primary-transmission glass sum', () => {
+  assert.throws(
+    () => assertPostReadyWitnessGpuSeries(scaffoldWitnessRows(scaffoldGpuSample({
+      gpuPassMs: {
+        ...scaffoldGpuSample().gpuPassMs,
+        'specular-stage-specularSolarLighting': 0,
+        'specular-stage-specularExpand': 0,
+      },
+    }))),
+    /positive summed GPU evidence for specular-stage-specularExpand/,
+  );
+  const noPrimaryRows = scaffoldWitnessRows(scaffoldGpuSample());
+  assert.doesNotThrow(() => assertPostReadyWitnessGpuSeries(noPrimaryRows));
+  const primaryRows = scaffoldWitnessRows(i => scaffoldGpuSample({
+    gpuPassMs: {
+      ...scaffoldGpuSample().gpuPassMs,
+      [ROCKET_POST_READY_GLASS_PASS_LABEL]: i === 0 ? 0 : 0.5,
+    },
+  }));
+  assert.doesNotThrow(
+    () => assertPostReadyWitnessGpuSeries(primaryRows, ROCKET_POST_READY_TRANSMISSION_PROFILE_PRIMARY),
+  );
+  const primaryAllZeroGlass = scaffoldWitnessRows(scaffoldGpuSample({
+    gpuPassMs: {
+      ...scaffoldGpuSample().gpuPassMs,
+      [ROCKET_POST_READY_GLASS_PASS_LABEL]: 0,
+    },
+  }));
+  assert.throws(
+    () => assertPostReadyWitnessGpuSeries(primaryAllZeroGlass, ROCKET_POST_READY_TRANSMISSION_PROFILE_PRIMARY),
+    /glass-tiled-light-transport/,
+  );
+});
+
+test('pass diagnostics recompute zero counts and sums from raw rows (zero is not proof of no work)', () => {
+  const partial = scaffoldWitnessRows(i => scaffoldGpuSample({
+    gpuPassMs: {
+      ...scaffoldGpuSample().gpuPassMs,
+      'specular-stage-specularSolarLighting': i % 2 === 0 ? 0 : 0.1,
+    },
+  })).slice(0, 10);
+  const diag = computePostReadyGpuPassDiagnostics(partial, ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY);
+  assert.equal(diag['specular-stage-specularSolarLighting'].zeroCount, 5);
+  assert.ok(diag['specular-stage-specularSolarLighting'].sum > 0);
 });
 
 test('authoritative control progress row matches no-primary profile (no glass label)', () => {

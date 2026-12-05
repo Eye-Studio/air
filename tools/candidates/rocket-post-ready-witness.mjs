@@ -169,7 +169,7 @@ const witnessBlockForProfile = profileId => `        if(process.env.${ROCKET_POS
               assert.ok(Number.isFinite(ms)&&ms>=0,\`Post-ready witness invalid pass timing \${label}\`);
             }
             for(const label of postReadyTimedReflectionLabels){
-              assert.ok(passes[label]>0,\`Post-ready witness requires timed reflection pass \${label}\`);
+              assert.ok(Object.hasOwn(passes,label),\`Post-ready witness missing timed pass label \${label}\`);
             }
             for(const label of postReadyForbiddenPositiveTimedLabels){
               if(Object.hasOwn(passes,label)){
@@ -197,6 +197,17 @@ const witnessBlockForProfile = profileId => `        if(process.env.${ROCKET_POS
             postReadyRows.push({index:i,wallMs:performance.now()-wallT,gpu:sample});
           }
           assert.equal(postReadyRows.length,postReadyCount,'Post-ready witness sample count');
+          const summarizePostReadyPassDiagnostics=(rows,labels)=>{
+            const out={};
+            for(const label of labels){
+              const values=rows.map(row=>row.gpu.gpuPassMs[label]);
+              const zeroCount=values.filter(ms=>ms===0).length;
+              const sum=values.reduce((a,ms)=>a+ms,0);
+              out[label]={zeroCount,sum,mean:sum/values.length,sampleCount:values.length};
+            }
+            return out;
+          };
+          const postReadyPassDiagnostics=summarizePostReadyPassDiagnostics(postReadyRows,postReadyRequiredPassLabels);
           const postReadyGpuMs=postReadyRows.map(row=>row.gpu.gpuFrameMs);
           await save('pair-post-ready-witness.json',{marker:'rocketPostReadyWitness:pair-bootstrap-v4-post-ready-120',
             transmissionProfile:postReadyTransmissionProfile,
@@ -204,9 +215,14 @@ const witnessBlockForProfile = profileId => `        if(process.env.${ROCKET_POS
             v4:{headerWord:fixture.scene.relief[0],pointFrameWords:input.packet.globalReliefPointFrame.length},
             target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight},
             status:{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),source:rhi.getReliefSourceStatus()},
-            summary:{gpu:summarizeMs(postReadyGpuMs)},
+            summary:{gpu:summarizeMs(postReadyGpuMs),passDiagnostics:postReadyPassDiagnostics},
             raw:postReadyRows,
             scope:'Headless paired Rocket RHI post-ready GPU frame/pass samples; diagnostic archive timing only when transmissionProfile.diagnosticArchive; not browser Glass/HDR/pacing flight acceptance'});
+          for(const label of postReadyTimedReflectionLabels){
+            const d=postReadyPassDiagnostics[label];
+            assert.ok(d&&d.sampleCount===postReadyCount,\`Post-ready witness incomplete series for \${label}\`);
+            assert.ok(d.sum>0,\`Post-ready witness requires positive summed GPU evidence for \${label} (sum=\${d.sum}, zeroCount=\${d.zeroCount})\`);
+          }
         }
 `;
 
@@ -336,6 +352,23 @@ export function verifyNoPrimaryTransmissionProfileSources({ harnessSource, rhiPi
   return resolveRocketPostReadyTransmissionProfile(ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY);
 }
 
+export function computePostReadyGpuPassDiagnostics(rows, profileId) {
+  const profile = resolveRocketPostReadyTransmissionProfile(profileId);
+  if (!Array.isArray(rows)) throw TypeError('Post-ready witness rows array required');
+  const diagnostics = {};
+  for (const label of profile.requiredPassLabels) {
+    const values = rows.map(row => row?.gpu?.gpuPassMs?.[label]);
+    if (values.some(v => v === undefined)) {
+      diagnostics[label] = { zeroCount: 0, sum: NaN, mean: NaN, sampleCount: values.filter(v => v !== undefined).length };
+      continue;
+    }
+    const zeroCount = values.filter(ms => ms === 0).length;
+    const sum = values.reduce((a, ms) => a + ms, 0);
+    diagnostics[label] = { zeroCount, sum, mean: sum / values.length, sampleCount: values.length };
+  }
+  return diagnostics;
+}
+
 export function assertPostReadyGpuSample(
   sample,
   profileId = ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY,
@@ -354,14 +387,44 @@ export function assertPostReadyGpuSample(
     const ms = passes[label];
     if (!Number.isFinite(ms) || ms < 0) throw Error(`Post-ready witness invalid pass timing ${label}`);
   }
-  for (const label of profile.timedReflectionLabels) {
-    if (!(passes[label] > 0)) throw Error(`Post-ready witness requires timed reflection pass ${label}`);
-  }
   for (const label of profile.forbiddenPositiveTimedLabels) {
     if (Object.hasOwn(passes, label) && passes[label] > 0) {
       throw Error(`Post-ready witness rejects unexpected timed pass ${label}`);
     }
   }
+}
+
+/** Serial post-ready rows: per-sample row contract plus obligated summed pass evidence (quantized zero allowed per row). */
+export function assertPostReadyWitnessGpuSeries(
+  rows,
+  profileId = ROCKET_POST_READY_TRANSMISSION_PROFILE_NO_PRIMARY,
+) {
+  if (!Array.isArray(rows) || rows.length !== ROCKET_POST_READY_WITNESS_SAMPLE_COUNT) {
+    throw Error(
+      `Post-ready witness requires ${ROCKET_POST_READY_WITNESS_SAMPLE_COUNT} serial samples (got ${rows?.length})`,
+    );
+  }
+  for (let i = 0; i < rows.length; i++) {
+    try {
+      assertPostReadyGpuSample(rows[i]?.gpu, profileId);
+    } catch (error) {
+      throw Error(`row ${i}: ${error.message}`);
+    }
+  }
+  const profile = resolveRocketPostReadyTransmissionProfile(profileId);
+  const passDiagnostics = computePostReadyGpuPassDiagnostics(rows, profileId);
+  for (const label of profile.timedReflectionLabels) {
+    const d = passDiagnostics[label];
+    if (!d || d.sampleCount !== rows.length || !Number.isFinite(d.sum)) {
+      throw Error(`Post-ready witness incomplete series for ${label}`);
+    }
+    if (!(d.sum > 0)) {
+      throw Error(
+        `Post-ready witness requires positive summed GPU evidence for ${label} (sum=${d.sum}, zeroCount=${d.zeroCount})`,
+      );
+    }
+  }
+  return passDiagnostics;
 }
 
 export function assertPostReadyWitnessTransmissionProfile(witnessArtifact, profileId) {
