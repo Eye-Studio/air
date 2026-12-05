@@ -9,6 +9,7 @@ import { createPointHeightField } from '../engine/terrain/point-height-field.mjs
 import { createPointRelief, composePointReliefCamera } from '../engine/terrain/point-relief.mjs';
 import { decodeGlobalRelief, encodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { specializePointPairReliefSource } from './candidates/point-pair-relief-source.mjs';
+import { fusePointPairActorCoordinateReuse } from './candidates/point-pair-actor-coordinate-reuse.mjs';
 
 const R = 6371000, RAD = Math.PI / 180, STAMP = 0x70707231;
 const wrap = lon => ((lon + 180) % 360 + 360) % 360 - 180;
@@ -48,8 +49,11 @@ fn pointPairNumericMain(@builtin(global_invocation_id) id:vec3u) {
     vec4u(select(0u,1u,globalReliefHeaderOk()),id.x,0u,0x70707231u));
 }`;
 
-export async function stagePointPairNumeric(destination) {
+export async function stagePointPairNumeric(destination, { candidateMode = 'relief-source' } = {}) {
   if (typeof destination !== 'string' || !destination.trim()) throw TypeError('Fixture destination required');
+  if (candidateMode !== 'relief-source' && candidateMode !== 'actor-coordinate-reuse') {
+    throw TypeError('Point pair candidateMode must be relief-source or actor-coordinate-reuse');
+  }
   const { ray, builder, window } = await loadRayTransport('specular');
   const { functionRange, selectStageModuleSource } = window.EngineWgslModuleSelector;
   if (functionRange !== builder.functionRange) throw Error('Canonical selector mismatch');
@@ -59,7 +63,9 @@ export async function stagePointPairNumeric(destination) {
 fn uGravityBodyRadius()->f32{return 6371000.;} fn uCameraHeight()->f32{return camera.w;}
 fn uCamPos()->vec3f{return vec3f(0.);} fn uBodyCenter()->vec3f{return camera.xyz;}
 ${shell}\n${ray.createGlobalReliefWGSL()}`;
-  const candidate = specializePointPairReliefSource(original, functionRange);
+  const pairSource = specializePointPairReliefSource(original, functionRange);
+  const candidate = candidateMode === 'actor-coordinate-reuse'
+    ? fusePointPairActorCoordinateReuse(pairSource, functionRange) : pairSource;
   const sources = Object.fromEntries(Object.entries({ original, candidate }).map(([arm, source]) =>
     [arm, selectStageModuleSource(source + ENTRY, 'pointPairNumericMain')]));
   const validator = process.env.AIR_WGSL_VALIDATOR;
@@ -140,6 +146,7 @@ ${shell}\n${ray.createGlobalReliefWGSL()}`;
     fixtureCount: records.reduce((n, r) => n + Object.keys(r.fixtures).length, 0),
     codeSHA256: Object.fromEntries(Object.entries(sources).map(([arm, code]) => [arm, sha(code)])),
     nagaValidated: !!validator, resultBytes: 64, completion: STAMP,
+    candidateMode,
     scope: 'SYNTHETIC constant16x8 parent100 + actor9x7/camera65x49. Numeric field/trace/normal/root comparison only; not authentic captured rays, scene, FPS, admission or a runtime bank-switch test. Camera-zero control must differ in field; control roots need not be positive.',
     scenarios: records };
   await writeFile(join(dir, 'receipt.json'), JSON.stringify(receipt, null, 2));

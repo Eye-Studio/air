@@ -95,6 +95,12 @@ swap only GPU geometry or silently remove point fields for an easier shader.
 Use [live migration](../../docs/planet-live-relief-migration-2026-10-27.md),
 [point camera/v4](../../docs/planet-point-camera-2026-10-27.md) and
 [source-bank host transactions](../../docs/point-pair-relief-host-2026-10-31.md).
+OFF tools-only v4 actor coordinate reuse for numeric A/B:
+`tools/candidates/point-pair-actor-coordinate-reuse.mjs` on the admitted
+point-pair relief source; narrow actor-in-support/camera-outside trace reuse only.
+Stage via `tools/stage-point-pair-numeric.mjs` `{ candidateMode: 'actor-coordinate-reuse' }`;
+see [point-pair relief source](../../docs/point-pair-relief-source-2026-10-31.md).
+No host registration; GPU dispatch equality vs canonical WGSL remains OPEN.
 
 Match packet schema, owning body/radius/epoch, resources and validated shader
 bank atomically. Copied adapters/arrays do not attest source ownership. Keep

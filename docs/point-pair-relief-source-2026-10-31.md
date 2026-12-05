@@ -79,6 +79,33 @@ in both real arms. Controls must change field output, but do not require positiv
 roots after deliberately changing terrain. Timing values in these reports are
 pipeline creation, not GPU dispatch cost/FPS. No new whole-frame cost result.
 
+## Tools-Only V4 Actor Coordinate Reuse (2026-12-05)
+
+`tools/candidates/point-pair-actor-coordinate-reuse.mjs` is an exact OFF candidate
+layered on the admitted point-pair relief source above. It changes only
+`globalReliefTraceSample` plus guarded helpers derived from pinned
+`globalReliefPointTraceDistance` and `globalReliefPointLocalTrace`. For packet
+v4, when the actor broad phase is inside support it hoists one actor
+`PointHeightFrame` and `pointHeightCoordinate`, reusing them only in the reachable
+narrow branch where the actor point window is in support and the camera point
+window is outside (`distance <= 1.0 && cameraDistance > 1.0`). That removes one
+redundant frame/coordinate pair inside `globalReliefPointLocalTrace` for that
+branch. Broad rejection, camera distance, moat/separation selection, parent
+fallback, trace caps, the generic `localDescriptor` local trace, header policy
+and v3 paths stay on canonical call sites; no parent elision or production
+registration.
+
+Numeric A/B reuses the hash-bound staging envelope: pass
+`{ candidateMode: 'actor-coordinate-reuse' }` to `tools/stage-point-pair-numeric.mjs`
+so the `candidate` arm WGSL hash changes while `original`, buffer inputs and
+`run-point-pair-numeric.mjs` contracts stay unchanged. Default staging remains
+`relief-source`. Focused tests:
+`tests/point-pair-actor-coordinate-reuse.test.mjs`,
+`tests/point-pair-numeric-fixture.test.mjs` (optional mode). Actual Vulkan dispatch
+equality vs `original` on the synthetic v4 scenarios is OPEN; static pins, Naga
+(when `AIR_WGSL_VALIDATOR` is set) and CPU fixture staging are not GPU numeric
+proof.
+
 Retained artifacts: docs/evidence/point-pair-relief-2026-10-31 contains raw
 8reports, hash-bound envelope, fixture receipt and Solar stage/compile records.
 Reproduce numeric staging with AIR_WGSL_VALIDATOR, then run the bounded runner

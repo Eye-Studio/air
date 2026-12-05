@@ -125,3 +125,22 @@ test('stages three real-API synthetic packets and eight bounded buffer-executor 
 test('destination validation fails before staging', async () => {
   for (const value of [null, undefined, '', '   ', 42]) await assert.rejects(stagePointPairNumeric(value), TypeError);
 });
+
+test('optional actor-coordinate-reuse candidate mode swaps only candidate shader hash', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'air-point-pair-reuse-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const base = await stagePointPairNumeric(join(dir, 'base'));
+  const reuse = await stagePointPairNumeric(join(dir, 'reuse'), { candidateMode: 'actor-coordinate-reuse' });
+  assert.equal(base.count, reuse.count);
+  assert.equal(base.fixtureCount, reuse.fixtureCount);
+  assert.equal(reuse.candidateMode, 'actor-coordinate-reuse');
+  assert.equal(base.candidateMode, 'relief-source');
+  assert.equal(reuse.codeSHA256.original, base.codeSHA256.original);
+  assert.notEqual(reuse.codeSHA256.candidate, base.codeSHA256.candidate);
+  assert.match(reuse.codeSHA256.candidate, /^[a-f0-9]{64}$/);
+  for (const scenario of base.scenarios) {
+    const other = reuse.scenarios.find(s => s.name === scenario.name);
+    assert.deepEqual(other.inputSHA256, scenario.inputSHA256);
+    assert.deepEqual(other.labels, scenario.labels);
+  }
+});
