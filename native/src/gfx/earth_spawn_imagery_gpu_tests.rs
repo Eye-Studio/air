@@ -179,6 +179,181 @@ fn native_bmng_default_texture_array_is_single_layer() {
 }
 
 #[test]
+fn native_rebind_after_texture_swap_single_layer_clears_cross_blend_tail() {
+    let (bmng_root, _packaged, mut host) = test_imagery_hosts();
+    let east_anchor = imagery_window_at_z7(23.0, 1.6).expect("east anchor");
+    let atlas = match admit_indexed_bmng_z7_window_atlas(
+        &bmng_root,
+        indexed_bmng_pack_root_rel(),
+        east_anchor.x0,
+        east_anchor.y0,
+    ) {
+        Ok(atlas) => atlas,
+        Err(error) => {
+            if std::env::var("AIR_NATIVE_BMNG_DATA_ROOT").is_ok() {
+                panic!("indexed BMNG required at explicit data root: {error}");
+            }
+            eprintln!("skip: indexed BMNG pyramid not installed at {bmng_root:?}: {error}");
+            return;
+        }
+    };
+    let witness = atlas.rgba.pixels[0..4].to_vec();
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::default());
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("adapter for single-layer rebind");
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let old_textures = host.bootstrap_textures(&device, &queue);
+    let mut frame = FrameState::default();
+    frame.apply_planet_scene();
+    host.publish_cpu_atlas(
+        &queue,
+        &old_textures,
+        &mut frame,
+        &atlas.rgba,
+        atlas.terrain_tile,
+        &atlas.window_key,
+    );
+    let fresh = SceneTextures::minimal_with_array_layers(&device, &queue, 1);
+    assert_eq!(fresh.terrain_texture().depth_or_array_layers(), 1);
+    host.rebind_after_texture_swap(&queue, &fresh, &mut frame);
+    assert_eq!(frame.bmng_terrain_blend, [0.0; 4]);
+    assert_eq!(frame.bmng_terrain_secondary_bounds, [0.0; 4]);
+    assert_eq!(frame.terrain_tile, atlas.terrain_tile);
+    let texel = read_bmng_terrain_texel_rgba8(
+        &device,
+        &queue,
+        fresh.terrain_texture(),
+        0,
+        0,
+        0,
+    );
+    assert_eq!(&texel, witness.as_slice());
+}
+
+#[test]
+fn native_rebind_after_texture_swap_promoted_primary_targets_physical_layer_one() {
+    if !native_bmng_cross_level_blend_active() {
+        return;
+    }
+    let (bmng_root, _, mut host) = test_imagery_hosts();
+    if !host.residency().pack_installed() {
+        return;
+    }
+    let z7_anchor =
+        imagery_window_at_z7(PROMOTE_WITNESS_LAT, PROMOTE_WITNESS_LON).expect("z7 cross anchor");
+    let z7 = admit_indexed_bmng_z7_window_atlas(
+        &bmng_root,
+        indexed_bmng_pack_root_rel(),
+        z7_anchor.x0,
+        z7_anchor.y0,
+    )
+    .expect("promoted-primary z7 atlas");
+    let z6_anchor =
+        indexed_bmng_window_at(PROMOTE_WITNESS_LAT, PROMOTE_WITNESS_LON, 6).expect("z6 parent anchor");
+    let z6 = admit_indexed_bmng_window_atlas(
+        &bmng_root,
+        indexed_bmng_pack_root_rel(),
+        6,
+        z6_anchor.x0,
+        z6_anchor.y0,
+    )
+    .expect("promoted-primary z6 atlas");
+    let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor::default());
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("adapter for promoted-primary rebind");
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let planet = ActiveScene::new(GameSceneKind::Planet);
+    let textures = host.bootstrap_textures_for_scene(&device, &queue, Some(&planet));
+    publish_cross_layer_pair(&queue, &textures, &mut host, &z7, &z6);
+    host.residency_mut().inject_cross_promote_ready_for_test(
+        &z7.window_key,
+        &z6.window_key,
+        z6.clone(),
+    );
+    let mut frame = FrameState::default();
+    frame.apply_planet_scene();
+    let radius = BODY_RADIUS as f32;
+    let posting = std::f32::consts::PI * radius / 512.0;
+    let foot_z6 = posting / 64.0;
+    let optics = crate::gfx::indexed_bmng_imagery_residency_host::BmngCameraOptics {
+        nadir_footprint_m: foot_z6,
+        body_radius_m: radius,
+        camera_height_m: 2_500.0,
+    };
+    let nadir_relative =
+        radial_nadir_body_relative(PROMOTE_WITNESS_LAT, PROMOTE_WITNESS_LON);
+    for _ in 0..4 {
+        host.note_camera_nadir(&planet, nadir_relative, Some(optics));
+    }
+    assert!(
+        host
+            .poll_frame(&planet, &queue, &textures, &mut frame, Some(optics))
+            .is_some(),
+        "promotion to physical primary 1"
+    );
+    assert_eq!(host.residency().bmng_primary_physical_layer(), 1);
+    let witness = host
+        .residency()
+        .current_layer0_upload()
+        .expect("resident z6 atlas")
+        .0
+        .pixels[0..4]
+        .to_vec();
+
+    let fresh = SceneTextures::minimal_with_array_layers(&device, &queue, 2);
+    assert_eq!(fresh.terrain_texture().depth_or_array_layers(), 2);
+    host.rebind_after_texture_swap(&queue, &fresh, &mut frame);
+    assert_eq!(frame.bmng_terrain_blend, pack_bmng_terrain_blend(0.0, 1));
+    assert_eq!(bmng_primary_physical_from_blend(frame.bmng_terrain_blend), 1);
+    assert_eq!(frame.bmng_terrain_secondary_bounds, [0.0; 4]);
+    assert_eq!(frame.terrain_tile, z6.terrain_tile);
+
+    let primary_texel = read_bmng_terrain_texel_rgba8(
+        &device,
+        &queue,
+        fresh.terrain_texture(),
+        1,
+        0,
+        0,
+    );
+    let inactive_texel = read_bmng_terrain_texel_rgba8(
+        &device,
+        &queue,
+        fresh.terrain_texture(),
+        0,
+        0,
+        0,
+    );
+    assert_eq!(&primary_texel, witness.as_slice(), "resident on layer 1");
+    assert_eq!(
+        inactive_texel,
+        [128, 128, 255, 255],
+        "fresh inactive layer keeps placeholder seed"
+    );
+    assert_ne!(primary_texel, inactive_texel);
+}
+
+#[test]
 fn native_cross_mid_band_note_interest_and_poll_frame_no_extra_decode() {
     if !native_bmng_cross_level_blend_active() {
         return;
@@ -1009,6 +1184,62 @@ fn render_hdr_witness(
         let y = (cy as i32 + dy).clamp(0, HEIGHT as i32 - 1) as u32;
         read_rgba16_center(device, queue, scene, x, y)
     })
+}
+
+fn read_bmng_terrain_texel_rgba8(
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    texture: &wgpu::Texture,
+    layer: u32,
+    x: u32,
+    y: u32,
+) -> [u8; 4] {
+    const TEXEL_BYTES: u32 = 4;
+    let bytes_per_row = TEXEL_BYTES
+        .div_ceil(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT)
+        * wgpu::COPY_BYTES_PER_ROW_ALIGNMENT;
+    let staging = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some("bmng-terrain-layer-readback"),
+        size: u64::from(bytes_per_row),
+        usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+        mapped_at_creation: false,
+    });
+    let mut encoder = device.create_command_encoder(&Default::default());
+    encoder.copy_texture_to_buffer(
+        wgpu::TexelCopyTextureInfo {
+            texture,
+            mip_level: 0,
+            origin: wgpu::Origin3d { x, y, z: layer },
+            aspect: wgpu::TextureAspect::All,
+        },
+        wgpu::TexelCopyBufferInfo {
+            buffer: &staging,
+            layout: wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(bytes_per_row),
+                rows_per_image: Some(1),
+            },
+        },
+        wgpu::Extent3d {
+            width: 1,
+            height: 1,
+            depth_or_array_layers: 1,
+        },
+    );
+    queue.submit([encoder.finish()]);
+    let (tx, rx) = std::sync::mpsc::channel();
+    staging
+        .slice(..)
+        .map_async(wgpu::MapMode::Read, move |result| {
+            let _ = tx.send(result);
+        });
+    device.poll(wgpu::Maintain::Wait);
+    rx.recv().unwrap().unwrap();
+    let bytes = staging.slice(..).get_mapped_range();
+    let out = [bytes[0], bytes[1], bytes[2], bytes[3]];
+    drop(bytes);
+    staging.unmap();
+    out
 }
 
 fn read_rgba16_center(

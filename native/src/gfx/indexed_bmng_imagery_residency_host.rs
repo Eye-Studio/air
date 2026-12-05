@@ -104,6 +104,32 @@ impl IndexedBmngImageryResidencyHost {
         frame.bmng_terrain_secondary_bounds = [0.0; 4];
     }
 
+    fn resident_bmng_physical_layer(&self, textures: &SceneTextures) -> u32 {
+        if textures.terrain_texture().depth_or_array_layers() >= 2
+            && native_bmng_cross_level_blend_active()
+        {
+            self.residency.bmng_primary_physical_layer().min(1)
+        } else {
+            BMNG_TERRAIN_ACTIVE_LAYER
+        }
+    }
+
+    fn publish_resident_atlas(
+        &self,
+        queue: &wgpu::Queue,
+        textures: &SceneTextures,
+        rgba: &CpuRgbaAtlas,
+    ) {
+        let layer = self.resident_bmng_physical_layer(textures);
+        if layer == BMNG_TERRAIN_ACTIVE_LAYER {
+            textures.publish_bmng_layer0(queue, rgba);
+        } else {
+            let _ = textures
+                .publish_bmng_layer(queue, layer, rgba)
+                .expect("resident atlas rebind");
+        }
+    }
+
     pub fn on_scene_changed(&mut self, scene: &ActiveScene) {
         self.residency.set_cross_level_blend_enabled(
             ShaderProfile::native_indexed_bmng_imagery(scene)
@@ -259,12 +285,12 @@ impl IndexedBmngImageryResidencyHost {
         frame: &mut FrameState,
     ) {
         if let Some((rgba, tile)) = self.residency.current_layer0_upload() {
-            textures.publish_bmng_layer0(queue, rgba);
+            self.publish_resident_atlas(queue, textures, rgba);
             frame.terrain_tile = tile;
         } else if let Some(tile) = self.residency.published_terrain_tile() {
             self.residency.restore_overview();
             if let Some((rgba, overview_tile)) = self.residency.current_layer0_upload() {
-                textures.publish_bmng_layer0(queue, rgba);
+                self.publish_resident_atlas(queue, textures, rgba);
                 frame.terrain_tile = overview_tile;
             } else {
                 frame.terrain_tile = tile;
