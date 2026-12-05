@@ -19,6 +19,19 @@ pub struct RegionalReliefQaPaths {
     pub payload: PathBuf,
 }
 
+/// Absolute directory of prebuilt `{x}-{y}-manifest.json` / `{x}-{y}-payload.bin` regional transfers.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RegionalReliefLocalPack {
+    pub directory: PathBuf,
+}
+
+pub fn regional_pack_tile_paths(directory: &Path, x: usize, y: usize) -> (PathBuf, PathBuf) {
+    (
+        directory.join(format!("{x}-{y}-manifest.json")),
+        directory.join(format!("{x}-{y}-payload.bin")),
+    )
+}
+
 /// Explicit dry-Earth relief graph; do not derive from `SceneRequirements::global_relief`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PlanetReliefGraph {
@@ -137,7 +150,12 @@ impl RegionalReliefQaState {
         let qa_paths = paths.clone();
         let (tx, rx) = mpsc::channel();
         thread::spawn(move || {
-            let _ = tx.send(read_bounded_and_decode(&manifest, &payload, body_radius));
+            let _ = tx.send(read_bounded_and_decode(
+                &manifest,
+                &payload,
+                body_radius,
+                None,
+            ));
         });
         *self = Self::Loading {
             paths: qa_paths,
@@ -186,15 +204,35 @@ impl RegionalReliefQaState {
     }
 }
 
-fn read_bounded_and_decode(
+pub(crate) fn read_bounded_and_decode(
     manifest_path: &Path,
     payload_path: &Path,
     body_radius: f64,
+    expected_tile: Option<(usize, usize)>,
 ) -> Result<Arc<RegionalFineReliefPacket>, String> {
     let manifest = read_bounded_file(manifest_path, MAX_MANIFEST_BYTES, "manifest")?;
     let payload =
         read_bounded_file(payload_path, max_regional_transfer_payload_bytes(), "payload")?;
-    RegionalFineReliefPacket::decode(&manifest, &payload, body_radius).map(Arc::new)
+    let packet = RegionalFineReliefPacket::decode(&manifest, &payload, body_radius)?;
+    if let Some((tile_x, tile_y)) = expected_tile {
+        let (actual_x, actual_y) = packet.region_tiles();
+        if actual_x != tile_x || actual_y != tile_y {
+            return Err(format!(
+                "regional relief pack tile address mismatch: expected ({tile_x},{tile_y}), manifest has ({actual_x},{actual_y})"
+            ));
+        }
+    }
+    Ok(Arc::new(packet))
+}
+
+pub fn read_regional_pack_tile(
+    pack: &RegionalReliefLocalPack,
+    tile_x: usize,
+    tile_y: usize,
+    body_radius: f64,
+) -> Result<Arc<RegionalFineReliefPacket>, String> {
+    let (manifest, payload) = regional_pack_tile_paths(&pack.directory, tile_x, tile_y);
+    read_bounded_and_decode(&manifest, &payload, body_radius, Some((tile_x, tile_y)))
 }
 
 fn read_bounded_file(path: &Path, max_bytes: usize, label: &str) -> Result<Vec<u8>, String> {
@@ -241,7 +279,7 @@ mod tests {
         let mut file = std::fs::File::create(&manifest).unwrap();
         file.write_all(&vec![b' '; MAX_MANIFEST_BYTES + 1]).unwrap();
         std::fs::write(&payload, []).unwrap();
-        let err = read_bounded_and_decode(&manifest, &payload, 6_371_000.25)
+        let err = read_bounded_and_decode(&manifest, &payload, 6_371_000.25, None)
             .err().expect("oversize manifest must be rejected");
         assert!(err.contains("byte bound"), "{err}");
         let _ = std::fs::remove_dir_all(dir);

@@ -349,6 +349,28 @@ impl GpuRenderer {
     /// the scene, terrain, Jolt, actors, or camera state. A future camera-owned ETOPO reader should
     /// call this when a decoded `RegionalFineReliefPacket` is ready; publication is automatic at the
     /// next frame boundary via `render`.
+    pub fn live_regional_v1_replacement_ready(&self) -> bool {
+        self.requested_warmup.profile == ShaderProfile::WorldDryRegionalRelief
+            && self.scene_buffers.regional_v1_live_replacement_active()
+    }
+
+    /// Best-effort staging for camera-driven QA reads; keeps the last admitted packet on transient errors.
+    pub fn try_stage_live_regional_v1_relief_packet(
+        &mut self,
+        scene: &ActiveScene,
+        packet: Arc<RegionalFineReliefPacket>,
+    ) {
+        match self.stage_live_regional_v1_relief_packet(scene, packet) {
+            Ok(()) => {}
+            Err(error)
+                if error.contains("already staged")
+                    || error.contains("requires WorldDryRegionalRelief") =>
+            {
+            }
+            Err(error) => log::debug!("Regional relief live stream staging deferred: {error}"),
+        }
+    }
+
     pub fn stage_live_regional_v1_relief_packet(
         &mut self,
         scene: &ActiveScene,
@@ -381,11 +403,13 @@ impl GpuRenderer {
         let Some(prepared) = self.pending_regional_v1_relief.take() else {
             return;
         };
-        if let Err(error) = self
-            .scene_buffers
-            .publish_prepared_global_relief(prepared)
-        {
-            log::warn!("Regional relief frame-boundary publication: {error}");
+        match self.scene_buffers.publish_prepared_global_relief(prepared) {
+            Ok(snapshot) => {
+                if let Some((x, y)) = snapshot.regional_tiles() {
+                    log::info!("Regional relief frame-boundary published: ({x},{y}) generation {}", snapshot.generation);
+                }
+            }
+            Err(error) => log::warn!("Regional relief frame-boundary publication: {error}"),
         }
     }
 

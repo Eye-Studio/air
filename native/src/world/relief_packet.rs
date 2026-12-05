@@ -377,6 +377,53 @@ impl RegionalFineReliefPacket {
     }
 }
 
+/// Immutable 2×2 fine relief address; mirrors `engine/terrain/fine-relief.mjs` `fineReliefPlan`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct FineReliefPlan {
+    pub x: usize,
+    pub y: usize,
+    pub tiles: [(usize, usize); 4],
+}
+
+/// Geographic degrees from absolute camera offset relative to the body center (not renderer-space f32).
+pub fn geographic_from_body_relative(relative_x: f64, relative_y: f64, relative_z: f64) -> Option<(f64, f64)> {
+    let rho_sq = relative_x
+        .mul_add(relative_x, relative_y.mul_add(relative_y, relative_z * relative_z));
+    if !rho_sq.is_finite() || rho_sq <= 0.0 {
+        return None;
+    }
+    let rho = rho_sq.sqrt();
+    let lat = (relative_y / rho).asin().to_degrees();
+    let lon = relative_x.atan2(relative_z).to_degrees();
+    if lat.is_finite() && lon.is_finite() && lat.abs() <= 90.0 {
+        Some((lat, lon))
+    } else {
+        None
+    }
+}
+
+/// Shared `fineReliefPlan` semantics; `None` at polar residency or invalid coordinates.
+pub fn fine_relief_plan(lat: f64, lon: f64) -> Option<FineReliefPlan> {
+    if !lat.is_finite() || lat.abs() > 90.0 || !lon.is_finite() {
+        return None;
+    }
+    if lat.abs() >= 84.5 {
+        return None;
+    }
+    let wrap_lon = ((lon % 360.0) + 360.0) % 360.0;
+    let x = (((wrap_lon + 180.0) / 5.0) - 0.5 + 72.0).rem_euclid(72.0) as usize;
+    let y = ((90.0 - lat) / 5.0 - 0.5)
+        .floor()
+        .clamp(1.0, 33.0) as usize;
+    let tiles = [
+        (x, y),
+        ((x + 1) % 72, y),
+        (x, y + 1),
+        ((x + 1) % 72, y + 1),
+    ];
+    Some(FineReliefPlan { x, y, tiles })
+}
+
 fn region_bounds(tile_x: usize, tile_y: usize) -> (f64, f64, f64, f64) {
     let south = 90.0 - (tile_y as f64 + 2.0) * 5.0;
     let north = 90.0 - tile_y as f64 * 5.0;
@@ -875,6 +922,49 @@ mod tests {
         let payload = encode(&words);
         assert!(payload.len() <= max_regional_transfer_payload_bytes());
         assert!(decode_regional(&manifest, &payload, RADIUS).is_ok());
+    }
+
+    #[test]
+    fn fine_relief_plan_matches_shared_js_boundary_cases() {
+        let a = fine_relief_plan(0.0, 180.0).expect("0,180");
+        let b = fine_relief_plan(0.0, -180.0).expect("0,-180");
+        assert_eq!(a, b);
+        let c = fine_relief_plan(20.0, 1.0).expect("20,1");
+        let d = fine_relief_plan(20.0, 721.0).expect("20,721");
+        assert_eq!(c, d);
+        assert_eq!(fine_relief_plan(90.0, 0.0), None);
+        assert_eq!(fine_relief_plan(-85.0, 0.0), None);
+        assert!(fine_relief_plan(f64::NAN, 0.0).is_none());
+        assert!(fine_relief_plan(91.0, 0.0).is_none());
+        assert!(fine_relief_plan(0.0, f64::INFINITY).is_none());
+        let plan = fine_relief_plan(46.5, 9.5).expect("mid-latitude");
+        assert_eq!(plan.tiles[0], (plan.x, plan.y));
+        assert_eq!(plan.tiles[1], ((plan.x + 1) % 72, plan.y));
+    }
+
+    #[test]
+    fn geographic_from_body_relative_inverts_orbit_radial_fixture() {
+        let lat_deg = 46.5_f64;
+        let lon_deg = 9.5_f64;
+        let lat = lat_deg.to_radians();
+        let lon = lon_deg.to_radians();
+        let distance = 6_371_000.0 + 12_000.0;
+        let x = distance * lat.cos() * lon.sin();
+        let y = distance * lat.sin();
+        let z = distance * lat.cos() * lon.cos();
+        let (out_lat, out_lon) =
+            geographic_from_body_relative(x, y, z).expect("finite body-relative sample");
+        assert!((out_lat - lat_deg).abs() < 1e-9, "{out_lat}");
+        assert!((out_lon - lon_deg).abs() < 1e-9, "{out_lon}");
+    }
+
+    #[test]
+    fn fine_relief_plan_rejects_renderer_space_subnormal_only() {
+        assert!(
+            geographic_from_body_relative(1.0, 0.0, 0.0).is_some(),
+            "absolute f64 offset from body center"
+        );
+        assert!(geographic_from_body_relative(f64::NAN, 0.0, 0.0).is_none());
     }
 
     #[test]

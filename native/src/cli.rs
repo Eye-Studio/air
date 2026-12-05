@@ -3,14 +3,15 @@
 //! Operator-facing only: no environment overrides and no browser/mobile path.
 
 use crate::scene::GameSceneKind;
-use crate::world::regional_relief::RegionalReliefQaPaths;
-use std::path::PathBuf;
+use crate::world::regional_relief::{RegionalReliefLocalPack, RegionalReliefQaPaths};
+use std::path::{Path, PathBuf};
 
 /// Parsed desktop launch options. Absent `--scene` keeps the normal scene menu.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct NativeLaunchArgs {
     pub scene: Option<GameSceneKind>,
     pub regional_relief_qa: Option<RegionalReliefQaPaths>,
+    pub regional_relief_pack: Option<RegionalReliefLocalPack>,
 }
 
 /// Parse argv tokens after the program name.
@@ -25,6 +26,7 @@ where
     let mut scene = None;
     let mut manifest = None;
     let mut payload = None;
+    let mut pack_dir = None;
     let mut iter = args.into_iter();
     while let Some(raw) = iter.next() {
         let arg = raw.as_ref();
@@ -51,10 +53,19 @@ where
             payload = Some(PathBuf::from(value.as_ref()));
         } else if let Some(value) = arg.strip_prefix("--regional-relief-payload=") {
             payload = Some(PathBuf::from(value));
+        } else if arg == "--regional-relief-pack-dir" {
+            let value = iter.next().ok_or_else(|| {
+                "Missing value for --regional-relief-pack-dir; expected an absolute directory path"
+                    .to_string()
+            })?;
+            pack_dir = Some(parse_pack_dir(value.as_ref())?);
+        } else if let Some(value) = arg.strip_prefix("--regional-relief-pack-dir=") {
+            pack_dir = Some(parse_pack_dir(value)?);
         } else {
             return Err(format!(
                 "Unknown argument {arg:?}; expected optional --scene <id>, \
-                 --regional-relief-manifest <path>, --regional-relief-payload <path>"
+                 --regional-relief-manifest <path>, --regional-relief-payload <path>, \
+                 --regional-relief-pack-dir <absolute-dir>"
             ));
         }
     }
@@ -72,7 +83,28 @@ where
     Ok(NativeLaunchArgs {
         scene,
         regional_relief_qa,
+        regional_relief_pack: pack_dir,
     })
+}
+
+fn parse_pack_dir(value: &str) -> Result<RegionalReliefLocalPack, String> {
+    if value.is_empty() {
+        return Err("Regional relief pack directory path must not be empty".into());
+    }
+    let directory = PathBuf::from(value);
+    if !directory.is_absolute() {
+        return Err(
+            "Regional relief pack directory must be an absolute path for explicit QA admission"
+                .into(),
+        );
+    }
+    if !Path::new(&directory).is_dir() {
+        return Err(format!(
+            "Regional relief pack directory is not a directory: {}",
+            directory.display()
+        ));
+    }
+    Ok(RegionalReliefLocalPack { directory })
 }
 
 fn parse_scene_value(value: &str) -> Result<GameSceneKind, String> {
@@ -110,6 +142,7 @@ mod tests {
             NativeLaunchArgs {
                 scene: None,
                 regional_relief_qa: None,
+                regional_relief_pack: None,
             }
         );
     }
@@ -121,6 +154,7 @@ mod tests {
             NativeLaunchArgs {
                 scene: Some(GameSceneKind::Orbit),
                 regional_relief_qa: None,
+                regional_relief_pack: None,
             }
         );
     }
@@ -141,6 +175,7 @@ mod tests {
                 NativeLaunchArgs {
                     scene: Some(kind),
                     regional_relief_qa: None,
+                    regional_relief_pack: None,
                 }
             );
             assert_eq!(GameSceneKind::from_stable_id(id), Some(kind));
@@ -181,6 +216,23 @@ mod tests {
             parse(&["--scene", "earth", "--scene=orbit"]).unwrap().scene,
             Some(GameSceneKind::Orbit)
         );
+    }
+
+    #[test]
+    fn regional_relief_pack_dir_requires_absolute_existing_directory() {
+        let temp = std::env::temp_dir();
+        let abs = temp.join("air-regional-cli-pack-dir");
+        let _ = std::fs::create_dir_all(&abs);
+        let parsed = parse(&[
+            "--regional-relief-pack-dir",
+            abs.to_str().unwrap(),
+        ])
+        .unwrap()
+        .regional_relief_pack
+        .unwrap();
+        assert_eq!(parsed.directory, abs);
+        assert!(parse(&["--regional-relief-pack-dir", "relative/pack"]).is_err());
+        let _ = std::fs::remove_dir_all(abs);
     }
 
     #[test]

@@ -14,6 +14,10 @@ pub(crate) struct ReliefSnapshot {
 }
 
 impl ReliefSnapshot {
+    pub(crate) fn regional_tiles(&self) -> Option<(usize, usize)> {
+        self.regional_packet.as_ref().map(|packet| packet.region_tiles())
+    }
+
     pub(crate) fn relief_source_capability(&self) -> Option<&'static str> {
         if self.packet.is_some() {
             Some("overview-v1")
