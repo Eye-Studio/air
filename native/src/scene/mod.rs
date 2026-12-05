@@ -2,7 +2,7 @@ use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 
 mod authoring;
 pub(crate) mod forest_authoring;
-mod earth;
+pub(crate) mod earth;
 mod lab_room;
 mod lake;
 pub mod orbit;

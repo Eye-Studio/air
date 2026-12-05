@@ -449,12 +449,136 @@ impl GamePlayer {
     pub fn jolt_authored_static_count(&self) -> usize {
         self.world.authored_static_count()
     }
+
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn replace_etopo_contact_terrain(
+        &mut self,
+        terrain: crate::physics::jolt::TerrainHeightfieldDesc,
+    ) -> Result<(), String> {
+        self.world.replace_terrain_in_place(terrain)
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub fn sphere_velocity_world(&self) -> Vec3 {
+        let v = self.world.sphere_state(0).velocity;
+        Vec3::new(v[0] as f64, v[1] as f64, v[2] as f64)
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn etopo_contact_support_gap(&self) -> Option<f64> {
+        let player = self.world.sphere_state(0);
+        self.world.terrain_support(player.position, RADIUS).map(|support| support.0)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     #[cfg(feature = "native-jolt")]
+    #[test]
+    fn etopo_contact_stream_two_overlap_handoff_preserves_body_state() {
+        use crate::scene::earth::etopo_contact_stream::{
+            apply_prepared_to_planet, prepare_patch, EtopoContactStream, PATCH_SPACING_M,
+        };
+        let scene = ActiveScene::Planet(crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap());
+        let mut player = GamePlayer::new(&scene).unwrap().unwrap();
+        let ActiveScene::Planet(mut planet) = scene else {
+            unreachable!()
+        };
+        let velocity_before = player.sphere_velocity_world();
+        let position_before = player.world.sphere_state(0).position;
+        let gap_before = player.world.terrain_support(position_before, RADIUS).unwrap().0;
+        let mut stream = EtopoContactStream::begin(&planet, 1).unwrap();
+        let shift = PATCH_SPACING_M * 10.0;
+        let focus = stream
+            .contact_center()
+            .add(crate::math::Vec3::new(shift, 0.0, 0.0));
+        let patch_a = prepare_patch(
+            1,
+            planet.body_center,
+            planet.render_origin,
+            focus,
+            planet.prepared_global_relief().unwrap().clone(),
+            None,
+        )
+        .unwrap();
+        stream.stage_test_patch(patch_a.clone(), false);
+        let handoff =
+            stream.take_publishable(focus).expect("first overlap publication");
+        let planet_scene = ActiveScene::Planet(planet);
+        player
+            .replace_etopo_contact_terrain(handoff.jolt.clone())
+            .unwrap();
+        let ActiveScene::Planet(mut planet) = planet_scene else {
+            unreachable!()
+        };
+        apply_prepared_to_planet(&mut planet, &handoff);
+        stream.acknowledge_publication(&handoff);
+        let focus_b = handoff
+            .contact_center
+            .add(crate::math::Vec3::new(shift * 0.5, 0.0, 0.0));
+        let patch_b = prepare_patch(
+            1,
+            planet.body_center,
+            planet.render_origin,
+            focus_b,
+            planet.prepared_global_relief().unwrap().clone(),
+            None,
+        )
+        .unwrap();
+        stream.stage_test_patch(patch_b.clone(), false);
+        let handoff_b = stream.take_publishable(focus_b).expect("second overlap");
+        let planet_scene = ActiveScene::Planet(planet);
+        player
+            .replace_etopo_contact_terrain(handoff_b.jolt.clone())
+            .unwrap();
+        let velocity_after = player.sphere_velocity_world();
+        assert!(
+            velocity_before.sub(velocity_after).length() < 0.05,
+            "overlap handoff must not reset velocity"
+        );
+        let pos = player.world.sphere_state(0).position;
+        let gap = player
+            .world
+            .terrain_support(crate::physics::jolt::Vec3f64::new(pos.x, pos.y, pos.z), RADIUS)
+            .unwrap()
+            .0;
+        assert!(pos.sub(position_before).length() < 1e-6);
+        assert!((gap - gap_before).abs() < 0.03, "gap changed from {gap_before} to {gap}");
+    }
+
+    #[test]
+    fn etopo_contact_walk_qa_log_records_fine_crossing_and_recenter() {
+        use crate::scene::earth::etopo_contact_stream::{
+            prepare_patch, EtopoContactStream, PATCH_SPACING_M,
+        };
+        let planet = crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap();
+        let mut stream = EtopoContactStream::begin(&planet, 1).unwrap();
+        let focus = stream
+            .contact_center()
+            .add(crate::math::Vec3::new(PATCH_SPACING_M * 12.0, 0.0, 0.0));
+        let patch = prepare_patch(
+            1,
+            planet.body_center,
+            planet.render_origin,
+            focus,
+            planet.prepared_global_relief().unwrap().clone(),
+            None,
+        )
+        .unwrap();
+        stream.stage_test_patch(patch.clone(), true);
+        let handoff = stream.take_publishable(focus).expect("candidate");
+        stream.acknowledge_publication(&handoff);
+        assert!(
+            stream
+                .qa_log
+                .iter()
+                .any(|line| line.contains("local recenter")),
+            "walk QA log must record recenter: {:?}",
+            stream.qa_log
+        );
+    }
+
     #[test]
     fn earth_site_player_uses_shared_terrain_packet_for_jolt() {
         let planet = crate::scene::PlanetScene::etopo_qa_spawn("23,179.999").unwrap();

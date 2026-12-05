@@ -25,7 +25,13 @@ radial shells then bisects local-up columns (≤32 cells, ≤1024 m). `pack_cont
 emits the same terrain ABI as authored DEM exports; pole/dateline vertex fixtures
 at translated f64 origins pass <0.005 m radial error. `jolt_heightfield` must
 agree with `ground_clearance` within 0.004 m on packed ETOPO and authored Planet/
-Forest/Lake packets. CPU-only: does not publish GPU storage or activate contacts.
+Forest/Lake packets. **Local patch vs global relief (desktop `--earth-site` only):**
+GPU keeps overview `world-dry-relief`; gameplay publishes at most one **local**
+v1 terrain packet for render+Jolt under a stable f64 patch origin while the player
+moves (`EtopoContactStream` in `native/src/scene/earth.rs`, wired from
+`native/src/lib.rs`). Optional ETOPO60 tile windows refine the contact mesh only;
+they do not select a global fine shader profile or change menu Earth/XR/Android
+scenes.
 
 Browser Orbit uses deferred overview admission under `regional-v1`; its
 camera-driven detail owner is separate from the actor collider. The host
@@ -306,3 +312,16 @@ assets are explicit skips, not passes. Broad coverage, poles, grazing/oblique LO
 nodata quality and cross-platform performance remain independent acceptance.
 Record implementation, invariants, reproducible evidence and limits via the
 feature-map knowledge contract; consult central decisions before repeating trials.
+
+## ETOPO desktop contact streaming anchor
+
+`--earth-site` native walks use streamed local DEM patches (`native/src/scene/earth.rs`)
+without retargeting the scene’s stable `render_origin` on each handoff. GPU packets encode
+patch origins relative to that anchor; physics contact center moves only after a staged
+GPU+Jolt publication succeeds. Global overview relief imagery stays coarse; fine tiles
+affect the local heightfield/Jolt lattice only. Public detail: `website/docs/mechanisms.md`.
+
+The contact lattice has 32 cells per side at 32 m spacing (1024 m span).
+Allow one background preparation per active stream; scene exit disconnects
+the receiver and does not join the worker on the frame thread. Publication
+revalidates against the current player rather than the worker's old focus.

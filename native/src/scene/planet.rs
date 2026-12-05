@@ -132,7 +132,11 @@ impl PlanetScene {
             None => build_etopo_contact_patch(&relief, center, focus, 32, 32.0)?,
         };
         let anchor = patch.origin;
-        let terrain = pack_contact_patch(&patch, anchor)?;
+        let render_origin = Vec3::new(anchor.x, anchor.y, anchor.z);
+        let terrain = pack_contact_patch(
+            &patch,
+            Vec3f64::new(render_origin.x, render_origin.y, render_origin.z),
+        )?;
         let center_height = f64::from(patch.heights[16 * 33 + 16]);
         let spawn_height = center_height + super::player_shape::RADIUS + 0.05;
         Ok(Self {
@@ -150,7 +154,7 @@ impl PlanetScene {
             }),
             ring: None,
             collider_roles: Vec::new(),
-            render_origin: Vec3::new(anchor.x, anchor.y, anchor.z),
+            render_origin,
             body_center: Vec3::new(center.x, center.y, center.z),
             body_radius: BODY_RADIUS,
             spheres: Vec::new(),
@@ -165,6 +169,20 @@ impl PlanetScene {
         &self,
     ) -> Option<&std::sync::Arc<crate::world::relief_packet::GlobalReliefPacket>> {
         self.terrain.as_ref()?.global_relief.as_ref()
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(crate) fn is_desktop_earth_site(&self) -> bool {
+        self.ring.is_none()
+            && self.forest.is_none()
+            && self.lake.is_none()
+            && !self.rocket
+            && self.boxes.is_empty()
+            && self
+                .terrain
+                .as_ref()
+                .and_then(|t| t.contact_center)
+                .is_some()
     }
 
     pub fn terrain_packet(&self) -> Option<&[f32]> {

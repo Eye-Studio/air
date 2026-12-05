@@ -65,6 +65,26 @@ pub struct SceneBuffers {
     global_relief: Option<ReliefSnapshot>,
 }
 
+#[cfg(feature = "native-jolt")]
+pub(super) struct PreparedTerrain {
+    buffer: wgpu::Buffer,
+    origins: Vec<SurfaceOrigin>,
+}
+
+fn checked_terrain_bytes(device: &wgpu::Device, data: &[f32]) -> Result<u64, String> {
+    if data.len() < terrain::HEADER_FLOATS || data.iter().any(|v| !v.is_finite()) {
+        return Err("Invalid terrain packet".into());
+    }
+    let _ = surface_packets::terrain_origins(data)?;
+    let bytes = std::mem::size_of_val(data) as u64;
+    if bytes > u64::from(device.limits().max_storage_buffer_binding_size)
+        || bytes > device.limits().max_buffer_size
+    {
+        return Err("Terrain packet exceeds device storage limits".into());
+    }
+    Ok(bytes)
+}
+
 fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
     let usage = wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST;
     let buffer = device.create_buffer(&wgpu::BufferDescriptor {
@@ -237,6 +257,30 @@ impl SceneBuffers {
         Ok(())
     }
 
+    /// Admission for enabled ETOPO/local contact publication (disabled sentinel rejected).
+    pub(crate) fn validate_terrain_packet(data: &[f32]) -> Result<(), String> {
+        let origins = surface_packets::terrain_origins(data)?;
+        if origins.is_empty() {
+            return Err("Terrain packet disabled".into());
+        }
+        Ok(())
+    }
+
+    fn write_terrain(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &[f32],
+        bytes: u64,
+        origins: Vec<SurfaceOrigin>,
+    ) {
+        if self.terrain_buffer.size() < bytes {
+            self.terrain_buffer = create_zeroed_storage(device, "terrain-patch-buffer", bytes);
+        }
+        queue.write_buffer(&self.terrain_buffer, 0, bytemuck::cast_slice(data));
+        self.terrain_origins = origins;
+    }
+
     pub fn upload_terrain(
         &mut self,
         device: &wgpu::Device,
@@ -244,17 +288,43 @@ impl SceneBuffers {
         data: &[f32],
     ) -> Result<(), String> {
         let origins = surface_packets::terrain_origins(data)?;
-        let bytes = std::mem::size_of_val(data) as u64;
-        if bytes > u64::from(device.limits().max_storage_buffer_binding_size)
-            || bytes > device.limits().max_buffer_size
-        {
-            return Err("Terrain packet exceeds device storage limits".into());
-        }
-        if self.terrain_buffer.size() < bytes {
-            self.terrain_buffer = create_zeroed_storage(device, "terrain-patch-buffer", bytes);
-        }
-        queue.write_buffer(&self.terrain_buffer, 0, bytemuck::cast_slice(data));
-        self.terrain_origins = origins;
+        let bytes = checked_terrain_bytes(device, data)?;
+        self.write_terrain(device, queue, data, bytes, origins);
+        Ok(())
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(super) fn stage_terrain(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &[f32],
+    ) -> Result<PreparedTerrain, String> {
+        Self::validate_terrain_packet(data)?;
+        let origins = surface_packets::terrain_origins(data)?;
+        let bytes = checked_terrain_bytes(device, data)?;
+        let buffer = create_zeroed_storage(device, "staged-terrain-patch-buffer", bytes);
+        queue.write_buffer(&buffer, 0, bytemuck::cast_slice(data));
+        Ok(PreparedTerrain { buffer, origins })
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub(super) fn publish_terrain(&mut self, terrain: PreparedTerrain) {
+        self.terrain_buffer = terrain.buffer;
+        self.terrain_origins = terrain.origins;
+    }
+
+    /// Stage GPU terrain, run infallible Jolt acceptance, then swap the live buffer.
+    #[cfg(feature = "native-jolt")]
+    pub(super) fn replace_contact_terrain_after(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        data: &[f32],
+        accept_contact: impl FnOnce() -> Result<(), String>,
+    ) -> Result<(), String> {
+        let staged = Self::stage_terrain(device, queue, data)?;
+        accept_contact()?;
+        self.publish_terrain(staged);
         Ok(())
     }
     pub fn terrain_enabled(&self) -> bool {
@@ -316,6 +386,19 @@ impl SceneBuffers {
             );
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod terrain_upload_tests {
+    use super::*;
+    use crate::scene::surface_packets::contract::terrain;
+
+    #[test]
+    fn disabled_terrain_header_upload_clears_live_origins() {
+        let disabled = [0.0_f32; terrain::HEADER_FLOATS];
+        assert!(surface_packets::terrain_origins(&disabled).unwrap().is_empty());
+        assert!(SceneBuffers::validate_terrain_packet(&disabled).is_err());
     }
 }
 

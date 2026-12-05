@@ -123,9 +123,18 @@ reuse terrain admission and f64 render-origin conversion. Tests:
 `packed_etopo_contact_round_trip_matches_jolt_lattice`,
 `embedded_etopo_contact_rest_matches_radial_relief_near_equator` (Jolt gap <0.01 m,
 radial residual <0.05 m). Authored Planet/Forest/Lake regression stays in
-`jolt_heightfield_matches_gpu_ground_clearance_on_authored_packets`. Open until
-wired: `JoltWorld::replace_terrain_in_place`, `AIR_QA_ETOPO_SITE` spawn, GPU
-`pack_contact_patch` probe, render publication transaction.
+`jolt_heightfield_matches_gpu_ground_clearance_on_authored_packets`. Desktop
+`--earth-site` only: `EtopoContactStream` (`native/src/scene/earth.rs`) prepares
+the next overlapping 32×32 m patch on `air-etopo-contact` (depth-1 queue), drops
+stale generations on menu/scene change, retains the published patch on
+prepare/validation/Jolt/GPU errors, and publishes one transaction that validates
+`SceneBuffers::validate_terrain_packet`, `jolt_heightfield` and live support before
+`JoltWorld::replace_terrain_in_place` plus `GpuRenderer::publish_earth_site_contact_patch`
+(no global fine-shader bind). Tests: `replace_terrain_in_place_preserves_dynamic_velocity`,
+`overlap_prepare_keeps_published_center_until_handoff`,
+`etopo_contact_stream_two_overlap_handoff_preserves_body_state`; opt-in walk log
+`AIR_NATIVE_ETOPO_CONTACT_WALK_QA=1`. Open: live coordinator walk crossing fine
+ETOPO60 tiles, XR/Android paths, runtime cargo/GPU acceptance.
 
 Native ordinary Orbit: docs/native-orbit-gameplay-2026-10-25.md. Shared Rust f64
 hollow-shell mesh, stable swept patches, typed Jolt5 MeshShape/LinearCast CCD;
@@ -235,3 +244,19 @@ large sphere radii separately: a fractional CCD tolerance is not a universal
 millimeter budget. Record collider construction separately from steady step cost.
 Cover floor/underside/wall/ceiling, body ordering, high speed, seams, translated
 worlds, variable dt, cleanup and feature-off identity.
+
+## Native ETOPO contact stream (desktop `--earth-site`)
+
+`EtopoContactStream` (`native/src/scene/earth.rs`) streams **local** 32-by-32-cell Jolt/GPU
+patches while overview relief stays on `world-dry-relief`. Pack `pack_contact_patch`
+against stable `PlanetScene.render_origin`; track `EarthTerrain.contact_center`
+separately. Publication order: CPU `validate_contact_publication` (clearance sample
+is `player_world - render_origin`, not geocentric) → `SceneBuffers::stage_terrain` →
+`JoltWorld::replace_terrain_in_place` → live GPU swap via `replace_contact_terrain_after`.
+No post-replacement Jolt rebase. Ack `contact_center`/`fine_key` only after success;
+`restore_unpublished` caps at three attempts. Disabled terrain header (zero origins)
+must remain uploadable for Orbit/Lab (`upload_terrain` via `terrain_origins`, not
+`validate_terrain_packet`). On Windows Vulkan/RTX 3060 Ti,
+`AIR_NATIVE_ETOPO_CONTACT_WALK_QA=1 gl-native --earth-site=47.4998,9.5`
+accepted two live handoffs with ETOPO60 loaded; the second reported a
+-0.0009 m support gap. This does not verify mobile devices or global fine rendering.

@@ -223,7 +223,7 @@ pub struct TerrainHeightfieldDesc {
 }
 
 impl TerrainHeightfieldDesc {
-    fn validate(&self) -> Result<(), String> {
+    pub(crate) fn validate(&self) -> Result<(), String> {
         let basis = [self.east, self.up, self.south].map(Vec3f64::from_array);
         if !self.origin.to_array().iter().all(|v| v.is_finite())
             || !(1..=512).contains(&self.cells)
@@ -1244,8 +1244,79 @@ impl JoltWorld {
         Ok(())
     }
 
+    fn remove_terrain_mesh(&mut self) {
+        self.static_bodies.retain(|slot| {
+            if matches!(slot.shape, BodyShape::Terrain) {
+                unsafe {
+                    JPC_BodyInterface_RemoveBody(self.body_interface, slot.id);
+                    JPC_BodyInterface_DestroyBody(self.body_interface, slot.id);
+                }
+                false
+            } else {
+                true
+            }
+        });
+    }
+
+    /// Swap the static terrain mesh without recooking dynamics or authored statics.
+    pub fn replace_terrain_in_place(&mut self, next: TerrainHeightfieldDesc) -> Result<(), String> {
+        next.validate()?;
+        let current = self.terrain.as_ref().ok_or("no resident terrain to replace")?;
+        if self.planet_ground_included {
+            return Err("cannot replace terrain while the planet fallback is active".into());
+        }
+        let slot_index = self.static_bodies.iter().position(|slot| matches!(slot.shape, BodyShape::Terrain))
+            .ok_or("terrain collider not resident")?;
+        let player_index = self.player_index.ok_or("terrain replacement requires a player")?;
+        if player_index >= self.dynamic_bodies.len() {
+            return Err("terrain replacement player is not resident".into());
+        }
+        const CONTACT_MARGIN: f64 = 0.05;
+        const PENETRATION_MARGIN: f64 = 0.01;
+        for (index, slot) in self.dynamic_bodies.iter().enumerate() {
+            let BodyShape::Sphere { radius } = slot.shape else {
+                return Err("unsupported dynamic body in terrain replacement".into());
+            };
+            let center = self.sphere_state(index).position;
+            let old_gap = current.support(center, f64::from(radius)).map(|support| support.0);
+            let new_gap = next.support(center, f64::from(radius)).map(|support| support.0);
+            if index == player_index && (old_gap.is_none() || new_gap.is_none()) {
+                return Err("terrain replacement does not cover the current player".into());
+            }
+            if let Some(old_gap) = old_gap.filter(|gap| *gap <= CONTACT_MARGIN) {
+                if !new_gap.is_some_and(|gap| (gap - old_gap).abs() <= CONTACT_MARGIN) {
+                    return Err("terrain replacement would displace a supporting contact".into());
+                }
+            }
+            if new_gap.is_some_and(|gap| gap < old_gap.unwrap_or(0.0).min(0.0) - PENETRATION_MARGIN) {
+                return Err("terrain replacement would penetrate a live body".into());
+            }
+        }
+        let next_slot = self.create_terrain_body(&next)?;
+        let previous_id = self.static_bodies[slot_index].id;
+        unsafe {
+            JPC_BodyInterface_AddBody(self.body_interface, next_slot.id, JPC_ACTIVATION_DONT_ACTIVATE);
+            JPC_BodyInterface_RemoveBody(self.body_interface, previous_id);
+            JPC_BodyInterface_DestroyBody(self.body_interface, previous_id);
+            JPC_PhysicsSystem_OptimizeBroadPhase(self.physics);
+        }
+        self.static_bodies[slot_index] = next_slot;
+        self.terrain = Some(next);
+        self.static_rebuild_count = self.static_rebuild_count.saturating_add(1);
+        Ok(())
+    }
+
     fn add_terrain_mesh(&mut self) -> Result<(), String> {
-        let (positions, indices) = self.terrain.as_ref().unwrap().mesh(self.anchor);
+        let slot = self.create_terrain_body(self.terrain.as_ref().unwrap())?;
+        unsafe {
+            JPC_BodyInterface_AddBody(self.body_interface, slot.id, JPC_ACTIVATION_DONT_ACTIVATE);
+        }
+        self.static_bodies.push(slot);
+        Ok(())
+    }
+
+    fn create_terrain_body(&self, terrain: &TerrainHeightfieldDesc) -> Result<BodySlot, String> {
+        let (positions, indices) = terrain.mesh(self.anchor);
         if positions.iter().any(|v| !v.is_finite()) {
             return Err("terrain vertices exceed local float range".into());
         }
@@ -1268,14 +1339,12 @@ impl JoltWorld {
                 return Err("CreateBody(terrain) failed".into());
             }
             let id = JPC_Body_GetID(body);
-            JPC_BodyInterface_AddBody(self.body_interface, id, JPC_ACTIVATION_DONT_ACTIVATE);
-            self.static_bodies.push(BodySlot {
+            Ok(BodySlot {
                 id,
                 shape: BodyShape::Terrain,
                 mass: 0.0,
-            });
+            })
         }
-        Ok(())
     }
 
     fn add_ring_shell_mesh(
@@ -2254,6 +2323,50 @@ mod tests {
             .is_none());
         assert!(world.terrain_support(Vec3f64::default(), -1.0).is_none());
         assert!(world.configure_terrain(None).is_ok());
+    }
+
+    #[test]
+    fn etopo_contact_swap_is_in_place_without_solver_rebase() {
+        let (mut world, scene) = terrain_world(2.0, -1.0, 9.81);
+        world.set_static_roles(&[]).unwrap();
+        for _ in 0..30 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        let anchor_before = world.anchor();
+        let body_before = world.static_bodies[0].id;
+        let player_before = world.sphere_state(0);
+        let support_before = world.terrain_support(player_before.position, 0.36).unwrap();
+        let mut alt = terrain_fixture();
+        alt.min_x += 8.0;
+        assert!(world.replace_terrain_in_place(alt).is_err());
+        assert_eq!(world.static_bodies[0].id, body_before);
+        assert_eq!(world.terrain_support(player_before.position, 0.36).unwrap().0, support_before.0);
+        let mut alt = terrain_fixture();
+        alt.min_x += 4.0;
+        world.replace_terrain_in_place(alt).unwrap();
+        assert_eq!(world.anchor().to_array(), anchor_before.to_array());
+    }
+
+    #[test]
+    fn replace_terrain_in_place_preserves_dynamic_velocity() {
+        let (mut world, scene) = terrain_world(2.0, -1.0, 9.81);
+        world.set_static_roles(&[]).unwrap();
+        for _ in 0..30 {
+            world.step_scene(&scene, 1.0 / 120.0, 1).unwrap();
+        }
+        let before = world.sphere_state(0);
+        let mut alt = terrain_fixture();
+        alt.min_x += 4.0;
+        alt.heights.iter_mut().for_each(|h| *h += 0.05);
+        world.replace_terrain_in_place(alt).unwrap();
+        let after = world.sphere_state(0);
+        assert!(
+            before.velocity.iter().zip(&after.velocity).all(|(a, b)| {
+                (f64::from(*a) - f64::from(*b)).abs() < 1e-4
+            }),
+            "velocity must survive terrain swap"
+        );
+        assert_eq!(world.dynamic_bodies.len(), 1);
     }
 
     #[test]

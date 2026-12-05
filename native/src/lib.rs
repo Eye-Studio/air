@@ -217,6 +217,12 @@ struct App {
     startup_earth_site: Option<String>,
     #[cfg(feature = "native-jolt")]
     earth_site_request: Option<std::sync::mpsc::Receiver<Result<scene::PlanetScene, String>>>,
+    #[cfg(feature = "native-jolt")]
+    etopo_contact_stream: Option<scene::earth::etopo_contact_stream::EtopoContactStream>,
+    #[cfg(feature = "native-jolt")]
+    etopo_stream_generation: u64,
+    #[cfg(feature = "native-jolt")]
+    etopo_qa_crossings_left: u8,
     bmng_descent_enabled: bool,
     bmng_descent_started: Option<Instant>,
     orbit_reentry_qa_frames: Option<u32>,
@@ -297,6 +303,12 @@ impl App {
             startup_earth_site: None,
             #[cfg(feature = "native-jolt")]
             earth_site_request: None,
+            #[cfg(feature = "native-jolt")]
+            etopo_contact_stream: None,
+            #[cfg(feature = "native-jolt")]
+            etopo_stream_generation: 0,
+            #[cfg(feature = "native-jolt")]
+            etopo_qa_crossings_left: 0,
             bmng_descent_enabled: cfg!(target_os = "windows")
                 && startup_scene == Some(GameSceneKind::Planet)
                 && std::env::var("AIR_NATIVE_BMNG_DESCENT_QA").as_deref() == Ok("1"),
@@ -398,6 +410,8 @@ impl App {
         #[cfg(feature = "native-jolt")]
         {
             self.earth_site_request = None;
+            self.etopo_stream_generation = self.etopo_stream_generation.saturating_add(1);
+            self.etopo_contact_stream = None;
         }
         self.input.reset_touch();
         let settings = scene.default_settings();
@@ -464,9 +478,105 @@ impl App {
             }
         }
         self.scene = Some(scene);
+        #[cfg(feature = "native-jolt")]
+        self.begin_etopo_contact_stream_if_needed();
         self.mode = AppMode::Playing;
         self.pending_scene = None;
         self.loading_started = None;
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn begin_etopo_contact_stream_if_needed(&mut self) {
+        let Some(ActiveScene::Planet(planet)) = self.scene.as_ref() else {
+            return;
+        };
+        if !planet.is_desktop_earth_site() {
+            return;
+        }
+        match scene::earth::etopo_contact_stream::EtopoContactStream::begin(
+            planet,
+            self.etopo_stream_generation,
+        ) {
+            Ok(stream) => {
+                self.etopo_contact_stream = Some(stream);
+                self.etopo_qa_crossings_left =
+                    if scene::earth::etopo_contact_stream::walk_qa_enabled() { 2 } else { 0 };
+            }
+            Err(error) => log::warn!("ETOPO contact stream disabled: {error}"),
+        }
+    }
+
+    #[cfg(feature = "native-jolt")]
+    fn poll_etopo_contact_stream(&mut self) {
+        let Some(stream) = self.etopo_contact_stream.as_mut() else {
+            return;
+        };
+        let scene_render_origin = match self.scene.as_ref() {
+            Some(ActiveScene::Planet(planet)) if planet.is_desktop_earth_site() => planet.render_origin,
+            _ => {
+                self.etopo_contact_stream = None;
+                return;
+            }
+        };
+        let Some(player_world) = self.player.as_ref().map(|player| player.position) else {
+            return;
+        };
+        stream.note_player_world(player_world);
+        if let Some(result) = stream.poll_ready() {
+            if let Err(error) = result {
+                log::warn!("ETOPO contact worker: {error}");
+            }
+        }
+        let Some(mut patch) = stream.take_publishable(player_world) else {
+            return;
+        };
+        let sample_local = player_world.sub(scene_render_origin);
+        if let Err(error) = scene::earth::etopo_contact_stream::validate_contact_publication(
+            &patch.packet,
+            patch.scene_render_origin,
+            &patch.jolt,
+            sample_local,
+        ) {
+            log::warn!("ETOPO contact publication rejected: {error}");
+            patch.publish_attempts = patch.publish_attempts.saturating_add(1);
+            stream.restore_unpublished(patch);
+            return;
+        }
+        let jolt = patch.jolt.clone();
+        let packet = patch.packet.clone();
+        let publish = |player: &mut player::gameplay::GamePlayer| {
+            player.replace_etopo_contact_terrain(jolt)
+        };
+        let published = if let Some(gpu) = self.gpu.as_mut() {
+            if let Some(player) = self.player.as_mut() {
+                gpu.replace_earth_site_contact_terrain(&packet, || publish(player))
+            } else {
+                Err("ETOPO contact publication requires live player".into())
+            }
+        } else {
+            Err("ETOPO contact publication requires GPU owner".into())
+        };
+        if let Err(error) = published {
+            log::warn!("ETOPO contact publication rejected: {error}");
+            patch.publish_attempts = patch.publish_attempts.saturating_add(1);
+            stream.restore_unpublished(patch);
+            return;
+        }
+        if let Some(ActiveScene::Planet(planet)) = self.scene.as_mut() {
+            scene::earth::etopo_contact_stream::apply_prepared_to_planet(planet, &patch);
+        }
+        stream.acknowledge_publication(&patch);
+        if self.etopo_qa_crossings_left > 0 {
+            let gap = self.player.as_ref().and_then(player::gameplay::GamePlayer::etopo_contact_support_gap);
+            if let Some(gap) = gap.filter(|gap| gap.abs() < 0.05) {
+                self.etopo_qa_crossings_left -= 1;
+                log::info!("ETOPO QA walk crossing {} accepted, support gap {:.4} m, fine={} key={:?}",
+                    2 - self.etopo_qa_crossings_left, gap, patch.fine_source, patch.fine_key);
+            } else {
+                self.etopo_qa_crossings_left = 0;
+                log::error!("ETOPO QA walk lost terrain support: {gap:?}");
+            }
+        }
     }
 
     fn poll_ray_warmup(&mut self) {
@@ -499,6 +609,11 @@ impl App {
         #[cfg(feature = "native-jolt")]
         {
             self.earth_site_request = None;
+            self.etopo_stream_generation = self.etopo_stream_generation.saturating_add(1);
+            if let Some(stream) = self.etopo_contact_stream.as_mut() {
+                stream.invalidate(self.etopo_stream_generation);
+            }
+            self.etopo_contact_stream = None;
         }
         self.input.release_pointer_lock();
     }
@@ -676,12 +791,16 @@ impl App {
                 }
                 if let Some(player) = &mut self.player {
                     let jump = self.input.take_jump();
+                    #[cfg(feature = "native-jolt")]
+                    let qa_walk = self.etopo_contact_stream.is_some() && self.etopo_qa_crossings_left > 0;
+                    #[cfg(not(feature = "native-jolt"))]
+                    let qa_walk = false;
                     if let Err(error) = player.advance(
                         frame_dt,
-                        self.camera.yaw,
-                        self.input.movement_axes(),
-                        input::key_shift(&self.input),
-                        self.camera.mode == camera::CameraMode::Ball && !self.settings_open,
+                        if qa_walk { 0.0 } else { self.camera.yaw },
+                        if qa_walk { [0.0, 1.0] } else { self.input.movement_axes() },
+                        qa_walk || input::key_shift(&self.input),
+                        qa_walk || (self.camera.mode == camera::CameraMode::Ball && !self.settings_open),
                         jump,
                     ) {
                         log::error!("Game physics step: {error}");
@@ -696,6 +815,8 @@ impl App {
                 }
                 let moved = self.camera.pos.sub(prev_pos);
                 self.last_speed = if dt > 0.0 { moved.length() / dt } else { 0.0 };
+                #[cfg(feature = "native-jolt")]
+                self.poll_etopo_contact_stream();
             }
             if self.gameplay_error.is_some() {
                 self.return_to_menu();

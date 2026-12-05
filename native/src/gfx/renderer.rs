@@ -1728,6 +1728,25 @@ impl GpuRenderer {
         self.ensure_render_size(settings);
     }
 
+    /// Frame-boundary ETOPO local patch: stage GPU, accept Jolt, then swap live terrain.
+    #[cfg(feature = "native-jolt")]
+    pub fn replace_earth_site_contact_terrain(
+        &mut self,
+        packet: &[f32],
+        accept_contact: impl FnOnce() -> Result<(), String>,
+    ) -> Result<(), String> {
+        self.scene_buffers.replace_contact_terrain_after(
+            &self.device,
+            &self.queue,
+            packet,
+            accept_contact,
+        )?;
+        self.post_camera_valid = false;
+        self.frame_targets.first_pass = true;
+        self.note_camera_moved();
+        Ok(())
+    }
+
     pub fn update_lake_weather(&mut self, scene: &ActiveScene) -> Result<(), String> {
         if let ActiveScene::Planet(p) = scene {
             if let Some(lake) = &p.lake {
