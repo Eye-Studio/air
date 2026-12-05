@@ -68,6 +68,35 @@ dependency-complete installer. The optional --require-static-crt gate rejects
 it; no unreviewed static-CRT build flags or research vendor patches were used.
 No EXE submission, signing, Defender/driver change or store upload occurred.
 
+## DXC pair staging runtime (2026-12-05, ecc9499b7)
+
+Docs-only receipt for already-pushed packaging at `ecc9499b7`; no new build or
+deploy in this worktree. Local QA: offline `cargo build --release` with
+`native-jolt` for `gl-native` completed in 2m57s. Packaging with
+`--orbit-jpeg-only` and an operator-supplied `--dxc-pair-dir` produced 28 hashed
+entries totaling 115698985 bytes (including `package-manifest.json` DXC hashes);
+`publicationReady` remained `false`. Inspected `GROUND.exe` SHA-256:
+`270f32c1c46170d1f40cd4a0d3c615624f8970e9ac36022ea9d5b1b20a5e1954`.
+
+Runtime on RTX 3060 Ti DX12 with ordinary `--scene=earth`: fresh process, no
+`AIR_DXC_DIRECTORY`, `WGPU_DX12_COMPILER`, or `AIR_RESOURCE_ROOT`. OS module
+inspection showed `dxcompiler.dll` and `dxil.dll` loaded from the exact staging
+directory next to `GROUND.exe` (manifest-recorded hashes only; not redistribution
+clearance). Shader checklist reported preview then canonical application at
+3659.777 ms and 14135.409 ms. This verifies packaged discovery/load and
+ordinary-earth warmup scheduling smoke, not clean-cache FPS, image parity, or
+that packaging works without an operator-supplied pair.
+
+A separate same fine Earth **offscreen synthetic** DX12 harness (driver cache
+not controlled, not the JPEG+DXC demo package closure) completed numerical
+acceptance with graph creation in 190.008 s under FXC vs 26.813 s under the
+explicit Windows SDK DXC pair.
+Per-stage bytecode compile there: directPrepare 58.344 s / 3.099 s and atmosphere
+60.540 s / 4.726 s. Do **not** compare those fine-scene timings directly to
+~14 s ordinary package checklist rows or infer a universal ~7× shipping compile
+win. QA teardown reclaimed about 1.5 GiB; an existing user install was untouched.
+VC runtime closure, store readiness, clean-machine launch, and visual gates
+remain open.
 
 ## Orbit PNG derivatives (normal Windows package)
 

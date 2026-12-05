@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+2026-12-05 air_platform (docs only): Windows DXC pair staging runtime evidence for
+pushed `ecc9499b7`. Local offline `native-jolt` release build 2m57s; package
+`--orbit-jpeg-only --dxc-pair-dir` staged 28 hashed entries / 115698985 bytes,
+`publicationReady:false`, `GROUND.exe` SHA-256
+`270f32c1c46170d1f40cd4a0d3c615624f8970e9ac36022ea9d5b1b20a5e1954`. RTX 3060 Ti
+DX12 ordinary `--scene=earth`, fresh process without `AIR_DXC_DIRECTORY`,
+`WGPU_DX12_COMPILER`, or `AIR_RESOURCE_ROOT`: OS module inspection loaded both
+packaged DLLs from the staging directory beside the executable; checklist
+preview/canonical application 3659.777/14135.409 ms. Not visual acceptance,
+FPS, or SDK-free packaging proof. Separate same fine Earth offscreen synthetic
+harness (cache uncontrolled): 190.008 s FXC vs 26.813 s DXC with numerical pass;
+bytecode directPrepare 58.344/3.099 s and atmosphere 60.540/4.726 s there — do
+not equate ordinary package ~14 s timings to fine scene or claim a 7× shipping
+compile guarantee. QA cleanup ~1.5 GiB; user app untouched. Open: redistribution,
+VC/store gates, clean-machine install, controlled cache A/B, whole-game visuals.
+
 2026-12-05 air_docs: native WorldCover opt-in QA flow documented at source QA
 `ebdce0361` (docs only, no build/GPU/publish here). Updated
 `website/docs/mechanisms.md` {#terrain-imagery}, `skills/air-geospatial/SKILL.md`,

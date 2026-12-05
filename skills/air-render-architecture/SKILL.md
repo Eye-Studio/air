@@ -441,6 +441,13 @@ explicit offline `dxcompiler.dll` + `dxil.dll` pair beside `GROUND.exe` via
 `--dxc-pair-dir` after PE x64 DLL validation; default/native `dxc_discovery`
 still prefers the executable directory first. Staging records hashes only,
 never SDK discovery or redistribution clearance; `publicationReady` stays false.
+2026-12-05 packaged proof (`ecc9499b7`, docs/windows-demo-package-2026-11-06.md):
+RTX 3060 Ti ordinary `--scene=earth`, env overrides unset — both DLLs loaded from
+the staged directory; preview/canonical application 3.66/14.14 s. Separate fine
+Earth offscreen synthetic harness (cache uncontrolled): 190.008 s FXC vs 26.813 s
+DXC numerical pass; bytecode directPrepare 58.344/3.099 s and atmosphere
+60.540/4.726 s there only — not a fine-vs-ordinary-package timing comparison and
+not a universal ~7× shipping guarantee.
 
 Ordinary Rocket composition: docs/native-rocket-gameplay-2026-10-26.md.
 SceneActors::Rocket loads exact mesh/SRGB mips/atlas instead of actor. Generic
