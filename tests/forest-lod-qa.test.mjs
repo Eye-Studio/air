@@ -4,10 +4,16 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createForestScene } from '../engine/game/forest-scene.mjs';
 import {
+  FOREST_AUTHORED_TILE_GRID_MID_EN,
+  FOREST_AUTHORED_TILE_PITCH_M,
   FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M,
+  FOREST_FAR_POSE_PRESET_IDS,
   FOREST_MATCHED_FAR_POSE_ENU,
   FOREST_MATCHED_FAR_POSE_UTC,
   FOREST_MATCHED_FAR_POSE_VERSION,
+  FOREST_MATCHED_MID_POSE_ENU,
+  FOREST_MATCHED_MID_POSE_TILE_PLAN_EXPECT,
+  FOREST_MATCHED_MID_POSE_VERSION,
   buildForestMatchedFarPose,
   captureForestFarPoseEvidence,
   forestQaEyeWorldFromEnu,
@@ -16,6 +22,18 @@ import {
   readRenderedCameraEvidence,
   resolveForestFarPoseQa,
 } from '../env/browser/forest-lod-qa.mjs';
+import {
+  createForestTileGridPlacements,
+  createForestTileSharedGeometry,
+  FOREST_TILE_LOD_HOST_MAX_RANGES,
+  planForestTileLodCommands,
+} from '../engine/render/forest-tile-lod.mjs';
+import {
+  buildForestLodHierarchy,
+  FOREST_LOD_QA_VARIANTS,
+} from '../engine/render/forest-lod.mjs';
+import { buildForestAggregateProxyAtlas } from '../engine/render/forest-aggregate-proxy.mjs';
+import { buildForestVoxelBrickAtlas } from '../engine/render/forest-voxel-bricks.mjs';
 
 const LOOPBACK = '127.0.0.1';
 const BASE_SEARCH = `?scene=forest&forestFarPoseQa=1&framePerf=1&worldTime=${encodeURIComponent(FOREST_MATCHED_FAR_POSE_UTC)}&autoIso=0`;
@@ -58,6 +76,7 @@ function authoredForestScene() {
     playerCollisionRadius: 0.36,
     playerGroundOffset: 0.89,
     sceneSeed: 42,
+    includeLodRepresentations: true,
   });
 }
 
@@ -72,14 +91,37 @@ test('resolveForestFarPoseQa admits loopback forest + framePerf + fixed worldTim
   const resolved = resolveForestFarPoseQa({ hostname: LOOPBACK, search: BASE_SEARCH });
   assert.equal(resolved.enabled, true);
   assert.equal(resolved.version, FOREST_MATCHED_FAR_POSE_VERSION);
+  assert.equal(resolved.presetId, FOREST_MATCHED_FAR_POSE_VERSION);
+  assert.deepEqual(resolved.enu, FOREST_MATCHED_FAR_POSE_ENU);
   assert.equal(resolved.utc, FOREST_MATCHED_FAR_POSE_UTC);
   const candidate = resolveForestFarPoseQa({
     hostname: LOOPBACK,
     search: `${BASE_SEARCH}&forestTiles=16&forestLod=tierCap`,
   });
   assert.equal(candidate.enabled, true);
+  assert.equal(candidate.presetId, FOREST_MATCHED_FAR_POSE_VERSION);
   assert.equal(candidate.lodPolicy.tileLod, '16');
   assert.equal(candidate.lodPolicy.forestLodVariant, 'tierCap');
+});
+
+test('forestFarPosePreset admits mid pose; boot witness far preset unchanged without param', () => {
+  assert.equal(FOREST_FAR_POSE_PRESET_IDS.length, 2);
+  const midSearch = `${BASE_SEARCH}&forestFarPosePreset=${FOREST_MATCHED_MID_POSE_VERSION}&forestTiles=16`;
+  const mid = resolveForestFarPoseQa({ hostname: LOOPBACK, search: midSearch });
+  assert.equal(mid.enabled, true);
+  assert.equal(mid.presetId, FOREST_MATCHED_MID_POSE_VERSION);
+  assert.deepEqual(mid.enu, FOREST_MATCHED_MID_POSE_ENU);
+  assert.equal(mid.lodPolicy.tileLod, '16');
+  const dup = resolveForestFarPoseQa({
+    hostname: LOOPBACK,
+    search: `${midSearch}&forestFarPosePreset=${FOREST_MATCHED_FAR_POSE_VERSION}`,
+  });
+  assert.equal(dup.enabled, false);
+  const unknown = resolveForestFarPoseQa({
+    hostname: LOOPBACK,
+    search: `${BASE_SEARCH}&forestFarPosePreset=forest-unknown-pose`,
+  });
+  assert.equal(unknown.enabled, false);
 });
 
 test('control vs candidate buildForestMatchedFarPose ENU identity (LOD policy does not move pose)', () => {
@@ -150,6 +192,92 @@ test('preset eye ENU is off authored patch; aim is on patch', () => {
   assert.equal(isForestEnuOnAuthoredPatch(eye.east, eye.north), false);
   assert.equal(isForestEnuOnAuthoredPatch(aim.east, aim.north), true);
   assert.equal(FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M, 120);
+});
+
+test('mid preset placement identity matches scale-gate pitch and grid centroid', () => {
+  assert.equal(FOREST_AUTHORED_TILE_PITCH_M, 197);
+  assert.equal(FOREST_AUTHORED_TILE_GRID_MID_EN, 295.5);
+  const { eye, aim } = FOREST_MATCHED_MID_POSE_ENU;
+  assert.equal(isForestEnuOnAuthoredPatch(eye.east, eye.north), false);
+  assert.equal(isForestEnuOnAuthoredPatch(aim.east, aim.north), true);
+  assert.equal(eye.up, 500);
+  assert.equal(aim.east, FOREST_AUTHORED_TILE_PITCH_M * 0.45);
+  assert.equal(eye.east, FOREST_AUTHORED_TILE_GRID_MID_EN);
+  const host = stubHostInputs();
+  const mid = buildForestMatchedFarPose({
+    ...host,
+    enu: FOREST_MATCHED_MID_POSE_ENU,
+    presetId: FOREST_MATCHED_MID_POSE_VERSION,
+  });
+  assert.equal(mid.presetId, FOREST_MATCHED_MID_POSE_VERSION);
+  assert.equal(mid.fovDeg, 70);
+  assert.equal(host.samples.length, 1);
+});
+
+test('mid preset CPU 16-tile plan expect (not WebGPU)', () => {
+  const scene = authoredForestScene();
+  const source = scene.forest;
+  const caps = FOREST_LOD_QA_VARIANTS.default;
+  const hierarchy = buildForestLodHierarchy({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+  });
+  const voxel = buildForestVoxelBrickAtlas(hierarchy, source);
+  const aggregate = buildForestAggregateProxyAtlas(hierarchy, source);
+  const shared = createForestTileSharedGeometry({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+    simplified: source.simplified,
+    voxelBricks: voxel.byNodeId,
+    aggregateProxies: aggregate.byNodeId,
+    voxelAtlasBytes: voxel.uploadBytes,
+    aggregateAtlasBytes: aggregate.uploadBytes,
+  });
+  const placements = createForestTileGridPlacements({
+    scale: 16,
+    pitchMeters: FOREST_AUTHORED_TILE_PITCH_M,
+    originEast: 0,
+    originNorth: 0,
+  });
+  const aspect = 632 / 352;
+  const f = 1 / Math.tan((70 * Math.PI / 180) * 0.5);
+  const eyeHeight = 500;
+  const view = new Float32Array([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, -eyeHeight, 1]);
+  const proj = new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, 20000 / (1 - 20000), -1,
+    0, 0, (20000 * 1) / (1 - 20000), 0,
+  ]);
+  const viewProjection = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0;
+    for (let k = 0; k < 4; k++) s += proj[k * 4 + r] * view[c * 4 + k];
+    viewProjection[c * 4 + r] = s;
+  }
+  const plan = planForestTileLodCommands({
+    shared,
+    tiles: placements.tiles,
+    cameraOrigin: {
+      east: FOREST_AUTHORED_TILE_GRID_MID_EN,
+      north: FOREST_AUTHORED_TILE_GRID_MID_EN,
+      up: 500,
+    },
+    viewProjection,
+    width: 632,
+    height: 352,
+    maxPixelError: caps.maxPixelError,
+    maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+    includeGrass: true,
+    conservativeViewAdmission: false,
+    selectorPath: 'prepared',
+  });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.stats.admittedTiles, FOREST_MATCHED_MID_POSE_TILE_PLAN_EXPECT.admittedTiles);
+  assert.equal(plan.stats.coveredTrees, FOREST_MATCHED_MID_POSE_TILE_PLAN_EXPECT.coveredTrees);
+  assert.equal(plan.stats.totalRuns, FOREST_MATCHED_MID_POSE_TILE_PLAN_EXPECT.totalRuns);
 });
 
 test('buildForestMatchedFarPose samples terrain only for on-patch aim', () => {

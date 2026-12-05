@@ -1,6 +1,8 @@
 const LOOPBACK = Object.freeze(['localhost', '127.0.0.1', '[::1]']);
 
 export const FOREST_MATCHED_FAR_POSE_VERSION = 'forest-matched-far-pose-v1';
+/** Optional oblique ~500 m witness; shares diagnostic clock with far preset. */
+export const FOREST_MATCHED_MID_POSE_VERSION = 'forest-matched-mid-pose-v1';
 /** Fixed daylight reference (pairs with diagnostic clock / lit-route UTC). */
 export const FOREST_MATCHED_FAR_POSE_UTC = '2026-11-14T13:00:00.000Z';
 
@@ -11,11 +13,68 @@ export const FOREST_MATCHED_FAR_POSE_UTC = '2026-11-14T13:00:00.000Z';
 /** Authored forest microterrain patch in `createForestGroundSpec` (metres). */
 export const FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M = 120;
 
+/** sceneSeed 42 tile pitch (`tools/forest-lod-scale-gate.mjs` / 16× grid). */
+export const FOREST_AUTHORED_TILE_PITCH_M = 197;
+/** 4×4 placement grid centroid east/north (metres). */
+export const FOREST_AUTHORED_TILE_GRID_MID_EN = ((4 - 1) * FOREST_AUTHORED_TILE_PITCH_M) / 2;
+
 export const FOREST_MATCHED_FAR_POSE_ENU = Object.freeze({
   eye: Object.freeze({ east: 486, north: 362, up: 2512 }),
   aim: Object.freeze({ east: 8, north: -14, up: 32 }),
   fovDeg: 52,
 });
+
+/**
+ * Oblique ~500 m framing over the 16× centroid; aim toward the near-narrow
+ * corner cluster (pitch×0.45). CPU 16-tile planner witness:
+ * `tools/forest-lod-scale-gate.mjs` `preparedMidAltitude500m` (nadir planner
+ * origin matches eye ENU; FOV matches gate viewport 70°).
+ */
+export const FOREST_MATCHED_MID_POSE_ENU = Object.freeze({
+  eye: Object.freeze({
+    east: FOREST_AUTHORED_TILE_GRID_MID_EN,
+    north: FOREST_AUTHORED_TILE_GRID_MID_EN,
+    up: 500,
+  }),
+  aim: Object.freeze({
+    east: FOREST_AUTHORED_TILE_PITCH_M * 0.45,
+    north: FOREST_AUTHORED_TILE_PITCH_M * 0.45,
+    up: 12,
+  }),
+  fovDeg: 70,
+});
+
+/** CPU selection expect (scale gate preparedMidAltitude500m); not a WebGPU claim. */
+export const FOREST_MATCHED_MID_POSE_TILE_PLAN_EXPECT = Object.freeze({
+  forestTiles: '16',
+  pitchMeters: FOREST_AUTHORED_TILE_PITCH_M,
+  eyeHeightMeters: 500,
+  admittedTiles: 16,
+  coveredTrees: 17408,
+  totalRuns: 22,
+  maxRanges: 32,
+  viewportFovDeg: 70,
+  source: 'tools/forest-lod-scale-gate.mjs prepared-mid-altitude-500m',
+});
+
+const FOREST_FAR_POSE_PRESET_CATALOG = Object.freeze({
+  [FOREST_MATCHED_FAR_POSE_VERSION]: Object.freeze({
+    presetId: FOREST_MATCHED_FAR_POSE_VERSION,
+    enu: FOREST_MATCHED_FAR_POSE_ENU,
+  }),
+  [FOREST_MATCHED_MID_POSE_VERSION]: Object.freeze({
+    presetId: FOREST_MATCHED_MID_POSE_VERSION,
+    enu: FOREST_MATCHED_MID_POSE_ENU,
+  }),
+});
+
+export const FOREST_FAR_POSE_PRESET_IDS = Object.freeze(
+  Object.keys(FOREST_FAR_POSE_PRESET_CATALOG),
+);
+
+export function resolveForestFarPosePresetCatalogEntry(presetId) {
+  return FOREST_FAR_POSE_PRESET_CATALOG[presetId] ?? null;
+}
 
 export function isForestEnuOnAuthoredPatch(east, north, halfExtent = FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M) {
   if (![east, north, halfExtent].every(Number.isFinite)) return false;
@@ -48,9 +107,18 @@ function parseFixedUtc(search) {
   return Object.freeze({ utc: text, timestampMs, paused: true });
 }
 
+function resolvePresetIdFromParams(params) {
+  const entries = params.getAll('forestFarPosePreset');
+  if (entries.length === 0) return FOREST_MATCHED_FAR_POSE_VERSION;
+  if (entries.length !== 1) return null;
+  const presetId = entries[0];
+  return resolveForestFarPosePresetCatalogEntry(presetId) ? presetId : null;
+}
+
 /**
  * Loopback-only matched far-pose QA (default OFF).
  * Requires framePerf=1 + fixed worldTime + scene=forest + forestFarPoseQa=1.
+ * Optional single `forestFarPosePreset` id (default far pose; invalid/duplicate ⇒ off).
  * Does not enable tile LOD or hierarchical LOD (those stay separate query knobs).
  */
 export function resolveForestFarPoseQa({ hostname, search } = {}) {
@@ -61,11 +129,16 @@ export function resolveForestFarPoseQa({ hostname, search } = {}) {
   if (params.getAll('framePerf').length !== 1 || params.get('framePerf') !== '1') return off();
   const clock = parseFixedUtc(search);
   if (!clock) return off();
+  const presetId = resolvePresetIdFromParams(params);
+  if (presetId == null) return off();
+  const presetEntry = resolveForestFarPosePresetCatalogEntry(presetId);
+  if (!presetEntry) return off();
   const autoIsoOff = params.getAll('autoIso').length === 1 && params.get('autoIso') === '0';
   return Object.freeze({
     enabled: true,
     version: FOREST_MATCHED_FAR_POSE_VERSION,
-    presetId: FOREST_MATCHED_FAR_POSE_VERSION,
+    presetId: presetEntry.presetId,
+    enu: presetEntry.enu,
     utc: clock.utc,
     clock,
     autoIsoOff,
@@ -104,6 +177,7 @@ export function buildForestMatchedFarPose({
   terrainOriginHeight,
   getBodyUp,
   enu = FOREST_MATCHED_FAR_POSE_ENU,
+  presetId = FOREST_MATCHED_FAR_POSE_VERSION,
   lodPolicy = null,
   terrainSampleWitness = null,
 } = {}) {
@@ -125,7 +199,7 @@ export function buildForestMatchedFarPose({
   let right = normalize3(cross3(upHint, forward));
   let up = normalize3(cross3(forward, right));
   return Object.freeze({
-    presetId: FOREST_MATCHED_FAR_POSE_VERSION,
+    presetId,
     enu: Object.freeze({
       eye: Object.freeze({ ...enu.eye }),
       aim: Object.freeze({ ...enu.aim }),
@@ -183,6 +257,12 @@ function coverageWitnessRow(row) {
   };
 }
 
+function catalogEnuForPreset(presetId) {
+  const entry = resolveForestFarPosePresetCatalogEntry(presetId);
+  if (!entry) throw RangeError('Unknown forest far-pose preset for evidence');
+  return entry.enu;
+}
+
 /**
  * In-page evidence read after the host stabilizes the free camera.
  * Uses actual rendered eye/forward/FOV from getRenderedCamera — not pose names or href tier flags.
@@ -207,12 +287,14 @@ export function captureForestFarPoseEvidence(args = {}, globals = globalThis) {
     : [...(sampleExport.samples ?? [])];
   const sampleStats = quantilesFromSamples(sampleValues);
   const gpuFrame = snapshot.gpuFrame ?? null;
+  const presetId = args.presetId ?? FOREST_MATCHED_FAR_POSE_VERSION;
+  const presetENU = catalogEnuForPreset(presetId);
   return Object.freeze({
     ok: true,
     version: FOREST_MATCHED_FAR_POSE_VERSION,
-    presetId: FOREST_MATCHED_FAR_POSE_VERSION,
+    presetId,
     renderedCamera: rendered,
-    presetENU: FOREST_MATCHED_FAR_POSE_ENU,
+    presetENU,
     href: String(globals.location?.href ?? ''),
     frame: Object.freeze({
       gpuFrame: gpuFrame ? Object.freeze({ ...gpuFrame }) : null,
@@ -258,6 +340,8 @@ export function installForestFarPoseQa({
       dispose() {},
     });
   }
+  const presetId = preset.presetId ?? FOREST_MATCHED_FAR_POSE_VERSION;
+  const enu = preset.enu ?? catalogEnuForPreset(presetId);
   let pose;
   try {
     pose = buildForestMatchedFarPose({
@@ -265,7 +349,8 @@ export function installForestFarPoseQa({
       patchLocalToWorld,
       terrainOriginHeight,
       getBodyUp,
-      enu: FOREST_MATCHED_FAR_POSE_ENU,
+      enu,
+      presetId,
       lodPolicy: { forestTileLodActive: forestTileLodActive === true },
     });
   } catch (error) {
@@ -300,6 +385,7 @@ export function installForestFarPoseQa({
     globalThis.__airForestFarPoseQaInjectFreeEye = inject;
     globalThis.captureForestFarPoseEvidence = (extra = {}) => captureForestFarPoseEvidence({
       getRenderedCamera,
+      presetId,
       lodPolicy: preset.lodPolicy ?? null,
       ...extra,
     }, globalThis);
@@ -343,9 +429,16 @@ export function installForestFarPoseQa({
 
 const api = Object.freeze({
   FOREST_MATCHED_FAR_POSE_VERSION,
+  FOREST_MATCHED_MID_POSE_VERSION,
   FOREST_MATCHED_FAR_POSE_UTC,
   FOREST_MATCHED_FAR_POSE_ENU,
+  FOREST_MATCHED_MID_POSE_ENU,
+  FOREST_MATCHED_MID_POSE_TILE_PLAN_EXPECT,
+  FOREST_AUTHORED_TILE_PITCH_M,
+  FOREST_AUTHORED_TILE_GRID_MID_EN,
   FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M,
+  FOREST_FAR_POSE_PRESET_IDS,
+  resolveForestFarPosePresetCatalogEntry,
   isForestEnuOnAuthoredPatch,
   forestQaEyeWorldFromEnu,
   resolveFarPose: resolveForestFarPoseQa,

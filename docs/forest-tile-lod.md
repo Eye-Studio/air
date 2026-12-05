@@ -51,21 +51,37 @@ Opt-in only on loopback when **all** are present: `scene=forest`,
 `autoIso=0`. Does **not** enable `forestTiles` or `forestLod`; ordinary boot
 without the flag is unchanged.
 
-The preset `forest-matched-far-pose-v1` keeps fixed ENU in
-`FOREST_MATCHED_FAR_POSE_ENU`. The far **eye** is off the authored
-±`FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M` (120 m) microterrain patch, so QA
-places the eye with `patch.localToWorld` from the forest anchor frame using
-origin-patch height + ENU `up` — **no** `localSurfacePoint` / `sampleHeight` at
-off-patch east/north. The **aim** stays on-patch and is the only terrain sample
-used to build forward/right/up. Host install fails closed (`ok:false` +
-console warn) if pose construction fails; scene boot continues. Control vs
-candidate pairs differ only by LOD query knobs, not pose:
+Named presets (loopback, optional single `forestFarPosePreset`; omitted ⇒ far
+boot witness; invalid/duplicate param ⇒ QA off):
+
+| Preset id | Role | ENU source |
+| --- | --- | --- |
+| `forest-matched-far-pose-v1` (default) | 2.51 km far witness (dark fog band; unchanged boot) | `FOREST_MATCHED_FAR_POSE_ENU` |
+| `forest-matched-mid-pose-v1` | ~500 m oblique mid over 16× centroid | `FOREST_MATCHED_MID_POSE_ENU` (`pitch` 197 m, grid mid 295.5 m, FOV 70°) |
+
+Each preset keeps a fixed ENU. The **eye** is off the authored
+±`FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M` (120 m) microterrain patch for both
+witnesses, so QA places the eye with `patch.localToWorld` from the forest anchor
+frame using origin-patch height + ENU `up` — **no** `localSurfacePoint` /
+`sampleHeight` at off-patch east/north. The **aim** stays on-patch and is the
+only terrain sample used to build forward/right/up. Host install fails closed
+(`ok:false` + console warn) if pose construction fails; scene boot continues.
+Control vs candidate pairs differ only by LOD query knobs, not pose. Mid preset
+**expected** CPU 16-tile planner totals (17408 trees / 22 runs / 32-range cap)
+match `tools/forest-lod-scale-gate.mjs` `preparedMidAltitude500m`; browser
+WebGPU submission is a separate gate.
 
 | Arm | Example loopback URL |
 | --- | --- |
 | Control (full mesh, no tile LOD) | `/ground/?scene=forest&forestFarPoseQa=1&framePerf=1&gpuPassPerf=1&worldTime=2026-11-14T13:00:00.000Z&autoIso=0` |
-| Candidate (16-tile QA) | same + `&forestTiles=16` |
-| Optional tier caps | add `&forestLod=tierCap` on either arm; camera unchanged |
+| Far witness (default preset) | same |
+| Mid oblique ~500 m | same + `&forestFarPosePreset=forest-matched-mid-pose-v1` |
+| Candidate (16-tile QA) | add `&forestTiles=16` on any preset row |
+| Optional tier caps | add `&forestLod=tierCap`; camera unchanged |
+
+Forest scene uses the authored microterrain patch only (no planetary global
+relief requirement for this QA). No arbitrary camera coordinates via URL beyond
+the named preset ids.
 
 After GPU timestamps settle, call `captureForestFarPoseEvidence()` in-page (or
 `page.evaluate` with host `getRenderedCamera`). Evidence records **rendered**
@@ -77,9 +93,25 @@ inferred from pose name or query alone. CDP hosts may use
 
 CPU: `node --test tests/forest-lod-qa.test.mjs`.
 
-**Unresolved live WebGPU gates:** visual tree framing, warmed FPS, multi-tile
-lit/Sun parity, native parity, and deploy — this batch is source + CPU tests
-only (no browser/CI run here).
+**Raw-source browser recipe (coordinator-owned WebGPU; not run in this worktree)**
+
+1. Build/serve the existing staged `ground` bundle (same as prior forest A/B).
+2. Loopback URL: base rows above; mid arm adds
+   `forestFarPosePreset=forest-matched-mid-pose-v1`; 16-tile candidate adds
+   `forestTiles=16`; keep `forestLod` / `forestTiles` independent of preset.
+3. Require `framePerf=1`, fixed `worldTime=2026-11-14T13:00:00.000Z`, `autoIso=0`;
+   reuse one FramePerf session (no second owner).
+4. After pose install, call `captureForestFarPoseEvidence()` once GPU timestamps
+   settle; compare **rendered** camera vs href tier, not preset name alone.
+5. Local Jolt WASM compatibility (authored forest contacts, no geo pack):
+   `node --test tests/forest-physics.test.mjs` (`jolt-physics` 1.1.0). Native
+   capacity/contacts: `docs/forest-tile-lod.md` Native forest collision gate
+   (`cargo test` filters `capacity_budget`, `real_shared_forest_player_keeps_trunks`,
+   `--features native-jolt`, `--offline`).
+
+**Unresolved live WebGPU gates:** mid oblique tree readability, warmed FPS,
+multi-tile lit/Sun parity, native parity, and deploy — this batch is source +
+CPU tests only (no browser/build/network run here).
 
 `createForestWorld` keeps **one** upload set (high / simplified / voxel /
 aggregate). When `forestTileLod.enabled`, ownership stays in
