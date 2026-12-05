@@ -44,8 +44,11 @@ use crate::scene::{ActiveScene, GameSceneKind, SceneGpuData};
 #[derive(Default)]
 struct OrbitWindowPresentCadence {
     scene_activation: u64,
+    /// Last `load_scene` was `GameSceneKind::Orbit` (not Earth/Rocket sharing WorldDryRelief).
+    orbit_window_scene: bool,
     first_base_logged: bool,
     warmup_started: Option<std::time::Instant>,
+    window_attach_logged: [bool; 3],
     previous_present: Option<std::time::Instant>,
     gap: OrbitOptionalPresentGapTrack,
 }
@@ -610,10 +613,41 @@ impl GpuRenderer {
     }
 
     fn reset_orbit_window_present_cadence(&mut self, scene_activation: u64) {
+        let orbit_window_scene = self.orbit_window_present_cadence.orbit_window_scene;
         self.orbit_window_present_cadence = OrbitWindowPresentCadence {
             scene_activation,
+            orbit_window_scene,
             ..OrbitWindowPresentCadence::default()
         };
+    }
+
+    fn orbit_window_optional_attach_profile_active(&self) -> bool {
+        self.frame_profile.is_some()
+            && self.has_window_surface()
+            && self.orbit_window_present_cadence.orbit_window_scene
+    }
+
+    fn maybe_log_orbit_window_optional_attach_elapsed(&mut self, kind: OptionalKind) {
+        let slot = match kind {
+            OptionalKind::Reflections => 0,
+            OptionalKind::Glass => 1,
+            OptionalKind::Specular => 2,
+            _ => return,
+        };
+        if !self.orbit_window_optional_attach_profile_active() {
+            return;
+        }
+        if self.orbit_window_present_cadence.window_attach_logged[slot] {
+            return;
+        }
+        let Some(warmup_start) = self.orbit_window_present_cadence.warmup_started else {
+            return;
+        };
+        self.orbit_window_present_cadence.window_attach_logged[slot] = true;
+        let since_ms = (std::time::Instant::now() - warmup_start).as_secs_f64() * 1000.0;
+        log::info!(
+            "frame-profile orbit CPU present-cadence graph-attach {kind:?} window-attach-ms={since_ms:.3} since-warmup-start (not display FPS)"
+        );
     }
 
     fn note_orbit_optional_glass_specular_worker_started(&mut self, kind: OptionalKind) {
@@ -1207,6 +1241,7 @@ impl GpuRenderer {
                                 self.graph_targets = None;
                                 self.post_camera_valid = false;
                                 self.frame_targets.first_pass = true;
+                                self.maybe_log_orbit_window_optional_attach_elapsed(kind);
                             }
                         }
                     }
@@ -1407,7 +1442,11 @@ impl GpuRenderer {
         if cached_kind == Some(kind) && profile == ShaderProfile::WorldDryRelief {
             if let Some(passes) = self.cached_relief_reflections.take() {
                 let graph = self.graph.as_mut().expect("reflection cache needs an active graph");
+                let revision_before = graph.revision();
                 graph.attach(passes);
+                if graph.revision() > revision_before {
+                    self.maybe_log_orbit_window_optional_attach_elapsed(kind);
+                }
                 for id in ["glass", "specular"] {
                     if (id == "glass" && !profile.primary_transmission())
                         || (id == "specular" && kind == OptionalKind::Glass)
@@ -1679,6 +1718,8 @@ impl GpuRenderer {
             planet_relief_qa,
             staged_planet_relief,
         )?;
+        self.orbit_window_present_cadence.orbit_window_scene =
+            scene_kind == GameSceneKind::Orbit;
         if self.indexed_bmng_imagery_residency.env_session_active() {
             self.frame_state.terrain_tile = [0.0; 4];
         }
