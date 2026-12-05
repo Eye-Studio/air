@@ -12,10 +12,15 @@
 //! Opt-in deterministic motion / residency / timing extension (same shader scene and host):
 //! ```text
 //! set AIR_QA_WORLDCOVER_MOTION=1
+//! set AIR_FRAME_PROFILE=1
+//! set AIR_FRAME_PROFILE_DIRECT=1
 //! ```
-//! Records bounded CPU capture vs encode+submit separately from GPU encoder timestamps when the
-//! adapter exposes them; reports p50/p95 over warmed stationary and motion windows and publication
-//! counts. Timing loops avoid per-frame readback. Not interactive FPS.
+//! Records bounded CPU capture vs encode+submit separately from `FrameProfile` GPU intervals
+//! (`encode_profiled`) when timestamp queries are enabled; reports p50/p95 for stationary holds at
+//! each of the five contact east offsets vs traversing the same poses with zero tile publications.
+//! When in-pass timestamps are supported, also reports Direct prepare/local/solar-visibility/
+//! solar-lighting/compose medians and p95 per pose. One submit per frame after shared-buffer rebase;
+//! batch-drains profile readbacks after each window. Not interactive FPS.
 
 use crate::constants::BODY_RADIUS;
 use crate::gfx::{
@@ -496,10 +501,15 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
     );
     let mut required_features = ProTransportPass::required_features();
     if motion_qa {
+        std::env::set_var("AIR_FRAME_PROFILE", "1");
+        std::env::set_var("AIR_FRAME_PROFILE_DIRECT", "1");
         required_features |= wgpu::Features::TIMESTAMP_QUERY
-            | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS;
+            | wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS
+            | crate::gfx::frame_profile::optional_features(adapter.features());
         assert!(
-            adapter.features().contains(required_features),
+            adapter.features().contains(
+                wgpu::Features::TIMESTAMP_QUERY.union(wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS)
+            ),
             "AIR_QA_WORLDCOVER_MOTION requires GPU timestamp queries on the adapter"
         );
     }
@@ -819,14 +829,36 @@ fn native_publication_worldcover_etopo_z12_primary_witness() {
 }
 
 #[cfg(feature = "native-jolt")]
+const MOTION_GPU_PASS_TRACE: usize = 0;
+#[cfg(feature = "native-jolt")]
+const MOTION_GPU_PASS_DIRECT: usize = 1;
+#[cfg(feature = "native-jolt")]
+const MOTION_GPU_PASS_ATMOSPHERE: usize = 6;
+
+#[cfg(feature = "native-jolt")]
 #[derive(Clone, Debug, Default)]
 struct MotionTimingReport {
-    label: &'static str,
+    label: String,
     sample_frames: u32,
     publication_count: u32,
     cpu_capture_ms: Vec<f64>,
     cpu_encode_submit_ms: Vec<f64>,
-    gpu_ms: Vec<f64>,
+    gpu_total_ms: Vec<f64>,
+    gpu_trace_ms: Vec<f64>,
+    gpu_direct_ms: Vec<f64>,
+    gpu_atmosphere_ms: Vec<f64>,
+    direct_prepare_ms: Vec<f64>,
+    direct_local_ms: Vec<f64>,
+    direct_solar_visibility_ms: Vec<f64>,
+    direct_solar_lighting_ms: Vec<f64>,
+    direct_compose_ms: Vec<f64>,
+}
+
+#[cfg(feature = "native-jolt")]
+#[derive(Clone, Copy, Debug)]
+enum MotionTimingMode {
+    StationaryAtPose(usize),
+    Traverse,
 }
 
 #[cfg(feature = "native-jolt")]
@@ -892,9 +924,9 @@ fn shift_scene_upload(
 }
 
 #[cfg(feature = "native-jolt")]
-fn finish_motion_timing_report(report: &MotionTimingReport) {
+fn finish_motion_timing_report(report: &MotionTimingReport, direct_stages_supported: bool) {
     println!(
-        "WorldCover motion timing {}: samples={} publications={} cpu_capture_p50_ms={:.3} cpu_capture_p95_ms={:.3} cpu_encode_submit_p50_ms={:.3} cpu_encode_submit_p95_ms={:.3} gpu_p50_ms={:.3} gpu_p95_ms={:.3}",
+        "WorldCover motion timing {}: samples={} publications={} cpu_capture_p50_ms={:.3} cpu_capture_p95_ms={:.3} cpu_encode_submit_p50_ms={:.3} cpu_encode_submit_p95_ms={:.3} gpu_total_p50_ms={:.3} gpu_total_p95_ms={:.3} gpu_trace_p50_ms={:.3} gpu_trace_p95_ms={:.3} gpu_direct_p50_ms={:.3} gpu_direct_p95_ms={:.3} gpu_atmosphere_p50_ms={:.3} gpu_atmosphere_p95_ms={:.3}",
         report.label,
         report.sample_frames,
         report.publication_count,
@@ -902,9 +934,90 @@ fn finish_motion_timing_report(report: &MotionTimingReport) {
         percentile_ms(report.cpu_capture_ms.clone(), 0.95),
         percentile_ms(report.cpu_encode_submit_ms.clone(), 0.5),
         percentile_ms(report.cpu_encode_submit_ms.clone(), 0.95),
-        percentile_ms(report.gpu_ms.clone(), 0.5),
-        percentile_ms(report.gpu_ms.clone(), 0.95),
+        percentile_ms(report.gpu_total_ms.clone(), 0.5),
+        percentile_ms(report.gpu_total_ms.clone(), 0.95),
+        percentile_ms(report.gpu_trace_ms.clone(), 0.5),
+        percentile_ms(report.gpu_trace_ms.clone(), 0.95),
+        percentile_ms(report.gpu_direct_ms.clone(), 0.5),
+        percentile_ms(report.gpu_direct_ms.clone(), 0.95),
+        percentile_ms(report.gpu_atmosphere_ms.clone(), 0.5),
+        percentile_ms(report.gpu_atmosphere_ms.clone(), 0.95),
     );
+    if direct_stages_supported {
+        println!(
+            "WorldCover motion direct stages {}: prepare_p50_ms={:.3} prepare_p95_ms={:.3} local_p50_ms={:.3} local_p95_ms={:.3} solar_visibility_p50_ms={:.3} solar_visibility_p95_ms={:.3} solar_lighting_p50_ms={:.3} solar_lighting_p95_ms={:.3} compose_p50_ms={:.3} compose_p95_ms={:.3}",
+            report.label,
+            percentile_ms(report.direct_prepare_ms.clone(), 0.5),
+            percentile_ms(report.direct_prepare_ms.clone(), 0.95),
+            percentile_ms(report.direct_local_ms.clone(), 0.5),
+            percentile_ms(report.direct_local_ms.clone(), 0.95),
+            percentile_ms(report.direct_solar_visibility_ms.clone(), 0.5),
+            percentile_ms(report.direct_solar_visibility_ms.clone(), 0.95),
+            percentile_ms(report.direct_solar_lighting_ms.clone(), 0.5),
+            percentile_ms(report.direct_solar_lighting_ms.clone(), 0.95),
+            percentile_ms(report.direct_compose_ms.clone(), 0.5),
+            percentile_ms(report.direct_compose_ms.clone(), 0.95),
+        );
+    } else {
+        println!(
+            "WorldCover motion direct stages {}: unavailable (inside-pass GPU timestamps not enabled on this device)",
+            report.label
+        );
+    }
+}
+
+#[cfg(feature = "native-jolt")]
+fn motion_profile_drain_batch(
+    profile: &mut crate::gfx::frame_profile::FrameProfile,
+    device: &wgpu::Device,
+    expected: usize,
+) -> Vec<([f64; 11], Option<[f64; 6]>)> {
+    let mut out = Vec::with_capacity(expected);
+    for _ in 0..expected.saturating_mul(64) {
+        if out.len() >= expected {
+            break;
+        }
+        if let Some(intervals) = profile.poll_ready_gpu_intervals(device) {
+            out.push(intervals);
+            continue;
+        }
+        device.poll(wgpu::Maintain::Wait);
+    }
+    assert_eq!(
+        out.len(),
+        expected,
+        "motion profile readback expected {expected} GPU samples"
+    );
+    out
+}
+
+#[cfg(feature = "native-jolt")]
+fn record_motion_gpu_pass_samples(
+    report: &mut MotionTimingReport,
+    intervals: &[([f64; 11], Option<[f64; 6]>)],
+    direct_stages_supported: bool,
+) {
+    for (row, stages) in intervals {
+        report.gpu_trace_ms.push(row[MOTION_GPU_PASS_TRACE]);
+        report.gpu_direct_ms.push(row[MOTION_GPU_PASS_DIRECT]);
+        report.gpu_atmosphere_ms.push(row[MOTION_GPU_PASS_ATMOSPHERE]);
+        report.gpu_total_ms.push(row.iter().sum());
+        if direct_stages_supported {
+            if let Some(stage_ms) = stages {
+                report.direct_prepare_ms.push(stage_ms[0]);
+                report.direct_local_ms.push(stage_ms[1]);
+                report.direct_solar_visibility_ms.push(stage_ms[2]);
+                report.direct_solar_lighting_ms.push(stage_ms[3]);
+                report.direct_compose_ms.push(stage_ms[4]);
+            } else {
+                report.direct_prepare_ms.push(f64::NAN);
+                report.direct_local_ms.push(f64::NAN);
+                report.direct_solar_visibility_ms.push(f64::NAN);
+                report.direct_solar_lighting_ms.push(f64::NAN);
+                report.direct_compose_ms.push(f64::NAN);
+            }
+        }
+    }
 }
 
 #[cfg(feature = "native-jolt")]
@@ -1023,63 +1136,82 @@ fn worldcover_deterministic_motion_qa(
     );
 
     let mut targets = graph.create_targets(device, hdr_scene, hdr_focus).unwrap();
-    let timestamp_period = f64::from(queue.get_timestamp_period());
-    assert!(timestamp_period.is_finite() && timestamp_period > 0.0);
+    let mut frame_profile = crate::gfx::frame_profile::FrameProfile::new(device, queue)
+        .expect("AIR_FRAME_PROFILE=1 and timestamp queries required for motion pass attribution");
+    let direct_stages_supported = frame_profile.direct_stage_detail_enabled();
+    if direct_stages_supported {
+        println!("WorldCover motion direct stages: inside-pass GPU timestamps enabled");
+    } else {
+        println!(
+            "WorldCover motion direct stages: unavailable (adapter lacks TIMESTAMP_QUERY_INSIDE_PASSES)"
+        );
+    }
 
-    let stationary_camera = spawn_camera.clone();
-    let stationary_shift =
-        shift_scene_upload(scene, &stationary_camera, buffers, queue);
-    let mut surface_primer = device.create_command_encoder(&Default::default());
-    buffers
-        .encode_surface_rebase(
-            &device,
-            &mut surface_primer,
-            [stationary_shift[0], stationary_shift[1], stationary_shift[2]],
-        )
-        .unwrap();
-    queue.submit([surface_primer.finish()]);
-    let stationary_view =
-        witness_view_state(scene, &stationary_camera, spawn_basis, spawn_sphere_altitude);
-    let stationary_captured = graph
-        .trace()
-        .capture_view(device, frame, &stationary_view, buffers, textures)
-        .unwrap();
+    let mut timing_reports = Vec::new();
+    let mode_schedule: Vec<(MotionTimingMode, String)> = motion_steps
+        .iter()
+        .enumerate()
+        .map(|(pose_index, step)| {
+            (
+                MotionTimingMode::StationaryAtPose(pose_index),
+                format!("stationary_pose_east_m={:.0}", step.0),
+            )
+        })
+        .chain(std::iter::once((
+            MotionTimingMode::Traverse,
+            "motion_traverse_five_poses".to_owned(),
+        )))
+        .collect();
 
-    for (label, use_motion) in [("stationary", false), ("motion", true)] {
-        let count = MOTION_TIMING_SAMPLES * 2;
-        let queries = device.create_query_set(&wgpu::QuerySetDescriptor {
-            label: Some("worldcover-motion-gpu"),
-            ty: wgpu::QueryType::Timestamp,
-            count,
-        });
-        let resolve = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("worldcover-motion-resolve"),
-            size: u64::from(count) * 8,
-            usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
-            mapped_at_creation: false,
-        });
-        let timing_read = device.create_buffer(&wgpu::BufferDescriptor {
-            label: Some("worldcover-motion-readback"),
-            size: u64::from(count) * 8,
-            usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
-            mapped_at_creation: false,
-        });
+    let spawn_stationary_view =
+        witness_view_state(scene, spawn_camera, spawn_basis, spawn_sphere_altitude);
 
+    for (mode, label) in mode_schedule {
         let mut report = MotionTimingReport {
-            label,
+            label: label.clone(),
             sample_frames: MOTION_TIMING_SAMPLES,
             ..Default::default()
         };
+        let mut profile_labels = Vec::with_capacity(MOTION_TIMING_SAMPLES as usize);
+        let mut gpu_intervals = Vec::with_capacity(MOTION_TIMING_SAMPLES as usize);
+
+        let pose_index = match mode {
+            MotionTimingMode::StationaryAtPose(index) => index,
+            MotionTimingMode::Traverse => 0,
+        };
+        let pose_step = &motion_steps[pose_index];
+        let pose_basis = pose_step.1.basis_for_scene(scene);
+        let pose_view =
+            witness_view_state(scene, &pose_step.1, &pose_basis, pose_step.2);
+        let pose_shift = shift_scene_upload(scene, &pose_step.1, buffers, queue);
+        let pose_body_rel = pose_step.1.pos.sub(scene.body_center_world());
+        host.note_camera_view(scene, pose_body_rel, pose_basis.forward);
+        let _ = host.poll_frame(queue, textures, frame);
+
+        let stationary_pose_captured = if matches!(mode, MotionTimingMode::StationaryAtPose(_)) {
+            let capture_start = std::time::Instant::now();
+            let captured = graph
+                .trace()
+                .capture_view(device, frame, &pose_view, buffers, textures)
+                .unwrap();
+            report.cpu_capture_ms.push(capture_start.elapsed().as_secs_f64() * 1000.0);
+            Some(captured)
+        } else {
+            None
+        };
 
         for index in 0..MOTION_TIMING_WARMUP + MOTION_TIMING_SAMPLES {
-            let query = index.saturating_sub(MOTION_TIMING_WARMUP) * 2;
             let measure = index >= MOTION_TIMING_WARMUP;
-
-            let moving_captured;
-            let (shift, captured) = if use_motion {
-                let step = &motion_steps[index as usize % motion_steps.len()];
+            let pose_index = match mode {
+                MotionTimingMode::StationaryAtPose(index) => index,
+                MotionTimingMode::Traverse => index as usize % motion_steps.len(),
+            };
+            let step = &motion_steps[pose_index];
+            let mut shift = pose_shift;
+            let mut traverse_captured = None;
+            if let MotionTimingMode::Traverse = mode {
                 let capture_start = std::time::Instant::now();
-                let shift = shift_scene_upload(scene, &step.1, buffers, queue);
+                shift = shift_scene_upload(scene, &step.1, buffers, queue);
                 let basis = step.1.basis_for_scene(scene);
                 let view = witness_view_state(scene, &step.1, &basis, step.2);
                 let body_rel = step.1.pos.sub(scene.body_center_world());
@@ -1089,94 +1221,167 @@ fn worldcover_deterministic_motion_qa(
                         report.publication_count += 1;
                     }
                 }
-                moving_captured = graph
-                    .trace()
-                    .capture_view(device, frame, &view, buffers, textures)
-                    .unwrap();
+                traverse_captured = Some(
+                    graph
+                        .trace()
+                        .capture_view(device, frame, &view, buffers, textures)
+                        .unwrap(),
+                );
                 if measure {
                     report
                         .cpu_capture_ms
                         .push(capture_start.elapsed().as_secs_f64() * 1000.0);
                 }
-                (shift, &moving_captured)
-            } else {
-                let body_rel = stationary_camera.pos.sub(scene.body_center_world());
-                host.note_camera_view(scene, body_rel, spawn_basis.forward);
-                if let Some(pub_) = host.poll_frame(queue, textures, frame) {
-                    if pub_.window_key.starts_with("worldcover-demand") {
-                        report.publication_count += 1;
-                    }
+            }
+            let captured = match mode {
+                MotionTimingMode::StationaryAtPose(_) => {
+                    stationary_pose_captured.as_ref().expect("pose capture")
                 }
-                (stationary_shift, &stationary_captured)
+                MotionTimingMode::Traverse => traverse_captured.as_ref().expect("traverse capture"),
             };
 
             let encode_start = std::time::Instant::now();
+            let profile_slot = if measure {
+                if frame_profile.begin_raw_gpu_intervals().is_none() {
+                    let pending = profile_labels.len() - gpu_intervals.len();
+                    gpu_intervals.extend(motion_profile_drain_batch(
+                        &mut frame_profile, device, pending,
+                    ));
+                }
+                frame_profile
+                    .begin_raw_gpu_intervals()
+                    .expect("drained frame-profile slot")
+            } else {
+                usize::MAX
+            };
             let mut encoder = device.create_command_encoder(&Default::default());
             if measure {
-                encoder.write_timestamp(&queries, query);
+                frame_profile.stamp(&mut encoder, 0);
             }
             buffers
                 .encode_surface_rebase(&device, &mut encoder, [shift[0], shift[1], shift[2]])
                 .unwrap();
-            graph
-                .encode(
-                    device,
-                    &mut encoder,
-                    captured,
-                    &mut targets,
-                    FrameOptions::default(),
-                )
-                .unwrap();
             if measure {
-                encoder.write_timestamp(&queries, query + 1);
+                graph
+                    .encode_profiled(
+                        device,
+                        &mut encoder,
+                        captured,
+                        &mut targets,
+                        FrameOptions::default(),
+                        None,
+                        Some(&frame_profile),
+                    )
+                    .unwrap();
+                frame_profile.stamp(&mut encoder, 10);
+                frame_profile.stamp(&mut encoder, 11);
+                frame_profile.resolve(&mut encoder, profile_slot);
+            } else {
+                graph
+                    .encode(
+                        device,
+                        &mut encoder,
+                        captured,
+                        &mut targets,
+                        FrameOptions::default(),
+                    )
+                    .unwrap();
             }
             queue.submit([encoder.finish()]);
             if measure {
                 report
                     .cpu_encode_submit_ms
                     .push(encode_start.elapsed().as_secs_f64() * 1000.0);
+                let profile_label = format!("{label} east_m={:.0}", step.0);
+                frame_profile.submitted(profile_slot, &profile_label);
+                profile_labels.push(profile_label);
             }
         }
-        let mut encoder = device.create_command_encoder(&Default::default());
-        encoder.resolve_query_set(&queries, 0..count, &resolve, 0);
-        encoder.copy_buffer_to_buffer(&resolve, 0, &timing_read, 0, u64::from(count) * 8);
-        queue.submit([encoder.finish()]);
 
-        device.poll(wgpu::Maintain::Wait);
-        let (tx, rx) = std::sync::mpsc::channel();
-        timing_read
-            .slice(..)
-            .map_async(wgpu::MapMode::Read, move |result| {
-                let _ = tx.send(result);
-            });
-        device.poll(wgpu::Maintain::Wait);
-        rx.recv().unwrap().unwrap();
-        let bytes = timing_read.slice(..).get_mapped_range();
-        let raw: Vec<u8> = bytes.to_vec();
-        drop(bytes);
-        timing_read.unmap();
-        for (pair_idx, pair) in raw
-            .chunks_exact(16)
-            .take(MOTION_TIMING_SAMPLES as usize)
-            .enumerate()
-        {
-            let start = u64::from_le_bytes(pair[..8].try_into().unwrap());
-            let end = u64::from_le_bytes(pair[8..].try_into().unwrap());
-            assert!(
-                end > start,
-                "{label} gpu interval {pair_idx}: end must follow start"
-            );
-            report
-                .gpu_ms
-                .push((end - start) as f64 * timestamp_period / 1e6);
-        }
+        let pending = profile_labels.len() - gpu_intervals.len();
+        gpu_intervals.extend(motion_profile_drain_batch(
+            &mut frame_profile,
+            device,
+            pending,
+        ));
+        record_motion_gpu_pass_samples(&mut report, &gpu_intervals, direct_stages_supported);
         assert_eq!(
-            report.gpu_ms.len(),
+            profile_labels.len(),
             MOTION_TIMING_SAMPLES as usize,
-            "{label} gpu samples"
+            "{label} profile labels"
         );
-        finish_motion_timing_report(&report);
+        if direct_stages_supported {
+            let finite_stage_samples = report
+                .direct_prepare_ms
+                .iter()
+                .filter(|v| v.is_finite())
+                .count();
+            assert!(
+                finite_stage_samples == MOTION_TIMING_SAMPLES as usize,
+                "{label} expected direct stage intervals for every sample, got {finite_stage_samples}"
+            );
+        }
+        finish_motion_timing_report(&report, direct_stages_supported);
+        timing_reports.push(report);
     }
+
+    let stationary_total_p95 = percentile_ms(
+        timing_reports
+            .iter()
+            .filter(|r| r.label.starts_with("stationary_pose_"))
+            .flat_map(|r| r.gpu_total_ms.clone())
+            .collect(),
+        0.95,
+    );
+    let traverse_report = timing_reports
+        .iter()
+        .find(|r| r.label == "motion_traverse_five_poses")
+        .expect("traverse timing report");
+    let traverse_total_p95 = percentile_ms(traverse_report.gpu_total_ms.clone(), 0.95);
+    let traverse_trace_p95 = percentile_ms(traverse_report.gpu_trace_ms.clone(), 0.95);
+    let traverse_direct_p95 = percentile_ms(traverse_report.gpu_direct_ms.clone(), 0.95);
+    let traverse_atmosphere_p95 = percentile_ms(traverse_report.gpu_atmosphere_ms.clone(), 0.95);
+    let stationary_trace_p95 = percentile_ms(
+        timing_reports
+            .iter()
+            .filter(|r| r.label.starts_with("stationary_pose_"))
+            .flat_map(|r| r.gpu_trace_ms.clone())
+            .collect(),
+        0.95,
+    );
+    let stationary_direct_p95 = percentile_ms(
+        timing_reports
+            .iter()
+            .filter(|r| r.label.starts_with("stationary_pose_"))
+            .flat_map(|r| r.gpu_direct_ms.clone())
+            .collect(),
+        0.95,
+    );
+    let stationary_atmosphere_p95 = percentile_ms(
+        timing_reports
+            .iter()
+            .filter(|r| r.label.starts_with("stationary_pose_"))
+            .flat_map(|r| r.gpu_atmosphere_ms.clone())
+            .collect(),
+        0.95,
+    );
+    let cpu_capture_delta_p95 = percentile_ms(traverse_report.cpu_capture_ms.clone(), 0.95)
+        - percentile_ms(
+            timing_reports
+                .iter()
+                .filter(|r| r.label.starts_with("stationary_pose_"))
+                .flat_map(|r| r.cpu_capture_ms.clone())
+                .collect(),
+            0.95,
+        );
+    println!(
+        "WorldCover motion pass attribution: stationary_poses_gpu_total_p95_ms={stationary_total_p95:.3} traverse_gpu_total_p95_ms={traverse_total_p95:.3} delta_total_p95_ms={:.3} publications_during_timing={} trace_p95_delta_ms={:.3} direct_p95_delta_ms={:.3} atmosphere_p95_delta_ms={:.3} cpu_capture_p95_delta_ms={cpu_capture_delta_p95:.3}",
+        traverse_total_p95 - stationary_total_p95,
+        timing_reports.iter().map(|r| r.publication_count).sum::<u32>(),
+        traverse_trace_p95 - stationary_trace_p95,
+        traverse_direct_p95 - stationary_direct_p95,
+        traverse_atmosphere_p95 - stationary_atmosphere_p95,
+    );
 
     let restored_shift = shift_scene_upload(scene, spawn_camera, buffers, queue);
     let mut restore = device.create_command_encoder(&Default::default());
@@ -1186,7 +1391,7 @@ fn worldcover_deterministic_motion_qa(
     queue.submit([restore.finish()]);
     let restored = render_primary_center_capture(
         device, queue, graph, buffers, textures, hdr_scene, hdr_focus, frame,
-        &stationary_view,
+        &spawn_stationary_view,
     );
     let hit_l1 = hit0_distance_l1(&baseline_capture.hit0, &restored.hit0);
     assert!(

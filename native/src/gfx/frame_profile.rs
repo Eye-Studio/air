@@ -5,7 +5,10 @@ use std::{
 };
 
 const QUERIES: u32 = 12;
+#[cfg(not(all(test, feature = "native-jolt")))]
 const CAPACITY: u32 = 512;
+#[cfg(all(test, feature = "native-jolt"))]
+const CAPACITY: u32 = 1024;
 const BYTES: u64 = CAPACITY as u64 * 8;
 const WINDOW: usize = 120;
 const FEATURES: wgpu::Features =
@@ -251,6 +254,53 @@ impl FrameProfile {
                 label, WINDOW, medians(&self.cpu_samples));
             self.cpu_samples.clear();
         }
+    }
+
+    #[cfg(all(test, feature = "native-jolt"))]
+    pub(crate) fn direct_stage_detail_enabled(&self) -> bool {
+        self.detail_enabled && self.direct_detail
+    }
+
+    #[cfg(all(test, feature = "native-jolt"))]
+    pub(crate) fn begin_raw_gpu_intervals(&self) -> Option<usize> {
+        self.details.borrow_mut().clear();
+        self.slots.iter().position(|slot| slot.pending.is_none())
+    }
+
+    /// Nonblocking read of one completed GPU interval batch (pass intervals + optional direct stages).
+    #[cfg(all(test, feature = "native-jolt"))]
+    pub(crate) fn poll_ready_gpu_intervals(
+        &mut self,
+        device: &wgpu::Device,
+    ) -> Option<([f64; 11], Option<[f64; 6]>)> {
+        device.poll(wgpu::Maintain::Poll);
+        for slot in &mut self.slots {
+            let Some(receiver) = &slot.pending else {
+                continue;
+            };
+            let Ok(result) = receiver.try_recv() else {
+                continue;
+            };
+            let pass_ms = if result.is_ok() {
+                let values: Vec<u64> = slot
+                    .readback
+                    .slice(..)
+                    .get_mapped_range()
+                    .chunks_exact(8)
+                    .map(|b| u64::from_ne_bytes(b.try_into().unwrap()))
+                    .collect();
+                slot.readback.unmap();
+                let pass = timestamp_intervals(&values[..QUERIES as usize], self.period);
+                let stages = detail_intervals(&values, &slot.details, self.period);
+                pass.map(|ms| (ms, stages))
+            } else {
+                log::warn!("frame-profile map failed: {result:?}");
+                None
+            };
+            slot.pending = None;
+            return pass_ms;
+        }
+        None
     }
 }
 
