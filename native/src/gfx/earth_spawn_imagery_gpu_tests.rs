@@ -2,11 +2,13 @@
 
 use crate::constants::BODY_RADIUS;
 use crate::gfx::{
-    indexed_bmng_imagery_residency_host::IndexedBmngImageryResidencyHost,
+    indexed_bmng_imagery_residency_host::{
+        bmng_terrain_array_layer_count_for_scene, IndexedBmngImageryResidencyHost,
+    },
     initialization::{native_bmng_data_root, native_packaged_imagery_root},
     textures::{
-        bmng_terrain_array_layer_count, bmng_terrain_array_layer_count_for_scene,
-        native_bmng_cross_level_blend_active, TERRAIN_IMAGERY_ARRAY_LAYERS,
+        bmng_terrain_array_layer_count, native_bmng_cross_level_blend_active,
+        TERRAIN_IMAGERY_ARRAY_LAYERS,
     },
     pro_frame::{FrameOptions, ProFrameGraph},
     pro_resources,

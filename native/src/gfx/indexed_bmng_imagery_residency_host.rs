@@ -12,9 +12,38 @@ use crate::world::indexed_bmng_imagery_residency::{
 use super::initialization::{native_bmng_data_root, native_packaged_imagery_root};
 use super::shader_profile::ShaderProfile;
 use super::textures::{
-    bmng_terrain_array_layer_count_for_scene, native_bmng_cross_level_blend_active,
-    BMNG_TERRAIN_ACTIVE_LAYER, SceneTextures, TERRAIN_IMAGERY_ARRAY_LAYERS,
+    native_bmng_cross_level_blend_active, BmngTerrainAtlasPixels, BMNG_TERRAIN_ACTIVE_LAYER,
+    SceneTextures, TERRAIN_IMAGERY_ARRAY_LAYERS,
 };
+
+impl BmngTerrainAtlasPixels for CpuRgbaAtlas {
+    fn terrain_atlas_width(&self) -> u32 {
+        self.width
+    }
+
+    fn terrain_atlas_height(&self) -> u32 {
+        self.height
+    }
+
+    fn terrain_atlas_pixels(&self) -> &[u8] {
+        &self.pixels
+    }
+}
+
+/// Scene/profile-aware binding-5 layer count (two physical layers only for native indexed BMNG + cross-LOD blend).
+pub fn bmng_terrain_array_layer_count_for_scene(
+    scene: &ActiveScene,
+    pack_installed: bool,
+) -> u32 {
+    if ShaderProfile::native_indexed_bmng_imagery(scene)
+        && pack_installed
+        && native_bmng_cross_level_blend_active()
+    {
+        2
+    } else {
+        TERRAIN_IMAGERY_ARRAY_LAYERS
+    }
+}
 use super::uniforms::FrameState;
 
 #[derive(Clone, Debug, PartialEq)]

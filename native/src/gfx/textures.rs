@@ -2,7 +2,15 @@ use std::path::{Path, PathBuf};
 
 use image::GenericImageView;
 
-use crate::world::earth_spawn_imagery::{CpuRgbaAtlas, SPAWN_ATLAS_SIZE};
+/// BMNG terrain binding-5 texel contract (matches `world::earth_spawn_imagery::SPAWN_ATLAS_SIZE`).
+pub const BMNG_TERRAIN_ATLAS_SIZE: u32 = 1024;
+
+/// RGBA8 upload view for BMNG terrain arrays (`world::earth_spawn_imagery::CpuRgbaAtlas` implements this in the gfx host).
+pub trait BmngTerrainAtlasPixels {
+    fn terrain_atlas_width(&self) -> u32;
+    fn terrain_atlas_height(&self) -> u32;
+    fn terrain_atlas_pixels(&self) -> &[u8];
+}
 
 /// Default binding-5 depth for non–cross-level paths (single physical layer).
 pub const TERRAIN_IMAGERY_ARRAY_LAYERS: u32 = 1;
@@ -25,19 +33,6 @@ pub fn bmng_terrain_array_layer_count() -> u32 {
     TERRAIN_IMAGERY_ARRAY_LAYERS
 }
 
-pub fn bmng_terrain_array_layer_count_for_scene(
-    scene: &crate::scene::ActiveScene,
-    pack_installed: bool,
-) -> u32 {
-    if crate::gfx::shader_profile::ShaderProfile::native_indexed_bmng_imagery(scene)
-        && pack_installed
-        && native_bmng_cross_level_blend_active()
-    {
-        2
-    } else {
-        TERRAIN_IMAGERY_ARRAY_LAYERS
-    }
-}
 #[cfg(test)]
 #[path = "texture_upload_gpu_tests.rs"]
 mod gpu_tests;
@@ -746,10 +741,10 @@ pub struct SceneTextures {
 }
 
 impl SceneTextures {
-    pub fn with_bmng_overview(
+    pub fn with_bmng_overview<T: BmngTerrainAtlasPixels + ?Sized>(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
-        overview: &CpuRgbaAtlas,
+        overview: &T,
         array_layers: u32,
     ) -> Self {
         let mut minimal = Self::minimal_with_array_layers(device, queue, array_layers);
@@ -804,25 +799,32 @@ impl SceneTextures {
         }
     }
 
-    pub fn publish_bmng_layer0(&self, queue: &wgpu::Queue, atlas: &CpuRgbaAtlas) {
+    pub fn publish_bmng_layer0<T: BmngTerrainAtlasPixels + ?Sized>(
+        &self,
+        queue: &wgpu::Queue,
+        atlas: &T,
+    ) {
         self.publish_bmng_layer(queue, BMNG_TERRAIN_ACTIVE_LAYER, atlas)
             .expect("bmng terrain active layer write");
     }
 
-    pub fn publish_bmng_layer(
+    pub fn publish_bmng_layer<T: BmngTerrainAtlasPixels + ?Sized>(
         &self,
         queue: &wgpu::Queue,
         layer: u32,
-        atlas: &CpuRgbaAtlas,
+        atlas: &T,
     ) -> Result<(), String> {
+        let width = atlas.terrain_atlas_width();
+        let height = atlas.terrain_atlas_height();
         assert_eq!(
-            (atlas.width, atlas.height),
-            (SPAWN_ATLAS_SIZE, SPAWN_ATLAS_SIZE),
+            (width, height),
+            (BMNG_TERRAIN_ATLAS_SIZE, BMNG_TERRAIN_ATLAS_SIZE),
             "bmng terrain layer size contract"
         );
         if layer >= self.terrain.depth_or_array_layers() {
             return Err("bmng terrain layer out of range".into());
         }
+        let pixels = atlas.terrain_atlas_pixels();
         queue.write_texture(
             wgpu::TexelCopyTextureInfo {
                 texture: &self.terrain,
@@ -834,15 +836,15 @@ impl SceneTextures {
                 },
                 aspect: wgpu::TextureAspect::All,
             },
-            &atlas.pixels,
+            pixels,
             wgpu::TexelCopyBufferLayout {
                 offset: 0,
-                bytes_per_row: Some(4 * atlas.width),
-                rows_per_image: Some(atlas.height),
+                bytes_per_row: Some(4 * width),
+                rows_per_image: Some(height),
             },
             wgpu::Extent3d {
-                width: atlas.width,
-                height: atlas.height,
+                width,
+                height,
                 depth_or_array_layers: 1,
             },
         );
@@ -874,14 +876,14 @@ fn terrain_imagery_view_descriptor(layers: u32) -> wgpu::TextureViewDescriptor<'
 fn create_bmng_terrain_array_texture(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
-    seed: Option<&CpuRgbaAtlas>,
+    seed: Option<(&[u8], u32, u32)>,
     array_layers: u32,
 ) -> wgpu::Texture {
     let (width, height, pixels) = match seed {
-        Some(atlas) => (atlas.width, atlas.height, atlas.pixels.as_slice()),
+        Some((pixels, width, height)) => (width, height, pixels),
         None => {
-            let width = SPAWN_ATLAS_SIZE;
-            let height = SPAWN_ATLAS_SIZE;
+            let width = BMNG_TERRAIN_ATLAS_SIZE;
+            let height = BMNG_TERRAIN_ATLAS_SIZE;
             let mut rgba = vec![0u8; (width * height * 4) as usize];
             for i in 0..(width * height) as usize {
                 rgba[i * 4] = 128;
