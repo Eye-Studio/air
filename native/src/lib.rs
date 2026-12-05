@@ -20,7 +20,10 @@ pub mod world;
 mod rocket_contact_tests;
 
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
+
+/// Upper bound for `WaitUntil` while the swapchain surface is hidden/non-drawable.
+const HIDDEN_SURFACE_WAKE: Duration = Duration::from_millis(500);
 
 use winit::application::ApplicationHandler;
 use winit::event::{DeviceEvent, WindowEvent};
@@ -233,6 +236,17 @@ impl App {
         self.mode = AppMode::Playing;
         self.pending_scene = None;
         self.loading_started = None;
+    }
+
+    fn surface_hidden_idle(&mut self, event_loop: &ActiveEventLoop) {
+        let now = Instant::now();
+        self.last_frame = now;
+        self.poll_ray_warmup();
+        if let Some(window) = &self.window {
+            self.input.apply_pointer(window);
+            self.input.end_frame();
+        }
+        event_loop.set_control_flow(ControlFlow::WaitUntil(now + HIDDEN_SURFACE_WAKE));
     }
 
     fn poll_ray_warmup(&mut self) {
@@ -899,6 +913,13 @@ impl ApplicationHandler for App {
                 self.input.reset_touch();
             }
             WindowEvent::RedrawRequested => {
+                if self
+                    .window
+                    .as_deref()
+                    .is_some_and(window_surface_non_drawable_from_window)
+                {
+                    return;
+                }
                 self.render_frame(event_loop);
             }
             _ => {}
@@ -908,6 +929,14 @@ impl ApplicationHandler for App {
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_none() {
             event_loop.set_control_flow(ControlFlow::Wait);
+            return;
+        }
+        if self
+            .window
+            .as_deref()
+            .is_some_and(window_surface_non_drawable_from_window)
+        {
+            self.surface_hidden_idle(event_loop);
             return;
         }
         self.update_frame(event_loop);
@@ -961,6 +990,21 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
     run_event_loop(event_loop, None);
 }
 
+/// True when the host must not acquire or present (minimized and/or zero-sized).
+/// Unfocused windows remain drawable; `minimized == None` is treated as not minimized.
+pub(crate) fn window_surface_non_drawable(
+    minimized: Option<bool>,
+    width: u32,
+    height: u32,
+) -> bool {
+    width == 0 || height == 0 || minimized == Some(true)
+}
+
+pub(crate) fn window_surface_non_drawable_from_window(window: &Window) -> bool {
+    let size = window.inner_size();
+    window_surface_non_drawable(window.is_minimized(), size.width, size.height)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum SurfaceAcquirePolicy {
     SkipFrame,
@@ -987,6 +1031,25 @@ pub(crate) fn surface_acquire_policy(
             }
         }
         wgpu::SurfaceError::OutOfMemory | wgpu::SurfaceError::Other => SurfaceAcquirePolicy::LogOnly,
+    }
+}
+
+#[cfg(test)]
+mod surface_hidden_tests {
+    use super::window_surface_non_drawable;
+
+    #[test]
+    fn minimized_or_zero_size_blocks_draw() {
+        assert!(window_surface_non_drawable(Some(true), 1280, 800));
+        assert!(window_surface_non_drawable(None, 0, 800));
+        assert!(window_surface_non_drawable(Some(false), 1280, 0));
+    }
+
+    #[test]
+    fn visible_nonzero_surface_allows_draw() {
+        assert!(!window_surface_non_drawable(None, 1280, 800));
+        assert!(!window_surface_non_drawable(Some(false), 1280, 800));
+        assert!(!window_surface_non_drawable(None, 1, 1));
     }
 }
 
