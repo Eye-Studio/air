@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+2026-12-05 air_docs: native WorldCover opt-in QA flow documented at source QA
+`ebdce0361` (docs only, no build/GPU/publish here). Updated
+`website/docs/mechanisms.md` {#terrain-imagery}, `skills/air-geospatial/SKILL.md`,
+`skills/air-render-validation/SKILL.md`. Shippable distinction: mechanism is QA
+opt-in via absolute `AIR_NATIVE_WORLDCOVER_DATA_ROOT` + `--earth-site` +
+BMNG/ETOPO env; not in ordinary demo. Source checks: module header/commands in
+`earth_spawn_imagery_gpu_tests.rs`, 19 CPU tests in `worldcover_imagery*.rs`,
+receipt recipe `ANNUAL_V3_RECIPE`, `WORLDCOVER_SOURCE` attribution. Unresolved:
+runtime production gate, browser regional parity, controlled benchmark matrix,
+whole-game FPS, global 10 m coverage claim (explicitly excluded).
+
 2026-12-04 Windows DX12 progressive default candidate (source only, no build/GPU
 here): ordinary `world-dry` Earth/Rocket default-enables existing progressive
 launch when env unset; `AIR_NATIVE_PROGRESSIVE_LAUNCH=0` forces off, `=1` keeps

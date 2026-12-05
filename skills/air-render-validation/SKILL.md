@@ -777,6 +777,33 @@ selected production entry body, not only its old full-record helper. Poison
 all leaf colors; preserve independent CPU/original WGSL oracles and tiled reuse.
 Successful numeric equivalence does not establish scene image or speedup.
 
+**Native WorldCover layer-0 publication (QA `ebdce0361`, opt-in, not production):**
+Source modules `native/src/world/worldcover_imagery.rs`,
+`native/src/gfx/worldcover_imagery_residency.rs`,
+`native/src/gfx/indexed_bmng_imagery_residency_host.rs`. No shader diff; reuse
+binding 5 layer 0 upload (`Rgba8Unorm`, single mip). CPU gate: 19 passing tests
+(`cargo test -p gl-native worldcover_imagery worldcover_imagery_residency::tests`
+— default filter). GPU gate (ignored, `native-jolt`, existing offline annual-v3
+pack + BMNG + ETOPO roots): `native_publication_worldcover_etopo_z12_primary_witness`
+in `earth_spawn_imagery_gpu_tests.rs`; env documented in that module header.
+Witness site 46.5°N 9.5°E, DEM clearance 500 m AGL, primary center 1280×800.
+RTX 3060 Ti sequential Vulkan then DX12 on QA binary: primary hit0 L1 0 (exact);
+gbuf albedo L1 0.730 / 0.798; HDR L1 1.245 / 1.363; disable local terrain mesh
+depth delta 0.133 m / 0.361 m — proves imagery swap without moving relief hit.
+Pro graph wall (same run, driver cache uncontrolled): graph creation 24.227 s /
+184.432 s; DX12 checklist directPrepare 65.237 s, atmosphere 65.737 s; host
+phases worldcover asset admission ~186 ms, publication ~95 ms — phase timers, not
+frame FPS. Parent fallback/reuse: fine z13/z14 demand resolves to installed
+`imagery/12/4312/989` when finer tiles absent (see residency unit tests). Rejected
+experiments on same milestone: deferred-only Vulkan 33.25 s total without usable
+graph; DX12 deferred run stopped after 259 s without graph; budget opt-in DX12
+188.09 s — not accepted as startup improvement. Live DX12 progressive A/B
+(preview 8.449 s / canonical 34.490 s / off-first-canonical 19.477 s) was
+sequential with uncontrolled cache; does not change progressive policy. Open:
+browser parity, global install, Metal/Android, controlled cold-cache graph
+matrix, whole-scene FPS, production packaging. Do not treat decode logs alone as
+visual proof — witness requires GPU publication poll and readback.
+
 Use for graphics work in Eye-Studio/air. Paths and commands below are relative
 to the repository root. This is evidence collection, not permission to change
 the user's graphics preferences or replace their scene.

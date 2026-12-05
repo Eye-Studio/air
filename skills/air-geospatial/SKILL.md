@@ -274,6 +274,37 @@ exercises external BMNG + packaged overview concurrently; GPU HDR witness
 `native_publication_changes_hdr_primary_center` requires `AIR_NATIVE_BMNG_DATA_ROOT` and
 `AIR_GPU_BACKEND`, uses production `ProTransportPass::required_features()` / `aggregate_limits()`,
 before/inside/outside HDR compare — NOT browser crossfade/two-layer parity.
+
+**Native opt-in WorldCover annual-v3 (QA `ebdce0361`, NOT shipped):** absolute
+`AIR_NATIVE_WORLDCOVER_DATA_ROOT` only; disables entire path when unset. Split
+from BMNG (`AIR_NATIVE_BMNG_DATA_ROOT`) and ETOPO (`AIR_QA_ETOPO60_ROOT` /
+`AIR_NATIVE_ETOPO_DATA_ROOT`). CPU admission `native/src/world/worldcover_imagery.rs`
+matches `tools/world-detail-store.mjs` / `engine/world/planet-imagery-grid.mjs`;
+residency `native/src/gfx/worldcover_imagery_residency.rs` + host hook in
+`indexed_bmng_imagery_residency_host.rs`. Geo spawn: `gl-native --earth-site=lat,lon`
+(`native/src/cli.rs`, `native-jolt`). One background `air-worldcover-decode` thread;
+deferred interest while decode in flight. Deepest installed parent when fine tiles
+absent (witness Alps: demand through z13/z14, installed
+`imagery/12/4312/989`, parent reuse across sibling child demands). Publishes
+layer 0 only: `HOST_IMAGERY_ABI` `Rgba8Unorm`, `mip_levels: 1`, shared binding 5
+— no new shaders. Receipt JSON must match `ANNUAL_V3_RECIPE`. The pack supplies
+license/attribution (CC-BY-4.0 / ESA WorldCover); native admission checks tile
+identity and both image hashes, not license text. This is not global 10 m coverage. Latitude
+−60…+83°, zoom z8–14, ≤8 tiles per 1024² atlas. Browser `WORLDCOVER_SOURCE`
+documents source metadata for cooks; native does not download tiles at runtime.
+19 CPU tests (`worldcover_imagery` + `worldcover_imagery_residency::tests`).
+GPU witness `native_publication_worldcover_etopo_z12_primary_witness` (ignored):
+RTX 3060 Ti Vulkan/DX12 hit0 L1 0, albedo L1 0.730/0.798, HDR L1 1.245/1.363,
+local-mesh-off depth delta 0.133/0.361 m — publication/readback only. Benchmark
+graph creation on same QA binary (driver cache not controlled): 24.227 s Vulkan /
+184.432 s DX12; DX12 directPrepare 65.237 s, atmosphere 65.737 s; asset
+admission ~186 ms, imagery publication ~95 ms — not FPS. Rejected: deferred-only
+Vulkan 33.25 s total; DX12 deferred aborted after 259 s without graph; budget
+opt-in DX12 188.09 s (not a startup fix). Live DX12 progressive timings
+8.449 s / 34.490 s / 19.477 s (preview/canonical/off first canonical) were
+sequential with uncontrolled cache; progressive policy unchanged. Ordinary demo
+packaging excludes WorldCover data.
+
 Use [native transfer](../../docs/global-relief-native-transfer-2026-11-06.md),
 [embedded loader](../../docs/native-default-relief-loader-2026-11-06.md),
 [GPU storage](../../docs/native-global-relief-storage-2026-11-06.md) and
