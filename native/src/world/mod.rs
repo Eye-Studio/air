@@ -6,3 +6,4 @@ pub mod fine_relief_tiles;
 pub mod indexed_bmng_imagery;
 pub mod indexed_bmng_imagery_residency;
 pub mod relief_packet;
+pub mod worldcover_imagery;
