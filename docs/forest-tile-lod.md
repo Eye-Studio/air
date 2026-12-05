@@ -131,6 +131,54 @@ adaptive index totals match authored-full at **1 km** (no reduction); at
 **2.5 km** adaptive is **65.6%** below full. These viewport-specific planner
 receipts are CPU-only — not warmed browser FPS or GPU submission proof.
 
+### Equal-coverage live WebGPU witness (QA manual; not shipped)
+
+Independent validator receipt on **raw source** at git `8c59c361c`, Chrome
+loopback staged `ground`, default far preset `forest-matched-far-pose-v1`
+(`FOREST_MATCHED_FAR_POSE_ENU`, eye **~2512 m**), fixed
+`worldTime=2026-11-14T13:00:00.000Z`, manual exposure / **ISO 100** (`autoIso=0`),
+render
+**1097×570** / display **2195×1140** (`pixelScale=2`). Both arms:
+`forestTiles=16`; full-detail arm adds loopback-only `forestTilePlan=full`
+(`authored-full`; default **OFF** in product).
+
+| Evidence class | Adaptive 16-tile | Full `forestTilePlan=full` |
+| --- | --- | --- |
+| Placement / trees (accepted snapshot) | same **16** tile placement ids, **17 408** trees | same |
+| Accepted high indices | **480 000** high + **835 584** simplified ⇒ **1 315 584** total, **32** ranges (−**65.58%** vs full at this viewport) | **3 822 336** high indices, **16** ranges |
+| GPU frame timestamp med/p95 (samples **n=23** / **n=6**) | **41.88** / **132.49** ms | **43.68** / **97.81** ms |
+| Rigid surface med/p95 | **0.79** / **4.31** ms | **1.28** / **1.31** ms |
+| Specular med/p95 | **17.43** / **66.24** ms | **18.81** / **51.76** ms |
+
+**Why it matters:** equal tile and tree coverage proves adaptive selection
+reduces **accepted draw indices** under the fixed **32** global range cap
+without dropping placements; pass-level GPU timestamps localize cost (specular
+tails remain large) but are **not** additive proof of whole-frame causality.
+
+**Capture contract (source):** `env/browser/forest-lod-qa.mjs` far pose install;
+`engine/render/forest-tile-lod.mjs` planner; loopback
+`EngineForest.resolveTileLodQa` + `createForestWorld` /
+`static-world-layer.mjs` upload path; accepted ranges zipped on
+`forestTileCoverage` with `source:'accepted-forest-tile-draws'` from
+`forestTileSubmittedCommands()` (see Matched far-pose panel /
+`captureForestFarPoseEvidence()`). Use `framePerf=1` +
+`gpuPassPerf=1` on the **existing** session; optional raw arrays via
+`copyActiveGpuFrameSamples()` (not `snapshotActive()` alone).
+
+**Not qualified in this milestone:** exposure / local fog / RGB parity, HUD or
+presentation FPS win, native `wgpu`, or default-on / production activation.
+Browser cadence observed ~**1 s** on both arms (presentation pacing, not a
+performance certificate). Earlier coordinated run reported **27/27** focused
+forest CPU tests; this docs batch ran **no** build, browser, or GPU job.
+
+**Suggested next GPU experiment (do not implement here):** repeat the paired
+arms with `gpuStagePerf=specular` added to the same loopback query
+(`rhi/webgpu.js` `framePerfPassLimit` raises timed-pass capacity for the
+specular stage only). Compare per-label `gpuPasses` med/p95 from frozen
+timestamp samples after warmup. **Do not** retry shader-side
+`reflectionMixFactor` moves past existing guards (prior small samples ~7.08 vs
+~6.95 ms specular were inconclusive).
+
 **Raw-source browser recipe (coordinator-owned WebGPU; not run in this worktree)**
 
 1. Build/serve the existing staged `ground` bundle (same as prior forest A/B).
@@ -148,8 +196,9 @@ receipts are CPU-only — not warmed browser FPS or GPU submission proof.
    `--features native-jolt`, `--offline`).
 
 **Unresolved live WebGPU gates:** mid oblique tree readability, warmed FPS,
-multi-tile lit/Sun parity, native parity, and deploy — this batch is source +
-CPU tests only (no browser/build/network run here).
+multi-tile lit/Sun parity, native parity, deploy, and visual/exposure parity
+for the equal-coverage far witness above — far equal-coverage geometry/GPU
+timestamp receipt is QA manual only, not shipped behavior.
 
 `createForestWorld` keeps **one** upload set (high / simplified / voxel /
 aggregate). When `forestTileLod.enabled`, ownership stays in

@@ -5,6 +5,17 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Forest equal-coverage far WebGPU (QA manual): ../../docs/forest-tile-lod.md
+§Equal-coverage live WebGPU witness. Source8c59c361c Chrome loopback default
+far2512m preset, fixed2026-11-14T13:00Z, render1097x570 display2x, forestTiles16
+both; full adds forestTilePlan=full OFFinprod. Same16tileIDs/17408trees;
+adaptive1315584indices/32ranges vs full3822336high/16ranges (-65.58%). GPU
+timestamps adaptive n23 med41.88p95132.49 vs full n6 med43.68p9597.81;
+rigid0.79/4.31 vs1.28/1.31; specular17.43/66.24 vs18.81/51.76. ~1s cadence both;
+NOT exposure/fog/imageparity/FPSwin/native/prod. CPU27/27 noted earlier. Next
+bounded paired gpuStagePerf=specular on same recipe (rhi/webgpu.js pass cap);
+NOT reflectionMixFactor guard moves (7.08vs6.95ms inconclusive).
+
 Actual fullRHI exactcache: ../../docs/exact-terrain-cache-full-rhi-2026-11-16.md.
 All163840completed,3tails1989->473->2->0;6LDRimages+changedSunpair bitexact.
 GPU19.464192->8.454144ms vsEXTENDED32768ref, NOToldprod1024gain. Cold105.42ms
