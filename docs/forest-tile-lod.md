@@ -59,6 +59,7 @@ boot witness; invalid/duplicate param ⇒ QA off):
 | --- | --- | --- |
 | `forest-matched-far-pose-v1` (default) | 2.51 km far witness (dark fog band; unchanged boot) | `FOREST_MATCHED_FAR_POSE_ENU` |
 | `forest-matched-mid-pose-v1` | ~500 m oblique mid over 16× centroid | `FOREST_MATCHED_MID_POSE_ENU` (`pitch` 197 m, grid mid 295.5 m, FOV 70°) |
+| `forest-matched-km-nadir-pose-v1` | ~1 km nadir over 16× centroid (equal-coverage arm) | `FOREST_MATCHED_KM_NADIR_POSE_ENU` (grid mid eye @ 1000 m; anchored aim @ grid mid; FOV 70°) |
 
 Each preset keeps a fixed ENU. The **eye** is off the authored
 ±`FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M` (120 m) microterrain patch for both
@@ -77,13 +78,25 @@ WebGPU submission is a separate gate.
 | Control (full mesh, no tile LOD) | `/ground/?scene=forest&forestFarPoseQa=1&framePerf=1&gpuPassPerf=1&worldTime=2026-11-14T13:00:00.000Z&autoIso=0` |
 | Far witness (default preset) | same |
 | Mid oblique ~500 m | same + `&forestFarPosePreset=forest-matched-mid-pose-v1` |
+| 1 km nadir grid centroid | same + `&forestFarPosePreset=forest-matched-km-nadir-pose-v1` |
 | Candidate (16-tile adaptive QA) | add `&forestTiles=16` on any preset row |
-| Full-detail control (16-tile only) | same mid ~500 m row + `&forestTilePlan=full` (authored leaf high indices; fails closed under 32 runs) |
+| Full-detail control (16-tile only) | 16-tile row + `&forestTilePlan=full` (authored leaf high indices; `forestTilePlan=full` default OFF; compare adaptive vs full at same preset) |
 | Optional tier caps | add `&forestLod=tierCap`; camera unchanged |
 
 Forest scene uses the authored microterrain patch only (no planetary global
 relief requirement for this QA). No arbitrary camera coordinates via URL beyond
-the named preset ids.
+the named preset ids. The km nadir preset keeps **eye** and **aim** ENU at the
+grid centroid (295.5 m); both lie outside ±120 m, so install uses anchored
+`patchLocalToWorld` for eye and aim without `localSurfacePoint` off-patch.
+Camera basis falls back when forward ∥ body up to avoid degenerate nadir.
+
+The in-page `#forestFarPoseQA` panel exposes **Capture accepted tile draws
+(snapshot)** — one `EngineFramePerf.snapshotActive` per click (no per-frame
+logging). It summarizes same-commit
+`accepted-forest-tile-draws` zipped on `forestTileCoverage`: tile ids, covered
+trees, per-tier accepted index/range counts, total runs / distinct models, and
+render/display size plus optional rendered free-camera vectors. Status
+`missing` / `invalid` / `rejected` are distinct from numeric zero.
 
 After GPU timestamps settle, call `captureForestFarPoseEvidence()` in-page (or
 `page.evaluate` with host `getRenderedCamera`). Evidence records **rendered**
@@ -94,6 +107,21 @@ inferred from pose name or query alone. CDP hosts may use
 `window.__airForestFarPoseQaInjectFreeEye`.
 
 CPU: `node --test tests/forest-lod-qa.test.mjs`.
+
+### CPU nadir seed 42 sweep (not browser data)
+
+Prepared 16-tile planner, `maxPixelError=2` unchanged, 632×352 @ 70°, scene seed
+42, grid centroid origin. **Selected index totals** (adaptive vs
+`forestTilePlan=full`):
+
+| Eye height | Adaptive indices | Full indices | Covered trees |
+| --- | ---: | ---: | ---: |
+| 500 m nadir | 3,821,760 | 3,822,336 | 17,408 |
+| 1,000 m nadir | 1,942,272 | 3,822,336 | 17,408 |
+
+At 1 km, adaptive selects **49.2%** fewer indices than authored-full while
+admitting the same 16 tiles and tree count. Constants:
+`FOREST_MATCHED_KM_NADIR_POSE_TILE_PLAN_EXPECT` in `env/browser/forest-lod-qa.mjs`.
 
 **Raw-source browser recipe (coordinator-owned WebGPU; not run in this worktree)**
 

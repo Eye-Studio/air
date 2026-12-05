@@ -14,13 +14,18 @@ import {
   FOREST_MATCHED_MID_POSE_ENU,
   FOREST_MATCHED_MID_POSE_TILE_PLAN_EXPECT,
   FOREST_MATCHED_MID_POSE_VERSION,
+  FOREST_MATCHED_KM_NADIR_POSE_ENU,
+  FOREST_MATCHED_KM_NADIR_POSE_TILE_PLAN_EXPECT,
+  FOREST_MATCHED_KM_NADIR_POSE_VERSION,
   buildForestMatchedFarPose,
+  forestQaAimWorldFromAnchoredEnu,
   captureForestFarPoseEvidence,
   forestQaEyeWorldFromEnu,
   installForestFarPoseQa,
   isForestEnuOnAuthoredPatch,
   readRenderedCameraEvidence,
   resolveForestFarPoseQa,
+  summarizeAcceptedForestTileDrawsFromSnapshot,
 } from '../env/browser/forest-lod-qa.mjs';
 import { resolveForestTileLodQa } from '../env/browser/forest-world.mjs';
 import {
@@ -108,7 +113,7 @@ test('resolveForestFarPoseQa admits loopback forest + framePerf + fixed worldTim
 });
 
 test('forestFarPosePreset admits mid pose; boot witness far preset unchanged without param', () => {
-  assert.equal(FOREST_FAR_POSE_PRESET_IDS.length, 2);
+  assert.equal(FOREST_FAR_POSE_PRESET_IDS.length, 3);
   const midSearch = `${BASE_SEARCH}&forestFarPosePreset=${FOREST_MATCHED_MID_POSE_VERSION}&forestTiles=16`;
   const mid = resolveForestFarPoseQa({ hostname: LOOPBACK, search: midSearch });
   assert.equal(mid.enabled, true);
@@ -346,6 +351,210 @@ test('installForestFarPoseQa fails closed without throwing', () => {
   assert.match(bad.reason, /host hooks/);
 });
 
+test('km nadir preset identity, anchored aim, strict terrain sampling', () => {
+  const { eye, aim } = FOREST_MATCHED_KM_NADIR_POSE_ENU;
+  assert.equal(eye.up, 1000);
+  assert.equal(eye.east, FOREST_AUTHORED_TILE_GRID_MID_EN);
+  assert.equal(aim.east, FOREST_AUTHORED_TILE_GRID_MID_EN);
+  assert.equal(isForestEnuOnAuthoredPatch(eye.east, eye.north), false);
+  assert.equal(isForestEnuOnAuthoredPatch(aim.east, aim.north), false);
+  const kmSearch = `${BASE_SEARCH}&forestFarPosePreset=${FOREST_MATCHED_KM_NADIR_POSE_VERSION}&forestTiles=16`;
+  const km = resolveForestFarPoseQa({ hostname: LOOPBACK, search: kmSearch });
+  assert.equal(km.enabled, true);
+  assert.equal(km.presetId, FOREST_MATCHED_KM_NADIR_POSE_VERSION);
+  assert.deepEqual(km.enu, FOREST_MATCHED_KM_NADIR_POSE_ENU);
+  const host = stubHostInputs(0.02);
+  const pose = buildForestMatchedFarPose({
+    ...host,
+    enu: FOREST_MATCHED_KM_NADIR_POSE_ENU,
+    presetId: FOREST_MATCHED_KM_NADIR_POSE_VERSION,
+  });
+  assert.equal(pose.presetId, FOREST_MATCHED_KM_NADIR_POSE_VERSION);
+  assert.equal(host.samples.length, 0);
+  const anchoredAim = forestQaAimWorldFromAnchoredEnu(aim, host);
+  assert.deepEqual(pose.aim, anchoredAim);
+  assert.ok(Math.hypot(pose.right.x, pose.right.y, pose.right.z) > 0.9);
+});
+
+function countPlanSelectedIndices(plan) {
+  let total = 0;
+  for (const command of plan.commands ?? []) {
+    const selection = command.selection;
+    for (const tier of ['highRanges', 'simplifiedRanges', 'voxelRanges', 'aggregateRanges']) {
+      for (const range of selection[tier] ?? []) total += range.indexCount;
+    }
+  }
+  return total;
+}
+
+test('km nadir CPU 16-tile adaptive vs full (maxPixelError=2)', () => {
+  const scene = authoredForestScene();
+  const source = scene.forest;
+  const caps = FOREST_LOD_QA_VARIANTS.default;
+  assert.equal(caps.maxPixelError, 2);
+  const hierarchy = buildForestLodHierarchy({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+  });
+  const voxel = buildForestVoxelBrickAtlas(hierarchy, source);
+  const aggregate = buildForestAggregateProxyAtlas(hierarchy, source);
+  const shared = createForestTileSharedGeometry({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+    simplified: source.simplified,
+    voxelBricks: voxel.byNodeId,
+    aggregateProxies: aggregate.byNodeId,
+    voxelAtlasBytes: voxel.uploadBytes,
+    aggregateAtlasBytes: aggregate.uploadBytes,
+  });
+  const placements = createForestTileGridPlacements({
+    scale: 16,
+    pitchMeters: FOREST_AUTHORED_TILE_PITCH_M,
+    originEast: 0,
+    originNorth: 0,
+  });
+  const aspect = 632 / 352;
+  const f = 1 / Math.tan((70 * Math.PI / 180) * 0.5);
+  const eyeHeight = 1000;
+  const view = new Float32Array([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, -eyeHeight, 1]);
+  const proj = new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, 20000 / (1 - 20000), -1,
+    0, 0, (20000 * 1) / (1 - 20000), 0,
+  ]);
+  const viewProjection = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0;
+    for (let k = 0; k < 4; k++) s += proj[k * 4 + r] * view[c * 4 + k];
+    viewProjection[c * 4 + r] = s;
+  }
+  const common = {
+    shared,
+    tiles: placements.tiles,
+    cameraOrigin: {
+      east: FOREST_AUTHORED_TILE_GRID_MID_EN,
+      north: FOREST_AUTHORED_TILE_GRID_MID_EN,
+      up: 1000,
+    },
+    viewProjection,
+    width: 632,
+    height: 352,
+    maxPixelError: caps.maxPixelError,
+    maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+    includeGrass: true,
+    conservativeViewAdmission: false,
+    selectorPath: 'prepared',
+  };
+  const adaptive = planForestTileLodCommands({ ...common });
+  const full = planForestTileLodCommands({
+    ...common,
+    commandPlan: FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL,
+  });
+  assert.equal(adaptive.ok, true);
+  assert.equal(full.ok, true);
+  assert.equal(adaptive.stats.admittedTiles, FOREST_MATCHED_KM_NADIR_POSE_TILE_PLAN_EXPECT.admittedTiles);
+  assert.equal(adaptive.stats.coveredTrees, FOREST_MATCHED_KM_NADIR_POSE_TILE_PLAN_EXPECT.coveredTrees);
+  assert.equal(adaptive.stats.totalRuns, FOREST_MATCHED_KM_NADIR_POSE_TILE_PLAN_EXPECT.totalRuns);
+  assert.equal(countPlanSelectedIndices(adaptive), FOREST_MATCHED_KM_NADIR_POSE_TILE_PLAN_EXPECT.selectedIndexCountAdaptive);
+  assert.equal(countPlanSelectedIndices(full), FOREST_MATCHED_KM_NADIR_POSE_TILE_PLAN_EXPECT.selectedIndexCountAuthoredFull);
+});
+
+test('summarizeAcceptedForestTileDrawsFromSnapshot counter semantics', () => {
+  const rendered = readRenderedCameraEvidence({
+    eye: { x: 2, y: 1002, z: 4 },
+    forward: { x: 0, y: -1, z: 0 },
+    right: { x: 1, y: 0, z: 0 },
+    up: { x: 0, y: 0, z: 1 },
+    fovDeg: 70,
+  });
+  const baseSnapshot = {
+    context: {
+      scene: 'forest',
+      fov: 70,
+      cameraHeight: 1000,
+      renderWidth: 632,
+      renderHeight: 352,
+      displayWidth: 1264,
+      displayHeight: 704,
+      pixelScale: 2,
+      forestTileCoverage: [{
+        ok: true,
+        tileCount: 16,
+        plannedTiles: 16,
+        coveredTrees: 17408,
+        totalRuns: 20,
+        distinctModels: 16,
+        commands: {
+          source: 'accepted-forest-tile-draws',
+          ok: true,
+          commands: [
+            {
+              tileId: 0,
+              runs: 2,
+              high: [{ firstIndex: 10, indexCount: 3 }],
+              simplified: [],
+              voxel: [{ firstIndex: 1, indexCount: 2 }],
+              aggregate: [],
+            },
+            {
+              tileId: 3,
+              runs: 1,
+              high: [],
+              simplified: [{ firstIndex: 0, indexCount: 4 }],
+              voxel: [],
+              aggregate: [],
+            },
+          ],
+        },
+      }],
+    },
+  };
+  const summary = summarizeAcceptedForestTileDrawsFromSnapshot(baseSnapshot, rendered);
+  assert.equal(summary.ok, true);
+  assert.equal(summary.witness.coverageStatus, 'accepted');
+  assert.equal(summary.witness.commandsStatus, 'accepted');
+  assert.deepEqual(summary.witness.tileIds, [0, 3]);
+  assert.equal(summary.witness.coveredTrees, 17408);
+  assert.equal(summary.witness.perTier.high.indices, 3);
+  assert.equal(summary.witness.perTier.high.ranges, 1);
+  assert.equal(summary.witness.perTier.simplified.indices, 4);
+  assert.equal(summary.witness.perTier.voxel.indices, 2);
+  assert.equal(summary.witness.perTier.aggregate.indices, 0);
+  assert.equal(summary.witness.acceptedTileRuns, 3);
+  assert.equal(summary.camera.renderWidth, 632);
+  assert.equal(summary.camera.rendered.fovDeg, 70);
+
+  const missing = summarizeAcceptedForestTileDrawsFromSnapshot({
+    context: {
+      scene: 'forest',
+      forestTileCoverage: [{ ok: true, tileCount: 16, plannedTiles: 0, coveredTrees: 0, totalRuns: 0, distinctModels: 0 }],
+    },
+  });
+  assert.equal(missing.witness.commandsStatus, 'missing');
+  assert.equal(missing.witness.coveredTrees, 0);
+
+  const rejected = summarizeAcceptedForestTileDrawsFromSnapshot({
+    context: {
+      scene: 'forest',
+      forestTileCoverage: [{
+        ok: false,
+        reason: 'range-budget',
+        tileCount: 16,
+        plannedTiles: 0,
+        coveredTrees: 0,
+        totalRuns: 0,
+        distinctModels: 0,
+      }],
+    },
+  });
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.witness.coverageStatus, 'rejected');
+  assert.equal(rejected.witness.reason, 'range-budget');
+});
+
 test('forestTilePlan=full is loopback-only, 16-tile-only, default-off', () => {
   const mid = `${BASE_SEARCH}&forestFarPosePreset=${FOREST_MATCHED_MID_POSE_VERSION}&forestTiles=16`;
   assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: mid }).enabled, true);
@@ -360,4 +569,7 @@ test('forestTilePlan=full is loopback-only, 16-tile-only, default-off', () => {
   assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: `${mid}&forestTilePlan=full&forestTilePlan=adaptive` }).enabled, false);
   assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: `${mid.replace('forestTiles=16', 'forestTiles=4')}&forestTilePlan=full` }).enabled, false);
   assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: `${mid}&forestTilePlan=unknown` }).enabled, false);
+  const km = `${BASE_SEARCH}&forestFarPosePreset=${FOREST_MATCHED_KM_NADIR_POSE_VERSION}&forestTiles=16`;
+  assert.equal(resolveForestTileLodQa({ hostname: LOOPBACK, search: `${km}&forestTilePlan=full` }).forestTileLod.commandPlan,
+    FOREST_TILE_COMMAND_PLAN_AUTHORED_FULL);
 });
