@@ -116,6 +116,17 @@ Point-v3 owns header15; optional metadata must not shift existing offsets.
 Coarse routing needs certificates outside BOTH fine and active point support,
 capped at entry to both; v4/dual-fine need explicit handling, not geometry loss.
 
+**Rocket v4 browser cost witness (2026-12-05):**
+../../docs/rocket-relief-v4-browser-baseline-2026-12-05.md — parked Rocket IAB
+session on public **d8158a8f4**: `single-point-v3`/schema3 ~72fps GPU med ~14ms
+then real v4 `point-pair-v3-v4` ~44fps med ~23ms after 120+ samples; not
+randomized A/B, not 3FPS closure. `getReliefSourceStatus` **ready** =
+active==target bank per `rhi/webgpu-pro-pipelines.js`; checklist ms are compile,
+not frame GPU. Synthetic **2549cebf9** Dawn A/B/A: exact 8160 u32, timestamps
+slower on candidate — actor-coordinate reuse **rejected**. Next gate: matched
+live v4, 120+ ready samples, exact geometry/HDR, one stage. Historical FAIL on
+forced pair-v3 frames: point-pair-frame-cost-2026-10-31.md.
+
 ## Implementation Routes
 
 | Task | Read First |
