@@ -51,10 +51,15 @@ Opt-in only on loopback when **all** are present: `scene=forest`,
 `autoIso=0`. Does **not** enable `forestTiles` or `forestLod`; ordinary boot
 without the flag is unchanged.
 
-The preset `forest-matched-far-pose-v1` is fixed ENU (east / height above
-terrain / north) in `FOREST_MATCHED_FAR_POSE_ENU`, applied through the same
-free-camera path as gameplay (`localSurfacePoint` → eye; forward/right/up from
-aim). Control vs candidate pairs differ only by LOD query knobs, not pose:
+The preset `forest-matched-far-pose-v1` keeps fixed ENU in
+`FOREST_MATCHED_FAR_POSE_ENU`. The far **eye** is off the authored
+±`FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M` (120 m) microterrain patch, so QA
+places the eye with `patch.localToWorld` from the forest anchor frame using
+origin-patch height + ENU `up` — **no** `localSurfacePoint` / `sampleHeight` at
+off-patch east/north. The **aim** stays on-patch and is the only terrain sample
+used to build forward/right/up. Host install fails closed (`ok:false` +
+console warn) if pose construction fails; scene boot continues. Control vs
+candidate pairs differ only by LOD query knobs, not pose:
 
 | Arm | Example loopback URL |
 | --- | --- |

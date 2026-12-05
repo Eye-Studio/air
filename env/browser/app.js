@@ -4242,9 +4242,12 @@ async function boot() {
       autoISO = false;
       const autoIsoEl = document.getElementById('autoISO');
       if (autoIsoEl) autoIsoEl.checked = false;
-      window.EngineForestLodQa.installFarPose({
+      const forestTerrainOriginHeight = terrainPatch?.queryLocal?.(0, 0)?.height;
+      const forestFarPoseInstall = window.EngineForestLodQa.installFarPose({
         document, signal: sceneLifetime.signal, preset: forestFarPoseQa,
         localSurfacePoint,
+        patchLocalToWorld: (local) => terrainPatch.localToWorld(local),
+        terrainOriginHeight: forestTerrainOriginHeight,
         getBodyUp,
         forestTileLodActive: forestTileLodQa?.enabled === true,
         applyPose(pose) {
@@ -4286,6 +4289,9 @@ async function boot() {
           });
         },
       });
+      if (forestFarPoseInstall?.ok === false) {
+        console.warn(`[forestFarPoseQa] disabled: ${forestFarPoseInstall.reason}`);
+      }
     }
     const geographicView = sceneMode !== 'lab-room'
       ? window.EngineGeographicView.create(location.search, window.EngineWorld, gravityBody) : null;

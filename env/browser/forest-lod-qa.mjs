@@ -8,11 +8,33 @@ export const FOREST_MATCHED_FAR_POSE_UTC = '2026-11-14T13:00:00.000Z';
  * Authored forest ENU pose (east m, height above terrain, north m).
  * Mesh model X≈east, Y≈up, Z≈−north. Independent of tile LOD / forestLod policy.
  */
+/** Authored forest microterrain patch in `createForestGroundSpec` (metres). */
+export const FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M = 120;
+
 export const FOREST_MATCHED_FAR_POSE_ENU = Object.freeze({
   eye: Object.freeze({ east: 486, north: 362, up: 2512 }),
   aim: Object.freeze({ east: 8, north: -14, up: 32 }),
   fovDeg: 52,
 });
+
+export function isForestEnuOnAuthoredPatch(east, north, halfExtent = FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M) {
+  if (![east, north, halfExtent].every(Number.isFinite)) return false;
+  return Math.abs(east) <= halfExtent && Math.abs(north) <= halfExtent;
+}
+
+/**
+ * QA far eye: forest tangent frame at anchor, no terrain height query at off-patch ENU.
+ * `up` is metres above the patch origin height (sampled once at east=north=0).
+ */
+export function forestQaEyeWorldFromEnu(
+  { east, up, north },
+  { patchLocalToWorld, terrainOriginHeight },
+) {
+  if (typeof patchLocalToWorld !== 'function') throw TypeError('patchLocalToWorld required');
+  if (!Number.isFinite(terrainOriginHeight)) throw RangeError('Finite terrainOriginHeight required');
+  if (![east, up, north].every(Number.isFinite)) throw RangeError('Finite forest ENU required');
+  return patchLocalToWorld({ x: east, y: terrainOriginHeight + up, z: -north });
+}
 
 const off = () => Object.freeze({ enabled: false, version: FOREST_MATCHED_FAR_POSE_VERSION });
 
@@ -78,13 +100,24 @@ function cross3(a, b) {
  */
 export function buildForestMatchedFarPose({
   localSurfacePoint,
+  patchLocalToWorld,
+  terrainOriginHeight,
   getBodyUp,
   enu = FOREST_MATCHED_FAR_POSE_ENU,
   lodPolicy = null,
+  terrainSampleWitness = null,
 } = {}) {
   if (typeof localSurfacePoint !== 'function') throw TypeError('localSurfacePoint required');
-  const eye = localSurfacePoint(enu.eye.east, enu.eye.up, enu.eye.north);
+  if (typeof patchLocalToWorld !== 'function') throw TypeError('patchLocalToWorld required');
+  if (!Number.isFinite(terrainOriginHeight)) throw RangeError('Finite terrainOriginHeight required');
+  if (!isForestEnuOnAuthoredPatch(enu.aim.east, enu.aim.north)) {
+    throw RangeError('Forest far-pose aim must lie on authored terrain patch');
+  }
+  const eye = forestQaEyeWorldFromEnu(enu.eye, { patchLocalToWorld, terrainOriginHeight });
   const aim = localSurfacePoint(enu.aim.east, enu.aim.up, enu.aim.north);
+  if (terrainSampleWitness && typeof terrainSampleWitness.record === 'function') {
+    terrainSampleWitness.record('aim', enu.aim);
+  }
   if (!finitePoint(eye) || !finitePoint(aim)) throw RangeError('Finite forest far-pose surface points required');
   const forward = normalize3({ x: aim.x - eye.x, y: aim.y - eye.y, z: aim.z - eye.z });
   const upHint = typeof getBodyUp === 'function' ? getBodyUp(eye) : { x: 0, y: 1, z: 0 };
@@ -207,6 +240,8 @@ export function installForestFarPoseQa({
   signal,
   preset,
   localSurfacePoint,
+  patchLocalToWorld,
+  terrainOriginHeight,
   getBodyUp,
   applyPose,
   getRenderedCamera,
@@ -215,15 +250,31 @@ export function installForestFarPoseQa({
   if (!preset?.enabled) return null;
   if (signal?.aborted) return null;
   if (typeof applyPose !== 'function' || typeof getRenderedCamera !== 'function'
-      || typeof localSurfacePoint !== 'function' || typeof document?.createElement !== 'function') {
-    throw TypeError('Forest far-pose QA host hooks required');
+      || typeof localSurfacePoint !== 'function' || typeof patchLocalToWorld !== 'function'
+      || !Number.isFinite(terrainOriginHeight) || typeof document?.createElement !== 'function') {
+    return Object.freeze({
+      ok: false,
+      reason: 'Forest far-pose QA host hooks required',
+      dispose() {},
+    });
   }
-  const pose = buildForestMatchedFarPose({
-    localSurfacePoint,
-    getBodyUp,
-    enu: FOREST_MATCHED_FAR_POSE_ENU,
-    lodPolicy: { forestTileLodActive: forestTileLodActive === true },
-  });
+  let pose;
+  try {
+    pose = buildForestMatchedFarPose({
+      localSurfacePoint,
+      patchLocalToWorld,
+      terrainOriginHeight,
+      getBodyUp,
+      enu: FOREST_MATCHED_FAR_POSE_ENU,
+      lodPolicy: { forestTileLodActive: forestTileLodActive === true },
+    });
+  } catch (error) {
+    return Object.freeze({
+      ok: false,
+      reason: String(error?.message ?? error),
+      dispose() {},
+    });
+  }
   const apply = () => applyPose(pose);
   apply();
   const inject = ({ eye, yawDeg, pitchDeg, rollDeg } = {}) => {
@@ -287,13 +338,16 @@ export function installForestFarPoseQa({
   signal?.addEventListener('abort', dispose, { once: true });
   document.body.append(panel);
   refresh();
-  return Object.freeze({ dispose, pose, refresh, inject });
+  return Object.freeze({ ok: true, dispose, pose, refresh, inject });
 }
 
 const api = Object.freeze({
   FOREST_MATCHED_FAR_POSE_VERSION,
   FOREST_MATCHED_FAR_POSE_UTC,
   FOREST_MATCHED_FAR_POSE_ENU,
+  FOREST_AUTHORED_TERRAIN_HALF_EXTENT_M,
+  isForestEnuOnAuthoredPatch,
+  forestQaEyeWorldFromEnu,
   resolveFarPose: resolveForestFarPoseQa,
   buildMatchedFarPose: buildForestMatchedFarPose,
   readRenderedCameraEvidence,
