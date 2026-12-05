@@ -322,7 +322,7 @@ fn sphere_packet_stride_and_rebasing_include_invalid_history() {
 #[test]
 fn frame_packet_initializes_the_entire_shared_layout_without_fake_motion() {
     use scene_abi::frame_uniforms as abi;
-    assert_eq!(UNIFORM_BUFFER_SIZE, 496);
+    assert_eq!(UNIFORM_BUFFER_SIZE, 528);
     let frame = FrameState::default();
     let view = ViewState {
         orbital_coordinates: None,

@@ -163,6 +163,17 @@ test('emitSceneAbiRust emits modules, sizes and float member offsets', () => {
   assert.match(rust, /pub const MAT_TYPE_PAD: usize = 4;/);
 });
 
+test('browser uniform packing keeps bmng cross-level ABI slots zero unless overridden', () => {
+  const uniformsPath = join(root, 'rhi/webgpu-uniforms.js');
+  const source = readFileSync(uniformsPath, 'utf8');
+  assert.match(source, /frame\.bmngTerrainBlend \?\? \[0, 0, 0, 0\]/);
+  assert.match(source, /frame\.bmngTerrainSecondaryBounds \?\? \[0, 0, 0, 0\]/);
+  assert.match(source, /uniformData\[124/);
+  assert.match(source, /uniformData\[128/);
+  assert.doesNotMatch(source, /AIR_NATIVE_BMNG_CROSS_LEVEL_BLEND/);
+  assert.doesNotMatch(source, /packEyeProjectionTangents/);
+});
+
 test('assemble --out-dir exports ray-scene-abi without mutating real generated/', () => {
   const { outDir, before, after, result } = assembleToTemp();
   try {
@@ -175,9 +186,9 @@ test('assemble --out-dir exports ray-scene-abi without mutating real generated/'
     assert.ok(existsSync(rustPath), 'ray-scene-abi.rs');
 
     const abi = JSON.parse(readFileSync(jsonPath, 'utf8'));
-    assert.equal(abi.structs.FrameUniforms.sizeBytes, 496);
-    assert.equal(abi.structs.FrameUniforms.strideBytes, 496);
-    assert.equal(abi.structs.FrameUniforms.members.length, 31);
+    assert.equal(abi.structs.FrameUniforms.sizeBytes, 528);
+    assert.equal(abi.structs.FrameUniforms.strideBytes, 528);
+    assert.equal(abi.structs.FrameUniforms.members.length, 33);
     assert.equal(abi.structs.Sphere.sizeBytes, 64);
     assert.equal(abi.structs.Sphere.members.length, 4);
     assert.equal(abi.structs.BoxPrim.sizeBytes, 96);
@@ -197,8 +208,16 @@ test('assemble --out-dir exports ray-scene-abi without mutating real generated/'
 
     const rust = readFileSync(rustPath, 'utf8');
     assert.match(rust, /pub mod frame_uniforms \{/);
-    assert.match(rust, /pub const SIZE_BYTES: usize = 496;/);
-    assert.match(rust, /pub const FLOATS: usize = 124;/);
+    assert.match(rust, /pub const SIZE_BYTES: usize = 528;/);
+    assert.match(rust, /pub const FLOATS: usize = 132;/);
+    const bmngBlend = abi.structs.FrameUniforms.members.find((m) => m.name === 'bmngTerrainBlend');
+    assert.ok(bmngBlend);
+    assert.equal(bmngBlend.offsetBytes, 496);
+    const bmngSecondary = abi.structs.FrameUniforms.members.find(
+      (m) => m.name === 'bmngTerrainSecondaryBounds',
+    );
+    assert.ok(bmngSecondary);
+    assert.equal(bmngSecondary.offsetBytes, 512);
     assert.match(rust, /pub const PREV_CAM_RIGHT: usize = 116;/);
     assert.match(rust, /pub mod sphere \{[\s\S]*pub const SIZE_BYTES: usize = 64;/);
     assert.match(rust, /pub mod box_prim \{[\s\S]*pub const SIZE_BYTES: usize = 96;/);

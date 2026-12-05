@@ -29,6 +29,12 @@
       ? 240 : 96;
   }
 
+  function bmngAtomicInactiveLayerUploadOptIn(page = typeof location === 'undefined' ? null : location) {
+    if (!page || !['localhost', '127.0.0.1', '[::1]'].includes(page.hostname)) return false;
+    const params = new URLSearchParams(page.search || '');
+    return params.get('framePerf') === '1' && params.get('bmngAtomicInactiveLayer') === '1';
+  }
+
   function timestampsToFrameMs(tBegin, tEnd, timestampPeriod) {
     const period = +timestampPeriod;
     if (!Number.isFinite(period) || period <= 0) return NaN;
@@ -267,6 +273,7 @@
     FRAME_GPU_TIMING_SLOTS,
     RESOLVE_SLOT_BYTES,
     framePerfGpuTimingRequested,
+    bmngAtomicInactiveLayerUploadOptIn,
     timestampsToFrameMs,
     createGpuTimingSlots,
     createGpuFrameTimer,
@@ -285,7 +292,7 @@ async function createWebGPURHI(canvas, {
     lineLighting = true, glassSkyStage = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
-    characterGpuRefit = false, onCharacterShadowFallback = null,
+    characterGpuRefit = false, onCharacterShadowFallback = null, bmngAtomicInactiveLayerUpload = false,
     initialSpecular = true, initialGlossy = true, forceGlossy = false,
     initialIndirect = true, forceIndirect = false, onStage: reportStage, signal,
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
@@ -318,6 +325,7 @@ async function createWebGPURHI(canvas, {
     if (typeof initialSpecular !== 'boolean') throw new TypeError('Specular settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
     if (typeof characterGpuRefit !== 'boolean') throw new TypeError('Character GPU refit capability must be boolean');
+    if (typeof bmngAtomicInactiveLayerUpload !== 'boolean') throw new TypeError('bmngAtomicInactiveLayerUpload must be boolean');
     if (typeof characterMappedUploads !== 'boolean' || typeof characterUploadAdmission !== 'boolean') throw new TypeError('Character upload capabilities must be boolean');
     if (characterUploadAdmission && !characterMappedUploads) throw new Error('Upload admission requires mapped character uploads');
     let uploadAdmissionEnabled = characterUploadAdmission;
@@ -333,6 +341,8 @@ async function createWebGPURHI(canvas, {
     };
     checkOpen();
     await onStage?.('WebGPU · init');
+    const bmngAtomicInactiveImageryUpload =
+      bmngAtomicInactiveLayerUpload || bmngAtomicInactiveLayerUploadOptIn(typeof location !== 'undefined' ? location : null);
     const wantGpuTiming = framePerfGpuTimingRequested();
     const session = window.EngineWebGPUDeviceSession;
     const lease = session ? await session.acquire({ gpu: navigator.gpu, wantGpuTiming, signal }) : null;
@@ -437,7 +447,7 @@ async function createWebGPURHI(canvas, {
       else device.lost.then(notifyDeviceLost).catch(() => { /* ignore */ });
     }
 
-    const uniformBufferSize = 31 * 16;
+    const uniformBufferSize = 33 * 16;
     const uniformData = new Float32Array(uniformBufferSize / 4);
     const uniformBuffers = Array.from({ length: 3 }, () => device.createBuffer({
       size: uniformBufferSize,
@@ -463,6 +473,7 @@ async function createWebGPURHI(canvas, {
     await onStage?.('Loading textures');
     sceneTextures = await createWebGPUSceneTextures(device, {
       surfaceImagery: worldGeometry,
+      bmngAtomicInactiveLayerUpload: bmngAtomicInactiveImageryUpload,
       groundTextureURL,
       nightTextureURL,
       labTextureURLs,
@@ -692,6 +703,7 @@ async function createWebGPURHI(canvas, {
     checkOpen();
 
     let frame = null;
+    let bmngImageryFrameSerial = 0;
     let stochasticSampleTick = 0;
     let primaryFrame = null, primaryViews = null, primaryFrameSerial = 0;
     let lastAerialSelection = null;
@@ -990,6 +1002,24 @@ async function createWebGPURHI(canvas, {
         if(disposed)throw Error('Renderer disposed');
         return sceneTextures.updateSurfaceImagery(sample);
       },
+      getBmngImageryFrameSerial() {
+        return bmngImageryFrameSerial;
+      },
+      finishBmngImageryTransitionFrame(footprint, radius) {
+        if (disposed) return { transitionId: 0, terminal: null, weight: 0, promoted: false };
+        return sceneTextures.finishBmngImageryTransitionFrame?.(footprint, radius, bmngImageryFrameSerial)
+          ?? { transitionId: 0, terminal: null, weight: 0, promoted: false };
+      },
+      commitBmngImageryTransitionCancel(transitionId) {
+        if (disposed) return false;
+        return sceneTextures.commitBmngImageryTransitionCancel?.(transitionId) ?? false;
+      },
+      bmngImageryTransitionId() {
+        return sceneTextures.bmngImageryTransitionId?.() ?? 0;
+      },
+      bmngCrossPromotionToken() {
+        return sceneTextures.bmngCrossPromotionToken?.() ?? 0;
+      },
       setScene(scene) {
         if (disposed || !encoder) throw new Error('Character scene requires active RHI frame');
         if (!lineLighting && (scene.lineLightCount ?? 0) !== 0) {
@@ -1058,6 +1088,7 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (bmngAtomicInactiveImageryUpload) bmngImageryFrameSerial++;
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
@@ -1149,6 +1180,8 @@ async function createWebGPURHI(canvas, {
           view,
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
+          bmngTerrainBlendUniform: sceneTextures.bmngTerrainBlendUniform,
+          bmngTerrainSecondaryBoundsUniform: sceneTextures.bmngTerrainSecondaryBoundsUniform,
         });
 
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);

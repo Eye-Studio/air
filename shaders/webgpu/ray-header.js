@@ -58,6 +58,10 @@ struct FrameUniforms {
   prevCamForward: vec4f, // xyz basis, w = correspondence valid
   prevCamRight: vec4f,   // xyz basis, w = rayYSign for motion UV (-1 browser, +1 native)
   prevCamUp: vec4f,
+  // Native opt-in cross-level BMNG: x=weight + 10×primaryPhysical (0|1); y/z/w unused (zero); secondary layer = 1 − primaryPhysical; all-zero weight => single physical layer 0.
+  bmngTerrainBlend: vec4f,
+  // Exact secondary window [latMax, lonMin, lonMax, latMin] when standby is GPU-ready; all-zero => no secondary sampling.
+  bmngTerrainSecondaryBounds: vec4f,
 };
 
 struct LineLightPrim {
@@ -109,7 +113,9 @@ struct FragmentOutput {
 @group(0) @binding(2) var groundSampler: sampler;
 @group(0) @binding(3) var groundTexture: texture_2d<f32>;
 @group(0) @binding(4) var nightTexture: texture_2d<f32>;
-@group(0) @binding(5) var terrainTexture: texture_2d<f32>;
+// Foundation: one array layer (index 0) until multi-layer BMNG atlas is admitted.
+const TERRAIN_IMAGERY_LAYER: u32 = 0u;
+@group(0) @binding(5) var terrainTexture: texture_2d_array<f32>;
 @group(0) @binding(6) var<storage, read> boxes: array<BoxPrim>;
 @group(0) @binding(7) var<storage, read> characterTris: array<f32>;
 @group(0) @binding(8) var characterColorMap: texture_2d<f32>;

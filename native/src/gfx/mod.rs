@@ -1,3 +1,5 @@
+mod initialization;
+mod indexed_bmng_imagery_residency_host;
 mod frame_targets;
 mod dxc_discovery;
 mod instance;
@@ -32,6 +34,8 @@ mod shader_profile;
 mod hlsl_profile_tests;
 mod transport_tile_plan;
 
+#[cfg(test)]
+mod earth_spawn_imagery_gpu_tests;
 #[cfg(test)]
 mod scene_abi_tests;
 #[cfg(test)]

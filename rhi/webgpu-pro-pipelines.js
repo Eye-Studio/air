@@ -170,7 +170,7 @@
       { binding: 2, visibility: stage, sampler: {} },
       { binding: 3, visibility: stage, texture: { sampleType: 'float' } },
       { binding: 4, visibility: stage, texture: { sampleType: 'float' } },
-      { binding: 5, visibility: stage, texture: { sampleType: 'float' } },
+      { binding: 5, visibility: stage, texture: { sampleType: 'float', viewDimension: '2d-array' } },
       { binding: 6, visibility: stage, buffer: { type: 'read-only-storage' } },
       { binding: 7, visibility: stage, buffer: { type: 'read-only-storage' } },
       { binding: 8, visibility: stage, texture: { sampleType: 'float' } },

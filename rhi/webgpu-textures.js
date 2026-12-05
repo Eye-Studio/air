@@ -119,6 +119,45 @@
     return { pipeline, bindGroupLayout, sampler };
   }
 
+  const BMNG_TERRAIN_ACTIVE_LAYER = 0;
+  const BMNG_PRIMARY_PHYSICAL_SCALE = 10;
+
+  function bmngInactivePhysicalLayer(primaryPhysical) {
+    const primary = Math.min(1, Math.max(0, primaryPhysical | 0));
+    return 1 - primary;
+  }
+
+  function packBmngTerrainBlend(weight, primaryPhysical) {
+    const primary = Math.min(1, Math.max(0, primaryPhysical | 0));
+    return [weight + primary * BMNG_PRIMARY_PHYSICAL_SCALE, 0, 0, 0];
+  }
+
+  function bmngPrimaryPhysicalFromBlend(blend) {
+    const x = blend?.[0] ?? 0;
+    return Math.min(1, Math.max(0, Math.round(x / BMNG_PRIMARY_PHYSICAL_SCALE)));
+  }
+
+  function packBmngSecondaryBounds(tile) {
+    return [tile[0], tile[1], tile[2], tile[3]];
+  }
+
+  function bmngCrossLevelWeightFromBlend(blend) {
+    const primary = bmngPrimaryPhysicalFromBlend(blend);
+    return Math.min(1, Math.max(0, (blend[0] ?? 0) - primary * BMNG_PRIMARY_PHYSICAL_SCALE));
+  }
+
+  function reversibleCrossLevelWeight(footprint, radius, primaryZoom, secondaryZoom) {
+    const posting = Math.PI * radius / 512.0;
+    const finerZoom = Math.max(primaryZoom, secondaryZoom);
+    const coarserZoom = Math.min(primaryZoom, secondaryZoom);
+    const footFiner = posting / (2 ** finerZoom);
+    const footCoarser = posting / (2 ** coarserZoom);
+    const logF = Math.log(Math.max(footprint, Number.MIN_VALUE));
+    const logSpan = Math.max(Math.log(footCoarser) - Math.log(footFiner), Number.MIN_VALUE);
+    const t = Math.min(1, Math.max(0, (logF - Math.log(footFiner)) / logSpan));
+    return secondaryZoom < primaryZoom ? t : 1 - t;
+  }
+
   async function generateLabMipChains(device, labTextures, format, {checkOpen=()=>{}}={}) {
     if(typeof checkOpen!=='function')throw TypeError('Mipmap lifetime check must be a function');
     checkOpen();
@@ -129,14 +168,21 @@
     checkOpen();
     const encoder = device.createCommandEncoder({ label: 'lab-mipmap-encoder' });
     for (const entry of needsMips) {
+      const arrayLayer = entry.arrayLayer ?? 0;
       for (let level = 1; level < entry.mipLevelCount; level++) {
         const srcView = entry.texture.createView({
+          dimension: '2d',
           baseMipLevel: level - 1,
           mipLevelCount: 1,
+          baseArrayLayer: arrayLayer,
+          arrayLayerCount: 1,
         });
         const dstView = entry.texture.createView({
+          dimension: '2d',
           baseMipLevel: level,
           mipLevelCount: 1,
+          baseArrayLayer: arrayLayer,
+          arrayLayerCount: 1,
         });
         const [dstWidth, dstHeight] = mipSizeAtLevel(entry.width, entry.height, level);
         const bindGroup = device.createBindGroup({
@@ -250,10 +296,15 @@
     }
   }
 
+  function bmngTerrainArrayLayerCount(surfaceImagery) {
+    return surfaceImagery ? 2 : 1;
+  }
+
   function createTerrainTexture(device, surfaceImagery) {
     const size = surfaceImagery ? 1024 : 1;
+    const arrayLayers = bmngTerrainArrayLayerCount(surfaceImagery);
     const texture = device.createTexture({
-      size: [size, size],
+      size: [size, size, arrayLayers],
       mipLevelCount: surfaceImagery ? 11 : undefined,
       format: 'rgba8unorm-srgb',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
@@ -266,11 +317,19 @@
       terrainPlaceholder[i * 4 + 3] = 255;
     }
     device.queue.writeTexture(
-      { texture },
+      { texture, origin: { x: 0, y: 0, z: BMNG_TERRAIN_ACTIVE_LAYER } },
       terrainPlaceholder,
       { bytesPerRow: size * 4 },
       [size, size]
     );
+    if (arrayLayers > 1) {
+      device.queue.writeTexture(
+        { texture, origin: { x: 0, y: 0, z: 1 } },
+        terrainPlaceholder,
+        { bytesPerRow: size * 4 },
+        [size, size]
+      );
+    }
     return texture;
   }
 
@@ -284,8 +343,10 @@
       onStage,
       signal,
       surfaceImagery = false,
+      bmngAtomicInactiveLayerUpload = false,
     } = options;
     if (typeof surfaceImagery !== 'boolean') throw TypeError('surfaceImagery must be boolean');
+    if (typeof bmngAtomicInactiveLayerUpload !== 'boolean') throw TypeError('bmngAtomicInactiveLayerUpload must be boolean');
     const sampler = device.createSampler({
       addressModeU: 'repeat',
       addressModeV: 'repeat',
@@ -335,33 +396,208 @@
     const characterRoughnessTexture = createTextureFromBitmap(device, charRoughBitmap, new Uint8Array([200, 200, 200, 255]), 'rgba8unorm', true);
     const terrainTexture = createTerrainTexture(device, surfaceImagery);
     const terrainTileUniform = [0, 0, 0, 0];
+    const bmngTerrainBlendUniform = [0, 0, 0, 0];
+    const bmngTerrainSecondaryBoundsUniform = [0, 0, 0, 0];
+    let bmngPrimaryPhysicalLayer = 0;
     let imageryDisposed = false;
     let imageryGeneration = 0;
+    let imageryUploadSerial = Promise.resolve();
+    let crossBlendStandby = false;
+    let crossPrimaryZoom = null;
+    let crossSecondaryZoom = null;
+    let crossSecondaryTile = null;
+    let crossStandbySessionKey = '';
+    let nextTransitionId = 0;
+    let activeTransitionId = 0;
+    let crossBlendAppliedWeight = 0;
+    let transitionObserverFrame = -1;
+    let lastTransitionObservation = { transitionId: 0, terminal: null, weight: 0, promoted: false };
 
-    async function updateSurfaceImagery(sample) {
-      const generation = ++imageryGeneration;
+    function clearCrossBlendState() {
+      crossBlendStandby = false;
+      crossPrimaryZoom = null;
+      crossSecondaryZoom = null;
+      crossSecondaryTile = null;
+      crossStandbySessionKey = '';
+      activeTransitionId = 0;
+      crossBlendAppliedWeight = 0;
+    }
+
+    function crossBlendMidWeight() {
+      if (!crossBlendStandby) return false;
+      const weight = bmngCrossLevelWeightFromBlend(bmngTerrainBlendUniform);
+      return weight > 0.0001 && weight < 0.999;
+    }
+
+    function resetBmngImageryPublication() {
+      bmngPrimaryPhysicalLayer = 0;
+      terrainTileUniform.fill(0);
+      bmngTerrainBlendUniform.fill(0);
+      bmngTerrainSecondaryBoundsUniform.fill(0);
+      clearCrossBlendState();
+    }
+
+    function publishBmngImageryPrimary(tile, primaryPhysical) {
+      terrainTileUniform.splice(0, 4, tile[0], tile[1], tile[2], tile[3]);
+      bmngPrimaryPhysicalLayer = primaryPhysical;
+      const packed = packBmngTerrainBlend(0, primaryPhysical);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      bmngTerrainSecondaryBoundsUniform.fill(0);
+      clearCrossBlendState();
+    }
+
+    function publishBmngCrossStandby(secondaryTile, sessionKey) {
+      const bounds = packBmngSecondaryBounds(secondaryTile);
+      bmngTerrainSecondaryBoundsUniform.splice(0, 4, bounds[0], bounds[1], bounds[2], bounds[3]);
+      const packed = packBmngTerrainBlend(0, bmngPrimaryPhysicalLayer);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      crossBlendStandby = true;
+      crossSecondaryTile = [...secondaryTile];
+      crossStandbySessionKey = typeof sessionKey === 'string' ? sessionKey : '';
+      activeTransitionId = ++nextTransitionId;
+      crossBlendAppliedWeight = 0;
+    }
+
+    function commitCrossLevelGpuPromotion() {
+      bmngPrimaryPhysicalLayer = bmngInactivePhysicalLayer(bmngPrimaryPhysicalLayer);
+      if (crossSecondaryTile) {
+        terrainTileUniform.splice(0, 4, crossSecondaryTile[0], crossSecondaryTile[1],
+          crossSecondaryTile[2], crossSecondaryTile[3]);
+      }
+      const packed = packBmngTerrainBlend(0, bmngPrimaryPhysicalLayer);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      bmngTerrainSecondaryBoundsUniform.fill(0);
+      const endedTransitionId = activeTransitionId;
+      clearCrossBlendState();
+      return endedTransitionId;
+    }
+
+    function abandonCrossBlendStandby(transitionId) {
+      if (!crossBlendStandby || (transitionId && transitionId !== activeTransitionId)) return false;
+      const packed = packBmngTerrainBlend(0, bmngPrimaryPhysicalLayer);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      bmngTerrainSecondaryBoundsUniform.fill(0);
+      const ended = activeTransitionId;
+      clearCrossBlendState();
+      return ended;
+    }
+
+    function finishBmngImageryTransitionFrame(footprint, radius, frameSerial) {
+      if (frameSerial != null && frameSerial === transitionObserverFrame) return lastTransitionObservation;
+      if (frameSerial != null) transitionObserverFrame = frameSerial;
+      if (!bmngAtomicInactiveLayerUpload || !crossBlendStandby
+        || crossPrimaryZoom == null || crossSecondaryZoom == null) {
+        lastTransitionObservation = { transitionId: activeTransitionId, terminal: null, weight: 0, promoted: false };
+        return lastTransitionObservation;
+      }
+      const weight = reversibleCrossLevelWeight(footprint, radius, crossPrimaryZoom, crossSecondaryZoom);
+      const packed = packBmngTerrainBlend(weight, bmngPrimaryPhysicalLayer);
+      bmngTerrainBlendUniform.splice(0, 4, packed[0], packed[1], packed[2], packed[3]);
+      let terminal = null;
+      let promoted = false;
+      const transitionId = activeTransitionId;
+      if (weight >= 0.999) {
+        commitCrossLevelGpuPromotion();
+        terminal = 'promote';
+        promoted = true;
+        lastTransitionObservation = { transitionId, terminal, weight: 1, promoted: true };
+        return lastTransitionObservation;
+      }
+      if (crossBlendAppliedWeight > 0.0001 && weight <= 0.0001) {
+        terminal = 'cancel';
+      }
+      crossBlendAppliedWeight = weight;
+      lastTransitionObservation = { transitionId, terminal, weight, promoted };
+      return lastTransitionObservation;
+    }
+
+    async function performSurfaceImageryUpload(sample, generation) {
       if (imageryDisposed || signal?.aborted) throw Error('Planet imagery target disposed');
+      const checkOpen = () => {
+        if (imageryDisposed || signal?.aborted || generation !== imageryGeneration) throw Error('Planet imagery upload superseded');
+      };
+      const atomicInactive = bmngAtomicInactiveLayerUpload && bmngTerrainArrayLayerCount(surfaceImagery) >= 2;
       if (!sample?.image || !sample.bounds) {
-        terrainTileUniform.fill(0);
+        if (atomicInactive) checkOpen();
+        resetBmngImageryPublication();
         return;
       }
-      const {latMin,latMax,lonMin,lonMax}=sample.bounds;
-      if (!surfaceImagery || sample.kind!=='satellite-imagery' || sample.image.width!==1024 || sample.image.height!==1024
-        || ![latMin,latMax,lonMin,lonMax].every(Number.isFinite)
-        || !(latMin>=-90&&latMax<=90&&latMin<latMax&&lonMin>=-180&&lonMax<=360&&lonMin<lonMax&&lonMax-lonMin<=360)) {
+      const { latMin, latMax, lonMin, lonMax } = sample.bounds;
+      if (!surfaceImagery || sample.kind !== 'satellite-imagery' || sample.image.width !== 1024 || sample.image.height !== 1024
+        || ![latMin, latMax, lonMin, lonMax].every(Number.isFinite)
+        || !(latMin >= -90 && latMax <= 90 && latMin < latMax && lonMin >= -180 && lonMax <= 360 && lonMin < lonMax && lonMax - lonMin <= 360)) {
         throw TypeError('Planet imagery dimensions/geographic bounds');
       }
-      // The global image remains valid while a replacement's mip chain is built.
-      terrainTileUniform.fill(0);
+      const tile = [latMax, lonMin, lonMax, latMin];
+      if (!atomicInactive) {
+        terrainTileUniform.fill(0);
+        device.queue.copyExternalImageToTexture(
+          { source: sample.image },
+          { texture: terrainTexture, origin: { x: 0, y: 0, z: BMNG_TERRAIN_ACTIVE_LAYER } },
+          [1024, 1024],
+        );
+        await generateLabMipChains(
+          device,
+          [{ texture: terrainTexture, width: 1024, height: 1024, mipLevelCount: 11, arrayLayer: BMNG_TERRAIN_ACTIVE_LAYER }],
+          'rgba8unorm-srgb',
+          { checkOpen },
+        );
+        checkOpen();
+        publishBmngImageryPrimary(tile, 0);
+        return undefined;
+      }
+      const crossInactive = sample.bmngCrossLevelInactive === true
+        && Number.isInteger(sample.zoom)
+        && Number.isInteger(sample.primaryZoom)
+        && Math.abs(sample.zoom - sample.primaryZoom) === 1;
+      if (crossBlendMidWeight()) {
+        throw Error('Planet imagery upload blocked during cross-level blend');
+      }
+      if (crossBlendStandby && !crossInactive) {
+        throw Error('Planet imagery upload deferred during active cross standby');
+      }
+      if (crossBlendStandby && crossInactive
+        && crossStandbySessionKey && sample.sessionKey !== crossStandbySessionKey) {
+        imageryGeneration++;
+        checkOpen();
+        abandonCrossBlendStandby(activeTransitionId);
+      }
+      const inactiveLayer = bmngInactivePhysicalLayer(bmngPrimaryPhysicalLayer);
       device.queue.copyExternalImageToTexture(
         { source: sample.image },
-        { texture: terrainTexture },
-        [1024, 1024]
+        { texture: terrainTexture, origin: { x: 0, y: 0, z: inactiveLayer } },
+        [1024, 1024],
       );
-      const checkOpen=()=>{if(imageryDisposed||signal?.aborted||generation!==imageryGeneration)throw Error('Planet imagery upload superseded');};
-      await generateLabMipChains(device,[{texture:terrainTexture,width:1024,height:1024,mipLevelCount:11}],'rgba8unorm-srgb',{checkOpen});
+      await generateLabMipChains(
+        device,
+        [{ texture: terrainTexture, width: 1024, height: 1024, mipLevelCount: 11, arrayLayer: inactiveLayer }],
+        'rgba8unorm-srgb',
+        { checkOpen },
+      );
       checkOpen();
-      terrainTileUniform.splice(0,4,latMax,lonMin,lonMax,latMin);
+      if (crossInactive) {
+        crossPrimaryZoom = sample.primaryZoom;
+        crossSecondaryZoom = sample.zoom;
+        publishBmngCrossStandby(tile, sample.sessionKey);
+        return {
+          crossStandby: true,
+          primaryPhysical: bmngPrimaryPhysicalLayer,
+          transitionId: activeTransitionId,
+          sessionKey: sample.sessionKey ?? '',
+        };
+      }
+      publishBmngImageryPrimary(tile, inactiveLayer);
+      return undefined;
+    }
+
+    function updateSurfaceImagery(sample) {
+      const generation = ++imageryGeneration;
+      if (!bmngAtomicInactiveLayerUpload || bmngTerrainArrayLayerCount(surfaceImagery) < 2) {
+        return performSurfaceImageryUpload(sample, generation);
+      }
+      const queued = imageryUploadSerial.then(() => performSurfaceImageryUpload(sample, generation));
+      imageryUploadSerial = queued.catch(() => { /* keep serial chain alive after failure */ });
+      return queued;
     }
 
     return {
@@ -374,16 +610,24 @@
       labFloorView: labFloorTexture.createView(),
       labWallView: labWallTexture.createView(),
       labCeilingView: labCeilingTexture.createView(),
-      terrainTextureView: terrainTexture.createView(),
+      terrainTextureView: terrainTexture.createView({ dimension: '2d-array' }),
       characterColorView: characterColorTexture.createView(),
       characterNormalView: characterNormalTexture.createView(),
       characterMetallicView: characterMetallicTexture.createView(),
       characterRoughnessView: characterRoughnessTexture.createView(),
       terrainTileUniform,
+      bmngTerrainBlendUniform,
+      bmngTerrainSecondaryBoundsUniform,
+      bmngPrimaryPhysicalLayer: () => bmngPrimaryPhysicalLayer,
+      bmngImageryTransitionId: () => activeTransitionId,
+      bmngCrossPromotionToken: () => activeTransitionId,
+      finishBmngImageryTransitionFrame,
+      commitBmngImageryTransitionCancel: abandonCrossBlendStandby,
       updateSurfaceImagery,
       dispose() {
         imageryDisposed = true;
         imageryGeneration++;
+        clearCrossBlendState();
         groundTexture.destroy();
         nightTexture.destroy();
         labFloorTexture.destroy();
@@ -398,6 +642,18 @@
     };
   }
 
-  window.EngineWebGPUTextures = { createWebGPUSceneTextures,loadBitmap,
-    createMipmappedTexture:createLabMaterialTexture,generateMipChains:generateLabMipChains };
+  window.EngineWebGPUTextures = {
+    BMNG_PRIMARY_PHYSICAL_SCALE,
+    BMNG_TERRAIN_ACTIVE_LAYER,
+    bmngInactivePhysicalLayer,
+    packBmngTerrainBlend,
+    packBmngSecondaryBounds,
+    bmngPrimaryPhysicalFromBlend,
+    bmngCrossLevelWeightFromBlend,
+    reversibleCrossLevelWeight,
+    createWebGPUSceneTextures,
+    loadBitmap,
+    createMipmappedTexture: createLabMaterialTexture,
+    generateMipChains: generateLabMipChains,
+  };
 })();

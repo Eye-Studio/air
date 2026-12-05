@@ -58,6 +58,10 @@ pub struct FrameState {
     pub light_color: [f32; 3],
     pub cloud_layer: [f32; 4],
     pub terrain_tile: [f32; 4],
+    /// Native cross-level BMNG: x=weight+10×primaryPhysical; y/z/w zero.
+    pub bmng_terrain_blend: [f32; 4],
+    /// Secondary window `[latMax, lonMin, lonMax, latMin]` when standby is GPU-ready; cleared on promotion.
+    pub bmng_terrain_secondary_bounds: [f32; 4],
     pub player_light_pos: [f32; 3],
     pub player_light_dir: [f32; 3],
     pub player_light_color: [f32; 3],
@@ -122,6 +126,8 @@ impl Default for FrameState {
             light_color: [1.0, 0.98, 0.92],
             cloud_layer: [1.0, 1800.0, 12_000.0, 0.55],
             terrain_tile: [0.0; 4],
+            bmng_terrain_blend: [0.0; 4],
+            bmng_terrain_secondary_bounds: [0.0; 4],
             player_light_pos: [0.0, 0.0, 0.0],
             player_light_dir: [0.0, 0.0, 1.0],
             player_light_color: [1.0, 0.96, 0.88],
@@ -657,6 +663,11 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
                 .map_or(vector(up, frame.stochastic_sample_tick as f32), |p| {
                     vector(p.cam_up, frame.stochastic_sample_tick as f32)
                 }),
+        ),
+        (abi::BMNG_TERRAIN_BLEND, frame.bmng_terrain_blend),
+        (
+            abi::BMNG_TERRAIN_SECONDARY_BOUNDS,
+            frame.bmng_terrain_secondary_bounds,
         ),
     ] {
         uniform_data[slot..slot + 4].copy_from_slice(&value);
