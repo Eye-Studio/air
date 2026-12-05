@@ -97,14 +97,20 @@ registration.
 
 Numeric A/B reuses the hash-bound staging envelope: pass
 `{ candidateMode: 'actor-coordinate-reuse' }` to `tools/stage-point-pair-numeric.mjs`
-so the `candidate` arm WGSL hash changes while `original`, buffer inputs and
+so both arms stay on admitted point-pair relief (`original` = unoptimized
+point-pair, `candidate` = actor-coordinate reuse). Buffer inputs and
 `run-point-pair-numeric.mjs` contracts stay unchanged. Default staging remains
-`relief-source`. Focused tests:
+`relief-source` (generic source vs point-pair). `tools/run-point-pair-dawn-numeric.mjs`
+can run the same fixtures through the local Dawn `webgpu` package when present.
+Focused tests:
 `tests/point-pair-actor-coordinate-reuse.test.mjs`,
-`tests/point-pair-numeric-fixture.test.mjs` (optional mode). Actual Vulkan dispatch
-equality vs `original` on the synthetic v4 scenarios is OPEN; static pins, Naga
-(when `AIR_WGSL_VALIDATOR` is set) and CPU fixture staging are not GPU numeric
-proof.
+`tests/point-pair-numeric-fixture.test.mjs` (optional mode). Trace fusion keeps an
+outer `distance` initializer, `actorBroad > 1.0` broad rejection (NaN-preserving
+`else` fallback to canonical trace distance), unchanged rays/weights/bounds.
+Staging records `nagaOutput` per arm when `AIR_WGSL_VALIDATOR` is set. Actual
+Vulkan/Dawn dispatch equality vs unoptimized point-pair on synthetic v4 scenarios
+remains OPEN until a bounded executor run; static pins, Naga and CPU staging are
+not GPU numeric proof.
 
 Retained artifacts: docs/evidence/point-pair-relief-2026-10-31 contains raw
 8reports, hash-bound envelope, fixture receipt and Solar stage/compile records.

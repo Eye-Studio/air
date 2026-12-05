@@ -135,8 +135,9 @@ test('optional actor-coordinate-reuse candidate mode swaps only candidate shader
   assert.equal(base.fixtureCount, reuse.fixtureCount);
   assert.equal(reuse.candidateMode, 'actor-coordinate-reuse');
   assert.equal(base.candidateMode, 'relief-source');
-  assert.equal(reuse.codeSHA256.original, base.codeSHA256.original);
+  assert.equal(reuse.codeSHA256.original, base.codeSHA256.candidate);
   assert.notEqual(reuse.codeSHA256.candidate, base.codeSHA256.candidate);
+  assert.notEqual(reuse.codeSHA256.original, base.codeSHA256.original);
   assert.match(reuse.codeSHA256.candidate, /^[a-f0-9]{64}$/);
   for (const scenario of base.scenarios) {
     const other = reuse.scenarios.find(s => s.name === scenario.name);

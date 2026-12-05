@@ -64,14 +64,20 @@ fn uGravityBodyRadius()->f32{return 6371000.;} fn uCameraHeight()->f32{return ca
 fn uCamPos()->vec3f{return vec3f(0.);} fn uBodyCenter()->vec3f{return camera.xyz;}
 ${shell}\n${ray.createGlobalReliefWGSL()}`;
   const pairSource = specializePointPairReliefSource(original, functionRange);
-  const candidate = candidateMode === 'actor-coordinate-reuse'
-    ? fusePointPairActorCoordinateReuse(pairSource, functionRange) : pairSource;
-  const sources = Object.fromEntries(Object.entries({ original, candidate }).map(([arm, source]) =>
+  const reuseSource = candidateMode === 'actor-coordinate-reuse'
+    ? fusePointPairActorCoordinateReuse(pairSource, functionRange) : null;
+  const sources = Object.fromEntries(Object.entries(
+    candidateMode === 'actor-coordinate-reuse'
+      ? { original: pairSource, candidate: reuseSource }
+      : { original, candidate: pairSource }).map(([arm, source]) =>
     [arm, selectStageModuleSource(source + ENTRY, 'pointPairNumericMain')]));
   const validator = process.env.AIR_WGSL_VALIDATOR;
+  const nagaOutput = {};
   if (validator) for (const [arm, code] of Object.entries(sources)) {
     const check = spawnSync(validator, [], { input: code, encoding: 'utf8', windowsHide: true, timeout: 30000 });
-    if (check.error || check.status !== 0) throw Error(`Point pair Naga ${arm}: ${check.error ?? check.stdout + check.stderr}`);
+    const output = `${check.stdout ?? ''}${check.stderr ?? ''}`.trim();
+    nagaOutput[arm] = output || (check.status === 0 ? 'ok' : '');
+    if (check.error || check.status !== 0) throw Error(`Point pair Naga ${arm}: ${check.error ?? output}`);
   }
   const parent = decodeGlobalRelief(encodeGlobalRelief(16, 8, new Float32Array(128).fill(100)));
   const actorField = field(9, 7, 0, 220), actor = createPointRelief(parent, actorField, { radius: R });
@@ -145,7 +151,7 @@ ${shell}\n${ray.createGlobalReliefWGSL()}`;
   const receipt = { schema: 1, count: records.reduce((n, r) => n + r.count, 0),
     fixtureCount: records.reduce((n, r) => n + Object.keys(r.fixtures).length, 0),
     codeSHA256: Object.fromEntries(Object.entries(sources).map(([arm, code]) => [arm, sha(code)])),
-    nagaValidated: !!validator, resultBytes: 64, completion: STAMP,
+    nagaValidated: !!validator, ...(validator ? { nagaOutput } : {}), resultBytes: 64, completion: STAMP,
     candidateMode,
     scope: 'SYNTHETIC constant16x8 parent100 + actor9x7/camera65x49. Numeric field/trace/normal/root comparison only; not authentic captured rays, scene, FPS, admission or a runtime bank-switch test. Camera-zero control must differ in field; control roots need not be positive.',
     scenarios: records };

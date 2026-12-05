@@ -27,7 +27,9 @@ test('only trace gains guarded helpers; pair relief and solver functions stay by
 
 test('v4 narrow branch reuses one actor frame/coordinate for trace distance and local trace', () => {
   const trace = fn(reuse, 'globalReliefTraceSample');
+  assert.match(trace, /var distance = globalReliefPointTraceDistance\(d, pos\)/);
   assert.match(trace, /let actorBroad = globalReliefPointDistanceAt\(d, pos\)/);
+  assert.match(trace, /if \(actorBroad > 1\.0\) \{\s*distance = actorBroad;\s*\}/);
   assert.match(trace, /let pairReuseActorFrame = globalReliefPointFrameAt\(d\)/);
   assert.match(trace, /distance = pointPairActorTraceDistance\(pairReuseActorFrame, pairReuseActorCoordinate\)/);
   assert.match(trace, /pointPairActorLocalTrace\(d, pos, rd, min\(cameraDistance, abs\(field\) \/ rate \* length\(rd\)\), pairReuseActorFrame, pairReuseActorCoordinate\)/);
