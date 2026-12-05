@@ -75,7 +75,7 @@ WebGPU submission is a separate gate.
 
 | Arm | Example loopback URL |
 | --- | --- |
-| Control (full mesh, no tile LOD) | `/ground/?scene=forest&forestFarPoseQa=1&framePerf=1&gpuPassPerf=1&worldTime=2026-11-14T13:00:00.000Z&autoIso=0` |
+| Control (full mesh, no tile LOD) | `/?scene=forest&forestFarPoseQa=1&framePerf=1&gpuPassPerf=1&worldTime=2026-11-14T13:00:00.000Z&autoIso=0` |
 | Far witness (default preset) | same |
 | Mid oblique ~500 m | same + `&forestFarPosePreset=forest-matched-mid-pose-v1` |
 | 1 km nadir grid centroid | same + `&forestFarPosePreset=forest-matched-km-nadir-pose-v1` |
@@ -133,8 +133,9 @@ receipts are CPU-only — not warmed browser FPS or GPU submission proof.
 
 ### Equal-coverage live WebGPU witness (QA manual; not shipped)
 
-Independent validator receipt on **raw source** at git `8c59c361c`, Chrome
-loopback staged `ground`, default far preset `forest-matched-far-pose-v1`
+Independent validator receipt on **raw repository index** at git `8c59c361c`,
+Chrome loopback **site root** (not staged `/ground` or a production build),
+default far preset `forest-matched-far-pose-v1`
 (`FOREST_MATCHED_FAR_POSE_ENU`, eye **~2512 m**), fixed
 `worldTime=2026-11-14T13:00:00.000Z`, manual exposure / **ISO 100** (`autoIso=0`),
 render
@@ -145,15 +146,17 @@ render
 | Evidence class | Adaptive 16-tile | Full `forestTilePlan=full` |
 | --- | --- | --- |
 | Placement / trees (accepted snapshot) | same **16** tile placement ids, **17 408** trees | same |
-| Accepted high indices | **480 000** high + **835 584** simplified ⇒ **1 315 584** total, **32** ranges (−**65.58%** vs full at this viewport) | **3 822 336** high indices, **16** ranges |
+| Accepted high indices | **480 000** high + **835 584** simplified ⇒ **1 315 584** total index count (−**65.58%** vs full at this viewport), **32** indexed **ranges** | **3 822 336** high indices, **16** ranges |
 | GPU frame timestamp med/p95 (samples **n=23** / **n=6**) | **41.88** / **132.49** ms | **43.68** / **97.81** ms |
 | Rigid surface med/p95 | **0.79** / **4.31** ms | **1.28** / **1.31** ms |
 | Specular med/p95 | **17.43** / **66.24** ms | **18.81** / **51.76** ms |
 
 **Why it matters:** equal tile and tree coverage proves adaptive selection
-reduces **accepted draw indices** under the fixed **32** global range cap
-without dropping placements; pass-level GPU timestamps localize cost (specular
-tails remain large) but are **not** additive proof of whole-frame causality.
+reduces **accepted index count** (−65.58%) while using **more** indexed ranges
+(**16→32**) under the fixed host cap — not “fewer ranges” and not an FPS claim.
+Pass-level GPU timestamps localize cost (specular tails remain large) but are
+**not** additive proof of whole-frame causality and differ from grouped
+`gpuPassPerf` stage labels.
 
 **Capture contract (source):** `env/browser/forest-lod-qa.mjs` far pose install;
 `engine/render/forest-tile-lod.mjs` planner; loopback
@@ -171,29 +174,42 @@ Browser cadence observed ~**1 s** on both arms (presentation pacing, not a
 performance certificate). Earlier coordinated run reported **27/27** focused
 forest CPU tests; this docs batch ran **no** build, browser, or GPU job.
 
-**Suggested next GPU experiment (do not implement here):** repeat the paired
-arms with `gpuStagePerf=specular` added to the same loopback query
-(`rhi/webgpu.js` `framePerfPassLimit` raises timed-pass capacity for the
-specular stage only). Compare per-label `gpuPasses` med/p95 from frozen
-timestamp samples after warmup. **Do not** retry shader-side
-`reflectionMixFactor` moves past existing guards (prior small samples ~7.08 vs
-~6.95 ms specular were inconclusive).
+**Specular stage split profile (same adaptive arm, QA manual):** add
+`gpuStagePerf=specular` to the equal-coverage query (`rhi/webgpu.js` raises
+timed-pass capacity for the specular stage only). After warmup, frozen GPU
+timestamp samples **n=24**: whole-frame med/p95 **43.29** / **124.88** ms;
+per-label med/p95 — Prepare **6.98** / **28.10**, Expand **1.31** / **7.33**,
+Lighting **1.15** / **5.26**, Solar **1.02** / **5.79**, Compose **6.52** /
+**17.06** ms; rigid surface **1.05** / **2.55** ms; cadence ~**1 Hz**; same
+accepted indices as the paired table. Labels are **profiling-only** split
+scheduling inside specular, not a second grouped-timing certificate. **Do not**
+retry shader-side `reflectionMixFactor` moves past existing guards (prior small
+samples ~7.08 vs ~6.95 ms were inconclusive).
+
+**Bounded next hypothesis (not a new candidate):** specular cost may be dominated
+by compact vs full-frame **record bandwidth** or repeated reconstruction, not by
+indexed-range count alone — requires new evidence; no blanket FPS or native win.
 
 **Raw-source browser recipe (coordinator-owned WebGPU; not run in this worktree)**
 
-1. Build/serve the existing staged `ground` bundle (same as prior forest A/B).
-2. Loopback URL: base rows above; mid arm adds
+1. Serve the repository **index** at loopback (same raw tree as git `8c59c361c`);
+   no staged `/ground` bundle and no `npm run build` requirement for this witness.
+2. New tab/session: choose **Forest** from the scene menu first, then navigate
+   **the same tab** to the QA query (do not cold-load only the query URL).
+3. Loopback URL: base rows above; mid arm adds
    `forestFarPosePreset=forest-matched-mid-pose-v1`; 16-tile candidate adds
-   `forestTiles=16`; keep `forestLod` / `forestTiles` independent of preset.
-3. Require `framePerf=1`, fixed `worldTime=2026-11-14T13:00:00.000Z`, `autoIso=0`;
+   `forestTiles=16`; full arm adds `forestTilePlan=full`; optional stage split adds
+   `gpuStagePerf=specular`; keep `forestLod` / `forestTiles` independent of preset.
+4. Require `framePerf=1`, fixed `worldTime=2026-11-14T13:00:00.000Z`, `autoIso=0`;
    reuse one FramePerf session (no second owner).
-4. After pose install, call `captureForestFarPoseEvidence()` once GPU timestamps
+5. After pose install, call `captureForestFarPoseEvidence()` once GPU timestamps
    settle; compare **rendered** camera vs href tier, not preset name alone.
-5. Local Jolt WASM compatibility (authored forest contacts, no geo pack):
-   `node --test tests/forest-physics.test.mjs` (`jolt-physics` 1.1.0). Native
-   capacity/contacts: `docs/forest-tile-lod.md` Native forest collision gate
-   (`cargo test` filters `capacity_budget`, `real_shared_forest_player_keeps_trunks`,
-   `--features native-jolt`, `--offline`).
+6. Forest scene uses authored microterrain only — **no** planetary global relief
+   packs. Jolt: locally verified compatibility JS + existing WASM
+   (`node --test tests/forest-physics.test.mjs`, `jolt-physics` 1.1.0). Native
+   capacity/contacts: Native forest collision gate below (`cargo test` filters
+   `capacity_budget`, `real_shared_forest_player_keeps_trunks`, `--features native-jolt`,
+   `--offline`).
 
 **Unresolved live WebGPU gates:** mid oblique tree readability, warmed FPS,
 multi-tile lit/Sun parity, native parity, deploy, and visual/exposure parity

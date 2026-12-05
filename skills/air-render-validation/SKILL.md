@@ -6,15 +6,18 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 # Air Render Validation
 
 Forest equal-coverage far WebGPU (QA manual): ../../docs/forest-tile-lod.md
-§Equal-coverage live WebGPU witness. Source8c59c361c Chrome loopback default
-far2512m preset, fixed2026-11-14T13:00Z, render1097x570 display2x, forestTiles16
-both; full adds forestTilePlan=full OFFinprod. Same16tileIDs/17408trees;
-adaptive1315584indices/32ranges vs full3822336high/16ranges (-65.58%). GPU
-timestamps adaptive n23 med41.88p95132.49 vs full n6 med43.68p9597.81;
-rigid0.79/4.31 vs1.28/1.31; specular17.43/66.24 vs18.81/51.76. ~1s cadence both;
-NOT exposure/fog/imageparity/FPSwin/native/prod. CPU27/27 noted earlier. Next
-bounded paired gpuStagePerf=specular on same recipe (rhi/webgpu.js pass cap);
-NOT reflectionMixFactor guard moves (7.08vs6.95ms inconclusive).
+§Equal-coverage live WebGPU witness. Rawindex8c59c361c Chrome loopback ROOT
+(menuForest first same tab; NOT staged/ground/build), far2512m preset,
+fixed2026-11-14T13:00Z, render1097x570 display2x, forestTiles16 both; full adds
+forestTilePlan=full OFFinprod. Same16tileIDs/17408trees; indices-65.58%
+(1315584 vs3822336high) ranges16to32 NOT rangecompression/FPS. GPU paired
+adaptive n23 med41.88p95132.49 vs full n6 med43.68p9597.81; rigid0.79/4.31
+vs1.28/1.31; grouped specular17.43/66.24 vs18.81/51.76. ~1s both. Observed
+adaptive+gpuStagePerf=specular n24 frame43.29/124.88 Prepare6.98/28.10
+Expand1.31/7.33 Lighting1.15/5.26 Solar1.02/5.79 Compose6.52/17.06 rigid1.05/2.55
+profiling-only splits NOT grouped pass proof. Jolt local WASM nogeopack. NOT
+exposure/fog/imageparity/FPS/native/prod. Next hypothesis recordbandwidth/
+reconstruction not newcandidate. NOT reflectionMixFactor moves (7.08vs6.95 inconclusive).
 
 Actual fullRHI exactcache: ../../docs/exact-terrain-cache-full-rhi-2026-11-16.md.
 All163840completed,3tails1989->473->2->0;6LDRimages+changedSunpair bitexact.
