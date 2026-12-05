@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+The mobile/XR integration checkpoint carries the shared native CPU ETOPO
+coarse sampler and verified fine-window decoder from the desktop geography
+QA branch. This does not select geographic scenes, bind a fine packet on the
+GPU, or install Jolt contacts. Use the existing offline fine relief tests;
+scene lifecycle and render/collision handoff require separate acceptance.
+
 Browser Orbit uses deferred overview admission under `regional-v1`; its
 camera-driven detail owner is separate from the actor collider. The host
 test in `tests/aerial-field-host.test.mjs` verifies that overview/fine v1

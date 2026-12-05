@@ -188,6 +188,135 @@ impl GlobalReliefPacket {
     pub fn payload_sha256(&self) -> &str {
         &self.payload_sha256
     }
+
+    pub fn height_bounds(&self) -> (f64, f64) {
+        (
+            f64::from(self.words[contract::MINIMUM_WORD]),
+            f64::from(self.words[contract::MAXIMUM_WORD]),
+        )
+    }
+
+    /// Bounds the coarse samples used by the regional blend, including its
+    /// bilinear stencil, antimeridian wrap, and a one-cell precision margin.
+    pub(super) fn coarse_support_bounds(
+        &self, east_from_dateline: f64, south_from_pole: f64, span_degrees: f64,
+    ) -> (f64, f64) {
+        let (width, height) = self.dimensions;
+        let gx = east_from_dateline.rem_euclid(360.0) * width as f64 / 360.0 - 0.5;
+        let gy = south_from_pole * height as f64 / 180.0 - 0.5;
+        let first = gx.floor() as i32 - 1;
+        let last = (gx + span_degrees * width as f64 / 360.0).floor() as i32 + 2;
+        let top = (gy.floor() as i32 - 1).clamp(0, height as i32 - 1);
+        let bottom = ((gy + span_degrees * height as f64 / 180.0).floor() as i32 + 2)
+            .clamp(0, height as i32 - 1);
+        if (last - first + 1) * (bottom - top + 1) > 4096 {
+            return self.height_bounds();
+        }
+        let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
+        let mut include = |v: f32| {
+            lo = lo.min(f64::from(v));
+            hi = hi.max(f64::from(v));
+        };
+        for row in top..=bottom {
+            for col in first..=last {
+                include(texel(&self.words, col, row, width as i32, height as i32, BASE_HEADER_FLOATS));
+            }
+        }
+        if top == 0 {
+            include(self.words[contract::NORTH_POLE_WORD]);
+        }
+        if bottom == height as i32 - 1 {
+            include(self.words[contract::SOUTH_POLE_WORD]);
+        }
+        let pad = 8.0 * f64::from(f32::EPSILON) * lo.abs().max(hi.abs()).max(1.0);
+        (lo - pad, hi + pad)
+    }
+
+    /// Shared v1 coarse height in metres (EGM2008). Not wired to Jolt or scene profiles.
+    pub fn coarse_height_at(&self, lat: f64, lon: f64) -> Result<f32, &'static str> {
+        if !lat.is_finite() || !lon.is_finite() {
+            return Err("latitude/longitude must be finite");
+        }
+        if lat.abs() > 90.0 {
+            return Err("latitude must be within [-90, 90]");
+        }
+        if lon.abs() > 1e9 {
+            return Err("longitude must be within declared planetary bounds");
+        }
+        Ok(coarse_height_from_words(&self.words, lat, lon))
+    }
+}
+
+/// Matches WGSL `globalReliefWrapX` for longitude seam reads.
+fn wrap_x(cx: i32, width: i32) -> i32 {
+    if width > 0 {
+        if cx >= 0 {
+            if cx < width {
+                return cx;
+            }
+            let next = cx - width;
+            if next < width {
+                return next;
+            }
+        } else if cx >= -width {
+            return cx + width;
+        }
+    }
+    if cx < 0 {
+        return width - 1 - ((-1 - cx) % width);
+    }
+    cx % width
+}
+
+fn texel(words: &[f32], cx: i32, cy: i32, width: i32, height: i32, header: usize) -> f32 {
+    let yy = cy.clamp(0, height - 1);
+    let x = wrap_x(cx, width) as usize;
+    words[header + yy as usize * width as usize + x]
+}
+
+/// Production coarse sampler: f64 lat/lon ingress, v1 header words, f32 grid math like WGSL.
+fn coarse_height_from_words(words: &[f32], lat: f64, lon: f64) -> f32 {
+    use contract::*;
+
+    let w = words[WIDTH_WORD];
+    let h = words[HEIGHT_WORD];
+    let north_pole = words[NORTH_POLE_WORD];
+    let south_pole = words[SOUTH_POLE_WORD];
+    let width = w as i32;
+    let height = h as i32;
+    let header = HEADER_FLOATS;
+
+    let mut lon_n = lon + 180.0;
+    lon_n -= 360.0 * (lon_n / 360.0).floor();
+    if lon_n < 0.0 {
+        lon_n += 360.0;
+    }
+    let x = lon_n / 360.0 * f64::from(w) - 0.5;
+    let raw_y = (90.0 - lat) / 180.0 * f64::from(h) - 0.5;
+    let y = raw_y.clamp(0.0, f64::from(h) - 1.0);
+    let ix = x.floor() as i32;
+    let iy = y.floor() as i32;
+    let fx = (x - f64::from(ix)) as f32;
+    let fy = (y - f64::from(iy)) as f32;
+
+    let row = |cy: i32| -> f32 {
+        let a = texel(words, ix, cy, width, height, header);
+        let b = texel(words, ix + 1, cy, width, height, header);
+        a * (1.0 - fx) + b * fx
+    };
+
+    if raw_y < 0.0 {
+        let row0 = row(0);
+        return north_pole + (row0 - north_pole) * ((raw_y + 0.5) * 2.0) as f32;
+    }
+    if raw_y > f64::from(h) - 1.0 {
+        let row_s = row(height - 1);
+        return south_pole
+            + (row_s - south_pole) * ((f64::from(h) - 0.5 - raw_y) * 2.0) as f32;
+    }
+    let row_a = row(iy);
+    let row_b = row((iy + 1).min(height - 1));
+    row_a * (1.0 - fy) + row_b * fy
 }
 
 fn canonical_sha256(value: &str) -> bool {
@@ -195,6 +324,22 @@ fn canonical_sha256(value: &str) -> bool {
         && value
             .bytes()
             .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+#[test]
+fn regional_coarse_support_covers_bilinear_samples_across_dateline() {
+    let packet = super::default_relief::load_default_relief(6_371_000.).unwrap();
+    let (lo, hi) = packet.coarse_support_bounds(355., 60., 10.);
+    let (global_lo, global_hi) = packet.height_bounds();
+    assert!(lo > global_lo && hi < global_hi, "regional support fell back to global extrema");
+    for row in 0..=96 {
+        for col in 0..=96 {
+            let latitude = 30. - f64::from(row) * (10. / 96.);
+            let longitude = 175. + f64::from(col) * (10. / 96.);
+            let height = f64::from(packet.coarse_height_at(latitude, longitude).unwrap());
+            assert!((lo..=hi).contains(&height), "unbounded sample at {latitude},{longitude}");
+        }
+    }
 }
 
 #[cfg(test)]
@@ -511,6 +656,68 @@ mod tests {
         for value in [MIN_HEIGHT_M - 1.0, MAX_HEIGHT_M + 1.0, -101.0, 201.0] {
             rejects_word(HEADER_FLOATS + 3, value, "sample");
         }
+    }
+
+    #[test]
+    fn coarse_height_rejects_nonfinite_out_of_band_and_accepts_boundary_latitudes() {
+        let (manifest, words) = fixture();
+        let packet = decode(&manifest, &encode(&words), RADIUS).unwrap();
+        for (lat, lon) in [
+            (f64::NAN, 0.0),
+            (0.0, f64::INFINITY),
+            (90.1, 0.0),
+            (-90.1, 0.0),
+            (0.0, 1e9 + 1.0),
+        ] {
+            assert!(packet.coarse_height_at(lat, lon).is_err(), "{lat},{lon}");
+        }
+        assert!(packet.coarse_height_at(90.0, 0.0).is_ok());
+        assert!(packet.coarse_height_at(-90.0, 0.0).is_ok());
+    }
+
+    #[test]
+    fn coarse_height_matches_synthetic_cell_centers_and_bilinear_blend() {
+        let (manifest, words) = fixture();
+        let packet = decode(&manifest, &encode(&words), RADIUS).unwrap();
+        let width = 4usize;
+        let height = 2usize;
+        let header = HEADER_FLOATS;
+        let elev = |x: usize, y: usize| words[header + y * width + x];
+        for y in 0..height {
+            for x in 0..width {
+                let lat = 90.0 - (y as f64 + 0.5) * 180.0 / height as f64;
+                let lon = (x as f64 + 0.5) * 360.0 / width as f64 - 180.0;
+                assert_eq!(packet.coarse_height_at(lat, lon).unwrap(), elev(x, y));
+            }
+        }
+        let lat = 22.5;
+        let lon = -112.5;
+        let fx = 0.25f32;
+        let fy = 0.25f32;
+        let row0 = elev(0, 0) * (1.0 - fx) + elev(1, 0) * fx;
+        let row1 = elev(0, 1) * (1.0 - fx) + elev(1, 1) * fx;
+        let expected = row0 * (1.0 - fy) + row1 * fy;
+        assert_eq!(packet.coarse_height_at(lat, lon).unwrap(), expected);
+    }
+
+    #[test]
+    fn coarse_height_wraps_opposite_dateline_sides_and_collapses_poles() {
+        let (manifest, words) = fixture();
+        let packet = decode(&manifest, &encode(&words), RADIUS).unwrap();
+        let lon_pairs = [(-180.0, 180.0), (540.0, -180.0), (-900.0, 180.0)];
+        let lat = 45.0;
+        for (a, b) in lon_pairs {
+            let ha = packet.coarse_height_at(lat, a).unwrap();
+            let hb = packet.coarse_height_at(lat, b).unwrap();
+            assert_eq!(ha, hb, "dateline wrap {a}/{b}");
+        }
+        for lat in [89.999, -89.999] {
+            let sample = packet.coarse_height_at(lat, 37.5).unwrap();
+            assert!(sample.is_finite());
+            assert!(sample >= words[MINIMUM_WORD] && sample <= words[MAXIMUM_WORD]);
+        }
+        assert_eq!(packet.coarse_height_at(90.0, 0.0).unwrap(), words[NORTH_POLE_WORD]);
+        assert_eq!(packet.coarse_height_at(-90.0, 0.0).unwrap(), words[SOUTH_POLE_WORD]);
     }
 
     #[test]
