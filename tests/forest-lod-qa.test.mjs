@@ -496,14 +496,14 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot counter semantics', () => {
               runs: 2,
               high: [{ firstIndex: 10, indexCount: 3 }],
               simplified: [],
-              voxel: [{ firstIndex: 1, indexCount: 2 }],
+              voxel: [{ firstIndex: 0, indexCount: 3 }],
               aggregate: [],
             },
             {
               tileId: 3,
               runs: 1,
               high: [],
-              simplified: [{ firstIndex: 0, indexCount: 4 }],
+              simplified: [{ firstIndex: 0, indexCount: 6 }],
               voxel: [],
               aggregate: [],
             },
@@ -520,8 +520,8 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot counter semantics', () => {
   assert.equal(summary.witness.coveredTrees, 17408);
   assert.equal(summary.witness.perTier.high.indices, 3);
   assert.equal(summary.witness.perTier.high.ranges, 1);
-  assert.equal(summary.witness.perTier.simplified.indices, 4);
-  assert.equal(summary.witness.perTier.voxel.indices, 2);
+  assert.equal(summary.witness.perTier.simplified.indices, 6);
+  assert.equal(summary.witness.perTier.voxel.indices, 3);
   assert.equal(summary.witness.perTier.aggregate.indices, 0);
   assert.equal(summary.witness.acceptedTileRuns, 3);
   assert.equal(summary.camera.renderWidth, 632);
@@ -553,6 +553,146 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot counter semantics', () => {
   assert.equal(rejected.ok, false);
   assert.equal(rejected.witness.coverageStatus, 'rejected');
   assert.equal(rejected.witness.reason, 'range-budget');
+});
+
+function freezeAcceptedDrawRange(firstIndex, indexCount) {
+  return Object.freeze({ firstIndex, indexCount });
+}
+
+function freezeAcceptedForestCommandsWitness({
+  plannedTiles, coveredTrees, totalRuns, distinctModels, tiles,
+}) {
+  const commands = Object.freeze(tiles.map((tile) => Object.freeze({
+    tileId: tile.tileId,
+    runs: tile.runs,
+    high: Object.freeze((tile.high ?? []).map(([firstIndex, indexCount]) => freezeAcceptedDrawRange(firstIndex, indexCount))),
+    simplified: Object.freeze((tile.simplified ?? []).map(([firstIndex, indexCount]) => freezeAcceptedDrawRange(firstIndex, indexCount))),
+    voxel: Object.freeze((tile.voxel ?? []).map(([firstIndex, indexCount]) => freezeAcceptedDrawRange(firstIndex, indexCount))),
+    aggregate: Object.freeze((tile.aggregate ?? []).map(([firstIndex, indexCount]) => freezeAcceptedDrawRange(firstIndex, indexCount))),
+  })));
+  return Object.freeze({
+    source: 'accepted-forest-tile-draws',
+    viewId: 0,
+    ok: true,
+    plannedTiles,
+    coveredTrees,
+    totalRuns,
+    distinctModels,
+    commands,
+  });
+}
+
+test('summarizeAcceptedForestTileDrawsFromSnapshot rejects malformed command witness', () => {
+  const forestRow = (commands) => ({
+    ok: true,
+    tileCount: 16,
+    plannedTiles: 16,
+    coveredTrees: 17408,
+    totalRuns: 3,
+    distinctModels: 2,
+    commands,
+  });
+  const ctx = { scene: 'forest', forestTileCoverage: [forestRow({
+    source: 'accepted-forest-tile-draws',
+    ok: true,
+    totalRuns: 3,
+    commands: [
+      { tileId: 0, runs: 2, high: [], simplified: [], voxel: [], aggregate: [] },
+      { tileId: 0, runs: 1, high: [], simplified: [], voxel: [], aggregate: [] },
+    ],
+  })] };
+  assert.equal(summarizeAcceptedForestTileDrawsFromSnapshot({ context: ctx }).witness.commandsStatus, 'invalid');
+
+  const nonTriangle = summarizeAcceptedForestTileDrawsFromSnapshot({
+    context: { scene: 'forest', forestTileCoverage: [forestRow({
+      source: 'accepted-forest-tile-draws',
+      ok: true,
+      totalRuns: 1,
+      commands: [{ tileId: 1, runs: 1, high: [{ firstIndex: 0, indexCount: 4 }], simplified: [], voxel: [], aggregate: [] }],
+    })] },
+  });
+  assert.equal(nonTriangle.witness.commandsStatus, 'invalid');
+
+  const runMismatch = summarizeAcceptedForestTileDrawsFromSnapshot({
+    context: { scene: 'forest', forestTileCoverage: [forestRow({
+      source: 'accepted-forest-tile-draws',
+      ok: true,
+      totalRuns: 9,
+      commands: [{ tileId: 2, runs: 1, high: [{ firstIndex: 0, indexCount: 3 }], simplified: [], voxel: [], aggregate: [] }],
+    })] },
+  });
+  assert.equal(runMismatch.witness.commandsStatus, 'invalid');
+});
+
+test('presenter snapshot retains frozen accepted commands for QA summarizer', () => {
+  const presenterSource = readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8');
+  const window = {};
+  const document = { visibilityState: 'visible', hasFocus: () => true, body: { appendChild() {} }, createElement() { return { style: {}, textContent: '', setAttribute() {}, remove() {} }; } };
+  vm.runInNewContext(presenterSource, { window, document, performance: { now: () => 0 } });
+  const perf = window.EngineFramePerf;
+  const owner = perf.createFramePerfSession();
+  const witness = freezeAcceptedForestCommandsWitness({
+    plannedTiles: 16,
+    coveredTrees: 17408,
+    totalRuns: 3,
+    distinctModels: 2,
+    tiles: [
+      { tileId: 0, runs: 2, high: [[10, 3]], voxel: [[0, 3]] },
+      { tileId: 3, runs: 1, simplified: [[0, 6]] },
+    ],
+  });
+  owner.noteCpuFrame({
+    context: {
+      scene: 'forest',
+      fov: 70,
+      cameraHeight: 1000,
+      renderWidth: 632,
+      renderHeight: 352,
+      forestTileCoverage: [Object.freeze({
+        ok: true,
+        tileCount: 16,
+        plannedTiles: 16,
+        coveredTrees: 17408,
+        totalRuns: 3,
+        distinctModels: 2,
+        commands: witness,
+      })],
+    },
+  }, 1);
+  const snapshot = perf.snapshotActive(document);
+  assert.equal(snapshot.context.forestTileCoverage[0].commands, witness);
+  const rendered = readRenderedCameraEvidence({
+    eye: { x: 0, y: 1000, z: 0 },
+    forward: { x: 0, y: -1, z: 0 },
+    right: { x: 1, y: 0, z: 0 },
+    up: { x: 0, y: 0, z: 1 },
+    fovDeg: 70,
+  });
+  const summary = summarizeAcceptedForestTileDrawsFromSnapshot(snapshot, rendered);
+  assert.equal(summary.ok, true);
+  assert.equal(summary.witness.commandsStatus, 'accepted');
+  assert.equal(summary.witness.perTier.high.indices, 3);
+  assert.equal(summary.witness.acceptedTileRuns, 3);
+
+  owner.noteCpuFrame({
+    context: {
+      scene: 'forest',
+      forestTileCoverage: [Object.freeze({
+        ok: false,
+        reason: 'range-budget',
+        tileCount: 16,
+        plannedTiles: 0,
+        coveredTrees: 0,
+        totalRuns: 0,
+        distinctModels: 0,
+        commands: null,
+      })],
+    },
+  }, 2);
+  const rejected = perf.snapshotActive(document);
+  assert.equal(rejected.context.forestTileCoverage[0].commands, null);
+  assert.equal(rejected.context.forestTileCoverage[0].reason, 'range-budget');
+  assert.equal(summarizeAcceptedForestTileDrawsFromSnapshot(rejected).witness.commandsStatus, 'missing');
 });
 
 test('forestTilePlan=full is loopback-only, 16-tile-only, default-off', () => {

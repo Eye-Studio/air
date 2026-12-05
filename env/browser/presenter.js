@@ -139,6 +139,72 @@
   let activeFramePerfSession = null;
   let lastGpuCapability = null;
   const WORLD_PHASES = ['rocket', 'terrain', 'physics', 'camera-relief', 'imagery'];
+  const FOREST_TILE_COVERAGE_STAT_KEYS = ['tileCount', 'plannedTiles', 'coveredTrees', 'totalRuns', 'distinctModels'];
+  const FOREST_ACCEPTED_COMMAND_STAT_KEYS = ['plannedTiles', 'coveredTrees', 'totalRuns', 'distinctModels'];
+  const FOREST_ACCEPTED_DRAW_TIERS = ['high', 'simplified', 'voxel', 'aggregate'];
+
+  function cleanContextString(value) {
+    return typeof value === 'string' ? value.replace(/[\r\n\t]/g, ' ').slice(0, 64) : null;
+  }
+
+  function isBoundedForestDrawRange(range) {
+    if (!range || typeof range !== 'object' || Array.isArray(range)) return false;
+    const { firstIndex, indexCount } = range;
+    return Number.isSafeInteger(firstIndex) && firstIndex >= 0
+      && Number.isSafeInteger(indexCount) && indexCount > 0 && indexCount % 3 === 0;
+  }
+
+  function isTrustedAcceptedForestCommandsWitness(commands) {
+    if (commands == null) return false;
+    if (typeof commands !== 'object' || Array.isArray(commands) || !Object.isFrozen(commands)) return false;
+    if (commands.source !== 'accepted-forest-tile-draws' || commands.ok !== true) return false;
+    for (const key of FOREST_ACCEPTED_COMMAND_STAT_KEYS) {
+      if (!Number.isSafeInteger(commands[key]) || commands[key] < 0) return false;
+    }
+    if (!Array.isArray(commands.commands) || !Object.isFrozen(commands.commands)) return false;
+    const seenTileIds = new Set();
+    let runSum = 0;
+    for (const tile of commands.commands) {
+      if (!tile || typeof tile !== 'object' || Array.isArray(tile) || !Object.isFrozen(tile)) return false;
+      if (!Number.isSafeInteger(tile.tileId) || seenTileIds.has(tile.tileId)) return false;
+      seenTileIds.add(tile.tileId);
+      if (!Number.isSafeInteger(tile.runs) || tile.runs < 0) return false;
+      runSum += tile.runs;
+      for (const tier of FOREST_ACCEPTED_DRAW_TIERS) {
+        const ranges = tile[tier];
+        if (!Array.isArray(ranges) || !Object.isFrozen(ranges)) return false;
+        for (const range of ranges) {
+          if (!Object.isFrozen(range) || !isBoundedForestDrawRange(range)) return false;
+        }
+      }
+    }
+    return runSum === commands.totalRuns;
+  }
+
+  /** Reuse immutable same-commit witness; drop malformed or non-frozen payloads. */
+  function retainForestCommandsWitness(commands) {
+    return isTrustedAcceptedForestCommandsWitness(commands) ? commands : null;
+  }
+
+  function ownForestTileCoverageView(view) {
+    if (!view || typeof view !== 'object' || Array.isArray(view)) return null;
+    const coverage = { ok: view.ok === true };
+    if (!coverage.ok) {
+      coverage.reason = cleanContextString(view.reason);
+      coverage.message = cleanContextString(view.message);
+    }
+    for (const key of FOREST_TILE_COVERAGE_STAT_KEYS) {
+      coverage[key] = Number.isSafeInteger(view[key]) ? view[key] : null;
+    }
+    if (Number.isSafeInteger(view.viewId)) coverage.viewId = view.viewId;
+    const commands = retainForestCommandsWitness(view.commands ?? null);
+    const witnessMatchesCoverage = commands && FOREST_ACCEPTED_COMMAND_STAT_KEYS.every(
+      (key) => !Number.isSafeInteger(coverage[key]) || commands[key] === coverage[key],
+    );
+    if (witnessMatchesCoverage) coverage.commands = commands;
+    else if (view.commands === null) coverage.commands = null;
+    return Object.freeze(coverage);
+  }
 
   function ownFrameContext(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw TypeError('Frame context object required');
@@ -151,13 +217,12 @@
     }
     context.stereo = typeof input.stereo === 'boolean' ? input.stereo : null;
     if (Array.isArray(input.forestTileCoverage)) {
-      context.forestTileCoverage = Object.freeze(input.forestTileCoverage.slice(0, 2).map(view => {
-        const coverage = { ok: view?.ok === true };
-        for (const key of ['tileCount', 'plannedTiles', 'coveredTrees', 'totalRuns', 'distinctModels']) {
-          coverage[key] = Number.isSafeInteger(view?.[key]) ? view[key] : null;
-        }
-        return Object.freeze(coverage);
-      }));
+      const views = [];
+      for (const view of input.forestTileCoverage.slice(0, 2)) {
+        const owned = ownForestTileCoverageView(view);
+        if (owned) views.push(owned);
+      }
+      if (views.length > 0) context.forestTileCoverage = Object.freeze(views);
     }
     return Object.freeze(context);
   }

@@ -301,6 +301,19 @@ function quantilesFromSamples(values) {
   return { count: values.length, median: at(0.5), p95: at(0.95), values: values.slice() };
 }
 
+const FOREST_ACCEPTED_DRAW_TIER_KEYS = Object.freeze(['high', 'simplified', 'voxel', 'aggregate']);
+
+function isBoundedAcceptedDrawRange(range) {
+  if (!range || typeof range !== 'object' || Array.isArray(range)) return false;
+  const { firstIndex, indexCount } = range;
+  return Number.isSafeInteger(firstIndex) && firstIndex >= 0
+    && Number.isSafeInteger(indexCount) && indexCount > 0 && indexCount % 3 === 0;
+}
+
+function invalidTierTally(perTier) {
+  return Object.freeze({ status: 'invalid', perTier, acceptedTileRuns: null, tileIds: null });
+}
+
 function tierIndexCountsFromCommands(commandsRow) {
   const tiers = Object.freeze({
     high: Object.freeze({ ranges: 0, indices: 0 }),
@@ -311,21 +324,30 @@ function tierIndexCountsFromCommands(commandsRow) {
   const tally = { high: { ranges: 0, indices: 0 }, simplified: { ranges: 0, indices: 0 },
     voxel: { ranges: 0, indices: 0 }, aggregate: { ranges: 0, indices: 0 } };
   if (!commandsRow || commandsRow.source !== 'accepted-forest-tile-draws' || commandsRow.ok !== true) {
-    return Object.freeze({ status: 'missing', perTier: tiers, acceptedTileRuns: null });
+    return Object.freeze({ status: 'missing', perTier: tiers, acceptedTileRuns: null, tileIds: null });
   }
   const tiles = Array.isArray(commandsRow.commands) ? commandsRow.commands : null;
-  if (!tiles) return Object.freeze({ status: 'invalid', perTier: tiers, acceptedTileRuns: null });
+  if (!tiles) return invalidTierTally(tiers);
   let acceptedTileRuns = 0;
+  const seenTileIds = new Set();
   for (const tile of tiles) {
-    if (!tile || tile.tileId == null) continue;
-    acceptedTileRuns += Number.isInteger(tile.runs) ? tile.runs : 0;
-    for (const tier of ['high', 'simplified', 'voxel', 'aggregate']) {
-      const ranges = Array.isArray(tile[tier]) ? tile[tier] : [];
+    if (!tile || typeof tile !== 'object' || Array.isArray(tile)) return invalidTierTally(tiers);
+    if (!Number.isSafeInteger(tile.tileId) || seenTileIds.has(tile.tileId)) return invalidTierTally(tiers);
+    seenTileIds.add(tile.tileId);
+    if (!Number.isSafeInteger(tile.runs) || tile.runs < 0) return invalidTierTally(tiers);
+    acceptedTileRuns += tile.runs;
+    for (const tier of FOREST_ACCEPTED_DRAW_TIER_KEYS) {
+      const ranges = tile[tier];
+      if (!Array.isArray(ranges)) return invalidTierTally(tiers);
       tally[tier].ranges += ranges.length;
       for (const range of ranges) {
-        if (Number.isInteger(range?.indexCount) && range.indexCount > 0) tally[tier].indices += range.indexCount;
+        if (!isBoundedAcceptedDrawRange(range)) return invalidTierTally(tiers);
+        tally[tier].indices += range.indexCount;
       }
     }
+  }
+  if (Number.isSafeInteger(commandsRow.totalRuns) && acceptedTileRuns !== commandsRow.totalRuns) {
+    return invalidTierTally(tiers);
   }
   return Object.freeze({
     status: 'accepted',
@@ -336,7 +358,7 @@ function tierIndexCountsFromCommands(commandsRow) {
       aggregate: Object.freeze({ ...tally.aggregate }),
     }),
     acceptedTileRuns,
-    tileIds: Object.freeze(tiles.map((t) => t.tileId)),
+    tileIds: Object.freeze([...seenTileIds]),
   });
 }
 

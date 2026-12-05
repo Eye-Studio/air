@@ -246,3 +246,80 @@ test('panel reports context dimensions and relief cohort; world subsets do not a
   for (const label of phases) assert.ok(panel.includes(`CPU world ${label} subset ms  med=20.00 p95=20.00 n=2`));
   assert.match(panel, /counts raf=1 cpuFrames=2 scene=1 fgSkip=1 throttled=1 backgroundSkip=1 uploadBusy=1 charRaster=2 charCulled=4/);
 });
+
+test('forest tile coverage keeps trusted accepted witness and drops hostile copies', () => {
+  const f = fixture();
+  const owner = f.api.createFramePerfSession();
+  const range = Object.freeze({ firstIndex: 0, indexCount: 3 });
+  const tile = Object.freeze({
+    tileId: 0,
+    runs: 1,
+    high: Object.freeze([range]),
+    simplified: Object.freeze([]),
+    voxel: Object.freeze([]),
+    aggregate: Object.freeze([]),
+  });
+  const trusted = Object.freeze({
+    source: 'accepted-forest-tile-draws',
+    ok: true,
+    plannedTiles: 1,
+    coveredTrees: 10,
+    totalRuns: 1,
+    distinctModels: 1,
+    commands: Object.freeze([tile]),
+  });
+  owner.noteCpuFrame({
+    context: {
+      scene: 'forest',
+      forestTileCoverage: [{
+        ok: true,
+        tileCount: 16,
+        plannedTiles: 1,
+        coveredTrees: 10,
+        totalRuns: 1,
+        distinctModels: 1,
+        commands: trusted,
+      }],
+    },
+  }, 10);
+  const saved = owner.snapshot().context;
+  assert.equal(saved.forestTileCoverage[0].commands, trusted);
+  const hostile = {
+    ok: true,
+    tileCount: 16,
+    plannedTiles: 1,
+    coveredTrees: 10,
+    totalRuns: 1,
+    distinctModels: 1,
+    commands: {
+      source: 'accepted-forest-tile-draws',
+      ok: true,
+      plannedTiles: 1,
+      coveredTrees: 10,
+      totalRuns: 1,
+      distinctModels: 1,
+      commands: [{ tileId: 0, runs: 1, high: [{ firstIndex: 0, indexCount: 4 }], simplified: [], voxel: [], aggregate: [] }],
+    },
+  };
+  owner.noteCpuFrame({ context: { scene: 'forest', forestTileCoverage: [hostile] } }, 20);
+  assert.equal(owner.snapshot().context.forestTileCoverage[0].commands, undefined);
+  owner.noteCpuFrame({
+    context: {
+      scene: 'forest',
+      forestTileCoverage: [{
+        ok: false,
+        reason: 'range-budget',
+        tileCount: 16,
+        plannedTiles: 0,
+        coveredTrees: 0,
+        totalRuns: 0,
+        distinctModels: 0,
+        commands: null,
+      }],
+    },
+  }, 30);
+  const failed = owner.snapshot().context.forestTileCoverage[0];
+  assert.equal(failed.ok, false);
+  assert.equal(failed.reason, 'range-budget');
+  assert.equal(failed.commands, null);
+});

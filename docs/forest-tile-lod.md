@@ -119,9 +119,15 @@ Prepared 16-tile planner, `maxPixelError=2` unchanged, 632×352 @ 70°, scene se
 | 500 m nadir | 3,821,760 | 3,822,336 | 17,408 |
 | 1,000 m nadir | 1,942,272 | 3,822,336 | 17,408 |
 
-At 1 km, adaptive selects **49.2%** fewer indices than authored-full while
-admitting the same 16 tiles and tree count. Constants:
+At 1 km and **632×352**, adaptive selects **49.2%** fewer indices than
+authored-full while admitting the same 16 tiles and tree count
+(1,942,272 vs 3,822,336 selected indices). Constants:
 `FOREST_MATCHED_KM_NADIR_POSE_TILE_PLAN_EXPECT` in `env/browser/forest-lod-qa.mjs`.
+
+**1097×570 CPU fixture** (same seed / caps / FOV 70°, grid-centroid nadir):
+adaptive index totals match authored-full at **1 km** (no reduction); at
+**2.5 km** adaptive is **65.6%** below full. These viewport-specific planner
+receipts are CPU-only — not warmed browser FPS or GPU submission proof.
 
 **Raw-source browser recipe (coordinator-owned WebGPU; not run in this worktree)**
 
@@ -334,7 +340,7 @@ Not FPS / visual / deploy acceptance.
 **Source limits (no synthetic fill)**
 
 - Submitted coverage: `snapshot.context.forestTileCoverage` from `forestTileSubmittedCoverage()` after commit (loopback `forestTiles` QA only in `app.js`).
-- Accepted command witness (same commit): `forestTileSubmittedCommands()` zipped onto each coverage row as `.commands` with `source:'accepted-forest-tile-draws'` and bounded `{firstIndex,indexCount}` ranges per accepted tile. Rejected/desired `plan.commands` are never exported; failed views keep `commands:null` (no witness allocation).
+- Accepted command witness (same commit): `forestTileSubmittedCommands()` zipped onto each coverage row as `.commands` with `source:'accepted-forest-tile-draws'` and bounded `{firstIndex,indexCount}` ranges per accepted tile. Rejected/desired `plan.commands` are never exported; failed views keep `commands:null` (no witness allocation). `EngineFramePerf` frame-context sanitization reuses the immutable frozen witness by reference when bounded stats match the coverage row; malformed, non-frozen, or stale witnesses are omitted (`commands` absent) while explicit `commands:null` on rejected rows is preserved.
 - Capture helper: unavailable → coverage-only fallback note; stale stats/viewId mismatch → fail closed; `requireCommands:true` fails if witness absent. Differing accepted ranges fingerprint as different `commands` for the pair checker.
 - Not on a browser-global surface: live `plan.commands`, `forestWorld`, `forestTileLodStatus()`. Prefer the FramePerf coverage zip; pass `args.commands` only when reading the same-frame witness from a privileged hook.
 - Scene-diagnostics exposure is a CPU decision export, not used as the lit-route lock; the producer requires `#autoISO` off plus `autoIso=0` in the href.
