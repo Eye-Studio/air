@@ -42,6 +42,7 @@ import {
 } from '../engine/render/forest-lod.mjs';
 import { buildForestAggregateProxyAtlas } from '../engine/render/forest-aggregate-proxy.mjs';
 import { buildForestVoxelBrickAtlas } from '../engine/render/forest-voxel-bricks.mjs';
+import { createStaticWorldLayer } from '../engine/render/static-world-layer.mjs';
 
 const LOOPBACK = '127.0.0.1';
 const BASE_SEARCH = `?scene=forest&forestFarPoseQa=1&framePerf=1&worldTime=${encodeURIComponent(FOREST_MATCHED_FAR_POSE_UTC)}&autoIso=0`;
@@ -492,7 +493,7 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot counter semantics', () => {
           ok: true,
           commands: [
             {
-              tileId: 0,
+              tileId: 'tile-0-0',
               runs: 2,
               high: [{ firstIndex: 10, indexCount: 3 }],
               simplified: [],
@@ -500,7 +501,7 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot counter semantics', () => {
               aggregate: [],
             },
             {
-              tileId: 3,
+              tileId: 'tile-3-0',
               runs: 1,
               high: [],
               simplified: [{ firstIndex: 0, indexCount: 6 }],
@@ -516,7 +517,7 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot counter semantics', () => {
   assert.equal(summary.ok, true);
   assert.equal(summary.witness.coverageStatus, 'accepted');
   assert.equal(summary.witness.commandsStatus, 'accepted');
-  assert.deepEqual(summary.witness.tileIds, [0, 3]);
+  assert.deepEqual(summary.witness.tileIds, ['tile-0-0', 'tile-3-0']);
   assert.equal(summary.witness.coveredTrees, 17408);
   assert.equal(summary.witness.perTier.high.indices, 3);
   assert.equal(summary.witness.perTier.high.ranges, 1);
@@ -559,6 +560,47 @@ function freezeAcceptedDrawRange(firstIndex, indexCount) {
   return Object.freeze({ firstIndex, indexCount });
 }
 
+/** Same frozen shape as `static-world-layer.mjs` accepted-command witness (no inner tileCount). */
+function acceptedCommandsWitnessFromPlan(plan, viewId = 'mono') {
+  assert.equal(plan.ok, true);
+  let distinctModels = 0;
+  const modelSignatures = new Set();
+  let emittedRuns = 0;
+  const acceptedCommands = plan.commands.map((command) => {
+    const sig = `${command.model[12]}|${command.model[13]}|${command.model[14]}`;
+    if (!modelSignatures.has(sig)) {
+      modelSignatures.add(sig);
+      distinctModels += 1;
+    }
+    const selection = command.selection;
+    emittedRuns += selection.stats.totalRuns;
+    const ranges = (tier) => Object.freeze(
+      selection[tier].map((range) => Object.freeze({
+        firstIndex: range.firstIndex,
+        indexCount: range.indexCount,
+      })),
+    );
+    return Object.freeze({
+      tileId: command.tileId,
+      runs: command.runs,
+      high: ranges('highRanges'),
+      simplified: ranges('simplifiedRanges'),
+      voxel: ranges('voxelRanges'),
+      aggregate: ranges('aggregateRanges'),
+    });
+  });
+  return Object.freeze({
+    source: 'accepted-forest-tile-draws',
+    viewId,
+    ok: true,
+    plannedTiles: plan.stats.tileCount,
+    coveredTrees: plan.stats.coveredTrees,
+    totalRuns: emittedRuns,
+    distinctModels,
+    commands: Object.freeze(acceptedCommands),
+  });
+}
+
 function freezeAcceptedForestCommandsWitness({
   plannedTiles, coveredTrees, totalRuns, distinctModels, tiles,
 }) {
@@ -597,8 +639,8 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot rejects malformed command wit
     ok: true,
     totalRuns: 3,
     commands: [
-      { tileId: 0, runs: 2, high: [], simplified: [], voxel: [], aggregate: [] },
-      { tileId: 0, runs: 1, high: [], simplified: [], voxel: [], aggregate: [] },
+      { tileId: 'tile-0-0', runs: 2, high: [], simplified: [], voxel: [], aggregate: [] },
+      { tileId: 'tile-0-0', runs: 1, high: [], simplified: [], voxel: [], aggregate: [] },
     ],
   })] };
   assert.equal(summarizeAcceptedForestTileDrawsFromSnapshot({ context: ctx }).witness.commandsStatus, 'invalid');
@@ -608,7 +650,7 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot rejects malformed command wit
       source: 'accepted-forest-tile-draws',
       ok: true,
       totalRuns: 1,
-      commands: [{ tileId: 1, runs: 1, high: [{ firstIndex: 0, indexCount: 4 }], simplified: [], voxel: [], aggregate: [] }],
+      commands: [{ tileId: 'tile-1-0', runs: 1, high: [{ firstIndex: 0, indexCount: 4 }], simplified: [], voxel: [], aggregate: [] }],
     })] },
   });
   assert.equal(nonTriangle.witness.commandsStatus, 'invalid');
@@ -618,10 +660,162 @@ test('summarizeAcceptedForestTileDrawsFromSnapshot rejects malformed command wit
       source: 'accepted-forest-tile-draws',
       ok: true,
       totalRuns: 9,
-      commands: [{ tileId: 2, runs: 1, high: [{ firstIndex: 0, indexCount: 3 }], simplified: [], voxel: [], aggregate: [] }],
+      commands: [{ tileId: 'tile-2-0', runs: 1, high: [{ firstIndex: 0, indexCount: 3 }], simplified: [], voxel: [], aggregate: [] }],
     })] },
   });
   assert.equal(runMismatch.witness.commandsStatus, 'invalid');
+
+  const legacyNumeric = summarizeAcceptedForestTileDrawsFromSnapshot({
+    context: { scene: 'forest', forestTileCoverage: [forestRow({
+      source: 'accepted-forest-tile-draws',
+      ok: true,
+      totalRuns: 1,
+      commands: [{ tileId: 0, runs: 1, high: [{ firstIndex: 0, indexCount: 3 }], simplified: [], voxel: [], aggregate: [] }],
+    })] },
+  });
+  assert.equal(legacyNumeric.witness.commandsStatus, 'invalid');
+});
+
+test('16-tile planner witness uses grid string ids through FramePerf and QA summarizer', () => {
+  const scene = authoredForestScene();
+  const source = scene.forest;
+  const caps = FOREST_LOD_QA_VARIANTS.default;
+  const hierarchy = buildForestLodHierarchy({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+  });
+  const voxel = buildForestVoxelBrickAtlas(hierarchy, source);
+  const aggregate = buildForestAggregateProxyAtlas(hierarchy, source);
+  const shared = createForestTileSharedGeometry({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+    simplified: source.simplified,
+    voxelBricks: voxel.byNodeId,
+    aggregateProxies: aggregate.byNodeId,
+    voxelAtlasBytes: voxel.uploadBytes,
+    aggregateAtlasBytes: aggregate.uploadBytes,
+  });
+  const grid = createForestTileGridPlacements({
+    scale: 16,
+    pitchMeters: FOREST_AUTHORED_TILE_PITCH_M,
+    originEast: 0,
+    originNorth: 0,
+  });
+  const aspect = 632 / 352;
+  const f = 1 / Math.tan((70 * Math.PI / 180) * 0.5);
+  const eyeHeight = 500;
+  const view = new Float32Array([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, -eyeHeight, 1]);
+  const proj = new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, 20000 / (1 - 20000), -1,
+    0, 0, (20000 * 1) / (1 - 20000), 0,
+  ]);
+  const viewProjection = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0;
+    for (let k = 0; k < 4; k++) s += proj[k * 4 + r] * view[c * 4 + k];
+    viewProjection[c * 4 + r] = s;
+  }
+  const plan = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: {
+      east: FOREST_AUTHORED_TILE_GRID_MID_EN,
+      north: FOREST_AUTHORED_TILE_GRID_MID_EN,
+      up: eyeHeight,
+    },
+    viewProjection,
+    width: 632,
+    height: 352,
+    maxPixelError: caps.maxPixelError,
+    maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+    includeGrass: true,
+    conservativeViewAdmission: false,
+    selectorPath: 'prepared',
+  });
+  const witness = acceptedCommandsWitnessFromPlan(plan);
+  assert.equal(witness.plannedTiles, 16);
+  assert.equal(witness.coveredTrees, 17408);
+  assert.ok(witness.commands.length > 0);
+  assert.ok(witness.commands.every((row) => typeof row.tileId === 'string' && /^tile-\d+-\d+$/.test(row.tileId)));
+  const tierIndices = { high: 0, simplified: 0, voxel: 0, aggregate: 0 };
+  for (const row of witness.commands) {
+    for (const tier of ['high', 'simplified', 'voxel', 'aggregate']) {
+      for (const range of row[tier]) tierIndices[tier] += range.indexCount;
+    }
+  }
+  assert.ok(tierIndices.high + tierIndices.simplified + tierIndices.voxel + tierIndices.aggregate > 0);
+
+  const layer = createStaticWorldLayer({
+    meshes: [{}, {}],
+    meshClusters: [null, null],
+    anchor: [0, 0, 0],
+    axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    makeViewProjection: () => viewProjection,
+    meshTileLod: {
+      enabled: true,
+      shared,
+      tiles: grid.tiles,
+      meshIndex: 0,
+      simplifiedMeshIndex: 1,
+      maxPixelError: caps.maxPixelError,
+      maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+      litAcceptance: false,
+    },
+  });
+  const frame = {
+    renderWidth: 632, renderHeight: 352, fov: 70,
+    sunDir: { x: 0, y: 1, z: 0 }, sunIntensity: 1, enableSun: true,
+  };
+  const capture = layer.captureFrame();
+  capture.createForView({
+    viewId: 'mono',
+    renderOrigin: { x: 0, y: 0, z: 0 },
+    camPos: { x: FOREST_AUTHORED_TILE_GRID_MID_EN, y: eyeHeight, z: -FOREST_AUTHORED_TILE_GRID_MID_EN },
+    camRight: { x: 1, y: 0, z: 0 },
+    camUp: { x: 0, y: 1, z: 0 },
+    camForward: { x: 0, y: -1, z: 0 },
+  }, frame);
+  capture.commit();
+  const submitted = layer.forestTileSubmittedCommands()?.[0];
+  assert.ok(submitted);
+  assert.equal(submitted.source, 'accepted-forest-tile-draws');
+  assert.ok(submitted.commands.every((row) => typeof row.tileId === 'string'));
+  layer.dispose();
+
+  const presenterSource = readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8');
+  const window = {};
+  const document = { visibilityState: 'visible', hasFocus: () => true, body: { appendChild() {} }, createElement() { return { style: {}, textContent: '', setAttribute() {}, remove() {} }; } };
+  vm.runInNewContext(presenterSource, { window, document, performance: { now: () => 0 } });
+  const perf = window.EngineFramePerf;
+  const owner = perf.createFramePerfSession();
+  owner.noteCpuFrame({
+    context: {
+      scene: 'forest',
+      fov: 70,
+      cameraHeight: eyeHeight,
+      renderWidth: 632,
+      renderHeight: 352,
+      forestTileCoverage: [Object.freeze({
+        ok: true,
+        tileCount: 16,
+        plannedTiles: witness.plannedTiles,
+        coveredTrees: witness.coveredTrees,
+        totalRuns: witness.totalRuns,
+        distinctModels: witness.distinctModels,
+        commands: witness,
+      })],
+    },
+  }, 1);
+  const summary = summarizeAcceptedForestTileDrawsFromSnapshot(perf.snapshotActive(document));
+  assert.equal(summary.ok, true);
+  assert.equal(summary.witness.coverageStatus, 'accepted');
+  assert.equal(summary.witness.commandsStatus, 'accepted');
+  assert.equal(summary.witness.coveredTrees, 17408);
+  assert.equal(summary.witness.plannedTiles, 16);
 });
 
 test('presenter snapshot retains frozen accepted commands for QA summarizer', () => {
@@ -637,8 +831,8 @@ test('presenter snapshot retains frozen accepted commands for QA summarizer', ()
     totalRuns: 3,
     distinctModels: 2,
     tiles: [
-      { tileId: 0, runs: 2, high: [[10, 3]], voxel: [[0, 3]] },
-      { tileId: 3, runs: 1, simplified: [[0, 6]] },
+      { tileId: 'tile-0-0', runs: 2, high: [[10, 3]], voxel: [[0, 3]] },
+      { tileId: 'tile-3-0', runs: 1, simplified: [[0, 6]] },
     ],
   });
   owner.noteCpuFrame({

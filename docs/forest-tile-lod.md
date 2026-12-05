@@ -93,10 +93,12 @@ Camera basis falls back when forward ∥ body up to avoid degenerate nadir.
 The in-page `#forestFarPoseQA` panel exposes **Capture accepted tile draws
 (snapshot)** — one `EngineFramePerf.snapshotActive` per click (no per-frame
 logging). It summarizes same-commit
-`accepted-forest-tile-draws` zipped on `forestTileCoverage`: tile ids, covered
-trees, per-tier accepted index/range counts, total runs / distinct models, and
-render/display size plus optional rendered free-camera vectors. Status
-`missing` / `invalid` / `rejected` are distinct from numeric zero.
+`accepted-forest-tile-draws` zipped on `forestTileCoverage`: bounded grid
+**string** placement ids from `createForestTileGridPlacements` (e.g. `tile-0-0`,
+not numeric indices), covered trees, per-tier accepted index/range counts, total
+runs / distinct models, and render/display size plus optional rendered free-camera
+vectors. `EngineFramePerf` and the QA summarizer reject legacy numeric `tileId`
+payloads. Status `missing` / `invalid` / `rejected` are distinct from numeric zero.
 
 After GPU timestamps settle, call `captureForestFarPoseEvidence()` in-page (or
 `page.evaluate` with host `getRenderedCamera`). Evidence records **rendered**

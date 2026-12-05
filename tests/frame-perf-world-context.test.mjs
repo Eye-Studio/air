@@ -252,7 +252,7 @@ test('forest tile coverage keeps trusted accepted witness and drops hostile copi
   const owner = f.api.createFramePerfSession();
   const range = Object.freeze({ firstIndex: 0, indexCount: 3 });
   const tile = Object.freeze({
-    tileId: 0,
+    tileId: 'tile-0-0',
     runs: 1,
     high: Object.freeze([range]),
     simplified: Object.freeze([]),
@@ -298,7 +298,7 @@ test('forest tile coverage keeps trusted accepted witness and drops hostile copi
       coveredTrees: 10,
       totalRuns: 1,
       distinctModels: 1,
-      commands: [{ tileId: 0, runs: 1, high: [{ firstIndex: 0, indexCount: 4 }], simplified: [], voxel: [], aggregate: [] }],
+      commands: [{ tileId: 'tile-0-0', runs: 1, high: [{ firstIndex: 0, indexCount: 4 }], simplified: [], voxel: [], aggregate: [] }],
     },
   };
   owner.noteCpuFrame({ context: { scene: 'forest', forestTileCoverage: [hostile] } }, 20);

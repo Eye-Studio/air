@@ -154,6 +154,18 @@
       && Number.isSafeInteger(indexCount) && indexCount > 0 && indexCount % 3 === 0;
   }
 
+  /** Placement ids from `createForestTileGridPlacements` (`${prefix}-${tx}-${tz}`). */
+  function isBoundedForestTileId(tileId) {
+    if (typeof tileId !== 'string' || tileId.length < 1 || tileId.length > 64) return false;
+    if (/[\r\n\t]/.test(tileId)) return false;
+    const match = /^([a-zA-Z][a-zA-Z0-9_-]*)-(\d+)-(\d+)$/.exec(tileId);
+    if (!match) return false;
+    const tx = Number(match[2]);
+    const tz = Number(match[3]);
+    return Number.isSafeInteger(tx) && Number.isSafeInteger(tz)
+      && tx >= 0 && tx < 4 && tz >= 0 && tz < 4;
+  }
+
   function isTrustedAcceptedForestCommandsWitness(commands) {
     if (commands == null) return false;
     if (typeof commands !== 'object' || Array.isArray(commands) || !Object.isFrozen(commands)) return false;
@@ -166,7 +178,7 @@
     let runSum = 0;
     for (const tile of commands.commands) {
       if (!tile || typeof tile !== 'object' || Array.isArray(tile) || !Object.isFrozen(tile)) return false;
-      if (!Number.isSafeInteger(tile.tileId) || seenTileIds.has(tile.tileId)) return false;
+      if (!isBoundedForestTileId(tile.tileId) || seenTileIds.has(tile.tileId)) return false;
       seenTileIds.add(tile.tileId);
       if (!Number.isSafeInteger(tile.runs) || tile.runs < 0) return false;
       runSum += tile.runs;

@@ -310,6 +310,18 @@ function isBoundedAcceptedDrawRange(range) {
     && Number.isSafeInteger(indexCount) && indexCount > 0 && indexCount % 3 === 0;
 }
 
+/** Placement ids from `createForestTileGridPlacements` (`${prefix}-${tx}-${tz}`). */
+function isBoundedForestTileId(tileId) {
+  if (typeof tileId !== 'string' || tileId.length < 1 || tileId.length > 64) return false;
+  if (/[\r\n\t]/.test(tileId)) return false;
+  const match = /^([a-zA-Z][a-zA-Z0-9_-]*)-(\d+)-(\d+)$/.exec(tileId);
+  if (!match) return false;
+  const tx = Number(match[2]);
+  const tz = Number(match[3]);
+  return Number.isSafeInteger(tx) && Number.isSafeInteger(tz)
+    && tx >= 0 && tx < 4 && tz >= 0 && tz < 4;
+}
+
 function invalidTierTally(perTier) {
   return Object.freeze({ status: 'invalid', perTier, acceptedTileRuns: null, tileIds: null });
 }
@@ -332,7 +344,7 @@ function tierIndexCountsFromCommands(commandsRow) {
   const seenTileIds = new Set();
   for (const tile of tiles) {
     if (!tile || typeof tile !== 'object' || Array.isArray(tile)) return invalidTierTally(tiers);
-    if (!Number.isSafeInteger(tile.tileId) || seenTileIds.has(tile.tileId)) return invalidTierTally(tiers);
+    if (!isBoundedForestTileId(tile.tileId) || seenTileIds.has(tile.tileId)) return invalidTierTally(tiers);
     seenTileIds.add(tile.tileId);
     if (!Number.isSafeInteger(tile.runs) || tile.runs < 0) return invalidTierTally(tiers);
     acceptedTileRuns += tile.runs;
