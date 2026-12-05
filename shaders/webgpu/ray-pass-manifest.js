@@ -39,10 +39,18 @@
     { fn: 'createRayFragmentWGSL' },
   ];
 
-  const SHADOWS = [
+  const SHADOWS_CORE = [
     { fn: 'createRayShadowSamplingWGSL' },
     { fn: 'createRayShadowLocalWGSL' },
+  ];
+  const SHADOWS = [
+    ...SHADOWS_CORE,
     { fn: 'createRayLineLightShadingWGSL', args: ['lineLighting'] },
+    { fn: 'createRayShadowDirectionalWGSL' },
+  ];
+  const DIRECT_SPECULAR_SHADOWS = [
+    ...SHADOWS_CORE,
+    { fn: 'createRayLineLightShadingWGSL', args: ['lineLighting', 'rocketPairedLineLoop'] },
     { fn: 'createRayShadowDirectionalWGSL' },
   ];
 
@@ -103,7 +111,7 @@
         { fn: 'createRaySceneWGSL', args: ['sceneOptions'] },
         { fn: 'createRayAmbientWGSL' },
         ...SHADING,
-        ...SHADOWS,
+        ...DIRECT_SPECULAR_SHADOWS,
         { fn: 'createRayShadeEntryWGSL' },
       ],
     },
@@ -176,7 +184,7 @@
         ...SKY_STACK,
         { fn: 'createRayAmbientWGSL' },
         ...SHADING,
-        ...SHADOWS,
+        ...DIRECT_SPECULAR_SHADOWS,
         { fn: 'createRayProEffectsReflectWGSL' },
         { fn: 'createRaySpecularEntryWGSL' },
       ],
@@ -393,6 +401,12 @@
     }
     if (params?.renderSampleTick !== undefined && typeof params.renderSampleTick !== 'boolean') {
       throw TypeError('renderSampleTick must be boolean');
+    }
+    if (params?.rocketPairedLineLoop !== undefined && typeof params.rocketPairedLineLoop !== 'boolean') {
+      throw TypeError('rocketPairedLineLoop must be boolean');
+    }
+    if (params?.rocketPairedLineLoop === true && passId !== 'direct' && passId !== 'specular') {
+      throw TypeError('Paired line-shadow loop is only admitted on direct and specular passes');
     }
     if (params?.globalRelief !== undefined && typeof params.globalRelief !== 'boolean') {
       throw TypeError('globalRelief must be boolean');

@@ -98,13 +98,36 @@ fn intersectLineLightDistance(ro: vec3f, rd: vec3f, light: LineLightPrim) -> f32
 `;
   }
 
-  function createRayLineLightShadingWGSL(lineLighting = true) {
+  function createRayLineLightShadingWGSL(lineLighting = true, rocketPairedLineLoop = false) {
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
+    if (typeof rocketPairedLineLoop !== 'boolean') throw new TypeError('rocketPairedLineLoop must be boolean');
     if (!lineLighting) return `
 fn shadeLineLights(pos: vec3f, normal: vec3f, surfColor: vec3f, allowShadows: f32) -> vec3f {
   return vec3f(0.0);
 }
 `;
+    const lineShadowVisibility = rocketPairedLineLoop ? `
+      } else {
+        let multiSample = u.flags0.z > 1.5;
+        let sampleCount = select(1u, 3u, multiSample);
+        var visSum = 0.0;
+        for (var si = 0u; si < sampleCount; si = si + 1u) {
+          let t = select(0.82, select(0.50, 0.18, si == 0u), si <= 1u);
+          let samplePos = select(closest, a + ba * t, multiSample);
+          visSum = visSum + lineLightSampleVisibility(pos, normal, samplePos);
+        }
+        visibility = visSum / f32(sampleCount);
+      }` : `
+      } else if (u.flags0.z > 1.5) {
+      let q0 = a + ba * 0.18;
+      let q1 = a + ba * 0.50;
+      let q2 = a + ba * 0.82;
+      visibility = (lineLightSampleVisibility(pos, normal, q0) +
+        lineLightSampleVisibility(pos, normal, q1) +
+        lineLightSampleVisibility(pos, normal, q2)) / 3.0;
+    } else {
+      visibility = lineLightSampleVisibility(pos, normal, closest);
+    }`;
     return `
 fn closestPointOnLineSegment(p: vec3f, a: vec3f, b: vec3f) -> vec3f {
   let ab = b - a;
@@ -290,16 +313,7 @@ fn lineLightIrradiance(pos: vec3f, normal: vec3f, a: vec3f, b: vec3f, lampCol: v
         if (visibility > 0.0) {
           visibility = visibility * characterLineLightVisibilityAnalytic(pos, normal, a, b);
         }
-      } else if (u.flags0.z > 1.5) {
-      let q0 = a + ba * 0.18;
-      let q1 = a + ba * 0.50;
-      let q2 = a + ba * 0.82;
-      visibility = (lineLightSampleVisibility(pos, normal, q0) +
-        lineLightSampleVisibility(pos, normal, q1) +
-        lineLightSampleVisibility(pos, normal, q2)) / 3.0;
-    } else {
-      visibility = lineLightSampleVisibility(pos, normal, closest);
-    }
+      ${lineShadowVisibility}
   }
 
   // Projected emitter width and Lambert's 1/pi convert radiance to diffuse

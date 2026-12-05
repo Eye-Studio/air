@@ -1776,6 +1776,9 @@ async function initRHI() {
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
+    rocketPairedLineLoop: rocketMission
+      && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+      && window.EngineWebGPUFrameTiming.rocketPairedLineLoopRequested(location.search),
     atmosphereQueryBudget: ACTIVE_SCENE === 'earth' && planetReliefPolicy.global
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'

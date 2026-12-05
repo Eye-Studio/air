@@ -22,6 +22,18 @@
     }
   }
 
+  /** Rocket loopback only: paired directMain/specularMain line-shadow visibility loop (QA A/B). */
+  function rocketPairedLineLoopRequested(search = '') {
+    try {
+      const params = new URLSearchParams(typeof search === 'string' ? search
+        : (typeof location !== 'undefined' ? location.search : ''));
+      const exact = (name, value) => params.getAll(name).length === 1 && params.get(name) === value;
+      return exact('scene', 'rocket') && exact('rocketLineLoopQA', '1') && !params.has('qa');
+    } catch (_) {
+      return false;
+    }
+  }
+
   function framePerfPassLimit(search = '') {
     const params = new URLSearchParams(search);
     const staged = ['direct', 'glass', 'specular'].includes(params.get('gpuStagePerf'));
@@ -267,6 +279,7 @@
     FRAME_GPU_TIMING_SLOTS,
     RESOLVE_SLOT_BYTES,
     framePerfGpuTimingRequested,
+    rocketPairedLineLoopRequested,
     timestampsToFrameMs,
     createGpuTimingSlots,
     createGpuFrameTimer,
@@ -289,6 +302,7 @@ async function createWebGPURHI(canvas, {
     initialSpecular = true, initialGlossy = true, forceGlossy = false,
     initialIndirect = true, forceIndirect = false, onStage: reportStage, signal,
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
+    rocketPairedLineLoop = false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
@@ -314,6 +328,7 @@ async function createWebGPURHI(canvas, {
     if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
+    if (typeof rocketPairedLineLoop !== 'boolean') throw new TypeError('rocketPairedLineLoop must be boolean');
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
     if (typeof initialSpecular !== 'boolean') throw new TypeError('Specular settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
@@ -501,6 +516,7 @@ async function createWebGPURHI(canvas, {
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
+      rocketPairedLineLoop,
       sunLensTransmission: staticSunShadows, atmosphereQueryBudget,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
