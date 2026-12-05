@@ -109,6 +109,34 @@ fn reset_frame_state_bmng_coarse_parent(frame_state: &mut FrameState) {
     frame_state.bmng_terrain_secondary_bounds = [0.0; 4];
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SatelliteGpuCoarseFallbackCause {
+    TerrainMipsUnavailable,
+    ActiveLayerUploadFailed,
+}
+
+/// Active-layer GPU publish failed after owner staged satellite mode: transition owner + clear shader ABI.
+fn apply_satellite_gpu_coarse_fallback(
+    owner: &mut IndexedBmngImageryResidencyOwner,
+    frame_state: &mut FrameState,
+    cause: SatelliteGpuCoarseFallbackCause,
+    window_key: Option<&str>,
+) {
+    match cause {
+        SatelliteGpuCoarseFallbackCause::TerrainMipsUnavailable => {
+            owner.block_satellite_gpu_publish();
+        }
+        SatelliteGpuCoarseFallbackCause::ActiveLayerUploadFailed => {
+            if let Some(window_key) = window_key {
+                owner.fail_satellite_gpu_publish(window_key);
+            } else {
+                owner.rollback_satellite_gpu_publish();
+            }
+        }
+    }
+    reset_frame_state_bmng_coarse_parent(frame_state);
+}
+
 fn configured_data_root(value: Option<OsString>) -> Result<Option<PathBuf>, &'static str> {
     let Some(value) = value else { return Ok(None) };
     let path = PathBuf::from(value);
@@ -498,8 +526,12 @@ impl NativeIndexedBmngImageryResidencyHost {
                     log::info!(
                         "Indexed BMNG atlas decoded but terrain mipmap pass is unavailable; coarse parent retained"
                     );
-                    self.owner.block_satellite_gpu_publish();
-                    reset_frame_state_bmng_coarse_parent(frame_state);
+                    apply_satellite_gpu_coarse_fallback(
+                        &mut self.owner,
+                        frame_state,
+                        SatelliteGpuCoarseFallbackCause::TerrainMipsUnavailable,
+                        None,
+                    );
                     return Ok(());
                 };
                 let spawn = SpawnImageryAtlas {
@@ -516,12 +548,12 @@ impl NativeIndexedBmngImageryResidencyHost {
                     BMNG_TERRAIN_ACTIVE_LAYER,
                 ) {
                     log::info!("Indexed BMNG atlas GPU upload failed: {error}");
-                    if let Some(window_key) = publication.window_key.as_deref() {
-                        self.owner.fail_satellite_gpu_publish(window_key);
-                    } else {
-                        self.owner.rollback_satellite_gpu_publish();
-                    }
-                    reset_frame_state_bmng_coarse_parent(frame_state);
+                    apply_satellite_gpu_coarse_fallback(
+                        &mut self.owner,
+                        frame_state,
+                        SatelliteGpuCoarseFallbackCause::ActiveLayerUploadFailed,
+                        publication.window_key.as_deref(),
+                    );
                     return Ok(());
                 }
                 frame_state.terrain_tile = publication.terrain_tile;
@@ -559,5 +591,113 @@ impl NativeIndexedBmngImageryResidencyHost {
             None => {}
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod satellite_gpu_coarse_fallback_tests {
+    use super::*;
+    use crate::world::earth_spawn_imagery::{CpuRgbaAtlas, SpawnImageryAtlas, SPAWN_TERRAIN_TILE};
+    use crate::world::indexed_bmng_imagery::imagery_window_at_z7;
+    use crate::world::earth_spawn_imagery_residency::PublishedImageryMode;
+
+    fn stale_satellite_frame_state() -> FrameState {
+        let mut frame = FrameState::default();
+        frame.exposure = 2.25;
+        frame.terrain_tile = [9.0, 8.0, 7.0, 6.0];
+        frame.bmng_terrain_blend = [0.5, 1.0, 0.0, 3.0];
+        frame.bmng_terrain_secondary_bounds = [1.0, 2.0, 3.0, 4.0];
+        frame
+    }
+
+    fn owner_staged_for_active_layer_upload(scene_activation: u64) -> (IndexedBmngImageryResidencyOwner, String) {
+        let mut owner = IndexedBmngImageryResidencyOwner::new(true);
+        owner.bind_scene(scene_activation);
+        owner.update_camera_demand([0.0, 0.92, 0.39], [0.0; 3], false);
+        let start = owner.try_begin_admission().expect("admission");
+        let window_key = owner.target_window_key().unwrap().to_string();
+        let bounds = imagery_window_at_z7(23.0, 0.0).expect("window bounds").bounds;
+        let atlas = SpawnImageryAtlas {
+            rgba: CpuRgbaAtlas {
+                pixels: vec![1; 16],
+                width: 4,
+                height: 4,
+            },
+            terrain_tile: SPAWN_TERRAIN_TILE,
+        };
+        owner
+            .complete_admission(
+                start.admission_generation,
+                scene_activation,
+                start.window_x0,
+                start.window_y0,
+                &window_key,
+                bounds,
+                atlas,
+            )
+            .expect("complete admission");
+        owner
+            .publish_frame_boundary(IndexedBmngImageryLiveContext { scene_activation })
+            .expect("stage publication")
+            .expect("pending satellite publication");
+        assert_eq!(owner.published_mode(), PublishedImageryMode::SpawnSatellite);
+        (owner, window_key)
+    }
+
+    fn assert_frame_abi_cleared(frame: &FrameState, exposure: f32) {
+        assert_eq!(frame.terrain_tile, [0.0; 4]);
+        assert_eq!(frame.bmng_terrain_blend, [0.0; 4]);
+        assert_eq!(frame.bmng_terrain_secondary_bounds, [0.0; 4]);
+        assert_eq!(frame.exposure, exposure);
+    }
+
+    #[test]
+    fn satellite_coarse_fallback_after_unavailable_mips_blocks_and_clears_abi() {
+        let (mut owner, _window_key) = owner_staged_for_active_layer_upload(11);
+        let exposure = 2.25;
+        let mut frame = stale_satellite_frame_state();
+        apply_satellite_gpu_coarse_fallback(
+            &mut owner,
+            &mut frame,
+            SatelliteGpuCoarseFallbackCause::TerrainMipsUnavailable,
+            None,
+        );
+        assert_eq!(owner.published_mode(), PublishedImageryMode::CoarseParent);
+        assert!(owner.try_begin_admission().is_none(), "blocked until warmup mips");
+        assert_frame_abi_cleared(&frame, exposure);
+    }
+
+    #[test]
+    fn satellite_coarse_fallback_after_upload_fail_retains_retry_and_clears_abi() {
+        let (mut owner, window_key) = owner_staged_for_active_layer_upload(12);
+        let exposure = 2.25;
+        let mut frame = stale_satellite_frame_state();
+        apply_satellite_gpu_coarse_fallback(
+            &mut owner,
+            &mut frame,
+            SatelliteGpuCoarseFallbackCause::ActiveLayerUploadFailed,
+            Some(&window_key),
+        );
+        assert_eq!(owner.published_mode(), PublishedImageryMode::CoarseParent);
+        assert!(
+            owner.try_begin_admission().is_some(),
+            "one GPU strike still re-admits"
+        );
+        assert_frame_abi_cleared(&frame, exposure);
+    }
+
+    #[test]
+    fn satellite_coarse_fallback_upload_fail_without_window_key_rolls_back() {
+        let (mut owner, _window_key) = owner_staged_for_active_layer_upload(13);
+        let mut frame = stale_satellite_frame_state();
+        apply_satellite_gpu_coarse_fallback(
+            &mut owner,
+            &mut frame,
+            SatelliteGpuCoarseFallbackCause::ActiveLayerUploadFailed,
+            None,
+        );
+        assert_eq!(owner.published_mode(), PublishedImageryMode::CoarseParent);
+        assert!(owner.try_begin_admission().is_some());
+        assert_frame_abi_cleared(&frame, 2.25);
     }
 }
