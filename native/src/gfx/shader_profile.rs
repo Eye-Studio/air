@@ -67,6 +67,20 @@ impl SceneRequirements {
 }
 
 impl ShaderProfile {
+    /// Ordinary Earth with shared authored DEM and no orbital shell topology.
+    pub(crate) fn admits_planet_overview_local_dem(scene: &ActiveScene) -> bool {
+        match scene {
+            ActiveScene::Planet(p) => {
+                !p.rocket
+                    && p.lake.is_none()
+                    && p.forest.is_none()
+                    && p.ring.is_none()
+                    && p.terrain.is_some()
+            }
+            _ => false,
+        }
+    }
+
     pub fn for_scene(scene: &ActiveScene, line_light_count: u32) -> Self {
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
@@ -82,7 +96,9 @@ impl ShaderProfile {
             Self::Lab
         } else if scene.kind() == GameSceneKind::Rocket {
             Self::WorldDryLit
-        } else if scene.kind() == GameSceneKind::Orbit {
+        } else if scene.kind() == GameSceneKind::Orbit
+            || (Self::admits_planet_overview_local_dem(scene) && line_light_count == 0)
+        {
             Self::WorldDryRelief
         } else if line_light_count == 0 {
             Self::WorldDry
@@ -266,7 +282,7 @@ mod tests {
     #[test]
     fn default_scenes_select_existing_profiles() {
         for (kind, expected) in [
-            (GameSceneKind::Planet, ShaderProfile::WorldDry),
+            (GameSceneKind::Planet, ShaderProfile::WorldDryRelief),
             (GameSceneKind::LabRoom, ShaderProfile::Lab),
             (GameSceneKind::Orbit, ShaderProfile::WorldDryRelief),
             (GameSceneKind::Lake, ShaderProfile::WorldWater),
@@ -291,6 +307,48 @@ mod tests {
                 ShaderProfile::WorldDryLit,
             );
         }
+    }
+
+    #[test]
+    fn planet_overview_fallback_topology_and_warmup_coupling() {
+        let earth = ActiveScene::new(GameSceneKind::Planet);
+        assert!(ShaderProfile::admits_planet_overview_local_dem(&earth));
+        assert_eq!(
+            ShaderProfile::for_scene(&earth, 0),
+            ShaderProfile::WorldDryRelief
+        );
+        assert_eq!(
+            ShaderProfile::for_scene(&earth, 1),
+            ShaderProfile::Full,
+            "Line lights keep the full staged profile on Earth"
+        );
+        let orbit = ActiveScene::new(GameSceneKind::Orbit);
+        assert!(!ShaderProfile::admits_planet_overview_local_dem(&orbit));
+        let orbit_profile = ShaderProfile::for_scene(&orbit, 0);
+        assert_eq!(orbit_profile, ShaderProfile::WorldDryRelief);
+        let warmup_caps = orbit_profile.capabilities();
+        assert!(warmup_caps.global_relief && warmup_caps.world_geometry);
+        assert_eq!(
+            ShaderProfile::for_scene(&earth, 0).capabilities(),
+            warmup_caps,
+            "Earth overview fallback reuses the existing world-dry-relief bank"
+        );
+        use crate::gfx::ray_init::{SceneActors, WarmupRequest, WorldTextureRole};
+        let relief = (
+            ShaderProfile::WorldDryRelief,
+            SceneActors::None,
+        );
+        let orbit_warmup = WarmupRequest {
+            profile: relief.0,
+            actors: relief.1,
+            world_texture_role: WorldTextureRole::OrbitWorldDerivativeAb,
+        };
+        let earth_warmup = WarmupRequest {
+            profile: relief.0,
+            actors: relief.1,
+            world_texture_role: WorldTextureRole::Default,
+        };
+        assert_ne!(orbit_warmup, earth_warmup);
     }
 
     #[test]

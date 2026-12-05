@@ -8,11 +8,15 @@ use crate::gfx::{
     textures::SceneTextures,
     uniforms::{FrameState, ViewState},
 };
+use crate::math::{ball_camera_basis, Vec3};
+use crate::scene::{ActiveScene, GameSceneKind};
+use crate::settings::Settings;
 use crate::world::{default_relief::load_default_relief, relief_packet::BASE_HEADER_FLOATS};
 
 // Fixed Earth dimensions are a QA fixture, not runtime body authority.
 const RADIUS: f32 = 6_371_000.0;
 const DISTANCE_TOLERANCE_M: f32 = 20.0;
+const LOCAL_DEM_TOLERANCE_M: f32 = 2.0;
 
 fn radial_view(radial: [f32; 3], altitude: f32, outward: bool) -> ViewState {
     let sign = if outward { 1.0 } else { -1.0 };
@@ -109,6 +113,81 @@ fn read_pixel(device: &wgpu::Device, queue: &wgpu::Queue, texture: &wgpu::Textur
     drop(mapped);
     staging.unmap();
     pixel
+}
+
+fn primary_hit_pixels(
+    trace: &ProTracePass,
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    frame: &FrameState,
+    view: &ViewState,
+    buffers: &SceneBuffers,
+    textures: &SceneTextures,
+    surface_shift: Option<[f64; 3]>,
+) -> ([f32; 4], [f32; 4]) {
+    let targets = trace.create_targets(device, 1, 1).unwrap();
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    for texture in targets.textures() {
+        let poison = match texture.format() {
+            wgpu::TextureFormat::Rgba32Float => 0x7fc00001u32.to_le_bytes().repeat(4),
+            wgpu::TextureFormat::Rgba16Float => 0x7e01u16.to_le_bytes().repeat(4),
+            format => panic!("Unexpected primary format: {format:?}"),
+        };
+        queue.write_texture(
+            texture.as_image_copy(),
+            &poison,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(poison.len() as u32),
+                rows_per_image: Some(1),
+            },
+            texture.size(),
+        );
+    }
+    let mut encoder = device.create_command_encoder(&Default::default());
+    if let Some(shift) = surface_shift {
+        buffers
+            .encode_surface_rebase(device, &mut encoder, shift)
+            .expect("production camera-relative terrain rebase");
+    }
+    let captured = trace
+        .capture_view(device, frame, view, buffers, textures)
+        .unwrap();
+    trace.encode(&mut encoder, &captured, &targets).unwrap();
+    queue.submit([encoder.finish()]);
+    let pixels: Vec<_> = targets
+        .textures()
+        .iter()
+        .map(|texture| read_pixel(device, queue, texture))
+        .collect();
+    assert!(
+        pollster::block_on(device.pop_error_scope()).is_none(),
+        "primary trace validation"
+    );
+    assert!(
+        pixels.iter().flatten().all(|v| v.is_finite()),
+        "primary outputs must be finite: {pixels:?}"
+    );
+    (pixels[0], pixels[2])
+}
+
+fn primary_hit_distance(
+    trace: &ProTracePass,
+    device: &wgpu::Device,
+    queue: &wgpu::Queue,
+    frame: &FrameState,
+    view: &ViewState,
+    buffers: &SceneBuffers,
+    textures: &SceneTextures,
+    surface_shift: Option<[f64; 3]>,
+) -> f32 {
+    let (hit, _material) =
+        primary_hit_pixels(trace, device, queue, frame, view, buffers, textures, surface_shift);
+    assert!(
+        hit[3].is_finite() && hit[3] > 0.0,
+        "expected positive finite hit, got {hit:?}"
+    );
+    hit[3]
 }
 
 fn capture_error(
@@ -320,4 +399,179 @@ fn native_orbit_relief_trace_gpu() {
             pixels[2]
         );
     }
+}
+
+#[test]
+#[ignore = "Planet overview-v1 + local DEM coexistence GPU QA; AIR_GPU_BACKEND=vulkan or dx12"]
+fn native_planet_overview_local_dem_coexistence_gpu() {
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .expect("compiler policy");
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("adapter");
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: wgpu::Limits::default(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .expect("device");
+    let authored = ActiveScene::new(GameSceneKind::Planet);
+    assert_eq!(
+        ShaderProfile::for_scene(&authored, 0),
+        ShaderProfile::WorldDryRelief,
+        "Route must reuse world-dry-relief, not a new profile"
+    );
+    let trace = pollster::block_on(ProTracePass::new_for_profile(
+        &device,
+        ShaderProfile::WorldDryRelief,
+    ))
+    .expect("WorldDryRelief trace");
+    let dry = pollster::block_on(ProTracePass::new_for_profile(&device, ShaderProfile::WorldDry))
+        .expect("WorldDry control trace");
+    let textures = SceneTextures::minimal(&device, &queue);
+    let mut frame = FrameState::default();
+    frame.apply_scene_settings(&authored, &Settings::default());
+    frame.render_width = 1.0;
+    frame.render_height = 1.0;
+    frame.aperture = 0.0;
+    frame.enable_aa = 0.0;
+    frame.enable_atmosphere = 0.0;
+    frame.cloud_layer = [0.0; 4];
+    // Far equator ray compares the real embedded overview to the previous sphere path.
+    let baseline = load_default_relief(authored.gravity_body_radius_f64()).expect("overview packet");
+    let (width, height) = baseline.dimensions();
+    let texel = |x, y| baseline.words()[BASE_HEADER_FLOATS + y * width + x];
+    let equator_height = (texel(width / 2 - 1, height / 2 - 1)
+        + texel(width / 2, height / 2 - 1)
+        + texel(width / 2 - 1, height / 2)
+        + texel(width / 2, height / 2)) * 0.25;
+    let equator_view = radial_view([0.0, 0.0, 1.0], 100_000.0, false);
+    assert_eq!(frame.gravity_body_radius, RADIUS);
+    let mut near = SceneBuffers::new_with_global_relief(&device, baseline.clone()).expect("baseline");
+    let mut control = SceneBuffers::new_with_water_capability(&device, false);
+    let near_dist = primary_hit_distance(
+        &trace,
+        &device,
+        &queue,
+        &frame,
+        &equator_view,
+        &near,
+        &textures,
+        None,
+    );
+    let sphere_dist = primary_hit_distance(
+        &dry,
+        &device,
+        &queue,
+        &frame,
+        &equator_view,
+        &control,
+        &textures,
+        None,
+    );
+    assert!(
+        equator_height.abs() > DISTANCE_TOLERANCE_M
+            && (sphere_dist - near_dist - equator_height).abs() <= DISTANCE_TOLERANCE_M,
+        "Overview must match baked far elevation: overview={near_dist}m sphere={sphere_dist}m expected height={equator_height}m"
+    );
+
+    // Local ray: DEM lattice only (no authored boxes); production encode_surface_rebase.
+    let planet = match &authored {
+        ActiveScene::Planet(p) => p,
+        _ => unreachable!(),
+    };
+    let house = &planet.boxes[0];
+    let center = planet.render_origin.add(Vec3::new(
+        house.center[0] as f64, house.center[1] as f64, house.center[2] as f64,
+    ));
+    let up = Vec3::new(house.axis_y[0] as f64, house.axis_y[1] as f64, house.axis_y[2] as f64);
+    let anchor = center.sub(up.scale(house.half[1] as f64));
+    let eye_alt = 30.0;
+    let lattice_clearance = planet
+        .ground_clearance(anchor.sub(planet.render_origin))
+        .expect("CPU terrain oracle")
+        .0;
+    let camera_pos = anchor.add(up.scale(eye_alt - lattice_clearance));
+    let basis = ball_camera_basis(camera_pos, planet.body_center, 0.0, -90.0, 0.0);
+    let surface_shift = authored.render_origin().sub(camera_pos);
+    let terrain_packet = planet.terrain_packet().expect("shared Earth DEM");
+    let rebase = [surface_shift.x, surface_shift.y, surface_shift.z];
+    let local_view = ViewState {
+        orbital_coordinates: None,
+        ray_y_sign: -1.0,
+        coverage_sample_index: 0,
+        resolution_width: 1.0,
+        resolution_height: 1.0,
+        eye_offset_x: 0.0,
+        cam_pos: [0.0; 3],
+        cam_yaw: 0.0,
+        cam_pitch: 0.0,
+        cam_roll: 0.0,
+        body_center: authored.body_center_at(camera_pos),
+        camera_height: eye_alt as f32,
+        render_origin: camera_pos.as_f32(),
+        cam_forward: Some(basis.forward.as_f32()),
+        cam_right: Some(basis.right.as_f32()),
+        cam_up: Some(basis.up.as_f32()),
+    };
+    let witness_local =
+        |label: &str, pass: &ProTracePass, overview: &SceneBuffers| -> f32 {
+            let (hit, material) = primary_hit_pixels(
+                pass,
+                &device,
+                &queue,
+                &frame,
+                &local_view,
+                overview,
+                &textures,
+                Some(rebase),
+            );
+            assert!(
+                (hit[3] - eye_alt as f32).abs() <= LOCAL_DEM_TOLERANCE_M,
+                "{label}: local DEM oracle {eye_alt}m, GPU={}",
+                hit[3]
+            );
+            assert_eq!(
+                material[2], 1.0,
+                "{label}: local terrain uses the gravity-body hit flag"
+            );
+            assert!(
+                material[3] < 0.0,
+                "{label}: terrain identity, not authored box/sphere id {material:?}"
+            );
+            hit[3]
+        };
+    near.upload_terrain(&device, &queue, terrain_packet)
+        .expect("local DEM upload");
+    let local_baseline = witness_local("with overview", &trace, &near);
+    control
+        .upload_terrain(&device, &queue, terrain_packet)
+        .expect("local DEM upload on control");
+    let local_control = witness_local("local-only control", &dry, &control);
+    assert!(
+        (local_baseline - local_control).abs() <= LOCAL_DEM_TOLERANCE_M,
+        "Overview must not move local DEM hit: {local_baseline}m vs {local_control}m"
+    );
+    println!(
+        "Planet coexistence: far overview {near_dist}m vs sphere {sphere_dist}m; local {local_baseline}m vs {local_control}m"
+    );
 }

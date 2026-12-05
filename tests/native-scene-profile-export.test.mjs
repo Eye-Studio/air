@@ -168,6 +168,19 @@ function hostJson(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+test('ordinary Planet overview fallback routes through the single world-dry-relief bank', () => {
+  const src = readFileSync(join(root, 'native/src/gfx/shader_profile.rs'), 'utf8');
+  assert.match(src, /admits_planet_overview_local_dem/);
+  assert.equal(
+    EXPECTED_PROFILES.filter((profile) => profile.id === 'world-dry-relief').length,
+    1,
+    'No duplicate Planet-specific relief profile export',
+  );
+  const relief = EXPECTED_PROFILES.find((profile) => profile.id === 'world-dry-relief');
+  assert.equal(relief.params.reliefSourceCapability, 'overview-v1');
+  assert.equal(relief.params.globalRelief, true);
+});
+
 test('native scene profiles export exact full Pro graphs, atomics, sources and shared WGSL', async () => {
   const { outDir, before, after, result } = assembleToTemp();
   try {

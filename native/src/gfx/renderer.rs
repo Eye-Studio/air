@@ -16,6 +16,7 @@ use super::shader_profile::ShaderProfile;
 use super::shader_progress::{ShaderLine, ShaderProgress};
 use crate::gfx::ray_init::{
     poll_ray_warmup, spawn_ray_warmup, RayWarmupState, SceneActors, WarmupRequest,
+    WorldTextureRole,
 };
 use crate::gfx::scene_buffers::SceneBuffers;
 use crate::gfx::textures::SceneTextures;
@@ -263,6 +264,7 @@ impl GpuRenderer {
             requested_warmup: WarmupRequest {
                 profile: ShaderProfile::WorldDry,
                 actors: SceneActors::Astronaut,
+                world_texture_role: WorldTextureRole::Default,
             },
             ready_warmup: None,
             queued_warmup: false,
@@ -537,7 +539,7 @@ impl GpuRenderer {
             _ => None,
         };
         let profile = ShaderProfile::for_scene(scene, scene_gpu_base.line_light_count);
-        let request = WarmupRequest { profile, actors };
+        let request = WarmupRequest::for_scene_load(scene, profile, actors);
         // Admit the body-scoped packet before changing the active renderer cohort.
         let relief = if profile.capabilities().global_relief {
             Some(crate::world::default_relief::load_default_relief(scene.gravity_body_radius_f64())?)

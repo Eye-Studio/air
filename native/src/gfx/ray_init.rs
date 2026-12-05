@@ -31,12 +31,39 @@ pub enum SceneActors {
     Forest,
 }
 
+/// World map decode path for shared `world-dry-relief`; shader profile alone is not a key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum WorldTextureRole {
+    #[default]
+    Default,
+    OrbitWorldDerivativeAb,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct WarmupRequest {
     pub profile: ShaderProfile,
     pub actors: SceneActors,
+    pub world_texture_role: WorldTextureRole,
 }
 impl WarmupRequest {
+    pub fn for_scene_load(
+        scene: &crate::scene::ActiveScene,
+        profile: ShaderProfile,
+        actors: SceneActors,
+    ) -> Self {
+        let world_texture_role = if scene.kind() == crate::scene::GameSceneKind::Orbit
+            && profile == ShaderProfile::WorldDryRelief
+        {
+            WorldTextureRole::OrbitWorldDerivativeAb
+        } else {
+            WorldTextureRole::Default
+        };
+        Self {
+            profile,
+            actors,
+            world_texture_role,
+        }
+    }
     pub fn textures(self) -> SceneTextureRequirements {
         SceneTextureRequirements {
             world: self.profile.capabilities().world_geometry && self.actors != SceneActors::Forest,
@@ -88,7 +115,8 @@ impl RayWarmupState {
 }
 
 fn orbit_world_derivative_ab_enabled(request: WarmupRequest) -> bool {
-    if request.profile != ShaderProfile::WorldDryRelief
+    if request.world_texture_role != WorldTextureRole::OrbitWorldDerivativeAb
+        || request.profile != ShaderProfile::WorldDryRelief
         || !request.textures().world
         || request.actors == SceneActors::Forest
     {
@@ -282,7 +310,11 @@ mod tests {
     use super::*;
     #[test]
     fn forest_requests_character_and_local_passes_but_no_earth_maps_or_plume() {
-        let forest=WarmupRequest{profile:ShaderProfile::Forest,actors:SceneActors::Forest};
+        let forest = WarmupRequest {
+            profile: ShaderProfile::Forest,
+            actors: SceneActors::Forest,
+            world_texture_role: WorldTextureRole::Default,
+        };
         let textures=forest.textures();
         assert!(textures.character);assert!(!textures.world&&!textures.lab_materials);
         let progress=ShaderProgress::default();forest.queue_progress(&progress).unwrap();
@@ -290,6 +322,25 @@ mod tests {
         for id in ["forest","localFog","character"] {assert!(ids.iter().any(|x|x==id));}
         for id in ["rocket","rocketPlume"] {assert!(!ids.iter().any(|x|x==id));}
     }
+    #[test]
+    fn planet_and_orbit_relief_texture_roles_differ() {
+        let shared = (
+            ShaderProfile::WorldDryRelief,
+            SceneActors::None,
+        );
+        let orbit = WarmupRequest {
+            profile: shared.0,
+            actors: shared.1,
+            world_texture_role: WorldTextureRole::OrbitWorldDerivativeAb,
+        };
+        let planet = WarmupRequest {
+            profile: shared.0,
+            actors: shared.1,
+            world_texture_role: WorldTextureRole::Default,
+        };
+        assert_ne!(orbit, planet);
+    }
+
     #[test]
     fn warmup_demand_distinguishes_same_shader_profile_actors() {
         for profile in [
@@ -302,10 +353,12 @@ mod tests {
             let astronaut = WarmupRequest {
                 profile,
                 actors: SceneActors::Astronaut,
+                world_texture_role: WorldTextureRole::Default,
             };
             let empty = WarmupRequest {
                 profile,
                 actors: SceneActors::None,
+                world_texture_role: WorldTextureRole::Default,
             };
             assert_ne!(astronaut, empty);
             for request in [astronaut, empty] {
