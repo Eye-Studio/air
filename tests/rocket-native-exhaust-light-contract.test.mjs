@@ -30,11 +30,13 @@ test('native dry-lit profile is exported for Rocket without full fallback', () =
   assert.match(shaderProfile, /scene\.kind\(\) == GameSceneKind::Rocket[\s\S]*?Self::WorldDryLit/);
   assert.match(shaderProfile, /WorldDryLit => "world-dry-lit"/);
   assert.doesNotMatch(shaderProfile, /GameSceneKind::Rocket,\s*ShaderProfile::WorldDry\)/);
-  assert.match(buildRs, /profiles\.len\(\), 6/);
+  assert.match(buildRs, /profiles\.len\(\), 7/);
   assert.match(
     buildRs,
-    /"lab" \| "world-dry" \| "world-dry-lit" \| "world-dry-relief" \| "world-water" \| "forest"/,
+    /"lab"[\s\S]*"world-dry-regional-relief"[\s\S]*"forest"/,
   );
+  assert.match(buildRs, /"world-dry-lit"/);
+  assert.match(buildRs, /RELIEF_SOURCE_CAPABILITIES:/);
   assert.match(buildRs, /!matches!\(id, "forest" \| "world-dry-lit"\)/);
   assert.match(buildRs, /if id == "world-dry-lit"/);
 });

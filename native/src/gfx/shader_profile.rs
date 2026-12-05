@@ -28,6 +28,8 @@ pub enum ShaderProfile {
     WorldDry,
     WorldDryLit,
     WorldDryRelief,
+    /// Opt-in dry regional relief bank; ordinary scene routing keeps `WorldDryRelief`.
+    WorldDryRegionalRelief,
     WorldWater,
     Forest,
 }
@@ -114,6 +116,7 @@ impl ShaderProfile {
             Self::WorldDry => "world-dry",
             Self::WorldDryLit => "world-dry-lit",
             Self::WorldDryRelief => "world-dry-relief",
+            Self::WorldDryRegionalRelief => "world-dry-regional-relief",
             Self::WorldWater => "world-water",
             Self::Forest => "forest",
         }
@@ -154,6 +157,24 @@ impl ShaderProfile {
         }
         Ok(())
     }
+    pub fn relief_source_capability(self) -> Option<&'static str> {
+        generated::RELIEF_SOURCE_CAPABILITIES
+            .iter()
+            .find(|(id, _)| *id == self.id())
+            .expect("Profile relief source capability must be exported by shared assembler")
+            .1
+    }
+    fn validate_relief_source_metadata(self, params: &serde_json::Value) -> Result<(), String> {
+        let expected = self.relief_source_capability();
+        let matches = match params.get("reliefSourceCapability") {
+            None => expected.is_none(),
+            Some(value) => value.as_str() == expected,
+        };
+        if !matches {
+            return Err("Native profile differs from generated relief source capability".into());
+        }
+        Ok(())
+    }
     pub fn primary_transmission(self) -> bool {
         let caps = self.capabilities();
         (caps.world_geometry && caps.orbital_geometry) || caps.primary_water
@@ -166,6 +187,7 @@ impl ShaderProfile {
             .map_err(|e| e.to_string())?;
             self.validate_global_relief_metadata(&metadata["params"])?;
             self.validate_orbital_metadata(&metadata["params"])?;
+            self.validate_relief_source_metadata(&metadata["params"])?;
             return Ok(metadata);
         }
         let catalog: serde_json::Value = serde_json::from_str(include_str!(
@@ -185,6 +207,7 @@ impl ShaderProfile {
         let caps = self.capabilities();
         self.validate_global_relief_metadata(&profile["params"])?;
         self.validate_orbital_metadata(&profile["params"])?;
+        self.validate_relief_source_metadata(&profile["params"])?;
         if profile["params"]["worldGeometry"] != caps.world_geometry
             || profile["params"]["primaryWater"] != caps.primary_water
             || profile["params"]["lineLighting"] != caps.line_lighting
@@ -413,10 +436,14 @@ mod tests {
             ShaderProfile::WorldDry,
             ShaderProfile::WorldDryLit,
             ShaderProfile::WorldDryRelief,
+            ShaderProfile::WorldDryRegionalRelief,
             ShaderProfile::WorldWater,
             ShaderProfile::Forest,
         ] {
-            let enabled = profile == ShaderProfile::WorldDryRelief;
+            let enabled = matches!(
+                profile,
+                ShaderProfile::WorldDryRelief | ShaderProfile::WorldDryRegionalRelief
+            );
             assert_eq!(profile.capabilities().global_relief, enabled);
             assert_eq!(profile.validate(required).is_ok(), enabled);
             for params in [
@@ -443,9 +470,58 @@ mod tests {
                     .validate_global_relief_metadata(&serde_json::json!({"globalRelief": value}))
                     .is_err());
             }
+            for params in [serde_json::json!({}), serde_json::json!({"reliefSourceCapability": "overview-v1"})] {
+                assert_eq!(
+                    profile.validate_relief_source_metadata(&params).is_ok(),
+                    profile.relief_source_capability().is_none()
+                );
+            }
+            if let Some(capability) = profile.relief_source_capability() {
+                assert!(profile
+                    .validate_relief_source_metadata(&serde_json::json!({"reliefSourceCapability": capability}))
+                    .is_ok());
+                assert!(profile
+                    .validate_relief_source_metadata(&serde_json::json!({"reliefSourceCapability": "full"}))
+                    .is_err());
+            }
         }
-        let params = ShaderProfile::WorldDryRelief.metadata().unwrap()["params"].clone();
-        assert_eq!(params["reliefSourceCapability"], "overview-v1");
+        assert_eq!(
+            ShaderProfile::WorldDryRelief.relief_source_capability(),
+            Some("overview-v1")
+        );
+        assert_eq!(
+            ShaderProfile::WorldDryRegionalRelief.relief_source_capability(),
+            Some("regional-v1")
+        );
+        let overview = ShaderProfile::WorldDryRelief.metadata().unwrap()["params"].clone();
+        assert_eq!(overview["reliefSourceCapability"], "overview-v1");
+        let regional = ShaderProfile::WorldDryRegionalRelief.metadata().unwrap()["params"].clone();
+        assert_eq!(regional["reliefSourceCapability"], "regional-v1");
+        assert!(ShaderProfile::WorldDryRelief
+            .trace_source()
+            .unwrap()
+            .contains("overviewReliefSource:overview-v1"));
+        assert!(ShaderProfile::WorldDryRegionalRelief
+            .trace_source()
+            .unwrap()
+            .contains("regionalReliefSource:parent-v1-primary-fine-no-point"));
+    }
+    #[test]
+    fn opt_in_regional_relief_profile_stays_off_default_scene_routing() {
+        let earth = ActiveScene::new(GameSceneKind::Planet);
+        let orbit = ActiveScene::new(GameSceneKind::Orbit);
+        assert_eq!(
+            ShaderProfile::for_scene(&earth, 0),
+            ShaderProfile::WorldDryRelief
+        );
+        assert_eq!(
+            ShaderProfile::for_scene(&orbit, 0),
+            ShaderProfile::WorldDryRelief
+        );
+        assert_ne!(
+            ShaderProfile::for_scene(&earth, 0),
+            ShaderProfile::WorldDryRegionalRelief
+        );
     }
     #[test]
     fn all_profiles_match_shared_exports_and_absence_guards() {
@@ -456,6 +532,7 @@ mod tests {
             ShaderProfile::WorldDry,
             ShaderProfile::WorldDryLit,
             ShaderProfile::WorldDryRelief,
+            ShaderProfile::WorldDryRegionalRelief,
             ShaderProfile::WorldWater,
         ] {
             let caps = profile.capabilities();

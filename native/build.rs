@@ -575,13 +575,33 @@ fn validate_profile_wgsl(manifest: &Path) {
     .expect("parse native shader profiles");
     assert_eq!(catalog["schemaVersion"], 1);
     let profiles = catalog["profiles"].as_array().expect("native profile list");
-    assert_eq!(profiles.len(), 6);
+    assert_eq!(profiles.len(), 7);
+    let profiles_rs = std::fs::read_to_string(generated.join("ray-native-profiles.rs"))
+        .expect("read native profile exports");
+    assert!(profiles_rs.contains("pub const RELIEF_SOURCE_CAPABILITIES:"));
+    let capability_exports = profiles_rs
+        .split("pub const CAPABILITIES:")
+        .nth(1)
+        .and_then(|rest| rest.split("pub const GLOBAL_RELIEF_CAPABILITIES:").next())
+        .expect("CAPABILITIES export");
+    assert_eq!(capability_exports.matches("),").count(), 8);
+    let relief_exports = profiles_rs
+        .split("pub const RELIEF_SOURCE_CAPABILITIES:")
+        .nth(1)
+        .expect("RELIEF_SOURCE_CAPABILITIES export");
+    assert_eq!(relief_exports.matches("),").count(), 8);
     let mut count = 0;
     for profile in profiles {
         let id = profile["id"].as_str().expect("native profile id");
         assert!(matches!(
             id,
-            "lab" | "world-dry" | "world-dry-lit" | "world-dry-relief" | "world-water" | "forest"
+            "lab"
+                | "world-dry"
+                | "world-dry-lit"
+                | "world-dry-relief"
+                | "world-dry-regional-relief"
+                | "world-water"
+                | "forest"
         ));
         let orbital_geometry = match profile["params"].get("orbitalGeometry") {
             None => true,
@@ -597,6 +617,25 @@ fn validate_profile_wgsl(manifest: &Path) {
             assert_eq!(profile["params"]["worldGeometry"], true);
             assert_eq!(profile["params"]["primaryWater"], false);
             assert_eq!(profile["params"]["lineLighting"], true);
+        }
+        if matches!(id, "world-dry-relief" | "world-dry-regional-relief") {
+            assert_eq!(profile["params"]["globalRelief"], true);
+            assert_eq!(profile["params"]["worldGeometry"], true);
+            assert_eq!(profile["params"]["primaryWater"], false);
+            assert_eq!(profile["params"]["lineLighting"], false);
+            let capability = profile["params"]["reliefSourceCapability"]
+                .as_str()
+                .expect("dry relief profile reliefSourceCapability");
+            assert_eq!(
+                capability,
+                if id == "world-dry-relief" {
+                    "overview-v1"
+                } else {
+                    "regional-v1"
+                }
+            );
+        } else {
+            assert!(profile["params"].get("reliefSourceCapability").is_none());
         }
         let mut sources = vec![(
             profile["traceFile"].as_str().expect("profile trace"),

@@ -174,15 +174,7 @@ impl ProTracePass {
             contents: bytemuck::cast_slice(&words),
             usage: wgpu::BufferUsages::UNIFORM,
         });
-        let relief_buffer = if self.profile.capabilities().global_relief {
-            Some(
-                buffers
-                    .global_relief_buffer()
-                    .ok_or("Global relief profile requires an owned packet")?,
-            )
-        } else {
-            None
-        };
+        let relief_buffer = buffers.validated_relief_buffer(self.profile)?;
         let bind_group = create_scene_bind_group_with_relief(
             device,
             &self.scene_layout,
@@ -400,5 +392,15 @@ mod tests {
         assert!(specs[1..]
             .iter()
             .all(|s| s.format == wgpu::TextureFormat::Rgba16Float));
+    }
+    #[test]
+    fn trace_relief_bind_rejects_mismatched_source_capability() {
+        use crate::gfx::global_relief::relief_source_matches_profile;
+        assert!(
+            relief_source_matches_profile(Some("overview-v1"), Some("regional-v1"), true).is_err()
+        );
+        assert!(
+            relief_source_matches_profile(Some("regional-v1"), Some("overview-v1"), true).is_err()
+        );
     }
 }

@@ -11,12 +11,33 @@ use crate::gfx::{
 use crate::math::{ball_camera_basis, Vec3};
 use crate::scene::{ActiveScene, GameSceneKind};
 use crate::settings::Settings;
-use crate::world::{default_relief::load_default_relief, relief_packet::BASE_HEADER_FLOATS};
+use crate::world::{
+    default_relief::load_default_relief,
+    relief_packet::{RegionalFineReliefPacket, BASE_HEADER_FLOATS},
+};
+use std::sync::Arc;
 
 // Fixed Earth dimensions are a QA fixture, not runtime body authority.
 const RADIUS: f32 = 6_371_000.0;
 const DISTANCE_TOLERANCE_M: f32 = 20.0;
 const LOCAL_DEM_TOLERANCE_M: f32 = 2.0;
+
+fn lat_lon_radial_view(lat_deg: f64, lon_deg: f64, altitude_m: f32) -> ViewState {
+    let lat = lat_deg.to_radians();
+    let lon = lon_deg.to_radians();
+    let radial = [
+        (lat.cos() * lon.sin()) as f32,
+        lat.sin() as f32,
+        (lat.cos() * lon.cos()) as f32,
+    ];
+    radial_view(radial, altitude_m, false)
+}
+
+fn env_f64(name: &str) -> Option<f64> {
+    std::env::var(name)
+        .ok()
+        .and_then(|value| value.parse::<f64>().ok())
+}
 
 fn radial_view(radial: [f32; 3], altitude: f32, outward: bool) -> ViewState {
     let sign = if outward { 1.0 } else { -1.0 };
@@ -573,5 +594,135 @@ fn native_planet_overview_local_dem_coexistence_gpu() {
     );
     println!(
         "Planet coexistence: far overview {near_dist}m vs sphere {sphere_dist}m; local {local_baseline}m vs {local_control}m"
+    );
+}
+
+#[test]
+#[ignore = "Regional relief source bind + primary depth witness; AIR_GPU_BACKEND=vulkan or dx12 plus coordinator transfer paths"]
+fn native_regional_relief_source_gpu_witness() {
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .is_test(true)
+        .try_init();
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let manifest_path = std::env::var_os("AIR_REGIONAL_RELIEF_MANIFEST")
+        .expect("Set AIR_REGIONAL_RELIEF_MANIFEST to coordinator regional manifest.json");
+    let payload_path = std::env::var_os("AIR_REGIONAL_RELIEF_PAYLOAD")
+        .expect("Set AIR_REGIONAL_RELIEF_PAYLOAD to coordinator regional payload.bin");
+    let manifest = std::fs::read(manifest_path).expect("read regional manifest");
+    let payload = std::fs::read(payload_path).expect("read regional payload");
+    let body_radius = env_f64("AIR_REGIONAL_RELIEF_BODY_RADIUS").unwrap_or(f64::from(RADIUS));
+    let regional_packet = Arc::new(
+        RegionalFineReliefPacket::decode(&manifest, &payload, body_radius)
+            .expect("regional fine relief admission"),
+    );
+    let sample_lat = env_f64("AIR_REGIONAL_GPU_SAMPLE_LAT").unwrap_or(25.0);
+    let sample_lon = env_f64("AIR_REGIONAL_GPU_SAMPLE_LON").unwrap_or(0.0);
+    let sample_alt = std::env::var("AIR_REGIONAL_GPU_SAMPLE_ALT_M")
+        .ok()
+        .and_then(|value| value.parse::<f32>().ok())
+        .unwrap_or(100_000.0);
+    let setup = instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .expect("compiler policy");
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("adapter");
+    let features = wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_features: features,
+            required_limits: wgpu::Limits::default(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .expect("device");
+    let overview_trace = pollster::block_on(ProTracePass::new_for_profile(
+        &device,
+        ShaderProfile::WorldDryRelief,
+    ))
+    .expect("overview relief trace");
+    let regional_trace = pollster::block_on(ProTracePass::new_for_profile(
+        &device,
+        ShaderProfile::WorldDryRegionalRelief,
+    ))
+    .expect("regional relief trace");
+    let overview_packet = load_default_relief(body_radius).expect("shared overview packet");
+    let overview_buffers =
+        SceneBuffers::new_with_global_relief(&device, overview_packet).expect("overview buffer");
+    let regional_buffers = SceneBuffers::new_with_regional_fine_relief(&device, regional_packet)
+        .expect("regional buffer");
+    let textures = SceneTextures::minimal(&device, &queue);
+    let frame = FrameState {
+        gravity_body_radius: RADIUS,
+        render_width: 1.0,
+        render_height: 1.0,
+        aperture: 0.0,
+        enable_aa: 0.0,
+        enable_atmosphere: 0.0,
+        cloud_layer: [0.0; 4],
+        ..Default::default()
+    };
+    let view = lat_lon_radial_view(sample_lat, sample_lon, sample_alt);
+    let cross_overview = capture_error(
+        &regional_trace,
+        &device,
+        &frame,
+        &view,
+        &overview_buffers,
+        &textures,
+    );
+    assert!(
+        cross_overview.contains("Incompatible relief source"),
+        "{cross_overview}"
+    );
+    let cross_regional = capture_error(
+        &overview_trace,
+        &device,
+        &frame,
+        &view,
+        &regional_buffers,
+        &textures,
+    );
+    assert!(
+        cross_regional.contains("Incompatible relief source"),
+        "{cross_regional}"
+    );
+    let overview_dist = primary_hit_distance(
+        &overview_trace,
+        &device,
+        &queue,
+        &frame,
+        &view,
+        &overview_buffers,
+        &textures,
+        None,
+    );
+    let regional_dist = primary_hit_distance(
+        &regional_trace,
+        &device,
+        &queue,
+        &frame,
+        &view,
+        &regional_buffers,
+        &textures,
+        None,
+    );
+    assert!(
+        (overview_dist - regional_dist).abs() > DISTANCE_TOLERANCE_M,
+        "Coordinator fixture must differ at ({sample_lat},{sample_lon}) alt={sample_alt}m: overview={overview_dist}m regional={regional_dist}m"
+    );
+    println!(
+        "Regional witness ({sample_lat},{sample_lon}) alt={sample_alt}m: overview depth {overview_dist}m, regional depth {regional_dist}m"
     );
 }

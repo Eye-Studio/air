@@ -80,6 +80,17 @@ const NATIVE_PROFILES = Object.freeze([
     }),
   }),
   Object.freeze({
+    id: 'world-dry-regional-relief',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES,
+      worldGeometry: true,
+      primaryWater: false,
+      lineLighting: false,
+      globalRelief: true,
+      reliefSourceCapability: 'regional-v1',
+    }),
+  }),
+  Object.freeze({
     id: 'world-water',
     params: Object.freeze({
       maxSpheres: MAX_SPHERES,
@@ -104,6 +115,20 @@ function orbitalGeometryCapability(params) {
   const value = params.orbitalGeometry;
   if (value !== undefined && typeof value !== 'boolean') throw TypeError('orbitalGeometry capability must be boolean');
   return value !== false;
+}
+
+const NATIVE_RELIEF_SOURCE_CAPS = Object.freeze(['overview-v1', 'regional-v1']);
+
+function reliefSourceCapabilityExport(params) {
+  const value = params.reliefSourceCapability;
+  if (value === undefined) return 'None';
+  if (typeof value !== 'string' || !NATIVE_RELIEF_SOURCE_CAPS.includes(value)) {
+    throw new TypeError('reliefSourceCapability must be overview-v1 or regional-v1 when set');
+  }
+  if (params.globalRelief !== true) {
+    throw new TypeError('reliefSourceCapability requires globalRelief capability');
+  }
+  return `Some(${JSON.stringify(value)})`;
 }
 
 function resolveOutDir(argv) {
@@ -530,7 +555,25 @@ writeFileSync(join(outDir, 'ray-native-profiles.rs'),
   + 'pub const ORBITAL_GEOMETRY_CAPABILITIES: &[(&str, bool)] = &[\n'
   + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
     `    (${JSON.stringify(id)}, ${orbitalGeometryCapability(params)}),`).join('\n')
+  + '\n];\n'
+  + 'pub const RELIEF_SOURCE_CAPABILITIES: &[(&str, Option<&str>)] = &[\n'
+  + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
+    `    (${JSON.stringify(id)}, ${reliefSourceCapabilityExport(params)}),`).join('\n')
   + '\n];\n');
+
+const nativeProfileIds = NATIVE_PROFILES.map((profile) => profile.id);
+if (new Set(nativeProfileIds).size !== nativeProfileIds.length) {
+  throw new Error('Duplicate native profile id in NATIVE_PROFILES');
+}
+const dryReliefProfiles = NATIVE_PROFILES.filter((profile) => profile.params.globalRelief === true);
+if (dryReliefProfiles.length !== 2) {
+  throw new Error(`Expected two dry relief native profiles, got ${dryReliefProfiles.length}`);
+}
+for (const profile of dryReliefProfiles) {
+  if (!NATIVE_RELIEF_SOURCE_CAPS.includes(profile.params.reliefSourceCapability)) {
+    throw new Error(`Missing relief source capability for ${profile.id}`);
+  }
+}
 
 console.log(`Wrote shaders to ${outDir}`);
 console.log(`Wrote character.wgsl (${characterSurface.length} chars) from shared surface factory`);

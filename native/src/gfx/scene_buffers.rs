@@ -2,11 +2,12 @@ use self::surface_packets::{
     contract::{terrain, water},
     SurfaceOrigin,
 };
-use super::global_relief::{GlobalReliefStorage, ReliefSnapshot};
+use super::global_relief::{relief_source_matches_profile, GlobalReliefStorage, ReliefSnapshot};
+use super::shader_profile::ShaderProfile;
 use crate::constants::{scene_abi, MAX_BOXES, MAX_LINE_LIGHTS, MAX_SPHERES};
 pub(crate) use crate::scene::surface_packets;
 use crate::scene::SceneGpuData;
-use crate::world::relief_packet::GlobalReliefPacket;
+use crate::world::relief_packet::{GlobalReliefPacket, RegionalFineReliefPacket};
 use std::sync::Arc;
 #[cfg(test)]
 #[path = "scene_surface_gpu_tests.rs"]
@@ -64,6 +65,41 @@ impl SceneBuffers {
         Ok(buffers)
     }
 
+    pub(crate) fn new_with_regional_fine_relief(
+        device: &wgpu::Device,
+        packet: Arc<RegionalFineReliefPacket>,
+    ) -> Result<Self, String> {
+        let mut owner = GlobalReliefStorage::new(device, packet.body_radius())?;
+        let prepared = owner.prepare_regional(device, Some(packet))?;
+        owner.commit(prepared)?;
+        let mut buffers = Self::new_with_water_capability(device, false);
+        buffers.global_relief = Some(owner.snapshot());
+        Ok(buffers)
+    }
+
+    pub(crate) fn validated_relief_buffer(
+        &self,
+        profile: ShaderProfile,
+    ) -> Result<Option<&wgpu::Buffer>, String> {
+        if !profile.capabilities().global_relief {
+            if self.global_relief_enabled() {
+                return Err("Relief buffer present but profile lacks global relief capability".into());
+            }
+            return Ok(None);
+        }
+        let snapshot = self
+            .global_relief
+            .as_ref()
+            .filter(|snapshot| snapshot.relief_admitted())
+            .ok_or("Global relief profile requires an owned packet")?;
+        relief_source_matches_profile(
+            profile.relief_source_capability(),
+            snapshot.relief_source_capability(),
+            true,
+        )?;
+        Ok(Some(&snapshot.buffer))
+    }
+
     pub(crate) fn global_relief_buffer(&self) -> Option<&wgpu::Buffer> {
         self.global_relief.as_ref().map(|snapshot| &snapshot.buffer)
     }
@@ -71,7 +107,7 @@ impl SceneBuffers {
     pub fn global_relief_enabled(&self) -> bool {
         self.global_relief
             .as_ref()
-            .is_some_and(|snapshot| snapshot.packet.is_some())
+            .is_some_and(|snapshot| snapshot.relief_admitted())
     }
 
     pub fn upload_character(
