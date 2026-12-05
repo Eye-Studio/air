@@ -100,7 +100,17 @@ Stage paired Rocket harness samples **without** editing dirty research
 3. Run the staged harness with `AIR_ROCKET_PAIR_BOOTSTRAP=1` and opt-in
    `AIR_ROCKET_POST_READY_WITNESS=1`. Default staged source (step 2 skipped)
    is byte-identical to the pin and performs no witness work.
-4. After v4 packet commit, stable `core` **`ready`** and reflection **`base: ready`**,
+4. **Bounded timeouts (staged witness + pair only, ms):** pinned harness keeps
+   **420000** prep assert and **900000** `runOwnedProcess` pair-bootstrap owner.
+   Step-2 transform also sets witness prep **660000**, witness owned-child **810000**
+   (`AIR_ROCKET_POST_READY_WITNESS=1`), leaving **150000** for **8** warmup +
+   **120** measured draws before child SIGKILL. Parent harness still writes
+   `owner.json`/logs via [`owned-process-deadline.mjs`](../tools/helpers/owned-process-deadline.mjs)
+   on child close. Outer `stage-rocket-post-ready-control.mjs --run` `spawnSync`
+   ceiling **840000** (30s after child owner); **900000** worker slot reserves
+   **60000** for staging launch overhead and `baseline-report.json` — **not** a
+   hard guarantee the OS finishes teardown if outer `ETIMEDOUT` fires first.
+5. After v4 packet commit, stable `core` **`ready`** and reflection **`base: ready`**,
    relief **`current: point-pair-v3-v4`**, **`requested: null`**, and **`state` not**
    `queued`/`prepared`/`compiling`/`error` ( **`unrequested` is valid** — do not
    require `state: ready` only). **8** warmup `draw(true)` frames (excluded), then
@@ -154,7 +164,8 @@ node tools/stage-rocket-post-ready-control.mjs
 node tools/stage-rocket-post-ready-control.mjs --run
 ```
 
-**Validator trusted-control 2026-12-05:** offline witness tests **7/7 PASS**.
+**Validator trusted-control 2026-12-05:** offline witness contract tests **PASS**
+(source pin; staged transforms; timeout ordering; failure receipt guards).
 Stage receipt **94e8d9fee9** source gates **PASS** (170/170 provenance,
 `af4ac1fa` relief, harness pin `fc38b2e0`, staging **7.2 MiB** under cap).
 GPU compile evidence **PASS** (live `compilation-timeline.json` direct

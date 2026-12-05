@@ -6,12 +6,24 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import {
+  ROCKET_PAIR_BOOTSTRAP_OWNER_DEADLINE_MS,
+  ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS,
+  ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS,
   ROCKET_POST_READY_REQUIRED_PASS_LABELS,
+  ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS,
+  ROCKET_POST_READY_WITNESS_OWNER_RESERVED_MS,
+  ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS,
   ROCKET_POST_READY_WITNESS_SAMPLE_COUNT,
+  ROCKET_POST_READY_WITNESS_WARM_EXCLUDE,
+  ROCKET_POST_READY_WORKER_EVIDENCE_RESERVE_MS,
+  ROCKET_POST_READY_WORKER_SLOT_MS,
   applyRocketPostReadyWitness,
   assertPinnedRocketRhiFrameHarness,
+  assertRocketPostReadyWitnessTimeoutOrdering,
   sha256Hex,
 } from './candidates/rocket-post-ready-witness.mjs';
+
+export { ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS } from './candidates/rocket-post-ready-witness.mjs';
 
 const worktreeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -132,6 +144,7 @@ function buildHarnessEnv({ archiveDir, pipelineTimingFromArchive }) {
 
 export async function stageRocketPostReadyControl(options = {}) {
   assertTlsVerificationEnabled('stageRocketPostReadyControl');
+  assertRocketPostReadyWitnessTimeoutOrdering();
   const cfg = {
     ...ROCKET_POST_READY_CONTROL_DEFAULTS,
     stagingRoot: options.stagingRoot || uniqueStagingRoot(options.stagingParent),
@@ -205,6 +218,18 @@ export async function stageRocketPostReadyControl(options = {}) {
     ],
     tlsPolicy: 'node --use-system-ca with verification enabled; NODE_TLS_REJECT_UNAUTHORIZED=0 forbidden',
     scope: 'Headless run5-control baseline + post-ready witness; not browser FPS or candidate A/B',
+    bootstrapBudget: {
+      defaultPrepMs: ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS,
+      witnessPrepMs: ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS,
+      pairBootstrapOwnerDeadlineMs: ROCKET_PAIR_BOOTSTRAP_OWNER_DEADLINE_MS,
+      witnessPairOwnerDeadlineMs: ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS,
+      postReadyReservedMs: ROCKET_POST_READY_WITNESS_OWNER_RESERVED_MS,
+      warmExclude: ROCKET_POST_READY_WITNESS_WARM_EXCLUDE,
+      postReadySampleCount: ROCKET_POST_READY_WITNESS_SAMPLE_COUNT,
+      stageSpawnTimeoutMs: ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS,
+      workerSlotMs: ROCKET_POST_READY_WORKER_SLOT_MS,
+      workerEvidenceReserveMs: ROCKET_POST_READY_WORKER_EVIDENCE_RESERVE_MS,
+    },
   };
   await writeFile(join(cfg.stagingRoot, 'staging-receipt.json'), JSON.stringify(receipt, null, 2));
   return receipt;
@@ -247,6 +272,7 @@ function verifyWitnessOutput(path) {
 
 export async function runRocketPostReadyControlBaseline(options = {}) {
   assertTlsVerificationEnabled('runRocketPostReadyControlBaseline');
+  assertRocketPostReadyWitnessTimeoutOrdering();
   const cfg = { ...ROCKET_POST_READY_CONTROL_DEFAULTS, ...options };
   const receipt = await stageRocketPostReadyControl(cfg);
   const childEnv = {
@@ -262,9 +288,16 @@ export async function runRocketPostReadyControlBaseline(options = {}) {
     cwd: dirname(receipt.harness),
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
-    timeout: 900_000,
+    timeout: ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS,
     windowsHide: true,
   });
+  const witness = verifyWitnessOutput(join(receipt.outputDir, 'probe', 'pair-post-ready-witness.json'));
+  const wgsl = verifyWgslHashes(join(receipt.outputDir, 'probe', 'compilation-timeline.json'), cfg);
+  const complete =
+    result.status === 0
+    && result.error == null
+    && witness.ok
+    && wgsl.ok;
   const report = {
     ...receipt,
     runtime: {
@@ -274,9 +307,11 @@ export async function runRocketPostReadyControlBaseline(options = {}) {
       stdoutTail: (result.stdout || '').slice(-4000),
       stderrTail: (result.stderr || '').slice(-4000),
       error: result.error?.message || null,
+      stageSpawnTimedOut: result.error?.code === 'ETIMEDOUT',
     },
-    witness: verifyWitnessOutput(join(receipt.outputDir, 'probe', 'pair-post-ready-witness.json')),
-    wgsl: verifyWgslHashes(join(receipt.outputDir, 'probe', 'compilation-timeline.json'), cfg),
+    acceptance: { complete, witnessSamples: witness.ok ? witness.sampleCount : 0 },
+    witness,
+    wgsl,
     owner: existsSync(join(receipt.outputDir, 'owner.json'))
       ? JSON.parse(await readFile(join(receipt.outputDir, 'owner.json'), 'utf8'))
       : null,
@@ -284,11 +319,12 @@ export async function runRocketPostReadyControlBaseline(options = {}) {
   const reportPath = join(receipt.stagingRoot, 'baseline-report.json');
   report.cleanup = { cleaned: false, reason: 'disposable staging retained for coordinator review' };
   await writeFile(reportPath, JSON.stringify(report, null, 2));
-  if (result.status !== 0 || !report.witness.ok || !report.wgsl.ok) {
+  if (!complete) {
     const blockers = [];
     if (result.status !== 0) blockers.push(`harness exit ${result.status}`);
-    if (!report.witness.ok) blockers.push(`witness: ${report.witness.reason}`);
-    if (!report.wgsl.ok) blockers.push(`wgsl: ${report.wgsl.reason}`);
+    if (result.error) blockers.push(`spawn: ${result.error.message}`);
+    if (!witness.ok) blockers.push(`witness: ${witness.reason}`);
+    if (!wgsl.ok) blockers.push(`wgsl: ${wgsl.reason}`);
     throw Error(blockers.join('; '));
   }
   return report;
@@ -299,7 +335,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const task = run ? runRocketPostReadyControlBaseline() : stageRocketPostReadyControl();
   task.then(
     receipt => console.log(JSON.stringify({
-      ok: true,
+      ok: run ? receipt.acceptance?.complete === true : true,
       ...(run ? {} : { staged: true }),
       stagingRoot: receipt.stagingRoot,
       receiptPath: join(receipt.stagingRoot, run ? 'baseline-report.json' : 'staging-receipt.json'),

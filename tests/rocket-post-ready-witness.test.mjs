@@ -11,8 +11,22 @@ import {
   ROCKET_POST_READY_WITNESS_SAMPLE_COUNT,
   ROCKET_POST_READY_WITNESS_WARM_EXCLUDE,
   ROCKET_POST_READY_WITNESS_ENV,
+  ROCKET_PAIR_BOOTSTRAP_OWNER_DEADLINE_MS,
+  ROCKET_PAIR_BOOTSTRAP_PREP_ASSERT_SOURCE,
+  ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS,
+  ROCKET_PAIR_BOOTSTRAP_RUN_OWNED_PAIR_DEADLINE_PIN,
+  ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS,
+  ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS,
+  ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS,
+  ROCKET_POST_READY_WITNESS_OWNER_RESERVED_MS,
+  ROCKET_POST_READY_WORKER_EVIDENCE_RESERVE_MS,
+  ROCKET_POST_READY_WORKER_SLOT_MS,
   ROCKET_POST_READY_REQUIRED_PASS_LABELS,
   ROCKET_POST_READY_REFLECTION_PASS_LABELS,
+  applyRocketPostReadyWitnessBootstrapBudget,
+  applyRocketPostReadyWitnessOwnerDeadline,
+  assertRocketPostReadyWitnessTimeoutOrdering,
+  buildRocketPostReadyWitnessPairOwnerDeadlineExpr,
   assertPinnedRocketRhiFrameHarness,
   assertPostReadyGpuSample,
   assertPostReadyHostReadiness,
@@ -20,6 +34,7 @@ import {
   applyRocketPostReadyWitness,
   sha256Hex,
 } from '../tools/candidates/rocket-post-ready-witness.mjs';
+import { ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS as STAGE_REEXPORT } from '../tools/stage-rocket-post-ready-control.mjs';
 
 const ARCHIVE_DIR = 'D:/Air-QA-Temp-20261120/rocket-specular-loop-hdr-run6-combined';
 const ARCHIVE_HARNESS = `${ARCHIVE_DIR}/source-tools__rocket-rhi-frame-gpu.mjs`;
@@ -68,7 +83,54 @@ test('pinned archived harness SHA256 and unique pair-bootstrap anchor', () => {
   assert.equal(sha256Hex(source), ROCKET_RHI_FRAME_GPU_PIN_SHA256);
   assert.equal(source.split(ROCKET_POST_READY_WITNESS_ANCHOR).length, 2);
   assert.ok(!source.includes(ROCKET_POST_READY_WITNESS_MARKER.trim()));
+  assert.ok(source.includes(ROCKET_PAIR_BOOTSTRAP_PREP_ASSERT_SOURCE));
+  assert.ok(source.includes(ROCKET_PAIR_BOOTSTRAP_RUN_OWNED_PAIR_DEADLINE_PIN));
+  assert.ok(!source.includes('bootstrapPrepDeadlineMs'));
+  assert.ok(!source.includes(String(ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS)));
   assertPinnedRocketRhiFrameHarness(source);
+});
+
+test('witness timeout ordering: prep < owner < outer spawn < 900s worker slot', () => {
+  assert.doesNotThrow(() => assertRocketPostReadyWitnessTimeoutOrdering());
+  assert.equal(
+    ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS + ROCKET_POST_READY_WITNESS_OWNER_RESERVED_MS,
+    ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS,
+  );
+  assert.ok(ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS < ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS);
+  assert.ok(ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS < ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS);
+  assert.ok(ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS < ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS);
+  assert.ok(ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS < ROCKET_POST_READY_WORKER_SLOT_MS);
+  assert.equal(
+    ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS + ROCKET_POST_READY_WORKER_EVIDENCE_RESERVE_MS,
+    ROCKET_POST_READY_WORKER_SLOT_MS,
+  );
+  assert.equal(STAGE_REEXPORT, ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS);
+});
+
+test('bootstrap and owner deadline patches are scoped to staged witness transform', () => {
+  const source = loadPinnedHarness();
+  const bootstrapOnly = applyRocketPostReadyWitnessBootstrapBudget(source);
+  assert.ok(!bootstrapOnly.includes(ROCKET_POST_READY_WITNESS_MARKER.trim()));
+  assert.ok(bootstrapOnly.includes('bootstrapPrepDeadlineMs'));
+  assert.ok(bootstrapOnly.includes(String(ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS)));
+  assert.ok(bootstrapOnly.includes(String(ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS)));
+  assert.ok(bootstrapOnly.includes(ROCKET_PAIR_BOOTSTRAP_RUN_OWNED_PAIR_DEADLINE_PIN));
+
+  const ownerExpr = buildRocketPostReadyWitnessPairOwnerDeadlineExpr();
+  const ownerOnly = applyRocketPostReadyWitnessOwnerDeadline(source);
+  assert.ok(ownerOnly.includes(ownerExpr));
+  assert.ok(!ownerOnly.includes(ROCKET_PAIR_BOOTSTRAP_RUN_OWNED_PAIR_DEADLINE_PIN));
+  assert.ok(ownerOnly.includes(String(ROCKET_PAIR_BOOTSTRAP_OWNER_DEADLINE_MS)));
+
+  const full = applyRocketPostReadyWitness(source);
+  assert.ok(full.includes(ROCKET_POST_READY_WITNESS_MARKER.trim()));
+  assert.ok(full.includes(ownerExpr));
+  assert.throws(() => applyRocketPostReadyWitnessBootstrapBudget(bootstrapOnly), /already applied/);
+  assert.throws(() => applyRocketPostReadyWitnessOwnerDeadline(ownerOnly), /already applied/);
+  assert.throws(
+    () => applyRocketPostReadyWitnessBootstrapBudget(source.replace('420000', '420001')),
+    /anchor/,
+  );
 });
 
 test('applyRocketPostReadyWitness inserts opt-in witness once with gpuPassMs contract', () => {
@@ -85,6 +147,11 @@ test('applyRocketPostReadyWitness inserts opt-in witness once with gpuPassMs con
   assert.match(patched, new RegExp(`postReadyWarm=${ROCKET_POST_READY_WITNESS_WARM_EXCLUDE}`));
   assert.match(patched, new RegExp(`process\\.env\\.${ROCKET_POST_READY_WITNESS_ENV}==='1'`));
   assert.match(patched, /pair-post-ready-witness\.json/);
+  assert.match(patched, /bootstrapPrepDeadlineMs/);
+  assert.match(patched, new RegExp(String(ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS)));
+  assert.match(patched, new RegExp(String(ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS)));
+  assert.ok(!patched.includes(ROCKET_PAIR_BOOTSTRAP_PREP_ASSERT_SOURCE));
+  assert.ok(!patched.includes(ROCKET_PAIR_BOOTSTRAP_RUN_OWNED_PAIR_DEADLINE_PIN));
   assert.match(patched, /async sample carry-in/);
   assert.ok(witnessSlice.includes('rejects legacy .passes samples'));
   assert.ok(witnessSlice.includes('await draw(true);'));
@@ -93,6 +160,17 @@ test('applyRocketPostReadyWitness inserts opt-in witness once with gpuPassMs con
   assert.ok(witnessSlice.includes('assertPostReadyRelief'));
   assert.ok(witnessSlice.includes('gpuPassTruncated'));
   assert.throws(() => applyRocketPostReadyWitness(patched), TypeError);
+});
+
+test('stage baseline receipt treats incomplete witness as failure (no silent success)', async () => {
+  const stageSource = readFileSync(
+    join(import.meta.dirname, '../tools/stage-rocket-post-ready-control.mjs'),
+    'utf8',
+  );
+  assert.match(stageSource, /acceptance:\s*\{\s*complete/);
+  assert.match(stageSource, /stageSpawnTimedOut/);
+  assert.match(stageSource, /if\s*\(\s*!complete\s*\)/);
+  assert.match(stageSource, /ok:\s*run\s*\?\s*receipt\.acceptance\?\.complete\s*===\s*true/);
 });
 
 test('witness transform rejects pin and anchor drift', () => {

@@ -16,6 +16,38 @@ export const ROCKET_POST_READY_WITNESS_SAMPLE_COUNT = 120;
 
 export const ROCKET_POST_READY_WITNESS_WARM_EXCLUDE = 8;
 
+/** Pinned `rocket-rhi-frame-gpu.mjs` pair-bootstrap preparation loop assert (non-witness). */
+export const ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS = 420_000;
+
+/** QA witness-only bootstrap ceiling in staged harness (`AIR_ROCKET_POST_READY_WITNESS=1`). */
+export const ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS = 660_000;
+
+/** Pinned harness parent `runOwnedProcess` deadline when pair-bootstrap without witness. */
+export const ROCKET_PAIR_BOOTSTRAP_OWNER_DEADLINE_MS = 900_000;
+
+/** Staged witness + pair-bootstrap owned-child deadline (still below outer launcher). */
+export const ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS = 810_000;
+
+/** `spawnSync` ceiling for `stage-rocket-post-ready-control.mjs --run` (parent of harness owner). */
+export const ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS = 840_000;
+
+/** Coordinator worker slot budget this lane is sized for. */
+export const ROCKET_POST_READY_WORKER_SLOT_MS = 900_000;
+
+export const ROCKET_POST_READY_WORKER_EVIDENCE_RESERVE_MS =
+  ROCKET_POST_READY_WORKER_SLOT_MS - ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS;
+
+/** Witness owner minus witness bootstrap budget; reserved for warmup + post-ready sampling. */
+export const ROCKET_POST_READY_WITNESS_OWNER_RESERVED_MS =
+  ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS - ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS;
+
+export const ROCKET_PAIR_BOOTSTRAP_PREP_ASSERT_SOURCE =
+  `assert.ok(performance.now()-creationStart<${ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS},'Bootstrap preparation deadline');`;
+
+/** Unique pin substring for pair-bootstrap branch inside parent `runOwnedProcess`. */
+export const ROCKET_PAIR_BOOTSTRAP_RUN_OWNED_PAIR_DEADLINE_PIN =
+  "process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1'?900000";
+
 export const ROCKET_POST_READY_PAIR_CAPABILITY = 'point-pair-v3-v4';
 
 /** Align with relief runtime gate pass ids (headless gpuPassMs labels). */
@@ -111,6 +143,70 @@ export function sha256Hex(text) {
   return createHash('sha256').update(text).digest('hex');
 }
 
+/** Strict ordering for witness prep, owned child, outer launcher, and worker slot. */
+export function assertRocketPostReadyWitnessTimeoutOrdering() {
+  if (ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS >= ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS) {
+    throw Error('Witness bootstrap prep must be less than witness pair owner deadline');
+  }
+  if (ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS >= ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS) {
+    throw Error('Witness pair owner deadline must be less than stage spawn timeout');
+  }
+  if (ROCKET_POST_READY_CONTROL_STAGE_SPAWN_TIMEOUT_MS >= ROCKET_POST_READY_WORKER_SLOT_MS) {
+    throw Error('Stage spawn timeout must be less than worker slot');
+  }
+  if (ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS <= ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS) {
+    throw Error('Witness bootstrap prep must exceed default pair-bootstrap prep deadline');
+  }
+  if (ROCKET_POST_READY_WITNESS_OWNER_RESERVED_MS <= 0) {
+    throw Error('Witness owner reserve must be positive');
+  }
+  if (ROCKET_POST_READY_WORKER_EVIDENCE_RESERVE_MS <= 0) {
+    throw Error('Worker evidence reserve must be positive');
+  }
+}
+
+export function buildRocketPostReadyWitnessBootstrapPrepAssert() {
+  return (
+    `const bootstrapPrepDeadlineMs=process.env.${ROCKET_POST_READY_WITNESS_ENV}==='1'` +
+    `?${ROCKET_POST_READY_WITNESS_BOOTSTRAP_PREP_MS}:${ROCKET_PAIR_BOOTSTRAP_PREP_DEADLINE_MS};` +
+    "assert.ok(performance.now()-creationStart<bootstrapPrepDeadlineMs,'Bootstrap preparation deadline');"
+  );
+}
+
+export function buildRocketPostReadyWitnessPairOwnerDeadlineExpr() {
+  return (
+    `process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1'?(process.env.${ROCKET_POST_READY_WITNESS_ENV}==='1'` +
+    `?${ROCKET_POST_READY_WITNESS_PAIR_OWNER_DEADLINE_MS}:${ROCKET_PAIR_BOOTSTRAP_OWNER_DEADLINE_MS})`
+  );
+}
+
+/** Staged harness only: keep 420000 default unless opt-in witness env is set. */
+export function applyRocketPostReadyWitnessBootstrapBudget(source) {
+  if (typeof source !== 'string') throw TypeError('Rocket post-ready witness source string required');
+  if (source.includes('bootstrapPrepDeadlineMs')) {
+    throw TypeError('Rocket post-ready witness bootstrap budget already applied');
+  }
+  const parts = source.split(ROCKET_PAIR_BOOTSTRAP_PREP_ASSERT_SOURCE);
+  if (parts.length !== 2) {
+    throw Error('Rocket pair-bootstrap preparation assert anchor missing or duplicated');
+  }
+  return parts[0] + buildRocketPostReadyWitnessBootstrapPrepAssert() + parts[1];
+}
+
+/** Staged harness only: witness+pair path lowers owned-child deadline; non-witness pair stays 900000. */
+export function applyRocketPostReadyWitnessOwnerDeadline(source) {
+  if (typeof source !== 'string') throw TypeError('Rocket post-ready witness source string required');
+  const witnessExpr = buildRocketPostReadyWitnessPairOwnerDeadlineExpr();
+  if (source.includes(witnessExpr)) {
+    throw TypeError('Rocket post-ready witness owner deadline already applied');
+  }
+  const parts = source.split(ROCKET_PAIR_BOOTSTRAP_RUN_OWNED_PAIR_DEADLINE_PIN);
+  if (parts.length !== 2) {
+    throw Error('Rocket pair-bootstrap runOwnedProcess deadline pin missing or duplicated');
+  }
+  return parts[0] + witnessExpr + parts[1];
+}
+
 /** Fail closed when archived harness bytes drift from the pinned receipt. */
 export function assertPinnedRocketRhiFrameHarness(source) {
   if (typeof source !== 'string') throw TypeError('Rocket harness source string required');
@@ -177,10 +273,13 @@ export function applyRocketPostReadyWitness(source) {
   }
   assertPinnedRocketRhiFrameHarness(source);
   const [head, tail] = assertUniqueAnchor(source);
-  const patched = head + witnessBlock + ROCKET_POST_READY_WITNESS_ANCHOR + tail;
+  let patched = head + witnessBlock + ROCKET_POST_READY_WITNESS_ANCHOR + tail;
   assertUniqueAnchor(patched);
   if (patched.split(String(ROCKET_POST_READY_WITNESS_SAMPLE_COUNT)).length < 3) {
     throw Error('Rocket post-ready witness sample count anchor missing');
   }
+  patched = applyRocketPostReadyWitnessBootstrapBudget(patched);
+  patched = applyRocketPostReadyWitnessOwnerDeadline(patched);
+  assertRocketPostReadyWitnessTimeoutOrdering();
   return ROCKET_POST_READY_WITNESS_MARKER + patched;
 }
