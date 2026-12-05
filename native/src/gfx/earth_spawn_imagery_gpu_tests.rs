@@ -5,7 +5,7 @@
 //! set AIR_GPU_BACKEND=vulkan
 //! set AIR_NATIVE_BMNG_DATA_ROOT=<absolute indexed BMNG pack>
 //! set AIR_QA_ETOPO60_ROOT=<absolute tiles-60s>
-//! set AIR_NATIVE_WORLDCOVER_DATA_ROOT=<absolute annual-v3 cook root>
+//! set AIR_NATIVE_WORLDCOVER_DATA_ROOT=<absolute annual-v3 cook root> (optional if packaged annual-v3 is admitted)
 //! cargo test -p gl-native native_publication_worldcover_etopo_z12_primary_witness ^
 //!   --manifest-path native/Cargo.toml --features native-jolt -- --ignored --nocapture
 //! ```

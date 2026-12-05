@@ -1,6 +1,8 @@
 //! Opt-in near-camera WorldCover annual-v3 residency (layer-0 upload only).
-//! Requires absolute `AIR_NATIVE_WORLDCOVER_DATA_ROOT`; no GPU objects and no
-//! synchronous tile IO on the render thread. Cooked tiles use `Rgba8Unorm` with
+//! Root resolution: absolute `AIR_NATIVE_WORLDCOVER_DATA_ROOT` wins; when unset,
+//! one-shot discovery under the platform resource mount
+//! (`PACKAGED_ANNUAL_V3_REL` + `preparation.json` recipe gate). No GPU objects and
+//! no synchronous tile IO on the render thread. Cooked tiles use `Rgba8Unorm` with
 //! `mip_level_count: 1` — native does not build premultiplied mips here.
 //!
 //! Windows coordinate smoke (portable unit tests, no pack required):
@@ -13,26 +15,51 @@ use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc};
 use std::thread::{self, JoinHandle};
 
+use crate::gfx::initialization::native_packaged_imagery_root;
 use crate::world::worldcover_imagery::{
-    admit_prepared_tile, planet_imagery_tile_at, prepare_bounded_atlas,
-    terrain_tile_from_bounds, PlanetImageryBounds, PlanetImageryTile,
-    WORLDCOVER_ATLAS_EDGE, WORLDCOVER_ATLAS_TILE_BUDGET, WORLDCOVER_MAX_ZOOM,
-    WORLDCOVER_MIN_ZOOM, WorldcoverOfflineAtlas,
+    admit_prepared_tile, packaged_annual_v3_pack_admits, planet_imagery_tile_at,
+    prepare_bounded_atlas, terrain_tile_from_bounds, PlanetImageryBounds, PlanetImageryTile,
+    PACKAGED_ANNUAL_V3_REL, WORLDCOVER_ATLAS_EDGE, WORLDCOVER_ATLAS_TILE_BUDGET,
+    WORLDCOVER_MAX_ZOOM, WORLDCOVER_MIN_ZOOM, WorldcoverOfflineAtlas,
 };
 
 const WORLDCOVER_LAT_COVERAGE_MIN: f64 = -60.0;
 const WORLDCOVER_LAT_COVERAGE_MAX: f64 = 83.0;
 const DETAIL_MAX_HEIGHT_M: f64 = 20_000.0;
 
-/// Absolute annual-v3 pack root from `AIR_NATIVE_WORLDCOVER_DATA_ROOT`, else disabled.
-pub fn native_worldcover_data_root() -> Option<PathBuf> {
-    let root = std::env::var_os("AIR_NATIVE_WORLDCOVER_DATA_ROOT")?;
-    let path = PathBuf::from(root);
-    if path.is_absolute() {
-        Some(path)
+/// Cook root for annual-v3 tiles: explicit absolute env, else packaged mount when admitted.
+pub fn select_worldcover_data_root(
+    packaged_mount: &Path,
+    explicit: Option<&Path>,
+) -> Option<PathBuf> {
+    if let Some(root) = explicit {
+        let path = root.to_path_buf();
+        return if path.is_absolute() {
+            Some(path)
+        } else {
+            None
+        };
+    }
+    let candidate = packaged_mount.join(PACKAGED_ANNUAL_V3_REL);
+    if packaged_annual_v3_pack_admits(&candidate) {
+        Some(candidate)
     } else {
         None
     }
+}
+
+/// Resolved once per process on first call; host `try_new` reads this at init only.
+pub fn native_worldcover_data_root() -> Option<PathBuf> {
+    static CACHED: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
+    CACHED
+        .get_or_init(|| {
+            let explicit = std::env::var_os("AIR_NATIVE_WORLDCOVER_DATA_ROOT").map(PathBuf::from);
+            select_worldcover_data_root(
+                &native_packaged_imagery_root(),
+                explicit.as_deref(),
+            )
+        })
+        .clone()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -828,8 +855,99 @@ impl WorldcoverImageryResidency {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::world::worldcover_imagery::ANNUAL_V3_RECIPE;
+    use std::fs;
     use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU64, Ordering};
     use std::sync::mpsc;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    static NEXT_TEMP: AtomicU64 = AtomicU64::new(0);
+
+    fn temp_pack_tree() -> PathBuf {
+        let base = fs::canonicalize(std::env::temp_dir()).expect("temp dir");
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("clock")
+            .as_nanos();
+        loop {
+            let seq = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
+            let path = base.join(format!(
+                "air-worldcover-root-tests-{}-{stamp}-{seq}",
+                std::process::id()
+            ));
+            match fs::create_dir(&path) {
+                Ok(()) => return path,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(error) => panic!("temp dir: {error}"),
+            }
+        }
+    }
+
+    fn write_packaged_marker(mount: &Path) -> PathBuf {
+        let pack = mount.join(PACKAGED_ANNUAL_V3_REL);
+        fs::create_dir_all(&pack).expect("pack dirs");
+        fs::write(
+            pack.join("preparation.json"),
+            format!(r#"{{"recipe":"{ANNUAL_V3_RECIPE}"}}"#),
+        )
+        .expect("preparation.json");
+        pack
+    }
+
+    #[test]
+    fn select_root_explicit_absolute_wins_over_packaged_marker() {
+        let mount = temp_pack_tree();
+        write_packaged_marker(&mount);
+        let explicit = mount.join("explicit-cook-root");
+        fs::create_dir_all(&explicit).expect("explicit");
+        assert_eq!(
+            select_worldcover_data_root(&mount, Some(&explicit)),
+            Some(explicit)
+        );
+        let _ = fs::remove_dir_all(&mount);
+    }
+
+    #[test]
+    fn select_root_non_absolute_explicit_disables_packaged_fallback() {
+        let mount = temp_pack_tree();
+        write_packaged_marker(&mount);
+        assert_eq!(
+            select_worldcover_data_root(&mount, Some(Path::new("relative/cook"))),
+            None
+        );
+        let _ = fs::remove_dir_all(&mount);
+    }
+
+    #[test]
+    fn select_root_discovers_packaged_annual_v3_under_mount() {
+        let mount = temp_pack_tree();
+        let pack = write_packaged_marker(&mount);
+        assert_eq!(
+            select_worldcover_data_root(&mount, None),
+            Some(pack)
+        );
+        let _ = fs::remove_dir_all(&mount);
+    }
+
+    #[test]
+    fn select_root_missing_pack_preserves_bmng_path() {
+        let mount = temp_pack_tree();
+        assert_eq!(select_worldcover_data_root(&mount, None), None);
+        let _ = fs::remove_dir_all(&mount);
+    }
+
+    #[test]
+    fn select_root_invalid_explicit_does_not_fall_back_to_packaged() {
+        let mount = temp_pack_tree();
+        write_packaged_marker(&mount);
+        let missing = mount.join("missing-explicit-root");
+        assert_eq!(
+            select_worldcover_data_root(&mount, Some(&missing)),
+            Some(missing)
+        );
+        let _ = fs::remove_dir_all(&mount);
+    }
 
     #[test]
     fn demand_height_policy_matches_browser_thresholds() {

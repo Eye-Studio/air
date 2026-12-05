@@ -1,6 +1,7 @@
 //! Gfx host: seeds overview on GPU, schedules residency decode off the frame path, publishes layer 0.
-//! When `AIR_NATIVE_WORLDCOVER_DATA_ROOT` is set, near-camera WorldCover detail may replace layer 0
-//! after async admission; BMNG/overview stays bound while WorldCover loads or on miss/exit.
+//! When a WorldCover annual-v3 pack root resolves (explicit env or packaged mount), near-camera
+//! detail may replace layer 0 after async admission; BMNG/overview stays bound while WorldCover
+//! loads or on miss/exit.
 
 use std::path::Path;
 
@@ -17,6 +18,7 @@ use super::uniforms::FrameState;
 use super::worldcover_imagery_residency::{
     WorldcoverImageryPublication, WorldcoverImageryResidency,
 };
+use crate::world::worldcover_imagery::PACKAGED_ANNUAL_V3_REL;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct TerrainImageryPublication {
@@ -45,7 +47,15 @@ impl IndexedBmngImageryResidencyHost {
         let last_terrain_tile = residency.published_terrain_tile();
         let worldcover = WorldcoverImageryResidency::try_new();
         if worldcover.is_some() {
-            log::info!("WorldCover near-camera residency opt-in enabled (AIR_NATIVE_WORLDCOVER_DATA_ROOT)");
+            if std::env::var_os("AIR_NATIVE_WORLDCOVER_DATA_ROOT").is_some() {
+                log::info!(
+                    "WorldCover near-camera residency enabled (AIR_NATIVE_WORLDCOVER_DATA_ROOT)"
+                );
+            } else {
+                log::info!(
+                    "WorldCover near-camera residency enabled (packaged {PACKAGED_ANNUAL_V3_REL})"
+                );
+            }
         }
         Self {
             bmng_data_root: bmng_data_root.to_path_buf(),

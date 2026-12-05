@@ -275,9 +275,14 @@ exercises external BMNG + packaged overview concurrently; GPU HDR witness
 `AIR_GPU_BACKEND`, uses production `ProTransportPass::required_features()` / `aggregate_limits()`,
 before/inside/outside HDR compare — NOT browser crossfade/two-layer parity.
 
-**Native opt-in WorldCover annual-v3 (QA `ebdce0361`, NOT shipped):** absolute
-`AIR_NATIVE_WORLDCOVER_DATA_ROOT` only; disables entire path when unset. Split
-from BMNG (`AIR_NATIVE_BMNG_DATA_ROOT`) and ETOPO (`AIR_QA_ETOPO60_ROOT` /
+**Native opt-in WorldCover annual-v3 (QA, NOT shipped):** absolute
+`AIR_NATIVE_WORLDCOVER_DATA_ROOT` wins over the packaged mount; a non-absolute
+env disables WorldCover (no silent packaged fallback). When unset, one-shot
+discovery via `platform::assets` mount + `PACKAGED_ANNUAL_V3_REL`
+(`assets/world/imagery/esa-worldcover-2021/annual-v3`) and `preparation.json`
+recipe gate (`native_worldcover_data_root` / `select_worldcover_data_root` in
+`worldcover_imagery_residency.rs`). No marker → BMNG/overview only. Split from
+BMNG (`AIR_NATIVE_BMNG_DATA_ROOT`) and ETOPO (`AIR_QA_ETOPO60_ROOT` /
 `AIR_NATIVE_ETOPO_DATA_ROOT`). CPU admission `native/src/world/worldcover_imagery.rs`
 matches `tools/world-detail-store.mjs` / `engine/world/planet-imagery-grid.mjs`;
 residency `native/src/gfx/worldcover_imagery_residency.rs` + host hook in
@@ -292,7 +297,8 @@ license/attribution (CC-BY-4.0 / ESA WorldCover); native admission checks tile
 identity and both image hashes, not license text. This is not global 10 m coverage. Latitude
 −60…+83°, zoom z8–14, ≤8 tiles per 1024² atlas. Browser `WORLDCOVER_SOURCE`
 documents source metadata for cooks; native does not download tiles at runtime.
-19 CPU tests (`worldcover_imagery` + `worldcover_imagery_residency::tests`).
+24 CPU tests (`worldcover_imagery` + `worldcover_imagery_residency::tests`, includes
+packaged root selection).
 GPU witness `native_publication_worldcover_etopo_z12_primary_witness` (ignored):
 RTX 3060 Ti Vulkan/DX12 hit0 L1 0, albedo L1 0.730/0.798, HDR L1 1.245/1.363,
 local-mesh-off depth delta 0.133/0.361 m — publication/readback only. Benchmark

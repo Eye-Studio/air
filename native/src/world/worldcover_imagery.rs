@@ -19,6 +19,8 @@ use super::earth_spawn_imagery::CpuRgbaAtlas;
 
 pub const ANNUAL_V3_RECIPE: &str =
     "worldcover2021-2020-erp-rgbnir-overview-linear-srgb-alpha-png-v3";
+/// Cook root under the native resource mount; matches `tools/prepare-worldcover-detail.mjs`.
+pub const PACKAGED_ANNUAL_V3_REL: &str = "assets/world/imagery/esa-worldcover-2021/annual-v3";
 pub const WORLDCOVER_MIN_ZOOM: u32 = 8;
 pub const WORLDCOVER_MAX_ZOOM: u32 = 14;
 pub const WORLDCOVER_TILE_EDGE: u32 = 512;
@@ -172,6 +174,23 @@ fn canonical_rel_path(rel: &str) -> Result<&str, String> {
         }
     }
     Ok(rel)
+}
+
+#[derive(Deserialize)]
+struct PreparationMarker {
+    recipe: String,
+}
+
+/// One-shot packaged discovery marker; does not walk tile trees.
+pub fn packaged_annual_v3_pack_admits(pack_root: &Path) -> bool {
+    let path = pack_root.join("preparation.json");
+    let Ok(bytes) = read_bounded(&path, WORLDCOVER_RECEIPT_BYTE_LIMIT) else {
+        return false;
+    };
+    let Ok(marker) = serde_json::from_slice::<PreparationMarker>(&bytes) else {
+        return false;
+    };
+    marker.recipe == ANNUAL_V3_RECIPE
 }
 
 fn read_bounded(path: &Path, limit: usize) -> Result<Vec<u8>, String> {
@@ -681,5 +700,30 @@ mod tests {
     fn host_abi_reports_missing_premultiplied_mips() {
         assert!(HOST_IMAGERY_ABI.premultiplied_mips_required);
         assert_eq!(HOST_IMAGERY_ABI.mip_levels, 1);
+    }
+
+    #[test]
+    fn packaged_marker_rejects_wrong_recipe() {
+        let dir = std::env::temp_dir().join(format!(
+            "air-worldcover-marker-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::create_dir_all(&dir);
+        std::fs::write(
+            dir.join("preparation.json"),
+            r#"{"recipe":"other-recipe"}"#,
+        )
+        .unwrap();
+        assert!(!packaged_annual_v3_pack_admits(&dir));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn packaged_marker_accepts_tracked_preparation_when_present() {
+        let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+        let pack = repo.join(PACKAGED_ANNUAL_V3_REL);
+        if pack.join("preparation.json").is_file() {
+            assert!(packaged_annual_v3_pack_admits(&pack));
+        }
     }
 }
