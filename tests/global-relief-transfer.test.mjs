@@ -7,7 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { encodeGlobalRelief, decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { GLOBAL_RELIEF_CONTRACT as c } from '../engine/terrain/global-relief-contract.mjs';
-import { createGlobalReliefTransfer } from '../tools/global-relief-transfer.mjs';
+import {
+  createGlobalReliefTransfer,
+  createRegionalFineReliefTransfer,
+  REGIONAL_FINE_RELIEF_KIND,
+} from '../tools/global-relief-transfer.mjs';
+import { createFineRelief, fineReliefPlan, FINE_SIZE } from '../engine/terrain/fine-relief.mjs';
+import { encodeReliefTile, TILE_SIZE } from '../engine/terrain/relief-tile.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 test('base header names agree with the actual shared WGSL consumer', () => {
@@ -79,6 +85,58 @@ test('native admission constants are generated from the same engine contract', (
     assert.match(build, /export-global-relief-contract\.mjs/);
     assert.match(build, /global-relief-contract\.rs/);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+function regionalFixture() {
+  const parentSource = encodeGlobalRelief(16, 8, new Float32Array(128).fill(100));
+  const plan = fineReliefPlan(46.5, 9.5);
+  const tiles = plan.tiles.map(({ x, y }) => encodeReliefTile({
+    x, y, northPole: 0, southPole: 0,
+    values: Float32Array.from({ length: TILE_SIZE ** 2 }, (_, n) => {
+      const gx = ((x * 300 + n % TILE_SIZE - 1) % 21600 + 21600) % 21600;
+      const gy = y * 300 + Math.floor(n / TILE_SIZE) - 1;
+      return 1500 + Math.sin(gx / 23) * 400 + Math.cos(gy / 17) * 300;
+    }),
+  }));
+  return { parentSource, plan, tiles };
+}
+
+test('regional fine transfer preserves createFineRelief gpuPacket bits and isolates manifest kind', () => {
+  const { parentSource, plan, tiles } = regionalFixture();
+  const radius = 6_371_000;
+  const { manifest, payload } = createRegionalFineReliefTransfer(parentSource, tiles, plan, radius);
+  const expected = createFineRelief(decodeGlobalRelief(parentSource), tiles, { ...plan, radius })
+    .gpuPacket(radius);
+  const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+  assert.equal(expected[9] !== 0 && expected[10] === FINE_SIZE && expected[15] === 0 && expected[0] === 1, true);
+  assert.equal(manifest.kind, REGIONAL_FINE_RELIEF_KIND);
+  assert.notEqual(manifest.kind, c.KIND);
+  assert.equal(manifest.regionTileX, plan.x);
+  assert.equal(manifest.regionTileY, plan.y);
+  assert.equal(manifest.regionSouth, 90 - (plan.y + 2) * 5);
+  assert.equal(manifest.regionEast, plan.x * 5 - 170);
+  for (let i = 0; i < expected.length; i++) {
+    const word = new DataView(new ArrayBuffer(4));
+    word.setFloat32(0, expected[i], true);
+    assert.equal(view.getUint32(i * 4, true), word.getUint32(0, true), `word ${i}`);
+  }
+  assert.equal(hash(payload), manifest.payloadSha256);
+  assert.equal(Object.isFrozen(manifest), true);
+});
+
+test('regional producer rejects invalid geography, halos, radii and truncated tiles', () => {
+  const { parentSource, plan, tiles } = regionalFixture();
+  const radius = 6_371_000;
+  for (const region of [{ x: -1, y: plan.y }, { x: plan.x, y: 0 }, { x: 72, y: plan.y }]) {
+    assert.throws(() => createRegionalFineReliefTransfer(parentSource, tiles, region, radius), /tile address/);
+  }
+  for (const radius of [0, 99_999, NaN, Infinity]) {
+    assert.throws(() => createRegionalFineReliefTransfer(parentSource, tiles, plan, radius), /radius/);
+  }
+  const cracked = tiles.slice();
+  new DataView(cracked[1].buffer).setFloat32(32, 3456, true);
+  assert.throws(() => createRegionalFineReliefTransfer(parentSource, cracked, plan, radius), /halo/);
+  assert.throws(() => createRegionalFineReliefTransfer(parentSource, tiles.slice(0, 3), plan, radius), /four tile/);
 });
 
 test('transfer rejects a field outside the actual shader slope domain without clamping it', () => {

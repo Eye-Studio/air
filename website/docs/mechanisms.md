@@ -127,6 +127,8 @@ Hard проверяет видимость выбранного направле
 
 Лимиты: filehost/ETOPO fallback и тонкий streaming — отдельные runtime gates; полный глобальный LOD/imagery parity не утверждается. Не публиковать адреса LAN/учётки ключей.
 
+Native передача рельефа (CPU-контракт, не активация сцены/GPU): базовый overview сериализует существующий `decodeGlobalRelief().gpuPacket(radius)` через [`tools/global-relief-transfer.mjs`](tools/global-relief-transfer.mjs) с manifest kind `air-global-relief-base-transfer`; immutable приём в [`native/src/world/relief_packet.rs`](native/src/world/relief_packet.rs) как `GlobalReliefPacket` отвергает расширенные слова 9–15. Региональный primary fine602 использует тот же LE-конверт (`schemaVersion`, `encoding`, `verticalCrs` 3855, `gpuVersion` 1, SHA-256, `bodyRadius`), но отдельный kind `air-regional-relief-fine-transfer`, поля `regionTileX/Y` и географические `regionSouth/North/West/East`, и отдельного владельца `RegionalFineReliefPacket`. Производитель — реальный [`createFineRelief`](engine/terrain/fine-relief.mjs) + [`assertRegionalReliefPacket`](engine/terrain/relief-source-capability.mjs); point v3/v4 и overview-only байты не должны проходить regional admission. `sourceSha256` — declared provenance parent+четырёх тайлов, не GPU-доказательство. Следующий этап — ETOPO receipt и binding18 upload; эта правка не монтирует тайлы и не включает renderer.
+
 ## Вода {#water}
 
 Назначение: поверхность озера и погода волн; диэлектрик water/glass в трассировке.

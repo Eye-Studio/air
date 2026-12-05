@@ -12,6 +12,17 @@ pub use contract::HEADER_FLOATS as BASE_HEADER_FLOATS;
 pub use contract::MIN_BODY_RADIUS_M;
 
 const MAX_MANIFEST_BYTES: usize = 16 * 1024;
+const REGIONAL_FINE_RELIEF_KIND: &str = "air-regional-relief-fine-transfer";
+const FINE_GRID_SIZE: usize = 602;
+const FINE_BLEND_DEGREES: f32 = 0.5;
+const FINE_RESIDENCY_SECONDS: f32 = 10800.0;
+const REGIONAL_RESERVED_WORD: usize = 15;
+const FINE_OFFSET_WORD: usize = 9;
+const FINE_SIZE_WORD: usize = 10;
+const FINE_TILE_X_WORD: usize = 11;
+const FINE_TILE_Y_WORD: usize = 12;
+const FINE_BLEND_WORD: usize = 13;
+const FINE_SECONDS_WORD: usize = 14;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -188,6 +199,244 @@ impl GlobalReliefPacket {
     pub fn payload_sha256(&self) -> &str {
         &self.payload_sha256
     }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RegionalManifest {
+    schema_version: usize,
+    kind: String,
+    encoding: String,
+    vertical_crs: usize,
+    body_radius: f64,
+    width: usize,
+    height: usize,
+    gpu_version: usize,
+    region_tile_x: usize,
+    region_tile_y: usize,
+    region_south: f64,
+    region_north: f64,
+    region_west: f64,
+    region_east: f64,
+    source_bytes: usize,
+    source_sha256: String,
+    payload_bytes: usize,
+    payload_sha256: String,
+}
+
+/// Owned regional-v1 packet with mandatory primary fine602; not overview or point admission.
+pub struct RegionalFineReliefPacket {
+    words: Vec<f32>,
+    body_radius: f64,
+    dimensions: (usize, usize),
+    region_tiles: (usize, usize),
+    source_sha256: String,
+    payload_sha256: String,
+}
+
+impl RegionalFineReliefPacket {
+    pub fn decode(
+        manifest_json: &[u8],
+        payload: &[u8],
+        expected_radius: f64,
+    ) -> Result<Self, String> {
+        use contract::*;
+
+        if manifest_json.len() > MAX_MANIFEST_BYTES {
+            return Err("relief manifest exceeds 16 KiB".into());
+        }
+        let manifest: RegionalManifest = serde_json::from_slice(manifest_json)
+            .map_err(|err| format!("invalid relief manifest: {err}"))?;
+        if manifest.schema_version != TRANSFER_SCHEMA
+            || manifest.kind != REGIONAL_FINE_RELIEF_KIND
+            || manifest.encoding != ENCODING
+            || manifest.vertical_crs != VERTICAL_CRS
+            || manifest.gpu_version != VERSION
+        {
+            return Err("unsupported regional relief schema, kind, encoding, datum or GPU version".into());
+        }
+        if !manifest.body_radius.is_finite()
+            || manifest.body_radius < MIN_BODY_RADIUS_M
+            || !expected_radius.is_finite()
+            || manifest.body_radius != expected_radius
+        {
+            return Err("relief body radius is invalid or does not match expected radius".into());
+        }
+        if manifest.region_tile_x >= 72
+            || manifest.region_tile_y < 1
+            || manifest.region_tile_y > 33
+        {
+            return Err("regional relief tile address is out of range".into());
+        }
+        let (expected_south, expected_north, expected_west, expected_east) =
+            region_bounds(manifest.region_tile_x, manifest.region_tile_y);
+        if manifest.region_south != expected_south
+            || manifest.region_north != expected_north
+            || manifest.region_west != expected_west
+            || manifest.region_east != expected_east
+        {
+            return Err("regional relief geographic bounds do not match tile indices".into());
+        }
+        if manifest.height < 2
+            || manifest.height > MAX_HEIGHT
+            || manifest.width > MAX_WIDTH
+            || manifest.height.checked_mul(2) != Some(manifest.width)
+        {
+            return Err("relief dimensions must be bounded 2:1 with height >= 2".into());
+        }
+        let coarse_samples = manifest
+            .width
+            .checked_mul(manifest.height)
+            .ok_or("relief sample count overflow")?;
+        let need = HEADER_FLOATS
+            .checked_add(coarse_samples)
+            .ok_or("relief coarse word count overflow")?;
+        let fine_samples = FINE_GRID_SIZE
+            .checked_mul(FINE_GRID_SIZE)
+            .ok_or("regional fine sample count overflow")?;
+        let word_count = need
+            .checked_add(fine_samples)
+            .ok_or("regional relief word count overflow")?;
+        let payload_bytes = word_count
+            .checked_mul(4)
+            .ok_or("relief payload bytes overflow")?;
+        if manifest.source_bytes == 0
+            || manifest.payload_bytes != payload_bytes
+            || payload.len() != payload_bytes
+        {
+            return Err("regional relief source or payload byte count mismatch".into());
+        }
+        if !canonical_sha256(&manifest.source_sha256) || !canonical_sha256(&manifest.payload_sha256)
+        {
+            return Err("relief SHA256 must be 64 lowercase hexadecimal characters".into());
+        }
+        if format!("{:x}", Sha256::digest(payload)) != manifest.payload_sha256 {
+            return Err("relief payload SHA256 mismatch".into());
+        }
+
+        let mut words = Vec::new();
+        words
+            .try_reserve_exact(word_count)
+            .map_err(|err| format!("cannot allocate relief words: {err}"))?;
+        for bytes in payload.chunks_exact(4) {
+            let word = f32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+            if !word.is_finite() {
+                return Err("relief packet contains a nonfinite word".into());
+            }
+            words.push(word);
+        }
+        validate_regional_fine_words(&words, &manifest, need)?;
+        Ok(Self {
+            words,
+            body_radius: manifest.body_radius,
+            dimensions: (manifest.width, manifest.height),
+            region_tiles: (manifest.region_tile_x, manifest.region_tile_y),
+            source_sha256: manifest.source_sha256,
+            payload_sha256: manifest.payload_sha256,
+        })
+    }
+
+    pub fn words(&self) -> &[f32] {
+        &self.words
+    }
+
+    pub fn body_radius(&self) -> f64 {
+        self.body_radius
+    }
+
+    pub fn dimensions(&self) -> (usize, usize) {
+        self.dimensions
+    }
+
+    pub fn region_tiles(&self) -> (usize, usize) {
+        self.region_tiles
+    }
+
+    pub fn source_sha256(&self) -> &str {
+        &self.source_sha256
+    }
+
+    pub fn payload_sha256(&self) -> &str {
+        &self.payload_sha256
+    }
+}
+
+fn region_bounds(tile_x: usize, tile_y: usize) -> (f64, f64, f64, f64) {
+    let south = 90.0 - (tile_y as f64 + 2.0) * 5.0;
+    let north = 90.0 - tile_y as f64 * 5.0;
+    let west = tile_x as f64 * 5.0 - 180.0;
+    let east = west + 10.0;
+    (south, north, west, east)
+}
+
+fn validate_regional_fine_words(
+    words: &[f32],
+    manifest: &RegionalManifest,
+    need: usize,
+) -> Result<(), String> {
+    use contract::*;
+
+    let version = words[VERSION_WORD];
+    let enabled = words[ENABLED_WORD];
+    if enabled != 1.0 || version != VERSION as f32 || version != manifest.gpu_version as f32 {
+        return Err("regional relief header enabled or version mismatch".into());
+    }
+    if version != 1.0 {
+        return Err("regional relief rejects unsupported point packet versions".into());
+    }
+    if words[REGIONAL_RESERVED_WORD] != 0.0 {
+        return Err("regional relief rejects point descriptor metadata".into());
+    }
+    let width = words[WIDTH_WORD];
+    let height = words[HEIGHT_WORD];
+    if width != manifest.width as f32 || height != manifest.height as f32 {
+        return Err("relief header dimensions mismatch".into());
+    }
+    let minimum = words[MINIMUM_WORD];
+    let maximum = words[MAXIMUM_WORD];
+    let bound = words[LIPSCHITZ_WORD];
+    if minimum < MIN_HEIGHT_M
+        || maximum > MAX_HEIGHT_M
+        || minimum > maximum
+        || bound < 1.0
+        || bound > MAX_LIPSCHITZ as f32
+    {
+        return Err("invalid regional relief header min/max or Lipschitz".into());
+    }
+    if words[NORTH_POLE_WORD] < minimum
+        || words[NORTH_POLE_WORD] > maximum
+        || words[SOUTH_POLE_WORD] < minimum
+        || words[SOUTH_POLE_WORD] > maximum
+    {
+        return Err("relief pole is outside header min/max".into());
+    }
+    let fine_offset = words[FINE_OFFSET_WORD] as usize;
+    if fine_offset != need {
+        return Err("regional primary fine offset mismatch".into());
+    }
+    if words[FINE_SIZE_WORD] as usize != FINE_GRID_SIZE
+        || words[FINE_TILE_X_WORD] as usize != manifest.region_tile_x
+        || words[FINE_TILE_Y_WORD] as usize != manifest.region_tile_y
+        || words[FINE_BLEND_WORD] != FINE_BLEND_DEGREES
+        || words[FINE_SECONDS_WORD] != FINE_RESIDENCY_SECONDS
+    {
+        return Err("regional primary fine header contract mismatch".into());
+    }
+    for &height in &words[HEADER_FLOATS..fine_offset] {
+        if height < MIN_HEIGHT_M
+            || height > MAX_HEIGHT_M
+            || height < minimum
+            || height > maximum
+        {
+            return Err("relief coarse sample is outside allowed or header min/max".into());
+        }
+    }
+    for &height in &words[fine_offset..] {
+        if height < minimum || height > maximum {
+            return Err("regional fine sample is outside header min/max".into());
+        }
+    }
+    Ok(())
 }
 
 fn canonical_sha256(value: &str) -> bool {
@@ -533,5 +782,94 @@ mod tests {
         let payload = encode(&words);
         refresh_hash(&mut manifest, &payload);
         assert!(decode(&manifest, &payload, RADIUS).is_ok());
+    }
+
+    fn regional_fixture() -> (Value, Vec<f32>) {
+        let tile_x = 35usize;
+        let tile_y = 12usize;
+        let coarse = 8usize;
+        let need = HEADER_FLOATS + coarse;
+        let mut words = vec![0.0; need + FINE_GRID_SIZE * FINE_GRID_SIZE];
+        words[ENABLED_WORD] = 1.0;
+        words[VERSION_WORD] = VERSION as f32;
+        words[WIDTH_WORD] = 4.0;
+        words[HEIGHT_WORD] = 2.0;
+        words[MINIMUM_WORD] = 10.0;
+        words[MAXIMUM_WORD] = 20.0;
+        words[LIPSCHITZ_WORD] = 2.0;
+        words[NORTH_POLE_WORD] = 15.0;
+        words[SOUTH_POLE_WORD] = 15.0;
+        words[FINE_OFFSET_WORD] = need as f32;
+        words[FINE_SIZE_WORD] = FINE_GRID_SIZE as f32;
+        words[FINE_TILE_X_WORD] = tile_x as f32;
+        words[FINE_TILE_Y_WORD] = tile_y as f32;
+        words[FINE_BLEND_WORD] = FINE_BLEND_DEGREES;
+        words[FINE_SECONDS_WORD] = FINE_RESIDENCY_SECONDS;
+        for height in &mut words[HEADER_FLOATS..] {
+            *height = 15.0;
+        }
+        let (south, north, west, east) = region_bounds(tile_x, tile_y);
+        let mut manifest = json!({
+            "schemaVersion": TRANSFER_SCHEMA,
+            "kind": REGIONAL_FINE_RELIEF_KIND,
+            "encoding": ENCODING,
+            "verticalCrs": VERTICAL_CRS,
+            "bodyRadius": RADIUS,
+            "width": 4,
+            "height": 2,
+            "gpuVersion": VERSION,
+            "regionTileX": tile_x,
+            "regionTileY": tile_y,
+            "regionSouth": south,
+            "regionNorth": north,
+            "regionWest": west,
+            "regionEast": east,
+            "sourceBytes": 1,
+            "sourceSha256": "0123456789abcdef".repeat(4),
+            "payloadBytes": words.len() * 4,
+            "payloadSha256": ""
+        });
+        refresh_hash(&mut manifest, &encode(&words));
+        (manifest, words)
+    }
+
+    fn decode_regional(
+        manifest: &Value,
+        payload: &[u8],
+        radius: f64,
+    ) -> Result<RegionalFineReliefPacket, String> {
+        RegionalFineReliefPacket::decode(&serde_json::to_vec(manifest).unwrap(), payload, radius)
+    }
+
+    #[test]
+    fn base_transfer_rejects_regional_manifest_kind() {
+        let (manifest, words) = regional_fixture();
+        let payload = encode(&words);
+        assert!(GlobalReliefPacket::decode(
+            &serde_json::to_vec(&manifest).unwrap(),
+            &payload,
+            RADIUS
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn regional_fine_packet_preserves_bits_and_rejects_point_or_truncation() {
+        let (manifest, words) = regional_fixture();
+        let payload = encode(&words);
+        let packet = decode_regional(&manifest, &payload, RADIUS).unwrap();
+        assert_eq!(packet.region_tiles(), (35, 12));
+        assert_eq!(packet.words().len(), words.len());
+        let mut corrupt = payload.clone();
+        corrupt.truncate(corrupt.len() - 4);
+        assert!(decode_regional(&manifest, &corrupt, RADIUS).is_err());
+        let (mut point, mut point_words) = regional_fixture();
+        point_words[VERSION_WORD] = 3.0;
+        let point_payload = encode(&point_words);
+        refresh_hash(&mut point, &point_payload);
+        assert!(decode_regional(&point, &point_payload, RADIUS).is_err());
+        let (mut bounds, _) = regional_fixture();
+        bounds["regionEast"] = json!(bounds["regionEast"].as_f64().unwrap() + 1.0);
+        assert!(decode_regional(&bounds, &payload, RADIUS).is_err());
     }
 }
